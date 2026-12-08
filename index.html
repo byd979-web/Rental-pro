@@ -113,6 +113,19 @@ html[data-theme=light] .tilt{background:linear-gradient(160deg,#ffffffd9,#ffffff
 html[data-theme=light] .tilt i{background:#2f9be024;color:#1d6fb8}html[data-theme=light] .tilt p{color:#45557a}
 html[data-theme=light] .lfoot{color:#51607e}
 @media(max-width:700px){html[data-theme=light] .lshade{background:linear-gradient(0deg,#f1f7fe 0,#f1f7fecc 45%,#f1f7fe33 100%)}}
+/* ---- Иловадаги жонли фон ---- */
+#aurora,#bg3d{display:none;position:fixed;pointer-events:none;z-index:0}
+#aurora{inset:-25%;background:radial-gradient(38% 38% at 20% 25%,#2f9be04d,transparent 70%),radial-gradient(34% 34% at 82% 18%,#8a6cff40,transparent 70%),radial-gradient(40% 40% at 72% 82%,#42c78f3a,transparent 70%),radial-gradient(32% 32% at 22% 85%,#d9ad5840,transparent 70%);animation:aur 26s ease-in-out infinite alternate;will-change:transform}
+#bg3d{inset:0;width:100%;height:100%}
+html.authed #aurora,html.authed.web #bg3d{display:block}
+html[data-theme=light] #aurora{opacity:.75}
+@keyframes aur{0%{transform:rotate(0) scale(1)}50%{transform:rotate(14deg) scale(1.12) translate(2%,-2%)}100%{transform:rotate(-10deg) scale(1.05) translate(-3%,2%)}}
+html.authed main,html.authed nav{position:relative;z-index:1}html.authed nav{position:fixed;z-index:5}
+html.authed.web .c,html.authed.web summary+*{backdrop-filter:blur(14px)}
+html.authed.web .c{background:color-mix(in srgb,var(--card) 80%,transparent)}
+html.authed.web body{background:var(--bg)}
+html.authed .hero{background:linear-gradient(120deg,var(--navy),#2f6fd0,#7a5cf0,#1f9d8a,var(--navy));background-size:300% 300%;animation:heroflow 14s ease-in-out infinite}
+@keyframes heroflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 /* ---- Очилиш ва кириш анимациялари (3D) ---- */
 @keyframes rise{from{opacity:0;translate:0 28px;filter:blur(6px)}to{opacity:1;translate:0 0;filter:none}}
 @keyframes flipin{from{opacity:0;transform:perspective(900px) rotateX(-22deg) translateY(34px) scale(.96)}to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) scale(1)}}
@@ -158,6 +171,7 @@ html.enter .grid>.c:nth-child(n+5){animation-delay:.32s}
  <footer class="lfoot">Rental Pro · ижара бошқаруви</footer>
 </section>
 
+<div id="aurora" aria-hidden="true"></div><canvas id="bg3d" aria-hidden="true"></canvas>
 <nav id="nav"></nav><main><div id="msg" role="status">Юкланмоқда…</div><div id="app"></div></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -564,6 +578,9 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)};if(html.classList.contains('authed'))goEnter();
+let bg=null;const startBgOnce=async()=>{if(bg||html.classList.contains('tg'))return;try{const{startBg}=await import('./bg3d.js');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
+if(html.classList.contains('authed'))startBgOnce();
+document.addEventListener('rp-authed',startBgOnce,{once:true});
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)},{once:true});
 if(!html.classList.contains('tg')&&!html.classList.contains('authed')){
  try{const{startScene}=await import('./scene.js');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
