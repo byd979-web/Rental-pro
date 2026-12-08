@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPS синов</title><meta name="robots" content="noindex">
+<style>body{margin:0;padding:20px;font:16px/1.5 system-ui,sans-serif;background:#0a1630;color:#eef3ff}button{width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;font-weight:700;background:#f1d28c;color:#14213d}pre{white-space:pre-wrap;background:#081430;padding:12px;border-radius:10px}</style></head><body>
+<h1>GPS уланишни синаш</h1>
+<p>Бу тугма GoGPS серверига телефонингиздан тест сўров юборади (логин ва пароль ишлатилмайди, ёлғон қиймат юборилади). Натижани Claude'га ёзинг.</p>
+<button id="b">Синаш</button><pre id="o"></pre>
+<script>
+document.getElementById('b').onclick=async()=>{const o=document.getElementById('o');o.textContent='Кутинг…';const t0=Date.now();
+try{const r=await fetch('https://geo.gogps.uz/api/v3/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({login:'test',password:'test'}),signal:AbortSignal.timeout(20000)});
+const t=await r.text();o.textContent='ТАЙЁР: браузер GoGPS га уланди.\nСтатус: '+r.status+'\nВақт: '+(Date.now()-t0)+' мс\nЖавоб: '+t.slice(0,200)}
+catch(e){o.textContent='УЛАНМАДИ: '+e.name+' — '+e.message+'\nВақт: '+(Date.now()-t0)+' мс\n(Агар вақт жуда кам бўлса, сайт браузердан рухсат бермаган, CORS.)'}}
+</script></body></html>
