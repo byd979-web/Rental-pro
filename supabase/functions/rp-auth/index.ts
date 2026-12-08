@@ -24,6 +24,18 @@ function safeEq(a: string, b: string) {
   return r === 0;
 }
 const MAX_AGE = 24 * 3600;
+const BOT_USERNAME = "manzul_rentbot";
+const APP_URL = "https://byd979-web.github.io/Rental-pro/";
+let cachedBot = "";
+// deno-lint-ignore no-explicit-any
+async function getBot(admin: any): Promise<string> {
+  const env = Deno.env.get("RP_BOT_TOKEN");
+  if (env) return env;
+  if (cachedBot) return cachedBot;
+  const { data } = await admin.rpc("rp_get_bot_token");
+  cachedBot = data || "";
+  return cachedBot;
+}
 
 async function fromInitData(initData: string, bot: string) {
   const p = new URLSearchParams(initData);
@@ -49,18 +61,33 @@ async function fromWidget(w: Record<string, unknown>, bot: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
-  const bot = Deno.env.get("RP_BOT_TOKEN");
-  if (!bot) return json({ error: "bot_not_configured" }, 500);
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   try {
     const body = await req.json();
+    // Бир марталик созлаш: токен фақат ҳали йўқ бўлса ва у айнан шу ботники бўлса сақланади. Токен ҳеч қачон қайтарилмайди.
+    if (body.setupToken) {
+      const t = String(body.setupToken).trim();
+      if (!/^\d{5,15}:[\w-]{30,60}$/.test(t)) return json({ error: "bad_token" }, 400);
+      if ((await getBot(admin))) return json({ error: "already_set" }, 409);
+      const me = await fetch(`https://api.telegram.org/bot${t}/getMe`).then((r) => r.json()).catch(() => null);
+      if (!me?.ok || String(me.result.username).toLowerCase() !== BOT_USERNAME) return json({ error: "wrong_bot" }, 400);
+      const { data: saved, error: se } = await admin.rpc("rp_set_bot_token", { t });
+      if (se) throw se;
+      if (!saved) return json({ error: "already_set" }, 409);
+      cachedBot = t;
+      await fetch(`https://api.telegram.org/bot${t}/setChatMenuButton`, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ menu_button: { type: "web_app", text: "Очиш", web_app: { url: APP_URL } } }) }).catch(() => null);
+      return json({ ok: true });
+    }
+    const bot = await getBot(admin);
+    if (!bot) return json({ error: "bot_not_configured" }, 500);
     const tgu = body.initData ? await fromInitData(String(body.initData), bot) : body.widget ? await fromWidget(body.widget, bot) : null;
     if (!tgu || !tgu.id || tgu.id === "undefined") return json({ error: "bad_request" }, 400);
     const allowed = (Deno.env.get("RP_ALLOWED_TG_IDS") || "").split(",").map((s) => s.trim()).filter(Boolean);
     if (allowed.length && !allowed.includes(tgu.id)) return json({ error: "not_allowed" }, 403);
 
-    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     const email = `tg${tgu.id}@users.rentalpro.app`;
     const { error: ce } = await admin.auth.admin.createUser({
       email,
