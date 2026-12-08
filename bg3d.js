@@ -16,14 +16,15 @@ export function startBg(canvas){
   const PAL=[0x2f9be0,0xd9ad58,0x42c78f,0x8a6cff,0xff7a8a,0x5fe0e0];
   const geos=[new THREE.IcosahedronGeometry(1,0),new THREE.OctahedronGeometry(1.1,0),new THREE.TorusGeometry(.9,.32,16,40),new THREE.TorusKnotGeometry(.7,.22,80,12),new THREE.BoxGeometry(1.4,1.4,1.4),new THREE.DodecahedronGeometry(1,0)];
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const items=[],N=small?9:16,mats=[];
+  const lowEnd=(navigator.hardwareConcurrency||4)<=4||small;
+  const items=[],N=lowEnd?10:16,mats=[];
   for(let i=0;i<N;i++){
     const col=PAL[i%PAL.length];
     const mat=new THREE.MeshStandardMaterial({color:col,metalness:.45,roughness:.28,transparent:true,opacity:.8,emissive:col,emissiveIntensity:.18});
     mats.push(mat);
     const m=new THREE.Mesh(geos[i%geos.length],mat);
     const side=i%2?1:-1,sc=rnd(.5,1.5);
-    m.position.set(side*rnd(4,14)*(innerWidth/innerHeight>1?1.3:.7),rnd(-8,8),rnd(-14,-2));
+    const wide=innerWidth/innerHeight>1;m.position.set(side*(wide?rnd(5,18):rnd(1.5,5.5)),rnd(-9,9),rnd(-14,-3));
     m.scale.setScalar(sc);
     m.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));
     scene.add(m);
@@ -47,6 +48,14 @@ export function startBg(canvas){
   let tx=0,ty=0,mx=0,my=0,sy=0;
   addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
   addEventListener('scroll',()=>{sy=scrollY},{passive:true});
+  // Телефонни қиялатиш билан чуқурлик (Telegram DeviceOrientation ёки браузер гироскопи)
+  const tgw=window.Telegram&&Telegram.WebApp,html=document.documentElement;
+  const tilt=(g,b)=>{tx=Math.max(-.5,Math.min(.5,g/60));ty=Math.max(-.5,Math.min(.5,(b-45)/90))};
+  let gyro=false;
+  try{if(tgw&&tgw.DeviceOrientation&&tgw.isVersionAtLeast&&tgw.isVersionAtLeast('8.0')){
+    tgw.onEvent('deviceOrientationChanged',()=>{const d=tgw.DeviceOrientation;if(d.gamma!=null){gyro=true;tilt(d.gamma*180/Math.PI,d.beta*180/Math.PI)}});
+    tgw.DeviceOrientation.start({refresh_rate:60,need_absolute:false})}}catch{}
+  addEventListener('deviceorientation',e=>{if(e.gamma!=null){gyro=true;tilt(e.gamma,e.beta)}},{passive:true});
 
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   new ResizeObserver(size).observe(canvas);size();
@@ -55,6 +64,7 @@ export function startBg(canvas){
   function frame(now){
     if(dead)return;
     const t=(now-t0)/1000;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+    html.style.setProperty('--gx',(mx*2).toFixed(3));html.style.setProperty('--gy',(my*2).toFixed(3));
     cam.position.x=mx*3;cam.position.y=-my*2-sy*.004;cam.lookAt(0,-sy*.004,0);
     for(const o of items){
       o.m.rotation.x+=o.sp.x*.01;o.m.rotation.y+=o.sp.y*.01;o.m.rotation.z+=o.sp.z*.01;
