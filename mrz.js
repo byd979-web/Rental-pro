@@ -85,8 +85,25 @@ async function toCanvas(file,crop,width,mode,rot){
   g.putImageData(im,0,0);return c;
 }
 // Расм файлидан MRZ ўқиш. Бир нечта кесим, ўлчам, ишлов ва бурилишни синайди.
+async function remote(file){
+  const sb=window.RPDB&&window.RPDB.sb;if(!sb)return null;
+  const{data:{session}}=await sb.auth.getSession();if(!session)return null;
+  for(const[crop,width]of[[.4,1600],[.0,1800]]){
+    const c=await toCanvas(file,crop,width,'gray',0);
+    const img=c.toDataURL('image/jpeg',.85).split(',')[1];
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
+    try{
+      const r=await fetch(window.RP_CONFIG.url+'/functions/v1/rp-scan',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:window.RP_CONFIG.key},body:JSON.stringify({image:img})});
+      if(!r.ok)return null;
+      const j=await r.json();const p=parseMRZ(j.text);
+      if(p&&(p.valid||p.number))return{...p,raw:j.text};
+    }catch{return null}finally{clearTimeout(to)}
+  }
+  return null;
+}
 export const preload=()=>getWorker().catch(()=>{});
 export async function scanDocument(file,progress){
+  const fast=await remote(file);if(fast)return fast;
   const w=await getWorker(progress);
   const tries=[[.58,1300,'adapt',0],[.5,1300,'bin',0],[.35,1600,'adapt',0],[.0,1800,'adapt',0],[.0,1800,'adapt',90],[.0,1800,'adapt',270],[.0,1800,'adapt',180]];
   const t0=Date.now();
