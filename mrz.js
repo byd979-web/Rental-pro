@@ -105,6 +105,17 @@ async function toCanvas(file,crop,width,mode,rot){
   g.putImageData(im,0,0);return c;
 }
 // Расм файлидан MRZ ўқиш. Бир нечта кесим, ўлчам, ишлов ва бурилишни синайди.
+export async function remoteText(file,crop=0,width=1800,rot=0){
+  const sb=window.RPDB&&window.RPDB.sb;if(!sb)return null;
+  const{data:{session}}=await sb.auth.getSession();if(!session)return null;
+  const c=await toCanvas(file,crop,width,'gray',rot);
+  const img=c.toDataURL('image/jpeg',.85).split(',')[1];
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(window.RP_CONFIG.url+'/functions/v1/rp-scan',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:window.RP_CONFIG.key},body:JSON.stringify({image:img})});
+    if(!r.ok)return null;const j=await r.json();return j.text||'';
+  }catch{return null}finally{clearTimeout(to)}
+}
 async function remote(file){
   const sb=window.RPDB&&window.RPDB.sb;if(!sb)return null;
   const{data:{session}}=await sb.auth.getSession();if(!session)return null;
