@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v11"></script>
+<script src="backend.js?v12"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -319,7 +319,7 @@ function carCard(v,R){
 const fileList=link=>list('documents').filter(d=>!d.void&&d.link===link&&/^[\w-]+$/.test(d.asset)).sort((a,b)=>(b.ts||0)-(a.ts||0));
 const thumb=d=>/\.(jpe?g|png|webp)$/i.test(d.name)?`<img src="${B(d.asset)}" alt="" class="th">`:`<span class="th pdf">PDF</span>`;
 const DKINDS=[['Паспорт','Паспорт юклаш'],['Гувоҳнома','Гувоҳнома юклаш'],['Шартнома','Шартнома (PDF)'],['Бошқа','Бошқа файл']];
-const SCAN='<label class="up scan">📷 Паспорт / ID расмини сканерлаш<input type="file" accept="image/*" hidden data-scan></label><small>Расмдаги пастки машина ўқийдиган (MRZ) қаторлардан маълумот ўзи тўлади. Лотин ҳарфида чиқади, текшириб тузатинг.</small>';
+const SCAN='<label class="up scan">📷 Камерада суратга олиш<input type="file" accept="image/*" capture="environment" hidden data-scan></label> <label class="up scan">🖼 Галереядан танлаш<input type="file" accept="image/*" hidden data-scan></label><small>Расмдаги пастки машина ўқийдиган (MRZ) қаторлардан маълумот ўзи тўлади. Лотин ҳарфида чиқади, текшириб тузатинг.</small>';
 const DF=()=>SCAN+F('Ф.И.Ш.','name')+F('Телефон','phone','tel')+'<b>Паспорт</b>'+F('Паспорт / ID карта серия ва рақами','passport','text','required placeholder="AA 1234567"')+F('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"')+F('Ким томонидан берилган','issuedBy','text','')+F('Берилган сана','issued','date','')+F('Туғилган сана','birth','date','')+F('Доимий яшаш манзили (прописка)','home','text','')+'<b>Ҳайдовчилик гувоҳномаси</b>'+F('Гувоҳнома рақами','license','text','')+F('Тоифаси','cat','text','placeholder="B"')+F('Амал қилиш муддати','licenseUntil','date','')+F('Изоҳ','note','text','')+'<small>Сақлагандан кейин паспорт расми ва PDF файлларни юклаш тугмалари чиқади.</small>';
 function drivers(){
  const L=list('drivers').filter(d=>!d.void&&hit([d.name,d.phone,d.passport,d.license].join(' '))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -331,7 +331,7 @@ function driver(){
  return `<p>${act('p','drivers','Орқага')}</p><h1>${esc(d.name)}</h1><small>${tel(d.phone)}</small><div class="two">${card('Кимлиги',info+act('edit','drivers:'+dsel,'Таҳрирлаш'))}${docsCard('d:'+dsel,DKINDS)}${card('Ижара тарихи',R.map(r=>row(esc(vname(r.vehicle)),esc(r.from+' / '+(r.end||r.to||'давом этмоқда')),money(rtotal(r)),rdebt(r)?'<span class="r">Қарз '+num(rdebt(r))+'</span>':'Тўланган')).join('')||empty('Ҳали ижара олмаган.'))}</div>`;
 }
 function docsCard(link,kinds=[['Паспорт','Паспорт юклаш'],['Шартнома','Шартнома юклаш'],['Бошқа','Бошқа файл']]){
- return card('Ҳужжатлар',`<div class="carbtn">${kinds.map(([k,t])=>`<label class="up">${t}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-up="${esc(link)}" data-kind="${k}" hidden></label>`).join('')}</div>`+(fileList(link).map(d=>row(`<a href="${B(d.asset)}" target="_blank" rel="noopener">${thumb(d)}</a>`+esc(d.kind||'Файл'),esc(d.name+', '+d.date),`<a href="${B(d.asset)}" target="_blank" rel="noopener">Очиш</a>`,`<button data-t="documents" data-void="${esc(d.id)}">${armed===d.id?'Тасдиқлайсизми?':'Ўчириш'}</button>`)).join('')||empty('Ҳали файл юкланмаган.')));
+ return card('Ҳужжатлар',`<div class="carbtn">${kinds.map(([k,t])=>`<label class="up">${t}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-up="${esc(link)}" data-kind="${k}" hidden></label><label class="up">📷<input type="file" accept="image/*" capture="environment" data-up="${esc(link)}" data-kind="${k}" hidden></label>`).join('')}</div>`+(fileList(link).map(d=>row(`<a href="${B(d.asset)}" target="_blank" rel="noopener">${thumb(d)}</a>`+esc(d.kind||'Файл'),esc(d.name+', '+d.date),`<a href="${B(d.asset)}" target="_blank" rel="noopener">Очиш</a>`,`<button data-t="documents" data-void="${esc(d.id)}">${armed===d.id?'Тасдиқлайсизми?':'Ўчириш'}</button>`)).join('')||empty('Ҳали файл юкланмаган.')));
 }
 async function upDoc(inp){const fs=[...inp.files];for(const f of fs)await upOne(inp,f)}
 async function upOne(inp,file){
@@ -442,7 +442,7 @@ const pages={
  calendar:['Календарь',calendar],
  reports:['Ҳисобот',reports],
  files:['Ҳужжатлар',files],
- settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${form('settings','Доллар курси',F('1 USD неча сўм (Марказий банк курси)','rate','number',`required value="${rate()||''}"`)+F('Сана','date','date',`required value="${today}"`))}${form('brand','Илова номи',F('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`))}${form('categories','Янги категория',F('Номи','name')+S_('Тури','kind',[['in','Кирим'],['out','Чиқим']])+`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${form('bot','Telegram бот эслатмалари',ONOFF('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false)+ONOFF('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false)+`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 11 (08.12.2026)</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}</div>`]
+ settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${form('settings','Доллар курси',F('1 USD неча сўм (Марказий банк курси)','rate','number',`required value="${rate()||''}"`)+F('Сана','date','date',`required value="${today}"`))}${form('brand','Илова номи',F('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`))}${form('categories','Янги категория',F('Номи','name')+S_('Тури','kind',[['in','Кирим'],['out','Чиқим']])+`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${form('bot','Telegram бот эслатмалари',ONOFF('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false)+ONOFF('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false)+`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 12 (08.12.2026)</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}</div>`]
 };
 let sig='';
 function render(){
@@ -503,7 +503,7 @@ document.addEventListener('change',async e=>{
  const f=inp.closest('form'),file=inp.files[0];inp.value='';
  msg('Ҳужжат ўқилмоқда… (биринчи марта 10–20 сония кетиши мумкин)');scrollTo(0,0);
  try{
-  const{scanDocument,fullName}=await import('./mrz.js?v11');
+  const{scanDocument,fullName}=await import('./mrz.js?v12');
   const r=await scanDocument(file);
   if(!r){msg('Ҳужжатдан маълумот ўқиб бўлмади. Расмни равшанроқ, пастки машина қаторлари (<<<<) кўринадиган қилиб олинг ёки қўлда киритинг.');return}
   const put=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
@@ -613,18 +613,18 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v11"></script>
-<script src="notif.js?v11"></script>
+<script src="report.js?v12"></script>
+<script src="notif.js?v12"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)};if(html.classList.contains('authed'))goEnter();
-import('./lock.js?v11').catch(e=>console.warn('lock',e));
+import('./lock.js?v12').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
-let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v11');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
+let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v12');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
 if(html.classList.contains('authed'))startBgOnce();
 document.addEventListener('rp-authed',startBgOnce,{once:true});
 // Telegram: ҳаптик (тебраниш) жавоби — «5D» ҳисси
@@ -632,7 +632,7 @@ document.addEventListener('rp-authed',startBgOnce,{once:true});
  if(hf&&html.classList.contains('tg')){document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('nav button,#thm,button,a.btn,summary');if(!t)return;try{t.closest('nav')?hf.selectionChanged():hf.impactOccurred(t.classList.contains('p')?'medium':'light')}catch{}},{passive:true,capture:true})}}
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)},{once:true});
 if(!html.classList.contains('tg')&&!html.classList.contains('authed')){
- try{const{startScene}=await import('./scene.js?v11');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
+ try{const{startScene}=await import('./scene.js?v12');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
 }
 if(!html.classList.contains('tg')&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.tilt,.hero,button.c');document.querySelectorAll('[data-tilted]').forEach(x=>{if(x!==el){x.style.removeProperty('--rx');x.style.removeProperty('--ry');delete x.dataset.tilted}});if(!el)return;const r=el.getBoundingClientRect(),k=el.classList.contains('tilt')?10:5;el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*k+'deg');el.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*k+'deg');el.dataset.tilted=1},{passive:true});
