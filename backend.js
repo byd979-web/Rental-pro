@@ -23,12 +23,13 @@
     finish(data.session);
   }
   window.onTelegramAuth=user=>{say('Кирилмоқда…');exchange({widget:user}).catch(e=>say(msg(e),true))};
-  const msg=e=>{const s=String(e&&e.message||e);return s==='not_allowed'?'Бу Telegram ҳисобига рухсат берилмаган.':s==='bad_signature'||s==='expired'?'Telegram маълумоти эскирган. Қайта уриниб кўринг.':'Кириб бўлмади: '+s};
+  const msg=e=>{const s=String(e&&e.message||e);return s==='not_allowed'?'Бу Telegram ҳисобига ҳали рухсат берилмаган. Эгага сўров юборилди: у ботда тасдиқлагач, қайта очинг.':s==='bad_signature'||s==='expired'?'Telegram маълумоти эскирган. Қайта уриниб кўринг.':'Кириб бўлмади: '+s};
 
   async function init(){
     if(!C.url||!C.key||!window.supabase){say('Сайт ҳали созланмаган (config.js).',true);return}
     sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'rp-auth'}});
-    const{data:{session}}=await sb.auth.getSession();
+    let session=null;try{({data:{session}}=await sb.auth.getSession())}catch{}
+    if(!session&&!navigator.onLine){try{const raw=JSON.parse(localStorage.getItem('rp-auth')||'null');if(raw&&raw.user)session={user:raw.user}}catch{}}
     if(inTG){
       try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor(tg.colorScheme==='dark'?'#0c1322':'#f4f6fa')}catch{}
       const tid=tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
@@ -49,9 +50,18 @@
   // ---- db: Firestore'га ўхшаш кичик интерфейс, rp_docs жадвали устида ----
   const collOf=p=>String(p).split('/').pop();
   function emit(c){const docs=Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}));(subs[c]||[]).forEach(f=>{try{f({docs})}catch(e){console.error(e)}})}
-  async function loadColl(c){let all=[],from=0;
+  async function loadCollNet(c){let all=[],from=0;
     for(;;){const{data,error}=await sb.from('rp_docs').select('id,data').eq('coll',c).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
     cache[c]=Object.fromEntries(all.map(r=>[r.id,r.data]))}
+  // Интернетсиз режим: охирги юкланган маълумот қурилмада сақланади ва фақат кўриш учун очилади
+  const snapKey=c=>'rp-snap-'+uid+'-'+c,H=document.documentElement;
+  async function loadColl(c){
+    try{await loadCollNet(c);try{localStorage.setItem(snapKey(c),JSON.stringify(cache[c]))}catch{};H.classList.remove('offline')}
+    catch(e){let s=null;try{s=localStorage.getItem(snapKey(c))}catch{}
+      if(s){cache[c]=JSON.parse(s);H.classList.add('offline');return}
+      throw e}}
+  addEventListener('online',()=>{H.classList.remove('offline');if(uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
+  addEventListener('offline',()=>H.classList.add('offline'));
   function live(){if(chan)return;
     chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
       const r=p.new&&p.new.coll?p.new:null;if(!r||!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe()}
