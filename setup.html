@@ -19,7 +19,7 @@ button{border:0;font-weight:700;color:#14213d;background:linear-gradient(135deg,
 </main>
 <script src="config.js"></script>
 <script>
-const M={ok:'Тайёр! Бот уланди ва унга «Очиш» тугмаси қўйилди. Энди Telegram'да @manzul_rentbot'ни очинг.',already_set:'Бот аллақачон уланган. Бу саҳифа энди керак эмас.',wrong_bot:'Бу токен @manzul_rentbot'га тегишли эмас ёки нотўғри.',bad_token:'Токен нотўғри кўринишда. У «рақамлар:ҳарфлар» шаклида бўлади.'};
+const M={ok:'Тайёр! Бот уланди ва унга «Очиш» тугмаси қўйилди. Энди Telegram’да @manzul_rentbot’ни очинг.',already_set:'Бот аллақачон уланган. Бу саҳифа энди керак эмас.',wrong_bot:'Бу токен @manzul_rentbot’га тегишли эмас ёки нотўғри.',bad_token:'Токен нотўғри кўринишда. У «рақамлар:ҳарфлар» шаклида бўлади.'};
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const b=document.getElementById('b'),m=document.getElementById('m'),t=document.getElementById('t');b.disabled=true;m.className='';m.textContent='Текширилмоқда…';
  try{const r=await fetch(RP_CONFIG.url+'/functions/v1/rp-auth',{method:'POST',headers:{'content-type':'application/json',apikey:RP_CONFIG.key},body:JSON.stringify({setupToken:t.value.trim()})});const j=await r.json().catch(()=>({}));
   if(r.ok){m.className='ok';m.textContent=M.ok;t.value='';t.disabled=true;return}
