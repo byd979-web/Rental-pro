@@ -8,8 +8,11 @@
   const $=s=>document.querySelector(s);
   const say=(t,bad)=>{const m=$('#lmsg');if(m){m.textContent=t;m.className=bad?'bad':''}};
 
-  function finish(session){
+  async function finish(session){
     uid=session.user.id;
+    // умумий иш майдони: рухсат берилган ходимлар эганинг маълумотини кўради
+    const wk='rp-ws-'+session.user.id;
+    try{const{data}=await sb.rpc('rp_ws');if(data){uid=data;localStorage.setItem(wk,data)}}catch{const c=localStorage.getItem(wk);if(c)uid=c}
     document.documentElement.classList.add('authed');
     document.dispatchEvent(new Event('rp-authed'));
     doneFn();
