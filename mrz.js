@@ -42,6 +42,26 @@ export function parseMRZ(text){
   }
   return null;
 }
+
+// ID карта ОЛД томони (MRZ йўқ): Familiyasi/Surname, Ismi/Given name, Tug'ilgan sanasi, Karta raqami
+export function parseFront(text){
+  const T=String(text||'').replace(/\r/g,''),lines=T.split('\n').map(l=>l.trim()).filter(Boolean);
+  const up=l=>/^[A-Z'ʻ‘`-]{2,}(\s[A-Z'ʻ‘`-]{2,})*$/.test(l.replace(/[.,]/g,''));
+  const after=re=>{const i=lines.findIndex(l=>re.test(l));if(i<0)return'';
+    const same=lines[i].replace(/^.*?(surname|given name\(?s?\)?|name\(s\))[\s\/):]*/i,'').trim();
+    if(same&&up(same))return same;
+    for(let j=i+1;j<Math.min(i+3,lines.length);j++)if(up(lines[j])&&!/(SURNAME|GIVEN|PATRONYMIC|BIRTH|ISSUE|EXPIRY|SEX|CITIZEN)/.test(lines[j]))return lines[j];return''};
+  const surname=after(/familiya|surname/i),given=after(/ismi|given\s*name/i);
+  const nm=T.toUpperCase().match(/\b([A-Z]{2})\s?(\d{7})\b/);
+  const dates=[...T.matchAll(/(\d{2})[.,](\d{2})[.,](\d{4})/g)].map(m=>({i:m.index,v:`${m[3]}-${m[2]}-${m[1]}`}));
+  const bi=T.search(/birth|tug.?ilgan/i);
+  const birth=(bi>=0?dates.find(d=>d.i>bi):null)?.v||(dates[0]?.v||'');
+  const ei=T.search(/expiry|amal\s*qilish/i);
+  const expiry=(ei>=0?dates.find(d=>d.i>ei):null)?.v||'';
+  if(!(nm||surname))return null;
+  if(!surname&&!nm)return null;
+  return{type:'front',country:'UZB',surname,given,number:nm?nm[1]+' '+nm[2]:'',birth,expiry,pinfl:'',valid:false};
+}
 const cap=s=>s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 export const fullName=r=>cap([r.surname,r.given].filter(Boolean).join(' '));
 
@@ -97,6 +117,7 @@ async function remote(file){
       if(!r.ok)return null;
       const j=await r.json();const p=parseMRZ(j.text);
       if(p&&(p.valid||p.number))return{...p,raw:j.text};
+      const fr=crop===0?parseFront(j.text):null;if(fr&&fr.surname&&fr.number)return{...fr,raw:j.text};
     }catch{return null}finally{clearTimeout(to)}
   }
   return null;
