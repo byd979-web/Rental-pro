@@ -108,8 +108,8 @@ async function toCanvas(file,crop,width,mode,rot){
 async function remote(file){
   const sb=window.RPDB&&window.RPDB.sb;if(!sb)return null;
   const{data:{session}}=await sb.auth.getSession();if(!session)return null;
-  for(const[crop,width]of[[.4,1600],[.0,1800]]){
-    const c=await toCanvas(file,crop,width,'gray',0);
+  for(const[crop,width,rot]of[[.4,1600,0],[.0,1800,0],[.0,1800,90],[.0,1800,270]]){
+    const c=await toCanvas(file,crop,width,'gray',rot);
     const img=c.toDataURL('image/jpeg',.85).split(',')[1];
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
     try{
