@@ -59,22 +59,38 @@ async function getWorker(progress){
     worker=w;return w})();
   return loading;
 }
-async function toCanvas(file,crop,width){
+async function toCanvas(file,crop,width,mode,rot){
   const bmp=await createImageBitmap(file);
-  const sy=Math.floor(bmp.height*crop),sh=bmp.height-sy;
-  const sc=width/bmp.width,c=document.createElement('canvas');c.width=width;c.height=Math.round(sh*sc);
-  const g=c.getContext('2d');g.drawImage(bmp,0,sy,bmp.width,sh,0,0,c.width,c.height);
-  const im=g.getImageData(0,0,c.width,c.height),d=im.data;let lo=255,hi=0;
-  for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=y;if(y<lo)lo=y;if(y>hi)hi=y}
+  const r90=rot===90||rot===270,BW=r90?bmp.height:bmp.width,BH=r90?bmp.width:bmp.height;
+  const full=document.createElement('canvas');full.width=BW;full.height=BH;
+  const fg=full.getContext('2d');fg.translate(BW/2,BH/2);fg.rotate(rot*Math.PI/180);fg.drawImage(bmp,-bmp.width/2,-bmp.height/2);
+  const sy=Math.floor(BH*crop),sh=BH-sy;
+  const sc=width/BW,c=document.createElement('canvas');c.width=width;c.height=Math.round(sh*sc);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(full,0,sy,BW,sh,0,0,c.width,c.height);
+  const im=g.getImageData(0,0,c.width,c.height),d=im.data,n=c.width*c.height;
+  const Y=new Float32Array(n);let lo=255,hi=0;
+  for(let i=0,j=0;i<d.length;i+=4,j++){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];Y[j]=y;if(y<lo)lo=y;if(y>hi)hi=y}
   const k=255/Math.max(40,hi-lo);
-  for(let i=0;i<d.length;i+=4){const y=Math.max(0,Math.min(255,(d[i]-lo)*k));d[i]=d[i+1]=d[i+2]=y>150?255:y<90?0:y;d[i+3]=255}
+  if(mode==='adapt'){
+    // жойий (локал) чегара: ёруғлик нотекис бўлса ҳам ишлайди
+    const w=c.width,h=c.height,R=Math.max(12,Math.round(w/40)),I=new Float64Array((w+1)*(h+1));
+    for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=Y[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+row}}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);
+      const m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0));
+      const v=Y[y*w+x]<m-12?0:255,p=(y*w+x)*4;d[p]=d[p+1]=d[p+2]=v;d[p+3]=255}
+  }else{
+    for(let i=0,j=0;i<d.length;i+=4,j++){let y=Math.max(0,Math.min(255,(Y[j]-lo)*k));if(mode==='bin')y=y>150?255:y<90?0:y;d[i]=d[i+1]=d[i+2]=y;d[i+3]=255}
+  }
   g.putImageData(im,0,0);return c;
 }
-// Расм фayлидан MRZ ўқиш. Бир нечта кесим ва ўлчамни синайди.
+// Расм файлидан MRZ ўқиш. Бир нечта кесим, ўлчам, ишлов ва бурилишни синайди.
 export async function scanDocument(file,progress){
   const w=await getWorker(progress);
-  for(const[crop,width]of[[.55,1800],[.4,1800],[.0,2000],[.55,1300]]){
-    const c=await toCanvas(file,crop,width);
+  const tries=[[.55,1800,'bin',0],[.55,1800,'adapt',0],[.4,1800,'adapt',0],[.0,2200,'adapt',0],[.55,1400,'gray',0],[.0,2000,'bin',0],
+    [.0,2000,'adapt',90],[.0,2000,'adapt',270],[.0,2000,'adapt',180]];
+  for(const[crop,width,mode,rot]of tries){
+    const c=await toCanvas(file,crop,width,mode,rot);
     const{data}=await w.recognize(c);
     const r=parseMRZ(data.text);
     if(r&&(r.valid||r.number))return{...r,raw:data.text};
