@@ -25,6 +25,7 @@
   window.onTelegramAuth=user=>{say('Кирилмоқда…');exchange({widget:user}).catch(e=>say(msg(e),true))};
   const msg=e=>{const s=String(e&&e.message||e);return s==='not_allowed'?'Бу Telegram ҳисобига ҳали рухсат берилмаган. Эгага сўров юборилди: у ботда тасдиқлагач, қайта очинг.':s==='bad_signature'||s==='expired'?'Telegram маълумоти эскирган. Қайта уриниб кўринг.':'Кириб бўлмади: '+s};
 
+  window.RPDB={get sb(){return sb},get uid(){return uid}};
   async function init(){
     if(!C.url||!C.key||!window.supabase){say('Сайт ҳали созланмаган (config.js).',true);return}
     sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'rp-auth'}});
