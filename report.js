@@ -15,6 +15,25 @@ const REPCSS=`
 .rp-sheet table{width:100%;border-collapse:collapse;margin:6px 0}.rp-sheet th,.rp-sheet td{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left}.rp-sheet td:last-child,.rp-sheet th:last-child{text-align:right}
 .rp-sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.rp-sheet .lg{display:flex;align-items:center;gap:6px;font-size:12px}.rp-sheet .lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .rp-sheet .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.rp-sheet .kpi div{border:1px solid #ccc;border-radius:10px;padding:10px;text-align:center}.rp-sheet .kpi b{display:block;font-size:18px}
+
+.rp-sheet.rcpt{font-family:'Roboto Mono','DejaVu Sans Mono',ui-monospace,Menlo,monospace;color:#1a1a1a;font-size:12.5px;line-height:1.4;padding:5mm 4mm}
+.rp-sheet.rcpt .br{font-size:24px;font-weight:800;letter-spacing:.28em;margin:4px 0 6px;padding-left:.28em}
+.rp-sheet.rcpt .stars{letter-spacing:.35em;font-size:11px;font-weight:700}.rp-sheet.rcpt .per{font-size:20px;font-weight:800;margin:8px 0 2px}
+.rp-sheet.rcpt .ln{display:flex;align-items:baseline;gap:0}.rp-sheet.rcpt .ln i{flex:1;border-bottom:1.5px dotted #8a8a8a;margin:0 5px;transform:translateY(-3px);min-width:8px}
+.rp-sheet.rcpt .ln span:first-child{white-space:normal}.rp-sheet.rcpt .ln span:last-child{white-space:nowrap;font-weight:700}
+.rp-sheet.rcpt .ln.bold span{font-weight:800}.rp-sheet.rcpt .ln.big{font-size:14px;margin-top:6px}
+.rp-sheet.rcpt hr{border:0;margin:9px 0}.rp-sheet.rcpt hr.dash{border-top:1.5px dashed #9a9a9a}.rp-sheet.rcpt hr.dbl{border-top:4px double #1a1a1a}
+.rp-sheet.rcpt .lbl{font-weight:800;letter-spacing:.08em;margin-top:6px}.rp-sheet.rcpt .huge{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0}.rp-sheet.rcpt .unit{font-weight:800;font-size:15px}
+.rp-sheet.rcpt .mut{color:#777;font-size:11.5px}.rp-sheet.rcpt .h{font-weight:800;letter-spacing:.06em;text-align:center;margin:6px 0 8px}
+.rp-sheet.rcpt .cat{margin:6px 0}.rp-sheet.rcpt .cm{color:#777;font-size:11px;margin:1px 0 3px}.rp-sheet.rcpt .cb{height:6px;border:1px solid #1a1a1a;border-radius:3px;overflow:hidden}.rp-sheet.rcpt .cb b{display:block;height:100%;background:repeating-linear-gradient(45deg,#1a1a1a 0 2px,transparent 2px 5px)}
+.rp-sheet.rcpt .box{display:inline-block;border:2px solid #1a1a1a;padding:6px 14px;font-size:20px;font-weight:800}
+.rp-sheet.rcpt .feat{border:3px double #1a1a1a;padding:10px;text-align:center}.rp-sheet.rcpt .ft{font-weight:800;letter-spacing:.05em;font-size:11.5px}.rp-sheet.rcpt .fv{font-size:28px;font-weight:800;margin:4px 0}.rp-sheet.rcpt .fv small{font-size:13px}
+.rp-sheet.rcpt .ins{margin:3px 0}
+.rp-sheet.rcpt .stamp.ring{margin:6px auto;color:#2c4cc4;transform:rotate(-11deg);opacity:.9;mix-blend-mode:multiply}
+.rp-sheet.rcpt .sign{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin:10px 0 4px;color:#555}
+.rp-sheet.rcpt .code{letter-spacing:.3em;font-size:12px}.rp-sheet.rcpt .thanks{font-weight:800;letter-spacing:.06em;margin-top:8px}
+.rp-sheet.rcpt .tot{margin:2px 0}
+@media print{.rp-sheet.rcpt .stamp.ring{color:#000}.rp-sheet.rcpt .mut{color:#444}}
 `;
 const dmy=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
 const addD=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
@@ -30,7 +49,7 @@ function repRange(k){
 function repData(from,to){
  const O=ops().filter(o=>o.date>=from&&o.date<=to);
  const inc=O.filter(isIn),dep=O.filter(o=>o.kind==='in'&&o.type==='Депозит'),out=O.filter(o=>o.kind==='out');
- const grp=(a,f)=>Object.entries(a.reduce((m,o)=>{const k=f(o)||'—';m[k]=(m[k]||0)+(+o.amount||0);return m},{})).sort((a,b)=>b[1]-a[1]);
+ const grp=(a,f)=>Object.entries(a.reduce((m,o)=>{const k=f(o)||'—';const e=m[k]||(m[k]={v:0,n:0});e.v+=+o.amount||0;e.n++;return m},{})).map(([k,e])=>[k,e.v,e.n]).sort((a,b)=>b[1]-a[1]);
  const where=o=>{const p=o.property||D.contracts[o.contract]?.property;if(p&&D.properties[p])return D.properties[p].name;
   const v=o.vehicle||D.rentals[o.rental]?.vehicle;return v&&D.vehicles[v]?vname(v):''};
  const debtors=[];for(const c of list('contracts')){try{const s=state(c);if(s.debt>0)debtors.push({c,s})}catch{}}
@@ -41,7 +60,11 @@ function repData(from,to){
  else{let m=from.slice(0,7);while(m<=to.slice(0,7)){series.push({k:m,label:m.slice(5,7)+'.'+m.slice(2,4),in:0,out:0});const[y,mo]=m.split('-').map(Number);m=mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')}}
  const idx=new Map(series.map((s,i)=>[s.k,i]));
  for(const o of O){const s=series[idx.get(days<=62?o.date:o.date.slice(0,7))];if(!s)continue;if(isIn(o))s.in+=+o.amount||0;else if(o.kind==='out')s.out+=+o.amount||0}
- return{O,inc,dep,out,tin:sum(inc),tout:sum(out),tdep:sum(dep),byIn:grp(inc,o=>o.type),byOut:grp(out,o=>o.type),byWhere:grp(inc,where),debtors,series,days};
+ const pf=addD(from,-days),pt=addD(from,-1),prevOut=sum(ops().filter(o=>o.kind==='out'&&o.date>=pf&&o.date<=pt));
+ const soon=[];for(const c of list('contracts')){try{const st=state(c);if(st.next&&st.next>=today&&st.next<=addD(today,7)&&st.left>0)soon.push({c,s:st})}catch{}}
+ soon.sort((a,b)=>a.s.next.localeCompare(b.s.next));
+ const biggest=out.slice().sort((a,b)=>b.amount-a.amount)[0]||null;
+ return{O,inc,dep,out,tin:sum(inc),tout:sum(out),tdep:sum(dep),byIn:grp(inc,o=>o.type),byOut:grp(out,o=>o.type),byWhere:grp(inc,where),debtors,series,days,prevOut,soon,biggest};
 }
 const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+'M':n>=1e3?Math.round(n/1e3)+'k':String(Math.round(n));
 function barSVG(series,mono){
@@ -74,18 +97,64 @@ function stampSVG(size){
 const stamp=()=>new Date().toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const periodText=(a,b)=>a===b?dmy(a):dmy(a)+' — '+dmy(b);
 
-function receiptHTML(title,from,to,d){
- const L=(a,b)=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`;
- const blk=(t,arr,tot)=>arr.length?`<div class="sec">${t}</div>`+arr.map(([k,v])=>L(esc(k),num(v))).join('')+`<hr>`+L('Жами',num(tot))+'<hr>':'';
- return `<div class="ctr">${stampSVG(96)}<h3>${esc(brandName().toUpperCase())}</h3><div class="m">Ижара бошқаруви</div></div><hr class="d">
- <div class="ctr big">${esc(title.toUpperCase())}</div><div class="ctr">${periodText(from,to)}</div><div class="ctr m">Чоп этилди: ${stamp()}</div><hr class="d">
- ${blk('Кирим',d.byIn,d.tin)}${blk('Чиқим',d.byOut,d.tout)}
- ${d.byWhere.length?`<div class="sec">Объект/авто бўйича кирим</div>`+d.byWhere.slice(0,8).map(([k,v])=>L(esc(k),num(v))).join('')+'<hr>':''}
- ${L('<b>КИРИМ</b>',num(d.tin))}${L('<b>ЧИҚИМ</b>',num(d.tout))}<hr class="d">${L('<span class="big">СОФ ФОЙДА</span>',`<span class="big">${num(d.tin-d.tout)}</span>`)}<hr class="d">
- ${d.tdep?L('Депозит (ҳисобга кирмайди)',num(d.tdep)):''}${L('Операциялар сони',String(d.O.length))}
- ${d.days>1&&d.series.some(s=>s.in||s.out)?`<hr><div class="sec">Кирим / чиқим графиги</div>${barSVG(d.series,true)}<div class="m">■ кирим &nbsp; □ чиқим (сўм)</div>`:''}
- ${d.debtors.length?`<hr><div class="sec">Қарздорлар (${d.debtors.length})</div>`+d.debtors.slice(0,10).map(r=>L(esc(String(r.c.tenant).slice(0,22)),num(r.s.debt))).join('')+L('Жами қарз',num(d.debtors.reduce((s,r)=>s+r.s.debt,0))):''}
- <hr class="d"><div class="sign"><span>Кассир: ________</span>${stampSVG(70)}</div><div class="ctr m" style="margin-top:6px">Раҳмат! · ${esc(brandName())}</div>`;
+const WD=['Як','Ду','Се','Чо','Па','Жу','Ша'];
+const pct=(v,t)=>t?Math.round(100*v/t):0;
+const rcptNo=(from,to,d)=>{let h=0;for(const ch of from+to+d.tin+'|'+d.tout+'|'+d.O.length)h=(h*31+ch.charCodeAt(0))>>>0;return from.slice(5,7)+from.slice(8)+'-'+String(h%100000).padStart(5,'0')};
+function barcodeSVG(code){
+ let x=0,bars='';const seed=[...code].map(c=>c.charCodeAt(0));
+ for(let i=0;i<46;i++){const w=1+((seed[i%seed.length]+i*7)%4);if(i%2===0)bars+=`<rect x="${x}" y="0" width="${w}" height="50" fill="currentColor"/>`;x+=w+1}
+ return `<svg viewBox="0 0 ${x} 50" preserveAspectRatio="none" style="width:70%;height:46px;display:block;margin:6px auto 2px">${bars}</svg>`;
+}
+function rhythmSVG(series,weekly){
+ const w=520,h=150,T=8,B=22,n=series.length,gw=w/n,bw=Math.max(3,Math.min(46,gw*.72)),ch=h-T-B,max=Math.max(1,...series.map(s=>s.out)),top=series.reduce((m,s,i)=>s.out>series[m].out?i:m,0),id='h'+Math.random().toString(36).slice(2,6);
+ let g=`<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#faf8f2"/><line x1="0" y1="0" x2="0" y2="5" stroke="#1a1a1a" stroke-width="2.2"/></pattern></defs>`;
+ const every=weekly?1:Math.ceil(n/10);
+ series.forEach((s,i)=>{const x=i*gw+(gw-bw)/2,hh=Math.max(s.out?3:0,ch*s.out/max);
+  g+=`<rect x="${x}" y="${T+ch-hh}" width="${bw}" height="${hh}" fill="${i===top&&s.out?'#1a1a1a':`url(#${id})`}" stroke="#1a1a1a" stroke-width="1.4"/>`;
+  if(i%every===0){const lab=weekly?WD[new Date(s.k+'T00:00:00Z').getUTCDay()]:s.label.slice(0,2);g+=`<text x="${x+bw/2}" y="${h-6}" font-size="13" text-anchor="middle" fill="#555" ${i===top?'font-weight="800"':''}>${lab}</text>`}});
+ g+=`<line x1="0" x2="${w}" y1="${T+ch}" y2="${T+ch}" stroke="#1a1a1a" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="Харажат ритми">${g}</svg>`;
+}
+function ringStamp(period,size){
+ const id='rs'+Math.random().toString(36).slice(2,6),nm=esc(brandName().toUpperCase()),txt=`${nm} · ${esc(period)} · ҲИСОБОТ · `;
+ return `<svg class="stamp ring" viewBox="0 0 160 160" width="${size}" height="${size}" aria-hidden="true"><defs><path id="${id}" d="M 80,80 m -62,0 a 62,62 0 1,1 124,0 a 62,62 0 1,1 -124,0"/></defs>
+ <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="80" cy="80" r="46" fill="none" stroke="currentColor" stroke-width="2.4"/>
+ <text font-size="12.5" font-weight="800" letter-spacing="1.2" fill="currentColor"><textPath href="#${id}" textLength="388" lengthAdjust="spacing">${txt}${txt}</textPath></text>
+ <path d="M80 48 l4.6 9.4 10.3 1.5 -7.5 7.3 1.8 10.3 -9.2 -4.9 -9.2 4.9 1.8 -10.3 -7.5 -7.3 10.3 -1.5z" fill="currentColor"/>
+ <text x="80" y="98" font-size="19" font-weight="900" text-anchor="middle" fill="currentColor">${esc(brandName().trim().charAt(0).toUpperCase())}Р</text>
+ <text x="80" y="113" font-size="9" font-weight="800" letter-spacing="1" text-anchor="middle" fill="currentColor">ТАСДИҚЛАНДИ</text></svg>`;
+}
+function receiptHTML(title,from,to,d,kind){
+ const ln=(a,b,cls='')=>`<div class="ln ${cls}"><span>${a}</span><i></i><span>${b}</span></div>`;
+ const kindWord={d:'КУН ЧЕКИ',w:'ҲАФТА ЧЕКИ',m:'ОЙ ЧЕКИ',c:'ДАВР ЧЕКИ'}[kind]||'ЧЕК';
+ const dtitle=from===to?dmy(from):dmy(from)+' — '+dmy(to);
+ const cats=d.byOut.map(([k,v,n])=>`<div class="cat">${ln(esc(k),num(v))}<div class="cm">${n} та амал · ${pct(v,d.tout)}%</div><div class="cb"><b style="width:${Math.max(2,pct(v,d.tout))}%"></b></div></div>`).join('');
+ const incs=d.byIn.map(([k,v,n])=>ln(esc(k)+` <small>(${n})</small>`,num(v))).join('');
+ const dailyList=d.days===1?d.out.slice().sort((a,b)=>b.amount-a.amount).slice(0,12).map(o=>ln(esc(String(o.note||o.type).slice(0,22)),num(o.amount))).join(''):'';
+ const totalDebt=d.debtors.reduce((s,r)=>s+r.s.debt,0);
+ const chg=d.prevOut?Math.round(100*(d.tout-d.prevOut)/d.prevOut):null;
+ const topCat=d.byOut[0];
+ const dayMax=d.days>1?d.series.reduce((m,x)=>x.out>m.out?x:m,d.series[0]):null;
+ return `<div class="ctr"><div class="br">${esc(brandName().toUpperCase())}</div><div class="stars">* * * ${kindWord} * * *</div><div class="per">${dtitle}</div></div><hr class="dash">
+ <div class="meta">${ln('ЧЕК №',rcptNo(from,to,d))}${ln('ДАВР',from===to?dmy(from):dmy(from).slice(0,5)+' — '+dmy(to).slice(0,5))}${ln('ЧОП ЭТИЛДИ',stamp())}${ln('АМАЛЛАР',String(d.O.length))}</div><hr class="dbl">
+ <div class="ctr lbl">${d.tout?'ЖАМИ ЧИҚИМ':'ЖАМИ КИРИМ'}</div><div class="ctr huge">${num(d.tout||d.tin)}</div><div class="ctr unit">сўм</div>
+ ${d.days>1&&d.tout?`<div class="ctr mut">кунига ўртача ${num(d.tout/d.days)} сўм</div>`:''}<hr class="dash">
+ <div class="tot">${ln('КИРИМ',num(d.tin))}${ln('ЧИҚИМ',num(d.tout))}${ln(d.tin>=d.tout?'ФОЙДА':'ЗАРАР',num(Math.abs(d.tin-d.tout)),'bold')}</div>
+ ${d.tdep?`<div class="mut">Депозит (ҳисобга кирмайди): ${num(d.tdep)}</div>`:''}<hr class="dash">
+ ${chg!==null&&d.tout?`<div class="ctr"><span class="box">${chg>=0?'↑':'↓'} ${Math.abs(chg)}% ${chg>=0?'КЎП':'КАМ'}</span></div><div class="ctr mut" style="margin-top:4px">олдинги даврга нисбатан (${num(d.prevOut)})</div><hr class="dash">`:''}
+ ${incs?`<div class="h">КИРИМ ТУРЛАРИ</div>${incs}<hr class="dash">`:''}
+ ${cats?`<div class="h">НИМАГА ХАРАЖАТ БЎЛДИ</div>${cats}<hr class="dash">`:''}
+ ${dailyList?`<div class="h">ХАРАЖАТ ТАФСИЛОТИ</div>${dailyList}<hr class="dash">`:''}
+ ${d.biggest?`<div class="feat"><div class="ft">★ ЭНГ КАТТА ХАРАЖАТ ★</div><div class="fv">${num(d.biggest.amount)} <small>сўм</small></div><div class="mut">${esc(d.biggest.note||d.biggest.type)} · ${dmy(d.biggest.date).slice(0,5)}</div></div><hr class="dash">`:''}
+ ${d.days>1&&d.tout?`<div class="h">${d.days===7?'ҲАФТА РИТМИ':'ХАРАЖАТ РИТМИ'}</div>${rhythmSVG(d.series,d.days===7)}<div class="ins">▸ Энг қизғин кун: ${dayMax.k.length>7?dmy(dayMax.k):dayMax.k.slice(5,7)+'.'+dayMax.k.slice(0,4)} — ${num(dayMax.out)} сўм</div>${topCat?`<div class="ins">▸ Харажатнинг ${pct(topCat[1],d.tout)}% и «${esc(topCat[0])}» га кетди</div>`:''}<hr class="dash">`:(topCat?`<div class="ins">▸ Харажатнинг ${pct(topCat[1],d.tout)}% и «${esc(topCat[0])}» га кетди</div><hr class="dash">`:'')}
+ ${d.byWhere.length?`<div class="h">КИРИМ ОБЪЕКТЛАР БЎЙИЧА</div>${d.byWhere.slice(0,8).map(([k,v])=>ln(esc(k),num(v))).join('')}<hr class="dash">`:''}
+ <div class="h">ҚАРЗДОРЛАР${d.debtors.length?` (${d.debtors.length})`:''}</div>
+ ${d.debtors.length?d.debtors.slice(0,15).map(r=>`<div class="cat">${ln(esc(String(r.c.tenant).slice(0,24)),num(r.s.debt),'bold')}<div class="cm">${esc(D.properties[r.c.property]?.name||'')} · ${r.s.days} кун кечиккан</div></div>`).join('')+ln('ЖАМИ ҚАРЗ',num(totalDebt),'bold big'):'<div class="mut">Қарздор йўқ ✓</div>'}<hr class="dash">
+ ${d.soon.length?`<div class="h">ЯҚИН 7 КУНДА ТЎЛОВ</div>${d.soon.slice(0,8).map(r=>ln(esc(String(r.c.tenant).slice(0,18))+` <small>${dmy(r.s.next).slice(0,5)}</small>`,num(r.s.left))).join('')}<hr class="dash">`:''}
+ <div class="ctr">${ringStamp(kind==='d'?'КУНЛИК':kind==='w'?'ҲАФТАЛИК':kind==='m'?'ОЙЛИК':'ДАВР',138)}</div>
+ <div class="sign"><span>Кассир: ________</span><span>Раҳбар: ________</span></div><hr class="dash">
+ <div class="ctr">${barcodeSVG(rcptNo(from,to,d))}<div class="code">${rcptNo(from,to,d)}</div></div>
+ <div class="ctr thanks">РАҲМАТ! ${esc(brandName().toUpperCase())}</div><div class="ctr mut">ижара бошқаруви</div>`;
 }
 function a4HTML(title,from,to,d){
  const rows=a=>a.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v)} сўм</td></tr>`).join('')||'<tr><td colspan="2" class="m">Маълумот йўқ</td></tr>';
@@ -100,30 +169,115 @@ function a4HTML(title,from,to,d){
  <div class="sign"><span>Раҳбар: ______________</span><span>Кассир: ______________</span></div>`;
 }
 
-// ---- Тўлиқ экран ва чоп этиш ----
+// ---- Принтер экрани: чек тирқишдан босқичма-босқич чиқади ----
+const soundOn=()=>{try{return localStorage.getItem('rp-sound')!=='0'}catch{return true}};
+let sndCtx=null,hapT=0,feedT=0;
+function printSound(dur){
+ if(!soundOn())return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;sndCtx=sndCtx||new AC();const c=sndCtx;if(c.state==='suspended')c.resume();
+  const t0=c.currentTime+.02,st=t0+.18,N=Math.floor(c.sampleRate*(dur+.8));
+  const buf=c.createBuffer(1,N,c.sampleRate),dat=buf.getChannelData(0);for(let i=0;i<N;i++)dat[i]=Math.random()*2-1;
+  // 1) босиш шовқини: тез-тез узилувчи нуқта-нуқта «тр-р-р»
+  const src=c.createBufferSource();src.buffer=buf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.8;const g=c.createGain();g.gain.value=0;
+  src.connect(bp);bp.connect(g);g.connect(c.destination);
+  const rate=22,steps=Math.floor(dur*rate);
+  for(let i=0;i<steps;i++){const t=st+i/rate;g.gain.setValueAtTime(.07+Math.random()*.11,t);g.gain.setValueAtTime(.012,t+.55/rate);bp.frequency.setValueAtTime(1500+Math.random()*2200,t)}
+  g.gain.setValueAtTime(0,st+dur);src.start(t0);src.stop(st+dur+.1);
+  // 2) мотор ва ғижир: пасдан юқорига кўтарилувчи тонлар
+  const o=c.createOscillator(),of=c.createBiquadFilter(),og=c.createGain();o.type='sawtooth';of.type='bandpass';of.frequency.value=650;of.Q.value=2.2;
+  o.frequency.setValueAtTime(88,st);o.frequency.linearRampToValueAtTime(150,st+dur);og.gain.setValueAtTime(0,st);og.gain.linearRampToValueAtTime(.06,st+.25);og.gain.setValueAtTime(.06,st+dur-.1);og.gain.linearRampToValueAtTime(0,st+dur+.12);
+  o.connect(of);of.connect(og);og.connect(c.destination);o.start(st);o.stop(st+dur+.15);
+  for(let k=0;k<7;k++){const q=c.createOscillator(),qg=c.createGain(),tt=st+Math.random()*dur*.95,f0=1900+Math.random()*900;q.type='sine';q.frequency.setValueAtTime(f0,tt);q.frequency.exponentialRampToValueAtTime(f0*1.55,tt+.07);qg.gain.setValueAtTime(.022,tt);qg.gain.exponentialRampToValueAtTime(.0005,tt+.08);q.connect(qg);qg.connect(c.destination);q.start(tt);q.stop(tt+.09)}
+  // 3) бошланиш «бип» ва охирида қоғоз узилиши
+  const b=c.createOscillator(),bg=c.createGain();b.type='square';b.frequency.value=2100;bg.gain.setValueAtTime(.035,t0);bg.gain.setValueAtTime(0,t0+.09);b.connect(bg);bg.connect(c.destination);b.start(t0);b.stop(t0+.1);
+  const tr=c.createBufferSource();tr.buffer=buf;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const tg=c.createGain();tg.gain.setValueAtTime(.2,st+dur+.05);tg.gain.exponentialRampToValueAtTime(.001,st+dur+.22);tr.connect(hp);hp.connect(tg);tg.connect(c.destination);tr.start(st+dur+.05);tr.stop(st+dur+.25);
+ }catch(e){console.warn('sound',e)}
+}
+function printHaptic(dur){
+ clearInterval(hapT);const tgw=window.Telegram&&Telegram.WebApp,hf=tgw&&tgw.HapticFeedback;let n=0;
+ if(!hf&&navigator.vibrate){try{navigator.vibrate(Array.from({length:Math.floor(dur*8)},()=>[14,110]).flat())}catch{}return}
+ if(!hf)return;
+ hapT=setInterval(()=>{try{hf.impactOccurred('light')}catch{}if(++n>dur*9)clearInterval(hapT)},110);
+}
+const PRCSS=`
+#repov{position:fixed;inset:0;z-index:90;background:#101216;display:flex;flex-direction:column;color:#eee}#repov[hidden]{display:none}
+.pr-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:#23262d;border-radius:0 0 26px 26px;box-shadow:0 8px 30px #0008;position:relative;z-index:3}
+.pr-dot{width:12px;height:12px;border-radius:50%;background:#5ee08a;box-shadow:0 0 12px #5ee08a;animation:prblink 1.2s infinite}@keyframes prblink{50%{opacity:.35}}
+.pr-name{font-weight:700;letter-spacing:.32em;font-size:14px;color:#aab;flex:1;text-transform:uppercase}
+.pr-top button{background:none;border:0;color:#cfd3dc;font-size:20px;min-height:40px;width:40px;padding:0;border-radius:50%}
+.pr-slot{flex:none;height:12px;margin:-1px 14px 0;background:#000;border-radius:0 0 8px 8px;box-shadow:inset 0 -3px 6px #000,0 2px 0 #2c2f37;position:relative;z-index:3}
+.pr-scroll{flex:1;overflow:hidden;position:relative;z-index:1;-webkit-overflow-scrolling:touch;padding:0 16px}
+.pr-scroll.done{overflow:auto}
+.pr-paper{max-width:420px;margin:0 auto;background:#faf8f2;position:relative;transform:translateY(-105%);box-shadow:0 14px 40px #000a;padding-bottom:20px}
+.pr-paper.in{animation:rpfeed var(--dur,3s) steps(var(--steps,60),end) forwards}
+.pr-paper.static{transform:none}
+@keyframes rpfeed{from{transform:translateY(-105%)}to{transform:translateY(0)}}
+.pr-paper::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:14px;background:linear-gradient(-45deg,#101216 8px,transparent 0) 0 100%/16px 16px repeat-x,linear-gradient(45deg,#101216 8px,transparent 0) 0 100%/16px 16px repeat-x}
+.pr-paper .rp-sheet{width:auto;margin:0;box-shadow:none;background:transparent}
+.pr-end{height:40px}
+.pr-actions{flex:none;display:grid;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#101216 70%,transparent);position:relative;z-index:3;max-width:452px;width:100%;margin:0 auto}
+.pr-actions button{min-height:52px;border-radius:26px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.pr-actions .pri{background:#fff;color:#101216;border:0}.pr-actions .sec{background:transparent;color:#eee;border:1.5px solid #ffffff44}
+.pr-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pr-row button{min-height:46px!important;font-size:14px!important;padding:0 6px}
+#repov.a4{background:#e4e9f2;color:#000}#repov.a4 .pr-paper{max-width:210mm;transform:none;animation:none;box-shadow:0 12px 40px #0b1b3b33}#repov.a4 .pr-paper::after{display:none}
+#repov.a4 .pr-scroll{overflow:auto}
+html.repopen body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.pr-paper.in{animation:none;transform:none}}
+@media print{html.repopen body>*:not(#repov){display:none!important}html.repopen body{overflow:visible}
+ #repov{position:static;background:#fff;display:block;color:#000}.pr-top,.pr-slot,.pr-actions,.pr-end{display:none!important}
+ .pr-scroll{overflow:visible;padding:0}.pr-paper,.pr-paper.in{transform:none!important;animation:none!important;box-shadow:none;max-width:none;margin:0;background:#fff}.pr-paper::after{display:none}}
+`;
 function repEnsure(){
  let ov=document.getElementById('repov');if(ov)return ov;
- const st=document.createElement('style');st.textContent=REPCSS+`
- #repov{position:fixed;inset:0;z-index:90;background:#e4e9f2;overflow:auto;-webkit-overflow-scrolling:touch}#repov[hidden]{display:none}
- .rp-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid #d5dbe8}
- .rp-bar button{background:#122a54;color:#fff;border:0;font-weight:700;padding:0 16px;min-height:44px}.rp-bar button.alt{background:#fff;color:#122a54;border:1px solid #b9c4da}
- #repov .rp-sheet{margin:16px auto 40px;box-shadow:0 12px 40px #0b1b3b33}
- html.repopen body{overflow:hidden}
- @media print{html.repopen body>*:not(#repov){display:none!important}html.repopen body{overflow:visible}#repov{position:static;background:#fff;overflow:visible}.rp-bar{display:none!important}#repov .rp-sheet{margin:0;box-shadow:none}}`;
- document.head.append(st);
+ const st=document.createElement('style');st.textContent=REPCSS+PRCSS;document.head.append(st);
  ov=document.createElement('div');ov.id='repov';ov.hidden=true;
- ov.innerHTML='<div class="rp-bar"><button type="button" data-rp="print">🖨 Чоп этиш</button><button type="button" class="alt" data-rp="mode"></button><button type="button" class="alt" data-rp="file">⬇ Файл (HTML)</button><button type="button" class="alt" data-rp="close">✕ Ёпиш</button></div><div id="repdoc" class="rp-sheet"></div>';
+ ov.innerHTML=`<div class="pr-top"><span class="pr-dot"></span><span class="pr-name"></span><button type="button" data-rp="snd" aria-label="Овоз"></button><button type="button" data-rp="close" aria-label="Ёпиш">✕</button></div><div class="pr-slot"></div>
+ <div class="pr-scroll"><div class="pr-paper"><div id="repdoc" class="rp-sheet rcpt"></div></div><div class="pr-end"></div></div>
+ <div class="pr-actions"><button type="button" class="pri" data-rp="share">⤴ Чекни улашиш</button>
+ <div class="pr-row"><button type="button" class="sec" data-rp="again">↻ Қайта</button><button type="button" class="sec" data-rp="print">🖨 Принтер</button><button type="button" class="sec" data-rp="mode"></button></div></div>`;
  document.body.append(ov);return ov;
 }
-function repShow(){
- const ov=repEnsure(),doc=ov.querySelector('#repdoc');
+function repLabels(){
+ const ov=document.getElementById('repov');if(!ov)return;
+ ov.querySelector('.pr-name').textContent=brandName();
+ ov.querySelector('[data-rp=snd]').textContent=soundOn()?'🔊':'🔇';
+ ov.querySelector('[data-rp=mode]').textContent=repMode==='rcpt'?'📄 A4':'🧾 Чек';
+}
+function repShow(animate){
+ const ov=repEnsure(),doc=ov.querySelector('#repdoc'),paper=ov.querySelector('.pr-paper'),scroll=ov.querySelector('.pr-scroll');
+ clearTimeout(feedT);
  doc.className='rp-sheet '+repMode;doc.innerHTML=repHTML[repMode];
- ov.querySelector('[data-rp=mode]').textContent=repMode==='rcpt'?'📄 A4 кўриниш':'🧾 Чек (80 мм)';
+ ov.classList.toggle('a4',repMode==='a4');repLabels();
+ paper.classList.remove('in','static');scroll.classList.remove('done');scroll.scrollTop=0;paper.style.removeProperty('--dur');
+ if(repMode==='a4'||!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){paper.classList.add('static');scroll.classList.add('done');return}
+ const h=paper.offsetHeight,dur=Math.min(5.2,1.5+h/900),steps=Math.max(20,Math.round(dur*22));
+ paper.style.setProperty('--dur',dur+'s');paper.style.setProperty('--steps',steps);
+ void paper.offsetWidth;paper.classList.add('in');
+ printSound(dur);printHaptic(dur);
+ feedT=setTimeout(()=>scroll.classList.add('done'),dur*1000+150);
 }
 function openReport(k){
  const[from,to,title]=repRange(k),d=repData(from,to);
- repKind=k;repTitle=title;repHTML={rcpt:receiptHTML(title,from,to,d),a4:a4HTML(title,from,to,d)};repMode='rcpt';
- const ov=repEnsure();ov.hidden=false;document.documentElement.classList.add('repopen');repShow();ov.scrollTop=0;
+ repKind=k;repTitle=title;repData_=d;repRange_=[from,to];
+ repHTML={rcpt:receiptHTML(title,from,to,d,k),a4:a4HTML(title,from,to,d)};repMode='rcpt';
+ const ov=repEnsure();ov.hidden=false;document.documentElement.classList.add('repopen');repShow(true);
+}
+let repData_=null,repRange_=null;
+function repText(){
+ const d=repData_,[from,to]=repRange_;if(!d)return '';
+ const L=[`🧾 ${brandName()} · ${repTitle}`,from===to?dmy(from):dmy(from)+' — '+dmy(to),'',`Кирим: ${num(d.tin)} сўм`,`Чиқим: ${num(d.tout)} сўм`,`${d.tin>=d.tout?'Фойда':'Зарар'}: ${num(Math.abs(d.tin-d.tout))} сўм`];
+ if(d.byOut.length){L.push('','Нимага харажат:');d.byOut.slice(0,8).forEach(([k,v,n])=>L.push(`• ${k}: ${num(v)} (${pct(v,d.tout)}%)`))}
+ if(d.debtors.length){L.push('',`Қарздорлар (${d.debtors.length}):`);d.debtors.slice(0,12).forEach(r=>L.push(`• ${r.c.tenant}: ${num(r.s.debt)} сўм, ${r.s.days} кун`));L.push(`Жами қарз: ${num(d.debtors.reduce((s,r)=>s+r.s.debt,0))} сўм`)}
+ return L.join('\n');
+}
+async function repShare(){
+ const text=repText(),tgw=window.Telegram&&Telegram.WebApp;
+ try{
+  if(tgw&&document.documentElement.classList.contains('tg')){tgw.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/manzul_rentbot')+'&text='+encodeURIComponent(text));return}
+  if(navigator.share){await navigator.share({title:repTitle,text});return}
+  await navigator.clipboard.writeText(text);msg('Ҳисобот нусхаланди. Хоҳлаган жойга қўйинг.',true);
+ }catch(e){if(e&&e.name!=='AbortError')msg('Улашиб бўлмади.')}
 }
 function repPrint(){
  let st=document.getElementById('pgstyle');if(!st){st=document.createElement('style');st.id='pgstyle';document.head.append(st)}
@@ -135,21 +289,24 @@ async function repFile(){
  try{
   const dl=await window.claude?.use('downloads');if(!dl)throw 0;
   const page=repMode==='rcpt'?'@page{size:80mm auto;margin:0}':'@page{size:A4;margin:10mm}';
-  const html=`<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(repTitle)}</title><style>:root{--g:#138a5b;--r:#c9363e}body{margin:0;background:#fff}${REPCSS}${page}@media screen{.rp-sheet{margin:12px auto}}</style></head><body><div class="rp-sheet ${repMode}">${repHTML[repMode]}</div><script>setTimeout(function(){print()},500)<\/script></body></html>`;
+  const html=`<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(repTitle)}</title><style>:root{--g:#138a5b;--r:#c9363e}body{margin:0;background:#fff}${REPCSS}${page}.rp-sheet{margin:0 auto}@media screen{.rp-sheet.rcpt{max-width:420px}}</style></head><body><div class="rp-sheet ${repMode}">${repHTML[repMode]}</div><script>setTimeout(function(){print()},500)<\/script></body></html>`;
   await dl.save({filename:`hisobot-${repKind}-${today}.html`,data:html});
   msg('Файл тайёр. Очилган саҳифадан чоп этинг (Telegram’да браузерда очилади).',true);
  }catch{msg('Файлни сақлаб бўлмади.')}
 }
+function repClose(){const ov=document.getElementById('repov');if(ov)ov.hidden=true;document.documentElement.classList.remove('repopen');clearTimeout(feedT);clearInterval(hapT)}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-rep],[data-rp]');if(!b)return;
  if(b.dataset.rep){openReport(b.dataset.rep);return}
  const a=b.dataset.rp;
- if(a==='close'){const ov=document.getElementById('repov');if(ov)ov.hidden=true;document.documentElement.classList.remove('repopen')}
- else if(a==='mode'){repMode=repMode==='rcpt'?'a4':'rcpt';repShow()}
+ if(a==='close')repClose();
+ else if(a==='mode'){repMode=repMode==='rcpt'?'a4':'rcpt';repShow(false)}
+ else if(a==='again')repShow(true);
  else if(a==='print')repPrint();
- else if(a==='file')repFile();
+ else if(a==='share')repShare();
+ else if(a==='snd'){try{localStorage.setItem('rp-sound',soundOn()?'0':'1')}catch{};repLabels();if(soundOn())printSound(.6)}
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'){const ov=document.getElementById('repov');if(ov&&!ov.hidden){ov.hidden=true;document.documentElement.classList.remove('repopen')}}});
+addEventListener('keydown',e=>{if(e.key==='Escape')repClose()});
 
 // Ҳисоботлар саҳифасидаги график (танланган давр бўйича)
 function repCharts(){
