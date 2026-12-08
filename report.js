@@ -88,18 +88,17 @@ function donutHTML(items,mono){
 }
 function emblem(tx,ty,sc){
  const P=[[48,101],[20,97],[5,70],[18,33]],bz=t=>{const u=1-t,c=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];return[0,1].map(k=>c[0]*P[0][k]+c[1]*P[1][k]+c[2]*P[2][k]+c[3]*P[3][k])};
- let wheat='',cotton='',rays='';
- for(let i=0;i<9;i++){const t=.2+i*.1,[x,y]=bz(t),[x2,y2]=bz(t+.02),ang=Math.atan2(y2-y,x2-x)*180/Math.PI;
-  wheat+=`<ellipse cx="${x-2.6}" cy="${y}" rx="1.3" ry="3.4" transform="rotate(${ang-90-38} ${x} ${y})"/><ellipse cx="${x+2.6}" cy="${y}" rx="1.3" ry="3.4" transform="rotate(${ang-90+38} ${x} ${y})"/>`;
-  cotton+=`<circle cx="${x+(i%2?3.2:-3.2)}" cy="${y}" r="2.5"/>`}
- const [tx2,ty2]=bz(1);wheat+=`<ellipse cx="${tx2}" cy="${ty2-3}" rx="1.4" ry="3.6"/>`;cotton+=`<circle cx="${tx2}" cy="${ty2-2}" r="2.7"/>`;
- for(let k=-6;k<=6;k++){const a=k*13*Math.PI/180,x1=50+17*Math.sin(a),y1=52-17*Math.cos(a),xa=50+34*Math.sin(a-.05),ya=52-34*Math.cos(a-.05),xb=50+34*Math.sin(a+.05),yb=52-34*Math.cos(a+.05);rays+=`<path d="M${x1} ${y1}L${xa} ${ya}L${xb} ${yb}Z" opacity=".75"/>`}
+ let leaves='';
+ for(let i=0;i<9;i++){const t=.18+i*.1,[x,y]=bz(t),[x2,y2]=bz(t+.02),ang=Math.atan2(y2-y,x2-x)*180/Math.PI;
+  leaves+=`<ellipse cx="${x-3}" cy="${y}" rx="1.7" ry="4.2" transform="rotate(${ang-90-40} ${x} ${y})"/><ellipse cx="${x+3}" cy="${y}" rx="1.7" ry="4.2" transform="rotate(${ang-90+40} ${x} ${y})"/>`}
+ const [ex,ey]=bz(1);leaves+=`<ellipse cx="${ex}" cy="${ey-3}" rx="1.7" ry="4.4"/>`;
+ const wr=`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/></g>${leaves}`;
+ let sun='';for(let k=-4;k<=4;k++){const a=k*20*Math.PI/180;sun+=`<line x1="${50+24*Math.sin(a)}" y1="${60-24*Math.cos(a)}" x2="${50+31*Math.sin(a)}" y2="${60-31*Math.cos(a)}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`}
  return `<g transform="translate(${tx} ${ty}) scale(${sc})" fill="currentColor" stroke="none">
- <path d="M52.8 3.2A6 6 0 1 0 52.8 16A4.8 4.8 0 1 1 52.8 3.2Z"/><path d="M56 6.8l.8 1.9 2 .1-1.6 1.2.6 2-1.8-1.1-1.7 1.1.5-2-1.6-1.2 2-.1z"/>
- ${rays}
- <path d="M50 52" /><g transform="translate(19 31) scale(.62)">${humoBody()}</g>
- <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/></g>${wheat}
- <g transform="translate(100 0) scale(-1 1)"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/></g>${cotton}</g>
+ ${wr}<g transform="translate(100 0) scale(-1 1)">${wr}</g>${sun}
+ <path d="M50 4l3.1 6.4 7 1-5.1 4.9 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-4.9 7-1z" transform="translate(0 -1)"/>
+ <path fill-rule="evenodd" d="M50 36L22 60h6v26h44V60h6zM50 59a5.5 5.5 0 0 1 2.6 10.3L54 79h-8l1.4-9.7A5.5 5.5 0 0 1 50 59z"/>
+ <rect x="62" y="38" width="6" height="11"/>
  <path d="M30 100Q50 107 70 100L74 105Q50 113 26 105Z"/></g>`}
 function humoBody(){return `<path d="M46 30C34 22 18 20 2 24L10 28 3 33 13 36 7 42 18 43 14 49 28 46 30 52 40 44Z"/><path d="M54 30C66 22 82 20 98 24L90 28 97 33 87 36 93 42 82 43 86 49 72 46 70 52 60 44Z"/><ellipse cx="50" cy="38" rx="6" ry="10"/><circle cx="50" cy="24" r="4.6"/><path d="M54 23L61 25.5 54 28Z"/><path d="M47 20L44 14 50 18 54 13 53 20Z"/><path d="M45 46L39 64 47 58 50 68 53 58 61 64 55 46Z"/>`}
 function inkFilter(id){return `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="${Math.floor(Math.random()*90)+1}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 2.05" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`}
