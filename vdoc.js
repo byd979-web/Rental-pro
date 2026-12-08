@@ -12,7 +12,7 @@ export function parseVehicleDoc(text){
  else{m=flat.match(/\b(\d{2})\s?(\d{3})\s?([A-Z]{3})\b/);if(m)out.plate=`${m[1]} ${m[2]} ${m[3]}`}
  // VIN / кузов
  const noSp=flat.replace(/[^A-Z0-9 ]/g,' ');
- for(const s of [noSp,noSp.replace(/ /g,'')]){const r=s.match(/[A-HJ-NPR-Z0-9]{17}/g)||[];const g=r.find(x=>/[A-Z]/.test(x)&&/\d/.test(x));if(g){out.vin=g;break}}
+ for(const s of [noSp]){const r=s.match(/[A-HJ-NPR-Z0-9]{17}/g)||[];const g=r.find(x=>/[A-Z]/.test(x)&&/\d/.test(x));if(g){out.vin=g;break}}
  // йил (санадаги йилларни ҳисобга олмаймиз)
  const dated=flat.replace(/\d{1,2}[./-]\d{1,2}[./-]\d{4}/g,' ');
  const cy=new Date().getFullYear()+1;
