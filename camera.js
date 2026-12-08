@@ -3,7 +3,7 @@ function shoot(){return new Promise(async(res)=>{
  let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false})}catch(e){return res({err:e})}
  const w=document.createElement('div');
- w.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column';
+ w.id='camov';w.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column';
  w.innerHTML='<video playsinline autoplay muted style="flex:1;min-height:0;width:100%;object-fit:contain"></video><div style="display:flex;gap:12px;justify-content:center;padding:14px;background:#000"><button type="button" id="cx" style="padding:14px 22px;border-radius:12px;border:0;font-size:16px">Бекор</button><button type="button" id="cs" style="padding:18px 34px;border-radius:14px;border:0;font-size:18px;background:#e8c46a;font-weight:700;touch-action:manipulation">📸 Суратга олиш</button></div>';
  document.body.appendChild(w);
  const v=w.querySelector('video');v.srcObject=stream;
