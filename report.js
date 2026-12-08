@@ -86,15 +86,30 @@ function donutHTML(items,mono){
  const lg=top.map(([k,v],i)=>`<div class="lg"><i style="background:${col[i%col.length]}${mono?';border:1px solid #000':''}"></i><span>${esc(k)}: <b>${num(v)}</b> (${Math.round(100*v/tot)}%)</span></div>`).join('');
  return `<div style="display:flex;gap:12px;align-items:center"><svg viewBox="0 0 100 100" width="110" height="110" style="transform:rotate(-90deg);flex:none">${segs}</svg><div>${lg}</div></div>`;
 }
-function humo(tx,ty,sc){return `<g transform="translate(${tx} ${ty}) scale(${sc})" fill="currentColor"><path d="M46 30C34 22 18 20 2 24L10 28 3 33 13 36 7 42 18 43 14 49 28 46 30 52 40 44Z"/><path d="M54 30C66 22 82 20 98 24L90 28 97 33 87 36 93 42 82 43 86 49 72 46 70 52 60 44Z"/><ellipse cx="50" cy="38" rx="6" ry="10"/><circle cx="50" cy="24" r="4.6"/><path d="M54 23L61 25.5 54 28Z"/><path d="M47 20L44 14 50 18 54 13 53 20Z"/><path d="M45 46L39 64 47 58 50 68 53 58 61 64 55 46Z"/></g>`}
+function emblem(tx,ty,sc){
+ const P=[[48,101],[20,97],[5,70],[18,33]],bz=t=>{const u=1-t,c=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];return[0,1].map(k=>c[0]*P[0][k]+c[1]*P[1][k]+c[2]*P[2][k]+c[3]*P[3][k])};
+ let wheat='',cotton='',rays='';
+ for(let i=0;i<9;i++){const t=.2+i*.1,[x,y]=bz(t),[x2,y2]=bz(t+.02),ang=Math.atan2(y2-y,x2-x)*180/Math.PI;
+  wheat+=`<ellipse cx="${x-2.6}" cy="${y}" rx="1.3" ry="3.4" transform="rotate(${ang-90-38} ${x} ${y})"/><ellipse cx="${x+2.6}" cy="${y}" rx="1.3" ry="3.4" transform="rotate(${ang-90+38} ${x} ${y})"/>`;
+  cotton+=`<circle cx="${x+(i%2?3.2:-3.2)}" cy="${y}" r="2.5"/>`}
+ const [tx2,ty2]=bz(1);wheat+=`<ellipse cx="${tx2}" cy="${ty2-3}" rx="1.4" ry="3.6"/>`;cotton+=`<circle cx="${tx2}" cy="${ty2-2}" r="2.7"/>`;
+ for(let k=-6;k<=6;k++){const a=k*13*Math.PI/180,x1=50+17*Math.sin(a),y1=52-17*Math.cos(a),xa=50+34*Math.sin(a-.05),ya=52-34*Math.cos(a-.05),xb=50+34*Math.sin(a+.05),yb=52-34*Math.cos(a+.05);rays+=`<path d="M${x1} ${y1}L${xa} ${ya}L${xb} ${yb}Z" opacity=".75"/>`}
+ return `<g transform="translate(${tx} ${ty}) scale(${sc})" fill="currentColor" stroke="none">
+ <path d="M52.8 3.2A6 6 0 1 0 52.8 16A4.8 4.8 0 1 1 52.8 3.2Z"/><path d="M56 6.8l.8 1.9 2 .1-1.6 1.2.6 2-1.8-1.1-1.7 1.1.5-2-1.6-1.2 2-.1z"/>
+ ${rays}
+ <path d="M50 52" /><g transform="translate(19 31) scale(.62)">${humoBody()}</g>
+ <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/></g>${wheat}
+ <g transform="translate(100 0) scale(-1 1)"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/></g>${cotton}</g>
+ <path d="M30 100Q50 107 70 100L74 105Q50 113 26 105Z"/></g>`}
+function humoBody(){return `<path d="M46 30C34 22 18 20 2 24L10 28 3 33 13 36 7 42 18 43 14 49 28 46 30 52 40 44Z"/><path d="M54 30C66 22 82 20 98 24L90 28 97 33 87 36 93 42 82 43 86 49 72 46 70 52 60 44Z"/><ellipse cx="50" cy="38" rx="6" ry="10"/><circle cx="50" cy="24" r="4.6"/><path d="M54 23L61 25.5 54 28Z"/><path d="M47 20L44 14 50 18 54 13 53 20Z"/><path d="M45 46L39 64 47 58 50 68 53 58 61 64 55 46Z"/>`}
 function inkFilter(id){return `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="${Math.floor(Math.random()*90)+1}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 2.05" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`}
 function stampSVG(size){
  const id='st'+Math.random().toString(36).slice(2,7),nm=esc(brandName().toUpperCase());
  return `<svg class="stamp" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true" style="transform:rotate(-7deg)"><defs>${inkFilter(id+'f')}<path id="${id}t" d="M 24,60 A 36,36 0 0 1 96,60"/><path id="${id}b" d="M 16,60 A 44,44 0 0 0 104,60"/></defs><g filter="url(#${id}f)">
- <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="51" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="60" cy="60" r="27" fill="none" stroke="currentColor" stroke-width="1.5"/>
+ <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="51" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="60" cy="60" r="32" fill="none" stroke="currentColor" stroke-width="1.5"/>
  <text font-size="${nm.length>12?8.5:11}" font-weight="800" letter-spacing="1" fill="currentColor" text-anchor="middle"><textPath href="#${id}t" startOffset="50%">${nm}</textPath></text>
  <text font-size="8.5" font-weight="700" letter-spacing="1.5" fill="currentColor" text-anchor="middle"><textPath href="#${id}b" startOffset="50%">ИЖАРА БОШҚАРУВИ</textPath></text>
- ${humo(44,38,.32)}<text x="60" y="74" font-size="7" font-weight="800" text-anchor="middle" fill="currentColor">МАНЗУЛ</text></g></svg>`;
+ ${emblem(42.5,27,.35)}<text x="60" y="79" font-size="6.6" font-weight="900" text-anchor="middle" fill="currentColor">МАНЗУЛ</text><text x="60" y="86.5" font-size="4.6" font-weight="800" text-anchor="middle" fill="currentColor" textLength="27" lengthAdjust="spacingAndGlyphs">ТАСДИҚЛАНДИ</text></g></svg>`;
 }
 const stamp=()=>new Date().toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const periodText=(a,b)=>a===b?dmy(a):dmy(a)+' — '+dmy(b);
@@ -120,11 +135,11 @@ function rhythmSVG(series,weekly){
 function ringStamp(period,size){
  const id='rs'+Math.random().toString(36).slice(2,6),nm=esc(brandName().toUpperCase()),txt=`${nm} · ${esc(period)} · ҲИСОБОТ · `;
  return `<svg class="stamp ring" viewBox="0 0 160 160" width="${size}" height="${size}" aria-hidden="true" style="transform:rotate(-8deg)"><defs>${inkFilter(id+'f')}<path id="${id}" d="M 80,80 m -62,0 a 62,62 0 1,1 124,0 a 62,62 0 1,1 -124,0"/></defs><g filter="url(#${id}f)">
- <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="80" cy="80" r="46" fill="none" stroke="currentColor" stroke-width="2.4"/>
+ <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="80" cy="80" r="52" fill="none" stroke="currentColor" stroke-width="2.4"/>
  <text font-size="12.5" font-weight="800" letter-spacing="1.2" fill="currentColor"><textPath href="#${id}" textLength="388" lengthAdjust="spacing">${txt}${txt}</textPath></text>
- ${humo(56,46,.48)}
- <text x="80" y="100" font-size="14" font-weight="900" letter-spacing=".5" text-anchor="middle" fill="currentColor">МАНЗУЛ</text>
- <text x="80" y="112" font-size="6.6" font-weight="800" letter-spacing="1" text-anchor="middle" fill="currentColor">ТАСДИҚЛАНДИ</text></g></svg>`;
+ ${emblem(52,24,.56)}
+ <text x="80" y="102" font-size="13" font-weight="900" letter-spacing=".4" text-anchor="middle" fill="currentColor">МАНЗУЛ</text>
+ <text x="80" y="113" font-size="7" font-weight="800" text-anchor="middle" fill="currentColor" textLength="64" lengthAdjust="spacingAndGlyphs">ТАСДИҚЛАНДИ</text></g></svg>`;
 }
 function receiptHTML(title,from,to,d,kind){
  const ln=(a,b,cls='')=>`<div class="ln ${cls}"><span>${a}</span><i></i><span>${b}</span></div>`;

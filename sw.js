@@ -1,6 +1,6 @@
 // Rental Pro — service worker: илова қобиғи интернетсиз ҳам очилади.
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
-const V = 'rp-v8';
+const V = 'rp-v9';
 const SHELL = ['./', 'index.html', 'scene.js', 'bg3d.js', 'mrz.js', 'report.js', 'lock.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'vendor/supabase.js', 'vendor/three.module.min.js'];
 self.addEventListener('install', (e) => {
