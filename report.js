@@ -176,22 +176,20 @@ function printSound(dur){
  if(!soundOn())return;
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;sndCtx=sndCtx||new AC();const c=sndCtx;if(c.state==='suspended')c.resume();
-  const t0=c.currentTime+.02,st=t0+.18,N=Math.floor(c.sampleRate*(dur+.8));
+  const t0=c.currentTime+.03,N=Math.floor(c.sampleRate*(dur+.6));
   const buf=c.createBuffer(1,N,c.sampleRate),dat=buf.getChannelData(0);for(let i=0;i<N;i++)dat[i]=Math.random()*2-1;
-  // 1) босиш шовқини: тез-тез узилувчи нуқта-нуқта «тр-р-р»
-  const src=c.createBufferSource();src.buffer=buf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.8;const g=c.createGain();g.gain.value=0;
-  src.connect(bp);bp.connect(g);g.connect(c.destination);
-  const rate=22,steps=Math.floor(dur*rate);
-  for(let i=0;i<steps;i++){const t=st+i/rate;g.gain.setValueAtTime(.07+Math.random()*.11,t);g.gain.setValueAtTime(.012,t+.55/rate);bp.frequency.setValueAtTime(1500+Math.random()*2200,t)}
-  g.gain.setValueAtTime(0,st+dur);src.start(t0);src.stop(st+dur+.1);
-  // 2) мотор ва ғижир: пасдан юқорига кўтарилувчи тонлар
-  const o=c.createOscillator(),of=c.createBiquadFilter(),og=c.createGain();o.type='sawtooth';of.type='bandpass';of.frequency.value=650;of.Q.value=2.2;
-  o.frequency.setValueAtTime(88,st);o.frequency.linearRampToValueAtTime(150,st+dur);og.gain.setValueAtTime(0,st);og.gain.linearRampToValueAtTime(.06,st+.25);og.gain.setValueAtTime(.06,st+dur-.1);og.gain.linearRampToValueAtTime(0,st+dur+.12);
-  o.connect(of);of.connect(og);og.connect(c.destination);o.start(st);o.stop(st+dur+.15);
-  for(let k=0;k<7;k++){const q=c.createOscillator(),qg=c.createGain(),tt=st+Math.random()*dur*.95,f0=1900+Math.random()*900;q.type='sine';q.frequency.setValueAtTime(f0,tt);q.frequency.exponentialRampToValueAtTime(f0*1.55,tt+.07);qg.gain.setValueAtTime(.022,tt);qg.gain.exponentialRampToValueAtTime(.0005,tt+.08);q.connect(qg);qg.connect(c.destination);q.start(tt);q.stop(tt+.09)}
-  // 3) бошланиш «бип» ва охирида қоғоз узилиши
-  const b=c.createOscillator(),bg=c.createGain();b.type='square';b.frequency.value=2100;bg.gain.setValueAtTime(.035,t0);bg.gain.setValueAtTime(0,t0+.09);b.connect(bg);bg.connect(c.destination);b.start(t0);b.stop(t0+.1);
-  const tr=c.createBufferSource();tr.buffer=buf;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const tg=c.createGain();tg.gain.setValueAtTime(.2,st+dur+.05);tg.gain.exponentialRampToValueAtTime(.001,st+dur+.22);tr.connect(hp);hp.connect(tg);tg.connect(c.destination);tr.start(st+dur+.05);tr.stop(st+dur+.25);
+  // Фақат принтернинг ўз овози: бир текис, тез-тез «зз-зз-зз» босиш шовқини (ғижир ва бип йўқ)
+  const src=c.createBufferSource();src.buffer=buf;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1900;bp.Q.value=.9;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;
+  const g=c.createGain();g.gain.value=0;
+  src.connect(bp);bp.connect(lp);lp.connect(g);g.connect(c.destination);
+  const rate=26,steps=Math.floor(dur*rate);
+  for(let i=0;i<steps;i++){const t=t0+i/rate;g.gain.setValueAtTime(.16,t);g.gain.setValueAtTime(.035,t+.45/rate)}
+  g.gain.setValueAtTime(0,t0+dur);src.start(t0);src.stop(t0+dur+.05);
+  // охирида қоғоз узилиши (қисқа)
+  const tr=c.createBufferSource();tr.buffer=buf;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;const tg=c.createGain();
+  tg.gain.setValueAtTime(.14,t0+dur+.05);tg.gain.exponentialRampToValueAtTime(.001,t0+dur+.2);tr.connect(hp);hp.connect(tg);tg.connect(c.destination);tr.start(t0+dur+.05);tr.stop(t0+dur+.25);
  }catch(e){console.warn('sound',e)}
 }
 function printHaptic(dur){
@@ -251,7 +249,7 @@ function repShow(animate){
  ov.classList.toggle('a4',repMode==='a4');repLabels();
  paper.classList.remove('in','static');scroll.classList.remove('done');scroll.scrollTop=0;paper.style.removeProperty('--dur');
  if(repMode==='a4'||!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){paper.classList.add('static');scroll.classList.add('done');return}
- const h=paper.offsetHeight,dur=Math.min(5.2,1.5+h/900),steps=Math.max(20,Math.round(dur*22));
+ const h=paper.offsetHeight,dur=Math.min(10,3+h/420),steps=Math.max(24,Math.round(dur*16));
  paper.style.setProperty('--dur',dur+'s');paper.style.setProperty('--steps',steps);
  void paper.offsetWidth;paper.classList.add('in');
  printSound(dur);printHaptic(dur);
@@ -304,7 +302,7 @@ document.addEventListener('click',e=>{
  else if(a==='again')repShow(true);
  else if(a==='print')repPrint();
  else if(a==='share')repShare();
- else if(a==='snd'){try{localStorage.setItem('rp-sound',soundOn()?'0':'1')}catch{};repLabels();if(soundOn())printSound(.6)}
+ else if(a==='snd'){try{localStorage.setItem('rp-sound',soundOn()?'0':'1')}catch{};repLabels();if(soundOn())printSound(.8)}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')repClose()});
 
