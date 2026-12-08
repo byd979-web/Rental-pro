@@ -1,0 +1,83 @@
+// Rental Pro: Supabase база + Telegram орқали кириш.
+// Илова коди window.claude.use('db'|'user'|'assets'|'downloads') ни чақиради — бу файл уларни Supabase орқали беради.
+(()=>{
+  const C=window.RP_CONFIG||{},tg=window.Telegram&&window.Telegram.WebApp,inTG=!!(tg&&tg.initData);
+  let sb=null,uid=null,doneFn,chan=null;
+  const ready=new Promise(r=>doneFn=r);
+  const cache={},subs={},BL={},BP={};let rt=0;
+  const $=s=>document.querySelector(s);
+  const say=(t,bad)=>{const m=$('#lmsg');if(m){m.textContent=t;m.className=bad?'bad':''}};
+
+  function finish(session){
+    uid=session.user.id;
+    document.documentElement.classList.add('authed');
+    document.dispatchEvent(new Event('rp-authed'));
+    doneFn();
+  }
+  async function exchange(payload){
+    const r=await fetch(C.url+'/functions/v1/rp-auth',{method:'POST',headers:{'content-type':'application/json',apikey:C.key},body:JSON.stringify(payload)});
+    let j={};try{j=await r.json()}catch{}
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    const{data,error}=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});
+    if(error)throw error;
+    finish(data.session);
+  }
+  window.onTelegramAuth=user=>{say('Кирилмоқда…');exchange({widget:user}).catch(e=>say(msg(e),true))};
+  const msg=e=>{const s=String(e&&e.message||e);return s==='not_allowed'?'Бу Telegram ҳисобига рухсат берилмаган.':s==='bad_signature'||s==='expired'?'Telegram маълумоти эскирган. Қайта уриниб кўринг.':'Кириб бўлмади: '+s};
+
+  async function init(){
+    if(!C.url||!C.key||!window.supabase){say('Сайт ҳали созланмаган (config.js).',true);return}
+    sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'rp-auth'}});
+    const{data:{session}}=await sb.auth.getSession();
+    if(inTG){
+      try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor(tg.colorScheme==='dark'?'#0c1322':'#f4f6fa')}catch{}
+      const tid=tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
+      if(session&&String(session.user.user_metadata&&session.user.user_metadata.tg_id)===String(tid))return finish(session);
+      say('Кирилмоқда…');
+      try{await exchange({initData:tg.initData})}catch(e){say(msg(e),true)}
+      return;
+    }
+    if(session)return finish(session);
+    // Браузер: Telegram Login Widget
+    const box=$('#tglogin');
+    if(!C.bot)say('Telegram бот ҳали уланмаган.',true);
+    if(box&&C.bot){const s=document.createElement('script');s.async=true;s.src='https://telegram.org/js/telegram-widget.js?22';
+      s.setAttribute('data-telegram-login',C.bot);s.setAttribute('data-size','large');s.setAttribute('data-radius','14');
+      s.setAttribute('data-onauth','onTelegramAuth(user)');s.setAttribute('data-request-access','write');box.append(s)}
+  }
+
+  // ---- db: Firestore'га ўхшаш кичик интерфейс, rp_docs жадвали устида ----
+  const collOf=p=>String(p).split('/').pop();
+  function emit(c){const docs=Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}));(subs[c]||[]).forEach(f=>{try{f({docs})}catch(e){console.error(e)}})}
+  async function loadColl(c){let all=[],from=0;
+    for(;;){const{data,error}=await sb.from('rp_docs').select('id,data').eq('coll',c).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
+    cache[c]=Object.fromEntries(all.map(r=>[r.id,r.data]))}
+  function live(){if(chan)return;
+    chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
+      const r=p.new&&p.new.coll?p.new:null;if(!r||!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe()}
+  addEventListener('visibilitychange',()=>{if(!document.hidden&&uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
+  const db={collection:p=>{const c=collOf(p);return{
+    doc:id=>({set:async v=>{
+      const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
+      if(error)throw error;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
+    onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
+  }}};
+
+  // ---- файллар: Supabase Storage (rp-files, ҳар кимнинг ўз папкаси) ----
+  const assets={upload:async blob=>{const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'');
+    const{error}=await sb.storage.from('rp-files').upload(uid+'/'+id,blob,{contentType:blob.type||'application/octet-stream',upsert:false});if(error)throw error;return{id}}};
+  const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  window.B=id=>{if(BL[id])return BL[id];if(!BP[id]&&sb&&uid)BP[id]=sb.storage.from('rp-files').createSignedUrl(uid+'/'+id,60*60*24*7).then(({data})=>{if(!data)return;BL[id]=data.signedUrl;clearTimeout(rt);rt=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},60)}).catch(()=>{});return PX};
+
+  // ---- юклаб олиш: браузерда тўғридан-тўғри, Telegram'да ташқи браузер орқали ----
+  const downloads={save:async({filename,data})=>{
+    const type=/\.json$/.test(filename)?'application/json':'text/csv';const blob=new Blob([data],{type:type+';charset=utf-8'});
+    if(inTG){const path=uid+'/exports/'+Date.now()+'-'+filename;const{error}=await sb.storage.from('rp-files').upload(path,blob,{contentType:type,upsert:true});if(error)throw error;
+      const{data:u}=await sb.storage.from('rp-files').createSignedUrl(path,600,{download:filename});tg.openLink(u.signedUrl);return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
+
+  const user={id:async()=>uid};
+  window.claude={use:async k=>{await ready;return{db,user,assets,downloads}[k]||null}};
+  window.RP={inTG,tg,ready,logout:async()=>{try{await sb.auth.signOut()}catch{}localStorage.removeItem('rp-auth');location.reload()}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init().catch(e=>say(msg(e),true)));else init().catch(e=>say(msg(e),true));
+})();

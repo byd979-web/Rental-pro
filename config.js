@@ -1,0 +1,6 @@
+// Rental Pro созламалари (бу калитлар очиқ — уларни сайтга қўйиш хавфсиз)
+window.RP_CONFIG={
+  url:'https://gwtybwnfzbbcbzjvqduc.supabase.co',
+  key:'sb_publishable_xJe-vmZCA2_Uymb_B-3UfA_zCS7Kq3T',
+  bot:'manzul_rentbot' // Telegram бот номи (@ белгисиз)
+};
