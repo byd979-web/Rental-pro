@@ -81,7 +81,7 @@
 
   // ---- юклаб олиш: браузерда тўғридан-тўғри, Telegram'да ташқи браузер орқали ----
   const downloads={save:async({filename,data})=>{
-    const type=/\.json$/.test(filename)?'application/json':'text/csv';const blob=new Blob([data],{type:type+';charset=utf-8'});
+    const type=/\.json$/.test(filename)?'application/json':/\.html?$/.test(filename)?'text/html':'text/csv';const blob=new Blob([data],{type:type+';charset=utf-8'});
     if(inTG){const path=uid+'/exports/'+Date.now()+'-'+filename;const{error}=await sb.storage.from('rp-files').upload(path,blob,{contentType:type,upsert:true});if(error)throw error;
       const{data:u}=await sb.storage.from('rp-files').createSignedUrl(path,600,{download:filename});tg.openLink(u.signedUrl);return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};

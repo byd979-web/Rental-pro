@@ -169,6 +169,7 @@ html[data-theme=light] .lk-pad button{border-color:#14213d26;background:#ffffffa
 html.offline body::after{content:'Интернет йўқ: маълумот фақат кўриш учун';position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;background:#b7791f;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;box-shadow:0 8px 24px #0006;pointer-events:none}
 @media(min-width:860px){html.offline body::after{bottom:18px}}
 @media print{#lock{display:none!important}}
+.rep-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.rep-quick button{min-height:54px;font-size:16px}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -360,7 +361,7 @@ function reports(){
  const O=repOps(),i=sum(O.filter(isIn)),x=sum(O.filter(o=>o.kind==='out')),by={};
  O.forEach(o=>{const k=(o.kind==='in'?'Кирим: ':'Чиқим: ')+o.type;by[k]=(by[k]||0)+o.amount});
  const opts=[['','Ҳаммаси'],...list('properties').map(p=>['p:'+p.id,'Объект: '+p.name]),...list('contracts').map(c=>['c:'+c.id,'Ижарачи: '+c.tenant]),...list('vehicles').map(v=>['v:'+v.id,'Авто: '+vname(v.id)])];
- return `<h1>Ҳисоботлар</h1><small>Давр: ${esc(rf||'бошидан')} / ${esc(rt||today)}. PDF учун: Export → PDF.</small><p>${[['0','Бугун'],['6','Ҳафта'],['m','Ой'],['y','Йил'],['a','Ҳаммаси']].map(a=>act('r',...a)).join(' ')}</p><div class="grid np"><label>Дан<input type="date" data-f="rf" value="${esc(rf)}"></label><label>Гача<input type="date" data-f="rt" value="${esc(rt)}"></label><label>Фильтр<select data-f="scope">${opts.map(([v,n])=>`<option value="${esc(v)}" ${v===scope?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div><div class="two">${card('Натижа',row('Даромад','',money(i))+row('Харажат','',money(x))+row('Соф фойда','',money(i-x)))}${card('Турлар бўйича',Object.entries(by).map(([k,v])=>row(esc(k),'',money(v))).join('')||empty('Бу даврда операция йўқ.'))}</div><p>${act('x','csv','CSV юклаб олиш')} ${act('x','json','Захира нусха (JSON)')}</p><label class="np">Захирадан тиклаш<input type="file" accept=".json" data-f="file"></label>${pending?`<p>${pending.length} та йўқ ёзув қўшилади, мавжудлари ўзгармайди. ${act('restore','1','Тасдиқлаш')}</p>`:''}`;
+ return `<h1>Ҳисоботлар</h1><div class="np rep-quick"><button type="button" class="p" data-rep="d">🧾 Кунлик ҳисобот</button><button type="button" class="p" data-rep="w">🧾 Ҳафталик ҳисобот</button><button type="button" class="p" data-rep="m">🧾 1 ойлик ҳисобот</button><button type="button" data-rep="c">Танланган давр</button></div><small>Тугмани босинг: тўлиқ экранда чек (печат билан) очилади, у ердан чоп этасиз. Давр: ${esc(rf||'бошидан')} / ${esc(rt||today)}.</small><p>${[['0','Бугун'],['6','Ҳафта'],['m','Ой'],['y','Йил'],['a','Ҳаммаси']].map(a=>act('r',...a)).join(' ')}</p><div class="grid np"><label>Дан<input type="date" data-f="rf" value="${esc(rf)}"></label><label>Гача<input type="date" data-f="rt" value="${esc(rt)}"></label><label>Фильтр<select data-f="scope">${opts.map(([v,n])=>`<option value="${esc(v)}" ${v===scope?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div><div class="two">${card('Натижа',row('Даромад','',money(i))+row('Харажат','',money(x))+row('Соф фойда','',money(i-x)))}${card('Турлар бўйича',Object.entries(by).map(([k,v])=>row(esc(k),'',money(v))).join('')||empty('Бу даврда операция йўқ.'))}${repCharts()}</div><p>${act('x','csv','CSV юклаб олиш')} ${act('x','json','Захира нусха (JSON)')}</p><label class="np">Захирадан тиклаш<input type="file" accept=".json" data-f="file"></label>${pending?`<p>${pending.length} та йўқ ёзув қўшилади, мавжудлари ўзгармайди. ${act('restore','1','Тасдиқлаш')}</p>`:''}`;
 }
 async function exportFile(kind){
  const dl=await window.claude?.use('downloads');if(!dl)throw 0;
@@ -612,6 +613,7 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
+<script src="report.js"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

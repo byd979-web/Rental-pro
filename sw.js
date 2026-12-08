@@ -1,7 +1,7 @@
 // Rental Pro — service worker: илова қобиғи интернетсиз ҳам очилади.
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
-const V = 'rp-v3';
-const SHELL = ['./', 'index.html', 'scene.js', 'bg3d.js', 'mrz.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
+const V = 'rp-v4';
+const SHELL = ['./', 'index.html', 'scene.js', 'bg3d.js', 'mrz.js', 'report.js', 'lock.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'vendor/supabase.js', 'vendor/three.module.min.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting()));
