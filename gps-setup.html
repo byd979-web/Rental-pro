@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rental Pro — GPS улаш</title><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font:16px/1.5 system-ui,sans-serif;color:#eef3ff;background:radial-gradient(120% 80% at 70% 0%,#1d3a70 0,#0a1630 55%,#060d1f 100%)}
+main{width:min(460px,100%);padding:24px;border-radius:20px;background:#0f1f40cc;border:1px solid #ffffff22;box-shadow:0 20px 60px #0008}
+h1{font-size:24px;margin:0 0 8px}p,li{color:#c5d3ee}ol{padding-left:20px}
+input,button{width:100%;font:inherit;min-height:50px;border-radius:12px;padding:0 14px;margin-top:10px}
+input{border:1px solid #ffffff33;background:#081430;color:#fff}
+button{border:0;font-weight:700;color:#14213d;background:linear-gradient(135deg,#f1d28c,#c18c3b);cursor:pointer}button:disabled{opacity:.6}
+#m{margin-top:14px;min-height:24px}.ok{color:#7ee0b0}.bad{color:#ff9ba1}a{color:#9fd8ff}
+</style></head><body><main>
+<h1>GPS (GoGPS) ни улаш</h1>
+<p>GoGPS кабинетингизнинг логин ва паролини бир марта киритинг. Улар фақат серверда сақланади, иловага ва чатга тушмайди. Киритилгандан кейин бу саҳифа қулфланади.</p>
+<form id="f"><input id="l" autocomplete="off" placeholder="Логин" required aria-label="Логин"><input id="p" type="password" autocomplete="off" placeholder="Пароль" required aria-label="Пароль"><button id="b">Сақлаш ва текшириш</button></form>
+<div id="m" role="status"></div>
+</main>
+<script src="config.js"></script>
+<script>
+const M={ok:'Тайёр! GPS уланди. Энди Claude’га «уланди» деб ёзинг.',locked:'GPS аллақачон уланган. Бу саҳифа энди керак эмас.',login_failed:'Логин ёки пароль нотўғри, ёки GoGPS серверга рухсат бермаяпти.',empty:'Логин ва паролни киритинг.'};
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const b=document.getElementById('b'),m=document.getElementById('m'),l=document.getElementById('l'),p=document.getElementById('p');b.disabled=true;m.className='';m.textContent='Текширилмоқда…';
+ try{const r=await fetch(RP_CONFIG.url+'/functions/v1/rp-glonass',{method:'POST',headers:{'content-type':'application/json',apikey:RP_CONFIG.key},body:JSON.stringify({setup:{login:l.value.trim(),password:p.value}})});const j=await r.json().catch(()=>({}));
+  if(r.ok){m.className='ok';m.textContent=M.ok;l.value='';p.value='';l.disabled=p.disabled=true;return}
+  m.className='bad';m.textContent=M[j.error]||('Хато: '+(j.error||r.status))}catch{m.className='bad';m.textContent='Интернет билан боғланиб бўлмади.'}
+ b.disabled=false};
+</script></body></html>
