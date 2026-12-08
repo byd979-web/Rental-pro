@@ -85,11 +85,13 @@ async function toCanvas(file,crop,width,mode,rot){
   g.putImageData(im,0,0);return c;
 }
 // Расм файлидан MRZ ўқиш. Бир нечта кесим, ўлчам, ишлов ва бурилишни синайди.
+export const preload=()=>getWorker().catch(()=>{});
 export async function scanDocument(file,progress){
   const w=await getWorker(progress);
-  const tries=[[.55,1800,'bin',0],[.55,1800,'adapt',0],[.4,1800,'adapt',0],[.0,2200,'adapt',0],[.55,1400,'gray',0],[.0,2000,'bin',0],
-    [.0,2000,'adapt',90],[.0,2000,'adapt',270],[.0,2000,'adapt',180]];
+  const tries=[[.58,1300,'adapt',0],[.5,1300,'bin',0],[.35,1600,'adapt',0],[.0,1800,'adapt',0],[.0,1800,'adapt',90],[.0,1800,'adapt',270],[.0,1800,'adapt',180]];
+  const t0=Date.now();
   for(const[crop,width,mode,rot]of tries){
+    if(Date.now()-t0>14000)break;
     const c=await toCanvas(file,crop,width,mode,rot);
     const{data}=await w.recognize(c);
     const r=parseMRZ(data.text);
