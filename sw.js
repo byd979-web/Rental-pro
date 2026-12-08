@@ -1,6 +1,6 @@
 // Rental Pro — service worker: илова қобиғи интернетсиз ҳам очилади.
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
-const V = 'rp-v6';
+const V = 'rp-v7';
 const SHELL = ['./', 'index.html', 'scene.js', 'bg3d.js', 'mrz.js', 'report.js', 'lock.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'vendor/supabase.js', 'vendor/three.module.min.js'];
 self.addEventListener('install', (e) => {
@@ -19,5 +19,5 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // Қолганлари: аввал тармоқ (доим янги), интернет йўқ бўлса кэш
-  e.respondWith(fetch(r).then(store).catch(() => caches.match(r).then((m) => m || (r.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+  e.respondWith(fetch(r,{cache:'no-cache'}).then(store).catch(() => caches.match(r).then((m) => m || (r.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
