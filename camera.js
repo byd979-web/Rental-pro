@@ -21,13 +21,13 @@ function shoot(steps){return new Promise(async(res)=>{
    zr.style.cssText='position:absolute;left:8%;right:8%;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:84%';
    zr.oninput=()=>tr.applyConstraints({advanced:[{zoom:+zr.value}]}).catch(()=>{});w.appendChild(zr)}}catch{}
  const shots=[];let i=0,busy=false,closed=false;
- const finish=async(val)=>{if(closed)return;closed=true;tr.stop&&stream.getTracks().forEach(t=>t.stop());w.remove();res(val===null?null:await Promise.all(shots))};
+ const finish=async(val)=>{if(closed)return;closed=true;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch{};tr.stop&&stream.getTracks().forEach(t=>t.stop());w.remove();res(val===null?null:await Promise.all(shots))};
  const rect=()=>{const cw=w.clientWidth,ch=w.clientHeight,r=steps[i].r;
   if(!r)return{x:0,y:0,w:cw,h:ch,none:true};
-  let fw=cw*.92,fh=fw/r;const maxh=ch*.62;if(fh>maxh){fh=maxh;fw=fh*r}
+  let fw=cw*.92,fh=fw/r;const maxh=ch*(cw>ch?.66:.62);if(fh>maxh){fh=maxh;fw=fh*r}
   return{x:(cw-fw)/2,y:Math.max(60,(ch-fh)/2-30),w:fw,h:fh}};
  const show=()=>{const s=steps[i],R=rect();
-  ti.textContent=(steps.length>1?`${i+1}/${steps.length} · `:'')+(s.t||'Суратга олинг');
+  ti.innerHTML=(steps.length>1?`${i+1}/${steps.length} · `:'')+(s.t||'Суратга олинг')+(!R.none&&w.clientHeight>w.clientWidth?'<div style="font:400 13px sans-serif;margin-top:4px">📱 Телефонни ёнбошга (горизонтал) буринг</div>':'');
   fr.style.display=R.none?'none':'block';
   if(!R.none){fr.style.left=R.x+'px';fr.style.top=R.y+'px';fr.style.width=R.w+'px';fr.style.height=R.h+'px'}
   ck.style.display=(i>0&&s.skip!==false&&steps.length>1)?'block':'none';
@@ -44,6 +44,8 @@ function shoot(steps){return new Promise(async(res)=>{
  ck.onclick=()=>finish();
  w.querySelector('#cx').onclick=()=>{shots.length=0;finish(null)};
  w.addEventListener('contextmenu',e=>e.preventDefault());
+ addEventListener('resize',()=>{if(!closed)show()});
+ try{const L=async()=>{if(!document.fullscreenElement&&w.requestFullscreen)await w.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{})};L()}catch{}
  show();
 });}
 window.RPCam={shoot};
