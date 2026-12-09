@@ -70,20 +70,21 @@ function pages(d){
 export async function makePdf(d,progress){
  await libs();
  const P=pages(d),W=794,H=1123;
- const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px';
- host.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(host);
+ // алоҳида тоза iframe: илованинг замонавий CSS ranglari (color()) html2canvas ни бузмасин
+ const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.appendChild(fr);
+ const doc=fr.contentDocument;doc.open();doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}${CSS}</style></head><body></body></html>`);doc.close();
  const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'px',format:[W,H],orientation:'portrait',compress:true,hotfixes:['px_scaling']});
  try{
   for(let i=0;i<P.length;i++){
    progress&&progress(i+1,P.length);
-   const el=document.createElement('div');el.className='pg';
+   const el=doc.createElement('div');el.className='pg';
    el.innerHTML=`<div class="hd"><h1>${esc(P[i].title)}</h1><p>${esc(P[i].sub)}</p></div><div class="gl"></div><div class="bd">${P[i].body}</div><div class="ft"><span>Rent Manzul</span><span>Тайёрланган: ${dm(d.today)}</span><span>${i+1} / ${P.length}</span></div>`;
-   host.appendChild(el);
-   const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',width:W,height:H,useCORS:true,logging:false});
+   doc.body.appendChild(el);
+   const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,useCORS:true,logging:false});
    if(i)pdf.addPage([W,H],'portrait');
    pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H,undefined,'FAST');
-   host.removeChild(el);
+   doc.body.removeChild(el);
   }
- }finally{host.remove()}
+ }finally{fr.remove()}
  return new Uint8Array(pdf.output('arraybuffer'));
 }
