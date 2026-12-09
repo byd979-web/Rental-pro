@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v63"></script>
+<script src="backend.js?v64"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
@@ -393,6 +393,7 @@ function reports(){
  return `<h1>Ҳисоботлар</h1><div class="np rep-quick"><button type="button" class="p" data-rep="d">🧾 Кунлик ҳисобот</button><button type="button" class="p" data-rep="w">🧾 Ҳафталик ҳисобот</button><button type="button" class="p" data-rep="m">🧾 1 ойлик ҳисобот</button><button type="button" data-rep="c">Танланган давр</button></div><small>Тугмани босинг: тўлиқ экранда чек (печат билан) очилади, у ердан чоп этасиз. Давр: ${esc(rf||'бошидан')} / ${esc(rt||today)}.</small><p>${[['0','Бугун'],['6','Ҳафта'],['m','Ой'],['y','Йил'],['a','Ҳаммаси']].map(a=>act('r',...a)).join(' ')}</p><div class="grid np"><label>Дан<input type="date" data-f="rf" value="${esc(rf)}"></label><label>Гача<input type="date" data-f="rt" value="${esc(rt)}"></label><label>Фильтр<select data-f="scope">${opts.map(([v,n])=>`<option value="${esc(v)}" ${v===scope?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div><div class="two">${card('Натижа',row('Даромад','',money(i))+row('Харажат','',money(x))+row('Соф фойда','',money(i-x)))}${card('Турлар бўйича',Object.entries(by).map(([k,v])=>row(esc(k),'',money(v))).join('')||empty('Бу даврда операция йўқ.'))}${repCharts()}</div><p>${act('x','csv','CSV юклаб олиш')} ${act('x','json','Захира нусха (JSON)')}</p><label class="np">Захирадан тиклаш<input type="file" accept=".json" data-f="file"></label>${pending?`<p>${pending.length} та йўқ ёзув қўшилади, мавжудлари ўзгармайди. ${act('restore','1','Тасдиқлаш')}</p>`:''}`;
 }
 async function exportFile(kind){
+ if(kind==='xlsx')return exportXlsx();
  const dl=await window.claude?.use('downloads');if(!dl)throw 0;
  const cell=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  if(kind.startsWith('csv:')){const t=kind.slice(4),rows=Object.entries(D[t]||{}).map(([id,v])=>({id,...v})).filter(r=>!r.void),keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
@@ -423,11 +424,39 @@ async function readBackup(file,over){
  for(const t in D)for(const[id,v]of Object.entries(j[t]||{}))if(/^[\w-]{1,200}$/.test(id)&&v&&typeof v==='object'&&(over?JSON.stringify(D[t][id])!==JSON.stringify(v):!D[t][id]))a.push([t,id,v]);
  return a;
 }
+
+// ===== Excel модули: ҳамма маълумот .xlsx да (ўқиш учун чиройли варақлар + тиклаш учун data_ варақлари) =====
+const XURL='https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs';
+async function exportXlsx(){
+ const X=await import(XURL),dl=await window.claude?.use('downloads');if(!dl)throw 0;
+ const wb=X.utils.book_new(),add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(rows.length?rows:[{'—':'маълумот йўқ'}]),n.slice(0,31));
+ const live=t=>Object.entries(D[t]||{}).filter(([,v])=>!v.void).map(([id,v])=>({id,...v})),usdOf=o=>(+o.usdRate||rate(o.date))?Math.round(o.amount/(+o.usdRate||rate(o.date))*100)/100:'';
+ const who=o=>D.contracts[o.contract]?.tenant||D.rentals[o.rental]?.tenant||'';
+ const O=live('ops').sort((a,b)=>String(b.date).localeCompare(a.date));
+ add('Кирим-чиқим',O.map(o=>({Сана:o.date,Тури:o.kind==='in'?'Кирим':'Чиқим',Тоифа:o.type,'Сумма (сўм)':o.amount,'Сумма ($)':usdOf(o),Курс:o.usdRate||'',Усули:o.method,Ижарачи:who(o),Объект:D.properties[o.property]?.name||D.properties[D.contracts[o.contract]?.property]?.name||'',Авто:o.vehicle?vname(o.vehicle):'',Изоҳ:o.note||''})));
+ add('Ижара тўловлари',O.filter(o=>o.kind==='in'&&(o.contract||o.rental)).map(o=>({Сана:o.date,Ижарачи:who(o),Тури:o.contract?'Квартира':'Авто','Сумма (сўм)':o.amount,'Сумма ($)':usdOf(o),Усули:o.method,Изоҳ:o.note||''})));
+ add('Квартира ижараси',live('contracts').map(c=>({Ижарачи:c.tenant,Телефон:[c.phone,c.phone2,c.phone3,c.phone4].filter(Boolean).join(', '),Объект:D.properties[c.property]?.name||'','Ойлик (сўм)':c.rent,'Тўлов куни':c.day,Бошланиш:c.start,Тугаш:c.end||''})));
+ add('Квартиралар',live('properties').map(p=>({Номи:p.name,Манзил:p.address||'',Тури:p.type||''})));
+ add('Авто ижараси',live('rentals').map(r=>({Ҳайдовчи:r.tenant,Авто:vname(r.vehicle),Бошланиш:r.from,Тугаш:r.end||'','Кунлик':r.daily||'',Жами:r.total||'',Телефон:r.phone||''})));
+ add('Автолар',live('vehicles').map(v=>({Номи:v.name,Рақами:v.plate,'Сотиб олинган (сўм)':v.buyPrice||'','Сотиб олинган ($)':v.buyUsd||'','Курс':v.buyRate||'',Пробег:v.mileage||'',Сана:v.buyDate||''})));
+ add('Ҳайдовчилар',live('drivers').map(d=>({Исм:d.name,Телефон:d.phone||'',Гувоҳнома:d.licenseUntil||''})));
+ for(const t of Object.keys(D)){const rows=Object.entries(D[t]||{}).map(([id,v])=>{const r={id};for(const k in v)r[k]=v[k]!==null&&typeof v[k]==='object'?JSON.stringify(v[k]):v[k];return r});if(rows.length)add('data_'+t,rows)}
+ const buf=X.write(wb,{bookType:'xlsx',type:'array'});
+ await dl.save({filename:'rental-pro-'+today+'.xlsx',data:buf});
+}
+async function readXlsx(file,over){
+ const X=await import(XURL),wb=X.read(await file.arrayBuffer()),a=[];
+ for(const n of wb.SheetNames){if(!n.startsWith('data_'))continue;const t=n.slice(5);if(!D[t])continue;
+  for(const r of X.utils.sheet_to_json(wb.Sheets[n],{defval:undefined})){const id=String(r.id??'');if(!/^[\w-]{1,200}$/.test(id))continue;const v={};
+   for(const k in r){if(k==='id'||r[k]===undefined||r[k]==='')continue;let x=r[k];if(typeof x==='string'&&/^[\[{]/.test(x)){try{x=JSON.parse(x)}catch{}}v[k]=x}
+   if(over?JSON.stringify(D[t][id])!==JSON.stringify(v):!D[t][id])a.push([t,id,v])}}
+ return a;
+}
 let pendAll=null;
 function backupPage(){
  const cnt=Object.entries(D).map(([t,o])=>[t,Object.keys(o).length]).filter(x=>x[1]),tot=cnt.reduce((s,x)=>s+x[1],0);
  const names={ops:'Кирим-чиқим',contracts:'Шартномалар',properties:'Квартиралар',vehicles:'Автолар',drivers:'Ҳайдовчилар',rentals:'Авто ижара',tasks:'Эслатмалар',documents:'Ҳужжатлар'};
- return `<h1>Захира ва экспорт</h1><div class="two">${card('💾 Захира олиш',`<p><small>Ҳозирги барча маълумот (${tot} та ёзув) битта файлга сақланади. Файлни телефонда ёки Telegram'да сақлаб қўйинг.</small></p><p><button type="button" class="p" data-x="json">💾 Ҳозир захира олиш (JSON)</button></p><p><small>Автоматик захира ҳам бор: ҳар куни тунда сервердаги нусхага ва ботда /zaxira буйруғи билан олинади. Суратлар ҳам шунга қўшилади.</small></p>`)}${card('📤 Экспорт (CSV)',`<p><small>Алоҳида жадвални Excel'да очиш учун:</small></p><p>${['ops','contracts','properties','vehicles','drivers','rentals'].filter(t=>D[t]).map(t=>`<button type="button" data-x="csv:${t}">${names[t]||t}</button>`).join(' ')}</p>`)}${card('📥 Импорт / тиклаш',`<p><small>Захира файлини (JSON) танланг. Сервер захираси ҳам қабул қилинади.</small></p><label class="up">📂 Файл танлаш<input type="file" accept=".json" data-f="bkfile" hidden></label>${pending&&pendAll?`<p>Файлда: <b>${pending.length}</b> та янги ёзув, <b>${pendAll.length-pending.length}</b> та ўзгарган.</p><p>${act('restore','1','➕ Фақат йўқларини қўшиш')}</p><p><button type="button" data-restore2="1">♻ Ҳаммасини файлдагидай алмаштириш (${pendAll.length})</button></p><small>Алмаштиришдан олдин ҳозирги ҳолатнинг захирасини олиб қўйинг. Ўчирилганлар қайта тикланмайди, бошқа ёзувлар сақланади.</small>`:''}`)}</div>`;
+ return `<h1>Захира ва экспорт</h1><div class="two">${card('💾 Захира олиш',`<p><small>Ҳозирги барча маълумот (${tot} та ёзув) битта Excel ёки JSON файлга сақланади. Файлни телефонда ёки Telegram'да сақлаб қўйинг.</small></p><p><button type="button" class="p" data-x="xlsx">📊 Excel (.xlsx) — ҳаммаси бир файлда</button></p><p><button type="button" data-x="json">💾 Захира (JSON)</button></p><p><small>Автоматик захира ҳам бор: ҳар куни тунда сервердаги нусхага ва ботда /zaxira буйруғи билан олинади. Суратлар ҳам шунга қўшилади.</small></p>`)}${card('📤 Экспорт (CSV)',`<p><small>Алоҳида жадвални Excel'да очиш учун:</small></p><p>${['ops','contracts','properties','vehicles','drivers','rentals'].filter(t=>D[t]).map(t=>`<button type="button" data-x="csv:${t}">${names[t]||t}</button>`).join(' ')}</p>`)}${card('📥 Импорт / тиклаш',`<p><small>Excel (.xlsx, шу иловадан олинган) ёки JSON захира файлини танланг. Сервер захираси ҳам қабул қилинади.</small></p><label class="up">📂 Файл танлаш<input type="file" accept=".json,.xlsx" data-f="bkfile" hidden></label>${pending&&pendAll?`<p>Файлда: <b>${pending.length}</b> та янги ёзув, <b>${pendAll.length-pending.length}</b> та ўзгарган.</p><p>${act('restore','1','➕ Фақат йўқларини қўшиш')}</p><p><button type="button" data-restore2="1">♻ Ҳаммасини файлдагидай алмаштириш (${pendAll.length})</button></p><small>Алмаштиришдан олдин ҳозирги ҳолатнинг захирасини олиб қўйинг. Ўчирилганлар қайта тикланмайди, бошқа ёзувлар сақланади.</small>`:''}`)}</div>`;
 }
 function files(){
  const opts=[...list('properties').map(p=>['p:'+p.id,'Объект: '+p.name]),...list('contracts').map(c=>['c:'+c.id,'Шартнома: '+c.tenant]),...list('vehicles').map(v=>['v:'+v.id,'Авто: '+vname(v.id)]),...list('drivers').filter(d=>!d.void).map(d=>['d:'+d.id,'Ҳайдовчи: '+d.name])],names=Object.fromEntries(opts);
@@ -547,7 +576,7 @@ const pages={
  reports:['Ҳисобот',reports],
  investors:['Акага ҳисоб',investorsPage],
  files:['Ҳужжатлар',files],
- settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${form('brand','Илова номи',F('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`))}${form('categories','Янги категория',F('Номи','name')+S_('Тури','kind',[['in','Кирим'],['out','Чиқим']])+`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${form('bot','Telegram бот эслатмалари',ONOFF('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false)+ONOFF('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false)+`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 63 (08.12.2026)</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}</div>`]
+ settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${form('brand','Илова номи',F('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`))}${form('categories','Янги категория',F('Номи','name')+S_('Тури','kind',[['in','Кирим'],['out','Чиқим']])+`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${form('bot','Telegram бот эслатмалари',ONOFF('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false)+ONOFF('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false)+`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 64 (08.12.2026)</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}</div>`]
 };
 let sig='';
 function render(){
@@ -727,10 +756,10 @@ document.addEventListener('click',async e=>{
   if(t==='vehicles'&&vsel===id)vsel='';if(t==='contracts'&&sel===id)sel='';if(t==='drivers'&&dsel===id)dsel='';
   armed='';render()}
 });
-document.addEventListener('change',e=>{if(e.target.dataset.mileage){const f=e.target.files[0];e.target.value='';return f&&importMileage(f)}if(e.target.dataset.up)return upDoc(e.target);const f=e.target.dataset.f;if(!f)return;if(f==='bkfile'){const x=e.target.files[0];e.target.value='';if(x)Promise.all([readBackup(x,false),readBackup(x,true)]).then(([a,b])=>{pending=a;pendAll=b;render()}).catch(()=>msg('Захира файли нотўғри.'));return}if(f==='file'){const x=e.target.files[0];if(x)readBackup(x).then(a=>{pending=a;render()}).catch(()=>msg('Захира файли нотўғри.'));return}const v=e.target.value;if(f==='rf')rf=v;else if(f==='rt')rt=v;else if(f==='invday')invDay=v;else scope=v;render()});
+document.addEventListener('change',e=>{if(e.target.dataset.mileage){const f=e.target.files[0];e.target.value='';return f&&importMileage(f)}if(e.target.dataset.up)return upDoc(e.target);const f=e.target.dataset.f;if(!f)return;if(f==='bkfile'){const x=e.target.files[0];e.target.value='';if(x)Promise.all(/\.xlsx$/i.test(x.name)?[readXlsx(x,false),readXlsx(x,true)]:[readBackup(x,false),readBackup(x,true)]).then(([a,b])=>{pending=a;pendAll=b;render()}).catch(()=>msg('Захира файли нотўғри.'));return}if(f==='file'){const x=e.target.files[0];if(x)readBackup(x).then(a=>{pending=a;render()}).catch(()=>msg('Захира файли нотўғри.'));return}const v=e.target.value;if(f==='rf')rf=v;else if(f==='rt')rt=v;else if(f==='invday')invDay=v;else scope=v;render()});
 document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;render();const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length)});
-setTimeout(()=>{import('./mrz.js?v63').then(m=>m.preload()).catch(()=>{})},4000);
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('input[data-scan]'))import('./mrz.js?v63').then(m=>m.preload()).catch(()=>{})},true);
+setTimeout(()=>{import('./mrz.js?v64').then(m=>m.preload()).catch(()=>{})},4000);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('input[data-scan]'))import('./mrz.js?v64').then(m=>m.preload()).catch(()=>{})},true);
 let pendingVeh=[];
 document.addEventListener('change',async e=>{
  if(e.target.closest&&e.target.closest('input[data-vscan]')){
@@ -738,7 +767,7 @@ document.addEventListener('change',async e=>{
   const f=inp.closest('form'),file=inp.files[0];inp.value='';
   msg('Автомобиль ҳужжати ўқилмоқда…');scrollTo(0,0);
   try{
-   const{scanVehicleDoc}=await import('./vdoc.js?v63');
+   const{scanVehicleDoc}=await import('./vdoc.js?v64');
    const r=await scanVehicleDoc(file);
    if(!r){msg('Ҳужжатдан маълумот ўқиб бўлмади. Расмни равшанроқ, ҳужжат тўлиқ кадрда олинг ёки қўлда киритинг.');return}
    const put=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
@@ -751,7 +780,7 @@ document.addEventListener('change',async e=>{
  const f=inp.closest('form'),file=inp.files[0];inp.value='';
  msg('Ҳужжат ўқилмоқда… (биринчи марта 10–20 сония кетиши мумкин)');scrollTo(0,0);
  try{
-  const{scanDocument,fullName}=await import('./mrz.js?v63');
+  const{scanDocument,fullName}=await import('./mrz.js?v64');
   const r=await scanDocument(file);
   if(!r){msg('Ҳужжатдан маълумот ўқиб бўлмади. Расмни равшанроқ, пастки машина қаторлари (<<<<) кўринадиган қилиб олинг ёки қўлда киритинг.');return}
   const put=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
@@ -879,20 +908,20 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v63"></script>
-<script src="notif.js?v63"></script>
-<script src="camera.js?v63"></script>
-<script src="nav.js?v63"></script>
+<script src="report.js?v64"></script>
+<script src="notif.js?v64"></script>
+<script src="camera.js?v64"></script>
+<script src="nav.js?v64"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)};if(html.classList.contains('authed'))goEnter();
-import('./lock.js?v63').catch(e=>console.warn('lock',e));
+import('./lock.js?v64').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
-let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v63');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
+let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v64');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
 if(html.classList.contains('authed'))startBgOnce();
 document.addEventListener('rp-authed',startBgOnce,{once:true});
 // Telegram: ҳаптик (тебраниш) жавоби — «5D» ҳисси
@@ -900,7 +929,7 @@ document.addEventListener('rp-authed',startBgOnce,{once:true});
  if(hf&&html.classList.contains('tg')){document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('nav button,#thm,button,a.btn,summary');if(!t)return;try{t.closest('nav')?hf.selectionChanged():hf.impactOccurred(t.classList.contains('p')?'medium':'light')}catch{}},{passive:true,capture:true})}}
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)},{once:true});
 if(!html.classList.contains('tg')&&!html.classList.contains('authed')){
- try{const{startScene}=await import('./scene.js?v63');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
+ try{const{startScene}=await import('./scene.js?v64');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
 }
 if(!html.classList.contains('tg')&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.tilt,.hero,button.c');document.querySelectorAll('[data-tilted]').forEach(x=>{if(x!==el){x.style.removeProperty('--rx');x.style.removeProperty('--ry');delete x.dataset.tilted}});if(!el)return;const r=el.getBoundingClientRect(),k=el.classList.contains('tilt')?10:5;el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*k+'deg');el.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*k+'deg');el.dataset.tilted=1},{passive:true});
