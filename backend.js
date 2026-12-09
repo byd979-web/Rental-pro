@@ -12,8 +12,11 @@
     uid=session.user.id;
     // умумий иш майдони: рухсат берилган ходимлар эганинг маълумотини кўради
     const wk='rp-ws-'+session.user.id;
-    try{const{data}=await sb.rpc('rp_ws');if(data){uid=data;localStorage.setItem(wk,data)}}catch{const c=localStorage.getItem(wk);if(c)uid=c}
-    const rk='rp-ro-'+session.user.id;try{const{data}=await sb.rpc('rp_ro');ro=!!data;localStorage.setItem(rk,ro?'1':'0')}catch{ro=localStorage.getItem(rk)==='1'}
+    const rk='rp-ro-'+session.user.id;
+    const cw=localStorage.getItem(wk);if(cw)uid=cw;ro=localStorage.getItem(rk)==='1';
+    const [w,r]=await Promise.allSettled([sb.rpc('rp_ws'),sb.rpc('rp_ro')]);
+    if(w.status==='fulfilled'&&w.value.data){uid=w.value.data;localStorage.setItem(wk,uid)}
+    if(r.status==='fulfilled'&&!r.value.error){ro=!!r.value.data;localStorage.setItem(rk,ro?'1':'0')}
     if(ro)document.documentElement.classList.add('ro');
     document.documentElement.classList.add('authed');
     document.dispatchEvent(new Event('rp-authed'));
@@ -77,7 +80,7 @@
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
       const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
       if(error)throw error;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
-    onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
+    onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);if(!cache[c]){try{const s=localStorage.getItem(snapKey(c));if(s){cache[c]=JSON.parse(s);emit(c)}}catch{}}loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
   }}};
 
   // ---- файллар: Supabase Storage (rp-files, ҳар кимнинг ўз папкаси) ----
