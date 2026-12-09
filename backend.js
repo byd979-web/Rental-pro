@@ -91,7 +91,7 @@
 
   // ---- юклаб олиш: браузерда тўғридан-тўғри, Telegram'да ташқи браузер орқали ----
   const downloads={save:async({filename,data})=>{
-    const isX=/\.xlsx$/.test(filename),type=isX?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.json$/.test(filename)?'application/json':/\.html?$/.test(filename)?'text/html':'text/csv';const blob=isX?new Blob([data],{type}):new Blob([data],{type:type+';charset=utf-8'});
+    const isX=/\.(xlsx|pdf)$/.test(filename),type=/\.pdf$/.test(filename)?'application/pdf':isX?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.json$/.test(filename)?'application/json':/\.html?$/.test(filename)?'text/html':'text/csv';const blob=isX?new Blob([data],{type}):new Blob([data],{type:type+';charset=utf-8'});
     if(inTG){const path=uid+'/exports/'+Date.now()+'-'+filename;const{error}=await sb.storage.from('rp-files').upload(path,blob,{contentType:type,upsert:true});if(error)throw error;
       const{data:u}=await sb.storage.from('rp-files').createSignedUrl(path,600,{download:filename});tg.openLink(u.signedUrl);return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
