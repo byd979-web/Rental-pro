@@ -108,6 +108,10 @@ export async function buildWorkbook(ExcelJS,x){
  if(qq===6){body(qs,6,['✅ Қарздор йўқ'],[])}else bar(qs,`D6:D${qq-1}`,'FFFCA5A5');
  qs.views=[{showGridLines:false,state:'frozen',ySplit:5}];
 
+ // ---------- Штрафлар ----------
+ const fl=live('fines').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(fl.length){const fs=sheet('🚨 Штрафлар',C.red,[13,26,24,26,16,14,14]);banner(fs,'🚨 Штрафлар','Жарималар ва тўлов ҳолати',7);head(fs,5,['Сана','Авто','Ҳайдовчи','Қаерда','Сумма (сўм)','Ҳолат','Тўланган сана']);
+  fl.forEach((f,i)=>{body(fs,6+i,[dt(f.date),vname(f.vehicle),f.driverName||'',f.place||f.note||'',+f.amount||0,f.paid?'🟢 Тўланган':'🔴 Тўланмаган',dt(f.paidDate)],[DT,null,null,null,NUM,null,DT],i%2===1);fs.getCell(6+i,6).font={bold:true,color:{argb:f.paid?C.grn:C.red}}});fs.views=[{showGridLines:false,state:'frozen',ySplit:5}]}
  // ---------- 6. Шартномалар ----------
  const cs=sheet('🏠 Шартномалар',C.blu,[26,18,24,16,10,13,13,16]);
  banner(cs,'🏠 Квартира ижараси','Шартномалар ва тўлов ҳолати',8);

@@ -63,6 +63,7 @@ function pages(d){
  // 3. Қарзлар
  add('⚠️ Қарздорлик','Тўланмаган ижаралар ва яқин муддатлар',
   `${d.debts.length?`<table><tr><th>Ижарачи</th><th>Телефон</th><th>Объект / авто</th><th>Қарз, сўм</th><th>Кун</th></tr>${d.debts.map(x=>`<tr><td><b>${esc(x.who)}</b></td><td>${esc(x.phone||'')}</td><td>${esc(x.what)}</td><td class="n neg">${num(x.amt)}</td><td class="c">${x.days||'–'}</td></tr>`).join('')}</table>`:'<p class="pos">✅ Қарздор йўқ</p>'}
+  ${(d.fines||[]).length?`<h2>🚨 Тўланмаган штрафлар (${d.fines.length} та, ${num(d.fines.reduce((a,x)=>a+x.amt,0))} сўм)</h2><table><tr><th>Сана</th><th>Авто</th><th>Ҳайдовчи</th><th>Қаерда</th><th>Сумма, сўм</th></tr>${d.fines.map(x=>`<tr><td>${dm(x.date)}</td><td>${esc(x.veh)}</td><td>${esc(x.who||'—')}</td><td>${esc(x.place)}</td><td class="n neg">${num(x.amt)}</td></tr>`).join('')}</table>`:''}
   <h2>⏰ Яқин муддатлар</h2>${d.alerts.length?`<table><tr><th>Нима</th><th>Қайси</th><th>Сана</th><th>Ҳолат</th></tr>${d.alerts.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.who)}</td><td class="c">${dm(a.d)}</td><td class="c">${light(a.d,d.today)}</td></tr>`).join('')}</table>`:'<p class="mut">Муддатлар киритилмаган.</p>'}`);
  return P;
 }
