@@ -80,7 +80,7 @@ export function startBg(canvas){
   addEventListener('scroll',()=>{sy=scrollY},{passive:true});
   // Телефонни қиялатиш билан чуқурлик (Telegram DeviceOrientation ёки браузер гироскопи)
   const tgw=window.Telegram&&Telegram.WebApp,html=document.documentElement;
-  const tilt=(g,b)=>{tx=Math.max(-.5,Math.min(.5,g/60));ty=Math.max(-.5,Math.min(.5,(b-45)/90))};
+  let gx0=0,gy0=0;const tilt=(g,b)=>{const nx=Math.max(-.5,Math.min(.5,g/60)),ny=Math.max(-.5,Math.min(.5,(b-45)/90));gx0+=(nx-gx0)*.08;gy0+=(ny-gy0)*.08;if(Math.abs(gx0-tx)>.03)tx=gx0;if(Math.abs(gy0-ty)>.03)ty=gy0};
   let gyro=false;
   try{if(tgw&&tgw.DeviceOrientation&&tgw.isVersionAtLeast&&tgw.isVersionAtLeast('8.0')){
     tgw.onEvent('deviceOrientationChanged',()=>{const d=tgw.DeviceOrientation;if(d.gamma!=null){gyro=true;tilt(d.gamma*180/Math.PI,d.beta*180/Math.PI)}});
@@ -90,12 +90,12 @@ export function startBg(canvas){
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   new ResizeObserver(size).observe(canvas);size();
 
-  const t0=performance.now();let run=true,raf=0,dead=false;
+  const t0=performance.now();let run=true,raf=0,dead=false,lgx=0,lgy=0,lfov=45,ssy=0;
   function frame(now){
     if(dead)return;
-    const t=(now-t0)/1000;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
-    html.style.setProperty('--gx',(mx*2).toFixed(3));html.style.setProperty('--gy',(my*2).toFixed(3));
-    cam.position.x=mx*3;cam.position.y=-my*2-sy*.004;cam.lookAt(0,-sy*.004,0);
+    const t=(now-t0)/1000;mx+=(tx-mx)*.03;my+=(ty-my)*.03;
+    if(Math.abs(mx-lgx)>.004||Math.abs(my-lgy)>.004){lgx=mx;lgy=my;html.style.setProperty('--gx',(mx*2).toFixed(2));html.style.setProperty('--gy',(my*2).toFixed(2))}
+    cam.position.x=mx*3;ssy+=(sy-ssy)*.05;cam.position.y=-my*2-ssy*.004;cam.lookAt(0,-ssy*.004,0);
     for(const o of items){
       o.m.rotation.x+=o.sp.x*.01;o.m.rotation.y+=o.sp.y*.01;o.m.rotation.z+=o.sp.z*.01;
       o.m.position.y=o.y0+Math.sin(t*.5+o.ph)*o.amp;
@@ -106,14 +106,14 @@ export function startBg(canvas){
     l2.position.set(Math.cos(t*.35)*12,Math.sin(t*.45)*7,3);
     l3.position.set(Math.sin(t*.25+2)*10,Math.cos(t*.5)*8,6);
     // 5D: ҳалқалар туннели, кристалл, оқим, портлаш
-    const dsy=Math.abs(sy-lastSy);lastSy=sy;warp+=(Math.min(dsy*.02,1.5)-warp)*.08;
-    cam.fov=45+warp*14;cam.updateProjectionMatrix();
-    for(const o of rings){o.r.position.z+=.03+warp*.5;o.r.rotation.z+=o.sp*.01;if(o.r.position.z>8)o.r.position.z-=62;
+    const dsy=Math.abs(sy-lastSy);lastSy=sy;warp+=(Math.min(dsy*.01,.6)-warp)*.03;
+    const nf=45+warp*5;if(Math.abs(nf-lfov)>.05){lfov=nf;cam.fov=nf;cam.updateProjectionMatrix()}
+    for(const o of rings){o.r.position.z+=.03+warp*.15;o.r.rotation.z+=o.sp*.01;if(o.r.position.z>8)o.r.position.z-=62;
       const d=Math.min(1,Math.max(0,(o.r.position.z+60)/40));o.mt.opacity=(day?.35:.55)*d*(1-Math.max(0,(o.r.position.z-2)/6))}
     core.rotation.x=t*.12+my*1.2;core.rotation.y=t*.17+mx*1.6;coreK.rotation.z=-t*.22;
     const pul=1+Math.sin(t*1.3)*.06;core.scale.setScalar(pul);
     const fa=fg.attributes.position.array;
-    for(let i=0;i<FN;i++){fa[i*3+2]+=fv[i]*(.05+warp*.7);if(fa[i*3+2]>6){fa[i*3+2]=-50;fa[i*3]=rnd(-14,14);fa[i*3+1]=rnd(-10,10)}}
+    for(let i=0;i<FN;i++){fa[i*3+2]+=fv[i]*(.05+warp*.2);if(fa[i*3+2]>6){fa[i*3+2]=-50;fa[i*3]=rnd(-14,14);fa[i*3+1]=rnd(-10,10)}}
     fg.attributes.position.needsUpdate=true;
     if(bt>0){bt-=.02;for(let i=0;i<BN;i++){bp[i*3]+=bv[i].x;bp[i*3+1]+=bv[i].y;bp[i*3+2]+=bv[i].z}bg.attributes.position.needsUpdate=true;bm.opacity=Math.max(0,bt)}
     else if(bm.opacity>0){bm.opacity=0}
