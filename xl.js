@@ -60,18 +60,18 @@ export async function buildWorkbook(ExcelJS,x){
  bar(ds,`C${m0}:C${r-1}`,'FF86EFAC');bar(ds,`D${m0}:D${r-1}`,'FFFCA5A5');
  r++;sec('⏰ Яқин муддатлар ва огоҳлантиришлар');
  head(ds,r,['Нима','Қайси','Муддат','Ҳолат','','','',''],2);r++;
- const alerts=[];for(const v of vehicles)for(const[k,l]of[['insuranceUntil','Суғурта'],['liabilityUntil','ОСАГО'],['proxyUntil','Ишончнома'],['oilDate','Мой алмаштириш']])if(v[k])alerts.push({what:l,who:vname(v.id),d:v[k]});
+ const alerts=[];for(const v of vehicles)for(const[k,l]of[['insuranceUntil','Суғурта'],['liabilityUntil','ОСАГО'],['proxyUntil','Ишончнома'],['inspectionUntil','Техкўрик'],['oilDate','Мой алмаштириш']])if(v[k])alerts.push({what:l,who:vname(v.id),d:v[k]});
  for(const d of drivers)if(d.licenseUntil)alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil});
  alerts.sort((a,b)=>a.d.localeCompare(b.d)).slice(0,14).forEach((a,i)=>{const lt=light(a.d);body(ds,r,[a.what,a.who,dt(a.d),lt.t],[null,null,DT,null],i%2===1,2);ds.getCell(r,5).font={bold:true,color:{argb:lt.c}};r++});
  if(!alerts.length){body(ds,r,['Муддатлар киритилмаган','','',''],[],false,2);r++}
  ds.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
 
  // ---------- 2. Автолар жадвали ----------
- const vs=sheet('🚗 Автолар',C.blu,[22,14,14,18,16,16,16,16,12,14,18,18,18,18]);
- banner(vs,'🚗 Автопарк','Ҳар бир машина: ҳолат, даромад, харажат, фойда ва ҳужжат муддатлари',14);
- head(vs,5,['Авто','Рақами','Ҳолат','Ҳайдовчи','Даромад','Харажат','Таннарх','Соф фойда','Қопланиш','Пробег (км)','Суғурта','ОСАГО','Ишончнома','Мой'],1);
+ const vs=sheet('🚗 Автолар',C.blu,[22,14,14,18,16,16,16,16,12,14,18,18,18,18,18]);
+ banner(vs,'🚗 Автопарк','Ҳар бир машина: ҳолат, даромад, харажат, фойда ва ҳужжат муддатлари',15);
+ head(vs,5,['Авто','Рақами','Ҳолат','Ҳайдовчи','Даромад','Харажат','Таннарх','Соф фойда','Қопланиш','Пробег (км)','Суғурта','ОСАГО','Ишончнома','Мой','Техкўрик'],1);
  vehicles.forEach((v,i)=>{const s=stat(v),rr=6+i;body(vs,rr,['🚗 '+v.name,v.plate,busy(v)?'🟢 Ижарада':'⚪ Бўш',driverOf(v),s.inc,s.out,s.cost||null,s.net,s.roi==null?null:s.roi,+v.mileage||null,'','','',''],[null,null,null,null,NUM,NUM,NUM,NUM,'0%',NUM],i%2===1);tcol(vs.getCell(rr,8),s.net);
-  [['insuranceUntil',11],['liabilityUntil',12],['proxyUntil',13],['oilDate',14]].forEach(([k,c])=>{const l=light(v[k]);const cc=vs.getCell(rr,c);cc.value=l.t;cc.font={bold:true,color:{argb:l.c}};cc.border=box});vs.getRow(rr).height=24});
+  [['insuranceUntil',11],['liabilityUntil',12],['proxyUntil',13],['inspectionUntil',15],['oilDate',14]].forEach(([k,c])=>{const l=light(v[k]);const cc=vs.getCell(rr,c);cc.value=l.t;cc.font={bold:true,color:{argb:l.c}};cc.border=box});vs.getRow(rr).height=24});
  if(vehicles.length){bar(vs,`I6:I${5+vehicles.length}`,'FF60A5FA');bar(vs,`E6:E${5+vehicles.length}`,'FF86EFAC')}
  vs.views=[{showGridLines:false,state:'frozen',ySplit:5,xSplit:2}];
 
@@ -84,7 +84,7 @@ export async function buildWorkbook(ExcelJS,x){
   card(ws,9,2,2,'🏷️','ТАННАРХ',s.cost||null,NUM,C.ink2,C.gray);card(ws,9,4,2,'🎯','ҚОПЛАНИШ',s.roi==null?null:s.roi,'0%',C.gold,C.goldL);card(ws,9,6,2,'🛣️','ПРОБЕГ (км)',+v.mileage||null,NUM,C.ink2,C.gray);
   let q=13;const kv=(i,a,b,f)=>{body(ws,q,[a,'',b,''],[null,null,f],i%2===1,2);ws.mergeCells(q,2,q,3);ws.mergeCells(q,4,q,5);ws.getCell(q,2).font={bold:true,color:{argb:C.mut}};ws.getCell(q,4).alignment={horizontal:'left',vertical:'middle'};q++};
   ws.mergeCells(q,2,q,8);const t0=ws.getCell(q,2);t0.value='📋 Маълумотлар';t0.font={size:13,bold:true};t0.fill=fill(C.goldL);ws.getRow(q).height=24;q++;
-  [['Рақами',v.plate],['Сотиб олинган сана',dt(v.buyDate)],['Сотиб олинган нарх (сўм)',+v.buyPrice||null],['Сотиб олинган нарх ($)',+v.buyUsd||null],['Сотувчи',v.seller||''],['VIN / кузов',v.vin||''],['Техпаспорт',v.techpass||''],['Суғурта',light(v.insuranceUntil).t],['ОСАГО',light(v.liabilityUntil).t],['Ишончнома',light(v.proxyUntil).t],['Мой алмаштириш',light(v.oilDate).t]].forEach(([a,b],i)=>{kv(i,a,b,b instanceof Date?DT:typeof b==='number'?NUM:null)});
+  [['Рақами',v.plate],['Сотиб олинган сана',dt(v.buyDate)],['Сотиб олинган нарх (сўм)',+v.buyPrice||null],['Сотиб олинган нарх ($)',+v.buyUsd||null],['Сотувчи',v.seller||''],['VIN / кузов',v.vin||''],['Техпаспорт',v.techpass||''],['Суғурта',light(v.insuranceUntil).t],['ОСАГО',light(v.liabilityUntil).t],['Ишончнома',light(v.proxyUntil).t],['Техкўрик',light(v.inspectionUntil).t],['Мой алмаштириш',light(v.oilDate).t]].forEach(([a,b],i)=>{kv(i,a,b,b instanceof Date?DT:typeof b==='number'?NUM:null)});
   q++;ws.mergeCells(q,2,q,8);const t1=ws.getCell(q,2);t1.value='💰 Кирим-чиқимлар ('+s.o.length+')';t1.font={size:13,bold:true};t1.fill=fill(C.goldL);ws.getRow(q).height=24;q++;
   head(ws,q,['Сана','','Тури','Тоифа','Сумма (сўм)','Сумма ($)','Изоҳ'],2);const h=q;q++;
   s.o.forEach((o,i)=>{const isI=isIn(o);body(ws,q,[dt(o.date),'',o.kind==='in'?'⬆️ Кирим':'⬇️ Чиқим',o.type||'',(isI?1:-1)*(+o.amount||0),usdOf(o),(o.capex?'[таннархга қўшилган] ':'')+(o.note||'')],[DT,null,null,null,NUM,USD,null],i%2===1,2);ws.mergeCells(q,2,q,3);const c=ws.getCell(q,6);c.font={bold:true,color:{argb:isI?C.grn:C.red}};q++});
