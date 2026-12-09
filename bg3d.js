@@ -70,7 +70,12 @@ export function startBg(canvas){
   function setTheme(mode){day=mode==='light';
     hemi.color.set(day?0xffffff:0x9fc4ff);hemi.groundColor.set(day?0xcfe0f5:0x0a1020);hemi.intensity=day?1.3:.8;
     for(const m of mats){m.opacity=day?.55:.78;m.emissiveIntensity=day?.06:.2}
-    fm.opacity=day?.6:.9;coreW.material.opacity=day?.3:.22;pm.color.set(day?0x4a78b8:0xcfe3ff);pm.opacity=day?.45:.7;
+    const bl=day?THREE.NormalBlending:ADD,DPAL=[0x0b6fd1,0xb8741a,0x0a9c64,0x6a3fe0,0xe0345a,0x0aa3b0];
+    rings.forEach((o,i)=>{o.mt.blending=bl;o.mt.color.setHex((day?DPAL:PAL)[i%6]);o.mt.needsUpdate=true});
+    for(const m of [coreW.material,coreK.material,fm,bm]){m.blending=bl;m.needsUpdate=true}
+    coreW.material.color.setHex(day?0x0b4fa8:0x7fd0ff);coreK.material.color.setHex(day?0xc0560a:0xffc86a);coreK.material.opacity=day?.55:.28;
+    for(let i=0;i<FN;i++){tc.setHex((day?DPAL:PAL)[i%6]);fc.set([tc.r,tc.g,tc.b],i*3)}fg.attributes.color.needsUpdate=true;fm.size=day?.16:.12;
+    fm.opacity=day?.85:.9;coreW.material.opacity=day?.5:.22;pm.color.set(day?0x4a78b8:0xcfe3ff);pm.opacity=day?.45:.7;
     l1.intensity=day?25:60;l2.intensity=day?22:50;l3.intensity=day?20:45}
   const onTheme=()=>setTheme(window.RPTheme?RPTheme.eff():'dark');
   addEventListener('rp-theme',onTheme);onTheme();
@@ -109,7 +114,7 @@ export function startBg(canvas){
     const dsy=Math.abs(sy-lastSy);lastSy=sy;warp+=(Math.min(dsy*.01,.6)-warp)*.03;
     const nf=45+warp*5;if(Math.abs(nf-lfov)>.05){lfov=nf;cam.fov=nf;cam.updateProjectionMatrix()}
     for(const o of rings){o.r.position.z+=.03+warp*.15;o.r.rotation.z+=o.sp*.01;if(o.r.position.z>8)o.r.position.z-=62;
-      const d=Math.min(1,Math.max(0,(o.r.position.z+60)/40));o.mt.opacity=(day?.35:.55)*d*(1-Math.max(0,(o.r.position.z-2)/6))}
+      const d=Math.min(1,Math.max(0,(o.r.position.z+60)/40));o.mt.opacity=(day?.7:.55)*d*(1-Math.max(0,(o.r.position.z-2)/6))}
     core.rotation.x=t*.12+my*1.2;core.rotation.y=t*.17+mx*1.6;coreK.rotation.z=-t*.22;
     const pul=1+Math.sin(t*1.3)*.06;core.scale.setScalar(pul);
     const fa=fg.attributes.position.array;
