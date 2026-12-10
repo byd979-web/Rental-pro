@@ -130,7 +130,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v114"></script>
+<script src="legacy/backend.js?v115"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
@@ -803,7 +803,7 @@ async function exportXlsx() {
   if (!dl) throw 0;
   try {
     msg("Excel \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const [E, m] = await Promise.all([loadExcelJS(), Promise.resolve().then(() => __toESM(require("./xl.js?v114")))]);
+    const [E, m] = await Promise.all([loadExcelJS(), Promise.resolve().then(() => __toESM(require("./xl.js?v115")))]);
     const wb = await m.buildWorkbook(E, { D, today, rate, vname, state, rtotal, rdebt });
     const buf = await wb.xlsx.writeBuffer();
     const sv = await dl.save({ filename: "rent-manzul-" + today + ".xlsx", data: new Uint8Array(buf) });
@@ -1117,7 +1117,7 @@ const pages = {
   files: ["\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", files],
   settings: ["\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", () => {
     var _a, _b, _c;
-    return '<h1>\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440</h1><div class="two">'.concat(form("brand", "\u0418\u043B\u043E\u0432\u0430 \u043D\u043E\u043C\u0438", F("\u041D\u043E\u043C\u0438", "name", "text", 'required maxlength="40" value="'.concat(esc(((_a = D.settings.brand) == null ? void 0 : _a.name) || "Rental Pro"), '"')))).concat(form("categories", "\u042F\u043D\u0433\u0438 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044F", F("\u041D\u043E\u043C\u0438", "name") + S_("\u0422\u0443\u0440\u0438", "kind", [["in", "\u041A\u0438\u0440\u0438\u043C"], ["out", "\u0427\u0438\u049B\u0438\u043C"]]) + "<small>".concat(list("categories").map((c) => esc(c.name)).join(", "), "</small>"))).concat(card("\u041A\u0438\u0440\u0438\u0442\u0438\u043B\u0433\u0430\u043D \u043A\u0443\u0440\u0441\u043B\u0430\u0440", Object.entries(D.settings).filter(([id, v]) => id.startsWith("rate-") && +v.rate > 0).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([id, v]) => row(esc(id.slice(5)), "", "1 $ = " + (+v.rate).toLocaleString("ru-RU") + " \u0441\u045E\u043C")).join("") || empty("\u04B2\u0430\u043B\u0438 \u043A\u0443\u0440\u0441 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D."))).concat(window.RP ? card("\u04B2\u0438\u0441\u043E\u0431", '<p class="m">'.concat(RP.inTG ? "Telegram \u043E\u0440\u049B\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u043B\u0433\u0430\u043D." : "Telegram \u04B3\u0438\u0441\u043E\u0431\u0438 \u043E\u0440\u049B\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u043B\u0433\u0430\u043D.", "</p>") + (RP.inTG ? "" : act("logout", "1", "\u0427\u0438\u049B\u0438\u0448"))) : "").concat(form("bot", "Telegram \u0431\u043E\u0442 \u044D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440\u0438", ONOFF("\u04B2\u0430\u0440 \u043A\u0443\u043D\u0438 \u044D\u0440\u0442\u0430\u043B\u0430\u0431 \u04B3\u0438\u0441\u043E\u0431\u043E\u0442 (09:00)", "digest", ((_b = D.settings.bot) == null ? void 0 : _b.digest) !== false) + ONOFF("\u049A\u0430\u0440\u0437\u0434\u043E\u0440 \u0438\u0436\u0430\u0440\u0430\u0447\u0438\u0433\u0430 \u0431\u043E\u0442\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u044D\u0441\u043B\u0430\u0442\u043C\u0430", "autoRemind", ((_c = D.settings.bot) == null ? void 0 : _c.autoRemind) !== false) + '<small>\u042D\u0441\u043B\u0430\u0442\u043C\u0430 \u0444\u0430\u049B\u0430\u0442 \u0431\u043E\u0442\u043D\u0438 \u0443\u043B\u0430\u0433\u0430\u043D \u0438\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440\u0433\u0430 \u0431\u043E\u0440\u0430\u0434\u0438. \u0418\u0436\u0430\u0440\u0430\u0447\u0438\u0433\u0430 \u0431\u0443 \u04B3\u0430\u0432\u043E\u043B\u0430\u043D\u0438 \u044E\u0431\u043E\u0440\u0438\u043D\u0433: <b>t.me/manzul_rentbot?start=ijarachi</b>, \u0443 \u0431\u043E\u0441\u0438\u0431 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0440\u0430\u049B\u0430\u043C\u0438\u043D\u0438 \u0443\u043B\u0430\u0439\u0434\u0438.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text='.concat(encodeURIComponent("\u0418\u0436\u0430\u0440\u0430 \u044D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440\u0438 \u0443\u0447\u0443\u043D \u0431\u043E\u0442\u043D\u0438 \u0443\u043B\u0430\u0431 \u049B\u045E\u0439\u0438\u043D\u0433:"), '" target="_blank" rel="noopener">\u04B2\u0430\u0432\u043E\u043B\u0430\u043D\u0438 \u044E\u0431\u043E\u0440\u0438\u0448</a>'))).concat(card("PIN \u049B\u0443\u043B\u0444", '<p class="m">\u0418\u043B\u043E\u0432\u0430\u043D\u0438 \u043E\u0447\u0433\u0430\u043D\u0434\u0430 PIN \u0441\u045E\u0440\u0430\u043B\u0430\u0434\u0438 (\u0448\u0443 \u049B\u0443\u0440\u0438\u043B\u043C\u0430\u0434\u0430). \u04B2\u043E\u0437\u0438\u0440: <b>'.concat(localStorage.getItem("rp-pin") ? "\u0451\u049B\u0438\u043B\u0433\u0430\u043D" : "\u045E\u0447\u0438\u0440\u0438\u043B\u0433\u0430\u043D", '</b>.</p><button type="button" class="p" data-pin="set">').concat(localStorage.getItem("rp-pin") ? "PIN \u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u0448" : "PIN \u045E\u0440\u043D\u0430\u0442\u0438\u0448", "</button> ").concat(localStorage.getItem("rp-pin") ? '<button type="button" data-pin="off">\u040E\u0447\u0438\u0440\u0438\u0448</button>' : ""))).concat(document.documentElement.classList.contains("tg") ? "" : card("\u0418\u043B\u043E\u0432\u0430\u0433\u0430 \u045E\u0440\u043D\u0430\u0442\u0438\u0448", '<p class="m">\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0451\u043A\u0438 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0433\u0430 \u043E\u0434\u0434\u0438\u0439 \u0438\u043B\u043E\u0432\u0430 \u043A\u0430\u0431\u0438 \u045E\u0440\u043D\u0430\u0442\u0438\u043D\u0433: \u0438\u043B\u043E\u0432\u0430\u043D\u0438 \u0431\u043E\u0448 \u044D\u043A\u0440\u0430\u043D\u0434\u0430 \u043E\u0447\u0430\u0441\u0438\u0437, \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u0441\u0438\u0437 \u04B3\u0430\u043C \u043A\u045E\u0440\u0438\u0448 \u043C\u0443\u043C\u043A\u0438\u043D.</p><button type="button" class="p" data-install="1">\u{1F4F2} \u040E\u0440\u043D\u0430\u0442\u0438\u0448</button>')).concat(card("\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430", '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438\u043D\u0433\u0438\u0437 \u04B3\u0430\u0440 \u043A\u0443\u043D \u0442\u0443\u043D\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u0437\u0430\u0445\u0438\u0440\u0430\u043B\u0430\u043D\u0430\u0434\u0438 (\u043E\u0445\u0438\u0440\u0433\u0438 30 \u043A\u0443\u043D). \u0411\u043E\u0442\u0434\u0430 /zaxira \u0434\u0435\u0431 \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043E\u0445\u0438\u0440\u0433\u0438 \u043D\u0443\u0441\u0445\u0430 \u0441\u0438\u0437\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u044E\u043A\u043B\u0430\u0448 \u0432\u0430 \u0442\u0438\u043A\u043B\u0430\u0448: \u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u0441\u0430\u04B3\u0438\u0444\u0430\u0441\u0438\u0434\u0430.</p><small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: 114 (08.12.2026)</small>')).concat(card("\u0422\u0438\u043B / \u042F\u0437\u044B\u043A", act("lang", "uz", "\u040E\u0437\u0431\u0435\u043A\u0447\u0430") + " " + act("lang", "ru", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439")), "</div>");
+    return '<h1>\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440</h1><div class="two">'.concat(form("brand", "\u0418\u043B\u043E\u0432\u0430 \u043D\u043E\u043C\u0438", F("\u041D\u043E\u043C\u0438", "name", "text", 'required maxlength="40" value="'.concat(esc(((_a = D.settings.brand) == null ? void 0 : _a.name) || "Rental Pro"), '"')))).concat(form("categories", "\u042F\u043D\u0433\u0438 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044F", F("\u041D\u043E\u043C\u0438", "name") + S_("\u0422\u0443\u0440\u0438", "kind", [["in", "\u041A\u0438\u0440\u0438\u043C"], ["out", "\u0427\u0438\u049B\u0438\u043C"]]) + "<small>".concat(list("categories").map((c) => esc(c.name)).join(", "), "</small>"))).concat(card("\u041A\u0438\u0440\u0438\u0442\u0438\u043B\u0433\u0430\u043D \u043A\u0443\u0440\u0441\u043B\u0430\u0440", Object.entries(D.settings).filter(([id, v]) => id.startsWith("rate-") && +v.rate > 0).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([id, v]) => row(esc(id.slice(5)), "", "1 $ = " + (+v.rate).toLocaleString("ru-RU") + " \u0441\u045E\u043C")).join("") || empty("\u04B2\u0430\u043B\u0438 \u043A\u0443\u0440\u0441 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D."))).concat(window.RP ? card("\u04B2\u0438\u0441\u043E\u0431", '<p class="m">'.concat(RP.inTG ? "Telegram \u043E\u0440\u049B\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u043B\u0433\u0430\u043D." : "Telegram \u04B3\u0438\u0441\u043E\u0431\u0438 \u043E\u0440\u049B\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u043B\u0433\u0430\u043D.", "</p>") + (RP.inTG ? "" : act("logout", "1", "\u0427\u0438\u049B\u0438\u0448"))) : "").concat(form("bot", "Telegram \u0431\u043E\u0442 \u044D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440\u0438", ONOFF("\u04B2\u0430\u0440 \u043A\u0443\u043D\u0438 \u044D\u0440\u0442\u0430\u043B\u0430\u0431 \u04B3\u0438\u0441\u043E\u0431\u043E\u0442 (09:00)", "digest", ((_b = D.settings.bot) == null ? void 0 : _b.digest) !== false) + ONOFF("\u049A\u0430\u0440\u0437\u0434\u043E\u0440 \u0438\u0436\u0430\u0440\u0430\u0447\u0438\u0433\u0430 \u0431\u043E\u0442\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u044D\u0441\u043B\u0430\u0442\u043C\u0430", "autoRemind", ((_c = D.settings.bot) == null ? void 0 : _c.autoRemind) !== false) + '<small>\u042D\u0441\u043B\u0430\u0442\u043C\u0430 \u0444\u0430\u049B\u0430\u0442 \u0431\u043E\u0442\u043D\u0438 \u0443\u043B\u0430\u0433\u0430\u043D \u0438\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440\u0433\u0430 \u0431\u043E\u0440\u0430\u0434\u0438. \u0418\u0436\u0430\u0440\u0430\u0447\u0438\u0433\u0430 \u0431\u0443 \u04B3\u0430\u0432\u043E\u043B\u0430\u043D\u0438 \u044E\u0431\u043E\u0440\u0438\u043D\u0433: <b>t.me/manzul_rentbot?start=ijarachi</b>, \u0443 \u0431\u043E\u0441\u0438\u0431 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0440\u0430\u049B\u0430\u043C\u0438\u043D\u0438 \u0443\u043B\u0430\u0439\u0434\u0438.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text='.concat(encodeURIComponent("\u0418\u0436\u0430\u0440\u0430 \u044D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440\u0438 \u0443\u0447\u0443\u043D \u0431\u043E\u0442\u043D\u0438 \u0443\u043B\u0430\u0431 \u049B\u045E\u0439\u0438\u043D\u0433:"), '" target="_blank" rel="noopener">\u04B2\u0430\u0432\u043E\u043B\u0430\u043D\u0438 \u044E\u0431\u043E\u0440\u0438\u0448</a>'))).concat(card("PIN \u049B\u0443\u043B\u0444", '<p class="m">\u0418\u043B\u043E\u0432\u0430\u043D\u0438 \u043E\u0447\u0433\u0430\u043D\u0434\u0430 PIN \u0441\u045E\u0440\u0430\u043B\u0430\u0434\u0438 (\u0448\u0443 \u049B\u0443\u0440\u0438\u043B\u043C\u0430\u0434\u0430). \u04B2\u043E\u0437\u0438\u0440: <b>'.concat(localStorage.getItem("rp-pin") ? "\u0451\u049B\u0438\u043B\u0433\u0430\u043D" : "\u045E\u0447\u0438\u0440\u0438\u043B\u0433\u0430\u043D", '</b>.</p><button type="button" class="p" data-pin="set">').concat(localStorage.getItem("rp-pin") ? "PIN \u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u0448" : "PIN \u045E\u0440\u043D\u0430\u0442\u0438\u0448", "</button> ").concat(localStorage.getItem("rp-pin") ? '<button type="button" data-pin="off">\u040E\u0447\u0438\u0440\u0438\u0448</button>' : ""))).concat(document.documentElement.classList.contains("tg") ? "" : card("\u0418\u043B\u043E\u0432\u0430\u0433\u0430 \u045E\u0440\u043D\u0430\u0442\u0438\u0448", '<p class="m">\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0451\u043A\u0438 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0433\u0430 \u043E\u0434\u0434\u0438\u0439 \u0438\u043B\u043E\u0432\u0430 \u043A\u0430\u0431\u0438 \u045E\u0440\u043D\u0430\u0442\u0438\u043D\u0433: \u0438\u043B\u043E\u0432\u0430\u043D\u0438 \u0431\u043E\u0448 \u044D\u043A\u0440\u0430\u043D\u0434\u0430 \u043E\u0447\u0430\u0441\u0438\u0437, \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u0441\u0438\u0437 \u04B3\u0430\u043C \u043A\u045E\u0440\u0438\u0448 \u043C\u0443\u043C\u043A\u0438\u043D.</p><button type="button" class="p" data-install="1">\u{1F4F2} \u040E\u0440\u043D\u0430\u0442\u0438\u0448</button>')).concat(card("\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430", '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438\u043D\u0433\u0438\u0437 \u04B3\u0430\u0440 \u043A\u0443\u043D \u0442\u0443\u043D\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u0437\u0430\u0445\u0438\u0440\u0430\u043B\u0430\u043D\u0430\u0434\u0438 (\u043E\u0445\u0438\u0440\u0433\u0438 30 \u043A\u0443\u043D). \u0411\u043E\u0442\u0434\u0430 /zaxira \u0434\u0435\u0431 \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043E\u0445\u0438\u0440\u0433\u0438 \u043D\u0443\u0441\u0445\u0430 \u0441\u0438\u0437\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u044E\u043A\u043B\u0430\u0448 \u0432\u0430 \u0442\u0438\u043A\u043B\u0430\u0448: \u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u0441\u0430\u04B3\u0438\u0444\u0430\u0441\u0438\u0434\u0430.</p><small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: 115 (08.12.2026)</small>')).concat(card("\u0422\u0438\u043B / \u042F\u0437\u044B\u043A", act("lang", "uz", "\u040E\u0437\u0431\u0435\u043A\u0447\u0430") + " " + act("lang", "ru", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439")), "</div>");
   }]
 };
 let sig = "";
@@ -1316,15 +1316,15 @@ async function gpsSync() {
       await save("vehicles", v.id, upd);
       n++;
     }
-    msg("\u041A\u0438\u043B\u043E\u043C\u0435\u0442\u0440 \u0442\u045E\u043B\u0434\u0438\u0440\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const nb = await kmBackfill(g, 20);
+    msg("\u041A\u0438\u043B\u043E\u043C\u0435\u0442\u0440 \u0442\u045E\u043B\u0434\u0438\u0440\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026 \u0438\u043B\u043E\u0432\u0430\u043D\u0438 \u0451\u043F\u043C\u0430\u043D\u0433", true);
+    const nb = await kmBackfill(g, 30, (t) => msg(t + ". \u0418\u043B\u043E\u0432\u0430\u043D\u0438 \u0451\u043F\u043C\u0430\u043D\u0433", true));
     await odoApply(list("vehicles").filter((v) => !v.void && v.plate));
     if (alerts.length) {
       const { data: { session } } = await RPDB.sb.auth.getSession();
       fetch(RP_CONFIG.url + "/functions/v1/rp-glonass", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + session.access_token, apikey: RP_CONFIG.key }, body: JSON.stringify({ alert: "\u{1F6F0} GPS \u043E\u0433\u043E\u04B3\u043B\u0430\u043D\u0442\u0438\u0440\u0438\u0448\n" + alerts.join("\n") }) }).catch(() => {
       });
     }
-    msg("GPS \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u0434\u0438: ".concat(n, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430.").concat(alerts.length ? " \u041E\u0433\u043E\u04B3\u043B\u0430\u043D\u0442\u0438\u0440\u0438\u0448: " + alerts.length + " \u0442\u0430 \u0431\u043E\u0442\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0434\u0438." : "").concat(miss.length ? " \u041C\u043E\u0441\u043B\u0430\u0448\u043C\u0430\u0434\u0438: " + miss.slice(0, 4).join(", ") : ""), true);
+    msg("GPS \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u0434\u0438: ".concat(n, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430.").concat(nb.did ? " " + nb.did + " \u043A\u0443\u043D \u043A\u0438\u043B\u043E\u043C\u0435\u0442\u0440\u0438 \u043E\u043B\u0438\u043D\u0434\u0438." : "").concat(nb.rest ? " \u042F\u043D\u0430 " + nb.rest + " \u043A\u0443\u043D \u0435\u0442\u0438\u0448\u043C\u0430\u0439\u0434\u0438, \u044F\u043D\u0430 \u0431\u043E\u0441\u0438\u043D\u0433." : "").concat(alerts.length ? " \u041E\u0433\u043E\u04B3\u043B\u0430\u043D\u0442\u0438\u0440\u0438\u0448: " + alerts.length + " \u0442\u0430 \u0431\u043E\u0442\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0434\u0438." : "").concat(miss.length ? " \u041C\u043E\u0441\u043B\u0430\u0448\u043C\u0430\u0434\u0438: " + miss.slice(0, 4).join(", ") : ""), true);
     render();
   } catch (e) {
     gpsErr(e);
@@ -1356,31 +1356,40 @@ async function gpsCounter(g, x, v) {
   }
   return u;
 }
-async function kmBackfill(g, max) {
-  let left = max || 12, did = 0;
+async function kmBackfill(g, max, say) {
+  let left = max || 12, did = 0, rest = 0;
   for (const pr of g.pairs) {
     const v0 = D.vehicles[pr.v.id];
     if (!v0 || !v0.odoDate) continue;
     const kl = { ...v0.kmLog || {} };
-    let ch = false;
-    const st = v0.gpsFrom && v0.gpsFrom <= v0.odoDate ? v0.gpsFrom : null;
-    for (let t = st ? tkDay(st).getTime() : tkDay(v0.odoDate).getTime() + 864e5; left > 0; t += 864e5) {
-      const d = new Date(t + 5 * 36e5).toISOString().slice(0, 10);
-      if (d >= today) break;
-      if (kl[d] != null) continue;
-      const a = tkDay(d), ms = await g.msgs(pr.x, a, new Date(a.getTime() + 864e5));
-      kl[d] = Math.round(trackKm(ms) * 10) / 10;
-      ch = true;
-      left--;
-      did++;
-    }
-    if (ch) {
+    let ch = 0;
+    const flush = async () => {
+      if (!ch) return;
       const keep = Object.keys(kl).sort().slice(-400), nk = {};
       keep.forEach((x) => nk[x] = kl[x]);
       await save("vehicles", pr.v.id, { ...D.vehicles[pr.v.id], kmLog: nk });
+      ch = 0;
+    };
+    const st = v0.gpsFrom && v0.gpsFrom <= v0.odoDate ? v0.gpsFrom : null;
+    for (let t = st ? tkDay(st).getTime() : tkDay(v0.odoDate).getTime() + 864e5; ; t += 864e5) {
+      const d = new Date(t + 5 * 36e5).toISOString().slice(0, 10);
+      if (d >= today) break;
+      if (kl[d] != null) continue;
+      if (left <= 0) {
+        rest++;
+        continue;
+      }
+      if (say) say("\u041A\u0438\u043B\u043E\u043C\u0435\u0442\u0440: ".concat(vname(pr.v.id), ", ").concat(d, " (").concat(did + 1, "/").concat(max, ")"));
+      const a = tkDay(d), ms = await g.msgs(pr.x, a, new Date(a.getTime() + 864e5));
+      kl[d] = Math.round(trackKm(ms) * 10) / 10;
+      ch++;
+      left--;
+      did++;
+      if (ch >= 3) await flush();
     }
+    await flush();
   }
-  return did;
+  return { did, rest };
 }
 let kmAutoRan = false;
 async function autoKm() {
@@ -1575,7 +1584,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v114")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v115")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.driverName || fineDriver(x.vehicle, x.date), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -1985,11 +1994,11 @@ document.addEventListener("input", (e) => {
   i.setSelectionRange(q.length, q.length);
 });
 setTimeout(() => {
-  Promise.resolve().then(() => __toESM(require("./mrz.js?v114"))).then((m) => m.preload()).catch(() => {
+  Promise.resolve().then(() => __toESM(require("./mrz.js?v115"))).then((m) => m.preload()).catch(() => {
   });
 }, 4e3);
 document.addEventListener("click", (e) => {
-  if (e.target.closest && e.target.closest("input[data-scan]")) Promise.resolve().then(() => __toESM(require("./mrz.js?v114"))).then((m) => m.preload()).catch(() => {
+  if (e.target.closest && e.target.closest("input[data-scan]")) Promise.resolve().then(() => __toESM(require("./mrz.js?v115"))).then((m) => m.preload()).catch(() => {
   });
 }, true);
 let pendingVeh = [], pendingHist = [];
@@ -2009,7 +2018,7 @@ document.addEventListener("change", async (e) => {
     msg("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u04B3\u0443\u0436\u0436\u0430\u0442\u0438 \u045E\u049B\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
     scrollTo(0, 0);
     try {
-      const { scanVehicleDoc } = await Promise.resolve().then(() => __toESM(require("./vdoc.js?v114")));
+      const { scanVehicleDoc } = await Promise.resolve().then(() => __toESM(require("./vdoc.js?v115")));
       const r = await scanVehicleDoc(file2);
       if (!r) {
         msg("\u04B2\u0443\u0436\u0436\u0430\u0442\u0434\u0430\u043D \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u045E\u049B\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438. \u0420\u0430\u0441\u043C\u043D\u0438 \u0440\u0430\u0432\u0448\u0430\u043D\u0440\u043E\u049B, \u04B3\u0443\u0436\u0436\u0430\u0442 \u0442\u045E\u043B\u0438\u049B \u043A\u0430\u0434\u0440\u0434\u0430 \u043E\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u049B\u045E\u043B\u0434\u0430 \u043A\u0438\u0440\u0438\u0442\u0438\u043D\u0433.");
@@ -2042,7 +2051,7 @@ document.addEventListener("change", async (e) => {
   msg("\u04B2\u0443\u0436\u0436\u0430\u0442 \u045E\u049B\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026 (\u0431\u0438\u0440\u0438\u043D\u0447\u0438 \u043C\u0430\u0440\u0442\u0430 10\u201320 \u0441\u043E\u043D\u0438\u044F \u043A\u0435\u0442\u0438\u0448\u0438 \u043C\u0443\u043C\u043A\u0438\u043D)");
   scrollTo(0, 0);
   try {
-    const { scanDocument, fullName } = await Promise.resolve().then(() => __toESM(require("./mrz.js?v114")));
+    const { scanDocument, fullName } = await Promise.resolve().then(() => __toESM(require("./mrz.js?v115")));
     const r = await scanDocument(file);
     if (!r) {
       msg("\u04B2\u0443\u0436\u0436\u0430\u0442\u0434\u0430\u043D \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u045E\u049B\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438. \u0420\u0430\u0441\u043C\u043D\u0438 \u0440\u0430\u0432\u0448\u0430\u043D\u0440\u043E\u049B, \u043F\u0430\u0441\u0442\u043A\u0438 \u043C\u0430\u0448\u0438\u043D\u0430 \u049B\u0430\u0442\u043E\u0440\u043B\u0430\u0440\u0438 (<<<<) \u043A\u045E\u0440\u0438\u043D\u0430\u0434\u0438\u0433\u0430\u043D \u049B\u0438\u043B\u0438\u0431 \u043E\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u049B\u045E\u043B\u0434\u0430 \u043A\u0438\u0440\u0438\u0442\u0438\u043D\u0433.");
@@ -2361,20 +2370,20 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v114"></script>
-<script src="legacy/notif.js?v114"></script>
-<script src="legacy/camera.js?v114"></script>
-<script src="legacy/nav.js?v114"></script>
+<script src="legacy/report.js?v115"></script>
+<script src="legacy/notif.js?v115"></script>
+<script src="legacy/camera.js?v115"></script>
+<script src="legacy/nav.js?v115"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)};if(html.classList.contains('authed'))goEnter();
-import('./lock.js?v114').catch(e=>console.warn('lock',e));
+import('./lock.js?v115').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
-let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v114');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
+let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v115');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
 if(html.classList.contains('authed'))startBgOnce();
 document.addEventListener('rp-authed',startBgOnce,{once:true});
 // Telegram: ҳаптик (тебраниш) жавоби — «5D» ҳисси
@@ -2382,7 +2391,7 @@ document.addEventListener('rp-authed',startBgOnce,{once:true});
  if(hf&&html.classList.contains('tg')){document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('nav button,#thm,button,a.btn,summary');if(!t)return;try{t.closest('nav')?hf.selectionChanged():hf.impactOccurred(t.classList.contains('p')?'medium':'light')}catch{}},{passive:true,capture:true})}}
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)},{once:true});
 if(!html.classList.contains('tg')&&!html.classList.contains('authed')){
- try{const{startScene}=await import('./scene.js?v114');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
+ try{const{startScene}=await import('./scene.js?v115');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
 }
 if(!html.classList.contains('tg')&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.tilt,.hero,button.c');document.querySelectorAll('[data-tilted]').forEach(x=>{if(x!==el){x.style.removeProperty('--rx');x.style.removeProperty('--ry');delete x.dataset.tilted}});if(!el)return;const r=el.getBoundingClientRect(),k=el.classList.contains('tilt')?10:5;el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*k+'deg');el.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*k+'deg');el.dataset.tilted=1},{passive:true});
