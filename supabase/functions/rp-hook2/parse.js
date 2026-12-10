@@ -1,0 +1,83 @@
+// Ҳайдовчи ҳужжатини таниш (паспорт / ID карта / ҳайдовчилик гувоҳномаси олди ва орқа томони). Тоза JS: Deno ва Node иккаласида ишлайди.
+export const VEHICLE_RE = /TRANSPORT VOSITASI|VEHICLE LICEN|DAVLAT RAQAM|STATE NUMBER|KUZOV|SHASSI|DVIGATEL|TEXPASPORT|ТЕХПАСПОРТ|ГОС\. ?НОМЕР|SUG'?URTA|СТРАХОВ|ПОЛИС|JARIMA|ЖАРИМА|ШТРАФ|SAFE ?ROAD|LITSENZIYA VARAQASI|ЛИЦЕНЗИОННАЯ КАРТОЧКА|YEAR OF MANUFACTURE|ISHLAB CHIQARILGAN/;
+const MONEY_RE = /\d ?(СУМ|СЎМ|SO'M|SUM|UZS)\b|СУММА|SUMMA|КОМИССИЯ|PEREVOD|ПЕРЕВОД|ОПЛАТА|УСПЕШНО|P2P/;
+const LAB = /ISM|FAMILIYA|FAMILYA|SURNAME|NAME|OTASI|PATRONYM|SANA|DATE|BIRTH|JINS|SEX|FUQARO|NATIONAL|CITIZEN|BERILGAN|AMAL|PASSPORT|PASPORT|PASPOR|KARTA|CARD|PLACE|JOYI|AUTHORITY|ISSUED|EXPIRY|VALID|NUMBER|RAQAM|SIGNATURE|IMZO|UZBEKISTAN|O'ZBEKISTON|RESPUBLIKA|REPUBLIC|VODITEL|HAYDOV|LICEN|DRIVING|CATEGORY|KATEGOR|MUDDAT|TUG|JSHSHIR|PINFL|MILLAT|TOMONIDAN|ФАМИЛИЯ|ИМЯ|ОТЧЕСТВО|ГРАЖДАН|ДАТА|ВОДИТЕЛ|УДОСТОВЕР/;
+export const cap = (s) => s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_a, b, c) => b + c.toUpperCase());
+const clean = (s) => s.replace(/[‘’`ʻ]/g, "'").replace(/[^A-Z' -]/g, " ").replace(/\s+/g, " ").trim();
+const okName = (s) => /^[A-Z' -]{2,30}$/.test(s) && !LAB.test(s);
+function afterLabel(lines, re, max = 6) {
+  const i = lines.findIndex((l) => re.test(l));
+  if (i < 0) return "";
+  for (let k = i + 1; k <= i + max && k < lines.length; k++) { const l = clean(lines[k]); if (okName(l)) return l; }
+  return "";
+}
+function fieldNo(lines, n) {
+  const re = new RegExp("^" + n + "(?:[ \\t]*[.)][ \\t]*|[ \\t]+(?=[A-Z'])|$)");
+  const i = lines.findIndex((l) => re.test(l));
+  if (i < 0) return [];
+  const first = lines[i].replace(re, "").trim();
+  const out = []; if (first) out.push(first);
+  for (let k = i + 1; k < lines.length && out.length < 3; k++) { if (/^\d{1,2}[a-z]?([.) ]|$)/i.test(lines[k])) break; out.push(lines[k]); }
+  return out;
+}
+const iso = (d, m, y) => `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+// caption: «паспорт», «гувоҳнома» ва ҳ.к. ёзилган бўлса — ҳужжат эканига ишора
+export const CAP_HINT = /паспорт|passport|pasport|id ?карт|id ?kart|гувоҳнома|гувохнома|guvohnoma|prava|права|водител|haydovchi|ҳайдовчи|хайдовчи/i;
+export function parseDriverDoc(raw, hint = false) {
+  const U = String(raw || "").replace(/[く«‹]/g, "<").toUpperCase().replace(/[‘’`´ʻʼ]/g, "'");
+  const flat = U.replace(/\s+/g, " ");
+  if (!flat.trim()) return null;
+  if (VEHICLE_RE.test(flat)) return null;
+  if (MONEY_RE.test(flat) && !hint) return null;
+  const lines = U.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  const mrzLines = lines.map((l) => l.replace(/\s/g, "")).filter((l) => /<</.test(l) || /^(P|I[A-Z]?|A[CD])<?UZB/.test(l) || (/^[A-Z0-9<]{28,44}$/.test(l) && /<{2,}|\d{6}[0-9<][MF<]\d{6}/.test(l)));
+  const hasMrz = mrzLines.length > 0;
+  const kindLic = /HAYDOVCHILIK|DRIVING LICEN|DRIVER'?S LICEN|ВОДИТЕЛЬСК|VODITELSK/.test(flat);
+  // гувоҳноманинг орқа томони: майдон номлари бор, лекин исм-рақам йўқ
+  const licBack = !kindLic && /(FAMILY NAME|GIVEN NAMES?|LICEN[CS]E NUMBER|НОМЕР УДОСТОВЕР|HAYDOVCHINING RASMI|ФОТО ВЛАДЕЛЬЦА|DATE OF ISSUE PER CATEGORY|PER CATEGORY|OWNER'S PHOTO|ISSUING AUTHOR)/.test(flat) && /(CATEGOR|TOIFA|TOLFA|TOLTS|KATEGOR|КАТЕГОР|LICEN[CS]E NUMBER|НОМЕР УДОСТОВЕР|OWNER'S PHOT)/.test(flat) && !/<</.test(flat);
+  const kindId = !licBack && (hasMrz || /JSHSHIR|PINFL|ПИНФЛ|FUQAROLIGI|CITIZENSHIP|ГРАЖДАНСТВО|PASPORT|PASSPORT|ПАСПОРТ|ID ?KARTA|SHAXSNI TASDIQLOVCHI|SHAXS GUVOHNOMASI|PERSONAL NUMBER|DATE OF BIRTH|TUG'?ILGAN|FAMILIYASI|SURNAME/.test(flat));
+  if (licBack) {
+    const out = { kind: "licback" };
+    const cats = [...new Set(lines.filter((l) => /^(A1?|B1?|C1?|D1?|BE|CE|DE|C1E|D1E|M|TM|TB)$/.test(l.replace(/[^A-Z0-9]/g, ""))).map((l) => l.replace(/[^A-Z0-9]/g, "")))];
+    if (cats.length) out.cat = cats.join(", ");
+    const ser = flat.match(/\b([A-Z]{3}) ?(\d{7})\b/); if (ser) out.serial = ser[1] + ser[2];
+    const dts = [...flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)].map((x) => iso(x[1], x[2], x[3])).filter((d) => +d.slice(0, 4) >= 1950 && +d.slice(0, 4) <= 2070).sort();
+    if (dts.length) out.until = dts[dts.length - 1];
+    return out;
+  }
+  if (!kindLic && !kindId) return null;
+  const out = { kind: kindLic ? "lic" : "id" };
+  const pin = flat.match(/\b(\d{14})\b/); if (pin) out.pinfl = pin[1];
+  const nums = [...flat.matchAll(/\b([A-Z]{2}) ?(\d{7})\b/g)].map((x) => x[1] + " " + x[2]);
+  const mrzJoin = mrzLines.join(" ").replace(/\s/g, "");
+  const mrzNo = mrzJoin.match(/(?:^|[^A-Z])([A-Z]{2}\d{7})\d[A-Z]{3}\d{6}/) || mrzJoin.match(/(?:UZB|ID)([A-Z]{2}\d{7})\d/);
+  if (kindLic) { if (nums[0]) out.license = nums[0]; }
+  else { const p = mrzNo ? mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2) : nums[0]; if (p) out.passport = p; }
+  let sur = "", giv = "", pat = "";
+  for (const l of mrzLines) { const m = l.match(/^(?:P<[A-Z]{3})?([A-Z]{2,})<<([A-Z<]+?)<*$/); if (m) { sur = m[1]; giv = m[2].replace(/</g, " ").trim(); break; } }
+  if (kindLic) {
+    const f1 = fieldNo(lines, 1).map(clean).filter(okName), f2 = fieldNo(lines, 2).map(clean).filter(okName);
+    if (!sur) { sur = f1[0] || ""; giv = f2[0] || ""; }
+    pat = pat || f2[1] || "";
+  }
+  if (!pat) pat = afterLabel(lines, /OTASINING|PATRONYM|ОТЧЕСТВО|FATHER/);
+  if (!sur) {
+    sur = afterLabel(lines, /FAMILIYA|SURNAME|ФАМИЛИЯ/);
+    giv = afterLabel(lines, /\bISMI?\b|GIVEN NAME|^ИМЯ/);
+  }
+  const name = [sur, giv, pat].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  if (name && /^[A-Z' -]{4,70}$/.test(name)) out.name = cap(name);
+  const dts = [];
+  for (const x of flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 1930 && y <= 2070 && +x[2] >= 1 && +x[2] <= 12 && +x[1] >= 1 && +x[1] <= 31) dts.push(iso(x[1], x[2], x[3])); }
+  let mrzDates = null; for (const l of mrzLines) { const m = l.match(/(\d{2})(\d{2})(\d{2})\d[MF](\d{2})(\d{2})(\d{2})/); if (m && +m[2] <= 12 && +m[3] <= 31 && +m[5] <= 12 && +m[6] <= 31) { mrzDates = m; break; } }
+  if (mrzDates) { const yy = +mrzDates[1], by = yy > (new Date().getFullYear() % 100) ? 1900 + yy : 2000 + yy; out.birth = iso(mrzDates[3], mrzDates[2], String(by)); out.until = iso(mrzDates[6], mrzDates[5], String(2000 + +mrzDates[4])); }
+  const uniq = [...new Set(dts)].sort();
+  if (!out.birth) { const b = uniq.find((d) => +d.slice(0, 4) <= new Date().getFullYear() - 16); if (b) out.birth = b; }
+  const rest = uniq.filter((d) => d !== out.birth);
+  if (!out.until && rest.length) out.until = rest[rest.length - 1];
+  const iss = rest.filter((d) => d !== out.until && d < (out.until || "9")); if (iss.length) out.issued = iss[iss.length - 1];
+  const cat = flat.match(/(?:KATEGORIYA|CATEGOR\w*|КАТЕГОРИ\w*)\D{0,25}([A-E](?:[ ,/]+[A-E]){0,4})\b/) || (kindLic ? flat.match(/\b9[.)]? ?([A-E](?:[ ,/]+[A-E]){0,4})\b/) : null);
+  if (cat) out.cat = cat[1].replace(/\s+/g, "").replace(/[,/]+/g, ", ");
+  const strong = (kindLic && (out.license || out.pinfl)) || (kindId && (out.passport || out.pinfl || hasMrz)) || (hint && (out.name || out.passport || out.license));
+  return strong ? out : null;
+}
