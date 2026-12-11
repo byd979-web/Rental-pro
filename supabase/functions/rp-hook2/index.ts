@@ -3,6 +3,7 @@
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { parseDriverDoc, CAP_HINT } from "./parse.js";
+import { answer as qaAnswer } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`;
@@ -237,6 +238,19 @@ async function meterPhoto(m: Doc, fid: string, mime: string) {
   return true;
 }
 
+// Ходим ботга оддий савол ёзса (машина, пул, км, ким минаяпти...) — маълумотдан жавоб беради.
+async function staffQA(m: Doc): Promise<boolean> {
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || ""));
+  if (!uid) return false;
+  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "rentals", "ops"]);
+  const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
+  const txt = qaAnswer(String(m.text || ""), { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops") }, today());
+  if (!txt) return false;
+  await tg("sendMessage", { chat_id: m.chat.id, text: txt.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
+  return true;
+}
+
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -253,6 +267,7 @@ Deno.serve(async (req) => {
         return Response.json({ ok: a.ok, url });
       }
       if (b.job === "balance") return Response.json({ text: await balance(0, { user_id: b.user_id, phone9: b.phone9 }) });
+      if (b.job === "qa") return Response.json({ text: await (async () => { const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle(); const uid = await uidOf(String(own?.tg_id || "")); const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "rentals", "ops"]); const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id })); return qaAnswer(String(b.text || ""), { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops") }, today()); })() });
       if (b.job === "parse") return Response.json(parseDriverDoc(String(b.text || ""), !!b.hint));
       return Response.json({ error: "job" }, { status: 400 });
     }
@@ -275,6 +290,10 @@ Deno.serve(async (req) => {
     if (m?.text && /^\/?(balans|баланс|balance|qarzim|қарзим)(@\w+)?(\s|$)/i.test(String(m.text).trim()) && m.chat?.type === "private") {
       const { data: st } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(m.from?.id)).maybeSingle();
       if (!st) { await balance(m.chat.id); return new Response("ok"); }
+    }
+    if (m?.text && m.chat?.type === "private" && !String(m.text).trim().startsWith("/") && !m.reply_to_message) {
+      const { data: st1 } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(m.from?.id)).maybeSingle();
+      if (st1 && await staffQA(m)) return new Response("ok");
     }
     const isImg = !!m && (m.photo || (m.document && /^image\//.test(m.document.mime_type || "")));
     if (isImg && m.from?.id && m.chat?.type === "private" && METER_RE.test(String(m.caption || ""))) {
