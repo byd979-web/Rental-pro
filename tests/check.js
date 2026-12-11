@@ -1,0 +1,40 @@
+// Иловани тўлиқ текшириш: ҳар саҳифа, ҳар машина/ҳайдовчи/шартнома, ҳар таҳрирлаш формаси ва ҳар тугма.
+// Ишга тушириш: node tests/check.js   (Playwright + Chromium керак). Хато топилса exit code 1.
+const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
+const ROOT=path.resolve(__dirname,'..');const DATA=require('./fixture.js');
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm'};
+const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
+const IGN=/elegram|ResizeObserver|net::ERR|Failed to load resource|fetch|NetworkError|aborted|supabase|Load failed|404/i;
+let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
+(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
+ const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});let errs=[];
+ p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('dialog',d=>d.dismiss());
+ await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+ await p.goto(URL);await p.waitForTimeout(1500);
+ const load=async v=>p.evaluate(([DATA,v])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');ready=true;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';Object.assign(window,{open:()=>null,print:()=>{}});page=v.page;if(v.vsel)vsel=v.vsel;if(v.dsel)dsel=v.dsel;if(v.sel)sel=v.sel;if(v.edit)edit=v.edit;sig='';render();
+  const h=document.querySelector('#app').innerHTML,w=[];for(const s of['undefined','NaN','[object Object]','>null<','Infinity'])if(h.includes(s)){const i=h.indexOf(s);w.push(s+' …'+h.slice(Math.max(0,i-80),i+30).replace(/\s+/g,' '))}return{len:h.length,w}},[DATA,v]);
+ const pages=await p.evaluate(()=>Object.keys(pages));
+ const views=[...pages.map(page=>({page})),...Object.keys(DATA.vehicles).map(vsel=>({page:'vehicles',vsel})),...Object.keys(DATA.drivers).map(dsel=>({page:'drivers',dsel})),...Object.keys(DATA.contracts).map(sel=>({page:'contracts',sel}))];
+ for(const [k,coll] of [['vehicles','vehicles'],['rentals','rentals'],['drivers','drivers'],['contracts','contracts'],['properties','properties'],['tasks','tasks']])for(const id of Object.keys(DATA[coll]))views.push({page:k==='rentals'?'vehicles':k,edit:{k,id,ret:{}}});
+ let nb=0;
+ for(const v of views){errs=[];let r;try{r=await load(v)}catch(e){bad(JSON.stringify(v),'render',e.message);continue}
+  if(r.w.length)bad(JSON.stringify(v),'матнда',r.w.join(' | '));
+  const e0=errs.filter(x=>!IGN.test(x));if(e0.length)bad(JSON.stringify(v),'render хато',e0.join(' | '));
+  const n=await p.evaluate(()=>document.querySelectorAll('#app button, #app summary').length);
+  for(let i=0;i<n;i++){await load(v);errs=[];
+   const t=await p.evaluate(i=>{const el=[...document.querySelectorAll('#app button, #app summary')][i];if(!el)return null;const t=(el.textContent||'').trim().slice(0,40);if(el.dataset.void||el.dataset.retry||el.type==='submit'||/Чиқиш|Ўчир|ўчир|Тозалаш|Тиклаш|юбориш|Юбориш/.test(t))return null;el.click();return t},i);
+   if(t===null)continue;nb++;await p.waitForTimeout(100);
+   const e=errs.filter(x=>!IGN.test(x));if(e.length)bad(JSON.stringify(v),'тугма «'+t+'»',e.join(' | ').slice(0,300));
+   await p.evaluate(()=>{document.querySelectorAll('body>div[style*="position:fixed"]').forEach(x=>x.remove())});
+  }
+ }
+ // ҳисоб-китоб текширувлари
+ const calc=await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));const out=[];const eq=(n,a,b)=>out.push([n,a,b,a===b]);
+  eq('offD бўш → 2',offD({offDays:''}),2);eq('offD 0 → 0',offD({offDays:0}),0);
+  const d=depCalc({...D.rentals.r4,id:'r4'});eq('эрта қайтариш 3 кун',d.early,d.days<30?1200000:0);
+  eq('шартнома 2 бет',contractPages({...D.rentals.r1,id:'r1'}).length,2);
+  return out},DATA);
+ for(const [n,a,b2,ok] of calc)ok?0:bad('ҳисоб',n,'кутилган',b2,'чиқди',a);
+ await b.close();srv.close();
+ console.log(fails?`\n❌ ${fails} та хато топилди (${views.length} кўриниш, ${nb} тугма)`:`\n✅ Ҳаммаси жойида: ${views.length} кўриниш, ${nb} тугма, ${calc.length} ҳисоб текширилди`);
+ process.exit(fails?1:0)})();
