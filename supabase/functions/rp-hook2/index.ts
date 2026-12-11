@@ -237,15 +237,17 @@ async function meterPhoto(m: Doc, fid: string, mime: string) {
   for (const x of (st || []).filter((x: Doc) => x.role === "owner" || x.can_approve)) await tg("sendPhoto", { chat_id: Number(x.tg_id), photo: fid, caption: cap });
   return true;
 }
-
-// Ходим ботга оддий савол ёзса (машина, пул, км, ким минаяпти...) — маълумотдан жавоб беради.
-async function staffQA(m: Doc): Promise<boolean> {
+// Ҳодим ботга оддий савол ёзса (машина, пул, км, ким минаяпти, ҳисобот...) — маълумотдан жавоб беради.
+async function qaText(text: string): Promise<string | null> {
   const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
   const uid = await uidOf(String(own?.tg_id || ""));
-  if (!uid) return false;
-  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "rentals", "ops"]);
+  if (!uid) return null;
+  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "rentals", "ops", "fines"]);
   const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
-  const txt = qaAnswer(String(m.text || ""), { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops") }, today());
+  return qaAnswer(text, { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops"), fines: by("fines") }, today());
+}
+async function staffQA(m: Doc): Promise<boolean> {
+  const txt = await qaText(String(m.text || ""));
   if (!txt) return false;
   await tg("sendMessage", { chat_id: m.chat.id, text: txt.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
   return true;
@@ -267,7 +269,7 @@ Deno.serve(async (req) => {
         return Response.json({ ok: a.ok, url });
       }
       if (b.job === "balance") return Response.json({ text: await balance(0, { user_id: b.user_id, phone9: b.phone9 }) });
-      if (b.job === "qa") return Response.json({ text: await (async () => { const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle(); const uid = await uidOf(String(own?.tg_id || "")); const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "rentals", "ops"]); const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id })); return qaAnswer(String(b.text || ""), { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops") }, today()); })() });
+      if (b.job === "qa") return Response.json({ text: await qaText(String(b.text || "")) });
       if (b.job === "parse") return Response.json(parseDriverDoc(String(b.text || ""), !!b.hint));
       return Response.json({ error: "job" }, { status: 400 });
     }

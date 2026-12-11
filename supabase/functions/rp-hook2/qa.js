@@ -12,6 +12,7 @@ const R = {
   debt: /қарз|карз|qarz|долг|задолж/,
   where: /қаерда|каерда|qayerda|(?<![a-zа-яёўқғҳ'])где(?![a-zа-яёўқғҳ'])|жойлаш|joylash|локац|location/,
   oil: /(?<![a-zа-яёўқғҳ'])мой(?![a-zа-яёўқғҳ'])|(?<![a-zа-яёўқғҳ'])moy(?![a-zа-яёўқғҳ'])|масл|oil/,
+  report: /ҳисобот|хисобот|hisobot|отч[её]т|report/,
   help: /^(ёрдам|yordam|help|помощь|savol|савол|\?)$/,
 };
 function period(t, today) {
@@ -43,8 +44,9 @@ export function answer(text, D, today) {
   const t = lo(text).trim();
   if (!t || t.startsWith("/") || t.length > 300) return null;
   const V = D.vehicles.filter((v) => !v.void);
-  const vn = (v) => `${[v.name || [v.brand, v.model].filter(Boolean).join(" ")].join("")} ${v.plate || ""}`.trim();
+  const vn = vname;
   if (R.help.test(t)) return help();
+  if (R.report.test(t) && !findCars(t, V).length) return report(D, V, period(t, today) || { from: addD(today, -1), to: addD(today, -1), name: "кеча, " + dm(addD(today, -1)) }, today);
   const cars = findCars(t, V);
   const has = (k) => R[k].test(t);
   const intents = ["money", "exp", "km", "who", "debt", "where", "oil"].filter(has);
@@ -63,7 +65,8 @@ export function answer(text, D, today) {
   const inP = (o, p) => o.date >= p.from && o.date <= p.to;
   const L = [];
   const list = cars.length ? cars : null;
-  const want = intents.length ? intents : (cars.length ? ["sum"] : []);
+  let want = intents.length ? intents : (cars.length ? ["sum"] : []);
+  if (!cars.length && want.includes("debt")) want = want.filter((w) => w !== "who");
   if (!list) {
     // умумий савол: бутун бизнес бўйича
     const p = P || { from: today, to: today, name: "бугун" };
@@ -124,5 +127,47 @@ export function answer(text, D, today) {
   function sumA(a) { return a.reduce((s, o) => s + (+o.amount || 0), 0); }
 }
 export function help() {
-  return "🤖 <b>Менга шундай савол беринг:</b>\n• кеча 821 қанча пул берди\n• 260 бу ҳафта неча км юрди\n• 358 ни ким минаяпти\n• 332 қарзи қанча\n• 821 харажатлари шу ой\n• 260 қаерда\n• бугун қанча пул тушди\n• кеча ҳамма машиналар неча км юрди\n• ким қарздор\n\nМашинани рақамининг 3 та сони билан ёзинг (821, 260…). Давр: бугун, кеча, ҳафта, ой, ўтган ой ёки сана (05.12).";
+  return "🤖 <b>Менга шундай савол беринг:</b>\n• кеча 821 қанча пул берди\n• 260 бу ҳафта неча км юрди\n• 358 ни ким минаяпти\n• 332 қарзи қанча\n• 821 харажатлари шу ой\n• 260 қаерда\n• бугун қанча пул тушди\n• кеча ҳамма машиналар неча км юрди\n• ким қарздор\n• ҳисобот (ҳамма машиналар)\n\nМашинани рақамининг 3 та сони билан ёзинг (821, 260…). Давр: бугун, кеча, ҳафта, ой, ўтган ой ёки сана (05.12).";
+}
+
+const DOCS = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"], ["proxyUntil", "Ишончнома"]];
+function vname(v) {
+  const n = (v.name || [v.brand, v.model].filter(Boolean).join(" ")).split(/\s+/).filter((w, i, a) => a.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === i).join(" ");
+  return `${n} ${v.plate || ""}`.trim();
+}
+function report(D, V, p, today) {
+  const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void), fines = (D.fines || []).filter((f) => !f.void && !f.paid);
+  const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
+  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const off = Math.floor(n / 30) * (+r.offDays || 0); return Math.max(1, n - off) * r.daily; };
+  const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
+  const opCar = (o) => o.vehicle || rv[o.rental] || "";
+  const inP = (o) => o.date >= p.from && o.date <= p.to;
+  const sumA = (a) => a.reduce((s, o) => s + (+o.amount || 0), 0);
+  const kmSum = (v) => { let s = 0, any = false; for (let d = p.from; d <= p.to && d <= today; d = addD(d, 1)) if (v.kmLog?.[d] != null) { any = true; s += +v.kmLog[d] || 0; } return any ? s : null; };
+  let TI = 0, TO = 0, TK = 0, TD = 0, busy = 0;
+  const L = [`📊 <b>ҲИСОБОТ · ${p.name}</b>`, `🚘 Машиналар: ${V.length} та`, ""];
+  const warnAll = [];
+  for (const v of V) {
+    const r = rentals.find((r) => r.vehicle === v.id && r.from <= today && ropen(r));
+    const vo = ops.filter((o) => opCar(o) === v.id && inP(o));
+    const inc = sumA(vo.filter((o) => o.kind === "in" && o.type !== "Депозит")), exp = sumA(vo.filter((o) => o.kind === "out" && !o.capex));
+    const km = kmSum(v);
+    const debt = r ? Math.max(0, rtotal(r) - sumA(ops.filter((o) => o.rental === r.id))) : 0;
+    TI += inc; TO += exp; TK += km || 0; TD += debt; if (r) busy++;
+    const W = [];
+    if (+v.oilKm && +v.mileage) { const l = v.oilKm - v.mileage; if (l <= 0) W.push(`🛢 мой ${num(-l)} км ўтиб кетди`); else if (l <= 500) W.push(`🛢 мойгача ${num(l)} км`); }
+    for (const [k, n] of DOCS) if (v[k]) { const d = Math.round((Date.parse(v[k]) - Date.parse(today)) / 864e5); if (d < 0) W.push(`📄 ${n} муддати ўтган`); else if (d <= 15) W.push(`📄 ${n} ${d} кунда тугайди`); }
+    const vf = fines.filter((f) => f.vehicle === v.id); if (vf.length) W.push(`🚨 ${vf.length} та штраф, ${num(sumA(vf))} сўм`);
+    L.push(`${r ? "🟢" : "⚪️"} <b>${vname(v)}</b>`);
+    L.push(r ? `   👤 ${r.tenant}` : "   👤 бўш турибди");
+    L.push(`   💰 ${num(inc)} сўм${exp ? `  ·  🧾 −${num(exp)}` : ""}  ·  🛣 ${km == null ? "GPS йўқ" : num(km) + " км"}`);
+    if (debt > 0) L.push(`   ❗ қарзи ${num(debt)} сўм`);
+    for (const w of W) L.push("   " + w);
+    if (W.length) warnAll.push(v);
+    L.push("");
+  }
+  L.push("━━━━━━━━━━━━━━", `💰 Кирим: <b>${num(TI)}</b> сўм`, `🧾 Харажат: <b>${num(TO)}</b> сўм`, `📈 Соф: <b>${num(TI - TO)}</b> сўм`, `🛣 Жами юрган: <b>${num(TK)}</b> км`, `🚗 Ижарада: ${busy}/${V.length}`, TD ? `❗ Жами қарз: <b>${num(TD)}</b> сўм` : "✅ Қарз йўқ");
+  if (warnAll.length) L.push(`⚠️ Эътибор керак: ${warnAll.length} та машина`);
+  L.push("", "<i>Бошқа давр: «ҳисобот бугун», «ҳисобот ҳафта», «ҳисобот ой», «ҳисобот ўтган ой»</i>");
+  return L.join("\n");
 }
