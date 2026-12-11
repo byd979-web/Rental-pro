@@ -3,7 +3,7 @@
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { parseDriverDoc, CAP_HINT } from "./parse.js";
-import { answer as qaAnswer } from "./qa.js";
+import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`;
@@ -253,6 +253,148 @@ async function staffQA(m: Doc): Promise<boolean> {
   return true;
 }
 
+async function ownerData(colls: string[]) {
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || ""));
+  if (!uid) return null;
+  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", colls);
+  const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
+  return { uid, by };
+}
+// Эрталабки огоҳлантириш (cron): мой, ҳужжатлар, эҳтиёт қисмлар, штрафлар — ҳисобот олувчи ходимларга.
+async function morningAlerts(dry: boolean) {
+  const o = await ownerData(["vehicles", "fines"]);
+  if (!o) return { error: "owner" };
+  const text = qaAlerts({ vehicles: o.by("vehicles"), fines: o.by("fines") }, today());
+  if (!text || dry) return { text, sent: 0 };
+  const { data: st } = await admin.from("rp_allowed").select("tg_id").eq("report", true);
+  let sent = 0;
+  for (const x of st || []) { const r = await tg("sendMessage", { chat_id: Number(x.tg_id), text, parse_mode: "HTML" }); if (r.ok) sent++; }
+  return { text, sent };
+}
+
+// Харажат чеки: ходим расмни изоҳи билан юборади («821 мой 350000»). Бот суммани топади ва «Ёзиш» тугмаси билан сўрайди.
+const EXP_TYPES: [RegExp, string][] = [
+  [/мой|moy|масл|maslo|oil/i, "Мой алмаштириш"], [/шина|shina|балон|ballon|баллон|покрышк|резин/i, "Шина"],
+  [/ёқилғи|ёкилги|yoqilg|бензин|benzin|газ|gaz|пропан|метан|metan|заправ|zapravk|зарядк|zaryad/i, "Ёқилғи"],
+  [/ювиш|yuvish|мойка|moyka/i, "Ювиш"], [/запчаст|zapchast|эҳтиёт|ehtiyot|колодк|kolodk|фильтр|filtr|аккумулятор|akkumulyator/i, "Эҳтиёт қисмлар"],
+  [/таъмир|ta'mir|tamir|ремонт|remont|уста|usta|кузов|kuzov|покраск|bo'yoq/i, "Таъмирлаш"],
+  [/харажат|xarajat|расход|rasxod|чек|chek/i, "Бошқа"],
+];
+const expType = (t: string) => EXP_TYPES.find(([re]) => re.test(t))?.[1] || null;
+function capAmount(t: string): number {
+  const s = t.toLowerCase().replace(/(\d)[  .,](?=\d{3}(\D|$))/g, "$1");
+  const m = s.match(/(\d+(?:[.,]\d+)?)\s*(млн|mln|million|миллион)/); if (m) return Math.round(parseFloat(m[1].replace(",", ".")) * 1e6);
+  const k = s.match(/(\d+(?:[.,]\d+)?)\s*(минг|ming|тыс|k\b)/); if (k) return Math.round(parseFloat(k[1].replace(",", ".")) * 1e3);
+  const n = [...s.matchAll(/(?<![\d])(\d{4,9})(?![\d])/g)].map((x) => +x[1]).filter((x) => x >= 1000);
+  return n.length ? Math.max(...n) : 0;
+}
+function ocrAmount(t: string): number {
+  const U = t.replace(/ /g, " ");
+  const lines = U.split(/\n/);
+  const pick = (l: string) => [...l.replace(/(\d)[ .,](?=\d{3}(\D|$))/g, "$1").matchAll(/(?<![\d])(\d{3,9})(?:[.,]\d{1,2})?(?![\d])/g)].map((x) => +x[1]).filter((x) => x >= 1000 && x <= 99999999);
+  for (const re of [/итого|jami|жами|всего|к оплате|summa|сумма|total|to'lov|тўлов/i, /сум|so'm|sum|uzs/i]) {
+    const c = lines.filter((l) => re.test(l)).flatMap(pick); if (c.length) return Math.max(...c);
+  }
+  return 0;
+}
+async function expensePhoto(m: Doc, fid: string, mime: string): Promise<boolean> {
+  const cap = String(m.caption || "");
+  const o = await ownerData(["vehicles"]);
+  if (!o) return false;
+  const V = o.by("vehicles");
+  const digs = [...cap.matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map((x) => x[1]);
+  const cars = V.filter((v: Doc) => (String(v.plate || "").replace(/\s/g, "").match(/\d{3}/g) || []).some((d: string) => digs.includes(d)));
+  const type = expType(cap);
+  if (cars.length !== 1 || !type) return false;
+  const v = cars[0];
+  const gf = await tg("getFile", { file_id: fid });
+  const path = gf?.result?.file_path as string | undefined;
+  if (!path) return false;
+  const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
+  const capNoPlate = cap.replace(/(?<!\d)\d{3}(?!\d)/, " ");
+  let amount = capAmount(capNoPlate), src = "изоҳдан";
+  if (!amount) { const prep = await prepForOcr(bytes, mime); const t = await ocrText(prep.bytes, prep.mime, "2"); amount = ocrAmount(t); src = "чекдан"; await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: bytes.length, kind: "expense", t2: t.slice(0, 4000), t1: "" }); }
+  const ext = /png/.test(mime) ? "png" : "jpg", aid = crypto.randomUUID();
+  const up = await admin.storage.from("rp-files").upload(`${o.uid}/${aid}`, bytes, { contentType: mime || "image/jpeg", upsert: false });
+  const id = "px_" + crypto.randomUUID().slice(0, 8);
+  const note = cap.replace(/\s+/g, " ").trim().slice(0, 200);
+  await admin.from("rp_docs").upsert({ user_id: o.uid, coll: "pending", id, data: { kind: "expense", vehicle: v.id, type, amount, note, date: today(), asset: up.error ? "" : aid, ext, by: String(m.from.id), chat: m.chat.id, ts: Date.now() } });
+  const vn = `${v.plate || ""} ${[v.brand, v.model].filter(Boolean).join(" ") || v.name || ""}`.trim();
+  const txt = amount
+    ? `🧾 <b>Харажат</b>\n🚗 ${esc(vn)}\n📂 ${type}\n💰 <b>${num(amount)} сўм</b> (${src})\n📅 ${dmy(today())}\n📝 ${esc(note)}\n\nТўғри бўлса «✅ Ёзиш» ни босинг. Сумма нотўғри бўлса, «❌» ни босиб, суммани изоҳга ёзиб қайта юборинг.`
+    : `🧾 ${esc(vn)} · ${type}\n⚠️ Суммани топа олмадим. Расмни изоҳда сумма билан қайта юборинг, масалан: «${String(v.plate || "").replace(/\D/g, "").slice(-3) || "821"} мой 350000».`;
+  await tg("sendMessage", { chat_id: m.chat.id, text: txt, parse_mode: "HTML", ...(amount ? { reply_markup: { inline_keyboard: [[{ text: "✅ Ёзиш", callback_data: "ex:ok:" + id }, { text: "❌ Бекор", callback_data: "ex:no:" + id }]] } } : {}) });
+  return true;
+}
+async function expenseAnswer(cq: Doc) {
+  const [, ans, id] = String(cq.data).split(":");
+  const { data: row } = await admin.from("rp_docs").select("user_id,data").eq("coll", "pending").eq("id", id).limit(1).maybeSingle();
+  const p: Doc | undefined = row?.data;
+  const done = (t: string) => tg("answerCallbackQuery", { callback_query_id: cq.id, text: t });
+  await tg("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  if (!row || !p || p.done) { await done("Аллақачон кўриб чиқилган"); return; }
+  await admin.from("rp_docs").update({ data: { ...p, done: ans } }).eq("user_id", row.user_id).eq("coll", "pending").eq("id", id);
+  if (ans !== "ok") { await done("Бекор қилинди"); await tg("sendMessage", { chat_id: cq.message.chat.id, text: "❌ Харажат ёзилмади." }); return; }
+  const { data: vr } = await admin.from("rp_docs").select("data").eq("user_id", row.user_id).eq("coll", "vehicles").eq("id", p.vehicle).maybeSingle();
+  const b = vr?.data?.buyDate, g = b ? (Date.parse(p.date) - Date.parse(b)) / 864e5 : 99;
+  const capex = g >= -5 && g <= 5;
+  const opId = "bx_" + id.slice(3);
+  const { data: dup } = await admin.from("rp_docs").select("id").eq("user_id", row.user_id).eq("coll", "ops").eq("id", opId).maybeSingle();
+  if (!dup) await admin.from("rp_docs").insert({ user_id: row.user_id, coll: "ops", id: opId, data: { kind: "out", type: p.type, amount: p.amount, vehicle: p.vehicle, date: p.date, ts: Date.now(), note: p.note || p.type, capex, src: "bot", by: String(cq.from?.id || "") } });
+  if (p.asset) await admin.from("rp_docs").upsert({ user_id: row.user_id, coll: "documents", id: p.asset, data: { link: "v:" + p.vehicle, kind: "Чек: " + p.type, name: `chek_${p.date}.${p.ext || "jpg"}`, asset: p.asset, date: p.date, ts: Date.now(), src: "bot" } });
+  await done("Ёзилди");
+  await tg("sendMessage", { chat_id: cq.message.chat.id, text: `✅ Харажат ёзилди: ${p.type}, ${num(+p.amount)} сўм${capex ? " (машина таннархига қўшилди, сотиб олинганидан 5 кун ичида)" : ""}. Чек расми машина ҳужжатларига сақланди.` });
+}
+
+// Ижара шартномаси: иловадан PDF ҳайдовчига юборилади, у «Розиман» деб тасдиқлайди.
+async function rentSend(req: Request, id: string, asset: string) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data: u } = await admin.auth.getUser(jwt);
+  const tgId = (u?.user?.email || "").match(/^tg(\d+)@/)?.[1];
+  if (!tgId) return { error: "Кириш текширилмади, иловани қайта очинг." };
+  const { data: al } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", tgId).maybeSingle();
+  if (!al) return { error: "Рухсат йўқ." };
+  const { data: row } = await admin.from("rp_docs").select("user_id,data").eq("coll", "rentals").eq("id", id).limit(1).maybeSingle();
+  if (!row || row.data?.void) return { error: "Ижара топилмади." };
+  const uid = row.user_id, r: Doc = row.data;
+  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["drivers", "vehicles"]);
+  const get = (c: string, i: string) => (rows || []).find((x: Doc) => x.coll === c && x.id === i)?.data || {};
+  const d = r.driver ? get("drivers", r.driver) : {}, v = get("vehicles", r.vehicle);
+  const p9 = String(d.phone || r.phone || "").replace(/\D/g, "").slice(-9);
+  if (!p9) return { error: "Ҳайдовчининг телефон рақами киритилмаган. Ҳайдовчи карточкасига телефон ёзинг." };
+  const { data: tc } = await admin.from("rp_tenant_chats").select("chat_id").eq("phone9", p9).limit(1).maybeSingle();
+  if (!tc) return { error: "Ҳайдовчи ҳали ботга уланмаган. Унга t.me/manzul_rentbot?start=ijarachi ҳаволасини юборинг, телефон рақамини юборсин." };
+  const chat = Number(tc.chat_id);
+  const { data: file } = await admin.storage.from("rp-files").download(`${uid}/${asset}`);
+  if (!file) return { error: "PDF топилмади." };
+  const fd = new FormData();
+  fd.append("chat_id", String(chat));
+  fd.append("caption", `📄 Автомобиль ижара шартномаси · ${v.plate || ""}`);
+  fd.append("document", new Blob([await file.arrayBuffer()], { type: "application/pdf" }), `shartnoma_${String(v.plate || "").replace(/\s/g, "")}.pdf`);
+  const sd = await (await fetch(`https://api.telegram.org/bot${await token()}/sendDocument`, { method: "POST", body: fd })).json().catch(() => ({}));
+  if (!sd.ok) return { error: "Telegram юбормади: " + (sd.description || "") };
+  const L = [`📄 <b>Ижара шартномаси</b>`, `🚗 ${esc(v.plate || "")} ${esc([v.brand, v.model].filter(Boolean).join(" ") || v.name || "")}`, `📅 ${dmy(r.from)} дан`, r.daily ? `💰 Кунлик тўлов: ${num(+r.daily)} сўм` : "", +r.deposit ? `🔒 Депозит: ${num(+r.deposit)} сўм` : "", "", "Шартнома билан танишиб чиқинг. Шартларга рози бўлсангиз «✅ Розиман» тугмасини босинг."].filter((x) => x !== "");
+  const s = await tg("sendMessage", { chat_id: chat, text: L.join("\n"), parse_mode: "HTML", reply_markup: { inline_keyboard: [[{ text: "✅ Розиман", callback_data: "rent:ok:" + id }, { text: "❌ Рози эмасман", callback_data: "rent:no:" + id }]] } });
+  if (!s.ok) return { error: "Telegram юбормади: " + (s.description || "") };
+  await admin.from("rp_docs").update({ data: { ...r, signSentAt: new Date().toISOString(), signChat: chat, signOk: null } }).eq("user_id", uid).eq("coll", "rentals").eq("id", id);
+  return { ok: true };
+}
+async function rentAnswer(cq: Doc) {
+  const [, ans, id] = String(cq.data).split(":");
+  const { data: row } = await admin.from("rp_docs").select("user_id,data").eq("coll", "rentals").eq("id", id).limit(1).maybeSingle();
+  const r: Doc | undefined = row?.data;
+  if (!row || !r || Number(r.signChat) !== Number(cq.message?.chat?.id)) { await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Шартнома топилмади" }); return; }
+  const ok = ans === "ok";
+  await admin.from("rp_docs").update({ data: { ...r, signOk: ok, signAt: new Date(Date.now() + 5 * 3600e3).toISOString() } }).eq("user_id", row.user_id).eq("coll", "rentals").eq("id", id);
+  await tg("answerCallbackQuery", { callback_query_id: cq.id, text: ok ? "Раҳмат, тасдиқланди" : "Админга хабар берилди" });
+  await tg("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  await tg("sendMessage", { chat_id: cq.message.chat.id, text: ok ? "✅ Шартнома тасдиқланди. Раҳмат!" : "❌ Рози эмаслигингиз Админга етказилди. Сиз билан боғланишади." });
+  const { data: st } = await admin.from("rp_allowed").select("tg_id,role,can_approve");
+  const who = [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(" ");
+  for (const x of (st || []).filter((x: Doc) => x.role === "owner" || x.can_approve)) await tg("sendMessage", { chat_id: Number(x.tg_id), text: `📄 Ижара шартномаси (${esc(r.tenant || "")}, ${dmy(r.from)} дан): ҳайдовчи ${esc(who)} ${ok ? "✅ РОЗИ (Розиман)" : "❌ РОЗИ ЭМАС"}` });
+}
+
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -269,6 +411,7 @@ Deno.serve(async (req) => {
         return Response.json({ ok: a.ok, url });
       }
       if (b.job === "balance") return Response.json({ text: await balance(0, { user_id: b.user_id, phone9: b.phone9 }) });
+      if (b.job === "alerts") return Response.json(await morningAlerts(!!b.dry));
       if (b.job === "qa") return Response.json({ text: await qaText(String(b.text || "")) });
       if (b.job === "parse") return Response.json(parseDriverDoc(String(b.text || ""), !!b.hint));
       return Response.json({ error: "job" }, { status: 400 });
@@ -276,6 +419,7 @@ Deno.serve(async (req) => {
     if (!req.headers.get("x-telegram-bot-api-secret-token") && /^Bearer /i.test(req.headers.get("authorization") || "")) {
       const b = await req.json().catch(() => ({}));
       if (b.job === "actsend") return Response.json(await actSend(req, String(b.id || "")), { headers: CORS });
+      if (b.job === "rentsend") return Response.json(await rentSend(req, String(b.id || ""), String(b.asset || "")), { headers: CORS });
       return Response.json({ error: "job" }, { status: 400, headers: CORS });
     }
     secret = await cfg("webhook_secret");
@@ -284,6 +428,8 @@ Deno.serve(async (req) => {
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
+    if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
+    if (upd.callback_query && /^ex:(ok|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
     if (m?.text && m.chat?.type === "private" && /^\/?(ҳисоблагич|хисоблагич|hisoblagich|счетчик|счётчик)$/i.test(String(m.text).trim())) {
       await tg("sendMessage", { chat_id: m.chat.id, text: "📷 Ҳисоблагич (свет, газ, сув) расмини олинг ва изоҳга «ҳисоблагич» ёки «свет» / «газ» / «сув» деб ёзиб юборинг. Рақамлар аниқ кўринсин." });
@@ -303,6 +449,13 @@ Deno.serve(async (req) => {
       if (!st0) {
         const fid = m.photo ? [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)).pop().file_id : m.document.file_id;
         if (await meterPhoto(m, fid, m.photo ? "image/jpeg" : (m.document.mime_type || "image/jpeg"))) return new Response("ok");
+      }
+    }
+    if (isImg && m.from?.id && m.chat?.type === "private" && expType(String(m.caption || "")) && /(?<!\d)\d{3}(?!\d)/.test(String(m.caption || "")) && !CAP_HINT.test(String(m.caption || ""))) {
+      const { data: sx } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(m.from.id)).maybeSingle();
+      if (sx) {
+        const fid = m.photo ? [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)).pop().file_id : m.document.file_id;
+        if (await expensePhoto(m, fid, m.photo ? "image/jpeg" : (m.document.mime_type || "image/jpeg"))) return new Response("ok");
       }
     }
     if (isImg && m.from?.id) {

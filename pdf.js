@@ -89,3 +89,23 @@ export async function makePdf(d,progress){
  }finally{fr.remove()}
  return new Uint8Array(pdf.output('arraybuffer'));
 }
+// Ихтиёрий саҳифалар (шартнома ва ҳ.к.): pages=[{title,sub,body}] → PDF байтлари
+export async function htmlPdf(P,today){
+ await libs();
+ const W=794,H=1123;
+ const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.appendChild(fr);
+ const doc=fr.contentDocument;doc.open();doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}${CSS}.bd ol{margin:4px 0 0 18px;padding:0}.bd li{margin:0 0 7px}.sig{display:flex;gap:40px;margin-top:26px}.sig>div{flex:1;border-top:1px solid #94a3b8;padding-top:6px;font-size:12px;color:#475569}.ok{margin-top:14px;padding:8px 10px;border:2px solid #16a34a;border-radius:8px;color:#166534;font-weight:bold}</style></head><body></body></html>`);doc.close();
+ const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'px',format:[W,H],orientation:'portrait',compress:true,hotfixes:['px_scaling']});
+ try{
+  for(let i=0;i<P.length;i++){
+   const el=doc.createElement('div');el.className='pg';
+   el.innerHTML=`<div class="hd"><h1>${esc(P[i].title)}</h1><p>${esc(P[i].sub||'')}</p></div><div class="gl"></div><div class="bd">${P[i].body}</div><div class="ft"><span>Rent Manzul</span><span>Тайёрланган: ${dm(today)}</span><span>${i+1} / ${P.length}</span></div>`;
+   doc.body.appendChild(el);
+   const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,useCORS:true,logging:false});
+   if(i)pdf.addPage([W,H],'portrait');
+   pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H,undefined,'FAST');
+   doc.body.removeChild(el);
+  }
+ }finally{fr.remove()}
+ return new Uint8Array(pdf.output('arraybuffer'));
+}

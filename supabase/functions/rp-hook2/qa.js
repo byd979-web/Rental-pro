@@ -171,3 +171,22 @@ function report(D, V, p, today) {
   L.push("", "<i>Бошқа давр: «ҳисобот бугун», «ҳисобот ҳафта», «ҳисобот ой», «ҳисобот ўтган ой»</i>");
   return L.join("\n");
 }
+
+// Эрталабки огоҳлантириш: мой вақти, тугаётган/ўтган ҳужжатлар, тўланмаган штрафлар. Ҳеч нарса бўлмаса null.
+export function alerts(D, today) {
+  const V = D.vehicles.filter((v) => !v.void), fines = (D.fines || []).filter((f) => !f.void && !f.paid);
+  const red = [], yel = [];
+  for (const v of V) {
+    const n = vname(v);
+    if (+v.oilKm && +v.mileage) { const l = v.oilKm - v.mileage; if (l <= 0) red.push(`🛢 ${n}: мой алмаштириш вақти <b>${num(-l)} км</b> ўтиб кетди`); else if (l <= 500) yel.push(`🛢 ${n}: мойгача ${num(l)} км қолди`); }
+    for (const [k, t] of DOCS) if (v[k]) { const d = Math.round((Date.parse(v[k]) - Date.parse(today)) / 864e5); if (d < 0) red.push(`📄 ${n}: ${t} муддати <b>${-d} кун</b> олдин тугаган (${dm(v[k])})`); else if (d <= 15) yel.push(`📄 ${n}: ${t} ${d === 0 ? "бугун" : d + " кундан кейин"} тугайди (${dm(v[k])})`); }
+    for (const p of Object.values(v.parts && typeof v.parts === "object" ? v.parts : {})) { if (!p || p.void) continue; const byKm = +p.everyKm && +v.mileage && +p.lastKm >= 0 ? (+p.lastKm || 0) + +p.everyKm - v.mileage : null; const byD = +p.everyDays && p.lastDate ? Math.round((Date.parse(p.lastDate) + p.everyDays * 864e5 - Date.parse(today)) / 864e5) : null; if ((byKm != null && byKm <= 0) || (byD != null && byD <= 0)) red.push(`🔧 ${n}: ${p.name || "эҳтиёт қисм"} алмаштириш вақти келди`); else if ((byKm != null && byKm <= 500) || (byD != null && byD <= 14)) yel.push(`🔧 ${n}: ${p.name || "эҳтиёт қисм"} яқинда алмаштирилади`); }
+    const vf = fines.filter((f) => f.vehicle === v.id); if (vf.length) yel.push(`🚨 ${n}: ${vf.length} та тўланмаган штраф, ${num(vf.reduce((s, f) => s + (+f.amount || 0), 0))} сўм`);
+  }
+  if (!red.length && !yel.length) return null;
+  const L = [`🔔 <b>Эрталабки назорат · ${dm(today)}</b>`];
+  if (red.length) L.push("", "🔴 <b>Шошилинч</b>", ...red);
+  if (yel.length) L.push("", "🟡 <b>Яқинда</b>", ...yel);
+  L.push("", "<i>Тўлиқ ҳисобот учун ботга «ҳисобот» деб ёзинг.</i>");
+  return L.join("\n");
+}
