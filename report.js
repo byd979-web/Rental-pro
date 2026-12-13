@@ -118,6 +118,8 @@ const periodText=(a,b)=>a===b?dmy(a):dmy(a)+' — '+dmy(b);
 
 const WD=['Як','Ду','Се','Чо','Па','Жу','Ша'];
 const pct=(v,t)=>t?Math.round(100*v/t):0;
+// Олдинги даврга нисбатан: 100% дан ошса «N баравар кўп» деб ёзилади (2000% ўрнига «21 баравар кўп»)
+const chgTxt=(cur,prev)=>{if(!prev)return '';const r=cur/prev;if(r>=2)return '↑ '+(r>=10?Math.round(r):String(Math.round(r*10)/10).replace('.',','))+' баравар КЎП';const c=Math.round(100*(cur-prev)/prev);return (c>=0?'↑ ':'↓ ')+Math.abs(c)+'% '+(c>=0?'КЎП':'КАМ')};
 const rcptNo=(from,to,d)=>{let h=0;for(const ch of from+to+d.tin+'|'+d.tout+'|'+d.O.length)h=(h*31+ch.charCodeAt(0))>>>0;return from.slice(5,7)+from.slice(8)+'-'+String(h%100000).padStart(5,'0')};
 function barcodeSVG(code){
  let x=0,bars='';const seed=[...code].map(c=>c.charCodeAt(0));
@@ -163,7 +165,7 @@ function receiptHTML(title,from,to,d,kind){
  ${d.days>1&&d.tout?`<div class="ctr mut">кунига ўртача ${num(d.tout/d.days)} сўм</div>`:''}<hr class="dash">
  <div class="tot">${ln('КИРИМ',num(d.tin))}${ln('ЧИҚИМ',num(d.tout))}${ln(d.tin>=d.tout?'ФОЙДА':'ЗАРАР',num(Math.abs(d.tin-d.tout)),'bold')}</div>
  ${d.tdep?`<div class="mut">Депозит (ҳисобга кирмайди): ${num(d.tdep)}</div>`:''}<hr class="dash">
- ${chg!==null&&d.tout?`<div class="ctr"><span class="box">${chg>=0?'↑':'↓'} ${Math.abs(chg)}% ${chg>=0?'КЎП':'КАМ'}</span></div><div class="ctr mut" style="margin-top:4px">олдинги даврга нисбатан (${num(d.prevOut)})</div><hr class="dash">`:''}
+ ${chg!==null&&d.tout?`<div class="ctr"><span class="box">${chgTxt(d.tout,d.prevOut)}</span></div><div class="ctr mut" style="margin-top:4px">олдинги даврга нисбатан (${num(d.prevOut)})</div><hr class="dash">`:''}
  ${incs?`<div class="h">КИРИМ ТУРЛАРИ</div>${incs}<hr class="dash">`:''}
  ${assetSec('car','🚗 АВТО БЎЙИЧА')}${assetSec('home','🏠 КВАРТИРАЛАР БЎЙИЧА')}${assetSec('other','БОШҚА / УМУМИЙ')}
  ${cats?`<div class="h">НИМАГА ХАРАЖАТ БЎЛДИ</div>${cats}<hr class="dash">`:''}
@@ -209,11 +211,11 @@ function printSound(dur){
   const g=c.createGain();g.gain.value=0;
   src.connect(bp);bp.connect(lp);lp.connect(g);g.connect(c.destination);
   const rate=26,steps=Math.floor(dur*rate);
-  for(let i=0;i<steps;i++){const t=t0+i/rate;g.gain.setValueAtTime(.16,t);g.gain.setValueAtTime(.035,t+.45/rate)}
+  for(let i=0;i<steps;i++){const t=t0+i/rate;g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(.012,t+.45/rate)}
   g.gain.setValueAtTime(0,t0+dur);src.start(t0);src.stop(t0+dur+.05);
   // охирида қоғоз узилиши (қисқа)
   const tr=c.createBufferSource();tr.buffer=buf;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;const tg=c.createGain();
-  tg.gain.setValueAtTime(.14,t0+dur+.05);tg.gain.exponentialRampToValueAtTime(.001,t0+dur+.2);tr.connect(hp);hp.connect(tg);tg.connect(c.destination);tr.start(t0+dur+.05);tr.stop(t0+dur+.25);
+  tg.gain.setValueAtTime(.045,t0+dur+.05);tg.gain.exponentialRampToValueAtTime(.001,t0+dur+.2);tr.connect(hp);hp.connect(tg);tg.connect(c.destination);tr.start(t0+dur+.05);tr.stop(t0+dur+.25);
  }catch(e){console.warn('sound',e)}
 }
 function printHaptic(dur){
