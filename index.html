@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v135"></script>
+<script src="backend.js?v136"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
@@ -461,7 +461,7 @@ function sigPad(rid){const r=D.rentals[rid];if(!r)return;const ov=document.creat
    const now=new Date(Date.now()+5*3600e3).toISOString();
    await save('rentals',rid,{...D.rentals[rid],sigOwner:img('o'),sigTenant:img('t'),sigAt:now});ov.remove();render();msg('✅ Имзолар сақланди. Энди «⬇️ Шартнома PDF» имзоли бўлиб чиқади.',true)}});}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v135');const bytes=await htmlPdf(contractPages(r),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v136');const bytes=await htmlPdf(contractPages(r),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -531,7 +531,7 @@ const SCAN='<label class="up scan">📷 Камерада суратга олиш
 const DF=()=>SCAN+F('Ф.И.Ш.','name')+F('Телефон','phone','tel')+'<b>Паспорт</b>'+F('Паспорт / ID карта серия ва рақами','passport','text','required placeholder="AA 1234567"')+F('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"')+F('Ким томонидан берилган','issuedBy','text','')+F('Берилган сана','issued','date','')+F('Туғилган сана','birth','date','')+F('Доимий яшаш манзили (прописка)','home','text','')+'<b>Ҳайдовчилик гувоҳномаси</b>'+F('Гувоҳнома рақами','license','text','')+F('Тоифаси','cat','text','placeholder="B"')+F('Амал қилиш муддати','licenseUntil','date','')+F('Изоҳ','note','text','')+'<small>Сақлагандан кейин паспорт расми ва PDF файлларни юклаш тугмалари чиқади.</small>';
 function drivers(){
  const L=list('drivers').filter(d=>!d.void&&hit([d.name,d.phone,d.passport,d.license].join(' '))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
- return `<h1>Ҳайдовчилар</h1>${search()}<div class="two">${form('drivers','Янги ҳайдовчи',DF())}${card('Рўйхат ('+L.length+')',L.map(d=>{const n=fileList('d:'+d.id).length;const b=drvBal({...d});return row(esc(d.name),esc([d.phone,d.passport].filter(Boolean).join(', ')),(b.R.length?`<span class="${b.bal<0?'r':'g'}">${b.bal<0?'қарз '+num(-b.bal):'баланс '+num(b.bal)}</span> · `:'')+(b.R.length?starsH(drvScore({...d}))+' · ':'')+n+' та файл',act('dopen',d.id,'Очиш'))}).join('')||empty('Ҳали ҳайдовчи қўшилмаган.'))}${card('Ким қайси машинани минган',list('rentals').sort((a,b)=>b.from.localeCompare(a.from)).filter(r=>hit([r.tenant,vname(r.vehicle)].join(' '))).map(r=>row((r.driver&&D.drivers[r.driver]?act('dopen',r.driver,esc(r.tenant)):esc(r.tenant)),esc(vname(r.vehicle)),esc(fdt(r.from))+' →',ropen(r)?'<b class="y">ҳозир минмоқда</b>':esc(fdt(r.end||r.to||'')))).join('')||empty('Ҳали ижара йўқ.'))}</div>`;
+ return `<h1>Ҳайдовчилар</h1>${search()}<div class="two">${form('drivers','Янги ҳайдовчи',DF())}${card('Рўйхат ('+L.length+')',L.map(d=>{const n=fileList('d:'+d.id).length;const b=drvBal({...d});return row(esc(d.name)+(b.bal<0?`<br><b class="r">Қарзи: ${num(-b.bal)} сўм</b>`:''),esc([d.phone,d.passport].filter(Boolean).join(', ')),(b.R.length&&b.bal>=0?`<span class="g">баланс ${num(b.bal)}</span> · `:'')+(b.R.length?starsH(drvScore({...d}))+' · ':'')+n+' та файл',act('dopen',d.id,'Очиш'))}).join('')||empty('Ҳали ҳайдовчи қўшилмаган.'))}${card('Ким қайси машинани минган',list('rentals').sort((a,b)=>b.from.localeCompare(a.from)).filter(r=>hit([r.tenant,vname(r.vehicle)].join(' '))).map(r=>row((r.driver&&D.drivers[r.driver]?act('dopen',r.driver,esc(r.tenant)):esc(r.tenant)),esc(vname(r.vehicle)),esc(fdt(r.from))+' →',ropen(r)?'<b class="y">ҳозир минмоқда</b>':esc(fdt(r.end||r.to||'')))).join('')||empty('Ҳали ижара йўқ.'))}</div>`;
 }
 function drvRents(d){return list('rentals').filter(r=>!r.void&&(r.driver===d.id||(!r.driver&&((d.passport&&norm(r.passport)===norm(d.passport))||norm(r.tenant)===norm(d.name)))))}
 function drvBal(d){const R=drvRents(d),ids=new Set(R.map(r=>r.id)),acc=R.reduce((a,r)=>a+(+rtotal(r)||0),0),paid=sum(ops().filter(o=>ids.has(o.rental))),nm=norm(d.name),
@@ -624,7 +624,7 @@ async function exportXlsx(){
  const dl=await window.claude?.use('downloads');if(!dl)throw 0;
  try{
   msg('Excel тайёрланмоқда…',true);
-  const[E,m]=await Promise.all([loadExcelJS(),import('./xl.js?v135')]);
+  const[E,m]=await Promise.all([loadExcelJS(),import('./xl.js?v136')]);
   const wb=await m.buildWorkbook(E,{D,today,rate,vname,state,rtotal,rdebt});
   const buf=await wb.xlsx.writeBuffer();
   const sv=await dl.save({filename:'rent-manzul-'+today+'.xlsx',data:new Uint8Array(buf)});msg(sv&&sv.bot?'✅ Excel Telegram ботга юборилди.':'',true);return;
@@ -1050,7 +1050,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v135');
+  const{makePdf}=await import('./pdf.js?v136');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.driverName||fineDriver(x.vehicle,x.date),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -1157,8 +1157,8 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{if(e.target.dataset.mileage){const f=e.target.files[0];e.target.value='';return f&&importMileage(f)}if(e.target.dataset.up)return upDoc(e.target);const f=e.target.dataset.f;if(!f)return;if(f==='bkfile'){const x=e.target.files[0];e.target.value='';if(x)Promise.all(/\.xlsx$/i.test(x.name)?[readXlsx(x,false),readXlsx(x,true)]:[readBackup(x,false),readBackup(x,true)]).then(([a,b])=>{pending=a;pendAll=b;render()}).catch(()=>msg('Захира файли нотўғри.'));return}if(f==='file'){const x=e.target.files[0];if(x)readBackup(x).then(a=>{pending=a;render()}).catch(()=>msg('Захира файли нотўғри.'));return}const v=e.target.value;if(f==='rf')rf=v;else if(f==='rt')rt=v;else if(f==='invday')invDay=v;else scope=v;render()});
 document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;render();const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length)});
-setTimeout(()=>{import('./mrz.js?v135').then(m=>m.preload()).catch(()=>{})},4000);
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('input[data-scan]'))import('./mrz.js?v135').then(m=>m.preload()).catch(()=>{})},true);
+setTimeout(()=>{import('./mrz.js?v136').then(m=>m.preload()).catch(()=>{})},4000);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('input[data-scan]'))import('./mrz.js?v136').then(m=>m.preload()).catch(()=>{})},true);
 let pendingVeh=[],pendingHist=[];
 document.addEventListener('change',async e=>{
  if(e.target.dataset&&e.target.dataset.hpick!=null){for(const f of e.target.files)pendingHist.push(f);e.target.value='';const el=document.getElementById('hpl');if(el)el.textContent='Танланган расм: '+pendingHist.length+' та';return}
@@ -1167,7 +1167,7 @@ document.addEventListener('change',async e=>{
   const f=inp.closest('form'),file=inp.files[0];inp.value='';
   msg('Автомобиль ҳужжати ўқилмоқда…');scrollTo(0,0);
   try{
-   const{scanVehicleDoc}=await import('./vdoc.js?v135');
+   const{scanVehicleDoc}=await import('./vdoc.js?v136');
    const r=await scanVehicleDoc(file);
    if(!r){msg('Ҳужжатдан маълумот ўқиб бўлмади. Расмни равшанроқ, ҳужжат тўлиқ кадрда олинг ёки қўлда киритинг.');return}
    const put=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
@@ -1180,7 +1180,7 @@ document.addEventListener('change',async e=>{
  const f=inp.closest('form'),file=inp.files[0];inp.value='';
  msg('Ҳужжат ўқилмоқда… (биринчи марта 10–20 сония кетиши мумкин)');scrollTo(0,0);
  try{
-  const{scanDocument,fullName}=await import('./mrz.js?v135');
+  const{scanDocument,fullName}=await import('./mrz.js?v136');
   const r=await scanDocument(file);
   if(!r){msg('Ҳужжатдан маълумот ўқиб бўлмади. Расмни равшанроқ, пастки машина қаторлари (<<<<) кўринадиган қилиб олинг ёки қўлда киритинг.');return}
   const put=(n,v)=>{const el=f.elements[n];if(el&&v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
@@ -1317,20 +1317,20 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v135"></script>
-<script src="notif.js?v135"></script>
-<script src="camera.js?v135"></script>
-<script src="nav.js?v135"></script>
+<script src="report.js?v136"></script>
+<script src="notif.js?v136"></script>
+<script src="camera.js?v136"></script>
+<script src="nav.js?v136"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)};if(html.classList.contains('authed'))goEnter();
-import('./lock.js?v135').catch(e=>console.warn('lock',e));
+import('./lock.js?v136').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
-let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v135');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
+let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v136');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
 if(html.classList.contains('authed'))startBgOnce();
 document.addEventListener('rp-authed',startBgOnce,{once:true});
 // Telegram: ҳаптик (тебраниш) жавоби — «5D» ҳисси
@@ -1338,7 +1338,7 @@ document.addEventListener('rp-authed',startBgOnce,{once:true});
  if(hf&&html.classList.contains('tg')){document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('nav button,#thm,button,a.btn,summary');if(!t)return;try{t.closest('nav')?hf.selectionChanged():hf.impactOccurred(t.classList.contains('p')?'medium':'light')}catch{}},{passive:true,capture:true})}}
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)},{once:true});
 if(!html.classList.contains('tg')&&!html.classList.contains('authed')){
- try{const{startScene}=await import('./scene.js?v135');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
+ try{const{startScene}=await import('./scene.js?v136');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
 }
 if(!html.classList.contains('tg')&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.tilt,.hero,button.c');document.querySelectorAll('[data-tilted]').forEach(x=>{if(x!==el){x.style.removeProperty('--rx');x.style.removeProperty('--ry');delete x.dataset.tilted}});if(!el)return;const r=el.getBoundingClientRect(),k=el.classList.contains('tilt')?10:5;el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*k+'deg');el.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*k+'deg');el.dataset.tilted=1},{passive:true});

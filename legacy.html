@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v135"></script>
+<script src="legacy/backend.js?v136"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
@@ -844,7 +844,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v135")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v136")));
     const bytes = await htmlPdf(contractPages(r), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -1007,7 +1007,7 @@ function drivers() {
   return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(form("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DF())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", L.map((d) => {
     const n = fileList("d:" + d.id).length;
     const b = drvBal({ ...d });
-    return row(esc(d.name), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length ? '<span class="'.concat(b.bal < 0 ? "r" : "g", '">').concat(b.bal < 0 ? "\u049B\u0430\u0440\u0437 " + num(-b.bal) : "\u0431\u0430\u043B\u0430\u043D\u0441 " + num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", act("dopen", d.id, "\u041E\u0447\u0438\u0448"));
+    return row(esc(d.name) + (b.bal < 0 ? '<br><b class="r">\u049A\u0430\u0440\u0437\u0438: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : ""), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length && b.bal >= 0 ? '<span class="g">\u0431\u0430\u043B\u0430\u043D\u0441 '.concat(num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", act("dopen", d.id, "\u041E\u0447\u0438\u0448"));
   }).join("") || empty("\u04B2\u0430\u043B\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0433\u0430\u043D."))).concat(card("\u041A\u0438\u043C \u049B\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", list("rentals").sort((a, b) => b.from.localeCompare(a.from)).filter((r) => hit([r.tenant, vname(r.vehicle)].join(" "))).map((r) => row(r.driver && D.drivers[r.driver] ? act("dopen", r.driver, esc(r.tenant)) : esc(r.tenant), esc(vname(r.vehicle)), esc(fdt(r.from)) + " \u2192", ropen(r) ? '<b class="y">\u04B3\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430</b>' : esc(fdt(r.end || r.to || "")))).join("") || empty("\u04B2\u0430\u043B\u0438 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")), "</div>");
 }
 function drvRents(d) {
@@ -1180,7 +1180,7 @@ async function exportXlsx() {
   if (!dl) throw 0;
   try {
     msg("Excel \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const [E, m] = await Promise.all([loadExcelJS(), Promise.resolve().then(() => __toESM(require("./xl.js?v135")))]);
+    const [E, m] = await Promise.all([loadExcelJS(), Promise.resolve().then(() => __toESM(require("./xl.js?v136")))]);
     const wb = await m.buildWorkbook(E, { D, today, rate, vname, state, rtotal, rdebt });
     const buf = await wb.xlsx.writeBuffer();
     const sv = await dl.save({ filename: "rent-manzul-" + today + ".xlsx", data: new Uint8Array(buf) });
@@ -1990,7 +1990,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v135")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v136")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.driverName || fineDriver(x.vehicle, x.date), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -2485,11 +2485,11 @@ document.addEventListener("input", (e) => {
   i.setSelectionRange(q.length, q.length);
 });
 setTimeout(() => {
-  Promise.resolve().then(() => __toESM(require("./mrz.js?v135"))).then((m) => m.preload()).catch(() => {
+  Promise.resolve().then(() => __toESM(require("./mrz.js?v136"))).then((m) => m.preload()).catch(() => {
   });
 }, 4e3);
 document.addEventListener("click", (e) => {
-  if (e.target.closest && e.target.closest("input[data-scan]")) Promise.resolve().then(() => __toESM(require("./mrz.js?v135"))).then((m) => m.preload()).catch(() => {
+  if (e.target.closest && e.target.closest("input[data-scan]")) Promise.resolve().then(() => __toESM(require("./mrz.js?v136"))).then((m) => m.preload()).catch(() => {
   });
 }, true);
 let pendingVeh = [], pendingHist = [];
@@ -2509,7 +2509,7 @@ document.addEventListener("change", async (e) => {
     msg("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u04B3\u0443\u0436\u0436\u0430\u0442\u0438 \u045E\u049B\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
     scrollTo(0, 0);
     try {
-      const { scanVehicleDoc } = await Promise.resolve().then(() => __toESM(require("./vdoc.js?v135")));
+      const { scanVehicleDoc } = await Promise.resolve().then(() => __toESM(require("./vdoc.js?v136")));
       const r = await scanVehicleDoc(file2);
       if (!r) {
         msg("\u04B2\u0443\u0436\u0436\u0430\u0442\u0434\u0430\u043D \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u045E\u049B\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438. \u0420\u0430\u0441\u043C\u043D\u0438 \u0440\u0430\u0432\u0448\u0430\u043D\u0440\u043E\u049B, \u04B3\u0443\u0436\u0436\u0430\u0442 \u0442\u045E\u043B\u0438\u049B \u043A\u0430\u0434\u0440\u0434\u0430 \u043E\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u049B\u045E\u043B\u0434\u0430 \u043A\u0438\u0440\u0438\u0442\u0438\u043D\u0433.");
@@ -2542,7 +2542,7 @@ document.addEventListener("change", async (e) => {
   msg("\u04B2\u0443\u0436\u0436\u0430\u0442 \u045E\u049B\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026 (\u0431\u0438\u0440\u0438\u043D\u0447\u0438 \u043C\u0430\u0440\u0442\u0430 10\u201320 \u0441\u043E\u043D\u0438\u044F \u043A\u0435\u0442\u0438\u0448\u0438 \u043C\u0443\u043C\u043A\u0438\u043D)");
   scrollTo(0, 0);
   try {
-    const { scanDocument, fullName } = await Promise.resolve().then(() => __toESM(require("./mrz.js?v135")));
+    const { scanDocument, fullName } = await Promise.resolve().then(() => __toESM(require("./mrz.js?v136")));
     const r = await scanDocument(file);
     if (!r) {
       msg("\u04B2\u0443\u0436\u0436\u0430\u0442\u0434\u0430\u043D \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u045E\u049B\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438. \u0420\u0430\u0441\u043C\u043D\u0438 \u0440\u0430\u0432\u0448\u0430\u043D\u0440\u043E\u049B, \u043F\u0430\u0441\u0442\u043A\u0438 \u043C\u0430\u0448\u0438\u043D\u0430 \u049B\u0430\u0442\u043E\u0440\u043B\u0430\u0440\u0438 (<<<<) \u043A\u045E\u0440\u0438\u043D\u0430\u0434\u0438\u0433\u0430\u043D \u049B\u0438\u043B\u0438\u0431 \u043E\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u049B\u045E\u043B\u0434\u0430 \u043A\u0438\u0440\u0438\u0442\u0438\u043D\u0433.");
@@ -2891,20 +2891,20 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v135"></script>
-<script src="legacy/notif.js?v135"></script>
-<script src="legacy/camera.js?v135"></script>
-<script src="legacy/nav.js?v135"></script>
+<script src="legacy/report.js?v136"></script>
+<script src="legacy/notif.js?v136"></script>
+<script src="legacy/camera.js?v136"></script>
+<script src="legacy/nav.js?v136"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)};if(html.classList.contains('authed'))goEnter();
-import('./lock.js?v135').catch(e=>console.warn('lock',e));
+import('./lock.js?v136').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
-let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v135');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
+let bg=null;const startBgOnce=async()=>{if(bg)return;try{const{startBg}=await import('./bg3d.js?v136');bg=startBg(document.getElementById('bg3d'))}catch(e){console.warn('bg3d',e)}};
 if(html.classList.contains('authed'))startBgOnce();
 document.addEventListener('rp-authed',startBgOnce,{once:true});
 // Telegram: ҳаптик (тебраниш) жавоби — «5D» ҳисси
@@ -2912,7 +2912,7 @@ document.addEventListener('rp-authed',startBgOnce,{once:true});
  if(hf&&html.classList.contains('tg')){document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('nav button,#thm,button,a.btn,summary');if(!t)return;try{t.closest('nav')?hf.selectionChanged():hf.impactOccurred(t.classList.contains('p')?'medium':'light')}catch{}},{passive:true,capture:true})}}
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),1600)},{once:true});
 if(!html.classList.contains('tg')&&!html.classList.contains('authed')){
- try{const{startScene}=await import('./scene.js?v135');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
+ try{const{startScene}=await import('./scene.js?v136');const sc=startScene(document.getElementById('scene'));document.addEventListener('rp-authed',()=>sc.stop(),{once:true})}catch(e){console.warn('3D',e)}
 }
 if(!html.classList.contains('tg')&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.tilt,.hero,button.c');document.querySelectorAll('[data-tilted]').forEach(x=>{if(x!==el){x.style.removeProperty('--rx');x.style.removeProperty('--ry');delete x.dataset.tilted}});if(!el)return;const r=el.getBoundingClientRect(),k=el.classList.contains('tilt')?10:5;el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*k+'deg');el.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*k+'deg');el.dataset.tilted=1},{passive:true});
