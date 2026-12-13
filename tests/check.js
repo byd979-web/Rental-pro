@@ -30,7 +30,7 @@ let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
  }
  // ҳисоб-китоб текширувлари
  const calc=await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));const out=[];const eq=(n,a,b)=>out.push([n,a,b,a===b]);
-  eq('offD бўш → 2',offD({offDays:''}),2);eq('offD 0 → 0',offD({offDays:0}),0);
+  eq('offD бўш → 2',offD({offDays:''}),2);eq('offDates аниқ дам кунлари',rtotal({daily:100,from:'2026-11-01',end:'2026-11-11',offDates:['2026-11-03','2026-11-04','2026-11-20']}),800);eq('offDates календарда',rentDays({id:'zz',daily:100,from:'2026-11-01',end:'2026-11-05',offDates:['2026-11-03']}).st['2026-11-03'],'off');eq('offD 0 → 0',offD({offDays:0}),0);
   const d=depCalc({...D.rentals.r4,id:'r4'});eq('эрта қайтариш 3 кун',d.early,d.days<30?1200000:0);
   eq('шартнома 2 бет',contractPages({...D.rentals.r1,id:'r1'}).length,2);
   return out},DATA);

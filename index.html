@@ -393,13 +393,14 @@ function scoreCard(d){const x=drvScore(d);if(!x)return '';
 
 // 5. Ижара шартномаси: PDF тузиш, ҳайдовчига ботда юбориш, «Розиман» тасдиғи
 const offD=r=>(r.offDays===''||r.offDays==null)?2:+r.offDays||0;
+const offSet=r=>Array.isArray(r.offDates)&&r.offDates.length?new Set(r.offDates):null;
 const calAdd=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
 let calM={};
-function rentDays(r){const st={},pays={},off=offD(r),dl=+r.daily||0;if(!dl||!r.from)return{st,pays};
+function rentDays(r){const st={},pays={},off=offD(r),OS=offSet(r),dl=+r.daily||0;if(!dl||!r.from)return{st,pays};
  for(const o of ops().filter(o=>o.rental===r.id&&o.type!=='Депозит'&&o.kind!=='out'))pays[o.date]=(pays[o.date]||0)+o.amount;
  let cr=Object.values(pays).reduce((a,b)=>a+b,0);const end=r.end||'';
  for(let i=0;i<1500;i++){const d=calAdd(r.from,i);if(end&&d>end)break;if(d>today&&cr<dl)break;
-  if(off&&i%30>=30-off){st[d]=d>today?'off f':'off';continue}
+  if(OS?OS.has(d):(off&&i%30>=30-off)){st[d]=d>today?'off f':'off';continue}
   if(cr>=dl){st[d]='paid';cr-=dl}else if(cr>0){st[d]='part';cr=0}else st[d]='due'}
  return{st,pays}}
 function payCal(vid){const R=list('rentals').filter(r=>r.vehicle===vid&&r.daily&&r.from);if(!R.length)return'';
@@ -712,7 +713,7 @@ const form=(k,t,h)=>fold(k,edit?.k===k?'Таҳрирлаш':t,`<form data-k="${k
 const search=()=>`<input id="q" placeholder="Қидириш" value="${esc(q)}" style="width:100%;margin:12px 0">`;
 const methods=['Нақд','Банк картаси','Банк ўтказмаси','Бошқа'];
 const ICON={home:'M3 11l9-8 9 8M5 10v10h14V10',properties:'M5 21V4h14v17M3 21h18M9 8h1M14 8h1M9 12h1M14 12h1M10 21v-4h4v4',vehicles:'M5 17H3v-5l2-6h14l2 6v5h-2M3 12h18M9 17h6M7 15v4M17 15v4',money:'M3 6h18v13H3zM3 10h18M7 15h4',menu:'M4 6h16M4 12h16M4 18h16'},SHORT={home:'Бош',properties:'Квартира',money:'Тўлов'};
-const rtotal=r=>{if(!r.daily)return r.total;if(r.from>today)return 0;const n=Math.round((new Date(r.end||today)-new Date(r.from))/864e5)+(r.end?0:1);const off=Math.floor(n/30)*offD(r);return Math.max(1,n-off)*r.daily};
+const rtotal=r=>{if(!r.daily)return r.total;if(r.from>today)return 0;const n=Math.round((new Date(r.end||today)-new Date(r.from))/864e5)+(r.end?0:1);const L=offSet(r),last=r.end?calAdd(r.end,-1):today,off=L?[...L].filter(d=>d>=r.from&&d<=last).length:Math.floor(n/30)*offD(r);return Math.max(L?0:1,n-off)*r.daily};
 const ropen=r=>r.daily?!r.end:r.to>=today;
 function daily(){
  const a=list('rentals').filter(r=>r.daily&&(!r.end||rdebt(r)));
