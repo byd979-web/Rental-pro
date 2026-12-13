@@ -407,7 +407,7 @@ function rentDays(r){const st={},pays={},off=offD(r),OS=offSet(r),dl=+r.daily||0
   if(cr>=dl){st[d]='paid';cr-=dl}else if(cr>0){st[d]='part';cr=0}else st[d]='due'}
  return{st,pays}}
 function calRents(key){if(key.startsWith('d:')){const id=key.slice(2);return drvRents({...D.drivers[id],id}).filter(r=>r.daily&&r.from)}return list('rentals').filter(r=>!r.void&&r.vehicle===key&&r.daily&&r.from)}
-function dayData(key,R,d,O,HH,FF){const ids=new Set(R.map(r=>r.id)),act=R.filter(r=>r.from<=d&&(!r.end||r.end>d)),vids=key.startsWith('d:')?new Set(act.map(r=>r.vehicle)):new Set([key]);
+function calDay(key,R,d,O,HH,FF){const ids=new Set(R.map(r=>r.id)),act=R.filter(r=>r.from<=d&&(!r.end||r.end>d)),vids=key.startsWith('d:')?new Set(act.map(r=>r.vehicle)):new Set([key]);
  const pay=O.filter(o=>o.date===d&&ids.has(o.rental)&&o.kind!=='out'),ex=O.filter(o=>o.date===d&&o.kind==='out'&&vids.has(o.vehicle)),H=HH.filter(h=>h.date===d&&vids.has(h.vehicle)),Fi=FF.filter(x=>x.date===d&&vids.has(x.vehicle));
  return{act,vids,pay,ex,H,Fi,dtp:H.some(h=>h.type==='ДТП')}}
 const ST_T={paid:'✅ тўланган',part:'🟠 қисман тўланган',due:'❌ тўланмаган',off:'🔵 дам олиш куни'};
@@ -428,7 +428,7 @@ function calView(key,title){const R=calRents(key);if(!R.length)return'';
  const O=ops().filter(o=>o.date&&o.date.startsWith(m)),HH=list('history').filter(h=>!h.void&&h.date&&h.date.startsWith(m)),FF=list('fines').filter(x=>!x.void&&x.date&&x.date.startsWith(m));
  let h='';for(const d of['Ду','Се','Чо','Па','Жу','Ша','Як'])h+=`<b>${d}</b>`;for(let i=0;i<w0;i++)h+='<i class="nr"></i>';
  let cP=0,cD=0,cO=0,cT=0,panel='';const sd=calD[key];
- for(let k=1;k<=n;k++){const d=m+'-'+String(k).padStart(2,'0'),c=S[d]||'',x=dayData(key,R,d,O,HH,FF);
+ for(let k=1;k<=n;k++){const d=m+'-'+String(k).padStart(2,'0'),c=S[d]||'',x=calDay(key,R,d,O,HH,FF);
   if(c==='paid'&&d<=today)cP++;if(c==='due')cD++;if(c==='off')cO++;if(x.dtp)cT++;
   const t=[who[d],ST_T[c.split(' ')[0]]||'',P[d]?'пул тушди: '+num(P[d]):'',x.ex.length?'харажат: '+x.ex.length:'',x.dtp?'ДТП':''].filter(Boolean).join(', ');
   const cls=[c.split(' ')[0],x.dtp?'dtp':'',c.includes(' f')||(c==='paid'&&d>today)?'nr':'',d===today?'td':'',sd===d?'sel':''].filter(Boolean).join(' ');

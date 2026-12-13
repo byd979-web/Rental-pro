@@ -752,7 +752,7 @@ function calRents(key) {
   }
   return list("rentals").filter((r) => !r.void && r.vehicle === key && r.daily && r.from);
 }
-function dayData(key, R, d, O, HH, FF) {
+function calDay(key, R, d, O, HH, FF) {
   const ids = new Set(R.map((r) => r.id)), act2 = R.filter((r) => r.from <= d && (!r.end || r.end > d)), vids = key.startsWith("d:") ? new Set(act2.map((r) => r.vehicle)) : /* @__PURE__ */ new Set([key]);
   const pay2 = O.filter((o) => o.date === d && ids.has(o.rental) && o.kind !== "out"), ex = O.filter((o) => o.date === d && o.kind === "out" && vids.has(o.vehicle)), H = HH.filter((h) => h.date === d && vids.has(h.vehicle)), Fi = FF.filter((x) => x.date === d && vids.has(x.vehicle));
   return { act: act2, vids, pay: pay2, ex, H, Fi, dtp: H.some((h) => h.type === "\u0414\u0422\u041F") };
@@ -796,7 +796,7 @@ function calView(key, title) {
   let cP = 0, cD = 0, cO = 0, cT = 0, panel = "";
   const sd = calD[key];
   for (let k = 1; k <= n; k++) {
-    const d = m + "-" + String(k).padStart(2, "0"), c = S[d] || "", x = dayData(key, R, d, O, HH, FF);
+    const d = m + "-" + String(k).padStart(2, "0"), c = S[d] || "", x = calDay(key, R, d, O, HH, FF);
     if (c === "paid" && d <= today) cP++;
     if (c === "due") cD++;
     if (c === "off") cO++;
