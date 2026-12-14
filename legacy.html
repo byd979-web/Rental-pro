@@ -960,7 +960,13 @@ function actForm() {
     return carView();
   }
   const v = D.vehicles[r.vehicle] || {};
-  return "<p>".concat(act("actback", "1", "\u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>\u{1F4CB} ").concat(ATN[type], '</h1><p class="own">').concat(esc(vname(r.vehicle)), " \xB7 ").concat(esc(r.tenant || ""), '</p><section class="c"><form data-k="acts">') + F("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(today, '"')) + F("\u041F\u0440\u043E\u0431\u0435\u0433 (\u043A\u043C)", "km", "number", 'min="0" value="'.concat(+v.mileage ? Math.round(v.mileage) : "", '"')) + F("\u0411\u0430\u0442\u0430\u0440\u0435\u044F / \u0451\u049B\u0438\u043B\u0493\u0438 (%)", "battery", "number", 'min="0" max="100" placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D 80"') + F("\u0428\u0438\u043A\u0430\u0441\u0442\u043B\u0430\u0440 \u0432\u0430 \u043A\u0430\u043C\u0447\u0438\u043B\u0438\u043A\u043B\u0430\u0440", "damage", "text", 'placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D: \u043E\u043B\u0434 \u0431\u0430\u043C\u043F\u0435\u0440 \u0447\u0438\u0437\u0438\u043B\u0433\u0430\u043D. \u0419\u045E\u049B \u0431\u045E\u043B\u0441\u0430 \u0431\u045E\u0448 \u049B\u043E\u043B\u0434\u0438\u0440\u0438\u043D\u0433"') + F("\u041A\u043E\u043C\u043F\u043B\u0435\u043A\u0442 (\u0437\u0430\u043F\u0430\u0441\u043A\u0430, \u0434\u043E\u043C\u043A\u0440\u0430\u0442, \u0437\u0430\u0440\u044F\u0434\u043A\u0430, \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440)", "kit", "text", 'placeholder="\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430"') + (type === "in" ? F("\u0428\u0438\u043A\u0430\u0441\u0442 \u0443\u0447\u0443\u043D \u0434\u0435\u043F\u043E\u0437\u0438\u0442\u0434\u0430\u043D \u0443\u0448\u043B\u0430\u0431 \u049B\u043E\u043B\u0438\u043D\u0430\u0434\u0438 (\u0441\u045E\u043C)", "damageSum", "number", 'min="0" placeholder="\u0439\u045E\u049B \u0431\u045E\u043B\u0441\u0430 \u0431\u045E\u0448 \u049B\u043E\u043B\u0434\u0438\u0440\u0438\u043D\u0433"') : "") + F("\u0418\u0437\u043E\u04B3", "note", "text", "") + '<button class="p">\u0421\u0430\u049B\u043B\u0430\u0448 \u0432\u0430 \u0440\u0430\u0441\u043C\u043B\u0430\u0440 \u049B\u045E\u0448\u0438\u0448</button></form></section>' + (type === "in" ? depCard(r) : "");
+  const E = actNew.edit ? D.acts[actNew.edit] : null;
+  if (actNew.edit && !E) {
+    actNew = null;
+    return carView();
+  }
+  const ev = (n) => E ? ' value="'.concat(esc(E[n] == null ? "" : String(E[n])), '"') : "";
+  return "<p>".concat(act("actback", "1", "\u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>\u{1F4CB} ").concat(E ? "\u270F\uFE0F \u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448: " : "").concat(ATN[type], '</h1><p class="own">').concat(esc(vname(r.vehicle)), " \xB7 ").concat(esc(r.tenant || ""), '</p><section class="c"><form data-k="acts">') + F("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(E ? esc(E.date || today) : today, '"')) + F("\u041F\u0440\u043E\u0431\u0435\u0433 (\u043A\u043C)", "km", "number", 'min="0" value="'.concat(E ? +E.km || "" : +v.mileage ? Math.round(v.mileage) : "", '"')) + F("\u0411\u0430\u0442\u0430\u0440\u0435\u044F / \u0451\u049B\u0438\u043B\u0493\u0438 (%)", "battery", "number", 'min="0" max="100" placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D 80"' + ev("battery")) + F("\u0428\u0438\u043A\u0430\u0441\u0442\u043B\u0430\u0440 \u0432\u0430 \u043A\u0430\u043C\u0447\u0438\u043B\u0438\u043A\u043B\u0430\u0440", "damage", "text", 'placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D: \u043E\u043B\u0434 \u0431\u0430\u043C\u043F\u0435\u0440 \u0447\u0438\u0437\u0438\u043B\u0433\u0430\u043D. \u0419\u045E\u049B \u0431\u045E\u043B\u0441\u0430 \u0431\u045E\u0448 \u049B\u043E\u043B\u0434\u0438\u0440\u0438\u043D\u0433"' + ev("damage")) + F("\u041A\u043E\u043C\u043F\u043B\u0435\u043A\u0442 (\u0437\u0430\u043F\u0430\u0441\u043A\u0430, \u0434\u043E\u043C\u043A\u0440\u0430\u0442, \u0437\u0430\u0440\u044F\u0434\u043A\u0430, \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440)", "kit", "text", 'placeholder="\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430"' + ev("kit")) + (type === "in" ? F("\u0428\u0438\u043A\u0430\u0441\u0442 \u0443\u0447\u0443\u043D \u0434\u0435\u043F\u043E\u0437\u0438\u0442\u0434\u0430\u043D \u0443\u0448\u043B\u0430\u0431 \u049B\u043E\u043B\u0438\u043D\u0430\u0434\u0438 (\u0441\u045E\u043C)", "damageSum", "number", 'min="0" placeholder="\u0439\u045E\u049B \u0431\u045E\u043B\u0441\u0430 \u0431\u045E\u0448 \u049B\u043E\u043B\u0434\u0438\u0440\u0438\u043D\u0433"' + (E && +E.damageSum ? ' value="'.concat(+E.damageSum, '"') : "")) : "") + F("\u0418\u0437\u043E\u04B3", "note", "text", ev("note").trim()) + '<button class="p">'.concat(E ? "\u040E\u0437\u0433\u0430\u0440\u0438\u0448\u043D\u0438 \u0441\u0430\u049B\u043B\u0430\u0448" : "\u0421\u0430\u049B\u043B\u0430\u0448 \u0432\u0430 \u0440\u0430\u0441\u043C\u043B\u0430\u0440 \u049B\u045E\u0448\u0438\u0448", "</button></form></section>") + (type === "in" ? depCard(r) : "");
 }
 function actView() {
   var _a, _b;
@@ -973,7 +979,7 @@ function actView() {
     cmp = card("\u{1F50D} \u0422\u043E\u043F\u0448\u0438\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430\u0433\u0438 \u04B3\u043E\u043B\u0430\u0442 \u0431\u0438\u043B\u0430\u043D \u0441\u043E\u043B\u0438\u0448\u0442\u0438\u0440\u0438\u0448", row("\u042E\u0440\u0433\u0430\u043D", fdt(pr.date) + " \u2192 " + fdt(a.date), dk > 0 ? num(dk) + " \u043A\u043C" : "\u2014") + row("\u0411\u0430\u0442\u0430\u0440\u0435\u044F / \u0451\u049B\u0438\u043B\u0493\u0438", "", ((_a = pr.battery) != null ? _a : "\u2014") + "% \u2192 " + ((_b = a.battery) != null ? _b : "\u2014") + "%") + row("\u0428\u0438\u043A\u0430\u0441\u0442 (\u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430)", "", esc(pr.damage || "\u0439\u045E\u049B")) + row("\u0428\u0438\u043A\u0430\u0441\u0442 (\u049B\u0430\u0439\u0442\u0433\u0430\u043D\u0434\u0430)", "", '<b class="'.concat((a.damage || "") && a.damage !== pr.damage ? "r" : "g", '">').concat(esc(a.damage || "\u0439\u045E\u049B"), "</b>")) + (a.damage && a.damage !== pr.damage ? '<p class="r">\u26A0\uFE0F \u042F\u043D\u0433\u0438 \u0448\u0438\u043A\u0430\u0441\u0442 \u0431\u043E\u0440. \u0414\u0435\u043F\u043E\u0437\u0438\u0442\u0434\u0430\u043D \u0443\u0448\u043B\u0430\u0431 \u049B\u043E\u043B\u0438\u0448\u043D\u0438 \u043A\u045E\u0440\u0438\u0431 \u0447\u0438\u049B\u0438\u043D\u0433.</p>' : "") + '<div class="carbtn">'.concat(act("aopen", pr.id, "\u0422\u043E\u043F\u0448\u0438\u0440\u0438\u0448 \u0430\u043A\u0442\u0438\u043D\u0438 \u043E\u0447\u0438\u0448"), "</div>"));
   }
   if (a.type === "in") cmp += depCard({ ...r, id: a.rental });
-  return "<p>".concat(act("actback", "1", "\u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>\u{1F4CB} ").concat(ATN[a.type] || "\u0410\u043A\u0442", '</h1><div class="two">').concat(card("\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", L + "<p>" + st + "</p>" + '<div class="carbtn"><button type="button" class="p" data-actsend="'.concat(esc(asel), '">\u{1F4E8} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u0431\u043E\u0442\u0434\u0430 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0442\u0438\u0448</button> <button type="button" data-t="acts" data-void="').concat(esc(asel), '">').concat(armed === asel ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1} \u040E\u0447\u0438\u0440\u0438\u0448", "</button></div>"))).concat(cmp).concat(docsCard("a:" + asel, AKINDS), "</div>");
+  return "<p>".concat(act("actback", "1", "\u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>\u{1F4CB} ").concat(ATN[a.type] || "\u0410\u043A\u0442", '</h1><div class="two">').concat(card("\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", L + "<p>" + st + "</p>" + "".concat(a.editedAt && a.sentAt && a.editedAt > Date.parse(a.sentAt) ? '<p class="r">\u26A0\uFE0F \u0410\u043A\u0442 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u043B\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u044E\u0431\u043E\u0440\u0438\u0431 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0442\u0438\u043D\u0433.</p>' : "", '<div class="carbtn"><button type="button" class="p" data-actsend="').concat(esc(asel), '">\u{1F4E8} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u0431\u043E\u0442\u0434\u0430 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0442\u0438\u0448</button> <button type="button" data-actedit="').concat(esc(asel), '">\u270F\uFE0F \u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448</button> <button type="button" data-t="acts" data-void="').concat(esc(asel), '">').concat(armed === asel ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1} \u040E\u0447\u0438\u0440\u0438\u0448", "</button></div>"))).concat(cmp).concat(docsCard("a:" + asel, AKINDS), "</div>");
 }
 async function actSend(id) {
   const a = D.acts[id];
@@ -2322,7 +2328,22 @@ document.addEventListener("click", async (e) => {
     scrollTo(0, 0);
     return;
   }
+  if (b.dataset.actedit) {
+    const a = D.acts[b.dataset.actedit];
+    if (a && !a.void) {
+      actNew = { type: a.type, rid: a.rental, edit: b.dataset.actedit };
+      render();
+      scrollTo(0, 0);
+    }
+    return;
+  }
   if (b.dataset.actback) {
+    if (actNew == null ? void 0 : actNew.edit) {
+      actNew = null;
+      render();
+      scrollTo(0, 0);
+      return;
+    }
     actNew = null;
     asel = "";
     render();
@@ -2758,6 +2779,24 @@ document.addEventListener("submit", async (e) => {
     } catch (e2) {
       msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.");
     }
+    return;
+  }
+  if (k === "acts" && (actNew == null ? void 0 : actNew.edit)) {
+    const id2 = actNew.edit, o = D.acts[id2];
+    if (!o) return say("\u0410\u043A\u0442 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438.");
+    const a = { ...o, date: v.date || o.date || today, km: +v.km || 0, battery: v.battery === "" ? "" : +v.battery, damage: (v.damage || "").trim(), kit: (v.kit || "").trim(), damageSum: o.type === "in" ? +v.damageSum || 0 : +o.damageSum || 0, note: (v.note || "").trim(), editedAt: Date.now() };
+    try {
+      await save("acts", id2, a);
+    } catch (e2) {
+      return msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.");
+    }
+    const car = D.vehicles[o.vehicle];
+    if (a.km && car && a.km > (+car.mileage || 0)) await save("vehicles", o.vehicle, { ...car, mileage: a.km });
+    actNew = null;
+    asel = id2;
+    msg(o.sentAt ? "\u0410\u043A\u0442 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u043B\u0434\u0438. \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u049B\u0430\u0439\u0442\u0430 \u044E\u0431\u043E\u0440\u0438\u0431 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0442\u0438\u043D\u0433." : "\u0410\u043A\u0442 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u043B\u0434\u0438.", true);
+    render();
+    scrollTo(0, 0);
     return;
   }
   if (k === "acts" && actNew) {
