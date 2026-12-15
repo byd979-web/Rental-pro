@@ -18,9 +18,8 @@ jobs:
           npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
           git fetch -q --depth=1 origin dde14dd660722eb94eda1090e6923f324d5710b2
           git worktree add -q /tmp/v147 dde14dd660722eb94eda1090e6923f324d5710b2
-          mkdir -p /tmp/v147/tests && cp tests/buttons.js tests/fixture.js /tmp/v147/tests/
           for w in 390 1280; do
-            node /tmp/v147/tests/buttons.js /tmp/v147 $w > /tmp/old$w.json
+            node tests/buttons.js /tmp/v147 $w > /tmp/old$w.json
             node tests/buttons.js . $w > /tmp/new$w.json
             echo "== эни $w"
             node -e "console.log('олдин пастда: '+require('/tmp/old$w.json').nav.join(' | '));console.log('ҳозир пастда: '+require('/tmp/new$w.json').nav.join(' | '))"
