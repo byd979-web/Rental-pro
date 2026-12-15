@@ -1,0 +1,150 @@
+# CLAUDE.md — Rent Manzil / Rental Pro (Telegram Mini App + Bot + Veb)
+
+> Har safar ishni boshlashdan oldin shu faylni to'liq o'qi.
+> Bu qoidalar egasining (Aka's Rent) o'z so'zlari: 14.12.2026 18:50, 15.12.2026 00:08, 00:28 va 00:31 xabarlaridan.
+> Egasi dasturchi emas: hamma javob sodda o'zbek tilida, kirill harfida.
+
+---
+
+## 0. Ishlash tartibi (14.12 18:50 xabari)
+
+1. Avval savollaringni ber, keyin reja va ma'lumotlar bazasi tuzilmasini ko'rsat. Egasi "ha" demaguncha kod yozma.
+2. Ishni kichik bosqichlarga bo'l. Bir vaqtda bittasini qil.
+3. Har o'zgarishdan oldin: qaysi fayllar va qaysi funksiyalarga ta'sir qilishini yoz.
+4. Faqat so'ralgan narsani o'zgartir. Ishlayotgan joyni ruxsatsiz qayta yozma.
+5. Har funksiyaga test yoz. O'zgarishdan keyin yangi va eski barcha testlarni ishga tushir.
+6. Xato chiqsa, sababini top. Testni o'chirib yoki chetlab o'tib "tuzatdim" dema.
+7. Har bosqichdan oldin git bilan saqlab qo'y.
+8. Bazani o'zgartirishdan oldin zaxira nusxa ol. Ma'lumotni ruxsatsiz o'chirma.
+9. Ishga tushirib tekshirmagan narsangni "tayyor" dema. Tekshira olmasang, ochiq ayt.
+10. Parol va tokenlarni kod ichiga yozma.
+11. Haqiqiy mijoz ma'lumoti bilan test qilma.
+12. Bilmasang yoki ikki xil tushunish mumkin bo'lsa, so'ra.
+
+Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
+- "Учет бизнеса" Excel fayliga tegilmaydi. Faqat o'qiladi va solishtiriladi, o'zgartirish faqat bot va ilovada (14.12).
+- "Учет бизнеса" — narxlar, sanalar va dam olish kunlari uchun asosiy manba; ilovaga xuddi o'shanday ko'chiriladi (13.12).
+- Tez va xatosiz ishlash. Bitta haydovchi/ijarachiga bitta kartochka, takroriy hujjat yo'q (13.12).
+- Bir narsani tuzataman deb boshqasini buzma. O'rnatishdan oldin hammasini tekshir (14.12).
+
+### Har bosqich oxirida hisobot
+- Nima qilindi
+- Qaysi fayllar o'zgardi
+- Qaysi testlar o'tdi yoki o'tmadi
+- Egasi o'zi qanday tekshiradi (qadamma-qadam)
+
+---
+
+## 1. Loyiha (14.12 18:50 xabari)
+
+- 14 ta mashina (yana qo'shiladi), kvartiralar.
+- Foydalanuvchilar: egasi va hodimlar (menejerlar).
+- Veb versiya, Telegram bot va Mini App.
+- Bo'limlar: mashinalar, kvartiralar, haydovchilar, mijozlar, shartnoma, bron kalendari, topshirish/qabul (rasm, probeg, yoqilg'i), to'lovlar, qarzdorlar, zalog, xarajatlar, jarimalar, servis, qora ro'yxat, hisobotlar, o'zgarishlar tarixi.
+- Eslatmalar: ilova ichida, Google Calendar, keyin Telegram.
+
+### Pul va bron qoidalari
+- Zalog (depozit) daromad emas, alohida hisoblanadi.
+- Bitta mashina bir vaqtda ikki kishiga bron qilinmaydi.
+- Qisman to'lov va qarz to'g'ri hisoblanadi.
+- Menejer yozuvlarni o'chira olmaydi.
+- Vaqt: Asia/Tashkent. Pul: so'm, AQSh dollari.
+
+---
+
+## 2. Asosiy prinsiplar (15.12 00:28 xabari)
+
+- **Tasdiqlovsiz kod yozilmaydi:** egasi reja, ma'lumotlar bazasi sxemasi va shu hujjatni tasdiqlamaguncha ishlab chiqarish kodiga o'zgartirish kiritilmaydi.
+- **Hisob-kitobda adashmaslik (qat'iy talab):**
+  - Pul hisobida hech qachon suzuvchi nuqtali (`float`) sonlar ishlatilmaydi — faqat butun sonlar (so'm) yoki aniq `DECIMAL`.
+  - Har bir balans, kassa, zalog, qarz, kunlik ijara va jarima summasi tasdiqlangan yozuvlar yig'indisidan (`ledger`) hisoblanadi — "taxminiy" yoki keshdagi eski raqam bilan emas.
+  - Har bir pul yozuvi saqlanishidan oldin tekshiriladi: summa manfiy yoki nol emas, valyuta/hisob turi aniq, takroriy yuborish (`idempotency_key`) bloklanadi, natija qayta hisoblab tekshiriladi.
+  - Hisobot, kartochka, bot, Mini App va vebda bitta formula va bitta hisob manbai ishlatiladi — ekranlarda har xil raqam chiqmasligi kerak.
+- **Bir narsani to'g'rilayman deb boshqasini buzmaslik:** har bir tuzatish faqat aniq belgilangan qismga tegadi. Haydovchi/ijarachi, mashina/kvartira, kassa/zalog hisoblari va ishlayotgan oqimlar buzilmaydi.
+- **O'chirmaslik (`No-delete`):** menejer va operatorlar pul yozuvlari, jarimalar, ijara tarixi va obyektlarni jismonan o'chirmaydi. Bekor qilish faqat storno/belgi (`void`, `reversed/cancelled`) yoki tuzatuvchi yangi yozuv bilan, tarix saqlanadi.
+- **Zalog va daromadni ajratish:**
+  - Zalog balansi alohida hisob. U hech qachon tushum yoki sof foydaga qo'shilmaydi.
+  - Zalog olinganda faqat zalog balansi oshadi, qaytarilganda kamayadi. Zalogdan jarima yoki zarar uchun ushlab qolingan qism alohida yozuv va aniq asos bilan rasmiylashtiriladi.
+- **Mashina ijarasi:** mashina kamida **1 oy**ga beriladi, to'lov **kunlik** hisoblanadi (`summa = kunlar × kunlik narx`, qo'shimcha jarima/chegirma alohida ko'rinadi). Kalendarda "Kamida 1 oy" belgisi ko'rinadi.
+
+---
+
+## 3. Ko'rinish (UI) va Telegram Mini App (15.12 00:08 va 00:28 xabarlari)
+
+- **Faqat ko'rinish yangilanadi.** Biznes mantiqi, ma'lumotlar tuzilmasi, haydovchi/ijarachi va avto/obyekt ma'lumotlari, holatlari, tarixi, hisob-kitoblari o'zgarmaydi.
+- **O'zgarmas elementlar (Do Not Break):**
+  1. Haydovchi/ijarachi: ism, aloqa, faol/jami ijarachilar soni, joriy ijara va ijaralar tarixi.
+  2. Avto va obyekt: model, davlat raqami, holat (Bo'sh/Tayyor, Ijarada, Servisda), kunlik narx mantig'i, probeg, yoqilg'i, servis/xarajat, jarimalar, hujjatlar, ijaralar tarixi. Kvartiralar ham o'z o'rnida qoladi.
+  3. Zalog daromaddan alohida; menejer o'chira olmaydi.
+  4. Asosiy bo'limlar va navigatsiya (Bosh sahifa, Obyektlar, To'lovlar, Hisobot, Kalendar) buzilmaydi.
+- **Ranglar:** chuqur ko'k-qora asos (`#0F1722`), yorqin ko'k (`#2563EB`), zumrad yashil (`#15803D`), iliq tilla (`#D97706`), tiniq oq/och kartochkalar. Matn, raqam, chegara, ikonka va status nishonlari yuqori kontrastda, xira tuslarsiz.
+- **Kartochkalar:** ma'lumot bloklari aniq ajratilgan kartochkalarda; summa, muddat, holat, zalog bir qarashda o'qiladi.
+- **Mobil qulaylik:** tugma, filtr, jadval va ro'yxatlar ixcham, barmoq bilan bosishga qulay.
+- **Navigatsiya:** pastki 4 tugma (Bosh sahifa, Obyektlar, To'lovlar, Hisobot), Avto ro'yxati, Avtomobil kartochkasi (xarajat/servis, YHXX/jarimalar, hujjatlar, to'liq tarix), To'lovlar, Kalendar.
+- Namuna: egasi yuborgan 6 ta rasm (15.12 00:08): Bosh sahifa, Mashina kartochkasi (2 ta), To'lovlar va kassa, Moliyaviy hisobotlar, Bron va bandlik kalendari. Rasmlardagi ism va raqamlar namuna, haqiqiy ma'lumot emas.
+- **Yangilash tartibi:** avval mavjud komponentlar va hisob funksiyalarini o'qi; faqat layout, shrift, ranglar, kartochka/tugma/badge uslubini o'zgartir; mantiqqa tegma; barcha ma'lumot (haydovchi, avto, summa, sana, holat) to'liq ko'rinib, kesilib qolmasligini tekshir.
+
+---
+
+## 4. GPS (15.12 00:28)
+
+- Avtomobil kartochkasi va Avto ro'yxatida: oxirgi joy/manzil, tezlik (bo'lsa), holat (Harakatda, To'xtagan, GPS aloqada) va oxirgi yangilanish vaqti.
+- Signal kelmasa: oxirgi tasdiqlangan nuqta va vaqt aniq ko'rsatiladi, ekran qotib qolmaydi.
+
+---
+
+## 5. Bot, Mini App va Veb sinxronizatsiyasi (15.12 00:28)
+
+- Bitta markaziy baza — bot, Mini App va veb bir manbadan o'qiydi.
+- Bir joyda kiritilgan to'lov, zalog, jarima, GPS yoki ijara holati qolgan joylarda ham darhol ko'rinadi.
+- Tarmoq uzilsa yoki so'rov qayta yuborilsa, ikki marta yozilmaydi; har o'zgarish vaqt va audit izi bilan saqlanadi.
+
+---
+
+## 6. Jarimalar (shtraf) (14.12 19:05 va 15.12 00:28)
+
+- Egasi yoki menejer botga jarima skrinshoti/kvitansiyasini yuboradi. Bot o'qiydi: davlat raqami, qaror raqami, jarima sanasi, asosiy summa, qoidabuzarlik moddasi.
+- Davlat raqami bo'yicha **mashina**, jarima sanasidagi ijara bo'yicha **haydovchi** topiladi va biriktiriladi.
+- Sana bir nechta ijaraga tushsa yoki raqam noaniq o'qilsa: yozuv "Tekshiruv kerak" belgisi bilan saqlanadi (yo'qolmaydi), menejerga tasdiqqa yuboriladi.
+- Jarima 30 kungacha to'lanishi kerak.
+- Chegirma: jarima sanasidan **15 kalendar kun** ichida **50%** to'lanadi. Har kuni nechta kun qolgani hisoblanadi va mashina kartochkasida eslatma ko'rinadi: "Jarima: 50% gacha N kun qoldi".
+- 15 kundan keyingi bosqich — **ANIQLANMOQDA:** 19:05 xabarida "15 kundan keyin 30%, keyin 100%", 00:28 xabarida "15-kun tugagach 100%". Egasidan aniq javob olinguncha kod yozilmaydi.
+- To'lov kiritilganda 15 kun ichida to'langanmi yoki yo'q — avtomatik belgilanadi, kassa va haydovchi hisobida xatosiz aks etadi.
+
+---
+
+## 7. Muddatli hujjatlar nazorati (15.12 00:31)
+
+- Mashina (sug'urta, texnik hujjatlar, ishonchnoma) va haydovchi (guvohnoma, shaxs hujjatlari va boshqa muddatli hujjatlar) kartochkalarida tugash sanasi va qolgan kun doim ko'rinadi.
+- Rang qolgan kunga qarab o'zgaradi:
+  - Yetarli muddat: yashil
+  - Yaqinlashganda: tilla/sariq
+  - Juda yaqin: kuchaytirilgan ogohlantirish
+  - Muddati o'tgan: qizil, "Muddati o'tgan"
+- Hujjat yangilansa, eskisi o'chirilmaydi (`No-delete`), tarix saqlanadi; sana va qolgan kun hisobi xatosiz.
+
+---
+
+## 8. Kutilayotgan kichik so'rovlar (14.12 18:50)
+
+- Mashina kartochkasiga "eski egasi" bo'limiga ssilka qo'yish.
+- Avto bo'limidan "Авто: бугунги тўловлар" va "Ижара тарихи" bloklarini olib tashlash.
+
+---
+
+## 9. Keyingi bosqich (tasdiqdan so'ng)
+
+1. To'liq loyiha rejasi va modullar ketma-ketligi.
+2. Ma'lumotlar bazasi sxemasi (jadvallar, indekslar, audit, jarima/GPS/hisob/sinxronizatsiya maydonlari).
+3. Tasdiqdan keyin bosqichma-bosqich xavfsiz amalga oshirish.
+
+---
+
+## 10. Texnik eslatma (Claude uchun, egasi aytgan qoida emas)
+
+- Kod: GitHub `byd979-web/rental-pro` (veb + Mini App, GitHub Pages). Asosiy fayl `index.html`; `legacy.html` `build-legacy.sh` bilan yasaladi; `sw.js` versiyasi har chiqarishda oshiriladi. Testlar: `tests/check.js` (GitHub Actions "check").
+- Baza: Supabase loyihasi `realty-crm`, ma'lumot `rp_docs` jadvalida (`coll` + `id` + `data` JSON), RLS bilan.
+- Bot zanjiri: `rp-hook2` (haydovchi hujjatlari) → `rp-hook` (techpasport, jarima, polis) → `rp-bot` (cheklar). Hisobotlar: `rp-report`, `rp-pdfreport`.
+- Zaxira nusxalar va ish yozuvlari: `/mnt/project-files/rental-pro/backups/`, `/mnt/project-files/.task-notes/`.
+- Qarz formulasi (`rtotal`) ilova va botlarda bir xil bo'lishi kerak (14.12 da tenglashtirilgan).
+- Pasport, ID, guvohnoma, JShShIR raqamlarini Claude o'zi yozmaydi va takrorlamaydi — ularni bot o'qiydi.
