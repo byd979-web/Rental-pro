@@ -3,16 +3,16 @@
 .ph{width:390px;background:#eef2f9;border-radius:28px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .cap{color:#fff;text-align:center;font-weight:800;font-size:17px;padding:12px;background:linear-gradient(90deg,#1e3a8a,#2563eb)}
 .pad{padding:12px}
-.bar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f1f4d,#1e3a8a);color:#fff;border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px}
+.bar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f1f4d,#1e3a8a);color:#fff;border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px;white-space:nowrap}
 .bar .all{background:#2563eb;border-radius:10px;padding:6px 10px;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.dc{background:#fff;border-radius:14px;padding:8px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(15,23,42,.08);position:relative}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.dc{min-width:0;background:#fff;border-radius:14px;padding:8px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(15,23,42,.08);position:relative}
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;background:linear-gradient(145deg,#4f8ff7,#2563eb);border:2px solid #fff;box-shadow:0 0 0 2px #cbd5e1}
 .dc .t{flex:1;min-width:0;font-size:11px;line-height:1.35}.dc b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dc .m{color:#64748b}
 .st{display:inline-block;font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;margin-top:2px}
 .g{background:#dcfce7;color:#15803d}.o{background:#ffedd5;color:#c2410c}.y{background:#fef9c3;color:#a16207}.r{background:#fee2e2;color:#b91c1c}
-.dc img{flex:none;width:58px;height:40px;object-fit:cover;border-radius:8px}
+.dc img{flex:none;width:50px;height:36px;object-fit:cover;border-radius:8px}
 .warn{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;font-size:11px;display:grid;place-items:center;font-weight:900}
 .warn.rd{background:#dc2626}
 .sec{background:#fff;border-radius:14px;padding:10px 12px;margin-top:10px;box-shadow:0 2px 6px rgba(15,23,42,.08)}
