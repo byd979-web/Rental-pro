@@ -1,7 +1,7 @@
 name: Дизайн расмлари
 on:
   push:
-    branches: ['stage6*','stage5*','stage4*','design*']
+    branches: ['stage6*','stage5*','stage4*','design*','mockup*']
 permissions:
   contents: write
 jobs:
@@ -15,6 +15,7 @@ jobs:
           node-version: 20
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/shot.js ${SHOTS:-vehicles:d vehicles:a}
+        if: "!startsWith(github.ref_name, 'mockup')"
         env:
           SHOTS: ${{ vars.SHOTS }}
       - run: TH=dark W=390 node tests/shot.js home menu hs_obj hs_today hs_exp vehicles
@@ -47,6 +48,8 @@ jobs:
           CARV: ${{ vars.CARV || 'vehicles:a' }}
       - run: TH=light W=1280 node tests/shot.js home vehicles:a calendar
         if: startsWith(github.ref_name, 'design')
+      - run: node tests/mockshot.js
+        if: startsWith(github.ref_name, 'mockup')
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
