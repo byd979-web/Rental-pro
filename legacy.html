@@ -198,7 +198,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .hdc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.hdc-t b{font-size:12.5px;overflow-wrap:anywhere;hyphens:auto}.hdc-t small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdc-st{font-size:10.5px;font-weight:800;color:#15803d}
 .hdc-car{flex:none;width:46px;height:34px;border-radius:9px;object-fit:cover;background:var(--line)}.hdc-car.vimg-ph{font-size:20px}
-.hdc .hdc-pl{margin:2px auto 0;font-size:10.5px;max-width:100%}
+.hdc-plw{flex:0 0 100%;display:flex;justify-content:center;min-width:0}.hdc .hdc-pl{margin:2px 0 0;font-size:10.5px;max-width:100%}
 .hdc-w{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;background:#f59e0b;box-shadow:0 0 0 2px var(--bg,#fff)}.hdc-w.r{background:#dc2626}
 .hrm-box h2{font-size:15px}
 .hrm{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;color:inherit;text-align:left}
@@ -1047,7 +1047,7 @@ function hmDrv(h) {
     var _a, _b;
     return a.o - b.o || String(((_a = a.d) == null ? void 0 : _a.name) || a.r.tenant || "").localeCompare(String(((_b = b.d) == null ? void 0 : _b.name) || b.r.tenant || ""));
   });
-  const card2 = ({ r, d, v, w }) => '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "").concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), "</b><small>").concat(esc(v.name || "\u2014"), '</small><span class="hdc-st">\u25CF \u0410\u043A\u0442\u0438\u0432</span></span>').concat(vImg(r.vehicle, "hdc-car")).concat(plateH(v.plate, "pin hdc-pl"), "</button>");
+  const card2 = ({ r, d, v, w }) => '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "").concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), "</b><small>").concat(esc(v.name || "\u2014"), '</small><span class="hdc-st">\u25CF \u0410\u043A\u0442\u0438\u0432</span></span>').concat(vImg(r.vehicle, "hdc-car"), '<span class="hdc-plw">').concat(plateH(v.plate, "pin hdc-pl"), "</span></button>");
   const R = remAll(), rrow = (x) => {
     const v = x.kind === "v" ? D.vehicles[x.id] : null, d = v ? null : { ...D.drivers[x.id], id: x.id };
     return '<button type="button" class="hrm" '.concat(v ? 'data-vopen="'.concat(esc(x.id), '"') : 'data-dopen="'.concat(esc(x.id), '"'), ">").concat(v ? vImg(x.id, "hrm-pic") : dImg(d, "hrm-pic hrm-av"), '<span class="hrm-t"><b>').concat(esc(v ? v.name : d.name), "</b>").concat(v ? plateH(v.plate, "pin") : "", "<small>").concat(esc(x.l), '</small></span><span class="rm-chip ').concat(x.cls, '">').concat(esc(x.t), "</span></button>");

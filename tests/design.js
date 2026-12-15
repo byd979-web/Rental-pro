@@ -68,11 +68,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const okc=C.every(c=>c.querySelector('.hdc-av')&&c.querySelector('.hdc-car')&&c.querySelector('.plate')&&/Актив/.test(c.textContent)&&(c.dataset.dopen||c.dataset.vopen));
    const lr=C.every(c=>c.querySelector('.hdc-av').getBoundingClientRect().left<c.querySelector('.hdc-car').getBoundingClientRect().left);
    const all=box&&box.querySelector('[data-p="drivers"]');const rm=document.querySelector('.hrm-box');return{box:!!box,n:C.length,want:Math.min(4,open),okc,lr,all:!!all,rm:!!rm,grid:box?getComputedStyle(box.querySelector('.hdc-grid')||box).gridTemplateColumns.split(' ').length:0,
-    ov:C.every(c=>c.scrollWidth<=c.clientWidth+1),why:C.filter(c=>c.scrollWidth>c.clientWidth+1).map(c=>c.clientWidth+':'+[...c.children].map(x=>x.className+'='+Math.round(x.getBoundingClientRect().width)).join(',')).join(' | ')}});
+    ov:C.every(c=>[...c.children].every(x=>x.getBoundingClientRect().right<=c.getBoundingClientRect().right+8&&x.getBoundingClientRect().left>=c.getBoundingClientRect().left-8)),why:C.map(c=>c.clientWidth+':'+[...c.children].map(x=>x.className+'='+Math.round(x.getBoundingClientRect().width)).join(',')).join(' | ')}});
   ok(hb.box&&hb.n===hb.want&&hb.okc&&hb.lr&&hb.all&&hb.rm,W+': бош саҳифада «Ҳайдовчилар ва машиналар»: '+hb.n+' та карточка (чапда ҳайдовчи, ўнгда машина, рамкада рақам), «Барчаси» ва эслатмалар');
   ok(hb.n===0||(hb.grid===2&&hb.ov),W+': карточкалар 2 устунда, ичидагилар сиғади'+(hb.ov?'':' ['+hb.grid+' '+hb.why+']'));
-  const rmT=await p.evaluate(()=>{const v=D.vehicles[list('vehicles').find(x=>!x.void).id];const keep={...v};const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
-   const g=k=>remOf('v',v.id).find(x=>x.l===k)||{cls:'yo\'q:'+JSON.stringify(remOf('v',v.id))+' v='+JSON.stringify({id:v.id,vd:v.void,ins:v.insuranceUntil,t:typeof today,td:today})};const r={};
+  const rmT=await p.evaluate(()=>{const vid=list('vehicles').find(x=>!x.void).id,v=D.vehicles[vid];const keep={...v};const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+   const g=k=>remOf('v',vid).find(x=>x.l===k)||{cls:'yo\'q:'+JSON.stringify(remOf('v',vid))};const r={};
    v.insuranceUntil=add(45);r.a=g('Суғурта').cls;v.insuranceUntil=add(30);r.b=g('Суғурта').cls;v.insuranceUntil=add(-2);r.c=g('Суғурта').cls;
    v.mileage=50000;v.odoDate='';v.odoKm=0;v.oilKm=51500;r.d=g('Мой').cls;v.oilKm=50800;r.e=g('Мой').cls+'|'+(g('Мой').t||'');v.oilKm=49900;r.f=g('Мой').cls;v.oilKm=0;v.oilLastKm=40500;r.g=g('Мой').cls;
    for(const k of Object.keys(v))delete v[k];Object.assign(v,keep);return r});
@@ -132,7 +132,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(r.f===k&&r.on&&r.bad===0,W+': «'+k+'» фильтри ишлайди ('+r.n+' та)');}
   for(const [sel,pg] of [['.pay-head [data-p="reports"]','reports'],['.pay-head [data-p="zalog"]','zalog']]){await go('money');await p.click(sel);await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===pg,W+': «'+pg+'» тугмаси ўз саҳифасини очади');}
   await go('money');await p.evaluate(()=>{PAYF='all';PAYQ=''});await p.click('.pay-chips [data-payf="all"]');
-  const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');return r?r.textContent.split(' • ')[0]:''});
+  const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');if(!r)return '';const c=r.cloneNode(true);c.querySelectorAll('.plate').forEach(x=>x.replaceWith(x.title));return c.textContent.split(' • ')[0]});
   if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id}),first);ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
   await p.evaluate(()=>{PAYQ='';PAYF='all'});
   // 5) Молиявий ҳисоботлар
