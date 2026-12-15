@@ -56,11 +56,38 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await go('drivers');
   const did=await p.evaluate(()=>{const g=drvSort(list('drivers').filter(d=>!d.void));return (g.find(x=>x.g===0)||g[0]).d.id});
   await p.click(`#app .drv-row [data-dopen="${did}"]`);await p.waitForTimeout(200);
-  const dc=await p.evaluate(()=>{const big=document.querySelector('.dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dpics');
+  const dc=await p.evaluate(()=>{const big=document.querySelector('.dhero-l .dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dhero');
+   const L=pics&&pics.querySelector('.dhero-l').getBoundingClientRect(),Rr=pics&&pics.querySelector('.dhero-r').getBoundingClientRect();
    const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details>summary')];
-   return{big,drv:!!(pics&&pics.querySelector('.dpic-d')),car:!!(pics&&pics.querySelector('.dpic-v')),cur:/Ҳозир минмоқда/.test(pics?pics.textContent:''),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
+   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&L.right<=Rr.left+1),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
     btns:[...document.querySelectorAll('#app button')].length}});
-  ok(dc.big>=160&&dc.drv&&dc.car&&dc.cur,W+': ҳайдовчи карточкасида катта расм ('+Math.round(dc.big)+'px), ҳайдовчи ва минаётган машина расми');
+  ok(dc.big>=140&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
+  // v171: бош саҳифада «Ҳайдовчилар ва машиналар», эслатмалар, машина карточкаси, рақам рамкада
+  await go('home');
+  const hb=await p.evaluate(()=>{const box=document.querySelector('.hdc-box');const C=[...document.querySelectorAll('.hdc')];const open=list('rentals').filter(r=>ropen(r)).length;
+   const okc=C.every(c=>c.querySelector('.hdc-av')&&c.querySelector('.hdc-car')&&c.querySelector('.plate')&&/Актив/.test(c.textContent)&&(c.dataset.dopen||c.dataset.vopen));
+   const lr=C.every(c=>c.querySelector('.hdc-av').getBoundingClientRect().left<c.querySelector('.hdc-car').getBoundingClientRect().left);
+   const all=box&&box.querySelector('[data-p="drivers"]');const rm=document.querySelector('.hrm-box');return{box:!!box,n:C.length,want:Math.min(4,open),okc,lr,all:!!all,rm:!!rm,grid:box?getComputedStyle(box.querySelector('.hdc-grid')||box).gridTemplateColumns.split(' ').length:0,
+    ov:C.every(c=>c.scrollWidth<=c.clientWidth+1)}});
+  ok(hb.box&&hb.n===hb.want&&hb.okc&&hb.lr&&hb.all&&hb.rm,W+': бош саҳифада «Ҳайдовчилар ва машиналар»: '+hb.n+' та карточка (чапда ҳайдовчи, ўнгда машина, рамкада рақам), «Барчаси» ва эслатмалар');
+  ok(hb.n===0||(hb.grid===2&&hb.ov),W+': карточкалар 2 устунда, ичидагилар сиғади');
+  const rmT=await p.evaluate(()=>{const v=D.vehicles[list('vehicles').find(x=>!x.void).id];const keep={...v};const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+   const g=k=>remOf('v',v.id).find(x=>x.l===k);const r={};
+   v.insuranceUntil=add(45);r.a=g('Суғурта').cls;v.insuranceUntil=add(30);r.b=g('Суғурта').cls;v.insuranceUntil=add(-2);r.c=g('Суғурта').cls;
+   v.mileage=50000;v.odoDate='';v.odoKm=0;v.oilKm=51500;r.d=g('Мой').cls;v.oilKm=50800;r.e=g('Мой').cls+'|'+g('Мой').t;v.oilKm=49900;r.f=g('Мой').cls;v.oilKm=0;v.oilLastKm=40500;r.g=g('Мой').cls;
+   for(const k of Object.keys(v))delete v[k];Object.assign(v,keep);return r});
+  ok(rmT.a==='g'&&rmT.b==='y'&&rmT.c==='r',W+': муддат: 45 кун яшил, 30 кун сариқ, ўтса қизил');
+  ok(rmT.d==='g'&&rmT.e.startsWith('y|800')&&rmT.f==='r'&&rmT.g==='y',W+': мой: 1 500 км яшил, 800 км сариқ, ошса қизил, оралиқ 10 000 км');
+  const cvid=await p.evaluate(()=>{const r=list('rentals').find(x=>ropen(x)&&x.driver&&D.drivers[x.driver]);return r?r.vehicle:list('vehicles').find(x=>!x.void).id});
+  await go('vehicles',cvid);await p.waitForTimeout(150);
+  const cv2=await p.evaluate(()=>{const pr=document.querySelector('.cv-pair');if(!pr)return null;const im=pr.querySelector('.cv-img').getBoundingClientRect(),dr=pr.querySelector('.cv-drv').getBoundingClientRect();
+   return{lr:im.right<=dr.left+1,drv:!!pr.querySelector('.cv-dav'),chips:!!document.querySelector('.cv-hero .rm-chips'),pl:!!document.querySelector('.cv-hero .plate')}});
+  ok(cv2&&cv2.lr&&cv2.drv&&cv2.chips&&cv2.pl,W+': машина карточкаси: чапда машина, ўнгда ҳайдовчи, муддатлар рангли, рақам рамкада');
+  await go('vehicles');
+  const pf=await p.evaluate(()=>{const P=list('vehicles').filter(v=>!v.void&&String(v.plate||'').replace(/\s/g,'').length>=6).map(v=>String(v.plate).toUpperCase().replace(/[^0-9A-Z]/g,''));
+   const re=new RegExp('(?<![0-9A-Za-z])('+P.map(c=>c.split('').join('\\s*')).join('|')+')(?![0-9A-Za-z])','i');const w=document.createTreeWalker(document.querySelector('#app'),NodeFilter.SHOW_TEXT);let bare=0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!e||e.closest('.plate,option,select,textarea,script,style'))continue;if(re.test(n.nodeValue))bare++}
+   return{plates:document.querySelectorAll('#app .plate').length,bare,inp:[...document.querySelectorAll('#app input,#app textarea')].every(x=>!x.querySelector('.plate'))}});
+  ok(pf.plates>0&&pf.bare===0&&pf.inp,W+': «Авто» бўлимида ҳамма давлат рақамлари рамкада ('+pf.plates+' та), рамкасиз рақам қолмади');
   ok(dc.h>0&&dc.hm&&dc.s>0&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа, '+dc.s+' очиладиган бўлим)');
   ok(dc.ch>0,W+': «Қайси машинани минган» қаторларида машина расми ('+dc.ch+' та)');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
