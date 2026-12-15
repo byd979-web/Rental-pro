@@ -1,5 +1,7 @@
 // Telegram webhook (1-қатлам): админ ёки ходим юборган ҳайдовчи ҳужжатлари (паспорт / ID карта / ҳайдовчилик гувоҳномасининг олди ва орқаси) расмини таниб, ҳайдовчи карточкасини ўзи яратади ёки тўлдиради.
 // Бу ҳужжатлар ҳеч қачон чек/тўлов сифатида ёзилмайди. Ҳужжат ҳайдовчиники бўлмаса — аслидек rp-hook га узатилади. Ҳар қандай хатода ҳам узатилади.
+// Шунингдек: ижарачи «баланс», топшириш акти ва ижара шартномаси («Розиман»), ҳисоблагич расми, ходимлар саволига жавоб ва «ҳисобот» (qa.js), харажат чеки расмдан, эрталабки огоҳлантириш.
+// v14: паспорт / ID келганда «🚗 Ҳайдовчи ёки 🏠 Квартира ижарачиси?» деб сўрайди; квартира бўлса шартномага ёзади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { parseDriverDoc, CAP_HINT } from "./parse.js";
@@ -24,7 +26,7 @@ const forward = (raw: string, secret: string) => fetch(HOOK_FN, { method: "POST"
 
 async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<string> {
   const key = Deno.env.get("OCR_SPACE_KEY") || (await cfg("ocr_key")) || "helloworld";
-  const ext = /png/.test(mime) ? "png" : "jpg";
+  const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
   const fd = new FormData();
   fd.append("apikey", key); fd.append("OCREngine", engine); fd.append("scale", "true"); fd.append("isOverlayRequired", "false"); fd.append("filetype", ext);
   fd.append("file", new Blob([bytes], { type: mime || "image/jpeg" }), `doc.${ext}`);
@@ -37,7 +39,7 @@ async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<s
   } catch { return ""; } finally { clearTimeout(to); }
 }
 async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: string }> {
-  if (bytes.length <= 900000) return { bytes, mime };
+  if (bytes.length <= 900000 || /pdf/.test(mime)) return { bytes, mime };
   try {
     const { Image } = await import("npm:imagescript@1.3.0");
     let img = await Image.decode(bytes);
@@ -57,21 +59,84 @@ async function uidOf(tgId: string): Promise<string | null> {
   return null;
 }
 const slug = (s: string) => norm(s).toLowerCase().slice(0, 24);
-async function attach(uid: string, link: string, kind: string, bytes: Uint8Array, mime: string) {
+// Қайтаради: "new" — сақланди, "dup" — карточкада шу ҳужжат бор, қайта сақланмади, false — хато
+async function attach(uid: string, link: string, kind: string, bytes: Uint8Array, mime: string, side = ""): Promise<"new" | "dup" | false> {
   try {
-    const ext = /png/.test(mime) ? "png" : "jpg", name = `${kind}_${bytes.length}.${ext}`;
+    const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg", name = `${kind}_${bytes.length}.${ext}`;
     const { data: ex } = await admin.from("rp_docs").select("data").eq("user_id", uid).eq("coll", "documents");
-    if ((ex || []).some((r: Doc) => !r.data?.void && r.data?.link === link && r.data?.name === name)) return true;
+    const mine = ((ex || []) as Doc[]).map((r) => r.data || {}).filter((d) => !d.void && d.link === link);
+    if (mine.some((d) => d.name === name)) return "dup";
+    const fam = /^Гувоҳнома/.test(kind) ? "Гувоҳнома" : /^Паспорт/.test(kind) ? "Паспорт" : "";
+    if (fam) {
+      const same = mine.filter((d) => String(d.kind || "").startsWith(fam));
+      // бир томони аллақачон бор бўлса ёки бу ҳужжатнинг 2 та расми (олди ва орқаси) турган бўлса — қайта юкламаймиз
+      if (same.length >= 2 || same.some((d) => d.kind === kind && (!side || !d.side || d.side === side))) return "dup";
+    }
     const aid = crypto.randomUUID();
     const up = await admin.storage.from("rp-files").upload(`${uid}/${aid}`, bytes, { contentType: mime || "image/jpeg", upsert: false });
     if (up.error) return false;
-    await admin.from("rp_docs").upsert({ user_id: uid, coll: "documents", id: aid, data: { link, kind, name, asset: aid, date: today(), ts: Date.now(), src: "bot" } });
-    return true;
+    await admin.from("rp_docs").upsert({ user_id: uid, coll: "documents", id: aid, data: { link, kind, name, asset: aid, date: today(), ts: Date.now(), src: "bot", ...(side ? { side } : {}) } });
+    return "new";
   } catch (e) { console.error("att", e); return false; }
 }
 async function drivers(uid: string) {
   const { data: rows } = await admin.from("rp_docs").select("id,data").eq("user_id", uid).eq("coll", "drivers");
   return ((rows || []) as { id: string; data: Doc }[]).filter((r) => !r.data?.void);
+}
+// Изоҳдаги исм бўйича ҳайдовчини топиш (кирилл/лотин фарқ қилмайди). Битта мос келса — ўшани қайтаради.
+const TRL: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o", қ: "k", ғ: "g", ҳ: "h" };
+const lat = (s: unknown) => String(s || "").toLowerCase().replace(/[а-яёўқғҳ]/g, (c) => TRL[c] ?? "").replace(/x/g, "h").replace(/q/g, "k").replace(/[^a-z ]/g, " ");
+// исм калити: кирилл/лотин, «Мирзоев» = «Mirzoyev», апостроф ҳисобга олинмайди
+const nameKey = (s: unknown) => lat(String(s || "").replace(/['‘’`ʻʼ]/g, "")).replace(/([aeiou])y(?=[aeiou])/g, "$1").replace(/ii/g, "i").split(/\s+/).filter((t) => t.length >= 2);
+const sameName = (a: unknown, b: unknown) => { const x = nameKey(a), y = nameKey(b); return x.length >= 2 && y.length >= 2 && ((x[0] === y[0] && x[1] === y[1]) || (x[0] === y[1] && x[1] === y[0])); };
+const CAP_STOP = /^(pasport|passport|paspor|gubohnoma|guvohnoma|guvohnama|prava|prav|voditel|haydovchi|haydovchining|hujjat|hujjati|hujat|id|idkarta|karta|kart|old|oldi|orka|orkasi|tomoni|fayl|file|texpasport|tehpasport|yangi|eski)$/;
+async function driverByCaption(uid: string, cap: string) {
+  const toks = lat(cap).split(/\s+/).filter((t) => t.length >= 3 && !CAP_STOP.test(t));
+  if (!toks.length) return { d: undefined, many: [] as Doc[] };
+  const list = await drivers(uid);
+  const scored = list.map((r) => { const w = lat(r.data.name).split(/\s+/).filter(Boolean); return { r, n: toks.reduce((a, t) => a + (w.includes(t) ? 2 : w.some((x) => x.startsWith(t)) ? 1 : 0), 0) }; }).filter((x) => x.n > 0);
+  const top = Math.max(0, ...scored.map((x) => x.n)), best = scored.filter((x) => x.n === top).map((x) => x.r);
+  return { d: best.length === 1 ? best[0] : undefined, many: best.length > 1 ? best : [] };
+}
+const capKind = (cap: string) => /гувоҳнома|гувохнома|guvohnoma|prava|права|водител|haydovchilik/i.test(cap) ? (/орқа|орка|orqa|orka|оборот/i.test(cap) ? "Гувоҳнома (орқа)" : "Гувоҳнома") : /паспорт|pasport|passport|id ?карт|id ?kart/i.test(cap) ? "Паспорт" : "Ҳужжат";
+const VEH_CAP = /техпаспорт|техпасспорт|texpasport|tex ?pasport|techpass/i;
+// Ҳайдовчи расми (юз расми): изоҳда «фото», «расм» ёки «сурат» сўзи ва ҳайдовчи исми бўлади
+const PHOTO_RE = /(?<![\p{L}\p{N}])(фотосурат|fotosurat|фото|foto|photo|расм|rasm|сурат|surat|портрет|portret)(и|i)?(?![\p{L}\p{N}])/iu;
+const isPhotoCap = (cap: string) => PHOTO_RE.test(cap) && capKind(cap) === "Ҳужжат" && !VEH_CAP.test(cap) && !METER_RE.test(cap) && !expType(cap) && !/тўлов|тулов|to'lov|tolov|оплат|oplat|перевод|perevod|сўм|сум|so'm|som\b/i.test(cap);
+async function driverByPlate(uid: string, cap: string) {
+  const digs = [...cap.matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map((x) => x[1]);
+  if (!digs.length) return undefined;
+  const { data: vs } = await admin.from("rp_docs").select("id,data").eq("user_id", uid).eq("coll", "vehicles");
+  const cars = ((vs || []) as { id: string; data: Doc }[]).filter((v) => !v.data?.void && (String(v.data?.plate || "").replace(/\s/g, "").match(/\d{3}/g) || []).some((d: string) => digs.includes(d)));
+  if (cars.length !== 1) return undefined;
+  const { data: rs } = await admin.from("rp_docs").select("data").eq("user_id", uid).eq("coll", "rentals");
+  const td = today();
+  const open = ((rs || []) as { data: Doc }[]).map((r) => r.data || {}).filter((r) => !r.void && r.vehicle === cars[0].id && r.driver && !r.end && String(r.from || "") <= td);
+  if (open.length !== 1) return undefined;
+  return (await drivers(uid)).find((d) => d.id === open[0].driver);
+}
+async function driverPhoto(m: Doc) {
+  const chat = m.chat.id, cap = String(m.caption || "").replace(PHOTO_RE, " ");
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || m.from.id));
+  if (!uid) return;
+  const { d: byName, many } = await driverByCaption(uid, cap);
+  const d = byName || (!many.length ? await driverByPlate(uid, cap) : undefined);
+  if (!d) {
+    await tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: many.length
+      ? `👤 Исм бир нечта ҳайдовчига мос келди: ${many.slice(0, 5).map((r: Doc) => esc(r.data.name)).join(", ")}. Тўлиқроқ исм ёзиб, расмни қайта юборинг.`
+      : `👤 Расм қайси ҳайдовчиники эканини топа олмадим. Изоҳга «фото» ва ҳайдовчи исмини ёки машина рақамининг 3 та сонини ёзиб қайта юборинг, масалан: <i>фото Каримов</i>.\nҲайдовчи рўйхатда бўлмаса, аввал паспортини юборинг.` });
+    return;
+  }
+  let fid = "", mime = "image/jpeg";
+  if (m.photo) fid = [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)).pop().file_id;
+  else { fid = m.document.file_id; mime = m.document.mime_type || mime; }
+  const gf = await tg("getFile", { file_id: fid });
+  const path = gf?.result?.file_path as string | undefined;
+  if (!path) { await tg("sendMessage", { chat_id: chat, text: "⚠️ Расмни ололмадим, қайта юборинг." }); return; }
+  const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
+  const at = await attach(uid, "d:" + d.id, "Фото", bytes, mime);
+  await tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: at === "dup" ? `👤 Бу расм <b>${esc(d.data.name)}</b> карточкасида аллақачон бор.` : at ? `👤 Расм <b>${esc(d.data.name)}</b> карточкасининг тепасига қўйилди.\nЧек ёки ҳужжат сифатида ёзилмади.` : "⚠️ Расмни сақлай олмадим, қайта юборинг." });
 }
 async function saveBack(uid: string, chat: number, p: Doc, bytes: Uint8Array, mime: string) {
   const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
@@ -79,12 +144,11 @@ async function saveBack(uid: string, chat: number, p: Doc, bytes: Uint8Array, mi
   const d = (await drivers(uid)).filter((r) => +r.data.botTs > lim).sort((a, b) => +b.data.botTs - +a.data.botTs)[0];
   if (!d) { await say("🪪 Бу ҳайдовчилик гувоҳномасининг <b>орқа томони</b>. Чек ёки тўлов эмас, ҳисобга ёзилмади.\nАввал гувоҳноманинг олд томонини (исм ва рақам бор томонини) юборинг, кейин орқасини — шунда ўша ҳайдовчига бириктираман."); return; }
   const data: Doc = { ...d.data, botTs: Date.now() };
-  if (p.cat && String(p.cat).length > String(data.cat || "").length) data.cat = p.cat;
   if (p.until && !data.licenseUntil) data.licenseUntil = p.until;
   if (p.serial && !String(data.note || "").includes(p.serial)) data.note = [data.note, `Гувоҳнома картаси серияси ${p.serial}`].filter(Boolean).join(". ");
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id: d.id, data });
-  const saved = await attach(uid, "d:" + d.id, "Гувоҳнома (орқа)", bytes, mime);
-  await say(`🪪 Ҳайдовчилик гувоҳномасининг <b>орқа томони</b> — <b>${esc(data.name)}</b> карточкасига қўшилди${p.cat ? `\nТоифалар: ${esc(data.cat)}` : ""}${saved ? "\nРасм карточкага сақланди." : ""}\nБу чек ёки тўлов эмас, ҳисобга ёзилмади.\n⚠️ Бошқа ҳайдовчиники бўлса, иловада тўғрилаб қўйинг.`);
+  const saved = await attach(uid, "d:" + d.id, "Гувоҳнома (орқа)", bytes, mime, "back");
+  await say(`🪪 Ҳайдовчилик гувоҳномасининг <b>орқа томони</b> — <b>${esc(data.name)}</b> карточкасига қўшилди${saved === "new" ? "\nРасм карточкага сақланди." : saved === "dup" ? "\nБу ҳужжат расми карточкада аллақачон бор, қайта сақланмади." : ""}\nБу чек ёки тўлов эмас, ҳисобга ёзилмади.\n⚠️ Бошқа ҳайдовчиники бўлса, иловада тўғрилаб қўйинг.`);
 }
 async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, mime: string) {
   const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
@@ -92,6 +156,7 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   const nm = norm(p.name);
   const toks = p.name ? String(p.name).toUpperCase().split(/\s+/).filter((t: string) => t.length >= 3) : [];
   let d = list.find((r) => (p.pinfl && r.data.pinfl === p.pinfl) || (p.passport && norm(r.data.passport) === norm(p.passport)) || (p.license && norm(r.data.license) === norm(p.license)) || (nm && norm(r.data.name) === nm));
+  if (!d && p.name) d = list.find((r) => sameName(r.data.name, p.name));
   if (!d && toks.length >= 2) d = list.find((r) => { const n2 = String(r.data.name || "").toUpperCase(); return toks.filter((t: string) => n2.includes(t)).length >= 2; });
   if (!d && toks.length === 1) d = list.find((r) => String(r.data.name || "").toUpperCase().startsWith(toks[0]));
   if (!d) {
@@ -106,29 +171,105 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   const set = (k: string, v: unknown) => { if (v && !data[k]) data[k] = v; };
   if (p.name && (!data.name || data.name === "Номи ўқилмади" || (String(p.name).length > String(data.name).length && String(p.name).toUpperCase().startsWith(String(data.name).toUpperCase())))) data.name = p.name;
   set("birth", p.birth); set("pinfl", p.pinfl);
-  if (p.kind === "lic") { set("license", p.license); if (p.until) data.licenseUntil = p.until; set("cat", p.cat); }
-  else { set("passport", p.passport); set("issued", p.issued); if (p.until) data.passportUntil = p.until; }
+  if (p.kind === "lic") {
+    set("license", p.license); if (p.until) data.licenseUntil = p.until;
+    if (p.cat) data.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
+    set("home", p.home);
+    if (p.licIssuer && !String(data.note || "").includes(p.licIssuer)) data.note = [data.note, `Гувоҳномани берган: ${p.licIssuer}`].filter(Boolean).join(". ");
+  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); if (p.until) data.passportUntil = p.until; }
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
-  const saved = await attach(uid, "d:" + id, p.kind === "lic" ? "Гувоҳнома" : "Паспорт", bytes, mime);
+  const saved = await attach(uid, "d:" + id, p.kind === "lic" ? "Гувоҳнома" : "Паспорт", bytes, mime, p.kind === "lic" ? "front" : String(p.side || ""));
   const L = [
     `Ф.И.Ш.: <b>${data.name && data.name !== "Номи ўқилмади" ? esc(data.name) : "⚠️ ўқилмади"}</b>`,
     data.birth ? `Туғилган: ${dmy(data.birth)}` : "",
     data.passport ? `Паспорт/ID: ${esc(data.passport)}${data.passportUntil ? " (" + dmy(data.passportUntil) + " гача)" : ""}` : "",
     data.pinfl ? `ПИНФЛ: <code>${esc(data.pinfl)}</code>` : "",
     data.license ? `Гувоҳнома: ${esc(data.license)}${data.licenseUntil ? " (" + dmy(data.licenseUntil) + " гача)" : ""}${data.cat ? ", тоифа " + esc(data.cat) : ""}` : "",
+    data.issuedBy && p.kind !== "lic" ? `Ким берган: ${esc(data.issuedBy)}` : "",
+    p.licIssuer ? `Гувоҳномани берган: ${esc(p.licIssuer)}` : "",
+    data.home ? `Яшаш манзили: ${esc(data.home)}` : "",
   ].filter(Boolean).join("\n");
-  await say(`👤 <b>Ҳайдовчи ҳужжати ўқилди</b> (${p.kind === "lic" ? "ҳайдовчилик гувоҳномаси" : "паспорт / ID карта"})\n${L}\n\n✅ ${isNew ? "Янги ҳайдовчи қўшилди" : "Ҳайдовчи карточкаси тўлдирилди"} (Ҳайдовчилар)${saved ? ", расм карточкага сақланди" : ""}. Бу чек ёки тўлов эмас, ҳисобга ёзилмади.${data.name === "Номи ўқилмади" || !data.name ? "\n⚠️ Исмни ўқий олмадим, иловада тўғрилаб қўйинг." : ""}${data.phone ? "" : "\nТелефон рақамини иловада киритинг."}`);
+  await say(`👤 <b>Ҳайдовчи ҳужжати ўқилди</b> (${p.kind === "lic" ? "ҳайдовчилик гувоҳномаси" : "паспорт / ID карта"})\n${L}\n\n✅ ${isNew ? "Янги ҳайдовчи қўшилди" : "Ҳайдовчи карточкаси тўлдирилди"} (Ҳайдовчилар)${saved === "new" ? ", расм карточкага сақланди" : saved === "dup" ? ", бу ҳужжат расми карточкада аллақачон бор, қайта сақланмади" : ""}. Бу чек ёки тўлов эмас, ҳисобга ёзилмади.${data.name === "Номи ўқилмади" || !data.name ? "\n⚠️ Исмни ўқий олмадим, иловада тўғрилаб қўйинг." : ""}${p.kind === "lic" && !p.license ? "\n⚠️ Гувоҳнома рақамини ўқий олмадим. Ёруғроқ жойда, ялтирамасдан қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${p.kind === "id" && !p.passport ? "\n⚠️ Паспорт рақамини ўқий олмадим. Ёруғроқ жойда қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${data.phone ? "" : "\nТелефон рақамини иловада киритинг."}`);
+}
+
+// v14: паспорт / ID карта келганда «ҳайдовчи ёки квартира ижарачиси?» деб сўрайди. Жавоб келгунча ҳужжат rp_config да («pend:...») туради.
+const APT_CAP = /квартира|kvartira|ижарачи|ijarachi|арендатор|uy ijara|уй ижара/i;
+const DRV_CAP = /haydovchi|ҳайдовчи|хайдовчи|водител|prava|права|гувоҳнома|гувохнома|guvohnoma/i;
+async function askWho(chat: number, from: string, p: Doc, fid: string, mime: string) {
+  const id = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+  await admin.from("rp_config").upsert({ key: "pend:" + id, value: JSON.stringify({ p, fid, mime, chat, from, ts: Date.now() }) });
+  await tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: `🪪 Паспорт / ID карта ўқилди${p.name ? ": <b>" + esc(p.name) + "</b>" : ""}.\nБу кимнинг ҳужжати?`, reply_markup: { inline_keyboard: [[{ text: "🚗 Ҳайдовчи", callback_data: "who:d:" + id }, { text: "🏠 Квартира ижарачиси", callback_data: "who:c:" + id }]] } });
+}
+async function contracts(uid: string) {
+  const { data: rows } = await admin.from("rp_docs").select("id,data").eq("user_id", uid).eq("coll", "contracts");
+  return ((rows || []) as { id: string; data: Doc }[]).filter((r) => !r.data?.void);
+}
+// Квартира ижарачисининг паспорти: шартномадаги бўш майдонларни тўлдиради (бор маълумот ўзгармайди) ва файлни шартнома карточкасига сақлайди
+async function saveTenantDoc(uid: string, chat: number, p: Doc, bytes: Uint8Array, mime: string, cid = "") {
+  const say = (text: string, kb?: Doc) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
+  const list = await contracts(uid);
+  let c = cid ? list.find((r) => r.id === cid) : undefined;
+  if (!c) {
+    const hits = list.filter((r) => (p.pinfl && r.data.pinfl === p.pinfl) || (p.passport && norm(r.data.passport) === norm(p.passport)) || (p.name && sameName(r.data.tenant, p.name)));
+    if (hits.length === 1) c = hits[0];
+  }
+  if (!c) return null;
+  const data: Doc = { ...c.data };
+  const set = (k: string, v: unknown) => { if (v && !data[k]) data[k] = v; };
+  set("tenant", p.name); set("passport", p.passport); set("pinfl", p.pinfl); set("birth", p.birth); set("issued", p.issued); set("issuedBy", p.issuedBy); set("passportUntil", p.until);
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "contracts", id: c.id, data });
+  const at = await attach(uid, "c:" + c.id, "Паспорт", bytes, mime);
+  const L = [
+    `Ф.И.Ш.: <b>${esc(p.name || data.tenant || "ўқилмади")}</b>`,
+    data.passport ? `Паспорт/ID: ${esc(data.passport)}${data.passportUntil ? " (" + dmy(data.passportUntil) + " гача)" : ""}` : "",
+    data.pinfl ? `ПИНФЛ: <code>${esc(data.pinfl)}</code>` : "",
+  ].filter(Boolean).join("\n");
+  await say(`🏠 <b>Квартира ижарачисининг ҳужжати</b>\n${L}\n\n✅ «${esc(data.tenant || "")}» шартномасига ёзилди (бўш майдонлар тўлдирилди, бор маълумот ўзгармади).${at === "dup" ? "\n📎 Бу файл шартномада аввал бор эди." : at ? "\n📎 Файл шартнома карточкасига сақланди." : ""}`);
+  return c;
+}
+async function tenantOrPick(uid: string, chat: number, id: string, p: Doc, bytes: Uint8Array, mime: string) {
+  if (await saveTenantDoc(uid, chat, p, bytes, mime)) return true;
+  const td = today();
+  const open = (await contracts(uid)).filter((r) => !r.data.end || r.data.end >= td).slice(0, 8);
+  if (!open.length) { await tg("sendMessage", { chat_id: chat, text: "🏠 Очиқ квартира шартномаси топилмади. Аввал иловада шартнома очинг, кейин паспортни қайта юборинг." }); return false; }
+  await tg("sendMessage", { chat_id: chat, text: "🏠 Бу ижарачи қайси шартномага тегишли?", reply_markup: { inline_keyboard: open.map((r) => [{ text: String(r.data.tenant || "Шартнома").slice(0, 40), callback_data: `who:k:${id}:${r.id}` }]) } });
+  return false;
+}
+async function whoAnswer(cq: Doc) {
+  const [, act, id, cid] = String(cq.data || "").split(":");
+  const done = (t: string) => tg("answerCallbackQuery", { callback_query_id: cq.id, text: t });
+  const { data: al } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", String(cq.from?.id)).maybeSingle();
+  if (!al || !(al.role === "owner" || al.can_approve)) { await done("Рухсат йўқ"); return; }
+  const { data: row } = await admin.from("rp_config").select("value").eq("key", "pend:" + id).maybeSingle();
+  if (!row) { await done("Бу ҳужжат аллақачон сақланган ёки муддати ўтган"); return; }
+  const pd = JSON.parse(row.value);
+  await done(act === "d" ? "Ҳайдовчига сақланмоқда" : "Квартирага сақланмоқда");
+  await tg("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || cq.from.id));
+  const gf = await tg("getFile", { file_id: pd.fid });
+  const path = gf?.result?.file_path as string | undefined;
+  if (!uid || !path) { await tg("sendMessage", { chat_id: cq.message.chat.id, text: "⚠️ Файлни қайта олиб бўлмади. Ҳужжатни қайта юборинг." }); return; }
+  const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
+  const chat = cq.message.chat.id;
+  if (act === "d") { await saveDriver(uid, chat, pd.p, bytes, pd.mime); await admin.from("rp_config").delete().eq("key", "pend:" + id); return; }
+  if (act === "k") { if (await saveTenantDoc(uid, chat, pd.p, bytes, pd.mime, cid)) await admin.from("rp_config").delete().eq("key", "pend:" + id); return; }
+  if (await tenantOrPick(uid, chat, id, pd.p, bytes, pd.mime)) await admin.from("rp_config").delete().eq("key", "pend:" + id);
 }
 
 
 const num = (n: number) => Math.round(n).toLocaleString("ru-RU").replace(/,/g, " ");
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
+// Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
+const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
 function rtotal(r: Doc, td: string) {
   if (!r.daily) return +r.total || 0;
   if (r.from > td) return 0;
-  const n = Math.round((new Date(r.end || td).getTime() - new Date(r.from).getTime()) / 864e5) + (r.end ? 0 : 1);
-  const off = Math.floor(n / 30) * (+r.offDays || 0);
-  return Math.max(1, n - off) * r.daily;
+  const n = Math.round((Date.parse(r.end || td) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
+  const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null;
+  const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : td;
+  const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r);
+  return Math.max(L ? 0 : 1, n - off) * r.daily;
 }
 // Ижарачи/ҳайдовчи ботга /balans ёзса: телефон орқали топиб, ўз балансини юборади.
 async function balance(chat: number, dry?: Doc): Promise<string> {
@@ -230,13 +371,14 @@ async function meterPhoto(m: Doc, fid: string, mime: string) {
   const gf = await tg("getFile", { file_id: fid });
   const path = gf?.result?.file_path as string | undefined;
   let saved = false;
-  if (path) { const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer()); saved = await attach(uid, "c:" + c.id, "Ҳисоблагич", bytes, mime); }
+  if (path) { const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer()); saved = !!(await attach(uid, "c:" + c.id, "Ҳисоблагич", bytes, mime)); }
   await tg("sendMessage", { chat_id: chat, text: "📷 Ҳисоблагич расми қабул қилинди. Раҳмат! Админ кўрсаткични текшириб киритади." });
   const { data: st } = await admin.from("rp_allowed").select("tg_id,role,can_approve");
   const cap = `📷 Ҳисоблагич расми\n👤 ${esc(c.data.tenant || "")}\n${esc(String(m.caption || "").slice(0, 200))}${saved ? "\nШартнома карточкасига сақланди. Кўрсаткични иловада «Коммунал» бўлимига киритинг." : ""}`;
   for (const x of (st || []).filter((x: Doc) => x.role === "owner" || x.can_approve)) await tg("sendPhoto", { chat_id: Number(x.tg_id), photo: fid, caption: cap });
   return true;
 }
+
 // Ҳодим ботга оддий савол ёзса (машина, пул, км, ким минаяпти, ҳисобот...) — маълумотдан жавоб беради.
 async function qaText(text: string): Promise<string | null> {
   const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
@@ -252,7 +394,6 @@ async function staffQA(m: Doc): Promise<boolean> {
   await tg("sendMessage", { chat_id: m.chat.id, text: txt.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
   return true;
 }
-
 async function ownerData(colls: string[]) {
   const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
   const uid = await uidOf(String(own?.tg_id || ""));
@@ -414,6 +555,7 @@ Deno.serve(async (req) => {
       if (b.job === "alerts") return Response.json(await morningAlerts(!!b.dry));
       if (b.job === "qa") return Response.json({ text: await qaText(String(b.text || "")) });
       if (b.job === "parse") return Response.json(parseDriverDoc(String(b.text || ""), !!b.hint));
+      if (b.job === "photocap") return Response.json({ photo: isPhotoCap(String(b.text || "")) });
       return Response.json({ error: "job" }, { status: 400 });
     }
     if (!req.headers.get("x-telegram-bot-api-secret-token") && /^Bearer /i.test(req.headers.get("authorization") || "")) {
@@ -430,6 +572,7 @@ Deno.serve(async (req) => {
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^ex:(ok|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
+    if (upd.callback_query && /^who:(d|c|k):/.test(String(upd.callback_query.data || ""))) { await whoAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
     if (m?.text && m.chat?.type === "private" && /^\/?(ҳисоблагич|хисоблагич|hisoblagich|счетчик|счётчик)$/i.test(String(m.text).trim())) {
       await tg("sendMessage", { chat_id: m.chat.id, text: "📷 Ҳисоблагич (свет, газ, сув) расмини олинг ва изоҳга «ҳисоблагич» ёки «свет» / «газ» / «сув» деб ёзиб юборинг. Рақамлар аниқ кўринсин." });
@@ -444,6 +587,11 @@ Deno.serve(async (req) => {
       if (st1 && await staffQA(m)) return new Response("ok");
     }
     const isImg = !!m && (m.photo || (m.document && /^image\//.test(m.document.mime_type || "")));
+    // ҳайдовчининг юз расми: «фото Исм» — карточка тепасига
+    if (isImg && m.from?.id && m.chat?.type === "private" && isPhotoCap(String(m.caption || ""))) {
+      const { data: alp } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", String(m.from.id)).maybeSingle();
+      if (alp && (alp.role === "owner" || alp.can_approve)) { await driverPhoto(m).catch((e) => console.error("photo", e)); return new Response("ok"); }
+    }
     if (isImg && m.from?.id && m.chat?.type === "private" && METER_RE.test(String(m.caption || ""))) {
       const { data: st0 } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(m.from.id)).maybeSingle();
       if (!st0) {
@@ -458,29 +606,51 @@ Deno.serve(async (req) => {
         if (await expensePhoto(m, fid, m.photo ? "image/jpeg" : (m.document.mime_type || "image/jpeg"))) return new Response("ok");
       }
     }
-    if (isImg && m.from?.id) {
+    // PDF ҳам ҳайдовчи ҳужжати бўлиши мумкин (паспорт, гувоҳнома)
+    const isPdf = !!m?.document && (m.document.mime_type === "application/pdf" || /\.pdf$/i.test(m.document.file_name || ""));
+    if ((isImg || isPdf) && m.from?.id && !VEH_CAP.test(String(m.caption || ""))) {
       const { data: al } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", String(m.from.id)).maybeSingle();
       if (al && (al.role === "owner" || al.can_approve)) {
         const hint = CAP_HINT.test(String(m.caption || ""));
         let fid = "", mime = "image/jpeg";
         if (m.photo) { const ps = [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)); fid = ps[ps.length - 1].file_id; }
-        else { fid = m.document.file_id; mime = m.document.mime_type || mime; }
+        else { fid = m.document.file_id; mime = isPdf ? "application/pdf" : (m.document.mime_type || mime); }
         const gf = await tg("getFile", { file_id: fid });
         const path = gf?.result?.file_path as string | undefined;
         if (path) {
           const orig = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
           const prep = await prepForOcr(orig, mime);
-          let t2 = await ocrText(prep.bytes, prep.mime, "2");
+          const big = isPdf && orig.length > 1000000; // OCR лимити 1 МБ
+          let t2 = big ? "" : await ocrText(prep.bytes, prep.mime, "2");
           let p = parseDriverDoc(t2, hint);
-          if (!p && (hint || !t2.trim())) { const t1 = await ocrText(prep.bytes, prep.mime, "1"); if (t1.trim()) { const p1 = parseDriverDoc(t1, hint); if (p1) { p = p1; t2 = t1; } else if (!t2.trim()) t2 = t1; } }
+          if (!p && !big && (hint || !t2.trim())) { const t1 = await ocrText(prep.bytes, prep.mime, "1"); if (t1.trim()) { const p1 = parseDriverDoc(t1, hint); if (p1) { p = p1; t2 = t1; } else if (!t2.trim()) t2 = t1; } }
+          // гувоҳнома ёки паспорт рақами ўқилмаган бўлса, иккинчи усул билан яна ўқиб, етишмаганини тўлдирамиз
+          let t1x = "";
+          if (p && !big && ((p.kind === "lic" && !p.license) || (p.kind === "id" && !p.passport))) {
+            t1x = await ocrText(prep.bytes, prep.mime, "1");
+            const p1 = t1x.trim() ? parseDriverDoc(t1x, hint) : null;
+            if (p1 && p1.kind === p.kind) for (const k of Object.keys(p1)) if (!p[k] && p1[k]) p[k] = p1[k];
+          }
           if (p || hint) {
             const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
             const uid = await uidOf(String(own?.tg_id || m.from.id));
             if (uid) {
-              await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: orig.length, kind: "driverdoc:" + (p ? p.kind : "hint-unread"), t2: t2.slice(0, 4000), t1: "" });
+              await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: orig.length, kind: "driverdoc:" + (p ? p.kind : "hint-unread"), t2: t2.slice(0, 4000), t1: t1x.slice(0, 4000) });
               if (p?.kind === "licback") await saveBack(uid, m.chat.id, p, orig, mime);
+              else if (p && p.kind === "id" && !DRV_CAP.test(String(m.caption || ""))) {
+                // паспорт / ID: изоҳда «квартира» бўлса тўғри шартномага, акс ҳолда «ҳайдовчи ёки квартира?» деб сўрайди
+                if (APT_CAP.test(String(m.caption || ""))) { const id = crypto.randomUUID().replace(/-/g, "").slice(0, 10); if (!(await saveTenantDoc(uid, m.chat.id, p, orig, mime))) { await admin.from("rp_config").upsert({ key: "pend:" + id, value: JSON.stringify({ p, fid, mime, chat: m.chat.id, from: String(m.from.id), ts: Date.now() }) }); await tenantOrPick(uid, m.chat.id, id, p, orig, mime); } }
+                else await askWho(m.chat.id, String(m.from.id), p, fid, mime);
+              }
               else if (p) await saveDriver(uid, m.chat.id, p, orig, mime);
-              else await tg("sendMessage", { chat_id: m.chat.id, text: "🪪 Изоҳга кўра бу шахсий ҳужжат, лекин матнини ўқий олмадим. Чек ёки тўлов сифатида ёзилмади.\nЁруғроқ жойда, ҳужжат бутун кўринадиган қилиб қайта суратга олиб юборинг." });
+              else {
+                // матн ўқилмади: изоҳдаги исм бўйича ҳайдовчи карточкасига сақлаймиз
+                const cap = String(m.caption || ""), kind = capKind(cap);
+                const { d, many } = await driverByCaption(uid, cap);
+                const at = d ? await attach(uid, "d:" + d.id, kind, orig, mime) : false;
+                if (d && at) await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: at === "dup" ? `📎 <b>${esc(d.data.name)}</b> карточкасида бу ҳужжат («${esc(kind)}») аллақачон бор, қайта сақланмади.\nЧек ёки тўлов сифатида ёзилмади.` : `📎 Ҳужжат матнини ўқий олмадим, лекин изоҳдаги исм бўйича <b>${esc(d.data.name)}</b> карточкасига сақладим («${esc(kind)}»).\nЧек ёки тўлов сифатида ёзилмади.` });
+                else await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: `🪪 Изоҳга кўра бу шахсий ҳужжат, лекин матнини ўқий олмадим. Чек ёки тўлов сифатида ёзилмади.\n${many.length ? "Изоҳдаги исм бир нечта ҳайдовчига мос келди: " + many.slice(0, 5).map((r: Doc) => esc(r.data.name)).join(", ") + ". Тўлиқроқ исм ёзиб қайта юборинг." : big ? "PDF 1 МБ дан катта. Изоҳга ҳайдовчининг исмини ёзиб (масалан «Дамир паспорт») қайта юборинг, карточкасига сақлайман." : "Изоҳга ҳайдовчининг исмини ёзиб (масалан «Дамир паспорт») қайта юборинг, карточкасига сақлайман. Ёки ёруғроқ жойда қайта суратга олинг."}` });
+              }
               return new Response("ok");
             }
           }

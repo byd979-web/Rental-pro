@@ -7,6 +7,7 @@
 //      карточкадаги нотўғри VIN орқа томон уланишига халақит бермайди; олд томонни қайта юборса орқа томон унга уланади.
 // v19: штрафда чегирма ҳисоби (1–15 кун 50%, 16–30 кун 70%, кейин 100%, қарор санасидан) хабарда кўрсатилади;
 //      ҳайдовчи аниқ топилмаса (шу санада ижара йўқ ёки бир нечта) штраф needsCheck:true билан сақланади, ҳайдовчини иловада эгаси танлайди.
+// v20: рухсат берилган ходимлар (can_approve) юборган ҳужжат ҳам худди бош админникидек ишланади ва бош ҳисобга ёзилади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -501,8 +502,9 @@ Deno.serve(async (req) => {
     const isPdf = !!m?.document && (m.document.mime_type === "application/pdf" || /\.pdf$/i.test(m.document.file_name || ""));
     const isImg = !!m && (m.photo || isPdf || (m.document && /^image\//.test(m.document.mime_type || "")));
     if (isImg && m.from?.id) {
-      const { data: al } = await admin.from("rp_allowed").select("role").eq("tg_id", String(m.from.id)).maybeSingle();
-      if (al?.role === "owner") {
+      const { data: al } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", String(m.from.id)).maybeSingle();
+      // v20: рухсат берилган ходим (can_approve) юборса ҳам худди эгадагидек ишлайди, маълумот эганинг ҳисобига тушади
+      if (al && (al.role === "owner" || al.can_approve)) {
         let fid = "", mime = "image/jpeg";
         if (m.photo) { const ps = [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)); fid = ps[ps.length - 1].file_id; }
         else { fid = m.document.file_id; mime = isPdf ? "application/pdf" : (m.document.mime_type || mime); }
@@ -539,7 +541,8 @@ Deno.serve(async (req) => {
           const kindLog = res.fine ? "fine" : res.sig ? "signal" : res.pol ? "policy" : res.veh ? "techpass" : tb ? "techback" : backLike ? "techback0" : "none";
           await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: orig.length, kind: (isPdf ? "pdf:" : "") + kindLog, t2: (bothText !== both ? t2.slice(0, 1500) + "\n--2nd pass--\n" + bothText.slice(both.length) : t2).slice(0, 4000), t1: t1.slice(0, 4000) });
           const compact = normPlate((text || "").toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
-          const uid = await uidOf(String(m.from.id));
+          const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+          const uid = await uidOf(String(own?.tg_id || m.from.id));
           const { fine, sig, pol, veh } = res;
           if (uid && (fine || sig || pol || veh)) {
             if (fine) { await saveFine(uid, m.chat.id, fine); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }

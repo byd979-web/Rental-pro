@@ -20,6 +20,44 @@ function fieldNo(lines, n) {
   for (let k = i + 1; k < lines.length && out.length < 3; k++) { if (/^\d{1,2}[a-z]?([.) ]|$)/i.test(lines[k])) break; out.push(lines[k]); }
   return out;
 }
+// гувоҳнома олд томонидаги 9-майдон: фақат берилган тоифалар ёзилади («9. B, BE, C, CE»)
+const CAT_RE = /^(A1|A|B1|B|BE|C1E|C1|CE|C|D1E|D1|DE|D|M|TM|TB)$/;
+export function licCats(lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^9\s*[.):]?\s*(.*)$/);
+    if (!m) continue;
+    let rest = m[1].trim() || (lines[i + 1] || "");
+    rest = rest.split(/\s[-–—]\s|\bDL\b|\bDL(?=\d)|\d/)[0];
+    const toks = rest.replace(/[.,;/]/g, " ").split(/\s+/).filter(Boolean);
+    if (!toks.length || !toks.every((t) => CAT_RE.test(t))) continue;
+    return [...new Set(toks)].join(", ");
+  }
+  return "";
+}
+// гувоҳнома олди: 8-майдон — доимий яшаш жойи, 4c — гувоҳномани берган идора
+const HOME_STOP = /^9\b|^9[.):]|HAYDOVCH|VODITEL|ВОДИТЕЛ|DRIV|DRING|^DL ?\d|LICEN|RESPUBLIKASI|VILOYATI$|^<|^\d{1,2}[a-z]?[.)]\s/;
+export function licHome(lines) {
+  const i = lines.findIndex((l) => /^8\s*[.):]?(\s|$)/.test(l) && !/YASHASH|ПРОЖИВ|RESIDENCE/.test(l));
+  if (i < 0) return "";
+  const out = []; const first = lines[i].replace(/^8\s*[.):]?\s*/, "").trim(); if (first) out.push(first);
+  for (let k = i + 1; k < lines.length && out.length < 4; k++) { const l = lines[k]; if (/^\d{1,3}\s+[A-Z]/.test(l) && !/^9\b/.test(l) && !/^[1-9]\s*[.)]/.test(l)) { out.push(l); continue; } if (HOME_STOP.test(l)) break; out.push(l); }
+  const v = out.join(" ").replace(/\s+/g, " ").replace(/[,\s]+$/, "").trim();
+  return v.length >= 6 && /[A-Z]{3}/.test(v) ? cap(v) : "";
+}
+export function licIssuer(lines) {
+  for (const l of lines) { const m = l.match(/^4\s*[CС]\s*[.):]?\s*(.+)$/); if (m && /[A-Z]{2}/.test(m[1]) && !/BERILGAN|ВЫДАН|ISSUING/.test(m[1])) return m[1].replace(/\(.*$/, "").replace(/\s+/g, " ").trim(); }
+  return "";
+}
+// паспорт / ID: «KIM TOMONIDAN BERILGAN» ёки «Berilgan joyi / Place of issue» дан кейинги қаторлар
+const ISS_STOP = /ERKAK|AYOL|TUG.?ILGAN|SHAXSIY|SIGNATURE|IMZO|<|JINSI|SEX|SANA|DATE|AMAL|MILLAT|FUQARO|^\d|PINFL|JSHSHIR/;
+export function idIssuer(lines) {
+  const i = lines.findIndex((l) => /KIM TOMONIDAN|BERILGAN JOYI|PLACE OF (ISSUE|GIVEN)|КЕМ ВЫДАН|AUTHORITY/.test(l));
+  if (i < 0) return "";
+  const out = [];
+  for (let k = i + 1; k < lines.length && out.length < 3; k++) { if (ISS_STOP.test(lines[k])) break; out.push(lines[k]); }
+  const v = out.join(" ").replace(/\s+/g, " ").trim();
+  return v.length >= 3 ? v : "";
+}
 const iso = (d, m, y) => `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
 // caption: «паспорт», «гувоҳнома» ва ҳ.к. ёзилган бўлса — ҳужжат эканига ишора
 export const CAP_HINT = /паспорт|passport|pasport|id ?карт|id ?kart|гувоҳнома|гувохнома|guvohnoma|prava|права|водител|haydovchi|ҳайдовчи|хайдовчи/i;
@@ -38,8 +76,6 @@ export function parseDriverDoc(raw, hint = false) {
   const kindId = !licBack && (hasMrz || /JSHSHIR|PINFL|ПИНФЛ|FUQAROLIGI|CITIZENSHIP|ГРАЖДАНСТВО|PASPORT|PASSPORT|ПАСПОРТ|ID ?KARTA|SHAXSNI TASDIQLOVCHI|SHAXS GUVOHNOMASI|PERSONAL NUMBER|DATE OF BIRTH|TUG'?ILGAN|FAMILIYASI|SURNAME/.test(flat));
   if (licBack) {
     const out = { kind: "licback" };
-    const cats = [...new Set(lines.filter((l) => /^(A1?|B1?|C1?|D1?|BE|CE|DE|C1E|D1E|M|TM|TB)$/.test(l.replace(/[^A-Z0-9]/g, ""))).map((l) => l.replace(/[^A-Z0-9]/g, "")))];
-    if (cats.length) out.cat = cats.join(", ");
     const ser = flat.match(/\b([A-Z]{3}) ?(\d{7})\b/); if (ser) out.serial = ser[1] + ser[2];
     const dts = [...flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)].map((x) => iso(x[1], x[2], x[3])).filter((d) => +d.slice(0, 4) >= 1950 && +d.slice(0, 4) <= 2070).sort();
     if (dts.length) out.until = dts[dts.length - 1];
@@ -51,7 +87,10 @@ export function parseDriverDoc(raw, hint = false) {
   const nums = [...flat.matchAll(/\b([A-Z]{2}) ?(\d{7})\b/g)].map((x) => x[1] + " " + x[2]);
   const mrzJoin = mrzLines.join(" ").replace(/\s/g, "");
   const mrzNo = mrzJoin.match(/(?:^|[^A-Z])([A-Z]{2}\d{7})\d[A-Z]{3}\d{6}/) || mrzJoin.match(/(?:UZB|ID)([A-Z]{2}\d{7})\d/);
-  if (kindLic) { if (nums[0]) out.license = nums[0]; }
+  if (kindLic) {
+    if (nums[0]) out.license = nums[0];
+    else { const f5 = fieldNo(lines, 5).join(" ").replace(/\s+/g, " ").match(/\b([A-Z]{2}) ?(\d{7})(?!\d)/); if (f5) out.license = f5[1] + " " + f5[2]; }
+  }
   else { const p = mrzNo ? mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2) : nums[0]; if (p) out.passport = p; }
   let sur = "", giv = "", pat = "";
   for (const l of mrzLines) { const m = l.match(/^(?:P<[A-Z]{3})?([A-Z]{2,})<<([A-Z<]+?)<*$/); if (m) { sur = m[1]; giv = m[2].replace(/</g, " ").trim(); break; } }
@@ -76,8 +115,9 @@ export function parseDriverDoc(raw, hint = false) {
   const rest = uniq.filter((d) => d !== out.birth);
   if (!out.until && rest.length) out.until = rest[rest.length - 1];
   const iss = rest.filter((d) => d !== out.until && d < (out.until || "9")); if (iss.length) out.issued = iss[iss.length - 1];
-  const cat = flat.match(/(?:KATEGORIYA|CATEGOR\w*|КАТЕГОРИ\w*)\D{0,25}([A-E](?:[ ,/]+[A-E]){0,4})\b/) || (kindLic ? flat.match(/\b9[.)]? ?([A-E](?:[ ,/]+[A-E]){0,4})\b/) : null);
-  if (cat) out.cat = cat[1].replace(/\s+/g, "").replace(/[,/]+/g, ", ");
+  if (kindLic) { const c = licCats(lines); if (c) out.cat = c; const h = licHome(lines); if (h) out.home = h; const ib = licIssuer(lines); if (ib) out.licIssuer = ib; }
+  if (kindId) { const ib = idIssuer(lines); if (ib) out.issuedBy = ib; }
+  if (kindId) out.side = hasMrz ? "mrz" : "front";
   const strong = (kindLic && (out.license || out.pinfl)) || (kindId && (out.passport || out.pinfl || hasMrz)) || (hint && (out.name || out.passport || out.license));
   return strong ? out : null;
 }

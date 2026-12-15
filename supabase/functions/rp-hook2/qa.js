@@ -1,4 +1,4 @@
-// Ходимлар ботга оддий тилда савол беради (ўзбек кирилл/лотин, рус): «кеча 821 қанча пул берди», «260 бу ҳафта неча км юрди», «358 ни ким минаяпти».
+// Ходимлар ботга оддий тилда савол беради (ўзбек кирилл/лотин, рус): «кеча 821 қанча пул берди», «260 бу ҳафта неча км юрди», «358 ни ким минаяпти», «ҳисобот».
 // AI ишлатилмайди: машина, давр ва нима сўралганини қоидалар билан аниқлайди. Тушунмаса null қайтаради (хабар одатдагидек ботга ўтади).
 const lo = (s) => String(s || "").toLowerCase().replace(/[‘’ʻʼ`]/g, "'");
 const num = (n) => Math.round(+n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
@@ -58,7 +58,7 @@ export function answer(text, D, today) {
   const P = period(t, today);
   const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void);
   const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
-  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const off = Math.floor(n / 30) * (+r.offDays || 0); return Math.max(1, n - off) * r.daily; };
+  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
   const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
   const opCar = (o) => o.vehicle || rv[o.rental] || "";
   const isIn = (o) => o.kind === "in" && o.type !== "Депозит";
@@ -97,7 +97,7 @@ export function answer(text, D, today) {
     const B = [`🚗 <b>${vn(v)}</b>`];
     for (const w of want) {
       if (w === "money" || w === "sum") {
-        const p = P || (w === "sum" ? { from: today.slice(0, 8) + "01", to: today, name: "шу ой" } : { from: today.slice(0, 8) + "01", to: today, name: "шу ой" });
+        const p = P || { from: today.slice(0, 8) + "01", to: today, name: "шу ой" };
         const I = vo.filter((o) => isIn(o) && inP(o, p));
         B.push(`💰 Тушум (${p.name}): <b>${num(sumA(I))}</b> сўм${I.length ? ` · ${I.length} та тўлов` : ""}`);
         if (w === "money" && I.length && I.length <= 8) for (const o of I.sort((a, b) => a.date.localeCompare(b.date))) B.push(`   ${dm(o.date)} — ${num(o.amount)}${o.method ? " (" + o.method + ")" : ""}`);
@@ -127,7 +127,7 @@ export function answer(text, D, today) {
   function sumA(a) { return a.reduce((s, o) => s + (+o.amount || 0), 0); }
 }
 export function help() {
-  return "🤖 <b>Менга шундай савол беринг:</b>\n• кеча 821 қанча пул берди\n• 260 бу ҳафта неча км юрди\n• 358 ни ким минаяпти\n• 332 қарзи қанча\n• 821 харажатлари шу ой\n• 260 қаерда\n• бугун қанча пул тушди\n• кеча ҳамма машиналар неча км юрди\n• ким қарздор\n• ҳисобот (ҳамма машиналар)\n\nМашинани рақамининг 3 та сони билан ёзинг (821, 260…). Давр: бугун, кеча, ҳафта, ой, ўтган ой ёки сана (05.12).";
+  return "🤖 <b>Менга шундай савол беринг:</b>\n• кеча 821 қанча пул берди\n• 260 бу ҳафта неча км юрди\n• 358 ни ким минаяпти\n• 332 қарзи қанча\n• 821 харажатлари шу ой\n• 260 қаерда\n• бугун қанча пул тушди\n• кеча ҳамма машиналар неча км юрди\n• ким қарздор\n• ҳисобот (ҳамма машиналар)\n\n🧾 Харажат чеки: расмни изоҳ билан юборинг, масалан «821 мой 350000».\n\nМашинани рақамининг 3 та сони билан ёзинг (821, 260…). Давр: бугун, кеча, ҳафта, ой, ўтган ой ёки сана (05.12).";
 }
 
 const DOCS = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"], ["proxyUntil", "Ишончнома"]];
@@ -138,7 +138,7 @@ function vname(v) {
 function report(D, V, p, today) {
   const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void), fines = (D.fines || []).filter((f) => !f.void && !f.paid);
   const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
-  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const off = Math.floor(n / 30) * (+r.offDays || 0); return Math.max(1, n - off) * r.daily; };
+  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
   const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
   const opCar = (o) => o.vehicle || rv[o.rental] || "";
   const inP = (o) => o.date >= p.from && o.date <= p.to;
@@ -172,7 +172,7 @@ function report(D, V, p, today) {
   return L.join("\n");
 }
 
-// Эрталабки огоҳлантириш: мой вақти, тугаётган/ўтган ҳужжатлар, тўланмаган штрафлар. Ҳеч нарса бўлмаса null.
+// Эрталабки огоҳлантириш: мой вақти, тугаётган/ўтган ҳужжатлар, эҳтиёт қисмлар, тўланмаган штрафлар. Ҳеч нарса бўлмаса null.
 export function alerts(D, today) {
   const V = D.vehicles.filter((v) => !v.void), fines = (D.fines || []).filter((f) => !f.void && !f.paid);
   const red = [], yel = [];
