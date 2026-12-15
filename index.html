@@ -213,8 +213,8 @@ details.exd{margin:6px 0}details.exd>summary{cursor:pointer;padding:8px 10px;bor
 .hm-row{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hm-logo{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.hm-lt{min-width:0}
 .hm-emb{flex:none;width:clamp(46px,13vw,72px);height:auto;filter:drop-shadow(0 3px 8px #00000066)}
-.hm-head .hm-brand{padding-right:0;font-size:clamp(19px,5.6vw,44px);white-space:nowrap}.hm-head .hm-sub{margin-top:8px}
-.hm-me{flex:none;display:flex;align-items:flex-start;gap:4px;max-width:46%}
+.hm-head .hm-brand{padding-right:0;font-size:clamp(17px,4.7vw,44px);white-space:nowrap}.hm-head .hm-sub{margin-top:8px}
+.hm-me{flex:none;display:flex;align-items:flex-start;gap:4px;max-width:42%}
 .hm-mb{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff;text-align:right;min-height:auto;cursor:pointer;min-width:0}
 .hm-mt{display:flex;flex-direction:column;align-items:flex-end;min-width:0}.hm-mt b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}
 .hm-mt i{font-style:normal;font-size:11px;font-weight:700;color:#3b2a06;background:linear-gradient(100deg,#fbe3a1,#f0b43c);border-radius:999px;padding:2px 8px;margin-top:4px;white-space:nowrap}
@@ -714,7 +714,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v156');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v157');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1376,7 +1376,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v156');
+  const{makePdf}=await import('./pdf.js?v157');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
