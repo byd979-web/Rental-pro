@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 20
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node tests/shot.js vehicles:d vehicles:a
+      - run: node tests/shot.js home vehicles vehicles:d vehicles:a properties contracts money reports menu investors
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
