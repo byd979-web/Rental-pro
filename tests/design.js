@@ -27,6 +27,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const r=await p.evaluate(()=>({inv:window.__inv,photo:PROF&&PROF.list[0].photo}));
    ok(r.inv&&r.inv.n==='rp-tgphoto'&&r.inv.b.tg_id==='1'&&r.inv.b.refresh===true&&r.photo==='tgp-1-abc',W+": тугма Telegram'дан расм олиб, профилга қўяди")}
   await p.evaluate(()=>{window.RPDB=window.__rpdb});
+  // Ижарага бериш формаси: ҳайдовчи фақат рўйхатдан, қўлда ёзиладиган катакчалар йўқ, кунлик тўлов машина нархидан
+  await go('vehicles');
+  const rf=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');if(!f)return null;const dr=f.elements.driver,ve=f.elements.vehicle,d=f.elements.daily;
+   const opts=[...dr.options].map(o=>o.textContent);const v2=[...ve.options].map(o=>o.value).find(id=>+D.vehicles[id].price>0&&id!==ve.value)||ve.value;ve.value=v2;ve.dispatchEvent(new Event('change',{bubbles:true}));
+   return{manual:['tenant','phone','passport','license'].filter(n=>f.elements[n]).length,req:dr.required,first:dr.options[0].value,noManual:!opts.some(t=>/рўйхатда йўқ/.test(t)),drivers:dr.options.length-1,keep:['from','daily','depositUsd','depositNote','offAllow'].every(n=>f.elements[n]),daily:+d.value,price:+D.vehicles[v2].price}});
+  ok(rf&&rf.manual===0&&rf.noManual&&rf.req&&rf.first===''&&rf.drivers>0,W+': ижара формасида ҳайдовчи фақат рўйхатдан, қўлда ёзиш йўқ');
+  ok(rf&&rf.keep&&rf.daily===rf.price&&rf.price>0,W+': сана, кунлик тўлов, залог ва дам олиш куни қолди, кунлик тўлов машина нархидан ёзилди');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
