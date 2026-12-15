@@ -17,9 +17,9 @@ jobs:
       - run: node tests/shot.js ${SHOTS:-vehicles:d vehicles:a}
         env:
           SHOTS: ${{ vars.SHOTS }}
-      - run: TH=dark W=390 node tests/shot.js home menu hs_obj hs_today hs_exp vehicles calendar
+      - run: TH=dark W=390 node tests/shot.js home menu hs_obj hs_today hs_exp vehicles
         if: startsWith(github.ref_name, 'stage4')
-      - run: TH=dark W=1280 node tests/shot.js home menu vehicles properties money calendar
+      - run: TH=dark W=1280 node tests/shot.js home menu vehicles properties money
         if: startsWith(github.ref_name, 'stage4')
       - run: TH=dark W=390 node tests/shot.js home profile
         if: startsWith(github.ref_name, 'stage5')
@@ -37,7 +37,7 @@ jobs:
         if: startsWith(github.ref_name, 'stage6')
         env:
           PF: '{"me":"2","owner":false,"list":[{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"","photo":"","buttons":{}}]}'
-      - run: TH=dark W=390 node tests/shot.js home vehicles properties money reports
+      - run: TH=dark W=390 node tests/shot.js home vehicles properties money reports calendar
         if: startsWith(github.ref_name, 'design')
         env:
           PF: '{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Тест Эга","position":"Бош админ","phone":"","photo":"","buttons":{}}]}'
@@ -45,7 +45,7 @@ jobs:
         if: startsWith(github.ref_name, 'design')
         env:
           CARV: ${{ vars.CARV || 'vehicles:a' }}
-      - run: TH=light W=1280 node tests/shot.js home vehicles:a
+      - run: TH=light W=1280 node tests/shot.js home vehicles:a calendar
         if: startsWith(github.ref_name, 'design')
       - name: Расмларни shots шохобчасига сақлаш
         run: |
