@@ -22,7 +22,7 @@ let fails=0;const ok=(n,c,x='')=>{if(c)console.log('ok',n);else{fails++;console.
   const pd=passDocs(r);out.pick=pd.imgs.map(d=>d.asset);
   out.pdfOnly=passDocs({driver:'d2'});out.none=passDocs({driver:'d3'});out.noDrv=passDocs({});
   const pk=await passPack(r);out.packN=pk.imgs.length;
-  const g=await new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const a=x.getImageData(5,5,1,1).data;ok([a[0],a[1],a[2]])};im.src=pk.imgs[0].src});out.gray=g;
+  const g=await new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const a=x.getImageData(5,5,1,1).data;ok([a[0],a[1],a[2]])};im.src=pk.imgs[0].src});out.gray=g;out.res=pk.imgs.map(x=>x.w+'x'+x.h);
   const P=contractPages(r,pk);out.n=P.length;out.t2=P[1].title;out.img2=(P[1].body.match(/<img /g)||[]).length;
   out.terms=(P[0].body.match(/<li>/g)||[]).length;out.sig=P[0].body.includes('Ижарачи: ');
   out.noPass=contractPages({...D.rentals.r1,id:'r1'},await passPack({...D.rentals.r1,id:'r1',driver:'d3'}))[1].body;
@@ -33,14 +33,15 @@ let fails=0;const ok=(n,c,x='')=>{if(c)console.log('ok',n);else{fails++;console.
   const fit=[];for(const pg of P){const el=doc.createElement('div');el.className='pg';el.innerHTML=`<div class="hd"><h1>${pg.title}</h1><p>${pg.sub}</p></div><div class="gl"></div><div class="bd">${pg.body}</div><div class="ft"><span>Rent Manzul</span><span>1</span><span>1 / 2</span></div>`;doc.body.appendChild(el);
    await new Promise(r=>setTimeout(r,300));const bd=el.querySelector('.bd'),ft=el.querySelector('.ft');const last=[...bd.querySelectorAll('*')].reduce((m,x)=>Math.max(m,x.getBoundingClientRect().bottom),0);fit.push([Math.round(last),Math.round(ft.getBoundingClientRect().top)]);doc.body.removeChild(el)}
   fr.remove();out.fit=fit;
-  try{const{htmlPdf}=await import('./pdf.js?v154');const by=await htmlPdf(P,'2026-12-15');out.pdfHead=String.fromCharCode(...by.slice(0,5));out.pages=(new TextDecoder('latin1').decode(by).match(/\/Type \/Page[^s]/g)||[]).length}catch(e){out.pdfErr=String(e&&e.message||e)}
+  try{const{htmlPdf}=await import('./pdf.js?v154');const by=await htmlPdf(P,'2026-12-15');out.pdfHead=String.fromCharCode(...by.slice(0,5));const txt=new TextDecoder('latin1').decode(by);out.pages=(txt.match(/\/Type \/Page[^s]/g)||[]).length;out.hiImg=(txt.match(/\/Width 900\b/g)||[]).length}catch(e){out.pdfErr=String(e&&e.message||e)}
   return out},DATA);
  ok('2 та энг керакли паспорт расми танланди (олди, кейин MRZ)',JSON.stringify(R.pick)==='["pf","pm"]',JSON.stringify(R.pick));
  ok('фақат PDF бўлса расм қўйилмайди',R.pdfOnly.imgs.length===0&&R.pdfOnly.pdf===true);
  ok('паспорт йўқ ҳайдовчи',R.none.imgs.length===0&&R.none.pdf===false);
  ok('ҳайдовчисиз ижара',R.noDrv.imgs.length===0);
  ok('2 та расм юкланди',R.packN===2,R.packN);
- ok('расм оқ-қора (нусха)',R.gray[0]===R.gray[1]&&R.gray[1]===R.gray[2],JSON.stringify(R.gray));
+ ok('расм асл рангида (хира эмас)',R.gray[0]>200&&R.gray[1]<80&&R.gray[2]<80,JSON.stringify(R.gray));
+ ok('расм асл ўлчамида (кичрайтирилмаган)',JSON.stringify(R.res)==='["900x560","900x560"]',JSON.stringify(R.res));
  ok('PDF 2 бет: шартнома + паспорт',R.n===2&&R.t2==='Ижарачи паспорти нусхаси');
  ok('орқа бетда 2 та расм',R.img2===2,R.img2);
  ok('шартнома шартлари тўлиқ (16 банд, аввалгидек)',R.terms===16,R.terms);
@@ -49,5 +50,5 @@ let fails=0;const ok=(n,c,x='')=>{if(c)console.log('ok',n);else{fails++;console.
  ok('PDF паспорт учун изоҳ',/PDF/.test(R.pdfPass));
  ok('1-бет битта бетга сиғди',R.fit[0][0]<=R.fit[0][1],JSON.stringify(R.fit));
  ok('2-бет битта бетга сиғди',R.fit[1][0]<=R.fit[1][1],JSON.stringify(R.fit));
- if(R.pdfErr)ok('PDF файл ясалди',false,R.pdfErr);else{ok('PDF файл ясалди',R.pdfHead==='%PDF-',R.pdfHead);ok('PDF да 2 бет (битта варақ, икки томон)',R.pages===2,R.pages)}
+ if(R.pdfErr)ok('PDF файл ясалди',false,R.pdfErr);else{ok('PDF файл ясалди',R.pdfHead==='%PDF-',R.pdfHead);ok('PDF да 2 бет (битта варақ, икки томон)',R.pages===2,R.pages);ok('PDF да паспорт расмлари асл сифатида (900px)',R.hiImg===2,R.hiImg)}
  await b.close();srv.close();console.log(fails?`\n❌ ${fails} та хато`:'\nҲаммаси ўтди');process.exit(fails?1:0)})();

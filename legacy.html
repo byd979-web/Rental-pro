@@ -1188,7 +1188,7 @@ function contractPages(r, pass) {
   const p2 = "<h3>\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0448\u0430\u0440\u0442\u043B\u0430\u0440\u0438</h3><ol>".concat(T.map((t) => "<li>" + esc(t) + "</li>").join(""), "</ol>").concat(sign, '<div class="sig"><div>\u0418\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0443\u0432\u0447\u0438: \xABRent Manzul\xBB<br>').concat(r.sigOwner ? '<img src="'.concat(r.sigOwner, '" style="height:52px;display:block">') : "<br>\u0438\u043C\u0437\u043E ________________", "</div><div>\u0418\u0436\u0430\u0440\u0430\u0447\u0438: ").concat(e(r.tenant || dr.name), "<br>").concat(r.sigTenant ? '<img src="'.concat(r.sigTenant, '" style="height:52px;display:block">') : "<br>\u0438\u043C\u0437\u043E ________________", "</div></div>").concat(r.sigAt ? '<p style="font-size:11px;color:#64748b">\u0418\u043C\u0437\u043E\u043B\u0430\u043D\u0433\u0430\u043D: '.concat(esc(fdt(r.sigAt.slice(0, 10))), " ").concat(esc(r.sigAt.slice(11, 16)), "</p>") : "", "</div>");
   const sub2 = (v.plate || "") + " \xB7 " + (r.tenant || dr.name || "");
   const ps = pass && pass.imgs || [], nm = e(r.tenant || dr.name);
-  const p3 = ps.length ? '<div class="cpy"><p class="cpyh">\u0418\u0436\u0430\u0440\u0430\u0447\u0438: <b>'.concat(nm, "</b> \xB7 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 / ID \u043D\u0443\u0441\u0445\u0430\u0441\u0438 \xB7 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430 ").concat(fdt(r.from), "</p>").concat(ps.map((x) => '<div class="cpyi'.concat(ps.length > 1 ? " two2" : "", '"><img src="').concat(x.src, '" alt=""></div>')).join(""), "</div>") : '<div class="cpy"><p class="cpyh">\u0418\u0436\u0430\u0440\u0430\u0447\u0438: <b>'.concat(nm, "</b> \xB7 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430 ").concat(fdt(r.from), '</p><div class="cpyn">').concat(esc(pass && pass.note || "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0438 \u0438\u043B\u043E\u0432\u0430\u0433\u0430 \u044E\u043A\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D."), "<br><small>\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u043D\u0443\u0441\u0445\u0430\u0441\u0438\u043D\u0438 \u0448\u0443 \u0431\u0435\u0442\u0433\u0430 \u049B\u045E\u043B\u0434\u0430 \u0438\u043B\u043E\u0432\u0430 \u049B\u0438\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0441\u0438\u0433\u0430 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0440\u0430\u0441\u043C\u0438\u043D\u0438 \u044E\u043A\u043B\u0430\u0431, PDF \u043D\u0438 \u049B\u0430\u0439\u0442\u0430 \u043E\u043B\u0438\u043D\u0433.</small></div></div>");
+  const p3 = ps.length ? '<div class="cpy"><p class="cpyh">\u0418\u0436\u0430\u0440\u0430\u0447\u0438: <b>'.concat(nm, "</b> \xB7 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 / ID \u043D\u0443\u0441\u0445\u0430\u0441\u0438 \xB7 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430 ").concat(fdt(r.from), "</p>").concat(ps.map((x) => '<div class="cpyi'.concat(ps.length > 1 ? " two2" : "", '"><img src="').concat(x.src, '" data-hi="1" alt=""></div>')).join(""), "</div>") : '<div class="cpy"><p class="cpyh">\u0418\u0436\u0430\u0440\u0430\u0447\u0438: <b>'.concat(nm, "</b> \xB7 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430 ").concat(fdt(r.from), '</p><div class="cpyn">').concat(esc(pass && pass.note || "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0438 \u0438\u043B\u043E\u0432\u0430\u0433\u0430 \u044E\u043A\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D."), "<br><small>\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u043D\u0443\u0441\u0445\u0430\u0441\u0438\u043D\u0438 \u0448\u0443 \u0431\u0435\u0442\u0433\u0430 \u049B\u045E\u043B\u0434\u0430 \u0438\u043B\u043E\u0432\u0430 \u049B\u0438\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0441\u0438\u0433\u0430 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0440\u0430\u0441\u043C\u0438\u043D\u0438 \u044E\u043A\u043B\u0430\u0431, PDF \u043D\u0438 \u049B\u0430\u0439\u0442\u0430 \u043E\u043B\u0438\u043D\u0433.</small></div></div>");
   return [{ title: "\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u0438\u0436\u0430\u0440\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u0441\u0438", sub: sub2, body: p1 + p2 }, { title: "\u0418\u0436\u0430\u0440\u0430\u0447\u0438 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0438 \u043D\u0443\u0441\u0445\u0430\u0441\u0438", sub: sub2, body: p3 }];
 }
 function sigPad(rid) {
@@ -1267,35 +1267,57 @@ function passDocs(r) {
   }
   return { imgs: pick, pdf: !pick.length && all.length > 0 };
 }
-const grayImg = (src) => new Promise((ok) => {
+const sharpImg = (src) => new Promise((ok) => {
   const im = new Image();
   im.onload = () => {
     try {
-      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      const k = Math.min(1, 2600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
       c.width = Math.round(im.width * k);
       c.height = Math.round(im.height * k);
       const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingQuality = "high";
       x.drawImage(im, 0, 0, c.width, c.height);
-      const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
-      for (let i = 0; i < a.length; i += 4) {
-        const g = Math.round(0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]);
-        a[i] = a[i + 1] = a[i + 2] = g;
+      const d = x.getImageData(0, 0, c.width, c.height), a = d.data, H = new Array(256).fill(0);
+      let n = 0;
+      for (let i = 0; i < a.length; i += 16) {
+        H[Math.round(0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2])]++;
+        n++;
       }
-      x.putImageData(d, 0, 0);
-      ok(c.toDataURL("image/jpeg", 0.85));
+      let lo = 0, hi = 255, t = 0;
+      for (; lo < 255; lo++) {
+        t += H[lo];
+        if (t > n * 0.01) break;
+      }
+      t = 0;
+      for (; hi > 0; hi--) {
+        t += H[hi];
+        if (t > n * 0.01) break;
+      }
+      if (hi - lo > 20 && (lo > 6 || hi < 249)) {
+        const f = 255 / (hi - lo);
+        for (let i = 0; i < a.length; i += 4) {
+          a[i] = (a[i] - lo) * f;
+          a[i + 1] = (a[i + 1] - lo) * f;
+          a[i + 2] = (a[i + 2] - lo) * f;
+        }
+        x.putImageData(d, 0, 0);
+      }
+      ok({ src: c.toDataURL("image/jpeg", 0.95), w: c.width, h: c.height });
     } catch (e) {
-      ok("");
+      ok(null);
     }
   };
-  im.onerror = () => ok("");
+  im.onerror = () => ok(null);
   im.src = src;
 });
 async function passPack(r) {
   const P = passDocs(r), imgs = [];
   for (const d of P.imgs) {
     const raw = window.assetData ? await window.assetData(d.asset) : "";
-    const g = raw ? await grayImg(raw) : "";
-    if (g) imgs.push({ src: g });
+    const g = raw ? await sharpImg(raw) : null;
+    if (g) imgs.push(g);
   }
   return { imgs, note: imgs.length ? "" : P.pdf ? "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0438 \u0438\u043B\u043E\u0432\u0430\u0433\u0430 PDF \u0444\u0430\u0439\u043B \u0431\u045E\u043B\u0438\u0431 \u044E\u043A\u043B\u0430\u043D\u0433\u0430\u043D, \u0443\u043D\u0438 \u0431\u0443 \u0431\u0435\u0442\u0433\u0430 \u0440\u0430\u0441\u043C \u049B\u0438\u043B\u0438\u0431 \u049B\u045E\u0439\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438." : P.imgs.length ? "\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u0440\u0430\u0441\u043C\u0438\u043D\u0438 \u043E\u0447\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438." : "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0438 \u0438\u043B\u043E\u0432\u0430\u0433\u0430 \u044E\u043A\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D." };
 }
@@ -1305,7 +1327,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v155")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v156")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2634,7 +2656,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v155")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v156")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");

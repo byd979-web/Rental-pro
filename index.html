@@ -645,7 +645,7 @@ function contractPages(r,pass){const v=D.vehicles[r.vehicle]||{},dr=(r.driver&&D
  const sub=(v.plate||'')+' · '+(r.tenant||dr.name||'');
  // орқа бет: ижарачи паспортининг нусхаси (битта варақнинг орқасига чоп этиш учун)
  const ps=(pass&&pass.imgs)||[],nm=e(r.tenant||dr.name);
- const p3=ps.length?`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · паспорт / ID нусхаси · шартнома ${fdt(r.from)}</p>${ps.map(x=>`<div class="cpyi${ps.length>1?' two2':''}"><img src="${x.src}" alt=""></div>`).join('')}</div>`
+ const p3=ps.length?`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · паспорт / ID нусхаси · шартнома ${fdt(r.from)}</p>${ps.map(x=>`<div class="cpyi${ps.length>1?' two2':''}"><img src="${x.src}" data-hi="1" alt=""></div>`).join('')}</div>`
   :`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · шартнома ${fdt(r.from)}</p><div class="cpyn">${esc((pass&&pass.note)||'Ҳайдовчининг паспорти иловага юкланмаган.')}<br><small>Паспорт нусхасини шу бетга қўлда илова қилинг ёки ҳайдовчи карточкасига паспорт расмини юклаб, PDF ни қайта олинг.</small></div></div>`;
  return[{title:'Автомобиль ижара шартномаси',sub,body:p1+p2},{title:'Ижарачи паспорти нусхаси',sub,body:p3}]}
 function sigPad(rid){const r=D.rentals[rid];if(!r)return;const ov=document.createElement('div');
@@ -670,13 +670,17 @@ function passDocs(r){if(!r.driver)return{imgs:[],pdf:false};const SO={front:0,mr
  const imgs=all.filter(d=>!/\.pdf$/i.test(d.name||'')).sort((a,b)=>((SO[a.side]??3)-(SO[b.side]??3))||((+b.ts||0)-(+a.ts||0)));
  const seen=new Set(),pick=[];for(const d of imgs){const k=d.side||('x'+pick.length);if(seen.has(k))continue;seen.add(k);pick.push(d);if(pick.length===2)break}
  return{imgs:pick,pdf:!pick.length&&all.length>0}}
-// расмни ксерокс нусхасидек оқ-қора қилиш
-const grayImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const g=Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2]);a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);ok(c.toDataURL('image/jpeg',.85))}catch{ok('')}};im.onerror=()=>ok('');im.src=src});
+// паспорт расми: асл ранги, юқори сифат (узун томони 2600px гача), хира бўлса контраст ўзи тўғриланади
+const sharpImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,2600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),a=d.data,H=new Array(256).fill(0);let n=0;for(let i=0;i<a.length;i+=16){H[Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2])]++;n++}
+ let lo=0,hi=255,t=0;for(;lo<255;lo++){t+=H[lo];if(t>n*.01)break}t=0;for(;hi>0;hi--){t+=H[hi];if(t>n*.01)break}
+ if(hi-lo>20&&(lo>6||hi<249)){const f=255/(hi-lo);for(let i=0;i<a.length;i+=4){a[i]=(a[i]-lo)*f;a[i+1]=(a[i+1]-lo)*f;a[i+2]=(a[i+2]-lo)*f}x.putImageData(d,0,0)}
+ ok({src:c.toDataURL('image/jpeg',.95),w:c.width,h:c.height})}catch{ok(null)}};im.onerror=()=>ok(null);im.src=src});
 async function passPack(r){const P=passDocs(r),imgs=[];
- for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await grayImg(raw):'';if(g)imgs.push({src:g})}
+ for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v155');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v156');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1325,7 +1329,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v155');
+  const{makePdf}=await import('./pdf.js?v156');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});

@@ -108,9 +108,14 @@ export async function htmlPdf(P,today){
    const el=doc.createElement('div');el.className='pg';
    el.innerHTML=`<div class="hd"><h1>${esc(P[i].title)}</h1><p>${esc(P[i].sub||'')}</p></div><div class="gl"></div><div class="bd">${P[i].body}</div><div class="ft"><span>Rent Manzul</span><span>Тайёрланган: ${dm(today)}</span><span>${i+1} / ${P.length}</span></div>`;
    doc.body.appendChild(el);
+   // паспорт расмлари саҳифа расмига қўшилмайди: PDF га асл сифатида алоҳида қўйилади (тиниқ чиқади)
+   const hi=[];for(const im of el.querySelectorAll('img[data-hi]')){try{await im.decode()}catch{}const nw=im.naturalWidth,nh=im.naturalHeight;if(!nw||!nh)continue;
+    const R=im.parentElement.getBoundingClientRect(),E=el.getBoundingClientRect(),cs=getComputedStyle(im.parentElement),pl=parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),pt=parseFloat(cs.paddingTop)+parseFloat(cs.borderTopWidth);
+    const bw=R.width-2*pl,bh=R.height-2*pt,k=Math.min(bw/nw,bh/nh),w=nw*k,h=nh*k;hi.push({src:im.src,x:R.left-E.left+pl+(bw-w)/2,y:R.top-E.top+pt+(bh-h)/2,w,h});im.style.visibility='hidden'}
    const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,useCORS:true,logging:false});
    if(i)pdf.addPage([W,H],'portrait');
    pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H,undefined,'FAST');
+   for(const m of hi)pdf.addImage(m.src,'JPEG',m.x,m.y,m.w,m.h,undefined,'NONE');
    doc.body.removeChild(el);
   }
  }finally{fr.remove()}
