@@ -52,6 +52,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    return{sorted,same,red,noRed,onTop,cnt:[0,1,2].map(k=>order.filter(v=>v===k).length).join('/')}});
   ok(so.sorted&&so.same&&so.onTop,W+': ҳайдовчилар: минаётганлар тепада, кетганлар пастда ('+so.cnt+')');
   ok(so.red&&so.noRed,W+': қарзини бермасдан кетганлар қизил, қолганлар оддий');
+  // Ҳайдовчи карточкаси: каттароқ расм, минаётган машина расми, ҳар бир бўлимда кичик расм
+  await go('drivers');
+  const did=await p.evaluate(()=>{const g=drvSort(list('drivers').filter(d=>!d.void));return (g.find(x=>x.g===0)||g[0]).d.id});
+  await p.click(`#app .drv-row [data-dopen="${did}"]`);await p.waitForTimeout(200);
+  const dc=await p.evaluate(()=>{const big=document.querySelector('.dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dpics');
+   const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details>summary')];
+   return{big,drv:!!(pics&&pics.querySelector('.dpic-d')),car:!!(pics&&pics.querySelector('.dpic-v')),cur:/Ҳозир минмоқда/.test(pics?pics.textContent:''),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
+    btns:[...document.querySelectorAll('#app button')].length}});
+  ok(dc.big>=160&&dc.drv&&dc.car&&dc.cur,W+': ҳайдовчи карточкасида катта расм ('+Math.round(dc.big)+'px), ҳайдовчи ва минаётган машина расми');
+  ok(dc.h>0&&dc.hm&&dc.s>0&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа, '+dc.s+' очиладиган бўлим)');
+  ok(dc.ch>0,W+': «Қайси машинани минган» қаторларида машина расми ('+dc.ch+' та)');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
