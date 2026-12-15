@@ -1,7 +1,7 @@
 name: Дизайн расмлари
 on:
   push:
-    branches: ['stage5*']
+    branches: ['stage5*','stage4*']
 permissions:
   contents: write
 jobs:
@@ -14,7 +14,13 @@ jobs:
         with:
           node-version: 20
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node tests/shot.js vehicles:d vehicles:a
+      - run: node tests/shot.js ${SHOTS:-vehicles:d vehicles:a}
+        env:
+          SHOTS: ${{ vars.SHOTS }}
+      - run: TH=dark W=390 node tests/shot.js home menu vehicles properties money settings
+        if: startsWith(github.ref_name, 'stage4')
+      - run: TH=dark W=1280 node tests/shot.js home menu vehicles properties money
+        if: startsWith(github.ref_name, 'stage4')
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
