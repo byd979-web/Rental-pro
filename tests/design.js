@@ -42,6 +42,21 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   if(pay){const want=await pay.getAttribute('data-goform');await pay.click();await p.waitForTimeout(300);
    const r=await p.evaluate(w=>{const f=document.querySelector('form[data-k="carpay"]');return {page,open:!!(f&&f.closest('details').open),sel:f&&f.elements.rental?f.elements.rental.value:''}},want);
    ok(r.page==='vehicles'&&r.open&&r.sel===want.split(':')[2],W+': «Пул қабул қилиш» шу ижара танланган тўлов формасини очади');}
+  // 4) Тўловлар ва касса
+  await go('money');
+  const pm=await p.evaluate(()=>({h:(document.querySelector('.pay-h1')||{}).textContent||'',tiles:document.querySelectorAll('.pay-head .hm-t').length,chips:[...document.querySelectorAll('.pay-chip')].map(x=>x.dataset.payf),rows:document.querySelectorAll('.pay-list .pay-row').length,fin:!!document.querySelector('form[data-k="in"]'),fout:!!document.querySelector('form[data-k="out"]'),voids:document.querySelectorAll('.pay-list [data-void]').length,docs:document.querySelectorAll('.pay-list [data-doc]').length,ops:Object.values(D.ops).filter(o=>!o.void).length}));
+  ok(/Тўловлар ва касса/.test(pm.h)&&pm.tiles===4&&pm.chips.join()==='all,in,out,dep,debt'&&pm.fin&&pm.fout,W+': «Тўловлар ва касса»: 4 та тугма, 5 та фильтр, кирим ва чиқим формаси');
+  ok(pm.rows===Math.min(pm.ops,60)&&pm.voids===pm.rows,W+': тарихда '+pm.rows+' та тўлов, ҳар бирида «Таҳрирлаш» ва «Бекор қилиш» бор');
+  for(const k of ['in','out']){await go('money');await p.click(`.pay-acts [data-openf="${k}"]`);await p.waitForTimeout(700);
+   ok(await p.evaluate(k=>{const f=document.querySelector(`form[data-k="${k}"]`);if(!f)return false;const q=f.getBoundingClientRect();return f.closest('details').open&&q.top<innerHeight&&q.bottom>0},k),W+': «'+(k==='in'?'Тўлов қабул қилиш':'Чиқим қўшиш')+'» формани очади');}
+  for(const k of ['in','out','dep','debt']){await go('money');await p.click(`.pay-chips [data-payf="${k}"]`);await p.waitForTimeout(200);
+   const r=await p.evaluate(k=>({f:PAYF,on:document.querySelector(`.pay-chips [data-payf="${k}"]`).classList.contains('on'),n:document.querySelectorAll('.pay-list .pay-row').length,bad:k==='in'?document.querySelectorAll('.pay-list .pay-row b.r').length:k==='out'?document.querySelectorAll('.pay-list .pay-row .pay-r>b.g').length:0}),k);
+   ok(r.f===k&&r.on&&r.bad===0,W+': «'+k+'» фильтри ишлайди ('+r.n+' та)');}
+  for(const [sel,pg] of [['.pay-head [data-p="reports"]','reports'],['.pay-head [data-p="zalog"]','zalog']]){await go('money');await p.click(sel);await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===pg,W+': «'+pg+'» тугмаси ўз саҳифасини очади');}
+  await go('money');await p.evaluate(()=>{PAYF='all';PAYQ=''});await p.click('.pay-chips [data-payf="all"]');
+  const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');return r?r.textContent.split(' • ')[0]:''});
+  if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id},first));ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
+  await p.evaluate(()=>{PAYQ='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
  await b.close();srv.close();if(bad){console.log(bad+' та хато');process.exit(1)}console.log('Ҳаммаси ўтди')})().catch(e=>{console.error(e);process.exit(1)});
