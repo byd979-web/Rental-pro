@@ -57,6 +57,18 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');return r?r.textContent.split(' • ')[0]:''});
   if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id}),first);ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
   await p.evaluate(()=>{PAYQ='';PAYF='all'});
+  // 5) Молиявий ҳисоботлар
+  await go('reports');
+  const rp=await p.evaluate(()=>({h:(document.querySelector('.pay-h1')||{}).textContent||'',chips:[...document.querySelectorAll('.rep-chips [data-r]')].map(x=>x.dataset.r),svg:!!document.querySelector('.rep-svg'),objs:document.querySelectorAll('.rep-obj').length,xl:!!document.querySelector('.rep-ex [data-x="xlsx"]'),pdf:!!document.querySelector('.rep-ex [data-pdf]'),old:!!document.querySelector('[data-rep="d"]')&&!!document.querySelector('#repcal [data-f="rf"]')}));
+  ok(/Молиявий ҳисоботлар/.test(rp.h)&&rp.chips.join()==='0,6,m,q,y,a'&&rp.objs===2&&rp.xl&&rp.pdf&&rp.old,W+': «Молиявий ҳисоботлар»: 6 та давр, 2 та объект қатори, Excel ва PDF, эски ҳисоботлар жойида');
+  for(const k of ['0','6','m','q','y','a']){await go('reports');await p.click(`.rep-chips [data-r="${k}"]`);await p.waitForTimeout(150);
+   const r=await p.evaluate(k=>({on:document.querySelector(`.rep-chips [data-r="${k}"]`).classList.contains('on'),rf,rt,key:repKey()}),k);
+   ok(r.on&&r.key===k,W+': «'+k+'» даври танланди ('+(r.rf||'бошидан')+' — '+(r.rt||'бугун')+')');}
+  await go('reports');await p.click('.rep-chips [data-scroll="repcal"]');await p.waitForTimeout(700);
+  ok(await p.evaluate(()=>{const q=document.getElementById('repcal').getBoundingClientRect();return q.top<innerHeight&&q.bottom>0}),W+': «Календарь» сана танлашга олиб боради');
+  for(const [k,pg] of [['in','money'],['out','money']]){await go('reports');await p.click(`.rep-two [data-payf="${k}"]`);await p.waitForTimeout(150);const r=await p.evaluate(()=>({page,PAYF}));ok(r.page===pg&&r.PAYF===k,W+': «'+(k==='in'?'Жами тушум':'Жами харажат')+'» тўловлар рўйхатини очади');}
+  for(const pg of ['calendar','vehicles']){await go('reports');await p.click(`.rep-two [data-p="${pg}"]:not([data-payf])`);await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===pg,W+': ҳисоботдаги «'+pg+'» тугмаси ўз саҳифасини очади');}
+  await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
  await b.close();srv.close();if(bad){console.log(bad+' та хато');process.exit(1)}console.log('Ҳаммаси ўтди')})().catch(e=>{console.error(e);process.exit(1)});
