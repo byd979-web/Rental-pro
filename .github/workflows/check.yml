@@ -16,8 +16,8 @@ jobs:
       - name: Тугмалар олдин (v147) ва ҳозир
         run: |
           npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-          git fetch -q --depth=1 origin tag v147-before-redesign
-          git worktree add -q /tmp/v147 v147-before-redesign
+          git fetch -q --depth=1 origin dde14dd660722eb94eda1090e6923f324d5710b2
+          git worktree add -q /tmp/v147 dde14dd660722eb94eda1090e6923f324d5710b2
           mkdir -p /tmp/v147/tests && cp tests/buttons.js tests/fixture.js /tmp/v147/tests/
           for w in 390 1280; do
             node /tmp/v147/tests/buttons.js /tmp/v147 $w > /tmp/old$w.json
