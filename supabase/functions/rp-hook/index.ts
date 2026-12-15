@@ -1,0 +1,572 @@
+// Telegram webhook олдинги қатлам: бош админ юборган расм ва PDF дан (1) штраф скриншоти, (2) суғурта/ОСАГО/техкўрик ҳужжати, (3) «Signal» дастури скриншоти («244 кун»), (4) автомобиль техпаспортини (олд ва орқа томони) ўзи ёзади.
+// Ҳар бир ҳужжат (Signal скриншотидан ташқари) автонинг карточкасига (Ҳужжатлар) ҳам сақланади. Бошқа ҳамма нарса ўзгармасдан rp-bot га узатилади.
+// v15: ҳамма суғурта полислари (ОСАГО, КАСКО) → «Суғурта» (insuranceUntil). Техпаспорт орқа томони VIN бўйича уланади.
+// v16: орқа томонда қийин ўқилса ўнг ярмини кесиб қайта ўқийди; VIN ўқилмаса яқинда юборилган олд томон автосига сақлайди.
+// v17: техпаспортдан ТўЛИҚ маълумот: эгасининг Ф.И.Ш. (owner), ранги, манзили, ПИНФЛ, берилган/тугаш санаси, двигател, ёқилғи, қувват, вазн, ўринлар; авто аввал бор бўлса бўш майдонларни тўлдиради.
+// v18: олд томондаги сўз (масалан «AVTOMOTOTRANSPORT») VIN деб олинмайди; номда марка икки марта ёзилмайди («Byd Byd E2» → «Byd E2»);
+//      карточкадаги нотўғри VIN орқа томон уланишига халақит бермайди; олд томонни қайта юборса орқа томон унга уланади.
+// v19: штрафда чегирма ҳисоби (1–15 кун 50%, 16–30 кун 70%, кейин 100%, қарор санасидан) хабарда кўрсатилади;
+//      ҳайдовчи аниқ топилмаса (шу санада ижара йўқ ёки бир нечта) штраф needsCheck:true билан сақланади, ҳайдовчини иловада эгаси танлайди.
+// {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const BASE = Deno.env.get("SUPABASE_URL")!;
+const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
+const admin = createClient(BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+// deno-lint-ignore no-explicit-any
+type Doc = Record<string, any>;
+const esc = (t: unknown) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
+const money = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const dmy = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
+const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+const plusDays = (n: number) => new Date(Date.parse(today() + "T00:00:00Z") + n * 86400e3).toISOString().slice(0, 10);
+async function cfg(key: string) { const { data } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle(); return data?.value || ""; }
+let tok = "";
+async function token() { if (tok) return tok; tok = Deno.env.get("RP_BOT_TOKEN") || (await admin.rpc("rp_get_bot_token")).data || ""; return tok; }
+async function tg(method: string, body: Doc) {
+  const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return await r.json().catch(() => ({}));
+}
+
+const RU_M: Record<string, string> = { января: "01", февраля: "02", марта: "03", апреля: "04", мая: "05", июня: "06", июля: "07", августа: "08", сентября: "09", октября: "10", ноября: "11", декабря: "12" };
+const CYR2LAT: Record<string, string> = { "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "У": "Y", "Х": "X" };
+const normPlate = (s: unknown) => String(s || "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]).replace(/[^A-Z0-9]/g, "");
+function parseFine(raw: string) {
+  const t = String(raw || "").replace(/\s+/g, " ");
+  if (!/Сумма штрафа|Постановлени|Номер инвойса|Госномер|жарима|jarima/i.test(t)) return null;
+  const tl = t.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
+  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
+  if (!pm) return null;
+  const plate = pm.slice(1).join("");
+  const am = [...t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?(?:сум|сўм|so'm|som)/gi)].map((x) => +x[1].replace(/ /g, "")).filter((n) => n >= 1000);
+  if (!am.length) return null;
+  let date = "";
+  const d1 = t.match(/(\d{1,2}) (января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря) (\d{4})/i);
+  if (d1) date = `${d1[3]}-${RU_M[d1[2].toLowerCase()]}-${d1[1].padStart(2, "0")}`;
+  else { const d2 = t.match(/(\d{2})\.(\d{2})\.(\d{4})/); if (d2) date = `${d2[3]}-${d2[2]}-${d2[1]}`; }
+  const paid = /оплачено/i.test(t) && !/не оплачено|неоплачено/i.test(t);
+  const ref = (t.match(/\b\d{14}\b/) || [""])[0];
+  const art = (t.match(/(\d{3,4}, часть \d+)/) || ["", ""])[1];
+  const desc = ((t.match(/Описание нарушения (.*?)(?: Подробнее|$)/i) || [])[1] || "").slice(0, 90);
+  return { plate, amount: Math.max(...am), date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
+}
+
+// Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
+const BR = ["CHEVROLET", "DAEWOO", "RAVON", "KIA", "HYUNDAI", "TOYOTA", "LADA", "VAZ", "ISUZU", "BYD", "CHERY", "HAVAL", "JETOUR", "GEELY", "CHANGAN", "FORD", "HONDA", "NISSAN", "MERCEDES", "BMW", "AUDI", "VOLKSWAGEN", "LEXUS", "MAZDA", "MITSUBISHI", "RENAULT", "SKODA", "SUZUKI", "PEUGEOT", "OPEL", "TESLA", "JAC", "FAW", "GAZ", "UAZ", "LIFAN", "DONGFENG", "FOTON", "HOWO", "MAN", "SCANIA", "VOLVO", "HONGQI"];
+const MODELS = ["NEXIA", "LACETTI", "GENTRA", "COBALT", "SPARK", "MATIZ", "DAMAS", "LABO", "TRACKER", "ONIX", "MALIBU", "EQUINOX", "TAHOE", "TRAVERSE", "CAPTIVA", "EPICA", "ORLANDO", "TRAILBLAZER", "MONZA", "ACCENT", "ELANTRA", "SONATA", "TUCSON", "CERATO", "RIO", "SPORTAGE", "CAMRY", "COROLLA", "GRANTA", "VESTA", "NIVA"];
+const cap = (s: string) => s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_a, b, c) => b + c.toUpperCase());
+// VIN: 17 белги (I, O, Q йўқ). OCR кўпинча O→0, I→1 хато қилади — тузатиб текширамиз
+function findVin(upperFlat: string): string {
+  const noSp = upperFlat.replace(/[^A-Z0-9 ]/g, " ");
+  const digits = (x: string) => (x.match(/\d/g) || []).length;
+  const vr = noSp.match(/[A-HJ-NPR-Z0-9]{17}/g) || [];
+  const g = vr.find((x) => /[A-Z]/.test(x) && digits(x) >= 4); if (g) return g;
+  for (const tk of noSp.match(/[A-Z0-9]{17}/g) || []) {
+    if (digits(tk) < 4) continue; // оддий сўз (масалан «AVTOMOTOTRANSPORT») VIN эмас
+    const f = tk.replace(/[OQ]/g, "0").replace(/I/g, "1");
+    if (/[A-Z]/.test(f) && /\d/.test(f) && /^[A-HJ-NPR-Z0-9]{17}$/.test(f)) return f;
+  }
+  return "";
+}
+// Карточкадаги VIN ҳақиқийми (17 белги ва камида 6 та рақам); эски хато ўқилган сўзлар ҳисобга олинмайди
+const vinOk = (v: unknown) => { const x = String(v || "").toUpperCase(); return /^[A-HJ-NPR-Z0-9]{17}$/.test(x) && (x.match(/\d/g) || []).length >= 6; };
+// «Byd Byd E2» → «Byd E2»
+const dedupName = (n: unknown) => String(n || "").replace(/^(\S+)(\s+\1)+(?=\s|$)/i, "$1");
+// Рақамланган қатор («4. …») ни матндан олади
+function numLine(raw: string, n: number): string {
+  const U = String(raw || "").toUpperCase().replace(/[‘’`´]/g, "'");
+  const re = new RegExp("(?:^|\\n)[ \\t]*" + n + "[ \\t]?\\.[ \\t]*[-–]?[ \\t]*([^\\n]+)", "g");
+  const out: string[] = [];
+  for (const m of U.matchAll(re)) out.push(m[1].trim());
+  return out.join("\u0001");
+}
+const cleanTxt = (s: string) => s.replace(/[^A-Z0-9' .\-"«»,]/g, " ").replace(/\s+/g, " ").trim();
+const LABEL_RE = /MANZIL|ADDRESS|АДРЕС|RANGI|COLOUR|EGASI|OWNER|MODEL|DAVLAT|BERILGAN|STIR|JSH/;
+function firstGood(raw: string, n: number, ok: (s: string) => boolean): string {
+  for (const c of numLine(raw, n).split("\u0001")) { const s = cleanTxt(c); if (s && ok(s)) return s; }
+  return "";
+}
+function parseVehicle(text: string) {
+  const flat = String(text || "").toUpperCase().replace(/[‘’`´]/g, "'").replace(/\s+/g, " ");
+  const out: Doc = {};
+  let m = flat.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/);
+  if (m) out.plate = `${m[1]} ${m[2]} ${m[3]} ${m[4]}`;
+  else { m = flat.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/); if (m) out.plate = `${m[1]} ${m[2]} ${m[3]}`; }
+  const vn = findVin(flat); if (vn) out.vin = vn;
+  const dated = flat.replace(/\d{1,2}[./-]\d{1,2}[./-]\d{4}/g, " ");
+  const cy = new Date().getFullYear() + 1;
+  const lab = dated.match(/(?:YILI|YIL|ГОД|ВЫПУСК\w*|ISHLAB\s*CHIQ\w*)\D{0,25}((?:19|20)\d{2})\b/);
+  const any = [...dated.matchAll(/\b((?:19[89]\d|20[0-3]\d))\b/g)].map((x) => +x[1]).filter((y) => y <= cy);
+  if (lab && +lab[1] <= cy) out.year = +lab[1]; else if (any.length) out.year = any[0];
+  const toks = flat.replace(/[^A-Z0-9' -]/g, " ").split(/\s+/).filter(Boolean);
+  const bi = toks.findIndex((t) => BR.includes(t));
+  if (bi >= 0) {
+    const rest: string[] = [];
+    for (let j = bi + 1; j < toks.length && rest.length < 2; j++) { const t = toks[j]; if (t === toks[bi] && !rest.length) continue; if ((/^[A-Z][A-Z0-9-]{1,}$/.test(t) || /^\d{1,2}$/.test(t)) && !/^(DAVLAT|RAQAMI|MODEL|MARKA|RANGI|YILI)$/.test(t)) rest.push(t); else break; }
+    out.name = cap([toks[bi], ...rest].join(" "));
+  } else {
+    const mi = toks.findIndex((t) => MODELS.includes(t));
+    if (mi >= 0) out.name = cap(toks.slice(mi, mi + 2).filter((t, k) => k === 0 || /^[A-Z0-9-]{1,4}$/.test(t)).join(" "));
+  }
+  const rest2 = flat.replace(out.plate || "§", "").replace(out.vin || "§", "");
+  const tp = rest2.match(/\b([A-Z]{2,3}) ?(\d{6,7})\b/); if (tp) out.techpass = tp[1] + " " + tp[2];
+  const isDoc = /TEXPASPORT|TECHPASSPORT|ТЕХПАСПОРТ|ТЕХНИЧЕСКИЙ ПАСПОРТ|VIN|КУЗОВ|KUZOV|TRANSPORT VOSITASI/.test(flat) || /AVTOMOTOTRANSPORT|TRANSPORT VOSITAS|VEHICLE LICEN/.test(flat);
+  // Тўлиқ маълумот: 2-модел, 3-ранги, 4-эгаси (Ф.И.Ш.), 5-манзил, 6-берилган/муддат, 8-ПИНФЛ/СТИР
+  const mf = firstGood(text, 2, (s) => s.length >= 4 && !LABEL_RE.test(s) && !/^\d/.test(s)); if (mf) out.modelFull = mf;
+  // Ном 2-қатордан (модель) олинади: марка такрорланмайди, бошқа қатордаги сўз (масалан вилоят номи) қўшилмайди
+  if (mf) { const mt = mf.split(" "); const b2 = mt.findIndex((t) => BR.includes(t)); if (b2 >= 0) { const r2: string[] = []; for (const t of mt.slice(b2 + 1)) { if (r2.length >= 2) break; if (t === mt[b2] || t === "EV") continue; if (/^[A-Z][A-Z0-9-]{1,}$/.test(t) || /^\d{1,2}$/.test(t)) r2.push(t); else break; } out.name = cap([mt[b2], ...r2].join(" ")); } }
+  const col = firstGood(text, 3, (s) => /^[A-Z' ]{3,30}$/.test(s) && !LABEL_RE.test(s)); if (col) out.color = cap(col);
+  const own = firstGood(text, 4, (s) => s.length >= 5 && !LABEL_RE.test(s) && !/\d{2}\.\d{2}\.\d{4}/.test(s) && /[A-Z]{3}/.test(s)); if (own) out.owner = cap(own);
+  const U5 = String(text || "").toUpperCase().replace(/[‘’`´]/g, "'");
+  const a5 = U5.match(/(?:^|\n)[ \t]*5[ \t]?\.[ \t]*([\s\S]*?)(?=\n[ \t]*6[ \t]?\.|$)/);
+  if (a5) { const ad = cleanTxt(a5[1].replace(/\n/g, " ")); if (ad.length >= 8 && !/MANZILI|ADDRESS|АДРЕС/.test(ad.slice(0, 12))) out.ownerAddress = cap(ad.slice(0, 160)); }
+  const d6 = U5.match(/(?:^|\n)[ \t]*6[ \t]?\.[ \t]*(\d{2})[.,](\d{2})[.,](\d{4})[\s\S]{0,40}?(\d{2})[.,](\d{2})[.,](\d{4})/);
+  if (d6) { out.techIssued = `${d6[3]}-${d6[2]}-${d6[1]}`; out.techUntil = `${d6[6]}-${d6[5]}-${d6[4]}`; }
+  const pf = U5.match(/(?:^|\n)[ \t]*8[ \t]?\.[ \t]*(\d{9,14})/) || U5.match(/\b(\d{14})\b/); if (pf) out.ownerPinfl = pf[1];
+  return out.plate && (out.vin || out.techpass || isDoc) && !/\d ?(СУМ|СЎМ|SO'M)\b/.test(flat) ? out : null;
+}
+// Техпаспортнинг орқа томони: рақам йўқ, лекин VIN / кузов / двигател матнлари бор
+const BACK_RE = /KUZOV|SHASSI|DVIGATEL|НОМЕР КУЗОВА|НОМЕР ДВИГАТЕЛЯ|ISHLAB CH|ГОД ВЫПУСКА|ALOHIDA BELGILAR|YUKSIZ VAZNI|TO'LA VAZNI|MASS OF THE VEHICLE|ENGINE NUMBER/;
+const backFlat = (raw: string) => String(raw || "").toUpperCase().replace(/[‘’`´]/g, "'").replace(/\s+/g, " ");
+function looksBack(raw: string) { const f = backFlat(raw); return BACK_RE.test(f) && !/\d ?(СУМ|СЎМ|SO'M)\b/.test(f); }
+function parseTechBack(raw: string) {
+  const flat = backFlat(raw);
+  if (!BACK_RE.test(flat)) return null;
+  if (/\d ?(СУМ|СЎМ|SO'M)\b/.test(flat)) return null;
+  const vin = findVin(flat);
+  const tps = [...flat.matchAll(/\b([A-Z]{2,3}) ?(\d{6,7})\b/g)].filter((x) => x[0].replace(/ /g, "") !== vin);
+  const tp = tps.find((x) => x[1].length === 3 && x[2].length === 7) || tps[0];
+  const techpass = tp ? tp[1] + " " + tp[2] : "";
+  const dated = flat.replace(/\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}/g, " ");
+  const cy = new Date().getFullYear() + 1;
+  const ym = dated.match(/(?:^|\D)((?:19[89]\d|20[0-3]\d))(?=\D)/);
+  if (!vin && !techpass) return null;
+  const kg = (s: string) => { const x = s.match(/(\d[\d ]{2,6})[.,]\d{2}/) || s.match(/\b(\d{3,5})\b/); return x ? +x[1].replace(/ /g, "") : 0; };
+  const typ = firstGood(raw, 10, (s) => /^[A-Z' ]{3,30}$/.test(s) && !LABEL_RE.test(s));
+  const eng = firstGood(raw, 14, (s) => /^[A-Z0-9]{6,20}$/.test(s.replace(/ /g, "")) && /\d/.test(s)).replace(/ /g, "");
+  const pow = firstGood(raw, 15, (s) => /^\d{2,4}$/.test(s));
+  const fuel = firstGood(raw, 16, (s) => /^[A-Z' ]{3,20}$/.test(s));
+  const seats = firstGood(raw, 17, (s) => /^\d{1,2}$/.test(s));
+  const m12 = firstGood(raw, 12, (s) => kg(s) >= 500), m13 = firstGood(raw, 13, (s) => kg(s) >= 300);
+  const yr9 = firstGood(raw, 9, (s) => /^(19[89]\d|20[0-3]\d)$/.test(s));
+  const year = yr9 ? +yr9 : (ym && +ym[1] <= cy ? +ym[1] : 0);
+  return { vin, techpass, year, bodyType: typ ? cap(typ) : "", engine: eng, power: pow, fuel: fuel ? cap(fuel) : "", seats, massFull: m12 ? kg(m12) : 0, massEmpty: m13 ? kg(m13) : 0 };
+}
+
+// «Signal» дастури скриншоти: «244 кун Суғурта», «2216 кун Техкўрик», «Тонировка муддати ўтган» → кунни бугунга қўшиб санани ҳисоблайди
+function parseSignal(raw: string) {
+  const flat = String(raw || "").toUpperCase().replace(/[‘’`´ʻʼ]/g, "'").replace(/\s+/g, " ");
+  const LB: [string, RegExp][] = [["insuranceUntil", /SUG'?URTA|SUG'?U?RTA/], ["inspectionUntil", /TEXKO'?RIK|TEXKORIK|TEXOSMOTR/], ["tintUntil", /TONIROVKA|TONIROVK|TONIROV/]];
+  const found = LB.map(([k, re]) => ({ k, i: flat.search(re), re })).filter((x) => x.i >= 0);
+  if (found.length < 2 || !/KUN|MUDDATI/.test(flat)) return null;
+  const tl = flat.replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
+  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
+  if (!pm) return null;
+  const plate = pm.slice(1).join("");
+  const res: Record<string, number | "exp"> = {};
+  for (const f of found) {
+    const a = flat.match(new RegExp("(\\d{1,5}) ?KUN\\s*" + f.re.source));
+    if (a) { res[f.k] = +a[1]; continue; }
+    if (new RegExp(f.re.source + "\\s*(?:MUDDATI|\\d{1,5} ?KUN)").test(flat)) { const b = flat.match(new RegExp(f.re.source + "\\s*(\\d{1,5}) ?KUN")); res[f.k] = b ? +b[1] : "exp"; }
+  }
+  const missing = found.filter((f) => !(f.k in res));
+  if (missing.length) {
+    const toks = [...flat.matchAll(/(\d{1,5}) ?KUN|MUDDATI O'?T?GAN/g)].map((x) => (x[1] ? +x[1] : "exp") as number | "exp");
+    const ordered = [...found].sort((a, b) => a.i - b.i);
+    if (toks.length === ordered.length) ordered.forEach((f, n) => { if (!(f.k in res)) res[f.k] = toks[n]; });
+  }
+  if (!Object.keys(res).length) return null;
+  const fields: Record<string, string> = {};
+  for (const [k, v] of Object.entries(res)) fields[k] = v === "exp" ? plusDays(-1) : plusDays(v);
+  const veh = parseVehicle(raw) || {};
+  const tp = tl.match(/\b([A-Z]{3}) ?(\d{7})\b/);
+  return { plate, fields, expired: Object.entries(res).filter(([, v]) => v === "exp").map(([k]) => k), name: veh.name || "", techpass: tp ? tp[1] + " " + tp[2] : veh.techpass || "", year: veh.year };
+}
+
+// Суғурта / ОСАГО / техкўрик ҳужжати: тури, санаси ва муддатидан тугашини ўзи ҳисоблайди
+const addMonths = (d: string, n: number) => { const x = new Date(d + "T00:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
+const MN = (s: string) => { const p = s.slice(0, 3); const m: Record<string, number> = { ЯНВ: 1, YAN: 1, ФЕВ: 2, FEV: 2, МАР: 3, MAR: 3, АПР: 4, APR: 4, МАЙ: 5, МАЯ: 5, MAY: 5, АВГ: 8, AVG: 8, СЕН: 9, SEN: 9, ОКТ: 10, OKT: 10, НОЯ: 11, NOY: 11, ДЕК: 12, DEK: 12 }; if (p === "ИЮН" || s.startsWith("IYUN")) return 6; if (p === "ИЮЛ" || s.startsWith("IYUL")) return 7; return m[p] || 0; };
+const MONTH_RE = /[«"“]?\s*(\d{1,2})\s*[»"”]?\s*(ЯНВ\w*|ФЕВ\w*|МАР\w*|АПР\w*|МАЙ|МАЯ|ИЮН\w*|ИЮЛ\w*|АВГ\w*|СЕН\w*|ОКТ\w*|НОЯ\w*|ДЕК\w*|YAN\w*|FEV\w*|MART|APR\w*|MAY|IYUN\w*|IYUL\w*|AVG\w*|SEN\w*|OKT\w*|NOY\w*|DEK\w*)\W{0,3}(\d{4})/g;
+function parsePolicy(raw: string) {
+  const flat0 = String(raw || "").toUpperCase().replace(/[‘’`´ʻʼ]/g, "'").replace(/\s+/g, " ");
+  if (/ТЕХНИЧЕСКИЙ ПАСПОРТ|TEXNIK PASPORT|TECHPASSPORT|TEXPASPORT|ТЕХПАСПОРТ|DAVLAT RAQAM BELGISI/.test(flat0) && !/SUG'URTA POLISI|СТРАХОВОЙ ПОЛИС|OSAGO/.test(flat0)) return null;
+  const flat = flat0.replace(/(?<=\d[./-]?)[OО](?=[./-]?\d)|(?<=\d)[OО](?=\d)/g, "0").replace(/(?<=\d)[IL](?=[./-]?\d)/g, "1");
+  const kind = /ТЕХНИЧЕСК\w* ОСМОТР|ТЕХОСМОТР|ДИАГНОСТИЧЕСК\w* КАРТ|ТЕХНИК\w* К[ЎУ]РИК|ТЕХКЎРИК|КЎРИК|TEXNIK K[O'Ő]*RIK|KO'RIK|TEXOSMOTR/.test(flat) ? "inspectionUntil"
+    : /ОСАГО|OSAGO|ГРАЖДАНСК\w+ ОТВЕТСТВЕНН|FUQAROLIK|ЖАВОБГАРЛИК|МАЖБУРИЙ|MAJBURIY|СТРАХОВ|STRAXOV|SUG'URTA|СУҒУРТА|СУГУРТА|КАСКО|KASKO|ПОЛИС|POLIS|ПОЛИСИ|E-OSGO|OSGO/.test(flat) ? "insuranceUntil" : null;
+  if (!kind) return null;
+  const tl = flat.replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
+  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
+  const plate = pm ? pm.slice(1).join("") : "";
+  const dts: string[] = [];
+  for (const x of flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 2020 && y <= 2045 && +x[2] >= 1 && +x[2] <= 12 && +x[1] >= 1 && +x[1] <= 31) dts.push(`${x[3]}-${x[2]}-${x[1]}`); }
+  for (const x of flat.matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) { const y = +x[1]; if (y >= 2020 && y <= 2045) dts.push(x[0]); }
+  for (const x of flat.matchAll(MONTH_RE)) { const mo = MN(x[2]); const y = +x[3]; if (mo && y >= 2020 && y <= 2045 && +x[1] >= 1 && +x[1] <= 31) dts.push(`${x[3]}-${String(mo).padStart(2, "0")}-${x[1].padStart(2, "0")}`); }
+  const dates = [...new Set(dts)].sort();
+  const lab = flat.match(/(?:\bПО\b|\bДО\b|GACHA|ГАЧА|ГАЧ|ДЕЙСТВУЕТ ДО|СРОК ДЕЙСТВИЯ[^0-9]{0,30}ПО)\W{0,6}(\d{2})[./-](\d{2})[./-](\d{4})/);
+  const tm = flat.match(/(\d{1,2}) ?(МЕСЯЦ\w*|МЕС\b|OY\b|ОЙ\b|OYLIK|ГОД\w*|ЛЕТ\b|YIL\w*|ЙИЛ\w*)/);
+  let months = 0;
+  if (tm) { months = +tm[1]; if (/ГОД|ЛЕТ|YIL|ЙИЛ/.test(tm[2])) months *= 12; if (months < 1 || months > 60) months = 0; }
+  else if (/\b1 ?ГОД|ГОДОВ|BIR YIL|1 ?ЙИЛ/.test(flat)) months = 12;
+  let until = "", note = "";
+  if (lab) until = `${lab[3]}-${lab[2]}-${lab[1]}`;
+  else if (dates.length >= 2) until = dates[dates.length - 1];
+  else if (dates.length === 1) {
+    const d = dates[0];
+    if (months) { until = addMonths(d, months); note = `бошланиш ${dmy(d)} + ${months} ой`; }
+    else if (d <= today()) { until = addMonths(d, 12); note = `бошланиш ${dmy(d)} + 12 ой (тахминий)`; }
+    else until = d;
+  }
+  return { kind, plate, until, note, flat: tl };
+}
+
+async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<string> {
+  const key = Deno.env.get("OCR_SPACE_KEY") || (await cfg("ocr_key")) || "helloworld";
+  const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
+  const fd = new FormData();
+  fd.append("apikey", key); fd.append("OCREngine", engine); fd.append("scale", "true"); fd.append("isOverlayRequired", "false"); fd.append("filetype", ext);
+  fd.append("file", new Blob([bytes], { type: ext === "pdf" ? "application/pdf" : (mime || "image/jpeg") }), `check.${ext}`);
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 40000);
+  try {
+    const r = await fetch("https://api.ocr.space/parse/image", { method: "POST", body: fd, signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (j.IsErroredOnProcessing || !j.ParsedResults) return "";
+    return (j.ParsedResults as { ParsedText: string }[]).map((x) => x.ParsedText).join("\n");
+  } catch { return ""; } finally { clearTimeout(to); }
+}
+// Расм катта бўлса (OCR лимити 1 МБ) — кичрайтириб JPEG қиламиз (кутубхона фақат керак бўлганда юкланади)
+async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: string }> {
+  if (bytes.length <= 900000 || /pdf/.test(mime)) return { bytes, mime };
+  try {
+    const { Image } = await import("npm:imagescript@1.3.0");
+    let img = await Image.decode(bytes);
+    for (const w of [1800, 1400, 1100]) {
+      if (img.width > w) img = img.resize(w, Image.RESIZE_AUTO);
+      const out = await img.encodeJPEG(82);
+      if (out.length <= 900000) return { bytes: out, mime: "image/jpeg" };
+    }
+  } catch (e) { console.error("resize", e); }
+  return { bytes, mime };
+}
+// Орқа томон учун: қийматлар ўнг томонда, фонида нақш бор. Ўнг ~64% ни кесиб, 2 хил кўринишда (оддий ва қора-оқ контрастли) қайтарамиз
+async function enhanceVariants(bytes: Uint8Array): Promise<{ bytes: Uint8Array; mime: string }[]> {
+  const out: { bytes: Uint8Array; mime: string }[] = [];
+  try {
+    const { Image } = await import("npm:imagescript@1.3.0");
+    const img = await Image.decode(bytes);
+    const x0 = Math.floor(img.width * 0.36);
+    for (const strong of [true, false]) {
+      let c = img.clone().crop(x0, 0, img.width - x0, img.height);
+      if (c.width > 1500) c = c.resize(1500, Image.RESIZE_AUTO); else if (c.width < 900) c = c.resize(1200, Image.RESIZE_AUTO);
+      if (strong) {
+        const d = c.bitmap; const n = d.length / 4; const g = new Float32Array(n);
+        for (let i = 0; i < n; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+        const s = Array.from(g).sort((a, b) => a - b);
+        const lo = s[Math.floor(n * 0.02)], hi = s[Math.floor(n * 0.9)];
+        for (let i = 0; i < n; i++) {
+          let v = (g[i] - lo) / ((hi - lo) || 1); v = Math.max(0, Math.min(1, v));
+          v = v < 0.45 ? 0 : v > 0.75 ? 1 : (v - 0.45) / 0.3;
+          const o = Math.round(v * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = o; d[i * 4 + 3] = 255;
+        }
+      }
+      let enc = await c.encodeJPEG(85);
+      if (enc.length > 900000) { c = c.resize(1100, Image.RESIZE_AUTO); enc = await c.encodeJPEG(80); }
+      if (enc.length <= 1000000) out.push({ bytes: enc, mime: "image/jpeg" });
+    }
+  } catch (e) { console.error("enhance", e); }
+  return out;
+}
+async function uidOf(tgId: string): Promise<string | null> {
+  const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  for (const x of data?.users || []) if (x.email === `tg${tgId}@users.rentalpro.app`) return x.id;
+  return null;
+}
+async function userDocs(uid: string, colls: string[]) {
+  const { data: docs } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", colls);
+  const all = (docs || []) as { coll: string; id: string; data: Doc }[];
+  return (c: string) => all.filter((r) => r.coll === c && !r.data?.void).map((r) => ({ ...r.data, id: r.id }));
+}
+// Штраф чегирмаси (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, 31-кундан 100%. Кун қарор санасидан, қарор куни = 1-кун.
+function fineCalc(date: string, amount: number, on: string) {
+  const base = Math.round(+amount || 0), r = Math.round((Date.parse(on) - Date.parse(date || on)) / 864e5), day = (r > 0 ? r : 0) + 1;
+  const pct = day <= 15 ? 50 : day <= 30 ? 70 : 100, end = pct === 50 ? 15 : pct === 70 ? 30 : 0;
+  const last = end && !isNaN(Date.parse(date)) ? new Date(Date.parse(date) + (end - 1) * 864e5).toISOString().slice(0, 10) : "";
+  return { base, day, pct, pay: Math.round(base * pct / 100), last, left: end ? end - day + 1 : 0 };
+}
+function fineLine(date: string, amount: number, on: string) {
+  const c = fineCalc(date, amount, on);
+  if (c.pct === 50) return `💡 Ҳозир 50% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)} гача, ${c.left} кун қолди)`;
+  if (c.pct === 70) return `💡 50% чегирма муддати ўтган. Ҳозир 70% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)} гача, ${c.left} кун қолди)`;
+  return `⚠️ Чегирма муддати ўтган, тўлиқ сумма тўланади: <b>${money(c.base)} сўм</b>`;
+}
+async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>) {
+  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const live = await userDocs(uid, ["vehicles", "rentals", "fines"]);
+  const T = today();
+  const date = f.date && f.date <= T ? f.date : T;
+  const v = live("vehicles").find((x) => normPlate(x.plate) === normPlate(f.plate));
+  const head = `🚨 <b>Штраф</b> · ${esc(f.plate)}\nСумма: <b>${money(f.amount)} сўм</b>\nСана: ${dmy(date)}${f.paid ? "\nҲолати: тўланган" : ""}${f.ref ? "\nРақам: <code>" + esc(f.ref) + "</code>" : ""}`;
+  if (!v) return say(head + "\n\n⚠️ Бу давлат рақами автоларингиз рўйхатида йўқ, шунинг учун иловага ёзилмади.");
+  const dup = live("fines").find((r) => (f.ref && r.ref === f.ref) || (r.vehicle === v.id && r.date === date && +r.amount === f.amount));
+  if (dup) return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
+  const rs = live("rentals").filter((r) => r.vehicle === v.id && r.from <= date && (r.daily ? (!r.end || r.end >= date) : (r.to || "9") >= date));
+  const names = [...new Set(rs.map((r) => String(r.tenant || "").trim()).filter(Boolean))];
+  const driverName = names.length === 1 ? names[0] : "";
+  const needsCheck = !driverName;
+  const id = "f_" + (f.ref || crypto.randomUUID().slice(0, 8));
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), created: T, ref: f.ref, src: "bot" } });
+  const who = driverName ? `Ҳайдовчи: <b>${esc(driverName)}</b>` : `Ҳайдовчи: ⚠️ <b>аниқ эмас</b> (${names.length > 1 ? "шу санада " + names.length + " та ижара бор: " + names.map(esc).join(", ") : "шу санада ижара йўқ"}).\nИловада Авто → Штрафлар бўлимида «⚠️ Текшириш керак» белгиси бор, ҳайдовчини ўзингиз танланг.`;
+  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}\n${who}${f.paid ? "" : "\n\n" + fineLine(date, f.amount, T)}`);
+}
+const vidFor = (plate: string) => "v_" + normPlate(plate).toLowerCase();
+// Техпаспорт олд томонидан олинган майдонлар
+const FRONT_KEYS = ["owner", "color", "modelFull", "ownerAddress", "techIssued", "techUntil", "ownerPinfl"];
+function frontLines(p: Doc): string {
+  const L: string[] = [];
+  L.push(`Егаси (кимнинг номида): <b>${p.owner ? esc(p.owner) : "⚠️ ўқилмади"}</b>`);
+  if (p.ownerPinfl) L.push(`ПИНФЛ/СТИР: <code>${esc(p.ownerPinfl)}</code>`);
+  if (p.ownerAddress) L.push(`Манзил: ${esc(p.ownerAddress)}`);
+  if (p.color) L.push(`Ранги: ${esc(p.color)}`);
+  if (p.modelFull) L.push(`Модель: ${esc(p.modelFull)}`);
+  if (p.techIssued) L.push(`Техпаспорт берилган: ${dmy(p.techIssued)}${p.techUntil ? ", муддати " + dmy(p.techUntil) : ""}`);
+  return L.join("\n");
+}
+async function saveVehicle(uid: string, chat: number, p: Doc) {
+  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const live = await userDocs(uid, ["vehicles"]);
+  const head = `🚗 <b>Техпаспорт ўқилди</b>\nНоми: <b>${esc(p.name || "ўқилмади")}</b>\nРақами: <b>${esc(p.plate)}</b>${p.year ? "\nЙили: " + p.year : ""}${p.vin ? "\nVIN: <code>" + esc(p.vin) + "</code>" : ""}${p.techpass ? "\nТехпаспорт: " + esc(p.techpass) : ""}\n${frontLines(p)}`;
+  const extra: Doc = {}; for (const k of FRONT_KEYS) if (p[k]) extra[k] = p[k];
+  const dup = live("vehicles").find((x) => normPlate(x.plate) === normPlate(p.plate) || (p.vin && x.vin === p.vin));
+  if (dup) {
+    const { id: did, ...dd } = dup;
+    const upd: Doc = { ...dd };
+    for (const k of FRONT_KEYS) if (p[k]) upd[k] = p[k];
+    if (p.vin && !vinOk(dd.vin)) upd.vin = p.vin;
+    else if (dd.vin && !vinOk(dd.vin)) upd.vin = "";
+    if (p.techpass && !dd.techpass) upd.techpass = p.techpass;
+    if (p.year && !dd.year) upd.year = String(p.year);
+    if (p.name && (!dd.name || /Номи киритилмаган/.test(String(dd.name)))) upd.name = p.name;
+    else if (dd.name && dedupName(dd.name) !== dd.name) upd.name = dedupName(dd.name);
+    await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: did, data: upd });
+    return say(head + `\n\n✅ Бу авто аввал бор эди (${esc(dup.name)} ${esc(dup.plate)}), маълумотлари янгиланди/тўлдирилди. Янги авто қўшилмади.`);
+  }
+  const id = vidFor(p.plate);
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id, data: { name: p.name || "Номи киритилмаган", plate: p.plate, year: p.year ? String(p.year) : "", vin: p.vin || "", techpass: p.techpass || "", status: "Бўш", created: Date.now(), src: "bot", ...extra } }, { ignoreDuplicates: true });
+  return say(head + "\n\n✅ <b>Иловага қўшилди</b> (Авто). VIN, йил, двигател каби маълумотлар орқа томонидан тўлади, уни ҳам юборинг. Нархи ва пробегини иловада тўлдиринг.");
+}
+const KIND_UZ: Record<string, string> = { insuranceUntil: "Суғурта", inspectionUntil: "Техкўрик", tintUntil: "Тонировка" };
+async function saveSignal(uid: string, chat: number, s: NonNullable<ReturnType<typeof parseSignal>>) {
+  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const live = await userDocs(uid, ["vehicles"]);
+  const v = live("vehicles").find((x) => normPlate(x.plate) === normPlate(s.plate));
+  const lines = Object.entries(s.fields).map(([k, d]) => `• ${KIND_UZ[k]}: <b>${dmy(d)}</b>${s.expired.includes(k) ? " (муддати ўтган)" : ""}`).join("\n");
+  const plate = s.plate.replace(/^(\d{2})([A-Z])(\d{3})([A-Z]{2})$/, "$1 $2 $3 $4");
+  if (v) {
+    const { id: vid, ...data } = v;
+    await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: { ...data, ...s.fields, ...(!data.techpass && s.techpass ? { techpass: s.techpass } : {}) } });
+    return say(`📋 <b>Дастур скриншоти ўқилди</b>\n${esc(v.name)} ${esc(v.plate)}\n${lines}\n\n✅ Иловага ёзилди. Саналар «кун қолди» дан ҳисобланди (бугун + кун), шундан бир кунга фарқ бўлиши мумкин.`);
+  }
+  const id = vidFor(plate);
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id, data: { name: s.name || "Номи киритилмаган", plate, year: s.year ? String(s.year) : "", techpass: s.techpass || "", status: "Бўш", created: Date.now(), src: "bot", ...s.fields } });
+  return say(`🚗 <b>Янги авто қўшилди</b>\n${esc(s.name || "номи ўқилмади")} ${esc(plate)}${s.techpass ? "\nТехпаспорт: " + esc(s.techpass) : ""}\n${lines}\n\n✅ Иловага ёзилди (Авто). Саналар «кун қолди» дан ҳисобланди.`);
+}
+const lev1 = (a: string, b: string) => { if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i + 1), y = b.slice(i + 1); return a.length === b.length ? x === y : a.length > b.length ? x === b.slice(i) : a.slice(i) === y; };
+async function savePolicy(uid: string, chat: number, p: NonNullable<ReturnType<typeof parsePolicy>>, rawText: string) {
+  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const live = await userDocs(uid, ["vehicles"]);
+  const cars = live("vehicles");
+  const compact = p.flat.replace(/[^A-Z0-9]/g, "");
+  let v = cars.find((x) => normPlate(x.plate).length >= 6 && compact.includes(normPlate(x.plate)));
+  if (!v && p.plate) { const np = normPlate(p.plate); const near = cars.filter((x) => lev1(normPlate(x.plate), np)); if (near.length === 1) v = near[0]; }
+  const plateShown = v ? v.plate : p.plate;
+  const head = `📋 <b>${KIND_UZ[p.kind]}</b> ҳужжати ўқилди${p.until ? "\nТугаш санаси: <b>" + dmy(p.until) + "</b>" + (p.note ? " (" + esc(p.note) + ")" : "") : ""}${plateShown ? "\nРақами: " + esc(plateShown) : ""}`;
+  const snip = esc(String(rawText || "").replace(/\s+/g, " ").slice(0, 350));
+  if (!p.until) return say(head + `\n\n⚠️ Санани ўқий олмадим, иловага ёзилмади. Расмни «Файл» сифатида (сиқилмаган ҳолда) юборинг, ёруғ, ҳужжат тўлиқ кўринсин.\n\nЎқилган матн:\n<i>${snip || "бўш"}</i>`);
+  if (!v) return say(head + `\n\n⚠️ Автоларингиз орасидан мос рақам топилмади${p.plate ? "" : " (ҳужжатда рақам ўқилмади)"}. Расмни яқинроқдан қайта юборинг ёки аввал техпаспортни юборинг.`);
+  const { id: vid, ...data } = v;
+  const rest: Doc = { ...data, [p.kind]: p.until };
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: rest });
+  return say(head + `\n\n✅ <b>${esc(v.name)} ${esc(v.plate)}</b> учун иловага ёзилди. Тугашидан 14 кун олдин иловада сариқ, ўтса қизил кўрсатилади. Санани текширинг.`);
+}
+
+// Яқин вақтда (90 дақиқа) юборилган техпаспорт ОЛД томони қайси автога сақланган бўлса, ўшани қайтаради
+async function lastFrontCar(uid: string, cars: Doc[]): Promise<Doc | undefined> {
+  const { data } = await admin.from("rp_docs").select("data").eq("user_id", uid).eq("coll", "documents");
+  const lim = Date.now() - 90 * 60e3;
+  const c = ((data || []) as { data: Doc }[]).map((r) => r.data).filter((d) => d && !d.void && d.src === "bot" && d.kind === "Техпаспорт" && +d.ts > lim && String(d.link || "").startsWith("v:")).sort((a, b) => +b.ts - +a.ts)[0];
+  if (!c) return undefined;
+  return cars.find((x) => "v:" + x.id === c.link);
+}
+
+// Техпаспортнинг орқа томонини VIN / техпаспорт рақами бўйича автога улаймиз; топилмаса — яқинда юборилган олд томон автосига
+async function saveTechBack(uid: string, chat: number, tb: NonNullable<ReturnType<typeof parseTechBack>>, compact: string, orig: Uint8Array, mime: string) {
+  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
+  const tpc = normPlate(tb.techpass);
+  let v = cars.find((x) => (tb.vin && vinOk(x.vin) && String(x.vin).toUpperCase() === tb.vin) || (tpc && x.techpass && normPlate(x.techpass) === tpc) || (vinOk(x.vin) && compact.includes(String(x.vin).toUpperCase())) || (tpc && tpc.length >= 8 && x.techpass && compact.includes(normPlate(x.techpass))));
+  let guessed = false;
+  if (!v) {
+    let g = await lastFrontCar(uid, cars);
+    if (!g) { await new Promise((r) => setTimeout(r, 6000)); g = await lastFrontCar(uid, (await userDocs(uid, ["vehicles"]))("vehicles")); }
+    if (g && !(vinOk(g.vin) && tb.vin && String(g.vin).toUpperCase() !== tb.vin)) { v = g; guessed = true; }
+  }
+  const info = [
+    tb.vin ? "VIN: <code>" + esc(tb.vin) + "</code>" : "VIN: ⚠️ ўқилмади",
+    tb.techpass ? "Техпаспорт рақами: " + esc(tb.techpass) : "",
+    tb.year ? "Йили: " + tb.year : "",
+    tb.bodyType ? "Тури: " + esc(tb.bodyType) : "",
+    tb.engine ? "Двигател №: <code>" + esc(tb.engine) + "</code>" : "",
+    tb.power ? "Қуввати: " + esc(tb.power) : "",
+    tb.fuel ? "Ёқилғи: " + esc(tb.fuel) : "",
+    tb.massFull ? "Тўла вазни: " + tb.massFull + " кг" : "",
+    tb.massEmpty ? "Юксиз вазни: " + tb.massEmpty + " кг" : "",
+    tb.seats ? "Ўринлар: " + esc(tb.seats) : "",
+  ].filter(Boolean).join("\n");
+  if (!v) { await say(`📄 <b>Техпаспортнинг орқа томони</b>\n${info}\n\n⚠️ Бу VIN/рақамда авто топилмади. Аввал техпаспортнинг олд томонини (давлат рақами билан) юборинг, кейин орқа томонини.`); return; }
+  const { id: vid, ...data } = v;
+  const upd: Doc = { ...data };
+  if (!vinOk(data.vin) && tb.vin) upd.vin = tb.vin;
+  if (!data.techpass && tb.techpass) upd.techpass = tb.techpass;
+  if (data.name && dedupName(data.name) !== data.name) upd.name = dedupName(data.name);
+  if (!data.year && tb.year) upd.year = String(tb.year);
+  for (const k of ["bodyType", "engine", "power", "fuel", "seats", "massFull", "massEmpty"] as const) if (tb[k] && !data[k]) upd[k] = tb[k];
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: upd });
+  await say(`📄 <b>Техпаспортнинг орқа томони</b> — ${esc(v.name)} ${esc(v.plate)}\n${info}\n\n✅ Авто карточкасига уланди${guessed ? " (яқинда юборилган олд томон бўйича)" : ""}.${tb.vin ? "" : "\n⚠️ VIN ўқилмади, иловада қўлда киритинг."}`);
+  await attachToCar(uid, chat, String(v.plate), compact, "Техпаспорт (орқа)", orig, mime);
+}
+// Орқа томондан ҳеч нарса ўқилмаса: расмни яқинда юборилган олд томон автосига сақлаймиз
+async function saveBackNoData(uid: string, chat: number, orig: Uint8Array, mime: string) {
+  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  let cars = (await userDocs(uid, ["vehicles"]))("vehicles");
+  let v = await lastFrontCar(uid, cars);
+  if (!v) { await new Promise((r) => setTimeout(r, 7000)); cars = (await userDocs(uid, ["vehicles"]))("vehicles"); v = await lastFrontCar(uid, cars); }
+  if (!v) { await say("📄 Техпаспортнинг орқа томонидан VIN ўқилмади ва қайси автога тегишли эканини аниқлаб бўлмади. Аввал олд томонини (давлат рақами кўринадиган), кейин орқасини юборинг."); return; }
+  await say(`📄 <b>Орқа томон:</b> VIN ўқилмади (расм аниқ эмас). Яқинда юборилган олд томон бўйича <b>${esc(v.name)} ${esc(v.plate)}</b> карточкасига сақлайман.\n⚠️ VIN ни иловада қўлда киритинг ёки орқа томонини ёруғроқ жойда «Файл» сифатида қайта юборинг.`);
+  await attachToCar(uid, chat, String(v.plate), "", "Техпаспорт (орқа)", orig, mime);
+}
+
+// Расмни/PDF ни автонинг карточкасига (Ҳужжатлар) сақлаш: Storage rp-files/<uid>/<id> + rp_docs documents {link:'v:<авто>'}
+async function attachToCar(uid: string, chat: number, plate: string, compactText: string, kind: string, bytes: Uint8Array, mime: string) {
+  try {
+    const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
+    const np = normPlate(plate);
+    let v = np ? cars.find((x) => normPlate(x.plate) === np) : undefined;
+    if (!v && compactText) v = cars.find((x) => normPlate(x.plate).length >= 6 && compactText.includes(normPlate(x.plate)));
+    if (!v && np) { const near = cars.filter((x) => lev1(normPlate(x.plate), np)); if (near.length === 1) v = near[0]; }
+    if (!v) return false;
+    const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
+    const name = `${kind}_${bytes.length}.${ext}`;
+    const { data: ex } = await admin.from("rp_docs").select("id,data").eq("user_id", uid).eq("coll", "documents");
+    const same = (ex || []).find((r: Doc) => !r.data?.void && r.data?.link === "v:" + v.id && r.data?.name === name);
+    if (same) { if (kind === "Техпаспорт") await admin.from("rp_docs").update({ data: { ...same.data, ts: Date.now() } }).eq("user_id", uid).eq("coll", "documents").eq("id", same.id); await tg("sendMessage", { chat_id: chat, text: `📎 Бу файл ${esc(v.name)} ${esc(v.plate)} карточкасида аввал сақланган.`, parse_mode: "HTML" }); return true; }
+    const aid = crypto.randomUUID();
+    const up = await admin.storage.from("rp-files").upload(`${uid}/${aid}`, bytes, { contentType: mime || "image/jpeg", upsert: false });
+    if (up.error) return false;
+    await admin.from("rp_docs").upsert({ user_id: uid, coll: "documents", id: aid, data: { link: "v:" + v.id, kind, name, asset: aid, date: today(), ts: Date.now(), src: "bot" } });
+    await tg("sendMessage", { chat_id: chat, text: `📎 Файл <b>${esc(v.name)} ${esc(v.plate)}</b> карточкасига сақланди (Авто → ҳужжатлар, «${esc(kind)}»).`, parse_mode: "HTML" });
+    return true;
+  } catch (e) { console.error("attach", e); return false; }
+}
+
+async function forward(raw: string, secret: string) {
+  return await fetch(BOT_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw });
+}
+function parseAll(t: string) {
+  const fine = parseFine(t);
+  const sig = fine ? null : parseSignal(t);
+  const pol = fine || sig ? null : parsePolicy(t);
+  const veh = fine || pol || sig ? null : parseVehicle(t);
+  return { fine, sig, pol, veh };
+}
+
+Deno.serve(async (req) => {
+  try {
+    if (req.headers.get("x-cron-secret")) {
+      if (req.headers.get("x-cron-secret") !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
+      const b = await req.json().catch(() => ({}));
+      if (b.job === "setup") {
+        const secret = await cfg("webhook_secret");
+        const info = await tg("getWebhookInfo", {});
+        const url = b.target === "bot" ? BOT_FN : HOOK_FN;
+        const a = await tg("setWebhook", { url, secret_token: secret, allowed_updates: info?.result?.allowed_updates?.length ? info.result.allowed_updates : ["message", "callback_query"] });
+        return Response.json({ ok: a.ok, url });
+      }
+      return Response.json({ error: "job" }, { status: 400 });
+    }
+    const secret = await cfg("webhook_secret");
+    if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return new Response("forbidden", { status: 403 });
+    const raw = await req.text();
+    let upd: Doc = {};
+    try { upd = JSON.parse(raw); } catch { /* */ }
+    const m = upd.message;
+    const isPdf = !!m?.document && (m.document.mime_type === "application/pdf" || /\.pdf$/i.test(m.document.file_name || ""));
+    const isImg = !!m && (m.photo || isPdf || (m.document && /^image\//.test(m.document.mime_type || "")));
+    if (isImg && m.from?.id) {
+      const { data: al } = await admin.from("rp_allowed").select("role").eq("tg_id", String(m.from.id)).maybeSingle();
+      if (al?.role === "owner") {
+        let fid = "", mime = "image/jpeg";
+        if (m.photo) { const ps = [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)); fid = ps[ps.length - 1].file_id; }
+        else { fid = m.document.file_id; mime = isPdf ? "application/pdf" : (m.document.mime_type || mime); }
+        const gf = await tg("getFile", { file_id: fid });
+        const path = gf?.result?.file_path as string | undefined;
+        if (path) {
+          const orig = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
+          const prep = await prepForOcr(orig, mime);
+          const tooBig = isPdf && orig.length > 1000000;
+          const [t2, t1] = tooBig ? ["", ""] : await Promise.all([ocrText(prep.bytes, prep.mime, "2"), ocrText(prep.bytes, prep.mime, "1")]);
+          let text = t2, res = parseAll(t2);
+          if (!(res.fine || res.sig || res.pol || res.veh)) { text = t1; res = parseAll(t1); }
+          if (!(res.fine || res.sig || res.pol || res.veh)) { text = t2 + "\n" + t1; res = parseAll(text); }
+          if (res.pol && !res.pol.until) { const mt = t2 + "\n" + t1; const p2 = parsePolicy(mt); if (p2 && p2.until) { res.pol = p2; text = mt; } }
+          // Техпаспорт олд томони: егаси ўқилмаса иккала OCR матнини бирлаштириб қайта очамиз
+          if (res.veh && !res.veh.owner) { const v2 = parseVehicle(t2 + "\n" + t1); if (v2) { res.veh = { ...res.veh, ...Object.fromEntries(Object.entries(v2).filter(([, x]) => x)) }; text = t2 + "\n" + t1; } }
+          const anyRes = !!(res.fine || res.sig || res.pol || res.veh);
+          const both = t2 + "\n" + t1;
+          let tb = anyRes ? null : parseTechBack(both);
+          let bothText = both;
+          const backLike = !anyRes && !isPdf && looksBack(both);
+          if (!anyRes && !tb && backLike) {
+            const vars = await enhanceVariants(orig);
+            const outs = await Promise.all(vars.flatMap((v, i) => i === 0 ? [ocrText(v.bytes, v.mime, "2"), ocrText(v.bytes, v.mime, "1")] : [ocrText(v.bytes, v.mime, "2")]));
+            bothText = both + "\n" + outs.join("\n");
+            tb = parseTechBack(bothText);
+          } else if (tb && (!tb.engine || !tb.fuel) && !isPdf) {
+            const vars = await enhanceVariants(orig);
+            const outs = await Promise.all(vars.slice(0, 1).flatMap((v) => [ocrText(v.bytes, v.mime, "2")]));
+            bothText = both + "\n" + outs.join("\n");
+            const tb2 = parseTechBack(bothText);
+            if (tb2) tb = { ...tb, ...Object.fromEntries(Object.entries(tb2).filter(([, x]) => x)) } as typeof tb;
+          }
+          const kindLog = res.fine ? "fine" : res.sig ? "signal" : res.pol ? "policy" : res.veh ? "techpass" : tb ? "techback" : backLike ? "techback0" : "none";
+          await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: orig.length, kind: (isPdf ? "pdf:" : "") + kindLog, t2: (bothText !== both ? t2.slice(0, 1500) + "\n--2nd pass--\n" + bothText.slice(both.length) : t2).slice(0, 4000), t1: t1.slice(0, 4000) });
+          const compact = normPlate((text || "").toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
+          const uid = await uidOf(String(m.from.id));
+          const { fine, sig, pol, veh } = res;
+          if (uid && (fine || sig || pol || veh)) {
+            if (fine) { await saveFine(uid, m.chat.id, fine); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }
+            else if (sig) { await saveSignal(uid, m.chat.id, sig); }
+            else if (pol) { await savePolicy(uid, m.chat.id, pol, text); await attachToCar(uid, m.chat.id, pol.plate, compact, KIND_UZ[pol.kind], orig, mime); }
+            else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); }
+            return new Response("ok");
+          }
+          if (uid && (tb || backLike)) {
+            if (tb) {
+              const cb = normPlate(bothText.toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
+              await saveTechBack(uid, m.chat.id, tb, cb, orig, mime);
+            } else await saveBackNoData(uid, m.chat.id, orig, mime);
+            return new Response("ok");
+          }
+          if (uid && !m.caption && await attachToCar(uid, m.chat.id, "", compact, "Ҳужжат", orig, mime)) return new Response("ok");
+          if (uid && isPdf) {
+            await tg("sendMessage", { chat_id: m.chat.id, text: tooBig ? "⚠️ PDF 1 МБ дан катта, ўқиб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг." : "⚠️ PDF дан ҳужжат тури ва авто рақамини аниқлаб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг.\n\nЎқилган матн: " + (String(text || "").replace(/\s+/g, " ").slice(0, 300) || "бўш") });
+            return new Response("ok");
+          }
+        }
+      }
+    }
+    const r = await forward(raw, secret);
+    return new Response(await r.text(), { status: r.status });
+  } catch (e) {
+    console.error("hook", e);
+    return new Response("ok");
+  }
+});
