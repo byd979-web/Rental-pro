@@ -182,7 +182,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:12px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.c b.n{display:block;font-size:21px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}.row div:last-child{text-align:right}
-.drv-row>div:first-of-type{flex:1;min-width:0}.drv-av{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}.drv-ini{display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(145deg,#4f8ff7,#2563EB)}
+.drv-row>div:first-of-type{flex:1;min-width:0}.drv-av{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}.drv-debt{background:rgba(220,38,38,.09);border-left:4px solid #dc2626;border-radius:12px;padding-left:8px;padding-right:8px;margin:4px 0}.drv-ini{display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(145deg,#4f8ff7,#2563EB)}
 .bars{display:flex;gap:8px;height:130px;align-items:flex-end}.bars div{flex:1;height:100%;display:flex;gap:3px;align-items:flex-end}.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--sky)}.bars i+i{background:var(--y)}.lbl{display:flex;gap:8px;font-size:12px}.lbl span{flex:1;text-align:center;overflow:hidden}
 .brandt{font-family:'Playfair Display','Golos Text',Georgia,serif;font-style:italic;font-weight:800;font-size:clamp(38px,11vw,56px);line-height:1.05;letter-spacing:.5px;margin:6px 0 4px;background:linear-gradient(100deg,var(--sky),#8a6cff 45%,#d9ad58);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px #2f9be03a)}
 .g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
@@ -1761,12 +1761,17 @@ const drvAv = (d) => {
   const ph = fileList("d:" + d.id).filter((x) => x.kind === "\u0424\u043E\u0442\u043E" && isImg(x))[0];
   return ph ? '<img class="drv-av" src="'.concat(B(ph.asset), '" alt="">') : '<span class="drv-av drv-ini">'.concat(esc(String(d.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), "</span>");
 };
+function drvSort(L) {
+  return L.map((d) => {
+    const b = drvBal({ ...d }), on = b.R.some((r) => ropen(r) && r.from <= today), left = !on && b.R.length > 0;
+    return { d, b, on, left, g: on ? 0 : left && b.bal < 0 ? 1 : 2 };
+  }).sort((x, y) => x.g - y.g || String(x.d.name).localeCompare(String(y.d.name)));
+}
 function drivers() {
   const L = list("drivers").filter((d) => !d.void && hit([d.name, d.phone, d.passport, d.license].join(" "))).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(form("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DF())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", L.map((d) => {
+  return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(form("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DF())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", drvSort(L).map(({ d, b, on, left }) => {
     const n = fileList("d:" + d.id).length;
-    const b = drvBal({ ...d });
-    return row(esc(d.name) + (b.bal < 0 ? '<br><b class="r">\u049A\u0430\u0440\u0437\u0438: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : ""), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length && b.bal >= 0 ? '<span class="g">\u0431\u0430\u043B\u0430\u043D\u0441 '.concat(num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", act("dopen", d.id, "\u041E\u0447\u0438\u0448")).replace('<div class="row">', '<div class="row drv-row">' + drvAv(d));
+    return row(esc(d.name) + (on ? '<br><small class="g">\u{1F697} \u04B2\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430</small>' : "") + (b.bal < 0 ? left ? '<br><b class="r">\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0431\u0435\u0440\u043C\u0430\u0441\u0434\u0430\u043D \u043A\u0435\u0442\u0433\u0430\u043D: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : '<br><b class="r">\u049A\u0430\u0440\u0437\u0438: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : ""), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length && b.bal >= 0 ? '<span class="g">\u0431\u0430\u043B\u0430\u043D\u0441 '.concat(num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", act("dopen", d.id, "\u041E\u0447\u0438\u0448")).replace('<div class="row">', '<div class="row drv-row' + (left && b.bal < 0 ? " drv-debt" : "") + '">' + drvAv(d));
   }).join("") || empty("\u04B2\u0430\u043B\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0433\u0430\u043D."))).concat(card("\u041A\u0438\u043C \u049B\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", rchains(list("rentals")).filter((c) => hit([c.last.tenant, vname(c.last.vehicle)].join(" "))).map((c) => chainRow(c, true)).join("") || empty("\u04B2\u0430\u043B\u0438 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")), "</div>");
 }
 function drvRents(d) {

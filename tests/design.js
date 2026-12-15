@@ -42,6 +42,16 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    return{n:R.length,all:f.every(Boolean),img,ini,act:R.every(r=>r.querySelector('[data-dopen]'))}});
   ok(dv.n>0&&dv.all&&dv.act,W+': ҳайдовчилар рўйхатида ҳар бир қаторда чапда юмалоқ расм, «Очиш» тугмаси жойида ('+dv.n+' та)');
   ok(dv.img===1&&dv.ini===dv.n-1,W+': расми бор ҳайдовчида расм, қолганларида бош ҳарфлар');
+  // Тартиб: минаётганлар тепада, қарзини бермасдан кетганлар қизил
+  await go('drivers');
+  const so=await p.evaluate(()=>{const g=drvSort(list('drivers').filter(d=>!d.void));const order=g.map(x=>x.g);const sorted=order.every((v,i)=>!i||order[i-1]<=v);
+   const R=[...document.querySelectorAll('.drv-row')];const ids=R.map(r=>r.querySelector('[data-dopen]').dataset.dopen);
+   const same=ids.join()===g.map(x=>x.d.id).join();const red=g.filter(x=>x.g===1).every(x=>{const r=R[ids.indexOf(x.d.id)];return r.classList.contains('drv-debt')&&/Қарзини бермасдан кетган/.test(r.textContent)});
+   const noRed=g.filter(x=>x.g!==1).every(x=>!R[ids.indexOf(x.d.id)].classList.contains('drv-debt'));
+   const onTop=g.filter(x=>x.g===0).every(x=>/Ҳозир минмоқда/.test(R[ids.indexOf(x.d.id)].textContent));
+   return{sorted,same,red,noRed,onTop,cnt:[0,1,2].map(k=>order.filter(v=>v===k).length).join('/')}});
+  ok(so.sorted&&so.same&&so.onTop,W+': ҳайдовчилар: минаётганлар тепада, кетганлар пастда ('+so.cnt+')');
+  ok(so.red&&so.noRed,W+': қарзини бермасдан кетганлар қизил, қолганлар оддий');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
