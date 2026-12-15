@@ -2,6 +2,8 @@ name: Дизайн расмлари
 on:
   push:
     branches: ['stage5*']
+permissions:
+  contents: write
 jobs:
   shot:
     runs-on: ubuntu-latest
@@ -13,7 +15,10 @@ jobs:
           node-version: 20
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/shot.js home vehicles
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: shots/
+      - name: Расмларни shots шохобчасига сақлаш
+        run: |
+          cd shots
+          git init -q -b shots
+          git -c user.name=ci -c user.email=ci@local add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "shots ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
