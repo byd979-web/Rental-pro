@@ -49,6 +49,11 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - Qisman to'lov va qarz to'g'ri hisoblanadi.
 - Menejer yozuvlarni o'chira olmaydi.
 - Vaqt: Asia/Tashkent. Pul: so'm, AQSh dollari.
+- Kvartira **oylik** ijaraga beriladi, kunlik emas (egasi 15.12 09:16 da aytdi). Kvartira shartnomasi narxi va zalogi AQSh dollarida, yonida so'mdagi qiymati (15.12, 7-bosqich).
+
+### Hamma xodimlarga tegishli (15.12 09:16)
+- Egasi aytgan barcha qoida va buyruqlar **hamma xodimlarga** (Manzul, Мухаммадали, Бекзод) ham tegishli. Bot va ilova xodim yuborgan narsani ham egasinikidek qabul qiladi, ma'lumot egasining hisobiga tushadi.
+- Xodim qo'shish, o'chirish, huquq berish va MCP kalitlari faqat egasida.
 
 ---
 
