@@ -26,14 +26,15 @@ function q(t) {
     select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, limit(n) { lim = n; return b; }, order() { return b; },
     maybeSingle() { return Promise.resolve({ data: rows()[0] || null }); },
     delete() { mode = 'delete'; return b; },
+    update(v) { mode = 'update'; b._v = v; return b; },
     upsert(r) { for (const x of [].concat(r)) { const k = keyOf(t, x); const i = (T[t] ||= []).findIndex((y) => k && keyOf(t, y) === k); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push({ ...x }); } return Promise.resolve({ error: null }); },
     insert(r) { (T[t] ||= []).push(...[].concat(r)); return Promise.resolve({ error: null }); },
-    then(res, rej) { if (mode === 'delete') { const d = rows(); T[t] = T[t].filter((r) => !d.includes(r)); return Promise.resolve({ error: null }).then(res, rej); } return Promise.resolve({ data: rows(), error: null }).then(res, rej); },
+    then(res, rej) { if (mode === 'update') { for (const r of rows()) Object.assign(r, b._v); return Promise.resolve({ error: null }).then(res, rej); } if (mode === 'delete') { const d = rows(); T[t] = T[t].filter((r) => !d.includes(r)); return Promise.resolve({ error: null }).then(res, rej); } return Promise.resolve({ data: rows(), error: null }).then(res, rej); },
   };
   return b;
 }
 const uploads = [];
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; } }) }, auth: { admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; }, download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ва OCR ----
@@ -43,7 +44,7 @@ globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   if (url.includes('api.ocr.space')) return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: PASS }] }));
   if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
-  if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = JSON.parse(o.body || '{}'); sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
+  if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = typeof o.body === 'string' ? JSON.parse(o.body || '{}') : {}; sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
   if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
   return new Response('{}');
 };
@@ -126,6 +127,22 @@ ok(/if \(al && \(al\.role === "owner" \|\| al\.can_approve\)\)/.test(hook) && /u
 const rb = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-bot', 'index.ts'), 'utf8');
 ok(/if \(rl === "owner" \|\| await canApprove\(from\)\) return await handleOwnerReceipt\(m\);/.test(rb), 'rp-bot: ходим юборган чек ҳам эгадек ёзилади');
 ok(/if \(rl !== "owner"\) return tg\("answerCallbackQuery", \{ callback_query_id: q\.id, text: "Фақат бош админ" \}\);/.test(rb), 'rp-bot: кимга кириш рухсати бериш эгада қолди');
+
+// 9) Шартнома хабари: залог долларда кўринади (15.12). Сохта ижара, сохта ҳайдовчи ва сохта Telegram.
+T.rp_docs.push({ user_id: OUID, coll: 'drivers', id: 'dz1', data: { name: 'Testov Ali', phone: '+998 90 000 00 01' } },
+  { user_id: OUID, coll: 'vehicles', id: 'vz1', data: { plate: '01 Z 000 ZZ', brand: 'Test', model: 'Car' } },
+  { user_id: OUID, coll: 'rentals', id: 'rz1', data: { driver: 'dz1', vehicle: 'vz1', tenant: 'Testov Ali', from: '2026-12-01', daily: 300000, deposit: 0, depositUsd: 116.89 } },
+  { user_id: OUID, coll: 'rentals', id: 'rz2', data: { driver: 'dz1', vehicle: 'vz1', tenant: 'Testov Ali', from: '2026-12-01', daily: 300000, deposit: 2400000 } });
+(T.rp_tenant_chats ||= []).push({ phone9: '900000001', chat_id: 777 });
+const rsend = async (id, jwt) => { sent = []; const r = await handler(new Request('https://x/', { method: 'POST', headers: { authorization: 'Bearer ' + jwt }, body: JSON.stringify({ job: 'rentsend', id, asset: 'a.pdf' }) })); return { res: await r.json(), sent }; };
+let rs = await rsend('rz1', 'JWT-OWNER');
+let rm = rs.sent.find((x) => x.m === 'sendMessage');
+ok(rs.res.ok && rm && rm.text.includes('🔒 Залог: $ 116,89') && !/сўм<\/|Депозит/.test(rm.text.split('Залог')[1] || ''), 'шартнома хабарида залог долларда: ' + (rm ? rm.text.split('\n').find((l) => l.includes('Залог')) : rs.res.error));
+ok(rm && rm.chat_id === 777 && rs.sent.some((x) => x.m === 'sendDocument'), 'хабар фақат сохта ҳайдовчининг чатига кетди');
+rs = await rsend('rz2', 'JWT-OWNER'); rm = rs.sent.find((x) => x.m === 'sendMessage');
+ok(rm && rm.text.replace(/\s/g, ' ').includes('🔒 Залог: 2 400 000 сўм'), 'эски сўмдаги залог ҳам кўринади');
+rs = await rsend('rz1', 'JWT-BAD');
+ok(!rs.res.ok && rs.sent.length === 0, 'бегона одам шартнома юбора олмайди');
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `\n${fails} та FAIL` : '\nҲаммаси ўтди');
