@@ -11,7 +11,7 @@ const DATA=(()=>{const D=JSON.parse(JSON.stringify(RAW)),FN=['Ali Valiyev','Sard
  for(const id in D.properties||{}){const x=D.properties[id];x.name='Uy '+(++k);if(x.address)x.address='Toshkent'}
  for(const id in D.investors||{})D.investors[id].name='Investor';
  return D})();
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;fs.mkdirSync(path.join(ROOT,'shots'),{recursive:true});
  const b=await chromium.launch();

@@ -2,7 +2,7 @@
 // Ишга тушириш: node tests/contract.js   (Playwright + Chromium). PDFLIBS=папка берилса html2canvas/jspdf шу ердан олинади.
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(__dirname,'..');const DATA=require('./fixture.js');
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 const LIBS=process.env.PDFLIBS;
 let fails=0;const ok=(n,c,x='')=>{if(c)console.log('ok',n);else{fails++;console.log('✗',n,x)}};

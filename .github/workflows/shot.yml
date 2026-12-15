@@ -1,7 +1,7 @@
 name: Дизайн расмлари
 on:
   push:
-    branches: ['stage6*','stage5*','stage4*']
+    branches: ['stage6*','stage5*','stage4*','design*']
 permissions:
   contents: write
 jobs:
@@ -37,6 +37,16 @@ jobs:
         if: startsWith(github.ref_name, 'stage6')
         env:
           PF: '{"me":"2","owner":false,"list":[{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"","photo":"","buttons":{}}]}'
+      - run: TH=dark W=390 node tests/shot.js home vehicles properties money reports
+        if: startsWith(github.ref_name, 'design')
+        env:
+          PF: '{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Тест Эга","position":"Бош админ","phone":"","photo":"","buttons":{}}]}'
+      - run: TH=dark W=390 node tests/shot.js ${CARV}
+        if: startsWith(github.ref_name, 'design')
+        env:
+          CARV: ${{ vars.CARV || 'vehicles:a' }}
+      - run: TH=light W=1280 node tests/shot.js home vehicles:a
+        if: startsWith(github.ref_name, 'design')
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
