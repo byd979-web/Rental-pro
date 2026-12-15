@@ -1,13 +1,28 @@
-// Rental Pro MCP сервери: шахсий калитлар билан (rp_mcp_keys). Калит: Authorization: Bearer <калит> ёки ?key=<калит>
+// Rental Pro MCP сервери (v4, 15.12): ҳар одамга алоҳида калит (rp_mcp_keys.tg_id).
+// Уланиш: 1) OAuth (Claude, ChatGPT): манзил BASE, кириш саҳифасида одам ўз калитини киритади;
+//         2) Authorization: Bearer <калит> ёки ?key=<калит> (Cursor, VS Code, Gemini CLI ва бошқалар).
+// /admin: калитларни фақат эга (Дилмурод) яратади ва ўчиради, калит бир марта кўрсатилади, базада фақат хеши.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const OWNER_TG = "41567975";
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, mcp-session-id, mcp-protocol-version", "access-control-allow-methods": "POST, GET, OPTIONS" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, mcp-session-id, mcp-protocol-version, apikey", "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-expose-headers": "www-authenticate, mcp-session-id" };
+const BASE = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "") + "/functions/v1/rp-mcp";
+const APP_URL = "https://byd979-web.github.io/Rental-pro/";
+const OWNER_EMAIL = `tg${OWNER_TG}@users.rentalpro.app`;
+const KCOLS = "id,name,tg_id,can_write,can_edit,revoked";
+const ACCESS_TTL = 24 * 3600e3, REFRESH_TTL = 90 * 864e5, CODE_TTL = 5 * 60e3;
 const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+const b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const rnd = (n = 24) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const s256 = async (v: string) => b64u(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))));
+const cleanName = (note: string, tg: string) => String(note || "").replace(/\s*\(.*?\)/g, "").replace(/\s*@\S+/g, "").trim() || tg;
+// Қайтиш манзили: https, ёки шу компьютердаги localhost, ёки дастурнинг ўз схемаси (cursor://, vscode://)
+const okUri = (u: string) => { try { const x = new URL(u); if (x.protocol === "https:") return true; if (x.protocol === "http:") return ["localhost", "127.0.0.1", "[::1]"].includes(x.hostname); return /^[a-z][a-z0-9+.-]*:$/.test(x.protocol) && !["javascript:", "data:", "file:", "vbscript:", "blob:"].includes(x.protocol); } catch { return false; } };
+const withQ = (u: string, q: Record<string, string | undefined>) => { const x = new URL(u); for (const [k, v] of Object.entries(q)) if (v != null && v !== "") x.searchParams.set(k, v); return x.toString(); };
 const isIn = (o: Doc) => o.kind === "in" && o.type !== "Депозит";
 const sum = (a: Doc[]) => a.reduce((s, o) => s + (+o.amount || 0), 0);
 const grp = (o: Doc) => (o.vehicle || o.rental ? "авто" : o.property || o.contract ? "уй-жой" : "бошқа");
@@ -200,14 +215,87 @@ const rpc = (id: unknown, result: unknown) => ({ jsonrpc: "2.0", id, result });
 const rerr = (id: unknown, code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
 const J = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "content-type": "application/json" } });
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-  const url = new URL(req.url);
+// Калит (rpk_…, эски калитлар ҳам) ёки OAuth access token (rpa_…) бўйича одамни топиш
+async function whoFrom(tok: string): Promise<Doc | null> {
+  if (!tok) return null;
+  const h = await sha(tok);
+  if (tok.startsWith("rpa_")) {
+    const { data: t } = await admin.from("rp_mcp_tokens").select("key_id,kind,expires_at").eq("token_hash", h).maybeSingle();
+    if (!t || t.kind !== "access" || Date.parse(t.expires_at) < Date.now()) return null;
+    const { data: k } = await admin.from("rp_mcp_keys").select(KCOLS).eq("id", t.key_id).maybeSingle();
+    return k && !k.revoked ? k : null;
+  }
+  const { data: k } = await admin.from("rp_mcp_keys").select(KCOLS).eq("key_hash", h).maybeSingle();
+  return k && !k.revoked ? k : null;
+}
+async function client(id: string) {
+  if (!id) return null;
+  const { data } = await admin.from("rp_mcp_clients").select("client_id,name,redirect_uris").eq("client_id", id).maybeSingle();
+  return data;
+}
+async function issue(keyId: number, clientId: string) {
+  const access = "rpa_" + rnd(32), refresh = "rpr_" + rnd(32), now = Date.now();
+  const { error } = await admin.from("rp_mcp_tokens").insert([
+    { token_hash: await sha(access), kind: "access", key_id: keyId, client_id: clientId, expires_at: new Date(now + ACCESS_TTL).toISOString() },
+    { token_hash: await sha(refresh), kind: "refresh", key_id: keyId, client_id: clientId, expires_at: new Date(now + REFRESH_TTL).toISOString() },
+  ]);
+  if (error) throw error;
+  admin.from("rp_mcp_tokens").delete().lt("expires_at", new Date().toISOString()).then(() => {});
+  return { access_token: access, token_type: "Bearer", expires_in: ACCESS_TTL / 1000, refresh_token: refresh, scope: "rentalpro" };
+}
+const prm = () => ({ resource: BASE, authorization_servers: [BASE], bearer_methods_supported: ["header"], scopes_supported: ["rentalpro"], resource_name: "Rental Pro" });
+const asm = () => ({
+  issuer: BASE, authorization_endpoint: BASE + "/authorize", token_endpoint: BASE + "/token", registration_endpoint: BASE + "/register", jwks_uri: BASE + "/jwks",
+  response_types_supported: ["code"], response_modes_supported: ["query"], grant_types_supported: ["authorization_code", "refresh_token"],
+  code_challenge_methods_supported: ["S256"], token_endpoint_auth_methods_supported: ["none", "client_secret_post", "client_secret_basic"],
+  scopes_supported: ["rentalpro"], subject_types_supported: ["public"], id_token_signing_alg_values_supported: ["RS256"],
+});
+const unauth = (text: string) => new Response(JSON.stringify({ error: "invalid_token", error_description: text }), { status: 401, headers: { ...CORS, "content-type": "application/json", "www-authenticate": `Bearer resource_metadata="${BASE}/.well-known/oauth-protected-resource", scope="rentalpro"` } });
+const oerr = (error: string, desc = "", status = 400) => new Response(JSON.stringify({ error, error_description: desc }), { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store" } });
+
+// Эга экрани: калитлар рўйхати, янги калит, ўчириш
+async function adminApi(req: Request) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data: u } = await admin.auth.getUser(jwt);
+  if (!u?.user || u.user.email !== OWNER_EMAIL) return J({ error: "owner_only" }, 403);
+  // deno-lint-ignore no-explicit-any
+  let b: any = {};
+  try { b = await req.json(); } catch { /* */ }
+  const { data: ppl } = await admin.from("rp_allowed").select("tg_id,note,role");
+  const people = (ppl || []).map((p) => ({ tg_id: String(p.tg_id), name: cleanName(p.note, String(p.tg_id)), owner: p.role === "owner" }))
+    .sort((x, y) => Number(y.owner) - Number(x.owner) || x.name.localeCompare(y.name));
+  if (b.create) {
+    const p = people.find((x) => x.tg_id === String(b.create));
+    if (!p) return J({ error: "Бу одам рухсатлар рўйхатида йўқ." }, 400);
+    const { data: old } = await admin.from("rp_mcp_keys").select("id").eq("tg_id", p.tg_id).eq("revoked", false);
+    for (const o of old || []) await admin.from("rp_mcp_keys").update({ revoked: true, revoked_at: new Date().toISOString() }).eq("id", o.id);
+    const key = "rpk_" + rnd(24);
+    const { error } = await admin.from("rp_mcp_keys").insert({ name: p.name, tg_id: p.tg_id, key_hash: await sha(key), can_write: true, can_edit: true });
+    if (error) return J({ error: "Сақлаб бўлмади: " + error.message }, 500);
+    return J({ ok: true, name: p.name, key, url: BASE, url_key: BASE + "?key=" + key, replaced: (old || []).length });
+  }
+  if (b.revoke) {
+    const { data: k } = await admin.from("rp_mcp_keys").select("id,name,revoked").eq("id", Number(b.revoke)).maybeSingle();
+    if (!k) return J({ error: "Калит топилмади." }, 404);
+    await admin.from("rp_mcp_keys").update({ revoked: true, revoked_at: new Date().toISOString() }).eq("id", k.id);
+    await admin.from("rp_mcp_tokens").delete().eq("key_id", k.id);
+    return J({ ok: true, name: k.name });
+  }
+  const { data: keys } = await admin.from("rp_mcp_keys").select("id,name,tg_id,created_at,last_used").eq("revoked", false);
+  const K = keys || [];
+  return J({
+    url: BASE,
+    people: people.map((p) => { const k = K.filter((x) => String(x.tg_id || "") === p.tg_id).sort((a, c) => String(c.created_at).localeCompare(String(a.created_at)))[0]; return { ...p, key: k ? { id: k.id, created_at: k.created_at, last_used: k.last_used } : null }; }),
+    old: K.filter((x) => !x.tg_id).map((x) => ({ id: x.id, name: x.name, last_used: x.last_used })),
+  });
+}
+
+async function mcp(req: Request, url: URL) {
   const auth = req.headers.get("authorization") || "";
-  const key = (auth.startsWith("Bearer ") ? auth.slice(7) : "") || url.searchParams.get("key") || "";
-  if (!key) return J({ error: "Калит керак" }, 401);
-  const { data: who } = await admin.from("rp_mcp_keys").select("id,name,can_write,can_edit,revoked").eq("key_hash", await sha(key)).maybeSingle();
-  if (!who || who.revoked) return J({ error: "Калит нотўғри ёки ўчирилган" }, 401);
+  const tok = (/^Bearer\s+/i.test(auth) ? auth.replace(/^Bearer\s+/i, "").trim() : "") || url.searchParams.get("key") || "";
+  if (!tok) return unauth("Калит ёки кириш керак");
+  const who = await whoFrom(tok);
+  if (!who) return unauth("Калит нотўғри ёки ўчирилган");
   if (req.method === "GET") return J({ name: "rental-pro-mcp", user: who.name }, 405);
   if (req.method !== "POST") return J({ error: "method" }, 405);
   // deno-lint-ignore no-explicit-any
@@ -218,7 +306,7 @@ Deno.serve(async (req) => {
   admin.from("rp_mcp_keys").update({ last_used: new Date().toISOString() }).eq("id", who.id).then(() => {});
   try {
     switch (msg.method) {
-      case "initialize": return J(rpc(msg.id, { protocolVersion: msg.params?.protocolVersion || "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "rental-pro", version: "1.2.0" }, instructions: `Rental Pro: ижара (авто ва уй) ҳисоби. Фойдаланувчи: ${who.name}${who.can_edit ? " (кўриш, ёзиш, ўзгартириш, ўчириш)" : who.can_write ? " (кўриш ва ёзиш)" : " (фақат кўриш)"}. Сўмларда.` }));
+      case "initialize": return J(rpc(msg.id, { protocolVersion: msg.params?.protocolVersion || "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "rental-pro", version: "1.3.0" }, instructions: `Rental Pro: ижара (авто ва уй) ҳисоби. Фойдаланувчи: ${who.name}${who.can_edit ? " (кўриш, ёзиш, ўзгартириш, ўчириш)" : who.can_write ? " (кўриш ва ёзиш)" : " (фақат кўриш)"}. Сўмларда.` }));
       case "ping": return J(rpc(msg.id, {}));
       case "tools/list": return J(rpc(msg.id, { tools: [...TOOLS, ...(who.can_write ? [T_ADD] : []), ...(who.can_edit ? [T_EDIT, T_DEL, T_LREC, T_EREC, T_DREC] : [])] }));
       case "tools/call": {
@@ -230,4 +318,87 @@ Deno.serve(async (req) => {
       default: return J(rerr(msg.id, -32601, "method not found"));
     }
   } catch (e) { return J(rerr(msg.id, -32603, String(e))); }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const url = new URL(req.url);
+  const at = url.pathname.indexOf("/rp-mcp");
+  const sub = (at >= 0 ? url.pathname.slice(at + 7) : url.pathname).replace(/\/+$/, "");
+  try {
+    if (sub.startsWith("/.well-known/oauth-protected-resource")) return J(prm());
+    if (sub.startsWith("/.well-known/oauth-authorization-server") || sub.startsWith("/.well-known/openid-configuration")) return J(asm());
+    if (sub === "/jwks") return J({ keys: [] });
+    if (sub === "/register" && req.method === "POST") {
+      // deno-lint-ignore no-explicit-any
+      let b: any = {};
+      try { b = await req.json(); } catch { /* */ }
+      const uris = (Array.isArray(b.redirect_uris) ? b.redirect_uris : []).map(String).filter(okUri).slice(0, 10);
+      if (!uris.length) return oerr("invalid_redirect_uri", "redirect_uris керак");
+      const client_id = "rpc_" + rnd(12), name = String(b.client_name || "AI").slice(0, 80);
+      const { error } = await admin.from("rp_mcp_clients").insert({ client_id, name, redirect_uris: uris });
+      if (error) return oerr("server_error", error.message, 500);
+      const method = ["client_secret_post", "client_secret_basic"].includes(b.token_endpoint_auth_method) ? b.token_endpoint_auth_method : "none";
+      return J({ client_id, ...(method !== "none" ? { client_secret: rnd(24), client_secret_expires_at: 0 } : {}), client_id_issued_at: Math.floor(Date.now() / 1000), client_name: name, redirect_uris: uris, grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: method }, 201);
+    }
+    if (sub === "/authorize" && req.method === "GET") {
+      const q = url.searchParams, c = await client(q.get("client_id") || ""), ru = q.get("redirect_uri") || "";
+      if (!c || !c.redirect_uris.includes(ru)) return new Response("Rental Pro: client_id ёки redirect_uri нотўғри.", { status: 400, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } });
+      if (q.get("response_type") !== "code") return Response.redirect(withQ(ru, { error: "unsupported_response_type", state: q.get("state") || undefined }), 302);
+      if (!q.get("code_challenge") || (q.get("code_challenge_method") || "S256") !== "S256") return Response.redirect(withQ(ru, { error: "invalid_request", error_description: "PKCE S256 керак", state: q.get("state") || undefined }), 302);
+      return Response.redirect(withQ(APP_URL + "mcp-auth.html", { client_id: c.client_id, redirect_uri: ru, state: q.get("state") || undefined, code_challenge: q.get("code_challenge") || undefined, app: c.name }), 302);
+    }
+    if (sub === "/authorize/approve" && req.method === "POST") {
+      // deno-lint-ignore no-explicit-any
+      let b: any = {};
+      try { b = await req.json(); } catch { /* */ }
+      const c = await client(String(b.client_id || "")), ru = String(b.redirect_uri || "");
+      if (!c || !c.redirect_uris.includes(ru)) return J({ error: "Сўров нотўғри (client)." }, 400);
+      const state = b.state ? String(b.state) : undefined;
+      if (b.deny) return J({ redirect: withQ(ru, { error: "access_denied", state }) });
+      const key = String(b.key || "").trim();
+      const who = key.startsWith("rpa_") || key.startsWith("rpr_") ? null : await whoFrom(key);
+      if (!who) return J({ error: "Калит нотўғри ёки ўчирилган." }, 401);
+      if (!b.code_challenge) return J({ error: "Сўров нотўғри (PKCE)." }, 400);
+      const code = rnd(24);
+      const { error } = await admin.from("rp_mcp_codes").insert({ code_hash: await sha(code), key_id: who.id, client_id: c.client_id, redirect_uri: ru, challenge: String(b.code_challenge), expires_at: new Date(Date.now() + CODE_TTL).toISOString() });
+      if (error) return J({ error: "Сақлаб бўлмади." }, 500);
+      return J({ redirect: withQ(ru, { code, state }), name: who.name });
+    }
+    if (sub === "/token" && req.method === "POST") {
+      const ct = req.headers.get("content-type") || "";
+      // deno-lint-ignore no-explicit-any
+      let f: any = {};
+      if (ct.includes("json")) { try { f = await req.json(); } catch { /* */ } } else f = Object.fromEntries(new URLSearchParams(await req.text()));
+      const basic = (req.headers.get("authorization") || "").match(/^Basic\s+(.+)$/i);
+      if (basic && !f.client_id) { try { f.client_id = decodeURIComponent(atob(basic[1]).split(":")[0]); } catch { /* */ } }
+      if (f.grant_type === "authorization_code") {
+        const h = await sha(String(f.code || ""));
+        const { data: cd } = await admin.from("rp_mcp_codes").select("*").eq("code_hash", h).maybeSingle();
+        if (!cd) return oerr("invalid_grant", "code нотўғри");
+        await admin.from("rp_mcp_codes").delete().eq("code_hash", h);
+        if (Date.parse(cd.expires_at) < Date.now()) return oerr("invalid_grant", "code эскирган");
+        if (f.client_id && f.client_id !== cd.client_id) return oerr("invalid_grant", "client мос эмас");
+        if (f.redirect_uri && f.redirect_uri !== cd.redirect_uri) return oerr("invalid_grant", "redirect_uri мос эмас");
+        if (!f.code_verifier || (await s256(String(f.code_verifier))) !== cd.challenge) return oerr("invalid_grant", "PKCE мос эмас");
+        const { data: k } = await admin.from("rp_mcp_keys").select("id,revoked").eq("id", cd.key_id).maybeSingle();
+        if (!k || k.revoked) return oerr("invalid_grant", "калит ўчирилган");
+        return J(await issue(k.id, cd.client_id));
+      }
+      if (f.grant_type === "refresh_token") {
+        const h = await sha(String(f.refresh_token || ""));
+        const { data: t } = await admin.from("rp_mcp_tokens").select("key_id,client_id,kind,expires_at").eq("token_hash", h).maybeSingle();
+        if (!t || t.kind !== "refresh" || Date.parse(t.expires_at) < Date.now()) return oerr("invalid_grant", "refresh_token нотўғри");
+        if (f.client_id && f.client_id !== t.client_id) return oerr("invalid_grant", "client мос эмас");
+        const { data: k } = await admin.from("rp_mcp_keys").select("id,revoked").eq("id", t.key_id).maybeSingle();
+        if (!k || k.revoked) return oerr("invalid_grant", "калит ўчирилган");
+        await admin.from("rp_mcp_tokens").delete().eq("token_hash", h);
+        return J(await issue(k.id, t.client_id));
+      }
+      return oerr("unsupported_grant_type");
+    }
+    if (sub === "/admin" && req.method === "POST") return await adminApi(req);
+    if (sub === "" || sub === "/mcp") return await mcp(req, url);
+    return J({ error: "not found" }, 404);
+  } catch (e) { return J({ error: String(e) }, 500); }
 });

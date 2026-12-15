@@ -1,6 +1,6 @@
 // Rental Pro — service worker: илова қобиғи интернетсиз ҳам очилади.
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
-const V = 'rp-v147';
+const V = 'rp-v148';
 const SHELL = ['./', 'index.html', 'scene.js', 'bg3d.js', 'mrz.js', 'report.js', 'notif.js', 'camera.js', 'vdoc.js', 'nav.js', 'lock.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'vendor/supabase.js', 'vendor/three.module.min.js'];
 self.addEventListener('install', (e) => {
@@ -12,6 +12,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.endsWith('/mcp-auth.html')) return; // AI уланиш саҳифаси: кэшга тегмайди (index.html ўрнига ёзилмасин)
   const stat = u.pathname.includes('/vendor/'); // катта кутубхоналар: аввал кэш
   const store = (res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r.mode === 'navigate' ? 'index.html' : r, cp)); } return res; };
   if (stat) {

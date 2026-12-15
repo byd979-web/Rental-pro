@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Rental Pro: AI ни улаш</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f8;--card:#fff;--ink:#14161a;--mut:#5b6670;--line:#dde3e6;--acc:#0b5d63}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1416;--card:#152024;--ink:#e8eef0;--mut:#9fb0b6;--line:#24333a;--acc:#2aa7b0}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+main{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+h1{font-size:21px;margin:0 0 8px}
+p{margin:8px 0}
+small{color:var(--mut)}
+input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:6px 0 12px}
+button{font:inherit;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;width:100%;margin-top:8px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.6}
+#err{color:#c0392b;min-height:1.5em}
+#ok{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="form">
+    <h1>🔑 AI ни Rental Pro га улаш</h1>
+    <p><b id="app">AI</b> дастури Rental Pro маълумотларига сизнинг номингиздан кириш учун рухсат сўраяпти.</p>
+    <p><small>Дилмурод сизга берган калитни киритинг. AI орқали ёзилган ҳар бир нарса сизнинг номингиз билан сақланади.</small></p>
+    <label for="key">Калит</label>
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="rpk_…">
+    <p id="err"></p>
+    <button class="p" id="yes" type="button">✅ Рухсат бериш</button>
+    <button id="no" type="button">Бекор қилиш</button>
+  </div>
+  <div id="ok">
+    <h1>✅ Уланди</h1>
+    <p id="okt"></p>
+    <p><small>Агар AI ўзи очилмаса, шу саҳифани ёпиб, AI га қайтинг.</small></p>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var app = (q.get('app') || 'AI').slice(0, 80);
+  document.getElementById('app').textContent = app;
+  var api = window.RP_CONFIG.url + '/functions/v1/rp-mcp/authorize/approve';
+  var ru = q.get('redirect_uri') || '';
+  var body = { client_id: q.get('client_id') || '', redirect_uri: ru, state: q.get('state') || '', code_challenge: q.get('code_challenge') || '' };
+  var err = document.getElementById('err'), yes = document.getElementById('yes'), no = document.getElementById('no');
+  if (!body.client_id || !ru || !body.code_challenge) { err.textContent = 'Сўров тўлиқ эмас. AI дан қайтадан уланиб кўринг.'; yes.disabled = true; }
+  function send(extra) {
+    yes.disabled = no.disabled = true; err.textContent = '';
+    var b = Object.assign({}, body, extra);
+    fetch(api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        // Сервер фақат AI берган қайтиш манзилига юборади: бошқа манзилга ўтмаймиз
+        if (j.redirect && j.redirect.indexOf(ru) === 0) {
+          if (j.name) { document.getElementById('form').style.display = 'none'; document.getElementById('ok').style.display = 'block'; document.getElementById('okt').textContent = j.name + ', ' + app + ' уланди.'; }
+          location.replace(j.redirect);
+          return;
+        }
+        err.textContent = j.error || 'Хато. Қайтадан уриниб кўринг.';
+        yes.disabled = no.disabled = false;
+      })
+      .catch(function () { err.textContent = 'Интернет йўқ ёки сервер жавоб бермади.'; yes.disabled = no.disabled = false; });
+  }
+  yes.onclick = function () { var k = document.getElementById('key').value.trim(); if (!k) { err.textContent = 'Калитни киритинг.'; return; } send({ key: k }); };
+  document.getElementById('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') yes.onclick(); });
+  no.onclick = function () { send({ deny: true }); };
+})();
+</script>
+</body>
+</html>
