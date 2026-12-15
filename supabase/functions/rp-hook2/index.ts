@@ -424,14 +424,14 @@ const EXP_TYPES: [RegExp, string][] = [
 ];
 const expType = (t: string) => EXP_TYPES.find(([re]) => re.test(t))?.[1] || null;
 function capAmount(t: string): number {
-  const s = t.toLowerCase().replace(/(\d)[  .,](?=\d{3}(\D|$))/g, "$1");
+  const s = t.toLowerCase().replace(/(\d)[ \u00a0.,](?=\d{3}(\D|$))/g, "$1");
   const m = s.match(/(\d+(?:[.,]\d+)?)\s*(млн|mln|million|миллион)/); if (m) return Math.round(parseFloat(m[1].replace(",", ".")) * 1e6);
   const k = s.match(/(\d+(?:[.,]\d+)?)\s*(минг|ming|тыс|k\b)/); if (k) return Math.round(parseFloat(k[1].replace(",", ".")) * 1e3);
   const n = [...s.matchAll(/(?<![\d])(\d{4,9})(?![\d])/g)].map((x) => +x[1]).filter((x) => x >= 1000);
   return n.length ? Math.max(...n) : 0;
 }
 function ocrAmount(t: string): number {
-  const U = t.replace(/ /g, " ");
+  const U = t.replace(/\u00a0/g, " ");
   const lines = U.split(/\n/);
   const pick = (l: string) => [...l.replace(/(\d)[ .,](?=\d{3}(\D|$))/g, "$1").matchAll(/(?<![\d])(\d{3,9})(?:[.,]\d{1,2})?(?![\d])/g)].map((x) => +x[1]).filter((x) => x >= 1000 && x <= 99999999);
   for (const re of [/итого|jami|жами|всего|к оплате|summa|сумма|total|to'lov|тўлов/i, /сум|so'm|sum|uzs/i]) {
