@@ -805,7 +805,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v158');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v159');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1505,7 +1505,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v158');
+  const{makePdf}=await import('./pdf.js?v159');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
