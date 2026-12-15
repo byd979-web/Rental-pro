@@ -24,6 +24,8 @@ jobs:
             echo "== эни $w"
             node -e "console.log('олдин пастда: '+require('/tmp/old$w.json').nav.join(' | '));console.log('ҳозир пастда: '+require('/tmp/new$w.json').nav.join(' | '))"
             node tests/buttons-diff.js /tmp/old$w.json /tmp/new$w.json || true
+            node -e "for(const[n,f]of[['ОЛДИН','/tmp/old$w.json'],['ҲОЗИР','/tmp/new$w.json']]){const o=require(f);for(const[k,L]of Object.entries(o.pages))for(const s of L)if(/[Ии]жар|[Тт]опшир|[Шш]артнома/.test(s))console.log(n,'['+k+']',s)}"
+
           done
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/check.js
