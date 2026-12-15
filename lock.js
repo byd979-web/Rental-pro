@@ -4,7 +4,7 @@ const K='rp-pin',KT='rp-pin-tries';
 const enc=s=>crypto.subtle.digest('SHA-256',new TextEncoder().encode('rp|'+s)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''));
 const has=()=>!!localStorage.getItem(K);
 let hiddenAt=0,el=null,mode='',buf='',first='';
-const hf=()=>window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;
+const hf=()=>null; // тебраниш ўчирилган (15.12)
 function paint(msg,bad){
   el.querySelector('.lk-dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<buf.length?'on':''}"></i>`).join('');
   el.querySelector('.lk-msg').textContent=msg||'';el.querySelector('.lk-msg').className='lk-msg'+(bad?' bad':'');

@@ -42,15 +42,6 @@
     paint();
     const now = rows.filter((r) => r.status === "pending").length;
     if (now > had && seen) {
-      try {
-        navigator.vibrate && navigator.vibrate([80, 60, 80]);
-      } catch (e2) {
-      }
-      try {
-        const t = window.Telegram && Telegram.WebApp;
-        t && t.HapticFeedback && t.HapticFeedback.notificationOccurred("warning");
-      } catch (e2) {
-      }
       if (typeof msg === "function") msg("\u{1F514} \u042F\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432 \u0447\u0435\u043A\u0438 \u043A\u0435\u043B\u0434\u0438", true);
     }
     seen = 1;

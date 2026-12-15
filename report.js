@@ -219,7 +219,8 @@ function printSound(dur){
  }catch(e){console.warn('sound',e)}
 }
 function printHaptic(dur){
- clearInterval(hapT);const tgw=window.Telegram&&Telegram.WebApp,hf=tgw&&tgw.HapticFeedback;let n=0;
+ clearInterval(hapT);return; // тебраниш ўчирилган (15.12)
+const tgw=window.Telegram&&Telegram.WebApp,hf=tgw&&tgw.HapticFeedback;let n=0;
  if(!hf&&navigator.vibrate){try{navigator.vibrate(Array.from({length:Math.floor(dur*8)},()=>[14,110]).flat())}catch{}return}
  if(!hf)return;
  hapT=setInterval(()=>{try{hf.impactOccurred('light')}catch{}if(++n>dur*9)clearInterval(hapT)},110);

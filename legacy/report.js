@@ -307,6 +307,7 @@ function printSound(dur) {
 }
 function printHaptic(dur) {
   clearInterval(hapT);
+  return;
   const tgw = window.Telegram && Telegram.WebApp, hf = tgw && tgw.HapticFeedback;
   let n = 0;
   if (!hf && navigator.vibrate) {

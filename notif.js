@@ -28,7 +28,7 @@ async function load(){
  if(error||!data)return;
  const had=rows.filter(r=>r.status==='pending').length;rows=data;paint();
  const now=rows.filter(r=>r.status==='pending').length;
- if(now>had&&seen){try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch{}try{const t=window.Telegram&&Telegram.WebApp;t&&t.HapticFeedback&&t.HapticFeedback.notificationOccurred('warning')}catch{}if(typeof msg==='function')msg('🔔 Янги тўлов чеки келди',true)}
+ if(now>had&&seen){if(typeof msg==='function')msg('🔔 Янги тўлов чеки келди',true)}
  seen=1;
 }
 bell.onclick=()=>{paint();pop.classList.add('on')};$('#rcx').onclick=()=>pop.classList.remove('on');pop.addEventListener('click',ev=>{if(ev.target===pop)pop.classList.remove('on')});
