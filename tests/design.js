@@ -68,15 +68,15 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const okc=C.every(c=>c.querySelector('.hdc-av')&&c.querySelector('.hdc-car')&&c.querySelector('.plate')&&/Актив/.test(c.textContent)&&(c.dataset.dopen||c.dataset.vopen));
    const lr=C.every(c=>c.querySelector('.hdc-av').getBoundingClientRect().left<c.querySelector('.hdc-car').getBoundingClientRect().left);
    const all=box&&box.querySelector('[data-p="drivers"]');const rm=document.querySelector('.hrm-box');return{box:!!box,n:C.length,want:Math.min(4,open),okc,lr,all:!!all,rm:!!rm,grid:box?getComputedStyle(box.querySelector('.hdc-grid')||box).gridTemplateColumns.split(' ').length:0,
-    ov:C.every(c=>c.scrollWidth<=c.clientWidth+1)}});
+    ov:C.every(c=>c.scrollWidth<=c.clientWidth+1),why:C.filter(c=>c.scrollWidth>c.clientWidth+1).map(c=>c.clientWidth+':'+[...c.children].map(x=>x.className+'='+Math.round(x.getBoundingClientRect().width)).join(',')).join(' | ')}});
   ok(hb.box&&hb.n===hb.want&&hb.okc&&hb.lr&&hb.all&&hb.rm,W+': бош саҳифада «Ҳайдовчилар ва машиналар»: '+hb.n+' та карточка (чапда ҳайдовчи, ўнгда машина, рамкада рақам), «Барчаси» ва эслатмалар');
-  ok(hb.n===0||(hb.grid===2&&hb.ov),W+': карточкалар 2 устунда, ичидагилар сиғади');
+  ok(hb.n===0||(hb.grid===2&&hb.ov),W+': карточкалар 2 устунда, ичидагилар сиғади'+(hb.ov?'':' ['+hb.grid+' '+hb.why+']'));
   const rmT=await p.evaluate(()=>{const v=D.vehicles[list('vehicles').find(x=>!x.void).id];const keep={...v};const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
-   const g=k=>remOf('v',v.id).find(x=>x.l===k);const r={};
+   const g=k=>remOf('v',v.id).find(x=>x.l===k)||{cls:'yo\'q:'+JSON.stringify(remOf('v',v.id))+' v='+JSON.stringify({id:v.id,vd:v.void,ins:v.insuranceUntil,t:typeof today,td:today})};const r={};
    v.insuranceUntil=add(45);r.a=g('Суғурта').cls;v.insuranceUntil=add(30);r.b=g('Суғурта').cls;v.insuranceUntil=add(-2);r.c=g('Суғурта').cls;
-   v.mileage=50000;v.odoDate='';v.odoKm=0;v.oilKm=51500;r.d=g('Мой').cls;v.oilKm=50800;r.e=g('Мой').cls+'|'+g('Мой').t;v.oilKm=49900;r.f=g('Мой').cls;v.oilKm=0;v.oilLastKm=40500;r.g=g('Мой').cls;
+   v.mileage=50000;v.odoDate='';v.odoKm=0;v.oilKm=51500;r.d=g('Мой').cls;v.oilKm=50800;r.e=g('Мой').cls+'|'+(g('Мой').t||'');v.oilKm=49900;r.f=g('Мой').cls;v.oilKm=0;v.oilLastKm=40500;r.g=g('Мой').cls;
    for(const k of Object.keys(v))delete v[k];Object.assign(v,keep);return r});
-  ok(rmT.a==='g'&&rmT.b==='y'&&rmT.c==='r',W+': муддат: 45 кун яшил, 30 кун сариқ, ўтса қизил');
+  ok(rmT.a==='g'&&rmT.b==='y'&&rmT.c==='r',W+': муддат: 45 кун яшил, 30 кун сариқ, ўтса қизил'+(rmT.a==='g'?'':' ['+rmT.a+']'));
   ok(rmT.d==='g'&&rmT.e.startsWith('y|800')&&rmT.f==='r'&&rmT.g==='y',W+': мой: 1 500 км яшил, 800 км сариқ, ошса қизил, оралиқ 10 000 км');
   const cvid=await p.evaluate(()=>{const r=list('rentals').find(x=>ropen(x)&&x.driver&&D.drivers[x.driver]);return r?r.vehicle:list('vehicles').find(x=>!x.void).id});
   await go('vehicles',cvid);await p.waitForTimeout(150);
