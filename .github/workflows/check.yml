@@ -15,3 +15,12 @@ jobs:
           node-version: 20
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/check.js
+      - name: 6 та ҳисоб олдин ва кейин бир хилми
+        run: |
+          git fetch -q --depth=1 origin main
+          git worktree add -q /tmp/base FETCH_HEAD
+          node tests/calc6.js /tmp/base > /tmp/before.json
+          node tests/calc6.js > /tmp/after.json
+          echo "Олдин: $(cat /tmp/before.json)"
+          echo "Кейин: $(cat /tmp/after.json)"
+          diff /tmp/before.json /tmp/after.json
