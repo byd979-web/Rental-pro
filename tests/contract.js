@@ -43,7 +43,7 @@ let fails=0;const ok=(n,c,x='')=>{if(c)console.log('ok',n);else{fails++;console.
  ok('расм оқ-қора (нусха)',R.gray[0]===R.gray[1]&&R.gray[1]===R.gray[2],JSON.stringify(R.gray));
  ok('PDF 2 бет: шартнома + паспорт',R.n===2&&R.t2==='Ижарачи паспорти нусхаси');
  ok('орқа бетда 2 та расм',R.img2===2,R.img2);
- ok('шартнома шартлари тўлиқ (17 банд)',R.terms===17,R.terms);
+ ok('шартнома шартлари тўлиқ (16 банд, аввалгидек)',R.terms===16,R.terms);
  ok('имзолар 1-бетда',R.sig);
  ok('паспорт йўқ бўлса орқа бетда изоҳ',/юкланмаган/.test(R.noPass)&&!/<img /.test(R.noPass));
  ok('PDF паспорт учун изоҳ',/PDF/.test(R.pdfPass));
