@@ -1,7 +1,7 @@
 name: Дизайн расмлари
 on:
   push:
-    branches: ['stage5*','stage4*']
+    branches: ['stage6*','stage5*','stage4*']
 permissions:
   contents: write
 jobs:
@@ -29,6 +29,14 @@ jobs:
         if: startsWith(github.ref_name, 'stage5')
         env:
           PF: '{"me":"2","owner":false,"list":[{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"+998 91 000 00 00","photo":""}]}'
+      - run: TH=dark W=390 node tests/shot.js home btns menu
+        if: startsWith(github.ref_name, 'stage6')
+        env:
+          PF: '{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Тест Эга","position":"Бош админ","phone":"","photo":"","buttons":{"nav":["reports","calendar","debts"],"home":["hs_late","hs_obj"]}},{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"","photo":"","buttons":{}}]}'
+      - run: TH=light W=1280 node tests/shot.js home
+        if: startsWith(github.ref_name, 'stage6')
+        env:
+          PF: '{"me":"2","owner":false,"list":[{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"","photo":"","buttons":{}}]}'
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
