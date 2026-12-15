@@ -200,6 +200,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .hdc-car{flex:none;width:46px;height:34px;border-radius:9px;object-fit:cover;background:var(--line)}.hdc-car.vimg-ph{font-size:20px}
 .hdc-plw{flex:0 0 100%;display:flex;justify-content:center;min-width:0}.hdc .hdc-pl{margin:2px 0 0;font-size:10.5px;max-width:100%}
 .hdc-w{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;background:#f59e0b;box-shadow:0 0 0 2px var(--bg,#fff)}.hdc-w.r{background:#dc2626}
+.hdc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 7px}.hdc-r1{display:flex;align-items:center;gap:6px;min-width:0}.hdc .hdc-av{width:28px;height:28px;font-size:11px;border-color:#22c55e}.hdc-t b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.hdc-t small i.hdc-st{font-style:normal;font-size:10px}.hdc-plw{justify-content:flex-start}.hdc-rm{display:flex;flex-wrap:wrap;gap:3px}.hdc-rm .rm-chip{font-size:10px;padding:1px 6px;line-height:1.35}
 .hrm-box h2{font-size:15px}
 .hrm{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;color:inherit;text-align:left}
 .hrm-box h2+.hrm{border-top:0}
@@ -531,11 +532,12 @@ nav button.mm{display:flex!important}
 .cal-lh{display:flex;justify-content:space-between;align-items:center;gap:8px}.cal-lh h2{margin:0}.cal-sub{display:block;color:#94a3b8;margin:2px 0 6px}.cal-x{margin-left:6px;padding:3px 8px!important;min-height:0!important;font-size:12px}
 .cal-row{width:100%;background:none!important;border:0!important;border-bottom:1px solid var(--line,#ffffff1a)!important;border-radius:0!important;text-align:left;color:inherit}.cal-row .pay-m small{display:block}.pay-av.car{background:#2563eb33}.pay-av.apt{background:#7c3aed33}
 .cal-new{margin:12px 0}.cal-new>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;padding:14px;border-radius:14px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff}.cal-new>summary::-webkit-details-marker{display:none}.cal-nw{display:grid;gap:8px;margin-top:8px}.cal-nw .pu{background:#7c3aed!important;color:#fff}.cal-nw small{color:#94a3b8;text-align:center}
-.hm-head:not(.pay-head){background:linear-gradient(180deg,#0f172200 120px,#0f1722 230px) 0 0/100% 230px no-repeat,linear-gradient(90deg,#0b1633e6 0%,#0b163399 38%,#0b163300 66%) 0 0/100% 230px no-repeat,url(hm-city.svg) right top/auto 230px no-repeat,linear-gradient(180deg,#0f1722 0 230px,transparent 230px),linear-gradient(140deg,#0F1722,#13284f 62%,#1b3a7a)}
+.hm-head:not(.pay-head){--hb:132px;padding-top:14px;background:linear-gradient(180deg,#0f172200 72%,#0f1722 100%) 0 0/100% var(--hb) no-repeat,url(hm-house.png) 60% 0/auto var(--hb) no-repeat,radial-gradient(70% 90% at 62% 30%,#3b6fd666,transparent 70%) 0 0/100% var(--hb) no-repeat,linear-gradient(160deg,#101f55,#1d3c8f 55%,#0d2363) 0 0/100% var(--hb) no-repeat,linear-gradient(140deg,#0F1722,#13284f 62%,#1b3a7a)}
+.hm-head:not(.pay-head)::before{top:calc(var(--hb) - 58px);opacity:.8}
 .hm-head:not(.pay-head) .hm-emb{width:clamp(58px,16vw,92px);filter:drop-shadow(0 1px 1.5px #000a)}.hm-head:not(.pay-head) .hm-emb g{stroke-width:3}
 .hm-emb.hm-img{width:clamp(66px,18vw,104px);height:auto;filter:drop-shadow(0 4px 10px #000a)}
 .hm-head:not(.pay-head) .hm-brand{font-size:clamp(18px,4.6vw,40px);filter:drop-shadow(0 1px 1px #0009)}.hm-head:not(.pay-head) .hm-me{max-width:40%}
-@media (max-width:620px){.hm-head:not(.pay-head) .hm-row{flex-wrap:wrap;row-gap:10px}.hm-head:not(.pay-head) .hm-logo{flex:1 1 100%}.hm-head:not(.pay-head) .hm-brand{font-size:clamp(22px,7vw,36px)}.hm-head:not(.pay-head) .hm-me{max-width:100%;margin-left:auto}}
+@media (max-width:620px){.hm-head:not(.pay-head) .hm-row{flex-wrap:nowrap;align-items:flex-start;min-height:78px}.hm-head:not(.pay-head) .hm-logo{flex:1 1 auto;min-width:0;gap:6px}.hm-head:not(.pay-head) .hm-emb.hm-img{width:clamp(44px,13vw,60px)}.hm-head:not(.pay-head) .hm-brand{font-size:clamp(17px,5.2vw,26px)}.hm-head:not(.pay-head) .hm-me{max-width:42%;margin-left:auto}}
 html.authed #thm{display:none}
 #bell{width:34px!important;height:34px!important;min-height:34px!important;font-size:15px!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:max(10px,env(safe-area-inset-right,0px))!important;box-shadow:0 2px 6px #0003!important}#bell b{min-width:16px!important;height:16px!important;line-height:16px!important;font-size:10px!important;top:-3px!important;right:-3px!important}
 </style></head><body>
@@ -1047,7 +1049,10 @@ function hmDrv(h) {
     var _a, _b;
     return a.o - b.o || String(((_a = a.d) == null ? void 0 : _a.name) || a.r.tenant || "").localeCompare(String(((_b = b.d) == null ? void 0 : _b.name) || b.r.tenant || ""));
   });
-  const card2 = ({ r, d, v, w }) => '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "").concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), "</b><small>").concat(esc(v.name || "\u2014"), '</small><span class="hdc-st">\u25CF \u0410\u043A\u0442\u0438\u0432</span></span>').concat(vImg(r.vehicle, "hdc-car"), '<span class="hdc-plw">').concat(plateH(v.plate, "pin hdc-pl"), "</span></button>");
+  const card2 = ({ r, d, v, w }) => {
+    const ri = [...remOf("v", r.vehicle), ...d ? remOf("d", d.id) : []].sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n);
+    return '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "", '<span class="hdc-r1">').concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), '</b><small><i class="hdc-st" title="\u0410\u043A\u0442\u0438\u0432">\u25CF</i> ').concat(esc(v.name || "\u2014"), '</small></span></span><span class="hdc-plw">').concat(plateH(v.plate, "pin hdc-pl"), "</span>").concat(ri.length ? '<span class="hdc-rm">'.concat(ri.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.t), "</span>")).join(""), "</span>") : "", "</button>");
+  };
   const R = remAll(), rrow = (x) => {
     const v = x.kind === "v" ? D.vehicles[x.id] : null, d = v ? null : { ...D.drivers[x.id], id: x.id };
     return '<button type="button" class="hrm" '.concat(v ? 'data-vopen="'.concat(esc(x.id), '"') : 'data-dopen="'.concat(esc(x.id), '"'), ">").concat(v ? vImg(x.id, "hrm-pic") : dImg(d, "hrm-pic hrm-av"), '<span class="hrm-t"><b>').concat(esc(v ? v.name : d.name), "</b>").concat(v ? plateH(v.plate, "pin") : "", "<small>").concat(esc(x.l), '</small></span><span class="rm-chip ').concat(x.cls, '">').concat(esc(x.t), "</span></button>");
@@ -1641,7 +1646,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v171")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v172")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -3348,7 +3353,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v171")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v172")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
