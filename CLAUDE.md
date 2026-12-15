@@ -171,3 +171,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - Жадвал rp_profiles (tg_id, name, position, phone, photo). Тўғридан-тўғри кириш ёпиқ, фақат rp_profiles_get ва rp_profile_save орқали.
 - Исм ва лавозимни фақат эга ўзгартиради; телефон ва расмни ходимнинг ўзи ҳам. Бекзод — Инвестор.
 - 6-босқич: rp_profiles.buttons {nav:[..≤3],home:[hs_..]}; бўш = асл ҳол. Эга ходимникини ҳам созлайди. Яширилган бўлим «Яна»да қолади.
+- Профиль расми (v165): телефонда расм танлаш ойнаси очиқ турганда render() ишламайди (pickAt/pickWait), акс ҳолда юклаш йўқолади.
+
+## Бош саҳифа белгиси (v166, 15.12)
+- rent-manzil-emblem.png — тож, уй ва оқ машина, «Rent Manzil» олдида (.hm-emb.hm-img). sw.js кешида бор. Эга тасдиқлаган.
