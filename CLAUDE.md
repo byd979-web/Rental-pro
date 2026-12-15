@@ -53,7 +53,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 
 ### Hamma xodimlarga tegishli (15.12 09:16)
 - Egasi aytgan barcha qoida va buyruqlar **hamma xodimlarga** (Manzul, Мухаммадали, Бекзод) ham tegishli. Bot va ilova xodim yuborgan narsani ham egasinikidek qabul qiladi, ma'lumot egasining hisobiga tushadi.
-- Xodim qo'shish, o'chirish, huquq berish va MCP kalitlari faqat egasida.
+- 4 ta MCP kalitni faqat egasi ko'radi va o'zi har kimga beradi (15.12 09:12).
 
 ---
 
