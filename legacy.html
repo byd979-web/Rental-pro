@@ -468,6 +468,20 @@ nav button.mm{display:flex!important}
 .rep-obj .track{margin:0}
 .rep-ex{margin:6px 0 16px}
 .rep-pdf{background:linear-gradient(145deg,#f4bf4f,#D97706)!important}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px}.cal-nb{background:none!important;border:0!important;color:#cbd5e1;font-size:13px;padding:6px 4px;min-height:36px}.cal-now{background:none!important;border:0!important;color:#f5c451;font-weight:800;font-size:clamp(16px,4.6vw,22px);padding:6px 2px}
+.cal-tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:4px;margin-top:10px;background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:4px}.cal-tab{background:none!important;border:0!important;color:#cbd5e1;font-size:12.5px;padding:8px 4px;border-radius:10px;min-height:36px}.cal-tab.on{background:#2563eb!important;color:#fff;font-weight:700}
+.cal-box{padding:8px!important;border:1px solid #f5c45155!important}.cal-dn{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:#94a3b8;padding:4px 0}.cal-dn .sun{color:#f5c451}
+.cal-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #ffffff14}
+.cal-d{background:none!important;border:0!important;border-left:1px solid #ffffff10!important;border-radius:0!important;padding:4px 0 0!important;min-height:0!important;display:flex;justify-content:center;align-items:flex-start;color:inherit;font-size:14px}.cal-d:first-child{border-left:0!important}.cal-d.out{opacity:.35}.cal-d.free{background:#64748b14!important}.cal-d.sun span{color:#f5c451}
+.cal-d.tod span{border:2px solid #f5c451;border-radius:9px;padding:0 6px;color:#f5c451;font-weight:800}.cal-d.sel{background:#2563eb26!important}
+.cal-bar{position:relative;z-index:1;margin:1px 0;padding:0 6px!important;min-height:0!important;height:18px;border-radius:6px!important;border:0!important;font-size:10.5px;line-height:18px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.cal-bar.car,.cal-lg i.car,.cal-t td.car{background:#2563eb!important}.cal-bar.apt,.cal-lg i.apt,.cal-t td.apt{background:#7c3aed!important}.cal-bar.bron,.cal-lg i.bron,.cal-t td.bron{background:#d4a72c!important;color:#1f2937}.cal-lg i.free,.cal-t td.free{background:#64748b33}
+.cal-lg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:11.5px;color:#cbd5e1;padding:8px 2px 2px}.cal-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.cal-tw{overflow-x:auto}.cal-t{border-collapse:separate;border-spacing:2px;font-size:11px}.cal-t th{font-weight:600;color:#94a3b8;min-width:18px;text-align:center}.cal-t th:first-child{position:sticky;left:0;background:var(--card,#0f172a);z-index:1;text-align:left;min-width:120px}.cal-t td{height:22px;min-width:18px;border-radius:4px}.cal-t .tod{outline:2px solid #f5c451}
+.cal-on{background:none!important;border:0!important;padding:2px 4px!important;min-height:0!important;font-size:12px;text-align:left;color:inherit;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.cal-lh{display:flex;justify-content:space-between;align-items:center;gap:8px}.cal-lh h2{margin:0}.cal-sub{display:block;color:#94a3b8;margin:2px 0 6px}.cal-x{margin-left:6px;padding:3px 8px!important;min-height:0!important;font-size:12px}
+.cal-row{width:100%;background:none!important;border:0!important;border-bottom:1px solid var(--line,#ffffff1a)!important;border-radius:0!important;text-align:left;color:inherit}.cal-row .pay-m small{display:block}.pay-av.car{background:#2563eb33}.pay-av.apt{background:#7c3aed33}
+.cal-new{margin:12px 0}.cal-new>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;padding:14px;border-radius:14px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff}.cal-new>summary::-webkit-details-marker{display:none}.cal-nw{display:grid;gap:8px;margin-top:8px}.cal-nw .pu{background:#7c3aed!important;color:#fff}.cal-nw small{color:#94a3b8;text-align:center}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1453,7 +1467,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v159")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v160")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2192,7 +2206,117 @@ function translate() {
     }
   }
 }
-const calendar = () => '<h1>\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u0432\u0430 \u044D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440</h1><div class="two">'.concat(card("\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440", evRows(events()))).concat(form("tasks", "\u042F\u043D\u0433\u0438 \u044D\u0441\u043B\u0430\u0442\u043C\u0430", F("\u041D\u043E\u043C\u0438", "title") + S_("\u0422\u0443\u0440\u0438", "type", ["\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", "\u0422\u0435\u0445\u043D\u0438\u043A \u0445\u0438\u0437\u043C\u0430\u0442", "\u0411\u043E\u0448\u049B\u0430"]) + F("\u0421\u0430\u043D\u0430", "date", "date")), "</div>");
+let CALM = "", CALV = "m", CALO = "", CALD = "";
+const calDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+const calMon = (m, n) => {
+  let [y, mo] = m.split("-").map(Number);
+  mo += n;
+  while (mo > 12) {
+    mo -= 12;
+    y++;
+  }
+  while (mo < 1) {
+    mo += 12;
+    y--;
+  }
+  return y + "-" + String(mo).padStart(2, "0");
+};
+const CAL_MN = ["\u042F\u043D\u0432\u0430\u0440\u044C", "\u0424\u0435\u0432\u0440\u0430\u043B\u044C", "\u041C\u0430\u0440\u0442", "\u0410\u043F\u0440\u0435\u043B\u044C", "\u041C\u0430\u0439", "\u0418\u044E\u043D\u044C", "\u0418\u044E\u043B\u044C", "\u0410\u0432\u0433\u0443\u0441\u0442", "\u0421\u0435\u043D\u0442\u044F\u0431\u0440\u044C", "\u041E\u043A\u0442\u044F\u0431\u0440\u044C", "\u041D\u043E\u044F\u0431\u0440\u044C", "\u0414\u0435\u043A\u0430\u0431\u0440\u044C"];
+const calMname = (m) => CAL_MN[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
+function calObjs() {
+  return [...list("vehicles").map((v) => ({ k: "v:" + v.id, kind: "car", id: v.id, name: (v.name || "") + " " + (v.plate || "") })), ...list("properties").map((p) => ({ k: "p:" + p.id, kind: "apt", id: p.id, name: p.name || "\u2014" }))];
+}
+function calItems() {
+  const T = [];
+  for (const c of rchains(list("rentals"))) {
+    const r = c.last, v = D.vehicles[r.vehicle];
+    if (!v || v.void) continue;
+    const to = c.open ? r.daily ? "" : r.to || "" : c.e || "";
+    T.push({ k: "v:" + r.vehicle, kind: "car", open: "vopen", oid: r.vehicle, name: (v.name || "") + " \u2022 " + (v.plate || ""), who: r.tenant || "\u2014", from: c.from, to, dep: r.deposit ? depLbl(r) : "", price: r.daily ? num(r.daily) + " \u0441\u045E\u043C/\u043A\u0443\u043D" : "" });
+  }
+  for (const c of list("contracts")) {
+    if (!c.start || !D.properties[c.property]) continue;
+    T.push({ k: "p:" + c.property, kind: "apt", open: "hopen", oid: c.id, name: pname(c.property), who: c.tenant || "\u2014", from: c.start, to: c.end || "", dep: "", price: "" });
+  }
+  for (const x of T) x.bron = x.from > today;
+  return T;
+}
+function calendarPage() {
+  const ini = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), dd = (d) => d ? d.slice(8, 10) + "." + d.slice(5, 7) : "";
+  const m = CALM || today.slice(0, 7), first = m + "-01", nextM = calMon(m, 1), last = calAdd(nextM + "-01", -1), nDays = +last.slice(8, 10);
+  const O = calObjs(), A = calItems(), I = A.filter((x) => !CALO || x.k === CALO);
+  const cover = (x, a, b) => x.from <= b && (!x.to || x.to >= a);
+  const cls = (x) => x.bron ? "bron" : x.kind;
+  const B2 = A.filter((x) => x.bron).sort((a, b) => a.from.localeCompare(b.from));
+  const tab = (k, t) => '<button type="button" class="cal-tab'.concat(CALV === k ? " on" : "", '" data-calv="').concat(k, '">').concat(t, "</button>");
+  const head = '<section class="hm-head pay-head cal-head"><div class="hm-row"><div class="hm-logo">'.concat(HM_EMB, '<div class="hm-lt"><h1 class="pay-h1">\u0411\u0440\u043E\u043D \u0432\u0430 \u0431\u0430\u043D\u0434\u043B\u0438\u043A \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438</h1><span class="rep-sub">\u041C\u0430\u0448\u0438\u043D\u0430 \u0432\u0430 \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440 \u0431\u0430\u043D\u0434\u043B\u0438\u0433\u0438</span></div></div></div>\n <div class="cal-nav"><button type="button" class="cal-nb" data-calmo="').concat(calMon(m, -1), '">\u2190 ').concat(CAL_MN[+calMon(m, -1).slice(5, 7) - 1], '</button><button type="button" class="cal-now" data-calmo="').concat(today.slice(0, 7), '">\u{1F4C5} ').concat(calMname(m), '</button><button type="button" class="cal-nb" data-calmo="').concat(nextM, '">').concat(calMname(nextM), ' \u2192</button></div>\n <div class="cal-tabs">').concat(tab("m", "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C (\u041E\u0439)")).concat(tab("d", "\u0416\u0430\u0434\u0432\u0430\u043B (\u041A\u0443\u043D\u043B\u0438\u043A)")).concat(tab("b", "\u0411\u0440\u043E\u043D\u043B\u0430\u0440 \u0440\u045E\u0439\u0445\u0430\u0442\u0438 (".concat(B2.length, ")")), "</div></section>");
+  let body = "";
+  if (CALV === "m") {
+    const dow = ((/* @__PURE__ */ new Date(first + "T00:00:00Z")).getUTCDay() + 6) % 7, ws0 = calAdd(first, -dow), W = Math.ceil((dow + nDays) / 7);
+    let wk = "";
+    for (let w = 0; w < W; w++) {
+      const ws = calAdd(ws0, w * 7), we = calAdd(ws, 6);
+      const bars = I.filter((x) => cover(x, ws, we)).map((x) => {
+        const a = x.from > ws ? x.from : ws, b = !x.to || x.to > we ? we : x.to;
+        return { x, c1: calDiff(ws, a) + 1, c2: calDiff(ws, b) + 2 };
+      }).sort((p, q2) => p.c1 - q2.c1 || q2.c2 - q2.c1 - (p.c2 - p.c1));
+      const lanes = [];
+      for (const b of bars) {
+        let l = lanes.findIndex((e) => e <= b.c1);
+        if (l < 0) {
+          l = lanes.length;
+          lanes.push(0);
+        }
+        lanes[l] = b.c2;
+        b.l = l;
+      }
+      const N = lanes.length + 1;
+      let cells = "";
+      for (let i = 0; i < 7; i++) {
+        const d = calAdd(ws, i), inM = d.slice(0, 7) === m, busy = I.some((x) => cover(x, d, d));
+        cells += '<button type="button" class="cal-d'.concat(inM ? "" : " out").concat(d === today ? " tod" : "").concat(d === CALD ? " sel" : "").concat(i === 6 ? " sun" : "").concat(inM && !busy ? " free" : "", '" style="grid-column:').concat(i + 1, ";grid-row:1/span ").concat(N, '" data-cald="').concat(d, '"><span>').concat(+d.slice(8, 10), "</span></button>");
+      }
+      for (const b of bars) cells += '<button type="button" class="cal-bar '.concat(cls(b.x), '" style="grid-column:').concat(b.c1, "/").concat(b.c2, ";grid-row:").concat(b.l + 2, '" data-').concat(b.x.open, '="').concat(esc(b.x.oid), '">').concat(esc(b.x.name), " (").concat(esc(b.x.who), ")</button>");
+      wk += '<div class="cal-wk" style="grid-template-rows:30px repeat('.concat(N - 1, ',20px) 4px">').concat(cells, "</div>");
+    }
+    body = '<section class="c cal-box"><div class="cal-dn">'.concat(["\u0414\u0448", "\u0421\u0448", "\u0427\u0448", "\u041F\u0448", "\u0416\u043C", "\u0428\u043D", "\u042F\u043A"].map((x, i) => "<b".concat(i === 6 ? ' class="sun"' : "", ">").concat(x, "</b>")).join(""), "</div>").concat(wk, '\n  <div class="cal-lg"><span><i class="car"></i>\u0418\u0436\u0430\u0440\u0430\u0434\u0430 (\u0410\u0432\u0442\u043E)</span><span><i class="apt"></i>\u0418\u0436\u0430\u0440\u0430\u0434\u0430 (\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430)</span><span><i class="bron"></i>\u0411\u0440\u043E\u043D \u049B\u0438\u043B\u0438\u043D\u0433\u0430\u043D</span><span><i class="free"></i>\u0411\u045E\u0448 \u043A\u0443\u043D\u043B\u0430\u0440</span></div></section>');
+  } else if (CALV === "d") {
+    const days = [...Array(nDays)].map((_, i) => m + "-" + String(i + 1).padStart(2, "0"));
+    const rows = O.filter((o) => !CALO || o.k === CALO).map((o) => {
+      const X = A.filter((x) => x.k === o.k);
+      const lc = o.kind === "car" ? 'data-vopen="'.concat(esc(o.id), '"') : (() => {
+        const c = X.filter((x) => x.from <= today).sort((a, b) => b.from.localeCompare(a.from))[0] || X[0];
+        return c ? 'data-hopen="'.concat(esc(c.oid), '"') : 'data-p="properties"';
+      })();
+      return '<tr><th><button type="button" class="cal-on" '.concat(lc, ">").concat(o.kind === "car" ? "\u{1F697}" : "\u{1F3E0}", " ").concat(esc(o.name), "</button></th>").concat(days.map((d) => {
+        const x = X.find((x2) => cover(x2, d, d));
+        return '<td class="'.concat(x ? cls(x) : "free").concat(d === today ? " tod" : "", '"').concat(x ? ' title="'.concat(esc(x.who), '"') : "", "></td>");
+      }).join(""), "</tr>");
+    }).join("");
+    body = '<section class="c cal-box"><div class="cal-tw"><table class="cal-t"><thead><tr><th>\u041E\u0431\u044A\u0435\u043A\u0442</th>'.concat(days.map((d) => '<th class="'.concat(d === today ? "tod" : "", '">').concat(+d.slice(8, 10), "</th>")).join(""), "</tr></thead><tbody>").concat(rows || "<tr><td>\u041E\u0431\u044A\u0435\u043A\u0442 \u0439\u045E\u049B</td></tr>", '</tbody></table></div>\n  <div class="cal-lg"><span><i class="car"></i>\u0418\u0436\u0430\u0440\u0430\u0434\u0430 (\u0410\u0432\u0442\u043E)</span><span><i class="apt"></i>\u0418\u0436\u0430\u0440\u0430\u0434\u0430 (\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430)</span><span><i class="bron"></i>\u0411\u0440\u043E\u043D \u049B\u0438\u043B\u0438\u043D\u0433\u0430\u043D</span><span><i class="free"></i>\u0411\u045E\u0448 \u043A\u0443\u043D\u043B\u0430\u0440</span></div></section>');
+  }
+  const chip = (k, t) => '<button type="button" class="pay-chip'.concat(CALO === k ? " on" : "", '" data-calo="').concat(k || "all", '">').concat(t, "</button>");
+  const chips = '<div class="pay-chips cal-chips">'.concat(chip("", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438 (".concat(O.length, ")"))).concat(O.map((o) => chip(o.k, "".concat(o.kind === "car" ? "\u{1F697}" : "\u{1F3E0}", " ").concat(esc(o.name)))).join(""), "</div>");
+  const badge = (x) => x.bron ? '<em class="pay-bd go">\u0411\u0440\u043E\u043D</em>' : x.to && x.to < today ? '<em class="pay-bd">\u0422\u0443\u0433\u0430\u0433\u0430\u043D</em>' : x.to && x.to <= calAdd(today, 2) ? '<em class="pay-bd go">\u049A\u0430\u0439\u0442\u0430\u0440\u0438\u0448 \u044F\u049B\u0438\u043D</em>' : '<em class="pay-bd gr">\u0418\u0436\u0430\u0440\u0430\u0434\u0430</em>';
+  const row2 = (x) => '<button type="button" class="pay-row cal-row" data-'.concat(x.open, '="').concat(esc(x.oid), '"><span class="pay-av ').concat(x.kind, '">').concat(x.kind === "car" ? "\u{1F697}" : "\u{1F3E0}", '<i class="go">').concat(ini(x.who), '</i></span><span class="pay-m"><b>').concat(esc(x.name), "</b><small>").concat(x.bron ? "\u0411\u0440\u043E\u043D" : "\u0418\u0436\u0430\u0440\u0430\u0447\u0438", ": ").concat(esc(x.who), " \u2022 ").concat(dd(x.from), " \u2014 ").concat(x.to ? dd(x.to) : "\u043E\u0447\u0438\u049B", "</small><small>").concat(x.bron ? "\u0411\u043E\u0448\u043B\u0430\u043D\u0430\u0434\u0438: " + dd(x.from) : x.to ? (x.to < today ? "\u0422\u0443\u0433\u0430\u0434\u0438: " : "\u049A\u0430\u0439\u0442\u0430\u0440\u0438\u0448: ") + dd(x.to) : "\u041E\u0447\u0438\u049B \u0438\u0436\u0430\u0440\u0430").concat(x.price ? " \u2022 " + x.price : "").concat(x.dep ? " \u2022 \u0417\u0430\u043B\u043E\u0433: " + esc(x.dep) : "", '</small></span><span class="pay-r">').concat(badge(x), "</span></button>");
+  const d0 = CALD || today, d7 = calAdd(d0, 6);
+  let list2, ttl, sub2;
+  if (CALV === "b") {
+    const L = B2.filter((x) => !CALO || x.k === CALO);
+    list2 = L.map(row2).join("") || empty("\u04B2\u043E\u0437\u0438\u0440\u0447\u0430 \u0431\u0440\u043E\u043D \u0439\u045E\u049B. \u041A\u0435\u043B\u0430\u0436\u0430\u043A\u0434\u0430\u0433\u0438 \u0441\u0430\u043D\u0430\u0434\u0430\u043D \u0431\u043E\u0448\u043B\u0430\u043D\u0430\u0434\u0438\u0433\u0430\u043D \u0438\u0436\u0430\u0440\u0430 \u0431\u0440\u043E\u043D \u0431\u045E\u043B\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0430\u0434\u0438.");
+    ttl = "\u{1F4CC} \u0411\u0440\u043E\u043D\u043B\u0430\u0440 \u0440\u045E\u0439\u0445\u0430\u0442\u0438";
+    sub2 = "\u0411\u043E\u0448\u043B\u0430\u043D\u0438\u0448 \u0441\u0430\u043D\u0430\u0441\u0438 \u04B3\u0430\u043B\u0438 \u043A\u0435\u043B\u043C\u0430\u0433\u0430\u043D \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440";
+  } else {
+    const L = I.filter((x) => cover(x, d0, d7)).sort((a, b) => a.bron - b.bron || String(a.to || "9").localeCompare(String(b.to || "9")));
+    list2 = L.map(row2).join("") || empty("\u0411\u0443 \u043A\u0443\u043D\u043B\u0430\u0440\u0434\u0430 \u0431\u0430\u043D\u0434\u043B\u0438\u043A \u0439\u045E\u049B.");
+    ttl = "\u041A\u0443\u043D\u043B\u0438\u043A \u0431\u0430\u043D\u0434\u043B\u0438\u043A \u0432\u0430 \u0431\u0440\u043E\u043D\u043B\u0430\u0440";
+    sub2 = CALD ? "".concat(dd(d0), " \u0434\u0430\u043D 7 \u043A\u0443\u043D") + ' <button type="button" class="cal-x" data-cald="">\u2715 \u0411\u0443\u0433\u0443\u043D\u0433\u0430 \u049B\u0430\u0439\u0442\u0438\u0448</button>' : "\u0411\u0443\u0433\u0443\u043D \u0432\u0430 \u044F\u049B\u0438\u043D \u043A\u0443\u043D\u043B\u0430\u0440\u0434\u0430\u0433\u0438 \u0431\u0430\u043D\u0434\u043B\u0438\u043A";
+  }
+  const act0 = I.filter((x) => cover(x, d0, d0) && !x.bron).length;
+  const newB = '<details class="cal-new"><summary>\u{1F4C5} \u042F\u043D\u0433\u0438 \u0431\u0440\u043E\u043D / \u0418\u0436\u0430\u0440\u0430 \u043E\u0447\u0438\u0448</summary><div class="cal-nw"><button type="button" class="p bigrent" data-goform="vehicles:rentals">\u{1F511} \u041C\u0430\u0448\u0438\u043D\u0430: \u0438\u0436\u0430\u0440\u0430 \u0451\u043A\u0438 \u0431\u0440\u043E\u043D</button><button type="button" class="p bigrent pu" data-goform="contracts:contracts">\u{1F3E0} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430: \u0438\u0436\u0430\u0440\u0430 \u0451\u043A\u0438 \u0431\u0440\u043E\u043D</button><small>\u0411\u0440\u043E\u043D \u0443\u0447\u0443\u043D \u0431\u043E\u0448\u043B\u0430\u043D\u0438\u0448 \u0441\u0430\u043D\u0430\u0441\u0438\u043D\u0438 \u043A\u0435\u043B\u0430\u0436\u0430\u043A\u0434\u0430\u0433\u0438 \u043A\u0443\u043D \u049B\u0438\u043B\u0438\u0431 \u0451\u0437\u0438\u043D\u0433.</small></div></details>';
+  return head + body + chips + '<section class="c pay-list cal-list"><div class="cal-lh"><h2>'.concat(ttl, '</h2><em class="pay-bd gr">').concat(act0, ' \u0442\u0430 \u0444\u0430\u043E\u043B</em></div><small class="cal-sub">').concat(sub2, "</small>").concat(list2, "</section>").concat(newB);
+}
+const calendar = () => calendarPage() + '<h2 class="cv-h" id="calold">\u23F0 \u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u044D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440</h2><div class="two">'.concat(card("\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440", evRows(events()))).concat(form("tasks", "\u042F\u043D\u0433\u0438 \u044D\u0441\u043B\u0430\u0442\u043C\u0430", F("\u041D\u043E\u043C\u0438", "title") + S_("\u0422\u0443\u0440\u0438", "type", ["\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", "\u0422\u0435\u0445\u043D\u0438\u043A \u0445\u0438\u0437\u043C\u0430\u0442", "\u0411\u043E\u0448\u049B\u0430"]) + F("\u0421\u0430\u043D\u0430", "date", "date")), "</div>");
 const form = (k, t, h) => fold(k, (edit == null ? void 0 : edit.k) === k ? "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448" : t, '<form data-k="'.concat(k, '">').concat(h).concat(["in", "out", "carpay", "carex"].includes(k) ? cur() : "", '<button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button>').concat((edit == null ? void 0 : edit.k) === k || k === "fix" ? act("cancel", "1", "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448") : "", "</form>"));
 const search = () => '<input id="q" placeholder="\u049A\u0438\u0434\u0438\u0440\u0438\u0448" value="'.concat(esc(q), '" style="width:100%;margin:12px 0">');
 const methods = ["\u041D\u0430\u049B\u0434", "\u0411\u0430\u043D\u043A \u043A\u0430\u0440\u0442\u0430\u0441\u0438", "\u0411\u0430\u043D\u043A \u045E\u0442\u043A\u0430\u0437\u043C\u0430\u0441\u0438", "\u0411\u043E\u0448\u049B\u0430"];
@@ -2892,7 +3016,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v159")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v160")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -2983,6 +3107,29 @@ document.addEventListener("click", async (e) => {
   var _a, _b;
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.calmo) {
+    CALM = b.dataset.calmo;
+    CALD = "";
+    render();
+    return;
+  }
+  if (b.dataset.calv) {
+    CALV = b.dataset.calv;
+    render();
+    return;
+  }
+  if (b.dataset.calo) {
+    CALO = b.dataset.calo === "all" ? "" : b.dataset.calo;
+    render();
+    return;
+  }
+  if (b.dataset.cald !== void 0 && !b.closest("form")) {
+    CALD = b.dataset.cald && b.dataset.cald !== CALD ? b.dataset.cald : "";
+    render();
+    const L = document.querySelector(".cal-list");
+    if (L && CALD) L.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   if (b.dataset.payf) {
     PAYF = b.dataset.payf;
     PAYN = 60;

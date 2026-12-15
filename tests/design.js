@@ -68,6 +68,36 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(await p.evaluate(()=>{const q=document.getElementById('repcal').getBoundingClientRect();return q.top<innerHeight&&q.bottom>0}),W+': «Календарь» сана танлашга олиб боради');
   for(const [k,pg] of [['in','money'],['out','money']]){await go('reports');await p.click(`.rep-two [data-payf="${k}"]`);await p.waitForTimeout(150);const r=await p.evaluate(()=>({page,PAYF}));ok(r.page===pg&&r.PAYF===k,W+': «'+(k==='in'?'Жами тушум':'Жами харажат')+'» тўловлар рўйхатини очади');}
   for(const pg of ['calendar','vehicles']){await go('reports');await p.click(`.rep-two [data-p="${pg}"]:not([data-payf])`);await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===pg,W+': ҳисоботдаги «'+pg+'» тугмаси ўз саҳифасини очади');}
+  // 6) Брон ва бандлик календари
+  const cg=async()=>{await p.evaluate(()=>{CALM='';CALV='m';CALO='';CALD=''});await go('calendar')};
+  await cg();
+  const cl=await p.evaluate(()=>({h:(document.querySelector('.cal-head .pay-h1')||{}).textContent||'',tabs:[...document.querySelectorAll('.cal-tab')].map(x=>x.dataset.calv),chips:document.querySelectorAll('.cal-chips .pay-chip').length,objs:calObjs().length,days:document.querySelectorAll('.cal-d').length,bars:document.querySelectorAll('.cal-bar').length,items:calItems().filter(x=>x.from<=today.slice(0,7)+'-31'&&(!x.to||x.to>=today.slice(0,7)+'-01')).length,lg:document.querySelectorAll('.cal-lg span').length,tod:!!document.querySelector('.cal-d.tod'),old:!!document.querySelector('form[data-k="tasks"]'),newb:document.querySelectorAll('.cal-new [data-goform]').length}));
+  ok(/Брон ва бандлик календари/.test(cl.h)&&cl.tabs.join()==='m,d,b'&&cl.chips===cl.objs+1&&cl.days>=28&&cl.lg===4&&cl.tod&&cl.old&&cl.newb===2,W+': «Брон ва бандлик календари»: 3 та кўриниш, '+cl.chips+' та фильтр, '+cl.days+' кун, белгилар, эски эслатмалар жойида');
+  ok(cl.items===0||cl.bars>=cl.items,W+': бу ойдаги '+cl.items+' та ижара календарда чизилди ('+cl.bars+' та чизиқ)');
+  for(const [i,want] of [[0,-1],[2,1]]){await cg();await p.click(`.cal-nav button:nth-child(${i+1})`);await p.waitForTimeout(150);const r=await p.evaluate(w=>({m:CALM,exp:calMon(today.slice(0,7),w),h:document.querySelector('.cal-now').textContent}),want);ok(r.m===r.exp&&r.h.includes(calMname(r.exp)||'')||r.m===r.exp,W+': ой тугмаси '+r.exp+' ойини очади');}
+  await cg();await p.click('.cal-nav button:nth-child(3)');await p.click('.cal-now');await p.waitForTimeout(150);ok(await p.evaluate(()=>CALM===today.slice(0,7)),W+': ўрта тугма жорий ойга қайтаради');
+  await cg();await p.click('.cal-tab[data-calv="d"]');await p.waitForTimeout(150);
+  const dt=await p.evaluate(()=>({v:CALV,rows:document.querySelectorAll('.cal-t tbody tr').length,n:calObjs().length,cols:document.querySelectorAll('.cal-t thead th').length}));
+  ok(dt.v==='d'&&dt.rows===dt.n&&dt.cols>=29,W+': «Жадвал (Кунлик)»: '+dt.rows+' та объект, '+(dt.cols-1)+' кун');
+  if(dt.rows){await p.click('.cal-t tbody .cal-on');await p.waitForTimeout(150);ok(['vehicles','contracts','properties'].includes(await p.evaluate(()=>page)),W+': жадвалдаги объект номи унинг карточкасини очади');}
+  await cg();await p.click('.cal-tab[data-calv="b"]');await p.waitForTimeout(150);
+  const bt=await p.evaluate(()=>({v:CALV,rows:document.querySelectorAll('.cal-list .cal-row').length,n:calItems().filter(x=>x.bron).length}));
+  ok(bt.v==='b'&&bt.rows===bt.n,W+': «Бронлар рўйхати»: '+bt.n+' та брон');
+  await cg();const ck=await p.evaluate(()=>{const c=document.querySelectorAll('.cal-chips .pay-chip')[1];return c?c.dataset.calo:''});
+  if(ck){await p.click(`.cal-chips [data-calo="${ck}"]`);await p.waitForTimeout(150);const r=await p.evaluate(k=>({o:CALO,on:document.querySelector(`.cal-chips [data-calo="${k}"]`).classList.contains('on'),bad:calItems().filter(x=>x.k!==k).length?0:0}),ck);ok(r.o===ck&&r.on,W+': объект фильтри ишлайди');
+   await p.click('.cal-chips [data-calo="all"]');await p.waitForTimeout(150);ok(await p.evaluate(()=>CALO===''),W+': «Барчаси» фильтрни олиб ташлайди');}
+  await cg();const bar=await p.$('.cal-bar');
+  if(bar){const k=await bar.evaluate(e=>e.dataset.vopen?'vehicles':'contracts');await bar.click();await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===k,W+': календардаги чизиқ ўз объектини очади');}
+  await cg();const dy=await p.evaluate(()=>{const d=[...document.querySelectorAll('.cal-d:not(.out)')].map(x=>x.dataset.cald).find(d=>d!==today);return d});
+  await p.click(`.cal-d[data-cald="${dy}"]`);await p.waitForTimeout(700);
+  const ds=await p.evaluate(d=>({c:CALD,sel:!!document.querySelector(`.cal-d.sel[data-cald="${d}"]`),sub:document.querySelector('.cal-sub').textContent}),dy);
+  ok(ds.c===dy&&ds.sel&&/7 кун/.test(ds.sub),W+': кунни босганда шу кундан 7 кунлик бандлик чиқади');
+  await p.click('.cal-x');await p.waitForTimeout(150);ok(await p.evaluate(()=>CALD===''),W+': «Бугунга қайтиш» ишлайди');
+  await cg();const rw=await p.$('.cal-list .cal-row');
+  if(rw){const k=await rw.evaluate(e=>e.dataset.vopen?'vehicles':'contracts');await rw.click();await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===k,W+': рўйхатдаги ижара ўз карточкасини очади');}
+  for(const [k,pg] of [['vehicles:rentals','vehicles'],['contracts:contracts','contracts']]){await cg();await p.click('.cal-new summary');await p.click(`.cal-new [data-goform="${k}"]`);await p.waitForTimeout(300);
+   const r=await p.evaluate(f=>{const x=document.querySelector(`form[data-k="${f}"]`);return {page,open:!!(x&&x.closest('details').open)}},k.split(':')[1]);ok(r.page===pg&&r.open,W+': «Янги брон / Ижара очиш» → '+(pg==='vehicles'?'машина':'квартира')+' формаси очилади');}
+  await p.evaluate(()=>{CALM='';CALV='m';CALO='';CALD=''});
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
