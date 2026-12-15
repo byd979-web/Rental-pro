@@ -255,6 +255,13 @@ nav button.mm{display:flex!important}
 .hm-s i{font-style:normal;font-weight:700;min-width:28px;text-align:center;padding:2px 9px;border-radius:999px;background:#d9ad5826;color:var(--gold);border:1px solid #d9ad5855}
 .hm-s.hm-red i{background:#f4757c26;color:var(--r);border-color:#f4757c66}
 .hm-s em{font-style:normal;color:var(--mut);font-size:20px}
+.pf-top{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0 0 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-height:auto;color:inherit;cursor:pointer}
+.pf-av{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover}.pf-big{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover}
+.pf-ph{display:grid;place-items:center;font-weight:800;color:#1b1b1b;background:linear-gradient(145deg,#e9c77d,#d9ad58)}
+.pf-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.pf-tx b{font-size:17px}.pf-tx small{opacity:.75}.pf-go{font-size:24px;opacity:.5}
+.pf-card{display:flex;gap:14px;align-items:flex-start;margin:0 0 12px;cursor:default}.pf-body{flex:1;min-width:0}.pf-who{margin:0 0 8px}
+.pf-f{display:flex;flex-direction:column;gap:4px;margin:0 0 8px;font-size:13px;opacity:.95}.pf-f input{width:100%}.pf-ro{margin:0 0 8px;display:flex;flex-direction:column}.pf-ro small{opacity:.7}
+@media(max-width:420px){.pf-card{flex-direction:column}}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -359,7 +366,7 @@ function home(){
  const {P,C,O,M,inc,out,busy,S,debt,plan,got,months,max,late,soon,ending,V,oR,aC,dep,tot,occ}=homeData();
  const nd=list('rentals').filter(r=>r.daily&&(!r.end||rdebt(r))).length,nev=events().filter(e=>e[0]<=day(30)).length;
  const B_=(k,ic,t,n,cl)=>`<button type="button" class="hm-s ${cl||''}" data-p="${k}"><span class="hm-si">${ic}</span><b>${t}</b>${n===''?'':`<i>${n}</i>`}<em>›</em></button>`;
- return homeTop({brand:D.settings.brand?.name||'Rental Pro',V,P,busy,oR,aC,inc,out,got,plan,dep,occ})+`<div class="hm-secs">${B_('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length)}${B_('hs_today','💵','Бугунги тўловлар',nd)}${B_('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':'')}${B_('hs_soon','📅','Яқин тўловлар',soon.length)}${B_('hs_ops','🧾','Охирги операциялар','')}${B_('hs_rem','🔔','Эслатмалар',nev)}${B_('hs_exp','📊','Харажатлар ва графиклар','')}</div>`;
+ return profTop()+homeTop({brand:D.settings.brand?.name||'Rental Pro',V,P,busy,oR,aC,inc,out,got,plan,dep,occ})+`<div class="hm-secs">${B_('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length)}${B_('hs_today','💵','Бугунги тўловлар',nd)}${B_('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':'')}${B_('hs_soon','📅','Яқин тўловлар',soon.length)}${B_('hs_ops','🧾','Охирги операциялар','')}${B_('hs_rem','🔔','Эслатмалар',nev)}${B_('hs_exp','📊','Харажатлар ва графиклар','')}</div>`;
 }
 const hsBack=t=>`<p>${act('p','home','‹ Орқага')}</p><h1>${t}</h1>`;
 function hsPage(k){
@@ -376,6 +383,39 @@ function hsPage(k){
  </div></details>`;
 }
 // ---- Бош саҳифанинг янги юқори қисми (фақат кўриниш, ҳисоблар эскисича) ----
+// 5-босқич (15.12): ходим профили (rp_profiles жадвали). Ҳар ким ўз расми ва телефонини ўзгартиради, исм ва лавозимни фақат эга. Сервер текширади.
+var PROF=null,profBusy=false,profTried=false;
+async function profLoad(){if(profBusy||!window.RPDB||!RPDB.sb)return;profBusy=true;profTried=true;
+ try{const{data,error}=await RPDB.sb.rpc('rp_profiles_get');if(!error&&data){PROF=data;render()}}catch{}finally{profBusy=false}}
+document.addEventListener('rp-authed',profLoad);
+const profMe=()=>PROF&&Array.isArray(PROF.list)?PROF.list.find(p=>p.tg_id===PROF.me):null;
+const profAv=(p,cls)=>p&&p.photo?`<img src="${B(p.photo)}" alt="" class="${cls}">`:`<span class="${cls} pf-ph">${esc(String(p&&p.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`;
+function profTop(){if(!PROF&&!profTried&&window.RPDB&&RPDB.uid)profLoad();const p=profMe();if(!p)return '';
+ return `<button type="button" class="pf-top" data-p="profile">${profAv(p,'pf-av')}<span class="pf-tx"><b>${esc(p.name||'—')}</b><small>${esc(p.position||'Лавозим ёзилмаган')}</small>${p.phone?`<small>📞 ${esc(p.phone)}</small>`:''}</span><span class="pf-go">›</span></button>`}
+function profPage(){
+ if(!PROF){if(!profBusy)profLoad();return `<h1>👤 Профиль</h1>`+empty('Профиль юкланмоқда… Интернет борлигини текширинг.')}
+ const own=!!PROF.owner,ro=document.documentElement.classList.contains('ro');
+ const box=p=>{const me=p.tg_id===PROF.me,t=esc(p.tg_id);
+  const inp=(k,l,v,ok,ph)=>ok?`<label class="pf-f">${l}<input data-pf="${k}" data-tg="${t}" value="${esc(v||'')}" maxlength="${k==='phone'?30:60}" ${k==='phone'?'inputmode="tel" placeholder="+998 90 123 45 67"':ph?`placeholder="${ph}"`:''}></label>`:`<p class="pf-ro"><small>${l}</small><b>${esc(v||'—')}</b></p>`;
+  return `<div class="c pf-card">${profAv(p,'pf-big')}<div class="pf-body"><p class="pf-who"><b>${esc(p.name||'—')}</b>${me?' <small>(сиз)</small>':''}${p.role==='owner'?' <small>· бош админ</small>':''}</p>`
+  +inp('name','Исм',p.name,own,'Исми')+inp('position','Лавозим',p.position,own,'Масалан: Менежер')+inp('phone','Телефон',p.phone,own||me)
+  +((own||me)&&!ro?`<label class="pf-f">Расм<input type="file" accept="image/jpeg,image/png,image/webp" data-pfphoto="${t}"></label>`:'')
+  +((own||me)?`<p><button type="button" class="p" data-pfsave="${t}">Сақлаш</button>${p.photo?` <button type="button" data-pfnophoto="${t}">Расмни олиб ташлаш</button>`:''}</p>`:'')+`</div></div>`};
+ return `<h1>👤 Профиль</h1>`+(own?`<p class="m">Ҳамма ходимларнинг профили. Исм ва лавозимни фақат сиз ўзгартирасиз, телефон ва расмни ходимнинг ўзи ҳам ўзгартира олади.</p>`:`<p class="m">Расм ва телефонингизни ўзгартиришингиз мумкин. Исм ва лавозимни бош админ ёзади.</p>`)
+  +PROF.list.map(box).join('')}
+const profErr=e=>{const s=String(e&&e.message||e);return /owner_only/.test(s)?'Бу ўзгаришни фақат бош админ қила олади.':/bad_phone/.test(s)?'Телефон рақам нотўғри. Масалан: +998 90 123 45 67':/not_allowed/.test(s)?'Сизга рухсат йўқ.':'Сақланмади: '+s}
+async function profSave(body){const{data,error}=await RPDB.sb.rpc('rp_profile_save',{p:body});if(error)throw new Error(error.message);PROF=data;render()}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pfsave],[data-pfnophoto]');if(!b)return;
+ try{if(b.dataset.pfnophoto){if(!confirm('Расм олиб ташлансинми?'))return;await profSave({tg_id:b.dataset.pfnophoto,photo:''});msg('Расм олиб ташланди.',true);return}
+  const t=b.dataset.pfsave,body={tg_id:t};document.querySelectorAll('[data-pf][data-tg="'+CSS.escape(t)+'"]').forEach(i=>body[i.dataset.pf]=i.value.trim());
+  await profSave(body);msg('Сақланди.',true)}catch(er){msg(profErr(er))}});
+document.addEventListener('change',async e=>{const inp=e.target;if(!inp||!inp.dataset||!inp.dataset.pfphoto)return;const f=inp.files&&inp.files[0];if(!f)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)){msg('Фақат JPG, PNG ёки WEBP расм юкланг.');inp.value='';return}
+ msg('Расм юкланмоқда…',true);
+ try{let blob=f;try{const bm=await createImageBitmap(f),k=Math.min(1,512/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const x=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(x)blob=x}catch{}
+  const assets=await window.claude?.use('assets');if(!assets)throw new Error('файл омбори уланмаган');
+  const a=await assets.upload(blob);await profSave({tg_id:inp.dataset.pfphoto,photo:a.id});msg('Расм сақланди.',true)}
+ catch(er){msg(/row-level|policy|403/i.test(String(er&&er.message))?'Расм юклаш учун ёзиш ҳуқуқи керак.':profErr(er))}});
 function homeTop(h){
  const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'),dd=d=>d?esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)):'';
  const pic=v=>{const p=vpic(v);return p?`<img src="${B(p.asset)}" alt="" class="hm-pic">`:'<span class="hm-pic hm-ph">🚗</span>'};
@@ -1001,7 +1041,8 @@ const pages={
  investors:['Акага ҳисоб',investorsPage],
  invest:['📈 Инвестор панели',investPage],
  files:['Ҳужжатлар',files],
- settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${form('brand','Илова номи',F('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`))}${form('categories','Янги категория',F('Номи','name')+S_('Тури','kind',[['in','Кирим'],['out','Чиқим']])+`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${form('bot','Telegram бот эслатмалари',ONOFF('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false)+ONOFF('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false)+`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 134 (08.12.2026)</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}${card('🔑 MCP калитлар',`<p class="m">Claude, ChatGPT ва бошқа AI учун калитлар. Фақат Дилмурод очади.</p><button type="button" class="p" data-p="mcpkeys">Очиш</button>`)}</div>`]
+ profile:['Профиль',()=>profPage()],
+ settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${form('brand','Илова номи',F('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`))}${form('categories','Янги категория',F('Номи','name')+S_('Тури','kind',[['in','Кирим'],['out','Чиқим']])+`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${form('bot','Telegram бот эслатмалари',ONOFF('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false)+ONOFF('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false)+`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 134 (08.12.2026)</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}${card('👤 Профиль',`<p class="m">Расм, исм, лавозим ва телефон.</p><button type="button" class="p" data-p="profile">Очиш</button>`)}${card('🔑 MCP калитлар',`<p class="m">Claude, ChatGPT ва бошқа AI учун калитлар. Фақат Дилмурод очади.</p><button type="button" class="p" data-p="mcpkeys">Очиш</button>`)}</div>`]
 };
 let sig='';
 function render(){

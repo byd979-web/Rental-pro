@@ -21,6 +21,14 @@ jobs:
         if: startsWith(github.ref_name, 'stage4')
       - run: TH=dark W=1280 node tests/shot.js home menu vehicles properties money
         if: startsWith(github.ref_name, 'stage4')
+      - run: TH=dark W=390 node tests/shot.js home profile
+        if: startsWith(github.ref_name, 'stage5')
+        env:
+          PF: '{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Тест Эга","position":"Бош админ","phone":"+998 90 000 00 00","photo":""},{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"","photo":""}]}'
+      - run: TH=light W=390 node tests/shot.js profile
+        if: startsWith(github.ref_name, 'stage5')
+        env:
+          PF: '{"me":"2","owner":false,"list":[{"tg_id":"2","role":"user","name":"Тест Ходим","position":"Инвестор","phone":"+998 91 000 00 00","photo":""}]}'
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots

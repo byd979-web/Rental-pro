@@ -20,7 +20,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
   for(const a of process.argv.slice(2)){const [page,vsel]=a.split(':');
-   await p.evaluate(([DATA,pg,vs,theme])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';page=pg;if(vs)vsel=vs;render()},[DATA,page,vsel||'',theme]);
+   await p.evaluate(([DATA,pg,vs,theme,pf])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';page=pg;if(vs)vsel=vs;if(pf)window.PROF=JSON.parse(pf);render()},[DATA,page,vsel||'',theme,process.env.PF||'']);
    await p.waitForTimeout(600);await p.screenshot({path:path.join(ROOT,'shots',`${a.replace(':','-')}-${theme}${W>600?'-w'+W:''}.png`),fullPage:true});}
   await p.close();}
  await b.close();srv.close();console.log('ok',fs.readdirSync(path.join(ROOT,'shots')).join(' '));})();
