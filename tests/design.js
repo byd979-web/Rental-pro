@@ -105,7 +105,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    GLIVE[id].km=20;glPaint();const t2=(document.querySelector(`[data-lkm="${id}"]`)||{}).textContent||'';
    const r={t,ld,t2,stored:D.vehicles[id].mileage};delete GLIVE[id];v.odoDate=today;const same=vkm(v)===1000;return {...r,same}},vid);
   ok(gl.t.length>=2&&gl.t.every(x=>/1\s?012 км/.test(x))&&/Бугун 12[.,]4 км/.test(gl.ld),W+': пробег GPS билан: 1 000 + бугун 12,4 = '+gl.t[0]);
-  ok(/1\s?020 км/.test(gl.t2)&&gl.stored==='1000'&&gl.same,W+': янги GPS маълумоти саҳифани қайта чизмасдан ёзилади, базадаги пробег ўзгармайди');
+  ok(/1\s?020 км/.test(gl.t2)&&gl.stored==='1000'&&gl.same,W+': янги GPS маълумоти саҳифани қайта чизмасдан ёзилади, базадаги пробег ўзгармайди '+(gl.t2&&/1\s?020/.test(gl.t2)&&gl.same?'':JSON.stringify(gl)));
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
