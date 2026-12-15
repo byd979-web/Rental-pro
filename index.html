@@ -432,6 +432,7 @@ function home(){
 const hsBack=t=>`<p>${act('p','home','‹ Орқага')}</p><h1>${t}</h1>`;
 let PAYF='all',PAYQ='',PAYN=60;
 function payPage(){
+ const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'),dd=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
  const h=homeData(),O=ops().slice().sort((a,b)=>(b.date+(b.id||'')).localeCompare(a.date+(a.id||''))),T=O.filter(o=>o.date===today);
  const tin=sum(T.filter(isIn)),tout=sum(T.filter(o=>o.kind==='out')),net=tin-tout;
  const dOps=O.filter(o=>o.type==='Депозит');
