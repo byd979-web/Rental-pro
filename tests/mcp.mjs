@@ -12,7 +12,7 @@ async function loadServer(file, tag) {
   const src = fs.readFileSync(file, 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;');
   fs.writeFileSync(path.join(tmp, 'srv.ts'), src);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'srv.ts')]);
-  let h; globalThis.Deno = { env: { get: (k) => (k === 'SUPABASE_URL' ? 'https://test.supabase.co' : '') }, serve: (fn) => { h = fn; } };
+  let h; globalThis.Deno = { env: { get: (k) => (k === 'SUPABASE_URL' ? 'https://test.supabase.co' : k === 'SUPABASE_SERVICE_ROLE_KEY' ? 'test-service-key-123' : '') }, serve: (fn) => { h = fn; } };
   await import(pathToFileURL(path.join(tmp, 'srv.js')).href + '?' + tag);
   return h;
 }
@@ -97,7 +97,10 @@ const row1 = T.rp_mcp_keys.find((x) => x.tg_id === S1);
 ok(row1 && row1.key_hash === await sha(k1.key) && !JSON.stringify(T.rp_mcp_keys).includes(k1.key), 'базада калитнинг ўзи эмас, фақат хеши сақланади');
 ok(row1.can_write && row1.can_edit, 'калит кўриш, ёзиш, ўзгартириш ва ўчиришга рухсат беради');
 j = await adm({ list: 1 });
-ok(j.people.find((p) => p.tg_id === S1).key && !JSON.stringify(j).includes(k1.key), 'рўйхатда калитнинг ўзи қайта кўринмайди');
+ok(k1.link === BASE + '/u/' + k1.key, 'янги калит битта ҳавола бўлиб қайтади (калит ичида)');
+ok(row1.key_enc && row1.key_enc.startsWith('v1.') && !row1.key_enc.includes(k1.key), 'базада калит шифрланган ҳолда, очиқ ёзилмаган');
+ok(j.people.find((p) => p.tg_id === S1).key.link === k1.link, 'эга ҳаволани кейин ҳам истаган пайт кўради');
+ok(j.people.filter((p) => p.key).length === 1, 'ҳаволаси йўқ одамларда ҳавола кўринмайди');
 j = await adm({ create: '9999' });
 ok(j.error, 'рухсатлар рўйхатида йўқ одамга калит берилмайди');
 
@@ -107,6 +110,19 @@ ok(j?.result?.serverInfo?.name === 'rental-pro' && /Ali/.test(j.result.instructi
 j = await json(await mcpCall(v4, '', 'tools/list', {}, '?key=' + k1.key));
 ok(j?.result?.tools?.some((t) => t.name === 'edit_record'), 'калитли манзил (?key=) ҳам ишлайди, ҳамма асбоблар бор');
 ok((await mcpCall(v4, 'OLDKEY-123', 'ping')).status === 200, 'эски калит ўчирилгунча ишлайди');
+// Битта ҳавола: калит ҳаволанинг ичида, Authorization ва кириш саҳифаси керак эмас
+const viaLink = (lnk, method, params = {}) => v4(new Request(lnk, { method: 'POST', headers: { 'content-type': 'application/json' }, body: rpcBody(method, params) }));
+j = await json(await viaLink(k1.link, 'initialize', { protocolVersion: '2025-06-18' }));
+ok(j?.result?.serverInfo?.name === 'rental-pro' && /Ali/.test(j.result.instructions), 'ҳавола орқали дарров уланади, кириш саҳифасиз');
+j = await json(await viaLink(k1.link, 'tools/list'));
+ok(j?.result?.tools?.some((t) => t.name === 'edit_record') && j.result.tools.some((t) => t.name === 'get_summary'), 'ҳавола орқали ҳамма асбоблар бор');
+j = await json(await viaLink(k1.link + '/mcp', 'ping'));
+ok(j?.result && !j.error, 'ҳавола охирига /mcp қўшилса ҳам ишлайди');
+r = await viaLink(BASE + '/u/rpk_wrongkey000wrongkey000wrongkey00', 'ping');
+ok(r.status === 401, 'нотўғри ҳавола 401');
+const addL = await (async () => { const x = await json(await viaLink(k1.link, 'tools/call', { name: 'add_operation', arguments: { kind: 'out', amount: 1000, type: 'Ёқилғи', note: 'ҳавола тест', vehicle: 'v1' } })); return JSON.parse(x.result.content[0].text); })();
+ok(addL.ok && /\(MCP: Ali\)$/.test(addL.note), 'ҳавола орқали ёзилганда одам номи туради');
+T.rp_docs = T.rp_docs.filter((x) => x.id !== addL.id);
 ok((await mcpCall(v4, 'rpk_wrongkey000', 'ping')).status === 401, 'нотўғри калит 401');
 
 // 4) OAuth: Claude ва ChatGPT йўли
@@ -160,6 +176,7 @@ ok((await mcpCall(v4, k1b.key, 'ping')).status === 200, 'янги калит и�
 const id1b = T.rp_mcp_keys.find((x) => x.tg_id === S1 && !x.revoked).id;
 j = await adm({ revoke: id1b });
 ok(j.ok && (await mcpCall(v4, k1b.key, 'ping')).status === 401, '«Ўчириш» тугмаси калитни дарров тўхтатади');
+ok((await viaLink(k1b.link, 'ping')).status === 401 && (await viaLink(k1.link, 'ping')).status === 401, 'ўчирилган ҳавола ҳам дарров тўхтайди');
 j = await adm({ revoke: 1 });
 ok(j.ok && (await mcpCall(v4, 'OLDKEY-123', 'ping')).status === 401, 'эски калит ҳам шу йўл билан ўчирилади');
 
@@ -167,6 +184,8 @@ ok(j.ok && (await mcpCall(v4, 'OLDKEY-123', 'ping')).status === 401, 'эски �
 for (const tg of [OWNER, S1, S2, S3]) await adm({ create: tg });
 j = await adm({ list: 1 });
 ok(j.people.every((p) => p.key) && T.rp_mcp_keys.filter((x) => !x.revoked).length === 4 && j.old.length === 0, '4 кишининг ҳар бирида биттадан калит, эски калит қолмади');
+ok(j.people.every((p) => p.key.link && p.key.link.startsWith(BASE + '/u/rpk_')) && new Set(j.people.map((p) => p.key.link)).size === 4, '4 кишининг ҳар бирида ўз ҳаволаси, ҳаммаси ҳар хил');
+for (const p of j.people) { const x = await json(await viaLink(p.key.link, 'initialize')); ok(x?.result?.instructions?.includes(p.name), 'ҳавола ишлайди: ' + p.name); }
 
 // 7) Пул ҳисоби v3 билан бир хил
 if (v3) {

@@ -1,7 +1,10 @@
-// Rental Pro MCP сервери (v4, 15.12): ҳар одамга алоҳида калит (rp_mcp_keys.tg_id).
+// Rental Pro MCP сервери (v5, 15.12): ҳар одамга алоҳида калит (rp_mcp_keys.tg_id).
 // Уланиш: 1) OAuth (Claude, ChatGPT): манзил BASE, кириш саҳифасида одам ўз калитини киритади;
 //         2) Authorization: Bearer <калит> ёки ?key=<калит> (Cursor, VS Code, Gemini CLI ва бошқалар).
-// /admin: калитларни фақат эга (Дилмурод) яратади ва ўчиради, калит бир марта кўрсатилади, базада фақат хеши.
+// /admin: калитларни фақат эга (Дилмурод) яратади ва ўчиради.
+// v5 (15.12): ҳар одамга битта ҳавола BASE/u/<калит> (кириш саҳифасиз, Ҳисобчи ва Фермадагидек).
+//   Калит базада хеш ва шифрланган ҳолда (key_enc, AES-GCM, сервер калитидан ясалган) туради,
+//   эга ҳаволани истаган пайт кўриши учун. Шифрнинг калити кодда ҳам, базада ҳам йўқ.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -17,6 +20,29 @@ const ACCESS_TTL = 24 * 3600e3, REFRESH_TTL = 90 * 864e5, CODE_TTL = 5 * 60e3;
 const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const LINK = (key: string) => BASE + "/u/" + key;
+let encKey: Promise<CryptoKey> | null = null;
+const ek = () => (encKey ||= (async () => {
+  const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!svc) throw new Error("no server key");
+  const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rp-mcp-link-v1:" + svc));
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+})());
+async function enc(plain: string): Promise<string | null> {
+  try {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await ek(), new TextEncoder().encode(plain)));
+    const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+    return "v1." + b64u(all);
+  } catch { return null; }
+}
+async function dec(box: string | null | undefined): Promise<string | null> {
+  try {
+    if (!box || !box.startsWith("v1.")) return null;
+    const b = Uint8Array.from(atob(box.slice(3).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, await ek(), b.slice(12)));
+  } catch { return null; }
+}
 const rnd = (n = 24) => b64u(crypto.getRandomValues(new Uint8Array(n)));
 const s256 = async (v: string) => b64u(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))));
 const cleanName = (note: string, tg: string) => String(note || "").replace(/\s*\(.*?\)/g, "").replace(/\s*@\S+/g, "").trim() || tg;
@@ -270,9 +296,9 @@ async function adminApi(req: Request) {
     const { data: old } = await admin.from("rp_mcp_keys").select("id").eq("tg_id", p.tg_id).eq("revoked", false);
     for (const o of old || []) await admin.from("rp_mcp_keys").update({ revoked: true, revoked_at: new Date().toISOString() }).eq("id", o.id);
     const key = "rpk_" + rnd(24);
-    const { error } = await admin.from("rp_mcp_keys").insert({ name: p.name, tg_id: p.tg_id, key_hash: await sha(key), can_write: true, can_edit: true });
+    const { error } = await admin.from("rp_mcp_keys").insert({ name: p.name, tg_id: p.tg_id, key_hash: await sha(key), key_enc: await enc(key), can_write: true, can_edit: true });
     if (error) return J({ error: "Сақлаб бўлмади: " + error.message }, 500);
-    return J({ ok: true, name: p.name, key, url: BASE, url_key: BASE + "?key=" + key, replaced: (old || []).length });
+    return J({ ok: true, name: p.name, link: LINK(key), key, url: BASE, url_key: BASE + "?key=" + key, replaced: (old || []).length });
   }
   if (b.revoke) {
     const { data: k } = await admin.from("rp_mcp_keys").select("id,name,revoked").eq("id", Number(b.revoke)).maybeSingle();
@@ -281,18 +307,20 @@ async function adminApi(req: Request) {
     await admin.from("rp_mcp_tokens").delete().eq("key_id", k.id);
     return J({ ok: true, name: k.name });
   }
-  const { data: keys } = await admin.from("rp_mcp_keys").select("id,name,tg_id,created_at,last_used").eq("revoked", false);
+  const { data: keys } = await admin.from("rp_mcp_keys").select("id,name,tg_id,created_at,last_used,key_enc").eq("revoked", false);
   const K = keys || [];
+  const links = new Map<number, string | null>();
+  for (const k of K) { const v = await dec(k.key_enc); links.set(k.id, v ? LINK(v) : null); }
   return J({
     url: BASE,
-    people: people.map((p) => { const k = K.filter((x) => String(x.tg_id || "") === p.tg_id).sort((a, c) => String(c.created_at).localeCompare(String(a.created_at)))[0]; return { ...p, key: k ? { id: k.id, created_at: k.created_at, last_used: k.last_used } : null }; }),
+    people: people.map((p) => { const k = K.filter((x) => String(x.tg_id || "") === p.tg_id).sort((a, c) => String(c.created_at).localeCompare(String(a.created_at)))[0]; return { ...p, key: k ? { id: k.id, created_at: k.created_at, last_used: k.last_used, link: links.get(k.id) || null } : null }; }),
     old: K.filter((x) => !x.tg_id).map((x) => ({ id: x.id, name: x.name, last_used: x.last_used })),
   });
 }
 
-async function mcp(req: Request, url: URL) {
+async function mcp(req: Request, url: URL, pathKey = "") {
   const auth = req.headers.get("authorization") || "";
-  const tok = (/^Bearer\s+/i.test(auth) ? auth.replace(/^Bearer\s+/i, "").trim() : "") || url.searchParams.get("key") || "";
+  const tok = pathKey || (/^Bearer\s+/i.test(auth) ? auth.replace(/^Bearer\s+/i, "").trim() : "") || url.searchParams.get("key") || "";
   if (!tok) return unauth("Калит ёки кириш керак");
   const who = await whoFrom(tok);
   if (!who) return unauth("Калит нотўғри ёки ўчирилган");
@@ -306,7 +334,7 @@ async function mcp(req: Request, url: URL) {
   admin.from("rp_mcp_keys").update({ last_used: new Date().toISOString() }).eq("id", who.id).then(() => {});
   try {
     switch (msg.method) {
-      case "initialize": return J(rpc(msg.id, { protocolVersion: msg.params?.protocolVersion || "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "rental-pro", version: "1.3.0" }, instructions: `Rental Pro: ижара (авто ва уй) ҳисоби. Фойдаланувчи: ${who.name}${who.can_edit ? " (кўриш, ёзиш, ўзгартириш, ўчириш)" : who.can_write ? " (кўриш ва ёзиш)" : " (фақат кўриш)"}. Сўмларда.` }));
+      case "initialize": return J(rpc(msg.id, { protocolVersion: msg.params?.protocolVersion || "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "rental-pro", version: "1.4.0" }, instructions: `Rental Pro: ижара (авто ва уй) ҳисоби. Фойдаланувчи: ${who.name}${who.can_edit ? " (кўриш, ёзиш, ўзгартириш, ўчириш)" : who.can_write ? " (кўриш ва ёзиш)" : " (фақат кўриш)"}. Сўмларда.` }));
       case "ping": return J(rpc(msg.id, {}));
       case "tools/list": return J(rpc(msg.id, { tools: [...TOOLS, ...(who.can_write ? [T_ADD] : []), ...(who.can_edit ? [T_EDIT, T_DEL, T_LREC, T_EREC, T_DREC] : [])] }));
       case "tools/call": {
@@ -399,6 +427,10 @@ Deno.serve(async (req) => {
     }
     if (sub === "/admin" && req.method === "POST") return await adminApi(req);
     if (sub === "" || sub === "/mcp") return await mcp(req, url);
+    // Битта ҳавола: BASE/u/<калит> (ёки .../u/<калит>/mcp). Калит ҳаволанинг ўзида, кириш саҳифаси керак эмас.
+    const um = sub.match(/^\/u\/(rpk_[A-Za-z0-9_-]{8,64})(\/mcp)?$/);
+    if (um) return await mcp(req, url, um[1]);
+    if (sub.startsWith("/u/")) return J({ error: "Ҳавола нотўғри ёки ўчирилган" }, 401);
     return J({ error: "not found" }, 404);
   } catch (e) { return J({ error: String(e) }, 500); }
 });
