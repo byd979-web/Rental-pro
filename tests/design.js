@@ -55,7 +55,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   for(const [sel,pg] of [['.pay-head [data-p="reports"]','reports'],['.pay-head [data-p="zalog"]','zalog']]){await go('money');await p.click(sel);await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===pg,W+': «'+pg+'» тугмаси ўз саҳифасини очади');}
   await go('money');await p.evaluate(()=>{PAYF='all';PAYQ=''});await p.click('.pay-chips [data-payf="all"]');
   const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');return r?r.textContent.split(' • ')[0]:''});
-  if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id},first));ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
+  if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id}),first);ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
   await p.evaluate(()=>{PAYQ='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
