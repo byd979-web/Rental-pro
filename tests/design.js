@@ -12,8 +12,10 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const go=async(pg,vs)=>p.evaluate(([DATA,pg,vs,PF])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');document.documentElement.classList.remove('ro');window.PROF=JSON.parse(PF);ready=true;doc='';sel='';dsel='';edit=null;fix='';q='';armed='';vsel=vs||'';page=pg;render();scrollTo(0,0)},[DATA,pg,vs||'',PF]);
   // 1) Бош саҳифа: тепаси ва тугмалари
   await go('home');
-  const hd=await p.evaluate(()=>({emb:!!document.querySelector('.hm-head .hm-emb'),me:(document.querySelector('.hm-head .hm-mb')||{}).textContent||'',tag:!!document.querySelector('.hm-tag'),car:!!document.querySelector('.hm-occ .hm-car')}));
-  ok(hd.emb&&/Тест Эга/.test(hd.me)&&/Егаси/.test(hd.me)&&hd.tag&&hd.car,W+': бош саҳифа тепасида белги, исм, «Егаси», шиор ва машина расми');
+  const hd=await p.evaluate(()=>({emb:!!document.querySelector('.hm-head .hm-emb'),me:(document.querySelector('.hm-head .hm-mb')||{}).textContent||'',tag:!document.querySelector('.hm-tag')&&!document.querySelector('.hm-sub'),thmTop:getComputedStyle(document.getElementById('thm')).display==='none',car:!!document.querySelector('.hm-occ .hm-car')}));
+  ok(hd.emb&&/Тест Эга/.test(hd.me)&&/Егаси/.test(hd.me)&&hd.tag&&hd.car&&hd.thmTop,W+': бош саҳифа тепасида белги, исм ва «Егаси», шиор ва кун/тун тугмаси тепада йўқ');
+  await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
+  ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
   for(const k of [...new Set(homeBtns)]){await go('home');await p.click(`#app [data-p="${k}"]`);await p.waitForTimeout(150);const pg=await p.evaluate(()=>page);ok(pg===(k==='objects'?'vehicles':k),W+': бош саҳифа «'+k+'» тугмаси ўз бўлимини очади');}
   // 2) Пастки тугмалар: 2-си «Объектлар»
