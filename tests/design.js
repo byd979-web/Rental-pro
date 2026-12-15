@@ -34,6 +34,14 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    return{manual:['tenant','phone','passport','license'].filter(n=>f.elements[n]).length,req:dr.required,first:dr.options[0].value,noManual:!opts.some(t=>/рўйхатда йўқ/.test(t)),drivers:dr.options.length-1,keep:['from','daily','depositUsd','depositNote','offAllow'].every(n=>f.elements[n]),daily:+d.value,price:+D.vehicles[v2].price}});
   ok(rf&&rf.manual===0&&rf.noManual&&rf.req&&rf.first===''&&rf.drivers>0,W+': ижара формасида ҳайдовчи фақат рўйхатдан, қўлда ёзиш йўқ');
   ok(rf&&rf.keep&&rf.daily===rf.price&&rf.price>0,W+': сана, кунлик тўлов, залог ва дам олиш куни қолди, кунлик тўлов машина нархидан ёзилди');
+  // Ҳайдовчилар рўйхати: ҳар бир қаторда чапда юмалоқ расм ёки бош ҳарфлар
+  await go('drivers');
+  const dv=await p.evaluate(()=>{const ids=Object.keys(D.drivers).filter(i=>!D.drivers[i].void);const id=ids[0];D.documents=D.documents||{};D.documents.tphoto={link:'d:'+id,kind:'Фото',name:'f.jpg',asset:'tphoto1',ts:1};render();
+   const R=[...document.querySelectorAll('.drv-row')];const f=R.map(r=>{const a=r.querySelector('.drv-av'),t=r.querySelector('div');const ab=a&&a.getBoundingClientRect(),tb=t&&t.getBoundingClientRect();return !!a&&getComputedStyle(a).borderRadius==='50%'&&ab.width>=44&&Math.abs(ab.width-ab.height)<1&&ab.right<=tb.left+1});
+   const img=R.filter(r=>r.querySelector('img.drv-av')).length,ini=R.filter(r=>r.querySelector('.drv-ini')).length;delete D.documents.tphoto;
+   return{n:R.length,all:f.every(Boolean),img,ini,act:R.every(r=>r.querySelector('[data-dopen]'))}});
+  ok(dv.n>0&&dv.all&&dv.act,W+': ҳайдовчилар рўйхатида ҳар бир қаторда чапда юмалоқ расм, «Очиш» тугмаси жойида ('+dv.n+' та)');
+  ok(dv.img===1&&dv.ini===dv.n-1,W+': расми бор ҳайдовчида расм, қолганларида бош ҳарфлар');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
