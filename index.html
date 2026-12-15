@@ -364,6 +364,7 @@ nav button.mm{display:flex!important}
 .cal-row{width:100%;background:none!important;border:0!important;border-bottom:1px solid var(--line,#ffffff1a)!important;border-radius:0!important;text-align:left;color:inherit}.cal-row .pay-m small{display:block}.pay-av.car{background:#2563eb33}.pay-av.apt{background:#7c3aed33}
 .cal-new{margin:12px 0}.cal-new>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;padding:14px;border-radius:14px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff}.cal-new>summary::-webkit-details-marker{display:none}.cal-nw{display:grid;gap:8px;margin-top:8px}.cal-nw .pu{background:#7c3aed!important;color:#fff}.cal-nw small{color:#94a3b8;text-align:center}
 .hm-head:not(.pay-head) .hm-emb{width:clamp(58px,16vw,92px);filter:drop-shadow(0 1px 1.5px #000a)}.hm-head:not(.pay-head) .hm-emb g{stroke-width:3}
+.hm-emb.hm-img{width:clamp(66px,18vw,104px);height:auto;filter:drop-shadow(0 4px 10px #000a)}
 .hm-head:not(.pay-head) .hm-brand{font-size:clamp(18px,4.6vw,40px);filter:drop-shadow(0 1px 1px #0009)}.hm-head:not(.pay-head) .hm-me{max-width:40%}
 @media (max-width:620px){.hm-head:not(.pay-head) .hm-row{flex-wrap:wrap;row-gap:10px}.hm-head:not(.pay-head) .hm-logo{flex:1 1 100%}.hm-head:not(.pay-head) .hm-brand{font-size:clamp(22px,7vw,36px)}.hm-head:not(.pay-head) .hm-me{max-width:100%;margin-left:auto}}
 html.authed #thm{display:none}
@@ -603,7 +604,7 @@ function homeTop(h){
  const items=[...h.oR.map(r=>{const d=rdebt(r),ds=depSom(r,today),pl=D.vehicles[r.vehicle]?.plate||'';return `<button type="button" class="hm-it" data-vopen="${esc(r.vehicle)}"><span class="hm-av">${ini(r.tenant)}</span><span class="hm-tx"><b>${esc(r.tenant||'—')}</b><small>${esc(D.vehicles[r.vehicle]?.name||'—')}${pl?' · '+esc(pl):''}</small><span class="hm-chips">${r.daily?`<span class="hm-chip">Кунига ${num(r.daily)} сўм</span>`:r.to?`<span class="hm-chip">Муддати: ${dd(r.to)}</span>`:''}${ds?`<span class="hm-chip y">Залог: ${depLbl(r)}</span>`:''}${d?`<span class="hm-chip r">Қарз: ${num(d)} сўм</span>`:''}</span></span><span class="hm-rt"><span class="hm-bd">● Ижарада</span>${pic(r.vehicle)}</span></button>`}),
  ...h.aC.map(c=>{const st=state(c);return `<button type="button" class="hm-it" data-hopen="${esc(c.id)}"><span class="hm-av pu">${ini(c.tenant)}</span><span class="hm-tx"><b>${esc(c.tenant||'—')}</b><small>${esc(pname(c.property))}</small><span class="hm-chips"><span class="hm-chip">Муддати: ${c.end?dd(c.end):'муддатсиз'}</span>${st.debt?`<span class="hm-chip r">Қарз: ${num(st.debt)} сўм</span>`:''}</span></span><span class="hm-rt"><span class="hm-bd">● Ижарада</span><span class="hm-pic hm-ph">🏢</span></span></button>`})].join('');
  if(h.only==='list')return `<div class="hm-list">${items||empty('Ҳозир ижарада объект йўқ.')}</div>`;
- return `<section class="hm-head"><div class="hm-row"><div class="hm-logo">${HM_EMB}<div class="hm-lt"><div class="hm-brand">${esc(h.brand)}</div></div></div>${(()=>{const me=profMe();return me?`<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>${esc(me.name||'—')}</b><i>${esc(me.role==='owner'?'Егаси':me.position||'Ходим')}</i></span>${profAv(me,'hm-ma')}</button></div>`:''})()}</div>
+ return `<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">${esc(h.brand)}</div></div></div>${(()=>{const me=profMe();return me?`<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>${esc(me.name||'—')}</b><i>${esc(me.role==='owner'?'Егаси':me.position||'Ходим')}</i></span>${profAv(me,'hm-ma')}</button></div>`:''})()}</div>
  <div class="hm-tiles"><button type="button" class="hm-t hm-b" data-p="vehicles"><small>🚗 Объектлар</small><b>${h.V.length} авто · ${h.P.length} уй</b><i>${h.oR.length+h.busy} та ижарада ›</i></button>
  <button type="button" class="hm-t hm-gr" data-p="money"><small>💰 Ойлик даромад</small><b>${num(h.inc)} сўм</b><i>Бу ой ›</i></button>
  <button type="button" class="hm-t hm-pu" data-p="money"><small>👛 Харажатлар</small><b>${num(h.out)} сўм</b><i>Бу ой ›</i></button>
@@ -824,7 +825,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v165');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v166');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1616,7 +1617,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v165');
+  const{makePdf}=await import('./pdf.js?v166');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
