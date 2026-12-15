@@ -338,7 +338,7 @@ function homeTop(h){
  <button type="button" class="hm-t hm-gr" data-p="money"><small>💰 Ойлик даромад</small><b>${num(h.inc)} сўм</b><i>Бу ой ›</i></button>
  <button type="button" class="hm-t hm-pu" data-p="money"><small>👛 Харажатлар</small><b>${num(h.out)} сўм</b><i>Бу ой ›</i></button>
  <button type="button" class="hm-t hm-go" data-p="reports"><small>📈 Соф фойда</small><b>${num(h.inc-h.out)} сўм</b><i>${rate()?'$ '+usd(h.inc-h.out,rate())+' ›':'Бу ой ›'}</i></button></div>
- <div class="hm-dep"><span>🔒 Залог баланси <small>(ижарадаги авто · даромад эмас, алоҳида)</small></span><b>${num(h.dep)} сўм</b></div>
+ <div class="hm-dep"><span>🔒 Залог баланси <small>(ижарадаги авто, даромад эмас)</small></span><b>${num(h.dep)} сўм</b></div>
  <div class="hm-trk"><small>Ижара тушуми: ${num(h.got)} / ${num(h.plan)} сўм</small><div class="track"><i style="width:${h.plan?Math.min(100,h.got/h.plan*100):0}%"></i></div><small class="hm-rate">💵 1 $ = ${rate().toLocaleString('ru-RU')} сўм</small></div></section>
  <section class="c hm-occ"><div><small>Фаол ижаралар</small><b>${h.oR.length+h.aC.length} та</b><small>${h.oR.length} авто · ${h.aC.length} квартира</small></div><div><small>Бандлик</small><b>${h.occ}%</b><small>${h.oR.length+h.busy} / ${h.V.length+h.P.length} объект</small></div></section>
  <div class="hm-bar"><b>🚗 Ижарадаги объектлар</b><button type="button" data-p="vehicles">Барчаси ›</button></div>

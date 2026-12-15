@@ -1,7 +1,16 @@
 // Дизайнни кўриш учун расм олиш (сохта маълумот билан): node tests/shot.js home vehicles ...
 // Расмлар shots/ папкасига, ёруғ ва қоронғи режимда, телефон эни 390px.
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
-const ROOT=path.resolve(__dirname,'..');const DATA=require('./fixture.js');
+const ROOT=path.resolve(__dirname,'..');const RAW=require('./fixture.js');
+// Расмга ҳақиқий исм, рақам ва ҳужжат тушмасин: ҳаммаси ўйлаб топилган қийматларга алмаштирилади
+const DATA=(()=>{const D=JSON.parse(JSON.stringify(RAW)),FN=['Ali Valiyev','Sardor Karimov','Jasur Toshev','Bobur Aliyev','Dilshod Sobirov','Akmal Rahimov','Nodir Usmonov','Laylo Saidova','Malika Yusupova','Rustam Nazarov','Otabek Ergashev','Kamol Hasanov'],M={};let n=0,k=0;
+ const nm=v=>v&&v!=='Void'?(M[v]=M[v]||FN[n++%FN.length]):v,pl=v=>v?(M['p'+v]=M['p'+v]||`01 A ${String(100+(k++)*111).slice(-3)} AA`):v;
+ for(const id in D.vehicles||{}){const x=D.vehicles[id];x.plate=pl(x.plate);x.owner=x.owner?nm(x.owner):x.owner;if(x.vin)x.vin='TESTVIN0000000001';if(x.techpass)x.techpass='AAA0000000';delete x.ownerPinfl;delete x.ownerAddress}
+ for(const id in D.drivers||{}){const x=D.drivers[id];x.name=nm(x.name);for(const f of['passport','license','pinfl','phone','phone2','address','issuedBy'])if(x[f])x[f]='—'}
+ for(const c of['rentals','contracts'])for(const id in D[c]||{}){const x=D[c][id];x.tenant=nm(x.tenant);for(const f of['passport','pinfl','phone','phone2','phone3','phone4','home','issuedBy'])if(x[f])x[f]='—'}
+ for(const id in D.properties||{}){const x=D.properties[id];x.name='Uy '+(++k);if(x.address)x.address='Toshkent'}
+ for(const id in D.investors||{})D.investors[id].name='Investor';
+ return D})();
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;fs.mkdirSync(path.join(ROOT,'shots'),{recursive:true});
