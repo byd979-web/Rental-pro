@@ -819,7 +819,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v160');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v161');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -849,7 +849,7 @@ function carTop(v,R,photos){
  const c=R.find(ropen),dp=c?depSom(c,today):0,day=c?.daily||+v.price||0,st=c?'Ижарада':(v.status||'Бўш'),ph=photos&&photos[0];
  const tile=(cl,ic,l,val,go)=>`<button type="button" class="cv-t ${cl}" ${go}><small>${ic} ${l}</small><b>${val}</b></button>`;
  return `<section class="cv-hero"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span>${ph?`<img class="cv-img" src="${B(ph.asset)}" alt="">`:'<div class="cv-img cv-ph">🚗</div>'}<h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div></section>
- <div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?num(v.mileage)+' км':'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
+ <div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
 }
 function cvRentHead(c,dr,nm,ph){const d=rdebt(c),ini=esc(String(nm||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
  return `<div class="cv-rh"><span class="hm-av">${ini}</span><div class="cv-rn"><small>Жорий ижара (Фаол)</small>${dr?`<button type="button" class="rowb" data-dopen="${esc(c.driver)}"><b>${nm||'—'} ›</b></button>`:`<b>${nm||'—'}</b>`}</div>${ph?`<span class="cv-tel">${tel(ph)}</span>`:''}</div><div class="cv-rows">${row('Ижара муддати','',esc(fdt(rstart(c)))+' — '+(c.to?esc(fdt(c.to)):'муддатсиз'))}${c.daily?row('Кунлик тўлов','',num(c.daily)+' сўм'):''}${row('Қарз','бугунгача',d?`<b class="r">${num(d)} сўм</b>`:'<b class="g">йўқ</b>')}${depSom(c,today)?row('Кассадан алоҳида залог','қайтариладиган',`<b>${esc(depLbl(c))} 🔒</b>`):''}</div>`}
@@ -883,7 +883,11 @@ const fdt=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d
 const carMeta=v=>(ownerShort(v)?`<p class="own">👤 Эгаси: <b>${esc(ownerShort(v))}</b></p>`:'')+odoLine(v);
 const gpsSince=v=>{const f=v.gpsFrom;if(!f)return'';const kl=v.kmLog||{},tot=Math.max(0,Math.round((tkDay(today)-tkDay(f))/864e5)),ds=Object.keys(kl).filter(d=>d>=f&&d<today),k=ds.reduce((a,d)=>a+(+kl[d]||0),0);return `<br><small>🛰 GPS бўйича ${esc(f)} дан бери: ${ds.length?num(Math.round(k))+' км':'ҳали ҳисобланмаган'}${ds.length<tot?` (${ds.length}/${tot} кун ҳисобланган, «GPS дан янгилаш» ни босинг)`:''}</small>`};
 const yKm=v=>{const d=new Date(Date.now()+5*36e5-864e5).toISOString().slice(0,10),k=v.kmLog&&v.kmLog[d];return k!=null?`<br><small>Кеча ${num(Math.round(+k))} км юрди</small>`:''};
-const odoLine=v=>{const m=+v.mileage||0,b=+v.buyKm||0;return m>0?`<p class="odo"><b>🛣 Умумий пробег: ${num(m)} км</b>${b>0&&m>=b?` <small>· олингандан бери ${num(m-b)} км юрган</small>`:''}${gpsSince(v)}${yKm(v)}</p>`:`<p class="odo"><small>Пробег киритилмаган</small></p>`};
+let GLIVE={};
+const gTodayKm=v=>{const L=GLIVE[v.id];return L&&L.d===today?L.km:(v.gpsToday&&v.gpsToday.d===today?+v.gpsToday.km||0:null)};
+function vkm(v){const m=+v.mileage||0;if(!(m>0))return 0;if(!(v.odoDate&&+v.odoKm>0)||v.odoDate>=today)return m;const kl=v.kmLog||{};let gap=0;for(const d in kl)if(d>v.odoDate&&d<today)gap+=+kl[d]||0;return Math.round(m+gap+(gTodayKm(v)||0))}
+function ltd(v){const k=gTodayKm(v);if(k==null)return '';const L=GLIVE[v.id],at=L&&L.at?new Date(L.at):v.gpsToday&&v.gpsToday.at?new Date(v.gpsToday.at):null,hm=at&&!isNaN(at)?new Date(at.getTime()+5*36e5).toISOString().slice(11,16):'';return `<br><small>🛰 Бугун ${(Math.round(k*10)/10).toLocaleString('ru-RU')} км юрди${hm?' · '+hm+' да янгиланди':''}</small>`}
+const odoLine=v=>{const m=vkm(v),b=+v.buyKm||0;return m>0?`<p class="odo"><b>🛣 Умумий пробег: <span data-lkm="${esc(v.id)}">${num(m)} км</span></b>${b>0&&m>=b?` <small>· олингандан бери ${num(m-b)} км юрган</small>`:''}${gpsSince(v)}<span data-ltd="${esc(v.id)}">${ltd(v)}</span>${yKm(v)}</p>`:`<p class="odo"><small>Пробег киритилмаган</small></p>`};
 function carLine(v,R){
  const dd=d=>Math.round((new Date(d)-new Date(today))/864e5);
  const rn=R.find(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),dr=rn?(rn.tenant||''):'';
@@ -1311,7 +1315,7 @@ function carlist(){
   const ex=VD.filter(([k])=>k!=='oilDate'&&v[k]).map(([k,l])=>[l,dd(v[k])]).sort((a,b)=>a[1]-b[1])[0];
   const exs=ex?`<span class="${ex[1]<0?'r':ex[1]<=14?'y':'g'}">${esc(ex[0])}: ${ex[1]<0?'муддати ўтган':ex[1]+' кун'}</span>`:'';
   const st=rn?`<b class="y">Ижарада</b>${dr?' · '+esc(dr):''}${rn.from?' · <b>'+esc(rn.from.slice(8,10)+'.'+rn.from.slice(5,7)+'.'+rn.from.slice(0,4))+' дан</b>':''}`:`<b class="g">${esc(v.status||'Бўш')}</b>`;
-  return `<button type="button" class="rowb" data-vopen2="${esc(v.id)}"><div class="row"><div><b>${swatch(v)}${esc(v.name)} ${esc(v.plate)}</b><br><small>${ownerShort(v)?'👤 '+esc(ownerShort(v))+' · ':''}${st}</small></div><div>${+v.mileage>0?num(v.mileage)+' км':'—'}<br><small>${exs}</small> ›</div></div></button>`}).join('');
+  return `<button type="button" class="rowb" data-vopen2="${esc(v.id)}"><div class="row"><div><b>${swatch(v)}${esc(v.name)} ${esc(v.plate)}</b><br><small>${ownerShort(v)?'👤 '+esc(ownerShort(v))+' · ':''}${st}</small></div><div>${+v.mileage>0?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—'}<br><small>${exs}</small> ›</div></div></button>`}).join('');
  return `<h1>Автомобиллар</h1>${search()}${card('Рўйхат ('+V.length+')',rows||empty('Ҳали автомобиль йўқ.'))}`;
 }
 const MAIN=['home','vehicles','properties','money','menu'],OBJP=['objects','vehicles','properties','carlist'];
@@ -1507,6 +1511,30 @@ async function autoKm(){ // кунига бир марта: охирги 3 ку�
   localStorage.setItem('rp-kmauto',today);
  }catch(e){console.warn('autoKm',e&&e.message)}
 }
+// GPS жонли: илова очиқ турганда ҳар 90 сонияда бугунги километр ва жой янгиланади (базага ҳар 10 дақиқада)
+let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null;
+function glPaint(){document.querySelectorAll('[data-lkm]').forEach(e=>{const v=D.vehicles[e.dataset.lkm];if(v&&+v.mileage>0)e.textContent=num(vkm(v))+' км'});document.querySelectorAll('[data-ltd]').forEach(e=>{const v=D.vehicles[e.dataset.ltd];if(v)e.innerHTML=ltd(v)})}
+async function gpsLiveTick(){
+ if(glStop||glBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;glBusy=true;glLast=Date.now();
+ try{
+  if(!glG||Date.now()-glGAt>15*60e3){glG=await gpsLogin();glGAt=Date.now()}
+  const now=new Date();
+  for(const{x,v}of glG.pairs){
+   let L=GLIVE[v.id];if(!L||L.d!==today)L=GLIVE[v.id]={d:today,km:0,last:null,from:tkDay(today),saved:null};
+   const ms=await glG.msgs(x,L.from,now),nw=L.last?ms.filter(q=>String(q.deviceTime)>String(L.last.deviceTime)):ms;
+   if(nw.length){L.km=Math.round((L.km+trackKm(L.last?[L.last,...nw]:nw))*10)/10;L.last=nw[nw.length-1];L.from=new Date(new Date(L.last.deviceTime).getTime()+1000)}
+   L.at=Date.now();
+  }
+  glPaint();
+  const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(Date.now()-glSaveAt>10*60e3&&!typing){glSaveAt=Date.now();
+   for(const id in GLIVE){const L=GLIVE[id],v=D.vehicles[id];if(!v||L.d!==today||L.saved===L.km+'|'+(L.last&&L.last.deviceTime))continue;
+    const u={...v,gpsToday:{d:today,km:L.km,at:new Date(L.at).toISOString()}};if(L.last){u.gpsLat=L.last.latitude;u.gpsLon=L.last.longitude;u.gpsTime=L.last.deviceTime;u.gpsSpeed=L.last.speed}
+    await save('vehicles',id,u);L.saved=L.km+'|'+(L.last&&L.last.deviceTime)}}
+ }catch(e){const m=String(e&&e.message||'');if(/ҳуқуқи|уланмаган|аввал киринг|логин/.test(m))glStop=true;glG=null;console.warn('gpsLive',m)}
+ finally{glBusy=false}
+}
+function gpsLiveStart(){if(glTmr)return;gpsLiveTick();glTmr=setInterval(gpsLiveTick,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-glLast>60000)gpsLiveTick()})}
 async function gpsCred(){
  try{
   const{data:{session}}=await RPDB.sb.auth.getSession();if(!session)return msg('аввал киринг');
@@ -1571,7 +1599,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v160');
+  const{makePdf}=await import('./pdf.js?v161');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -1830,7 +1858,7 @@ function sub(t){
  try{typeof unsub[t]==='function'&&unsub[t]()}catch{}
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
   D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got.add(t);
-  if(got.size===ALL){clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(autoKm,6000)}
+  if(got.size===ALL){clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000)}
   else if(ready){if(!document.activeElement?.closest('form'))render()}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});

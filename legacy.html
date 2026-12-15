@@ -1467,7 +1467,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v160")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v161")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -1566,7 +1566,7 @@ async function actSend(id) {
 function carTop(v, R, photos) {
   const c = R.find(ropen), dp = c ? depSom(c, today) : 0, day2 = (c == null ? void 0 : c.daily) || +v.price || 0, st = c ? "\u0418\u0436\u0430\u0440\u0430\u0434\u0430" : v.status || "\u0411\u045E\u0448", ph = photos && photos[0];
   const tile = (cl, ic, l, val, go) => '<button type="button" class="cv-t '.concat(cl, '" ').concat(go, "><small>").concat(ic, " ").concat(l, "</small><b>").concat(val, "</b></button>");
-  return '<section class="cv-hero"><span class="cv-st '.concat(c ? "on" : "", '">\u25CF ').concat(esc(st.toUpperCase()), "</span>").concat(ph ? '<img class="cv-img" src="'.concat(B(ph.asset), '" alt="">') : '<div class="cv-img cv-ph">\u{1F697}</div>', "<h1>").concat(swatch(v)).concat(esc(v.plate ? v.name : vname(vsel)), "</h1>").concat(plateH(v.plate), '<div class="cv-meta">').concat(carMeta(v)).concat([v.color && "\u0420\u0430\u043D\u0433\u0438: " + esc(v.color), v.year && "\u0419\u0438\u043B\u0438: " + esc(v.year)].filter(Boolean).join(" \xB7 "), '</div></section>\n <div class="cv-tiles">').concat(tile("hm-b", "\u{1F697}", "\u041A\u0443\u043D\u0438\u0433\u0430", day2 ? num(day2) + " \u0441\u045E\u043C" : "\u2014", 'data-scroll="cvrent"')).concat(tile("hm-go", "\u{1F512}", "\u0417\u0430\u043B\u043E\u0433", dp ? depLbl(c) : "\u2014", c ? 'data-scroll="cvdep"' : 'data-p="zalog"')).concat(tile("cv-te", "\u23F1", "\u041F\u0440\u043E\u0431\u0435\u0433", +v.mileage ? num(v.mileage) + " \u043A\u043C" : "\u2014", 'data-scroll="cvgps"')).concat(tile("cv-or", "\u26FD", "\u0401\u049B\u0438\u043B\u0493\u0438", v.fuel ? esc(v.fuel) : "\u2014", 'data-edit="vehicles:' + esc(v.id) + '"'), "</div>");
+  return '<section class="cv-hero"><span class="cv-st '.concat(c ? "on" : "", '">\u25CF ').concat(esc(st.toUpperCase()), "</span>").concat(ph ? '<img class="cv-img" src="'.concat(B(ph.asset), '" alt="">') : '<div class="cv-img cv-ph">\u{1F697}</div>', "<h1>").concat(swatch(v)).concat(esc(v.plate ? v.name : vname(vsel)), "</h1>").concat(plateH(v.plate), '<div class="cv-meta">').concat(carMeta(v)).concat([v.color && "\u0420\u0430\u043D\u0433\u0438: " + esc(v.color), v.year && "\u0419\u0438\u043B\u0438: " + esc(v.year)].filter(Boolean).join(" \xB7 "), '</div></section>\n <div class="cv-tiles">').concat(tile("hm-b", "\u{1F697}", "\u041A\u0443\u043D\u0438\u0433\u0430", day2 ? num(day2) + " \u0441\u045E\u043C" : "\u2014", 'data-scroll="cvrent"')).concat(tile("hm-go", "\u{1F512}", "\u0417\u0430\u043B\u043E\u0433", dp ? depLbl(c) : "\u2014", c ? 'data-scroll="cvdep"' : 'data-p="zalog"')).concat(tile("cv-te", "\u23F1", "\u041F\u0440\u043E\u0431\u0435\u0433", +v.mileage ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", 'data-scroll="cvgps"')).concat(tile("cv-or", "\u26FD", "\u0401\u049B\u0438\u043B\u0493\u0438", v.fuel ? esc(v.fuel) : "\u2014", 'data-edit="vehicles:' + esc(v.id) + '"'), "</div>");
 }
 function cvRentHead(c, dr, nm, ph) {
   const d = rdebt(c), ini = esc(String(nm || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?");
@@ -1648,9 +1648,29 @@ const yKm = (v) => {
   const d = new Date(Date.now() + 5 * 36e5 - 864e5).toISOString().slice(0, 10), k = v.kmLog && v.kmLog[d];
   return k != null ? "<br><small>\u041A\u0435\u0447\u0430 ".concat(num(Math.round(+k)), " \u043A\u043C \u044E\u0440\u0434\u0438</small>") : "";
 };
+let GLIVE = {};
+const gTodayKm = (v) => {
+  const L = GLIVE[v.id];
+  return L && L.d === today ? L.km : v.gpsToday && v.gpsToday.d === today ? +v.gpsToday.km || 0 : null;
+};
+function vkm(v) {
+  const m = +v.mileage || 0;
+  if (!(m > 0)) return 0;
+  if (!(v.odoDate && +v.odoKm > 0) || v.odoDate >= today) return m;
+  const kl = v.kmLog || {};
+  let gap = 0;
+  for (const d in kl) if (d > v.odoDate && d < today) gap += +kl[d] || 0;
+  return Math.round(m + gap + (gTodayKm(v) || 0));
+}
+function ltd(v) {
+  const k = gTodayKm(v);
+  if (k == null) return "";
+  const L = GLIVE[v.id], at = L && L.at ? new Date(L.at) : v.gpsToday && v.gpsToday.at ? new Date(v.gpsToday.at) : null, hm = at && !isNaN(at) ? new Date(at.getTime() + 5 * 36e5).toISOString().slice(11, 16) : "";
+  return "<br><small>\u{1F6F0} \u0411\u0443\u0433\u0443\u043D ".concat((Math.round(k * 10) / 10).toLocaleString("ru-RU"), " \u043A\u043C \u044E\u0440\u0434\u0438").concat(hm ? " \xB7 " + hm + " \u0434\u0430 \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u0434\u0438" : "", "</small>");
+}
 const odoLine = (v) => {
-  const m = +v.mileage || 0, b = +v.buyKm || 0;
-  return m > 0 ? '<p class="odo"><b>\u{1F6E3} \u0423\u043C\u0443\u043C\u0438\u0439 \u043F\u0440\u043E\u0431\u0435\u0433: '.concat(num(m), " \u043A\u043C</b>").concat(b > 0 && m >= b ? " <small>\xB7 \u043E\u043B\u0438\u043D\u0433\u0430\u043D\u0434\u0430\u043D \u0431\u0435\u0440\u0438 ".concat(num(m - b), " \u043A\u043C \u044E\u0440\u0433\u0430\u043D</small>") : "").concat(gpsSince(v)).concat(yKm(v), "</p>") : '<p class="odo"><small>\u041F\u0440\u043E\u0431\u0435\u0433 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small></p>';
+  const m = vkm(v), b = +v.buyKm || 0;
+  return m > 0 ? '<p class="odo"><b>\u{1F6E3} \u0423\u043C\u0443\u043C\u0438\u0439 \u043F\u0440\u043E\u0431\u0435\u0433: <span data-lkm="'.concat(esc(v.id), '">').concat(num(m), " \u043A\u043C</span></b>").concat(b > 0 && m >= b ? " <small>\xB7 \u043E\u043B\u0438\u043D\u0433\u0430\u043D\u0434\u0430\u043D \u0431\u0435\u0440\u0438 ".concat(num(m - b), " \u043A\u043C \u044E\u0440\u0433\u0430\u043D</small>") : "").concat(gpsSince(v), '<span data-ltd="').concat(esc(v.id), '">').concat(ltd(v), "</span>").concat(yKm(v), "</p>") : '<p class="odo"><small>\u041F\u0440\u043E\u0431\u0435\u0433 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small></p>';
 };
 function carLine(v, R) {
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
@@ -2475,7 +2495,7 @@ function carlist() {
     const ex = VD.filter(([k]) => k !== "oilDate" && v[k]).map(([k, l]) => [l, dd(v[k])]).sort((a, b) => a[1] - b[1])[0];
     const exs = ex ? '<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>") : "";
     const st = rn ? '<b class="y">\u0418\u0436\u0430\u0440\u0430\u0434\u0430</b>'.concat(dr ? " \xB7 " + esc(dr) : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(v.status || "\u0411\u045E\u0448"), "</b>");
-    return '<button type="button" class="rowb" data-vopen2="'.concat(esc(v.id), '"><div class="row"><div><b>').concat(swatch(v)).concat(esc(v.name), " ").concat(esc(v.plate), "</b><br><small>").concat(ownerShort(v) ? "\u{1F464} " + esc(ownerShort(v)) + " \xB7 " : "").concat(st, "</small></div><div>").concat(+v.mileage > 0 ? num(v.mileage) + " \u043A\u043C" : "\u2014", "<br><small>").concat(exs, "</small> \u203A</div></div></button>");
+    return '<button type="button" class="rowb" data-vopen2="'.concat(esc(v.id), '"><div class="row"><div><b>').concat(swatch(v)).concat(esc(v.name), " ").concat(esc(v.plate), "</b><br><small>").concat(ownerShort(v) ? "\u{1F464} " + esc(ownerShort(v)) + " \xB7 " : "").concat(st, "</small></div><div>").concat(+v.mileage > 0 ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", "<br><small>").concat(exs, "</small> \u203A</div></div></button>");
   }).join("");
   return "<h1>\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440</h1>".concat(search()).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + V.length + ")", rows || empty("\u04B2\u0430\u043B\u0438 \u0430\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u0439\u045E\u049B.")));
 }
@@ -2857,6 +2877,73 @@ async function autoKm() {
     console.warn("autoKm", e && e.message);
   }
 }
+let glG = null, glGAt = 0, glBusy = false, glStop = false, glLast = 0, glSaveAt = Date.now(), glTmr = null;
+function glPaint() {
+  document.querySelectorAll("[data-lkm]").forEach((e) => {
+    const v = D.vehicles[e.dataset.lkm];
+    if (v && +v.mileage > 0) e.textContent = num(vkm(v)) + " \u043A\u043C";
+  });
+  document.querySelectorAll("[data-ltd]").forEach((e) => {
+    const v = D.vehicles[e.dataset.ltd];
+    if (v) e.innerHTML = ltd(v);
+  });
+}
+async function gpsLiveTick() {
+  if (glStop || glBusy || document.hidden || !ready || !window.RPDB || !RPDB.sb) return;
+  glBusy = true;
+  glLast = Date.now();
+  try {
+    if (!glG || Date.now() - glGAt > 15 * 6e4) {
+      glG = await gpsLogin();
+      glGAt = Date.now();
+    }
+    const now = /* @__PURE__ */ new Date();
+    for (const { x, v } of glG.pairs) {
+      let L = GLIVE[v.id];
+      if (!L || L.d !== today) L = GLIVE[v.id] = { d: today, km: 0, last: null, from: tkDay(today), saved: null };
+      const ms = await glG.msgs(x, L.from, now), nw = L.last ? ms.filter((q2) => String(q2.deviceTime) > String(L.last.deviceTime)) : ms;
+      if (nw.length) {
+        L.km = Math.round((L.km + trackKm(L.last ? [L.last, ...nw] : nw)) * 10) / 10;
+        L.last = nw[nw.length - 1];
+        L.from = new Date(new Date(L.last.deviceTime).getTime() + 1e3);
+      }
+      L.at = Date.now();
+    }
+    glPaint();
+    const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (Date.now() - glSaveAt > 10 * 6e4 && !typing) {
+      glSaveAt = Date.now();
+      for (const id in GLIVE) {
+        const L = GLIVE[id], v = D.vehicles[id];
+        if (!v || L.d !== today || L.saved === L.km + "|" + (L.last && L.last.deviceTime)) continue;
+        const u = { ...v, gpsToday: { d: today, km: L.km, at: new Date(L.at).toISOString() } };
+        if (L.last) {
+          u.gpsLat = L.last.latitude;
+          u.gpsLon = L.last.longitude;
+          u.gpsTime = L.last.deviceTime;
+          u.gpsSpeed = L.last.speed;
+        }
+        await save("vehicles", id, u);
+        L.saved = L.km + "|" + (L.last && L.last.deviceTime);
+      }
+    }
+  } catch (e) {
+    const m = String(e && e.message || "");
+    if (/ҳуқуқи|уланмаган|аввал киринг|логин/.test(m)) glStop = true;
+    glG = null;
+    console.warn("gpsLive", m);
+  } finally {
+    glBusy = false;
+  }
+}
+function gpsLiveStart() {
+  if (glTmr) return;
+  gpsLiveTick();
+  glTmr = setInterval(gpsLiveTick, 9e4);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - glLast > 6e4) gpsLiveTick();
+  });
+}
 async function gpsCred() {
   try {
     const { data: { session } } = await RPDB.sb.auth.getSession();
@@ -3016,7 +3103,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v160")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v161")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -4111,7 +4198,9 @@ function sub(t) {
       if (!ready || $("#msg [data-retry]")) $("#msg").textContent = "";
       ready = true;
       render();
-      setTimeout(autoKm, 6e3);
+      setTimeout(() => {
+        autoKm().finally(() => setTimeout(gpsLiveStart, 3e3));
+      }, 6e3);
     } else if (ready) {
       if (!((_a = document.activeElement) == null ? void 0 : _a.closest("form"))) render();
     } else progress();

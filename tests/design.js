@@ -98,6 +98,14 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   for(const [k,pg] of [['vehicles:rentals','vehicles'],['contracts:contracts','contracts']]){await cg();await p.click('.cal-new summary');await p.click(`.cal-new [data-goform="${k}"]`);await p.waitForTimeout(300);
    const r=await p.evaluate(f=>{const x=document.querySelector(`form[data-k="${f}"]`);return {page,open:!!(x&&x.closest('details').open)}},k.split(':')[1]);ok(r.page===pg&&r.open,W+': «Янги брон / Ижара очиш» → '+(pg==='vehicles'?'машина':'квартира')+' формаси очилади');}
   await p.evaluate(()=>{CALM='';CALV='m';CALO='';CALD=''});
+  // 7) GPS жонли пробег: бугунги километр умумий пробегга қўшилади, базага ёзилмайди
+  await go('vehicles',vid);
+  const gl=await p.evaluate(id=>{const v=D.vehicles[id],y=new Date(tkDay(today).getTime()-864e5+5*36e5).toISOString().slice(0,10);v.mileage='1000';v.odoKm=1000;v.odoDate=y;v.kmLog={};GLIVE[id]={d:today,km:12.4,at:Date.now(),last:null};render();
+   const t=[...document.querySelectorAll(`[data-lkm="${id}"]`)].map(e=>e.textContent),ld=(document.querySelector(`[data-ltd="${id}"]`)||{}).textContent||'';
+   GLIVE[id].km=20;glPaint();const t2=(document.querySelector(`[data-lkm="${id}"]`)||{}).textContent||'';
+   const r={t,ld,t2,stored:D.vehicles[id].mileage};delete GLIVE[id];v.odoDate=today;const same=vkm(v)===1000;return {...r,same}},vid);
+  ok(gl.t.length>=2&&gl.t.every(x=>/1\s?012 км/.test(x))&&/Бугун 12[.,]4 км/.test(gl.ld),W+': пробег GPS билан: 1 000 + бугун 12,4 = '+gl.t[0]);
+  ok(/1\s?020 км/.test(gl.t2)&&gl.stored==='1000'&&gl.same,W+': янги GPS маълумоти саҳифани қайта чизмасдан ёзилади, базадаги пробег ўзгармайди');
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
