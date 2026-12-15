@@ -2242,7 +2242,7 @@ function calItems() {
   return T;
 }
 function calendarPage() {
-  const ini = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), dd = (d) => d ? d.slice(8, 10) + "." + d.slice(5, 7) : "";
+  const ini = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), dd = (d) => d ? d.slice(8, 10) + "." + d.slice(5, 7) + (d.slice(0, 4) !== today.slice(0, 4) ? "." + d.slice(2, 4) : "") : "";
   const m = CALM || today.slice(0, 7), first = m + "-01", nextM = calMon(m, 1), last = calAdd(nextM + "-01", -1), nDays = +last.slice(8, 10);
   const O = calObjs(), A = calItems(), I = A.filter((x) => !CALO || x.k === CALO);
   const cover = (x, a, b) => x.from <= b && (!x.to || x.to >= a);
