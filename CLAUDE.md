@@ -160,7 +160,9 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 
 - Kod: GitHub `byd979-web/rental-pro` (veb + Mini App, GitHub Pages). Asosiy fayl `index.html`; `legacy.html` `build-legacy.sh` bilan yasaladi; `sw.js` versiyasi har chiqarishda oshiriladi. Testlar: `tests/check.js` (GitHub Actions "check").
 - Baza: Supabase loyihasi `realty-crm`, ma'lumot `rp_docs` jadvalida (`coll` + `id` + `data` JSON), RLS bilan.
-- Bot zanjiri: `rp-hook2` (haydovchi hujjatlari) → `rp-hook` (techpasport, jarima, polis) → `rp-bot` (cheklar). Hisobotlar: `rp-report`, `rp-pdfreport`.
+- Bot zanjiri: `rp-hook2` (haydovchi hujjatlari) → `rp-hook` (techpasport, jarima, polis) → `rp-bot` (cheklar).
+- Haydovchi boti (15.12): pastda doim 3 tugma — «💰 Баланс», «🚗 Машинани қабул қилдим», «↩️ Машинани қайтараман» (4 tomondan rasm egasi va can_approve xodimlarga boradi, ilovaga o'zi yozilmaydi). Chek tasdiqlansa yoki rad etilsa haydovchiga xabar bormaydi; tasdiqlanganda balans xabari va chek haqidagi xabarlar o'chadi (`rp_config` «tidy:<chat>»). Ijara shartnomasida «Розиман» tugmasi yo'q (egasi qog'ozda imzolatadi). Test: `node tests/driverbot.mjs`.
+- Botlarni o'rnatish (15.12 dan): `rp-bot` va `rp-hook2` ning Supabase'dagi index.ts fayli bitta qator — GitHub'dagi aniq kommitni jsDelivr orqali import qiladi (`https://cdn.jsdelivr.net/gh/byd979-web/Rental-pro@<SHA>/supabase/functions/<nom>/index.ts`). Yangi versiya: kommit, push, testlar o'tgach shu qatordagi SHA ni almashtirib deploy qilinadi. Kod qo'lda ko'chirilmaydi, shuning uchun xato kirmaydi. Hisobotlar: `rp-report`, `rp-pdfreport`.
 - Zaxira nusxalar va ish yozuvlari: `/mnt/project-files/rental-pro/backups/`, `/mnt/project-files/.task-notes/`.
 - Qarz formulasi (`rtotal`) ilova va botlarda bir xil bo'lishi kerak (14.12 da tenglashtirilgan).
 - Pasport, ID, guvohnoma, JShShIR raqamlarini Claude o'zi yozmaydi va takrorlamaydi — ularni bot o'qiydi.
