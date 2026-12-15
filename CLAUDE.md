@@ -69,6 +69,9 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - **O'chirmaslik (`No-delete`):** menejer va operatorlar pul yozuvlari, jarimalar, ijara tarixi va obyektlarni jismonan o'chirmaydi. Bekor qilish faqat storno/belgi (`void`, `reversed/cancelled`) yoki tuzatuvchi yangi yozuv bilan, tarix saqlanadi.
 - **Zalog va daromadni ajratish:**
   - Zalog balansi alohida hisob. U hech qachon tushum yoki sof foydaga qo'shilmaydi.
+  - **Zalog dollarda olinadi va dollarda ko'rsatiladi** (egasi 15.12 11:17). 14.12 dagi "$ va so'mda" qoidasi o'rniga. Bosh sahifada "$ jami · N ta mashina"; bosilsa faqat haydovchi ismi va $ summasi ro'yxati.
+  - 15.12 da 8 ta ochiq ijaraning so'mdagi zalogi har to'lov kunidagi Markaziy bank kursi bilan $ ga o'tkazildi, egasi tasdiqladi (jami $1 813,49). Eski so'm summa yozuvda `depositSomOld` da saqlanadi. Mirzoev va Sanjar Uchet biznesa summasi bo'yicha.
+  - Ijara qaytarilganda $ zalog qarz va jarimalar bilan o'sha kungi kursda solishtiriladi.
   - Zalog olinganda faqat zalog balansi oshadi, qaytarilganda kamayadi. Zalogdan jarima yoki zarar uchun ushlab qolingan qism alohida yozuv va aniq asos bilan rasmiylashtiriladi.
 - **"Ledger" va sinxronizatsiya qoidasini qo'llash (egasi 15.12: "qaysini ma'qul ko'rsang shunday qil, lekin hech narsasi o'zgarmasin"):** bu qoidalar yangi ishlarga qo'llanadi. Mavjud hisob-kitob va ma'lumotlar o'zgartirilmaydi; butun hisobni yangi tizimga o'tkazish faqat egasining alohida "ha"si bilan.
 - **Mashina ijarasi:** mashina kamida **1 oy**ga beriladi, to'lov **kunlik** hisoblanadi (`summa = kunlar × kunlik narx`, qo'shimcha jarima/chegirma alohida ko'rinadi). Kalendarda "Kamida 1 oy" belgisi ko'rinadi.
@@ -161,3 +164,8 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - Zaxira nusxalar va ish yozuvlari: `/mnt/project-files/rental-pro/backups/`, `/mnt/project-files/.task-notes/`.
 - Qarz formulasi (`rtotal`) ilova va botlarda bir xil bo'lishi kerak (14.12 da tenglashtirilgan).
 - Pasport, ID, guvohnoma, JShShIR raqamlarini Claude o'zi yozmaydi va takrorlamaydi — ularni bot o'qiydi.
+
+## Ходим профили (5-босқич, 15.12)
+- Жадвал rp_profiles (tg_id, name, position, phone, photo). Тўғридан-тўғри кириш ёпиқ, фақат rp_profiles_get ва rp_profile_save орқали.
+- Исм ва лавозимни фақат эга ўзгартиради; телефон ва расмни ходимнинг ўзи ҳам. Бекзод — Инвестор.
+- 6-босқич: rp_profiles.buttons {nav:[..≤3],home:[hs_..]}; бўш = асл ҳол. Эга ходимникини ҳам созлайди. Яширилган бўлим «Яна»да қолади.
