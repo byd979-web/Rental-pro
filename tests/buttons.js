@@ -9,7 +9,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
  await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
  await p.goto(URL);await p.waitForTimeout(1500);
  const out=await p.evaluate(async DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));
-  document.documentElement.classList.add('authed');document.documentElement.classList.remove('ro');
+  document.documentElement.classList.add('authed');document.documentElement.classList.remove('ro');ready=true;
   const norm=t=>String(t||'').replace(/\(\d+\)|\d[\d\s.,]*/g,'#').replace(/\s+/g,' ').trim();
   const grab=()=>{const app=document.querySelector('#app')||document.body;const L=new Set();
    for(const e of app.querySelectorAll('button,summary,a.btn,label.up,select[data-btntg]')){const t=norm(e.textContent);if(!t)continue;
