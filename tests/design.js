@@ -89,7 +89,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await cg();const bar=await p.$('.cal-bar');
   if(bar){const k=await bar.evaluate(e=>e.dataset.vopen?'vehicles':'contracts');await bar.click();await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===k,W+': календардаги чизиқ ўз объектини очади');}
   await cg();const dy=await p.evaluate(()=>{const d=[...document.querySelectorAll('.cal-d:not(.out)')].map(x=>x.dataset.cald).find(d=>d!==today);return d});
-  await p.click(`.cal-d[data-cald="${dy}"]`);await p.waitForTimeout(700);
+  await p.click(`.cal-d[data-cald="${dy}"]`,{position:{x:12,y:12}});await p.waitForTimeout(700);
   const ds=await p.evaluate(d=>({c:CALD,sel:!!document.querySelector(`.cal-d.sel[data-cald="${d}"]`),sub:document.querySelector('.cal-sub').textContent}),dy);
   ok(ds.c===dy&&ds.sel&&/7 кун/.test(ds.sub),W+': кунни босганда шу кундан 7 кунлик бандлик чиқади');
   await p.click('.cal-x');await p.waitForTimeout(150);ok(await p.evaluate(()=>CALD===''),W+': «Бугунга қайтиш» ишлайди');
