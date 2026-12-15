@@ -65,6 +65,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - **Zalog va daromadni ajratish:**
   - Zalog balansi alohida hisob. U hech qachon tushum yoki sof foydaga qo'shilmaydi.
   - Zalog olinganda faqat zalog balansi oshadi, qaytarilganda kamayadi. Zalogdan jarima yoki zarar uchun ushlab qolingan qism alohida yozuv va aniq asos bilan rasmiylashtiriladi.
+- **"Ledger" va sinxronizatsiya qoidasini qo'llash (egasi 15.12: "qaysini ma'qul ko'rsang shunday qil, lekin hech narsasi o'zgarmasin"):** bu qoidalar yangi ishlarga qo'llanadi. Mavjud hisob-kitob va ma'lumotlar o'zgartirilmaydi; butun hisobni yangi tizimga o'tkazish faqat egasining alohida "ha"si bilan.
 - **Mashina ijarasi:** mashina kamida **1 oy**ga beriladi, to'lov **kunlik** hisoblanadi (`summa = kunlar × kunlik narx`, qo'shimcha jarima/chegirma alohida ko'rinadi). Kalendarda "Kamida 1 oy" belgisi ko'rinadi.
 
 ---
@@ -108,7 +109,11 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - Sana bir nechta ijaraga tushsa yoki raqam noaniq o'qilsa: yozuv "Tekshiruv kerak" belgisi bilan saqlanadi (yo'qolmaydi), menejerga tasdiqqa yuboriladi.
 - Jarima 30 kungacha to'lanishi kerak.
 - Chegirma: jarima sanasidan **15 kalendar kun** ichida **50%** to'lanadi. Har kuni nechta kun qolgani hisoblanadi va mashina kartochkasida eslatma ko'rinadi: "Jarima: 50% gacha N kun qoldi".
-- 15 kundan keyingi bosqich — **ANIQLANMOQDA:** 19:05 xabarida "15 kundan keyin 30%, keyin 100%", 00:28 xabarida "15-kun tugagach 100%". Egasidan aniq javob olinguncha kod yozilmaydi.
+- Chegirma bosqichlari (egasi 15.12 04:38 da aniqladi, eski ikki xil yozuv o'rniga):
+  - **1–15-kun:** 50% chegirma — jarimaning yarmi to'lanadi.
+  - **16–30-kun:** 30% chegirma — jarimaning 70% i to'lanadi.
+  - **30 kundan keyin:** chegirmasiz, 100%.
+- Kunlar **qaror sanasidan** (skrinshotdagi sana) kalendar kun bilan sanaladi (egasi tasdiqladi).
 - To'lov kiritilganda 15 kun ichida to'langanmi yoki yo'q — avtomatik belgilanadi, kassa va haydovchi hisobida xatosiz aks etadi.
 
 ---
@@ -116,18 +121,20 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 ## 7. Muddatli hujjatlar nazorati (15.12 00:31)
 
 - Mashina (sug'urta, texnik hujjatlar, ishonchnoma) va haydovchi (guvohnoma, shaxs hujjatlari va boshqa muddatli hujjatlar) kartochkalarida tugash sanasi va qolgan kun doim ko'rinadi.
-- Rang qolgan kunga qarab o'zgaradi:
-  - Yetarli muddat: yashil
-  - Yaqinlashganda: tilla/sariq
-  - Juda yaqin: kuchaytirilgan ogohlantirish
+- Rang qolgan kunga qarab o'zgaradi (kunlarni egasi 15.12 da tasdiqladi):
+  - 30 kundan ko'p: yashil
+  - 30–15 kun: sariq
+  - 15–7 kun: to'q sariq
+  - 7 kundan kam: qizil hoshiya
   - Muddati o'tgan: qizil, "Muddati o'tgan"
+- Haydovchiga pasport/ID karta amal qilish muddati ham qo'shiladi (egasi "ha" dedi, 15.12).
 - Hujjat yangilansa, eskisi o'chirilmaydi (`No-delete`), tarix saqlanadi; sana va qolgan kun hisobi xatosiz.
 
 ---
 
 ## 8. Kutilayotgan kichik so'rovlar (14.12 18:50)
 
-- Mashina kartochkasiga "eski egasi" bo'limiga ssilka qo'yish.
+- Mashina kartochkasiga "eski egasi" bo'limiga ssilka qo'yish — bu **«Акага ҳисоб»** bo'limi (egasi 15.12 da aniqladi).
 - Avto bo'limidan "Авто: бугунги тўловлар" va "Ижара тарихи" bloklarini olib tashlash.
 
 ---
