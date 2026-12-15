@@ -1008,6 +1008,13 @@ async function actDep(rid, v) {
   }
   if (ch) await save("rentals", rid, n);
 }
+async function actRet(rid, aid, d) {
+  const r = D.rentals[rid];
+  if (!r || !d || r.from && d < r.from) return;
+  if (r.end && r.endAct !== aid) return;
+  if (r.end === d && r.endAct === aid) return;
+  await save("rentals", rid, { ...r, end: d, endAct: aid });
+}
 function actView() {
   var _a, _b;
   const a = { ...D.acts[asel], id: asel }, r = D.rentals[a.rental] || {}, pr = a.type === "in" ? actsOf(a.rental).find((x) => x.type === "out") : null;
@@ -2666,6 +2673,13 @@ document.addEventListener("click", async (e) => {
     const v = { ...D[t][id], void: true };
     try {
       await save(t, id, v);
+      if (t === "acts" && v.type === "in") {
+        const rr = D.rentals[v.rental];
+        if (rr && rr.endAct === id) {
+          const { end: _e, endAct: _a2, ...x } = rr;
+          await save("rentals", v.rental, x);
+        }
+      }
       const op = t === "history" && v.op;
       if (op && D.ops[op]) await save("ops", op, { ...D.ops[op], void: true });
       if (t === "ops" && v.hist && D.history[v.hist]) await save("history", v.hist, { ...D.history[v.hist], cost: 0, op: "" });
@@ -2836,6 +2850,7 @@ document.addEventListener("submit", async (e) => {
     try {
       await save("acts", id2, a);
       if (o.type === "out") await actDep(o.rental, v);
+      if (o.type === "in") await actRet(o.rental, id2, a.date);
     } catch (e2) {
       return msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.");
     }
@@ -2854,6 +2869,7 @@ document.addEventListener("submit", async (e) => {
     const a = { type: actNew.type, rental: actNew.rid, vehicle: r.vehicle, date: v.date || today, km: +v.km || 0, battery: v.battery === "" ? "" : +v.battery, damage: (v.damage || "").trim(), kit: (v.kit || "").trim(), damageSum: +v.damageSum || 0, note: (v.note || "").trim(), created: Date.now() };
     await save("acts", id2, a);
     if (a.type === "out") await actDep(actNew.rid, v);
+    if (a.type === "in") await actRet(actNew.rid, id2, a.date);
     if (a.km && D.vehicles[r.vehicle] && a.km > (+D.vehicles[r.vehicle].mileage || 0)) await save("vehicles", r.vehicle, { ...D.vehicles[r.vehicle], mileage: a.km });
     actNew = null;
     asel = id2;
