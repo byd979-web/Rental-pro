@@ -37,6 +37,23 @@ const addDays = (d: string, n: number) => new Date(new Date(d + "T00:00:00Z").ge
 const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
 const niceDate = (d: string) => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]}`;
 const last9 = (p: unknown) => String(p ?? "").replace(/\D/g, "").slice(-9);
+// v20 (15.12): ҳайдовчининг пастки тугмалари (rp-hook2 билан бир хил). Чек тасдиқланса ёки рад этилса ҳайдовчига хабар бормайди;
+// тасдиқланганда баланс хабари ва чек ҳақидаги хабарлар ўчади (rp_config «tidy:<чат>»).
+const DKB = { keyboard: [[{ text: "💰 Баланс" }], [{ text: "🚗 Машинани қабул қилдим" }, { text: "↩️ Машинани қайтараман" }]], resize_keyboard: true, is_persistent: true };
+async function tidyAdd(chat: number | string, ids: unknown[]) {
+  const k = "tidy:" + chat;
+  const { data } = await admin.from("rp_config").select("value").eq("key", k).maybeSingle();
+  let a: number[] = []; try { a = JSON.parse(data?.value || "[]"); } catch { a = []; }
+  a.push(...ids.map(Number).filter((x) => x > 0));
+  await admin.from("rp_config").upsert({ key: k, value: JSON.stringify(a.slice(-40)) });
+}
+async function tidyClear(chat: number | string) {
+  const k = "tidy:" + chat;
+  const { data } = await admin.from("rp_config").select("value").eq("key", k).maybeSingle();
+  let a: number[] = []; try { a = JSON.parse(data?.value || "[]"); } catch { a = []; }
+  for (const id of [...new Set(a)]) await tg("deleteMessage", { chat_id: chat, message_id: id }).catch(() => ({}));
+  if (a.length) await admin.from("rp_config").upsert({ key: k, value: "[]" });
+}
 const phoneLink = (p: string) => { const d = String(p).replace(/\D/g, ""); return d.length >= 9 ? "https://t.me/+" + (d.length === 9 ? "998" + d : d) : ""; };
 // шартномадаги барча телефонлар (асосий + 3 та қўшимча)
 // deno-lint-ignore no-explicit-any
@@ -416,7 +433,8 @@ async function handleReceipt(m: any) {
   const since = new Date(Date.now() - 864e5).toISOString();
   const { count } = await admin.from("rp_receipts").select("id", { count: "exact", head: true }).eq("chat_id", chat).gte("created_at", since);
   if ((count || 0) >= 10) return say(`Бир кунда 10 тадан кўп чек юбориб бўлмайди. Эртага қайта уриниб кўринг ёки ${FIRM} билан боғланинг.`);
-  await say("⏳ Чек қабул қилинди, текширилмоқда…");
+  const wait = await say("⏳ Чек қабул қилинди, текширилмоқда…");
+  await tidyAdd(chat, [wait?.result?.message_id]);
   const gf = await tg("getFile", { file_id: fid });
   const path = gf?.result?.file_path as string | undefined;
   if (!path) return say("Файлни юклаб бўлмади. Қайта юборинг.");
@@ -490,7 +508,9 @@ async function handleReceipt(m: any) {
     ? await tg("sendDocument", { chat_id: owner, document: fid, caption: cap, parse_mode: "HTML", reply_markup: kb })
     : await tg("sendPhoto", { chat_id: owner, photo: fid, caption: cap, parse_mode: "HTML", reply_markup: kb });
   if (!sent.ok) return say(`${FIRM}га юбориб бўлмади. Кейинроқ қайта уриниб кўринг.`);
-  return say(`✅ Чек ${FIRM}га юборилди. Пул текширилиб тасдиқлангач, сизга чек келади.`);
+  const done = await tg("sendMessage", { chat_id: chat, text: `✅ Чек ${FIRM}га юборилди. Текширилгач, «💰 Баланс» тугмаси орқали янги балансингизни кўрасиз.`, reply_markup: DKB });
+  await tidyAdd(chat, [done?.result?.message_id]);
+  return done;
 }
 // deno-lint-ignore no-explicit-any
 async function decideReceipt(q: Record<string, any>, data: string) {
@@ -523,14 +543,13 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     await admin.from("rp_docs").upsert({ user_id: uid, coll: "ops", id: `rc_${String(r.id).slice(0, 8)}`, data: opData });
     const row = targetsFor(await loadUser(uid), today, null).find((x) => x.key === r.contract_id)!;
     const tail = row.debt > 0 ? `Қолган қарз: <b>${money(row.debt)} сўм</b>` : `Қарз йўқ ✅${row.next ? `\nКейинги тўлов: ${niceDate(row.next)} — ${money(row.left)} сўм` : ""}`;
-    await tg("sendMessage", { chat_id: r.chat_id, parse_mode: "HTML", text: `✅ <b>ТАСДИҚЛАНДИ</b>\n━━━━━━━━━━━━━━\n<b>${esc(brand.toUpperCase())}</b>\nЧек №: ${no}\nИжарачи: ${esc(tg0.tenant)}\nОбъект: ${esc(row.place)}\nСумма: <b>${money(Number(r.amount))} сўм</b>\nСана: ${dmy(pd)}${r.paid_time ? " " + r.paid_time : ""}\n━━━━━━━━━━━━━━\n${tail}\nРаҳмат!` });
+    // ҳайдовчига хабар юборилмайди (15.12): баланс ва чек ҳақидаги хабарлар ўчади
+    await tidyClear(r.chat_id);
     await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Тўлов иловага ёзилди" });
-    return edit(`\nИловага ёзилди: ${money(Number(r.amount))} сўм`);
+    return edit(`\nИловага ёзилди: ${money(Number(r.amount))} сўм\n${tail.replace(/<\/?b>/g, "")}`);
   }
-  const row = tg0;
-  const tail = row.debt > 0 ? `Шунча қарзингиз бор: <b>${money(row.debt)} сўм</b>${row.days ? ` (${row.days} кун)` : ""}` : `Қарзингиз йўқ.${row.next ? ` Кейинги тўлов: ${niceDate(row.next)} — ${money(row.left)} сўм` : ""}`;
-  await tg("sendMessage", { chat_id: r.chat_id, parse_mode: "HTML", text: `❌ <b>ТАСДИҚЛАНМАДИ</b>\n━━━━━━━━━━━━━━\n<b>${esc(brand.toUpperCase())}</b>\nЧек №: ${no}\nИжарачи: ${esc(row.tenant)}\nЮборилган чек бўйича пул ${FIRM}га тушгани тасдиқланмади.\n━━━━━━━━━━━━━━\n${tail}\nАгар тўлаган бўлсангиз, ${FIRM} билан боғланинг ёки аниқ чекни қайта юборинг.` });
-  await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рад этилди, ижарачига хабар кетди" });
+  // рад этилса ҳам ҳайдовчига хабар бормайди (15.12)
+  await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рад этилди" });
   return edit("");
 }
 
@@ -753,6 +772,7 @@ async function decidePayout(q: Record<string, any>, act: string, r: Record<strin
   return edit(`✅ <b>${esc(inv.data.name)}га ёзилди</b>\nСумма: <b>${money(Number(r.amount))} сўм</b> · ${dmy(pd)}\n${r.flags?.note ? "Изоҳ: " + esc(r.flags.note) + "\n" : ""}Берилган жами: ${money(bal.paid)} сўм\nҚолдиқ (берилиши керак): <b>${money(bal.kept)} сўм</b>`);
 }
 // Ижарачи ботга рақам юборди: тасдиқлангандан кейингина уланади
+const TENANT_HELP = (head: string) => `${head}\n\nПастдаги тугмалар:\n💰 Баланс — қарзингиз ва тўловларингиз.\n🚗 Машинани қабул қилдим — машинани олганда 4 томондан расм юборасиз.\n↩️ Машинани қайтараман — машинани топширганда 4 томондан расм юборасиз.\n\n💸 Тўловни Click/Payme орқали қилсангиз, чекнинг скриншотини шу ерга расм қилиб юборинг: ${FIRM} уни текширади.`;
 async function tenantMatches(p9: string) {
   const { data } = await admin.from("rp_docs").select("user_id,coll,data").in("coll", ["contracts", "rentals", "drivers"]);
   return (data || []).filter((r) => !r.data?.void && allPhones(r.data).some((x) => last9(x) === p9));
@@ -774,7 +794,7 @@ async function decideTenant(q: Record<string, any>, data: string) {
   const hit = (await tenantMatches(p9)).filter((r) => r.user_id === uid);
   if (!uid || !hit.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Бу рақам бўйича шартнома топилмади", show_alert: true });
   await admin.from("rp_tenant_chats").upsert({ user_id: uid, phone9: p9, chat_id: tenantChat, name: "" });
-  await tg("sendMessage", { chat_id: tenantChat, reply_markup: { remove_keyboard: true }, text: `✅ Тасдиқланди! Энди ижара тўлови ҳақида шу ерда эслатма оласиз.\n\n💸 Тўловни Click/Payme орқали қилсангиз, чекнинг скриншотини шу ерга расм қилиб юборинг: ${FIRM} уни текшириб, сизга тасдиқ чеки юборади.` });
+  await tg("sendMessage", { chat_id: tenantChat, reply_markup: DKB, text: TENANT_HELP("✅ Тасдиқланди! Энди ижара тўлови ҳақида шу ерда эслатма оласиз.") });
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Ижарачи уланди" });
   return edit(esc(orig) + "\n\n✅ <b>ИЖАРАЧИ СИФАТИДА ТАСДИҚЛАНДИ</b>");
 }
@@ -837,6 +857,10 @@ async function onMessage(m: any) {
     }
   }
 
+  if (!rl) {
+    const { data: lk1 } = await admin.from("rp_tenant_chats").select("user_id").eq("chat_id", chat).limit(1);
+    if (lk1?.length) return tg("sendMessage", { chat_id: chat, reply_markup: DKB, text: TENANT_HELP(`Ассалому алайкум! Бу ${FIRM} боти.`) });
+  }
   if (text.startsWith("/start") || text === "/help" || text === "/yordam") {
     if (rl) return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: openKb });
     return tg("sendMessage", {

@@ -824,15 +824,15 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v162');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v163');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
   msg('Ҳайдовчига юборилмоқда…',true);
   const{data:{session}}=await RPDB.sb.auth.getSession();const res=await fetch(RP_CONFIG.url+'/functions/v1/rp-hook2',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify({job:'rentsend',id:rid,asset:a.id})});const j=await res.json().catch(()=>({}));
-  if(j.ok)msg('Шартнома ҳайдовчига юборилди. У «Розиман» деб босса, шу ерда кўринади.',true);else msg(j.error||'Юборилмади.')
+  if(j.ok)msg('Шартнома ҳайдовчига Telegram ботда юборилди.',true);else msg(j.error||'Юборилмади.')
  }catch(e){console.error(e);msg('Шартнома хато: '+((e&&e.message)||''))}}
-const signTag=c=>c.signOk===true?'<b class="g">✅ шартномага рози</b>':c.signOk===false?'<b class="r">❌ шартномага рози эмас</b>':c.signSentAt?'<b class="y">⏳ шартнома юборилган</b>':'';
+const signTag=c=>c.signOk===true?'<b class="g">✅ шартномага рози</b>':c.signOk===false?'<b class="r">❌ шартномага рози эмас</b>':c.signSentAt?'<b class="y">📄 шартнома юборилган</b>':'';
 const AKINDS=[['Олди','📷 Олди'],['Орқаси','📷 Орқаси'],['Чап томони','📷 Чапи'],['Ўнг томони','📷 Ўнги'],['Салон','📷 Салон'],['Шикаст','📷 Шикаст']];
 const actsOf=rid=>list('acts').filter(a=>!a.void&&a.rental===rid).sort((a,b)=>a.date.localeCompare(b.date)||a.type.localeCompare(b.type));
 const ATN={out:'Топшириш акти (машина берилди)',in:'Қабул акти (машина қайтарилди)'};
@@ -1604,7 +1604,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v162');
+  const{makePdf}=await import('./pdf.js?v163');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
