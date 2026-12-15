@@ -16,6 +16,7 @@ jobs:
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/check.js
       - run: node tests/zalog.js
+      - run: node tests/contract.js
       - name: 6 та ҳисоб олдин ва кейин бир хилми
         run: |
           git fetch -q --depth=1 origin main

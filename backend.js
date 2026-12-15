@@ -87,6 +87,8 @@
   const assets={upload:async blob=>{const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'');
     const{error}=await sb.storage.from('rp-files').upload(uid+'/'+id,blob,{contentType:blob.type||'application/octet-stream',upsert:false});if(error)throw error;return{id}}};
   const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  // шартнома PDF учун: омбордаги расмни data: манзил сифатида ўқиш (ташқи сайтга чиқмайди)
+  window.assetData=async id=>{if(!sb||!uid||!id)return'';const{data,error}=await sb.storage.from('rp-files').download(uid+'/'+id);if(error||!data)return'';return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result||''));fr.onerror=()=>ok('');fr.readAsDataURL(data)})};
   window.B=id=>{if(BL[id])return BL[id];if(!BP[id]&&sb&&uid)BP[id]=sb.storage.from('rp-files').createSignedUrl(uid+'/'+id,60*60*24*7).then(({data})=>{if(!data)return;BL[id]=data.signedUrl;clearTimeout(rt);rt=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},60)}).catch(()=>{});return PX};
 
   // ---- юклаб олиш: браузерда тўғридан-тўғри, Telegram'да ташқи браузер орқали ----

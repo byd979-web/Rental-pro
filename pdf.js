@@ -90,11 +90,18 @@ export async function makePdf(d,progress){
  return new Uint8Array(pdf.output('arraybuffer'));
 }
 // Ихтиёрий саҳифалар (шартнома ва ҳ.к.): pages=[{title,sub,body}] → PDF байтлари
+// шартнома: 1-бет ихчам (битта бетга сиғади), 2-бет паспорт нусхаси (варақнинг орқаси)
+export const PAGECSS=`html,body{margin:0;background:#fff}${CSS}.bd ol{margin:4px 0 0 18px;padding:0}.bd li{margin:0 0 7px}.sig{display:flex;gap:40px;margin-top:26px}.sig>div{flex:1;border-top:1px solid #94a3b8;padding-top:6px;font-size:12px;color:#475569}.ok{margin-top:14px;padding:8px 10px;border:2px solid #16a34a;border-radius:8px;color:#166534;font-weight:bold}
+.cmp{font-size:11px;line-height:1.3}.cmp p{margin:0 0 6px}.cmp h3{margin:8px 0 4px;font-size:12.5px}.cmp table{font-size:10.5px}.cmp td{padding:2.5px 4px}.cmp .two{gap:16px}
+.cmp ol{margin:2px 0 0 16px}.cmp li{margin:0 0 3px}.cmp .sig{margin-top:12px}.cmp .sig>div{font-size:11px}
+.cpy{height:960px;display:flex;flex-direction:column;gap:12px}.cpyh{margin:0;font-size:12px;color:#334155}
+.cpyi{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border:1px dashed #94a3b8;border-radius:6px;padding:8px;overflow:hidden}.cpyi img{max-width:100%;max-height:100%;object-fit:contain}
+.cpyn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #94a3b8;border-radius:8px;font-size:16px;color:#475569;padding:30px;gap:10px}`;
 export async function htmlPdf(P,today){
  await libs();
  const W=794,H=1123;
  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.appendChild(fr);
- const doc=fr.contentDocument;doc.open();doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}${CSS}.bd ol{margin:4px 0 0 18px;padding:0}.bd li{margin:0 0 7px}.sig{display:flex;gap:40px;margin-top:26px}.sig>div{flex:1;border-top:1px solid #94a3b8;padding-top:6px;font-size:12px;color:#475569}.ok{margin-top:14px;padding:8px 10px;border:2px solid #16a34a;border-radius:8px;color:#166534;font-weight:bold}</style></head><body></body></html>`);doc.close();
+ const doc=fr.contentDocument;doc.open();doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>${PAGECSS}</style></head><body></body></html>`);doc.close();
  const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'px',format:[W,H],orientation:'portrait',compress:true,hotfixes:['px_scaling']});
  try{
   for(let i=0;i<P.length;i++){

@@ -213,6 +213,17 @@
     return { id };
   } };
   const PX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  window.assetData = async (id) => {
+    if (!sb || !uid || !id) return "";
+    const { data, error } = await sb.storage.from("rp-files").download(uid + "/" + id);
+    if (error || !data) return "";
+    return await new Promise((ok) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result || ""));
+      fr.onerror = () => ok("");
+      fr.readAsDataURL(data);
+    });
+  };
   window.B = (id) => {
     if (BL[id]) return BL[id];
     if (!BP[id] && sb && uid) BP[id] = sb.storage.from("rp-files").createSignedUrl(uid + "/" + id, 60 * 60 * 24 * 7).then(({ data }) => {

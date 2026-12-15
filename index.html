@@ -617,11 +617,11 @@ function calView(key,title){const R=calRents(key);if(!R.length)return'';
  return card(title||'📆 Тўлов календари',`<div class="calnav"><button type="button" data-calm="${esc(key)}:${prev}">‹</button><b>${MN[mo-1]} ${y}</b><button type="button" data-calm="${esc(key)}:${next}">›</button></div><div class="cal">${h}</div><div class="calleg"><span style="--c:#0ea5e9">тўланган (${cP})</span><span style="--c:#dc2626">тўланмаган (${cD})</span><span style="--c:#f97316">қисман</span><span style="--c:#2563eb">дам (${cO})</span><span style="--c:#facc15">ДТП (${cT})</span><span>💵 пул · 🧾 харажат</span></div>${cD?`<p class="r"><b>Бу ойда тўланмаган: ${cD} кун ≈ ${num(cD*dl)} сўм</b></p>`:''}${panel||'<p><small class="m">👆 Кунни босинг: шу кундаги тўлов, харажат ва воқеалар очилади.</small></p>'}`)}
 function payCal(vid){return calView(vid)}
 
-function contractPages(r){const v=D.vehicles[r.vehicle]||{},dr=(r.driver&&D.drivers[r.driver])||{},e=x=>esc(x||'—'),kv=(a,b)=>`<tr><td style="width:42%;color:#475569">${a}</td><td><b>${b}</b></td></tr>`;
+function contractPages(r,pass){const v=D.vehicles[r.vehicle]||{},dr=(r.driver&&D.drivers[r.driver])||{},e=x=>esc(x||'—'),kv=(a,b)=>`<tr><td style="width:42%;color:#475569">${a}</td><td><b>${b}</b></td></tr>`;
  const veh=[v.brand,v.model].filter(Boolean).join(' ')||v.name||'',off=offA(r);
- const p1=`<p>Тошкент ш., ${fdt(r.from)}</p><p><b>Ижарага берувчи:</b> «Rent Manzul» (кейинги ўринларда «Ижарага берувчи»).<br><b>Ижарачи (ҳайдовчи):</b> ${e(r.tenant||dr.name)} (кейинги ўринларда «Ижарачи»).</p>
-<h3>Ижарачи маълумотлари</h3><table>${kv('Ф.И.Ш.',e(r.tenant||dr.name))}${kv('Паспорт / ID',e(r.passport||dr.passport))}${kv('Ҳайдовчилик гувоҳномаси',e(r.license||dr.license)+(dr.cat?', тоифа '+esc(dr.cat):''))}${kv('Телефон',e(r.phone||dr.phone))}${kv('Яшаш манзили',e(dr.home))}</table>
-<h3>Автомобиль</h3><table>${kv('Русуми',e(veh))}${kv('Давлат рақами',e(v.plate))}${kv('Ишлаб чиқарилган йили',e(v.year))}${kv('Ранги',e(v.color))}${kv('VIN / кузов',e(v.vin))}${kv('Техпаспорт',e(v.techpass))}</table>
+ const p1=`<div class="cmp"><p>Тошкент ш., ${fdt(r.from)}</p><p><b>Ижарага берувчи:</b> «Rent Manzul» (кейинги ўринларда «Ижарага берувчи»).<br><b>Ижарачи (ҳайдовчи):</b> ${e(r.tenant||dr.name)} (кейинги ўринларда «Ижарачи»).</p>
+<div class="two"><div><h3>Ижарачи маълумотлари</h3><table>${kv('Ф.И.Ш.',e(r.tenant||dr.name))}${kv('Паспорт / ID',e(r.passport||dr.passport))}${kv('Ҳайдовчилик гувоҳномаси',e(r.license||dr.license)+(dr.cat?', тоифа '+esc(dr.cat):''))}${kv('Телефон',e(r.phone||dr.phone))}${kv('Яшаш манзили',e(dr.home))}</table></div>
+<div><h3>Автомобиль</h3><table>${kv('Русуми',e(veh))}${kv('Давлат рақами',e(v.plate))}${kv('Ишлаб чиқарилган йили',e(v.year))}${kv('Ранги',e(v.color))}${kv('VIN / кузов',e(v.vin))}${kv('Техпаспорт',e(v.techpass))}</table></div></div>
 <h3>Асосий шартлар</h3><table>${kv('Берилган сана',fdt(r.from))}${kv('Кунлик тўлов',r.daily?num(r.daily)+' сўм':'—')}${off?kv('Дам олиш кунлари','ҳар 30 кунда '+off+' кун (тўловсиз)'):''}${kv('Депозит (гаров)',depTxt(r)?esc(depTxt(r))+(r.depositNote?' ('+esc(r.depositNote)+')':''):'—')}</table>`;
  const T=['Ижарага берувчи автомобилни Ижарачига вақтинча фойдаланиш учун беради. Автомобиль Ижарага берувчининг мулки бўлиб қолади.',
  `Шартнома ${fdt(r.from)} дан кучга киради ва тарафлардан бири 3 кун олдин огоҳлантириб бекор қилгунча амал қилади.`,
@@ -640,9 +640,13 @@ function contractPages(r){const v=D.vehicles[r.vehicle]||{},dr=(r.driver&&D.driv
  'Мой алмаштириш ва режали техник хизмат Ижарага берувчи ҳисобидан. Ижарачи ҳар қандай носозлик ҳақида дарҳол хабар беради ва автомобилни белгиланган вақтда хизматга олиб келади.',
  'Автомобиль бериш ва қайтариб олишда расмли акт тузилади. Қайтаришда автомобиль топширилгандаги ҳолатда бўлиши керак (табиий эскиришдан ташқари).'];
  const sign='';
- const p2=`<h3>Шартнома шартлари</h3><ol>${T.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${sign}<div class="sig"><div>Ижарага берувчи: «Rent Manzul»<br>${r.sigOwner?`<img src="${r.sigOwner}" style="height:70px;display:block">`:'<br>имзо ________________'}</div><div>Ижарачи: ${e(r.tenant||dr.name)}<br>${r.sigTenant?`<img src="${r.sigTenant}" style="height:70px;display:block">`:'<br>имзо ________________'}</div></div>${r.sigAt?`<p style="font-size:11px;color:#64748b">Имзоланган: ${esc(fdt(r.sigAt.slice(0,10)))} ${esc(r.sigAt.slice(11,16))}</p>`:''}`;
+ const p2=`<h3>Шартнома шартлари</h3><ol>${T.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${sign}<div class="sig"><div>Ижарага берувчи: «Rent Manzul»<br>${r.sigOwner?`<img src="${r.sigOwner}" style="height:52px;display:block">`:'<br>имзо ________________'}</div><div>Ижарачи: ${e(r.tenant||dr.name)}<br>${r.sigTenant?`<img src="${r.sigTenant}" style="height:52px;display:block">`:'<br>имзо ________________'}</div></div>${r.sigAt?`<p style="font-size:11px;color:#64748b">Имзоланган: ${esc(fdt(r.sigAt.slice(0,10)))} ${esc(r.sigAt.slice(11,16))}</p>`:''}</div>`;
  const sub=(v.plate||'')+' · '+(r.tenant||dr.name||'');
- return[{title:'Автомобиль ижара шартномаси',sub,body:p1},{title:'Автомобиль ижара шартномаси',sub,body:p2}]}
+ // орқа бет: ижарачи паспортининг нусхаси (битта варақнинг орқасига чоп этиш учун)
+ const ps=(pass&&pass.imgs)||[],nm=e(r.tenant||dr.name);
+ const p3=ps.length?`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · паспорт / ID нусхаси · шартнома ${fdt(r.from)}</p>${ps.map(x=>`<div class="cpyi${ps.length>1?' two2':''}"><img src="${x.src}" alt=""></div>`).join('')}</div>`
+  :`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · шартнома ${fdt(r.from)}</p><div class="cpyn">${esc((pass&&pass.note)||'Ҳайдовчининг паспорти иловага юкланмаган.')}<br><small>Паспорт нусхасини шу бетга қўлда илова қилинг ёки ҳайдовчи карточкасига паспорт расмини юклаб, PDF ни қайта олинг.</small></div></div>`;
+ return[{title:'Автомобиль ижара шартномаси',sub,body:p1+p2},{title:'Ижарачи паспорти нусхаси',sub,body:p3}]}
 function sigPad(rid){const r=D.rentals[rid];if(!r)return;const ov=document.createElement('div');
  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.85);overflow:auto;padding:14px;color:#fff;font:15px system-ui';
  const box=(k,t)=>`<div style="margin:10px 0"><b>${t}</b><canvas data-sk="${k}" width="600" height="220" style="display:block;width:100%;max-width:600px;height:auto;aspect-ratio:600/220;background:#fff;border-radius:10px;touch-action:none;margin-top:6px"></canvas><button type="button" data-sclr="${k}" style="margin-top:6px">🧹 Тозалаш</button></div>`;
@@ -659,8 +663,19 @@ function sigPad(rid){const r=D.rentals[rid];if(!r)return;const ov=document.creat
    const img=k=>ov.querySelector(`canvas[data-sk="${k}"]`).toDataURL('image/png');
    const now=new Date(Date.now()+5*3600e3).toISOString();
    await save('rentals',rid,{...D.rentals[rid],sigOwner:img('o'),sigTenant:img('t'),sigAt:now});ov.remove();render();msg('✅ Имзолар сақланди. Энди «⬇️ Шартнома PDF» имзоли бўлиб чиқади.',true)}});}
+// шартноманинг орқа бети учун ҳайдовчи паспортининг расмлари: олди, MRZ томони, орқаси; ҳар томондан энг янгиси, кўпи билан 2 та
+function passDocs(r){if(!r.driver)return{imgs:[],pdf:false};const SO={front:0,mrz:1,back:2};
+ const all=list('documents').filter(d=>!d.void&&d.asset&&d.link==='d:'+r.driver&&/^Паспорт/.test(d.kind||''));
+ const imgs=all.filter(d=>!/\.pdf$/i.test(d.name||'')).sort((a,b)=>((SO[a.side]??3)-(SO[b.side]??3))||((+b.ts||0)-(+a.ts||0)));
+ const seen=new Set(),pick=[];for(const d of imgs){const k=d.side||('x'+pick.length);if(seen.has(k))continue;seen.add(k);pick.push(d);if(pick.length===2)break}
+ return{imgs:pick,pdf:!pick.length&&all.length>0}}
+// расмни ксерокс нусхасидек оқ-қора қилиш
+const grayImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const g=Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2]);a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);ok(c.toDataURL('image/jpeg',.85))}catch{ok('')}};im.onerror=()=>ok('');im.src=src});
+async function passPack(r){const P=passDocs(r),imgs=[];
+ for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await grayImg(raw):'';if(g)imgs.push({src:g})}
+ return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v138');const bytes=await htmlPdf(contractPages(r),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v154');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1309,7 +1324,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v138');
+  const{makePdf}=await import('./pdf.js?v154');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
