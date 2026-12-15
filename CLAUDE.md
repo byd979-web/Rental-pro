@@ -175,3 +175,4 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 
 ## Бош саҳифа белгиси (v166, 15.12)
 - rent-manzil-emblem.png — тож, уй ва оқ машина, «Rent Manzil» олдида (.hm-emb.hm-img). sw.js кешида бор. Эга тасдиқлаган.
+- 15.12 (v167): профиль расми Telegram'дан олинади (rp-tgphoto функцияси, getUserProfilePhotos). Расми йўқ одам бўлса илова ўзи бир марта олади; «📷 Telegram'даги расмни олиш» тугмаси қайта олади. Қўлда қўйилган расм refresh бўлмаса ўзгармайди. Бош саҳифада «Егаси» ёзуви йўқ, расм каттароқ.

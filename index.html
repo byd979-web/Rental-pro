@@ -218,14 +218,14 @@ details.exd{margin:6px 0}details.exd>summary{cursor:pointer;padding:8px 10px;bor
 .hm-mb{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff;text-align:right;min-height:auto;cursor:pointer;min-width:0}
 .hm-mt{display:flex;flex-direction:column;align-items:flex-end;min-width:0}.hm-mt b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}
 .hm-mt i{font-style:normal;font-size:11px;font-weight:700;color:#3b2a06;background:linear-gradient(100deg,#fbe3a1,#f0b43c);border-radius:999px;padding:2px 8px;margin-top:4px;white-space:nowrap}
-.hm-ma{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #f0b43c;box-shadow:0 4px 12px #0006}.hm-ma.pf-ph{display:grid;place-items:center;background:#1b3a7a;color:#fbe3a1;font-weight:800}
+.hm-ma{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #f0b43c;box-shadow:0 4px 12px #0006}.hm-ma.pf-ph{display:grid;place-items:center;background:#1b3a7a;color:#fbe3a1;font-weight:800}
 .hm-bell{background:none;border:0;padding:0;min-height:auto;font-size:18px;line-height:1;cursor:pointer;align-self:flex-end}
 .hm-tag{position:relative;margin-top:12px;font:italic 600 clamp(13px,3.6vw,16px)/1.3 Georgia,serif;color:#f3e3b8}
 .hm-head::before{top:96px}
 .hm-occ{grid-template-columns:1fr 1fr;align-items:center}.hm-occ .hm-car{grid-column:1/-1;height:130px}@media(min-width:560px){.hm-occ{grid-template-columns:minmax(150px,38%) 1fr 1fr}.hm-occ .hm-car{grid-column:auto}}.hm-dep{flex-wrap:wrap}.hm-dep>span{flex:1 1 150px}
 .hm-car{width:100%;height:84px;object-fit:contain;border-radius:14px;background:linear-gradient(160deg,#f1f5f9,#e2e8f0)}.hm-carsvg{display:grid;place-items:center;padding:6px}.hm-carsvg svg{width:100%;height:100%}
 .hm-occ div+div{border-left:1px solid var(--line);padding-left:12px}@media(min-width:560px){.hm-occ .hm-car+div{border-left:1px solid var(--line);padding-left:12px}}
-@media(min-width:640px){.hm-occ .hm-car{height:120px}.hm-ma{width:56px;height:56px}.hm-mt b{font-size:16px}}
+@media(min-width:640px){.hm-occ .hm-car{height:120px}.hm-ma{width:80px;height:80px}.hm-mt b{font-size:16px}}
 button.cv-t{font:inherit;text-align:left;cursor:pointer;width:100%;display:block}
 .cv-h{margin:14px 2px 8px;font-size:17px}.cv-rows .row{padding:6px 0}.nowrow small{flex:1}
 .cv-rh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cv-rn{flex:1;min-width:0;display:flex;flex-direction:column}.cv-rn b{font-size:17px}.cv-tel{font-size:13px}
@@ -532,7 +532,12 @@ function hsPage(k){
 // 5-босқич (15.12): ходим профили (rp_profiles жадвали). Ҳар ким ўз расми ва телефонини ўзгартиради, исм ва лавозимни фақат эга. Сервер текширади.
 var PROF=(()=>{try{return JSON.parse(localStorage.getItem('rp-prof')||'null')}catch{return null}})(),profBusy=false,profTried=false;
 async function profLoad(){if(profBusy||!window.RPDB||!RPDB.sb)return;profBusy=true;profTried=true;
- try{const{data,error}=await RPDB.sb.rpc('rp_profiles_get');if(!error){PROF=data||null;try{localStorage.setItem('rp-prof',JSON.stringify(PROF))}catch{}render()}}catch{}finally{profBusy=false}}
+ try{const{data,error}=await RPDB.sb.rpc('rp_profiles_get');if(!error){PROF=data||null;try{localStorage.setItem('rp-prof',JSON.stringify(PROF))}catch{}render();tgAuto()}}catch{}finally{profBusy=false}}
+// 15.12: профиль расми Telegram'даги расмдан олинади (rp-tgphoto). Расми йўқ одам бўлса, илова очилганда бир марта ўзи олади.
+var tgAutoDone=false;
+async function tgPhoto(body){const{data,error}=await RPDB.sb.functions.invoke('rp-tgphoto',{body:body||{}});if(error||!data||!data.ok)throw new Error(error&&error.message||data&&data.error||'server');return data}
+async function tgAuto(){if(tgAutoDone||!PROF||!Array.isArray(PROF.list)||document.documentElement.classList.contains('ro'))return;if(!PROF.list.some(p=>!p.photo))return;tgAutoDone=true;
+ try{const r=await tgPhoto({});if(r.set&&r.set.length){profBusy=false;await profLoad()}}catch{}}
 document.addEventListener('rp-authed',profLoad);
 const profMe=()=>PROF&&Array.isArray(PROF.list)?PROF.list.find(p=>p.tg_id===PROF.me):null;
 const profAv=(p,cls)=>p&&p.photo?`<img src="${B(p.photo)}" alt="" class="${cls}">`:`<span class="${cls} pf-ph">${esc(String(p&&p.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`;
@@ -545,9 +550,9 @@ function profPage(){
   const inp=(k,l,v,ok,ph)=>ok?`<label class="pf-f">${l}<input data-pf="${k}" data-tg="${t}" value="${esc(v||'')}" maxlength="${k==='phone'?30:60}" ${k==='phone'?'inputmode="tel" placeholder="+998 90 123 45 67"':ph?`placeholder="${ph}"`:''}></label>`:`<p class="pf-ro"><small>${l}</small><b>${esc(v||'—')}</b></p>`;
   return `<div class="c pf-card">${profAv(p,'pf-big')}<div class="pf-body"><p class="pf-who"><b>${esc(p.name||'—')}</b>${me?' <small>(сиз)</small>':''}${p.role==='owner'?' <small>· бош админ</small>':''}</p>`
   +inp('name','Исм',p.name,own,'Исми')+inp('position','Лавозим',p.position,own,'Масалан: Менежер')+inp('phone','Телефон',p.phone,own||me)
-  +((own||me)&&!ro?`<label class="pf-f">Расм<input type="file" accept="image/jpeg,image/png,image/webp" data-pfphoto="${t}"></label>`:'')
+  +((own||me)&&!ro?`<p><button type="button" data-pftg="${t}">📷 Telegram'даги расмни олиш</button></p>`:'')
   +((own||me)?`<p><button type="button" class="p" data-pfsave="${t}">Сақлаш</button>${p.photo?` <button type="button" data-pfnophoto="${t}">Расмни олиб ташлаш</button>`:''}</p>`:'')+`</div></div>`};
- return `<h1>👤 Профиль</h1>`+(own?`<p class="m">Ҳамма ходимларнинг профили. Исм ва лавозимни фақат сиз ўзгартирасиз, телефон ва расмни ходимнинг ўзи ҳам ўзгартира олади.</p>`:`<p class="m">Расм ва телефонингизни ўзгартиришингиз мумкин. Исм ва лавозимни бош админ ёзади.</p>`)
+ return `<h1>👤 Профиль</h1>`+(own?`<p class="m">Ҳамма ходимларнинг профили. Исм ва лавозимни фақат сиз ўзгартирасиз, телефон ва расмни ходимнинг ўзи ҳам ўзгартира олади.</p>`:`<p class="m">Телефонингизни ўзгартиришингиз мумкин, расм Telegram'дан олинади. Исм ва лавозимни бош админ ёзади.</p>`)
   +PROF.list.map(box).join('')}
 const profErr=e=>{const s=String(e&&e.message||e);return /owner_only/.test(s)?'Бу ўзгаришни фақат бош админ қила олади.':/bad_phone/.test(s)?'Телефон рақам нотўғри. Масалан: +998 90 123 45 67':/not_allowed/.test(s)?'Сизга рухсат йўқ.':'Сақланмади: '+s}
 async function profSave(body){const{data,error}=await RPDB.sb.rpc('rp_profile_save',{p:body});if(error)throw new Error(error.message);PROF=data;try{localStorage.setItem('rp-prof',JSON.stringify(PROF))}catch{}render()}
@@ -581,6 +586,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(k==='reset'){if(!confirm('Тугмалар асл ҳолига қайтсинми?'))return;await profSave({tg_id:btnEd.tg,buttons:{}});btnEd=null;msg('Асл ҳолига қайтди.',true);return}
   render()}catch(er){msg(/bad_buttons/.test(String(er&&er.message))?'Тугмалар нотўғри танланган.':profErr(er))}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-btntg]')){btnTg=t.value;btnEd=null;render()}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pftg]');if(!b)return;const t=b.dataset.pftg;b.disabled=true;msg("Telegram'дан расм олинмоқда…",true);
+ try{const r=await tgPhoto({tg_id:t,refresh:true});if(r.set.includes(t)||r.same.includes(t)){profBusy=false;await profLoad();msg('Расм қўйилди.',true)}
+  else if(r.none.includes(t))msg("Telegram'да расм йўқ ёки яширилган. Telegram → Созламалар → Махфийлик → Профиль расми: «Ҳамма» қилинг ва қайта босинг.");
+  else msg('Расм олинмади. Бироздан кейин қайта босинг.')}
+ catch(er){msg(/owner_only/.test(String(er&&er.message))?'Бу ўзгаришни фақат бош админ қила олади.':'Расм олинмади. Интернетни текшириб, қайта босинг.')}finally{b.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pfsave],[data-pfnophoto]');if(!b)return;
  try{if(b.dataset.pfnophoto){if(!confirm('Расм олиб ташлансинми?'))return;await profSave({tg_id:b.dataset.pfnophoto,photo:''});msg('Расм олиб ташланди.',true);return}
   const t=b.dataset.pfsave,body={tg_id:t};document.querySelectorAll('[data-pf][data-tg="'+CSS.escape(t)+'"]').forEach(i=>body[i.dataset.pf]=i.value.trim());
@@ -604,7 +614,7 @@ function homeTop(h){
  const items=[...h.oR.map(r=>{const d=rdebt(r),ds=depSom(r,today),pl=D.vehicles[r.vehicle]?.plate||'';return `<button type="button" class="hm-it" data-vopen="${esc(r.vehicle)}"><span class="hm-av">${ini(r.tenant)}</span><span class="hm-tx"><b>${esc(r.tenant||'—')}</b><small>${esc(D.vehicles[r.vehicle]?.name||'—')}${pl?' · '+esc(pl):''}</small><span class="hm-chips">${r.daily?`<span class="hm-chip">Кунига ${num(r.daily)} сўм</span>`:r.to?`<span class="hm-chip">Муддати: ${dd(r.to)}</span>`:''}${ds?`<span class="hm-chip y">Залог: ${depLbl(r)}</span>`:''}${d?`<span class="hm-chip r">Қарз: ${num(d)} сўм</span>`:''}</span></span><span class="hm-rt"><span class="hm-bd">● Ижарада</span>${pic(r.vehicle)}</span></button>`}),
  ...h.aC.map(c=>{const st=state(c);return `<button type="button" class="hm-it" data-hopen="${esc(c.id)}"><span class="hm-av pu">${ini(c.tenant)}</span><span class="hm-tx"><b>${esc(c.tenant||'—')}</b><small>${esc(pname(c.property))}</small><span class="hm-chips"><span class="hm-chip">Муддати: ${c.end?dd(c.end):'муддатсиз'}</span>${st.debt?`<span class="hm-chip r">Қарз: ${num(st.debt)} сўм</span>`:''}</span></span><span class="hm-rt"><span class="hm-bd">● Ижарада</span><span class="hm-pic hm-ph">🏢</span></span></button>`})].join('');
  if(h.only==='list')return `<div class="hm-list">${items||empty('Ҳозир ижарада объект йўқ.')}</div>`;
- return `<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">${esc(h.brand)}</div></div></div>${(()=>{const me=profMe();return me?`<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>${esc(me.name||'—')}</b><i>${esc(me.role==='owner'?'Егаси':me.position||'Ходим')}</i></span>${profAv(me,'hm-ma')}</button></div>`:''})()}</div>
+ return `<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">${esc(h.brand)}</div></div></div>${(()=>{const me=profMe();return me?`<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>${esc(me.name||'—')}</b>${me.role==='owner'?'':`<i>${esc(me.position||'Ходим')}</i>`}</span>${profAv(me,'hm-ma')}</button></div>`:''})()}</div>
  <div class="hm-tiles"><button type="button" class="hm-t hm-b" data-p="vehicles"><small>🚗 Объектлар</small><b>${h.V.length} авто · ${h.P.length} уй</b><i>${h.oR.length+h.busy} та ижарада ›</i></button>
  <button type="button" class="hm-t hm-gr" data-p="money"><small>💰 Ойлик даромад</small><b>${num(h.inc)} сўм</b><i>Бу ой ›</i></button>
  <button type="button" class="hm-t hm-pu" data-p="money"><small>👛 Харажатлар</small><b>${num(h.out)} сўм</b><i>Бу ой ›</i></button>
@@ -825,7 +835,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v166');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v167');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1617,7 +1627,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v166');
+  const{makePdf}=await import('./pdf.js?v167');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});

@@ -337,14 +337,14 @@ details.exd{margin:6px 0}details.exd>summary{cursor:pointer;padding:8px 10px;bor
 .hm-mb{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff;text-align:right;min-height:auto;cursor:pointer;min-width:0}
 .hm-mt{display:flex;flex-direction:column;align-items:flex-end;min-width:0}.hm-mt b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}
 .hm-mt i{font-style:normal;font-size:11px;font-weight:700;color:#3b2a06;background:linear-gradient(100deg,#fbe3a1,#f0b43c);border-radius:999px;padding:2px 8px;margin-top:4px;white-space:nowrap}
-.hm-ma{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #f0b43c;box-shadow:0 4px 12px #0006}.hm-ma.pf-ph{display:grid;place-items:center;background:#1b3a7a;color:#fbe3a1;font-weight:800}
+.hm-ma{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #f0b43c;box-shadow:0 4px 12px #0006}.hm-ma.pf-ph{display:grid;place-items:center;background:#1b3a7a;color:#fbe3a1;font-weight:800}
 .hm-bell{background:none;border:0;padding:0;min-height:auto;font-size:18px;line-height:1;cursor:pointer;align-self:flex-end}
 .hm-tag{position:relative;margin-top:12px;font:italic 600 clamp(13px,3.6vw,16px)/1.3 Georgia,serif;color:#f3e3b8}
 .hm-head::before{top:96px}
 .hm-occ{grid-template-columns:1fr 1fr;align-items:center}.hm-occ .hm-car{grid-column:1/-1;height:130px}@media(min-width:560px){.hm-occ{grid-template-columns:minmax(150px,38%) 1fr 1fr}.hm-occ .hm-car{grid-column:auto}}.hm-dep{flex-wrap:wrap}.hm-dep>span{flex:1 1 150px}
 .hm-car{width:100%;height:84px;object-fit:contain;border-radius:14px;background:linear-gradient(160deg,#f1f5f9,#e2e8f0)}.hm-carsvg{display:grid;place-items:center;padding:6px}.hm-carsvg svg{width:100%;height:100%}
 .hm-occ div+div{border-left:1px solid var(--line);padding-left:12px}@media(min-width:560px){.hm-occ .hm-car+div{border-left:1px solid var(--line);padding-left:12px}}
-@media(min-width:640px){.hm-occ .hm-car{height:120px}.hm-ma{width:56px;height:56px}.hm-mt b{font-size:16px}}
+@media(min-width:640px){.hm-occ .hm-car{height:120px}.hm-ma{width:80px;height:80px}.hm-mt b{font-size:16px}}
 button.cv-t{font:inherit;text-align:left;cursor:pointer;width:100%;display:block}
 .cv-h{margin:14px 2px 8px;font-size:17px}.cv-rows .row{padding:6px 0}.nowrow small{flex:1}
 .cv-rh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cv-rn{flex:1;min-width:0;display:flex;flex-direction:column}.cv-rn b{font-size:17px}.cv-tel{font-size:13px}
@@ -789,10 +789,30 @@ async function profLoad() {
       } catch (e) {
       }
       render();
+      tgAuto();
     }
   } catch (e) {
   } finally {
     profBusy = false;
+  }
+}
+var tgAutoDone = false;
+async function tgPhoto(body) {
+  const { data, error } = await RPDB.sb.functions.invoke("rp-tgphoto", { body: body || {} });
+  if (error || !data || !data.ok) throw new Error(error && error.message || data && data.error || "server");
+  return data;
+}
+async function tgAuto() {
+  if (tgAutoDone || !PROF || !Array.isArray(PROF.list) || document.documentElement.classList.contains("ro")) return;
+  if (!PROF.list.some((p) => !p.photo)) return;
+  tgAutoDone = true;
+  try {
+    const r = await tgPhoto({});
+    if (r.set && r.set.length) {
+      profBusy = false;
+      await profLoad();
+    }
+  } catch (e) {
   }
 }
 document.addEventListener("rp-authed", profLoad);
@@ -813,9 +833,9 @@ function profPage() {
   const box = (p) => {
     const me = p.tg_id === PROF.me, t = esc(p.tg_id);
     const inp = (k, l, v, ok, ph) => ok ? '<label class="pf-f">'.concat(l, '<input data-pf="').concat(k, '" data-tg="').concat(t, '" value="').concat(esc(v || ""), '" maxlength="').concat(k === "phone" ? 30 : 60, '" ').concat(k === "phone" ? 'inputmode="tel" placeholder="+998 90 123 45 67"' : ph ? 'placeholder="'.concat(ph, '"') : "", "></label>") : '<p class="pf-ro"><small>'.concat(l, "</small><b>").concat(esc(v || "\u2014"), "</b></p>");
-    return '<div class="c pf-card">'.concat(profAv(p, "pf-big"), '<div class="pf-body"><p class="pf-who"><b>').concat(esc(p.name || "\u2014"), "</b>").concat(me ? " <small>(\u0441\u0438\u0437)</small>" : "").concat(p.role === "owner" ? " <small>\xB7 \u0431\u043E\u0448 \u0430\u0434\u043C\u0438\u043D</small>" : "", "</p>") + inp("name", "\u0418\u0441\u043C", p.name, own, "\u0418\u0441\u043C\u0438") + inp("position", "\u041B\u0430\u0432\u043E\u0437\u0438\u043C", p.position, own, "\u041C\u0430\u0441\u0430\u043B\u0430\u043D: \u041C\u0435\u043D\u0435\u0436\u0435\u0440") + inp("phone", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D", p.phone, own || me) + ((own || me) && !ro ? '<label class="pf-f">\u0420\u0430\u0441\u043C<input type="file" accept="image/jpeg,image/png,image/webp" data-pfphoto="'.concat(t, '"></label>') : "") + (own || me ? '<p><button type="button" class="p" data-pfsave="'.concat(t, '">\u0421\u0430\u049B\u043B\u0430\u0448</button>').concat(p.photo ? ' <button type="button" data-pfnophoto="'.concat(t, '">\u0420\u0430\u0441\u043C\u043D\u0438 \u043E\u043B\u0438\u0431 \u0442\u0430\u0448\u043B\u0430\u0448</button>') : "", "</p>") : "") + "</div></div>";
+    return '<div class="c pf-card">'.concat(profAv(p, "pf-big"), '<div class="pf-body"><p class="pf-who"><b>').concat(esc(p.name || "\u2014"), "</b>").concat(me ? " <small>(\u0441\u0438\u0437)</small>" : "").concat(p.role === "owner" ? " <small>\xB7 \u0431\u043E\u0448 \u0430\u0434\u043C\u0438\u043D</small>" : "", "</p>") + inp("name", "\u0418\u0441\u043C", p.name, own, "\u0418\u0441\u043C\u0438") + inp("position", "\u041B\u0430\u0432\u043E\u0437\u0438\u043C", p.position, own, "\u041C\u0430\u0441\u0430\u043B\u0430\u043D: \u041C\u0435\u043D\u0435\u0436\u0435\u0440") + inp("phone", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D", p.phone, own || me) + ((own || me) && !ro ? '<p><button type="button" data-pftg="'.concat(t, "\">\u{1F4F7} Telegram'\u0434\u0430\u0433\u0438 \u0440\u0430\u0441\u043C\u043D\u0438 \u043E\u043B\u0438\u0448</button></p>") : "") + (own || me ? '<p><button type="button" class="p" data-pfsave="'.concat(t, '">\u0421\u0430\u049B\u043B\u0430\u0448</button>').concat(p.photo ? ' <button type="button" data-pfnophoto="'.concat(t, '">\u0420\u0430\u0441\u043C\u043D\u0438 \u043E\u043B\u0438\u0431 \u0442\u0430\u0448\u043B\u0430\u0448</button>') : "", "</p>") : "") + "</div></div>";
   };
-  return "<h1>\u{1F464} \u041F\u0440\u043E\u0444\u0438\u043B\u044C</h1>" + (own ? '<p class="m">\u04B2\u0430\u043C\u043C\u0430 \u0445\u043E\u0434\u0438\u043C\u043B\u0430\u0440\u043D\u0438\u043D\u0433 \u043F\u0440\u043E\u0444\u0438\u043B\u0438. \u0418\u0441\u043C \u0432\u0430 \u043B\u0430\u0432\u043E\u0437\u0438\u043C\u043D\u0438 \u0444\u0430\u049B\u0430\u0442 \u0441\u0438\u0437 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0430\u0441\u0438\u0437, \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0432\u0430 \u0440\u0430\u0441\u043C\u043D\u0438 \u0445\u043E\u0434\u0438\u043C\u043D\u0438\u043D\u0433 \u045E\u0437\u0438 \u04B3\u0430\u043C \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0430 \u043E\u043B\u0430\u0434\u0438.</p>' : '<p class="m">\u0420\u0430\u0441\u043C \u0432\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0438\u043D\u0433\u0438\u0437\u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u0448\u0438\u043D\u0433\u0438\u0437 \u043C\u0443\u043C\u043A\u0438\u043D. \u0418\u0441\u043C \u0432\u0430 \u043B\u0430\u0432\u043E\u0437\u0438\u043C\u043D\u0438 \u0431\u043E\u0448 \u0430\u0434\u043C\u0438\u043D \u0451\u0437\u0430\u0434\u0438.</p>') + PROF.list.map(box).join("");
+  return "<h1>\u{1F464} \u041F\u0440\u043E\u0444\u0438\u043B\u044C</h1>" + (own ? '<p class="m">\u04B2\u0430\u043C\u043C\u0430 \u0445\u043E\u0434\u0438\u043C\u043B\u0430\u0440\u043D\u0438\u043D\u0433 \u043F\u0440\u043E\u0444\u0438\u043B\u0438. \u0418\u0441\u043C \u0432\u0430 \u043B\u0430\u0432\u043E\u0437\u0438\u043C\u043D\u0438 \u0444\u0430\u049B\u0430\u0442 \u0441\u0438\u0437 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0430\u0441\u0438\u0437, \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0432\u0430 \u0440\u0430\u0441\u043C\u043D\u0438 \u0445\u043E\u0434\u0438\u043C\u043D\u0438\u043D\u0433 \u045E\u0437\u0438 \u04B3\u0430\u043C \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0430 \u043E\u043B\u0430\u0434\u0438.</p>' : '<p class="m">\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u0438\u043D\u0433\u0438\u0437\u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u0448\u0438\u043D\u0433\u0438\u0437 \u043C\u0443\u043C\u043A\u0438\u043D, \u0440\u0430\u0441\u043C Telegram\'\u0434\u0430\u043D \u043E\u043B\u0438\u043D\u0430\u0434\u0438. \u0418\u0441\u043C \u0432\u0430 \u043B\u0430\u0432\u043E\u0437\u0438\u043C\u043D\u0438 \u0431\u043E\u0448 \u0430\u0434\u043C\u0438\u043D \u0451\u0437\u0430\u0434\u0438.</p>') + PROF.list.map(box).join("");
 }
 const profErr = (e) => {
   const s = String(e && e.message || e);
@@ -887,6 +907,26 @@ document.addEventListener("change", (e) => {
     btnTg = t.value;
     btnEd = null;
     render();
+  }
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest && e.target.closest("[data-pftg]");
+  if (!b) return;
+  const t = b.dataset.pftg;
+  b.disabled = true;
+  msg("Telegram'\u0434\u0430\u043D \u0440\u0430\u0441\u043C \u043E\u043B\u0438\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
+  try {
+    const r = await tgPhoto({ tg_id: t, refresh: true });
+    if (r.set.includes(t) || r.same.includes(t)) {
+      profBusy = false;
+      await profLoad();
+      msg("\u0420\u0430\u0441\u043C \u049B\u045E\u0439\u0438\u043B\u0434\u0438.", true);
+    } else if (r.none.includes(t)) msg("Telegram'\u0434\u0430 \u0440\u0430\u0441\u043C \u0439\u045E\u049B \u0451\u043A\u0438 \u044F\u0448\u0438\u0440\u0438\u043B\u0433\u0430\u043D. Telegram \u2192 \u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440 \u2192 \u041C\u0430\u0445\u0444\u0438\u0439\u043B\u0438\u043A \u2192 \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0440\u0430\u0441\u043C\u0438: \xAB\u04B2\u0430\u043C\u043C\u0430\xBB \u049B\u0438\u043B\u0438\u043D\u0433 \u0432\u0430 \u049B\u0430\u0439\u0442\u0430 \u0431\u043E\u0441\u0438\u043D\u0433.");
+    else msg("\u0420\u0430\u0441\u043C \u043E\u043B\u0438\u043D\u043C\u0430\u0434\u0438. \u0411\u0438\u0440\u043E\u0437\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u049B\u0430\u0439\u0442\u0430 \u0431\u043E\u0441\u0438\u043D\u0433.");
+  } catch (er) {
+    msg(/owner_only/.test(String(er && er.message)) ? "\u0411\u0443 \u045E\u0437\u0433\u0430\u0440\u0438\u0448\u043D\u0438 \u0444\u0430\u049B\u0430\u0442 \u0431\u043E\u0448 \u0430\u0434\u043C\u0438\u043D \u049B\u0438\u043B\u0430 \u043E\u043B\u0430\u0434\u0438." : "\u0420\u0430\u0441\u043C \u043E\u043B\u0438\u043D\u043C\u0430\u0434\u0438. \u0418\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0431, \u049B\u0430\u0439\u0442\u0430 \u0431\u043E\u0441\u0438\u043D\u0433.");
+  } finally {
+    b.disabled = false;
   }
 });
 document.addEventListener("click", async (e) => {
@@ -968,7 +1008,7 @@ function homeTop(h) {
   if (h.only === "list") return '<div class="hm-list">'.concat(items || empty("\u04B2\u043E\u0437\u0438\u0440 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u043E\u0431\u044A\u0435\u043A\u0442 \u0439\u045E\u049B."), "</div>");
   return '<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">'.concat(esc(h.brand), "</div></div></div>").concat((() => {
     const me = profMe();
-    return me ? '<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>'.concat(esc(me.name || "\u2014"), "</b><i>").concat(esc(me.role === "owner" ? "\u0415\u0433\u0430\u0441\u0438" : me.position || "\u0425\u043E\u0434\u0438\u043C"), "</i></span>").concat(profAv(me, "hm-ma"), "</button></div>") : "";
+    return me ? '<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>'.concat(esc(me.name || "\u2014"), "</b>").concat(me.role === "owner" ? "" : "<i>".concat(esc(me.position || "\u0425\u043E\u0434\u0438\u043C"), "</i>"), "</span>").concat(profAv(me, "hm-ma"), "</button></div>") : "";
   })(), '</div>\n <div class="hm-tiles"><button type="button" class="hm-t hm-b" data-p="vehicles"><small>\u{1F697} \u041E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440</small><b>').concat(h.V.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.P.length, " \u0443\u0439</b><i>").concat(h.oR.length + h.busy, ' \u0442\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u203A</i></button>\n <button type="button" class="hm-t hm-gr" data-p="money"><small>\u{1F4B0} \u041E\u0439\u043B\u0438\u043A \u0434\u0430\u0440\u043E\u043C\u0430\u0434</small><b>').concat(num(h.inc), ' \u0441\u045E\u043C</b><i>\u0411\u0443 \u043E\u0439 \u203A</i></button>\n <button type="button" class="hm-t hm-pu" data-p="money"><small>\u{1F45B} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440</small><b>').concat(num(h.out), ' \u0441\u045E\u043C</b><i>\u0411\u0443 \u043E\u0439 \u203A</i></button>\n <button type="button" class="hm-t hm-go" data-p="reports"><small>\u{1F4C8} \u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430</small><b>').concat(num(h.inc - h.out), " \u0441\u045E\u043C</b><i>").concat(rate() ? "$ " + usd(h.inc - h.out, rate()) + " \u203A" : "\u0411\u0443 \u043E\u0439 \u203A", '</i></button></div>\n <button type="button" class="hm-dep" data-p="zalog"><span>\u{1F512} \u0417\u0430\u043B\u043E\u0433 \u0431\u0430\u043B\u0430\u043D\u0441\u0438 <small>').concat(h.dR.length, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \xB7 \u0434\u0430\u0440\u043E\u043C\u0430\u0434 \u044D\u043C\u0430\u0441</small></span><b>").concat(fusd(h.depUsd)).concat(h.depZ ? " + " + num(h.depZ) + " \u0441\u045E\u043C" : "", ' \u203A</b></button>\n <div class="hm-trk"><small>\u0418\u0436\u0430\u0440\u0430 \u0442\u0443\u0448\u0443\u043C\u0438: ').concat(num(h.got), " / ").concat(num(h.plan), ' \u0441\u045E\u043C</small><div class="track"><i style="width:').concat(h.plan ? Math.min(100, h.got / h.plan * 100) : 0, '%"></i></div><small class="hm-rate">\u{1F4B5} 1 $ = ').concat(rate().toLocaleString("ru-RU"), ' \u0441\u045E\u043C</small></div></section>\n <section class="c hm-occ">').concat(hmCar(), "<div><small>\u0424\u0430\u043E\u043B \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440</small><b>").concat(h.oR.length + h.aC.length, " \u0442\u0430</b><small>").concat(h.oR.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.aC.length, " \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430</small></div><div><small>\u0411\u0430\u043D\u0434\u043B\u0438\u043A</small><b>").concat(h.occ, "%</b><small>").concat(h.oR.length + h.busy, " / ").concat(h.V.length + h.P.length, ' \u043E\u0431\u044A\u0435\u043A\u0442</small></div></section>\n <div class="hm-qa"><button type="button" class="hm-gr" data-p="vehicles">\u{1F697} \u0410\u0432\u0442\u043E</button><button type="button" class="hm-b" data-p="properties">\u{1F3E2} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440</button><button type="button" class="hm-pu" data-p="money">\u{1F4B3} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440</button><button type="button" class="hm-go" data-p="contracts">\u{1F4C4} \u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</button></div>');
 }
 const opRows = (a, cancel) => a.map((o) => {
@@ -1473,7 +1513,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v166")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v167")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -3142,7 +3182,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v166")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v167")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");

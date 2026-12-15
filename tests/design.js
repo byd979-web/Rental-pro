@@ -13,20 +13,20 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // 1) Бош саҳифа: тепаси ва тугмалари
   await go('home');
   const hd=await p.evaluate(()=>({emb:!!document.querySelector('.hm-head .hm-emb'),me:(document.querySelector('.hm-head .hm-mb')||{}).textContent||'',tag:!document.querySelector('.hm-tag')&&!document.querySelector('.hm-sub'),thmTop:getComputedStyle(document.getElementById('thm')).display==='none',car:!!document.querySelector('.hm-occ .hm-car')}));
-  ok(hd.emb&&/Тест Эга/.test(hd.me)&&/Егаси/.test(hd.me)&&hd.tag&&hd.car&&hd.thmTop,W+': бош саҳифа тепасида белги, исм ва «Егаси», шиор ва кун/тун тугмаси тепада йўқ');
+  ok(hd.emb&&/Тест Эга/.test(hd.me)&&!/Егаси/.test(hd.me)&&hd.tag&&hd.car&&hd.thmTop,W+': бош саҳифа тепасида белги ва исм бор, «Егаси», шиор ва кун/тун тугмаси тепада йўқ');
+  ok(await p.evaluate(()=>{const a=document.querySelector('.hm-head .hm-ma');return !!a&&a.getBoundingClientRect().width>=58}),W+': бош саҳифадаги профиль расми каттароқ');
   ok(await p.evaluate(()=>!/Тошкент/.test(document.querySelector('.hm-head').textContent)),W+': бош саҳифа тепасида «Тошкент» йўқ');
-  // Профиль расми: танлаш ойнаси очиқ турганда саҳифа қайта чизилса ҳам расм юкланади
+  // Профиль расми Telegram'дан: тугма босилса сервер чақирилади ва профиль қайта юкланади
   await go('profile');
-  await p.evaluate(()=>{window.__up=0;window.__saved=null;window.claude={use:async k=>k==='assets'?{upload:async()=>{window.__up++;return{id:'testphoto1'}}}:null};
-   window.__rpdb=window.RPDB;window.RPDB={uid:'',sb:{rpc:async(n,a)=>{window.__saved=a&&a.p;const P=JSON.parse(JSON.stringify(PROF));P.list[0].photo='testphoto1';return{data:P,error:null}}}}});
-  const inp=await p.$('[data-pfphoto]');ok(!!inp,W+': профилда «Расм» тугмаси бор');
-  if(inp){const [fc]=await Promise.all([p.waitForEvent('filechooser'),inp.click()]);
-   await p.evaluate(()=>{render();render()});
-   await fc.setFiles({name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});
-   await p.waitForTimeout(800);
-   const r=await p.evaluate(()=>({up:window.__up,saved:window.__saved}));
-   ok(r.up===1&&r.saved&&r.saved.photo==='testphoto1',W+': профиль расми юкланади ва сақланади (саҳифа қайта чизилса ҳам)');
-   await p.evaluate(()=>{window.RPDB=window.__rpdb})}
+  await p.evaluate(()=>{window.__inv=null;window.__rpdb=window.RPDB;
+   window.RPDB={uid:'',sb:{functions:{invoke:async(n,o)=>{window.__inv={n,b:o&&o.body};return{data:{ok:true,set:['1'],same:[],none:[],kept:[],failed:[]},error:null}}},
+    rpc:async n=>{const P=JSON.parse(JSON.stringify(PROF));P.list[0].photo='tgp-1-abc';return{data:P,error:null}}}}});
+  ok(!(await p.$('[data-pfphoto]')),W+': ишламайдиган «Расм юклаш» майдони йўқ');
+  const tb=await p.$('[data-pftg]');ok(!!tb,W+": профилда «Telegram'даги расмни олиш» тугмаси бор");
+  if(tb){await tb.click();await p.waitForTimeout(600);
+   const r=await p.evaluate(()=>({inv:window.__inv,photo:PROF&&PROF.list[0].photo}));
+   ok(r.inv&&r.inv.n==='rp-tgphoto'&&r.inv.b.tg_id==='1'&&r.inv.b.refresh===true&&r.photo==='tgp-1-abc',W+": тугма Telegram'дан расм олиб, профилга қўяди")}
+  await p.evaluate(()=>{window.RPDB=window.__rpdb});
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
