@@ -288,7 +288,7 @@ function monthNo(w: string): number {
 }
 type Parsed = { amount: number | null; conf: "high" | "low" | "none"; date: string | null; time: string | null; txn: string | null; card: string | null; provider: string; ok: boolean; bad: boolean; foreign: boolean };
 function parseReceipt(raw: string): Parsed {
-  const text = String(raw || "").replace(/ /g, " ").replace(/[ \t]+/g, " ");
+  const text = String(raw || "").replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ");
   const low = text.toLowerCase();
   const provider = /payme|пейме|пэйми/.test(low) ? "Payme" : /click|клик/.test(low) ? "Click" : /uzum|узум/.test(low) ? "Uzum" : /paynet|пайнет/.test(low) ? "Paynet" : /apelsin|апельсин/.test(low) ? "Apelsin" : "";
   // сана
