@@ -18,14 +18,15 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // Профиль расми: танлаш ойнаси очиқ турганда саҳифа қайта чизилса ҳам расм юкланади
   await go('profile');
   await p.evaluate(()=>{window.__up=0;window.__saved=null;window.claude={use:async k=>k==='assets'?{upload:async()=>{window.__up++;return{id:'testphoto1'}}}:null};
-   if(!window.RPDB)window.RPDB={};RPDB.sb={rpc:async(n,a)=>{window.__saved=a&&a.p;const P=JSON.parse(JSON.stringify(PROF));P.list[0].photo='testphoto1';return{data:P,error:null}}}});
+   window.__rpdb=window.RPDB;window.RPDB={uid:'',sb:{rpc:async(n,a)=>{window.__saved=a&&a.p;const P=JSON.parse(JSON.stringify(PROF));P.list[0].photo='testphoto1';return{data:P,error:null}}}}});
   const inp=await p.$('[data-pfphoto]');ok(!!inp,W+': профилда «Расм» тугмаси бор');
   if(inp){const [fc]=await Promise.all([p.waitForEvent('filechooser'),inp.click()]);
    await p.evaluate(()=>{render();render()});
    await fc.setFiles({name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});
    await p.waitForTimeout(800);
    const r=await p.evaluate(()=>({up:window.__up,saved:window.__saved}));
-   ok(r.up===1&&r.saved&&r.saved.photo==='testphoto1',W+': профиль расми юкланади ва сақланади (саҳифа қайта чизилса ҳам)')}
+   ok(r.up===1&&r.saved&&r.saved.photo==='testphoto1',W+': профиль расми юкланади ва сақланади (саҳифа қайта чизилса ҳам)');
+   await p.evaluate(()=>{window.RPDB=window.__rpdb})}
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
   const homeBtns=await p.evaluate(()=>[...document.querySelectorAll('#app .hm-head [data-p], #app .hm-dep[data-p], #app .hm-qa [data-p]')].map(x=>x.dataset.p));
