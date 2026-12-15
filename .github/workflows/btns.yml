@@ -1,0 +1,32 @@
+name: Тугмалар солиштирмаси
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        default: v147-before-redesign
+jobs:
+  btns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Эски ва янги нусха
+        run: |
+          git worktree add -q /tmp/base ${{ inputs.base }}
+          cp tests/buttons.js tests/fixture.js /tmp/base/tests/ 2>/dev/null || (mkdir -p /tmp/base/tests && cp tests/buttons.js tests/fixture.js /tmp/base/tests/)
+          for w in 390 1280; do
+            node /tmp/base/tests/buttons.js /tmp/base $w > /tmp/old$w.json
+            node tests/buttons.js . $w > /tmp/new$w.json
+            echo "== эни $w"; echo "пастки қатор олдин: $(node -e "console.log(require('/tmp/old$w.json').nav.join(' | '))")"; echo "пастки қатор ҳозир: $(node -e "console.log(require('/tmp/new$w.json').nav.join(' | '))")"
+            node tests/buttons-diff.js /tmp/old$w.json /tmp/new$w.json || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btns
+          path: /tmp/*.json
