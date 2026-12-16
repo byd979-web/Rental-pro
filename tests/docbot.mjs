@@ -1,0 +1,117 @@
+// v181 (16.12): бот ҳужжатни хатосиз киритади: ЖШШИР туғилган санага, MRZ ва VIN назорат рақамига текширилади; ким юборгани кўринади; икки киши бир вақтда юборса ҳужжатлар аралашмайди.
+// Ботнинг ҳақиқий коди (rp-hook2) сохта база ва сохта Telegram билан ишга туширилади. Ишга тушириш: node tests/docbot.mjs
+// Ҳақиқий мижоз маълумоти ишлатилмайди: ҳамма исм, рақам ва ID ўйлаб топилган.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
+let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
+
+// ---- ботни JS га ўгириш (TypeScript турлари олиб ташланади) ----
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
+const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
+let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
+  .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
+  .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
+fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
+execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
+
+// ---- сохта база ----
+const OWNER = '1000', STAFF = '2000', STRANGER = '3000', OUID = 'u-owner', SUID = 'u-staff';
+const T = { rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }, { tg_id: STAFF, role: 'user', shared: true, can_write: true, can_approve: true }], rp_config: [{ key: 'webhook_secret', value: 'S' }], rp_docs: [], rp_ocrlog: [], rp_profiles: [{ tg_id: OWNER, name: 'Test Ega' }, { tg_id: STAFF, name: 'Test Xodim' }] };
+const keyOf = (t, r) => t === 'rp_config' ? r.key : t === 'rp_docs' ? [r.user_id, r.coll, r.id].join('|') : null;
+function q(t) {
+  const f = []; let mode = 'select', lim = 0;
+  const rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'in' ? v.includes(r[k]) : r[k] === v)); return lim ? x.slice(0, lim) : x; };
+  const b = {
+    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, limit(n) { lim = n; return b; }, order() { return b; },
+    maybeSingle() { return Promise.resolve({ data: rows()[0] || null }); },
+    delete() { mode = 'delete'; return b; },
+    update(v) { mode = 'update'; b._v = v; return b; },
+    upsert(r) { for (const x of [].concat(r)) { const k = keyOf(t, x); const i = (T[t] ||= []).findIndex((y) => k && keyOf(t, y) === k); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push({ ...x }); } return Promise.resolve({ error: null }); },
+    insert(r) { (T[t] ||= []).push(...[].concat(r)); return Promise.resolve({ error: null }); },
+    then(res, rej) { if (mode === 'update') { for (const r of rows()) Object.assign(r, b._v); return Promise.resolve({ error: null }).then(res, rej); } if (mode === 'delete') { const d = rows(); T[t] = T[t].filter((r) => !d.includes(r)); return Promise.resolve({ error: null }).then(res, rej); } return Promise.resolve({ data: rows(), error: null }).then(res, rej); },
+  };
+  return b;
+}
+const uploads = [];
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; }, download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
+let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
+
+// ---- сохта Telegram ва OCR ----
+const PASS = 'OZBEKISTON RESPUBLIKASI\nPASPORT / PASSPORT\nFAMILIYASI / SURNAME\nTESTOV\nISMI / GIVEN NAMES\nALI\nOTASINING ISMI\nVALIYEVICH\nTUG\'ILGAN SANASI / DATE OF BIRTH\n01.02.1990\nBERILGAN SANASI / DATE OF ISSUE\n05.06.2020\nAMAL QILISH MUDDATI / DATE OF EXPIRY\n04.06.2030\nPASPORT RAQAMI / PASSPORT NO\nAA0000001\nJSHSHIR / PINFL 30102900000011';
+let sent = [], forwarded = 0, OCR = PASS;
+globalThis.fetch = async (url, o = {}) => {
+  url = String(url);
+  if (url.includes('api.ocr.space')) return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] }));
+  if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
+  if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = typeof o.body === 'string' ? JSON.parse(o.body || '{}') : {}; sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
+  if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
+  return new Response('{}');
+};
+await import(pathToFileURL(path.join(tmp, 'bot.js')).href);
+const call = async (upd) => { sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(upd) })); return sent; };
+const photo = (from, caption) => ({ message: { message_id: 1, from: { id: +from }, chat: { id: +from, type: 'private' }, photo: [{ file_id: 'F1', file_size: 1000 }], ...(caption ? { caption } : {}) } });
+const press = (from, data) => ({ callback_query: { id: 'q', from: { id: +from }, data, message: { chat: { id: +from }, message_id: 5 } } });
+const docs = (coll) => T.rp_docs.filter((r) => r.coll === coll);
+const pend = () => T.rp_config.filter((r) => r.key.startsWith('pend:'));
+
+
+const say = (s) => s.filter((x) => x.m === 'sendMessage').map((x) => x.text || '').join('\n');
+const drv = (n) => docs('drivers').find((r) => r.data.name === n);
+const lic = (sur, giv, born, pin, no) => `O'ZBEKISTON RESPUBLIKASI\nHAYDOVCHILIK GUVOHNOMASI\nDRIVING LICENCE\n1. ${sur}\n2. ${giv}\n3. ${born}\n4a. 10.01.2020 4b. 09.01.2030\n4c. TEST IIB YHXB\n4d. ${pin}\n5. ${no}\n8. TOSHKENT SH. TEST TUMANI, SINOV KO'CHASI 1\n9. B`;
+const back = `CATEGORY / TOIFA\nDATE OF ISSUE PER CATEGORY\n9 B 10.01.2020\nISSUING AUTHORITY\nLICENCE NUMBER\nAA0000009`;
+
+// 1) ЖШШИР туғилган санага тўғри келмаса — ёзилмайди, нима ўқилмагани айтилади, ким юборгани кўринади
+OCR = lic('SINOVOV', 'BIRINCHI', '01.02.1990', '30102910000011', 'AF 0000001');
+let s = await call(photo(STAFF));
+let d1 = drv('Sinovov Birinchi');
+ok(d1 && !d1.data.pinfl && d1.data.license === 'AF 0000001' && d1.data.birth === '1990-02-01', 'ЖШШИР санага мос келмади: ёзилмади, гувоҳнома ва туғилган сана ёзилди');
+ok(/Аниқ ўқилмади, ёзилмади: ЖШШИР/.test(say(s)), 'бот қайси майдон ўқилмаганини айтди');
+ok(/📨 Юборган: Test Xodim/.test(say(s)), 'жавобда ким юборгани ёзилди');
+ok(/TOSHKENT|Toshkent/.test(d1.data.home || ''), 'прописка гувоҳномадан олинди');
+
+// 2) Тўғри ЖШШИР ёзилади
+OCR = lic('SINOVOV', 'IKKINCHI', '05.03.1985', '30503850000022', 'AF 0000002');
+s = await call(photo(OWNER));
+ok(drv('Sinovov Ikkinchi')?.data.pinfl === '30503850000022' && !/Аниқ ўқилмади/.test(say(s)), 'тўғри ЖШШИР ёзилди, огоҳлантириш йўқ');
+ok(/📨 Юборган: Test Ega/.test(say(s)), 'эга юборганда ҳам исми кўринди');
+
+// 3) Икки киши бир вақтда: ходим олд томонни юборди, кейин эга ўзиникини; ходимнинг орқа томони ходимнинг ҳайдовчисига уланади
+OCR = lic('XODIMOV', 'UCHINCHI', '07.07.1991', '30707910000033', 'AF 0000003');
+await call(photo(STAFF));
+OCR = lic('EGAYEV', 'TORTINCHI', '08.08.1992', '30808920000044', 'AF 0000004');
+await call(photo(OWNER));
+OCR = back;
+s = await call(photo(STAFF));
+ok(/Xodimov Uchinchi/.test(say(s)), 'ходимнинг орқа томони ходим юборган ҳайдовчига уланди (эганикига эмас)');
+s = await call(photo(OWNER));
+ok(/Egayev Tortinchi/.test(say(s)), 'эганинг орқа томони эга юборган ҳайдовчига уланди');
+
+// 4) Паспорт MRZ: назорат рақами нотўғри бўлса MRZ даги рақам олинмайди
+const { parseDriverDoc, mrzDigit, pinflOk } = await import(pathToFileURL(path.join(fn, 'parse.js')).href);
+ok(mrzDigit('L898902C3') === 6 && mrzDigit('740812') === 2 && mrzDigit('120415') === 9, 'MRZ назорат рақами ICAO намунасидагидек ҳисобланади');
+const no = 'AB1234567', cd = mrzDigit(no), b = '900201', bc = mrzDigit(b), u = '300604', uc = mrzDigit(u);
+const mrz = (c) => `PASSPORT\nP<UZBSINOVOV<<BESHINCHI<<<<<<<<<<<<<<<<<<<<\n${no}${c}UZB${b}${bc}M${u}${uc}30102900000011<<00`;
+const good = parseDriverDoc(mrz(cd)), bad = parseDriverDoc(mrz((cd + 1) % 10));
+ok(good && good.passport === 'AB 1234567' && good.birth === '1990-02-01', 'MRZ тўғри: паспорт рақами ва туғилган сана олинди');
+ok(bad && bad.passport !== 'AB 1234567' && bad.unclear?.includes('passport'), 'MRZ назорат рақами хато: рақам олинмади, «ўқилмади» деб белгиланди');
+ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-02-01') && !pinflOk('70102900000011') && !pinflOk('3010290000001'), 'ЖШШИР текшируви: сана, 1-рақам ва узунлик');
+
+// 5) VIN назорат рақами (rp-hook): хато ўқилган VIN ёзилмайди
+const hook = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8');
+const seg = hook.slice(hook.indexOf('const VIN_W'), hook.indexOf('// «Byd Byd E2»'));
+fs.writeFileSync(path.join(tmp, 'vin.ts'), seg + '\nexport { findVin, vinUnclear, vinOk, vinShape, vinCD };\n');
+execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'vin.ts')]);
+const V = await import(pathToFileURL(path.join(tmp, 'vin.js')).href);
+const mk = (s17) => s17.slice(0, 8) + V.vinCD(s17) + s17.slice(9);
+const cn = mk('LGXCE4CB0N2000001');
+ok(V.findVin('VIN ' + cn) === cn && V.vinOk(cn), 'тўғри VIN (хитой) топилди');
+ok(V.findVin('VIN 1M8GDM9AXKP042788') === '1M8GDM9AXKP042788', 'маълум намуна VIN ўтди');
+const cnBad = cn.slice(0, 12) + (cn[12] === '3' ? '8' : '3') + cn.slice(13);
+ok(V.findVin('VIN ' + cnBad) === '' && V.vinUnclear('VIN ' + cnBad), 'битта белгиси хато ўқилган хитой VIN ёзилмайди, «аниқ ўқилмади» дейилади');
+ok(V.vinShape(cnBad) && !V.vinOk(cnBad), 'карточкадаги эски VIN ўчирилмайди (шакли тўғри), лекин янги тўғри ўқилгани билан алмаштирилади');
+ok(V.findVin('TEXPASPORT AVTOMOTOTRANSPORT') === '', 'оддий сўз VIN деб олинмайди');
+
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log(fails ? `\n${fails} та муаммо` : '\nҲаммаси ўтди');
+process.exit(fails ? 1 : 0);

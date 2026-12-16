@@ -57,20 +57,35 @@ const BR = ["CHEVROLET", "DAEWOO", "RAVON", "KIA", "HYUNDAI", "TOYOTA", "LADA", 
 const MODELS = ["NEXIA", "LACETTI", "GENTRA", "COBALT", "SPARK", "MATIZ", "DAMAS", "LABO", "TRACKER", "ONIX", "MALIBU", "EQUINOX", "TAHOE", "TRAVERSE", "CAPTIVA", "EPICA", "ORLANDO", "TRAILBLAZER", "MONZA", "ACCENT", "ELANTRA", "SONATA", "TUCSON", "CERATO", "RIO", "SPORTAGE", "CAMRY", "COROLLA", "GRANTA", "VESTA", "NIVA"];
 const cap = (s: string) => s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_a, b, c) => b + c.toUpperCase());
 // VIN: 17 белги (I, O, Q йўқ). OCR кўпинча O→0, I→1 хато қилади — тузатиб текширамиз
-function findVin(upperFlat: string): string {
+// v21: VIN назорат рақами (9-белги). Хитой (L...) ва Америка (1–5...) автоларида у шарт: мос келмаса VIN хато ўқилган ҳисобланади ва ёзилмайди.
+const VIN_W = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
+const VIN_V = (c: string) => /\d/.test(c) ? +c : "12345678_12345_7_923456789"["ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(c)];
+function vinCD(v: string) { let t = 0; for (let i = 0; i < 17; i++) t += +VIN_V(v[i]) * VIN_W[i]; const r = t % 11; return r === 10 ? "X" : String(r); }
+const vinCDok = (v: string) => /^[A-HJ-NPR-Z0-9]{17}$/.test(v) && v[8] === vinCD(v);
+const vinStrict = (v: string) => /^[L1-5]/.test(v);
+function vinCands(upperFlat: string): string[] {
   const noSp = upperFlat.replace(/[^A-Z0-9 ]/g, " ");
   const digits = (x: string) => (x.match(/\d/g) || []).length;
-  const vr = noSp.match(/[A-HJ-NPR-Z0-9]{17}/g) || [];
-  const g = vr.find((x) => /[A-Z]/.test(x) && digits(x) >= 4); if (g) return g;
+  const out: string[] = [];
+  for (const x of noSp.match(/[A-HJ-NPR-Z0-9]{17}/g) || []) if (/[A-Z]/.test(x) && digits(x) >= 4) out.push(x);
   for (const tk of noSp.match(/[A-Z0-9]{17}/g) || []) {
     if (digits(tk) < 4) continue; // оддий сўз (масалан «AVTOMOTOTRANSPORT») VIN эмас
     const f = tk.replace(/[OQ]/g, "0").replace(/I/g, "1");
-    if (/[A-Z]/.test(f) && /\d/.test(f) && /^[A-HJ-NPR-Z0-9]{17}$/.test(f)) return f;
+    if (/[A-Z]/.test(f) && /\d/.test(f) && /^[A-HJ-NPR-Z0-9]{17}$/.test(f)) out.push(f);
   }
-  return "";
+  return [...new Set(out)];
 }
+// Аввал назорат рақами тўғри келганини олади; қатъий (L, 1–5) VIN тўғри келмаса — ҳеч нарса қайтармайди
+function findVin(upperFlat: string): string {
+  const c = vinCands(upperFlat);
+  return c.find(vinCDok) || c.find((x) => !vinStrict(x)) || "";
+}
+// VIN бор эди-ю, ишончли ўқилмадими
+const vinUnclear = (upperFlat: string) => !findVin(upperFlat) && vinCands(upperFlat).length > 0;
 // Карточкадаги VIN ҳақиқийми (17 белги ва камида 6 та рақам); эски хато ўқилган сўзлар ҳисобга олинмайди
-const vinOk = (v: unknown) => { const x = String(v || "").toUpperCase(); return /^[A-HJ-NPR-Z0-9]{17}$/.test(x) && (x.match(/\d/g) || []).length >= 6; };
+// Шакли VIN га ўхшайдими (эски хато ўқилган сўзларни тозалаш учун; назорат рақамисиз)
+const vinShape = (v: unknown) => { const x = String(v || "").toUpperCase(); return /^[A-HJ-NPR-Z0-9]{17}$/.test(x) && (x.match(/\d/g) || []).length >= 6; };
+const vinOk = (v: unknown) => { const x = String(v || "").toUpperCase(); return /^[A-HJ-NPR-Z0-9]{17}$/.test(x) && (x.match(/\d/g) || []).length >= 6 && vinCDok(x); };
 // «Byd Byd E2» → «Byd E2»
 const dedupName = (n: unknown) => String(n || "").replace(/^(\S+)(\s+\1)+(?=\s|$)/i, "$1");
 // Рақамланган қатор («4. …») ни матндан олади
@@ -93,7 +108,7 @@ function parseVehicle(text: string) {
   let m = flat.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/);
   if (m) out.plate = `${m[1]} ${m[2]} ${m[3]} ${m[4]}`;
   else { m = flat.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/); if (m) out.plate = `${m[1]} ${m[2]} ${m[3]}`; }
-  const vn = findVin(flat); if (vn) out.vin = vn;
+  const vn = findVin(flat); if (vn) { out.vin = vn; if (!vinCDok(vn)) out.vinWarn = true; } else if (vinUnclear(flat)) out.vinUnclear = true;
   const dated = flat.replace(/\d{1,2}[./-]\d{1,2}[./-]\d{4}/g, " ");
   const cy = new Date().getFullYear() + 1;
   const lab = dated.match(/(?:YILI|YIL|ГОД|ВЫПУСК\w*|ISHLAB\s*CHIQ\w*)\D{0,25}((?:19|20)\d{2})\b/);
@@ -134,7 +149,7 @@ function parseTechBack(raw: string) {
   const flat = backFlat(raw);
   if (!BACK_RE.test(flat)) return null;
   if (/\d ?(СУМ|СЎМ|SO'M)\b/.test(flat)) return null;
-  const vin = findVin(flat);
+  const vin = findVin(flat); const vinBad = !vin && vinUnclear(flat);
   const tps = [...flat.matchAll(/\b([A-Z]{2,3}) ?(\d{6,7})\b/g)].filter((x) => x[0].replace(/ /g, "") !== vin);
   const tp = tps.find((x) => x[1].length === 3 && x[2].length === 7) || tps[0];
   const techpass = tp ? tp[1] + " " + tp[2] : "";
@@ -151,7 +166,7 @@ function parseTechBack(raw: string) {
   const m12 = firstGood(raw, 12, (s) => kg(s) >= 500), m13 = firstGood(raw, 13, (s) => kg(s) >= 300);
   const yr9 = firstGood(raw, 9, (s) => /^(19[89]\d|20[0-3]\d)$/.test(s));
   const year = yr9 ? +yr9 : (ym && +ym[1] <= cy ? +ym[1] : 0);
-  return { vin, techpass, year, bodyType: typ ? cap(typ) : "", engine: eng, power: pow, fuel: fuel ? cap(fuel) : "", seats, massFull: m12 ? kg(m12) : 0, massEmpty: m13 ? kg(m13) : 0 };
+  return { vin, vinBad, techpass, year, bodyType: typ ? cap(typ) : "", engine: eng, power: pow, fuel: fuel ? cap(fuel) : "", seats, massFull: m12 ? kg(m12) : 0, massEmpty: m13 ? kg(m13) : 0 };
 }
 
 // «Signal» дастури скриншоти: «244 кун Суғурта», «2216 кун Техкўрик», «Тонировка муддати ўтган» → кунни бугунга қўшиб санани ҳисоблайди
@@ -334,7 +349,7 @@ function frontLines(p: Doc): string {
 async function saveVehicle(uid: string, chat: number, p: Doc) {
   const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
   const live = await userDocs(uid, ["vehicles"]);
-  const head = `🚗 <b>Техпаспорт ўқилди</b>\nНоми: <b>${esc(p.name || "ўқилмади")}</b>\nРақами: <b>${esc(p.plate)}</b>${p.year ? "\nЙили: " + p.year : ""}${p.vin ? "\nVIN: <code>" + esc(p.vin) + "</code>" : ""}${p.techpass ? "\nТехпаспорт: " + esc(p.techpass) : ""}\n${frontLines(p)}`;
+  const head = `🚗 <b>Техпаспорт ўқилди</b>\nНоми: <b>${esc(p.name || "ўқилмади")}</b>\nРақами: <b>${esc(p.plate)}</b>${p.year ? "\nЙили: " + p.year : ""}${p.vin ? "\nVIN: <code>" + esc(p.vin) + "</code>" + (p.vinWarn ? " ⚠️ техпаспортдан бир солиштириб кўринг" : "") : p.vinUnclear ? "\n⚠️ VIN аниқ ўқилмади, ёзилмади. Аниқроқ расм юборинг ёки иловада қўлда киритинг." : ""}${p.techpass ? "\nТехпаспорт: " + esc(p.techpass) : ""}\n${frontLines(p)}`;
   const extra: Doc = {}; for (const k of FRONT_KEYS) if (p[k]) extra[k] = p[k];
   const dup = live("vehicles").find((x) => normPlate(x.plate) === normPlate(p.plate) || (p.vin && x.vin === p.vin));
   if (dup) {
@@ -342,7 +357,7 @@ async function saveVehicle(uid: string, chat: number, p: Doc) {
     const upd: Doc = { ...dd };
     for (const k of FRONT_KEYS) if (p[k]) upd[k] = p[k];
     if (p.vin && !vinOk(dd.vin)) upd.vin = p.vin;
-    else if (dd.vin && !vinOk(dd.vin)) upd.vin = "";
+    else if (dd.vin && !vinShape(dd.vin)) upd.vin = "";
     if (p.techpass && !dd.techpass) upd.techpass = p.techpass;
     if (p.year && !dd.year) upd.year = String(p.year);
     if (p.name && (!dd.name || /Номи киритилмаган/.test(String(dd.name)))) upd.name = p.name;

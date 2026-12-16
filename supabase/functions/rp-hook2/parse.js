@@ -61,6 +61,24 @@ export function idIssuer(lines) {
 const iso = (d, m, y) => `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
 // caption: «паспорт», «гувоҳнома» ва ҳ.к. ёзилган бўлса — ҳужжат эканига ишора
 export const CAP_HINT = /паспорт|passport|pasport|id ?карт|id ?kart|гувоҳнома|гувохнома|guvohnoma|prava|права|водител|haydovchi|ҳайдовчи|хайдовчи/i;
+// v181: текширувлар. ЖШШИР 14 рақам, 1-рақами 3–6, 2–7 рақамлари туғилган сана (ККООЙЙ).
+export function pinflOk(p, birth) {
+  const x = String(p || "");
+  if (!/^\d{14}$/.test(x) || !/^[3-6]/.test(x)) return false;
+  const dd = +x.slice(1, 3), mm = +x.slice(3, 5);
+  if (dd < 1 || dd > 31 || mm < 1 || mm > 12) return false;
+  if (birth && /^\d{4}-\d{2}-\d{2}$/.test(birth)) {
+    const b = String(birth), cent = /^[34]/.test(x) ? "19" : "20";
+    return x.slice(1, 7) === b.slice(8, 10) + b.slice(5, 7) + b.slice(2, 4) && b.slice(0, 2) === cent;
+  }
+  return true;
+}
+// MRZ назорат рақами (ICAO 9303: 7-3-1)
+export function mrzDigit(str) {
+  let t = 0; const W = [7, 3, 1];
+  for (let i = 0; i < str.length; i++) { const c = str[i]; const v = c === "<" ? 0 : /\d/.test(c) ? +c : /[A-Z]/.test(c) ? c.charCodeAt(0) - 55 : -1; if (v < 0) return -1; t += v * W[i % 3]; }
+  return t % 10;
+}
 export function parseDriverDoc(raw, hint = false) {
   const U = String(raw || "").replace(/[く«‹]/g, "<").toUpperCase().replace(/[‘’`´ʻʼ]/g, "'");
   const flat = U.replace(/\s+/g, " ");
@@ -83,10 +101,12 @@ export function parseDriverDoc(raw, hint = false) {
   }
   if (!kindLic && !kindId) return null;
   const out = { kind: kindLic ? "lic" : "id" };
-  const pin = flat.match(/\b(\d{14})\b/); if (pin) out.pinfl = pin[1];
+  const pins = [...new Set([...flat.matchAll(/(?<!\d)(\d{14})(?!\d)/g)].map((x) => x[1]))];
   const nums = [...flat.matchAll(/\b([A-Z]{2}) ?(\d{7})\b/g)].map((x) => x[1] + " " + x[2]);
   const mrzJoin = mrzLines.join(" ").replace(/\s/g, "");
-  const mrzNo = mrzJoin.match(/(?:^|[^A-Z])([A-Z]{2}\d{7})\d[A-Z]{3}\d{6}/) || mrzJoin.match(/(?:UZB|ID)([A-Z]{2}\d{7})\d/);
+  const mrzNo0 = mrzJoin.match(/(?:^|[^A-Z])([A-Z]{2}\d{7})(\d)[A-Z]{3}\d{6}/) || mrzJoin.match(/(?:UZB|ID)([A-Z]{2}\d{7})(\d)/);
+  const mrzNo = mrzNo0 && mrzDigit(mrzNo0[1]) === +mrzNo0[2] ? mrzNo0 : null; // назорат рақами тўғри келмаса MRZ рақами олинмайди
+  const unclear = [];
   if (kindLic) {
     if (nums[0]) out.license = nums[0];
     else { const f5 = fieldNo(lines, 5).join(" ").replace(/\s+/g, " ").match(/\b([A-Z]{2}) ?(\d{7})(?!\d)/); if (f5) out.license = f5[1] + " " + f5[2]; }
@@ -108,16 +128,22 @@ export function parseDriverDoc(raw, hint = false) {
   if (name && /^[A-Z' -]{4,70}$/.test(name)) out.name = cap(name);
   const dts = [];
   for (const x of flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 1930 && y <= 2070 && +x[2] >= 1 && +x[2] <= 12 && +x[1] >= 1 && +x[1] <= 31) dts.push(iso(x[1], x[2], x[3])); }
-  let mrzDates = null; for (const l of mrzLines) { const m = l.match(/(\d{2})(\d{2})(\d{2})\d[MF](\d{2})(\d{2})(\d{2})/); if (m && +m[2] <= 12 && +m[3] <= 31 && +m[5] <= 12 && +m[6] <= 31) { mrzDates = m; break; } }
+  let mrzDates = null; for (const l of mrzLines) { const m = l.match(/(\d{6})(\d)[MF<](\d{6})(\d)/); const mm = m && mrzDigit(m[1]) === +m[2] && mrzDigit(m[3]) === +m[4] ? [m[0], m[1].slice(0, 2), m[1].slice(2, 4), m[1].slice(4, 6), m[3].slice(0, 2), m[3].slice(2, 4), m[3].slice(4, 6)] : null; if (mm && +mm[2] <= 12 && +mm[3] <= 31 && +mm[5] <= 12 && +mm[6] <= 31) { mrzDates = mm; break; } }
   if (mrzDates) { const yy = +mrzDates[1], by = yy > (new Date().getFullYear() % 100) ? 1900 + yy : 2000 + yy; out.birth = iso(mrzDates[3], mrzDates[2], String(by)); out.until = iso(mrzDates[6], mrzDates[5], String(2000 + +mrzDates[4])); }
   const uniq = [...new Set(dts)].sort();
   if (!out.birth) { const b = uniq.find((d) => +d.slice(0, 4) <= new Date().getFullYear() - 16); if (b) out.birth = b; }
+  if (out.birth) { const age = new Date().getFullYear() - +out.birth.slice(0, 4); if (age < 17 || age > 90) { delete out.birth; unclear.push("birth"); } }
+  const pin = pins.find((x) => pinflOk(x, out.birth));
+  if (pin) out.pinfl = pin; else if (pins.length) unclear.push("pinfl");
   const rest = uniq.filter((d) => d !== out.birth);
   if (!out.until && rest.length) out.until = rest[rest.length - 1];
   const iss = rest.filter((d) => d !== out.until && d < (out.until || "9")); if (iss.length) out.issued = iss[iss.length - 1];
   if (kindLic) { const c = licCats(lines); if (c) out.cat = c; const h = licHome(lines); if (h) out.home = h; const ib = licIssuer(lines); if (ib) out.licIssuer = ib; }
   if (kindId) { const ib = idIssuer(lines); if (ib) out.issuedBy = ib; }
   if (kindId) out.side = hasMrz ? "mrz" : "front";
+  if (out.issued && out.until && out.issued >= out.until) { delete out.issued; }
+  if (mrzNo0 && !mrzNo && !out.passport) unclear.push("passport");
+  if (unclear.length) out.unclear = unclear;
   const strong = (kindLic && (out.license || out.pinfl)) || (kindId && (out.passport || out.pinfl || hasMrz)) || (hint && (out.name || out.passport || out.license));
   return strong ? out : null;
 }
