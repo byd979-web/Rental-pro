@@ -2062,7 +2062,8 @@ document.addEventListener('submit',async e=>{
   if(dr){for(const[a,b]of[['tenant','name'],['phone','phone'],['passport','passport'],['license','license']])if(!v[a])v[a]=dr[b]||''}
   if(!v.tenant)return say('Ҳайдовчини танланг.');
   if(v.from>today)return say('Берилган сана келажакда бўлмасин.');
-  if(!old&&!['Бўш','Ижарада'].includes(D.vehicles[v.vehicle].status))return say('Автомобиль ҳолати «Бўш» эмас.');
+  if(!D.vehicles[v.vehicle])return say('Автомобилни танланг.');
+  {const vs=D.vehicles[v.vehicle].status||'';if(!old&&['Таъмирда','Фойдаланишда эмас'].includes(vs))return say('Автомобиль ҳолати «'+vs+'». Аввал машина карточкасида ҳолатини «Бўш» қилинг.')}
   {const bz=list(k).find(r=>r.id!==id&&r.vehicle===v.vehicle&&(ropen(r)||(r.daily?r.end>v.from:r.to>=v.from)));if(bz)return say('Бу автомобиль шу саналарда банд'+(bz.tenant?': '+bz.tenant:'')+'. Аввал машина карточкасида «Машинани қайтариб олиш»ни босинг.')}
  }
  if(k==='fines'){
