@@ -11,8 +11,6 @@
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { AsyncLocalStorage } from "node:async_hooks";
-// Ҳар бир Telegram хабари учун юборувчи (гуруҳда чат рақами юборувчи эмас)
-const SENDER = new AsyncLocalStorage<{ from: string }>();
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -27,9 +25,58 @@ const plusDays = (n: number) => new Date(Date.parse(today() + "T00:00:00Z") + n 
 async function cfg(key: string) { const { data } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle(); return data?.value || ""; }
 let tok = "";
 async function token() { if (tok) return tok; tok = Deno.env.get("RP_BOT_TOKEN") || (await admin.rpc("rp_get_bot_token")).data || ""; return tok; }
-async function tg(method: string, body: Doc) {
+async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
+}
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean };
+const SENDER = new AsyncLocalStorage<QCtx>();
+const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false });
+// v182 (16.12): гуруҳда бот жимжит. Гуруҳга ёзмоқчи бўлган хабарлар йиғилади; ҳужжат сақланмаса ёки бирор жойи
+// ноаниқ бўлса, ўша хабарлар ҳужжатни ташлаган одамга шахсий чатда юборилади. Гуруҳга ҳеч нарса ёзилмайди.
+{ const f0 = admin.from.bind(admin); (admin as Doc).from = (t: string) => { const b: Doc = f0(t); if (t === "rp_docs") for (const k of ["upsert", "insert", "update"]) { const o = b[k].bind(b); b[k] = (...a: unknown[]) => { const c = SENDER.getStore(); if (c) c.saved = true; return o(...a); }; } return b; }; }
+async function tg(method: string, body: Doc) {
+  const c = SENDER.getStore();
+  if (c?.group && body && String(body.chat_id) === c.group) { c.msgs.push({ method, body }); return { ok: true, result: { message_id: 0 } }; }
+  return await tgRaw(method, body);
+}
+const Q_PROBLEM = /Аниқ ўқилмади|ўқий олмадим|ўқиб бўлмади|топилмади|билмадим|Ҳужжат сақланмади|⚠️|❗/;
+async function qFlush() {
+  const c = SENDER.getStore();
+  if (!c?.group || !c.from) return;
+  const txt = c.msgs.filter((x) => x.method === "sendMessage").map((x) => String(x.body.text || "").trim()).filter((t) => t && !t.startsWith("⏳"));
+  c.msgs = [];
+  if (!txt.length || (c.saved && !txt.some((t) => Q_PROBLEM.test(t)))) return;
+  await tgRaw("sendMessage", { chat_id: c.from, parse_mode: "HTML", text: "👥 <b>Гуруҳга ташланган ҳужжат</b>\n\n" + txt.join("\n\n").slice(0, 3800) });
+}
+// Гуруҳ: фақат рухсати бор ходим ташлаган расм ва файл ўқилади, бошқа ҳамма нарсага жавоб берилмайди. true = ўтказиб юбориш
+async function qGate(m: Doc | undefined): Promise<boolean> {
+  if (!m || !m.chat?.type || m.chat.type === "private") return false;
+  if (!(m.photo || m.document) || !m.from?.id || m.from.is_bot) return true;
+  const { data: ga } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", String(m.from.id)).maybeSingle();
+  if (!(ga && (ga.role === "owner" || ga.can_approve))) return true;
+  const c = SENDER.getStore();
+  if (c) { c.from = String(m.from.id); c.group = String(m.chat.id); c.thread = m.is_topic_message ? Number(m.message_thread_id) || 0 : 0; }
+  return false;
+}
+// Мавзу → машина: гуруҳ мавзусига техпаспорт ташланса, шу мавзу ўша машинаники деб эслаб қолинади
+async function topicRemember(uid: string, plate: string) {
+  const c = SENDER.getStore();
+  if (!c?.group || !c.thread) return;
+  const v = (await userDocs(uid, ["vehicles"]))("vehicles").find((x) => normPlate(x.plate) === normPlate(plate));
+  if (v) await admin.from("rp_config").upsert({ key: `topic:${c.group}:${c.thread}`, value: v.id });
+}
+// Гуруҳ: изоҳдаги давлат рақами ёки мавзу бўйича машинани топиб, файлни ўша машина карточкасига сақлайди
+async function groupAttach(uid: string, chat: number, caption: string, orig: Uint8Array, mime: string): Promise<boolean> {
+  const c = SENDER.getStore();
+  if (!c?.group) return false;
+  const cars = (await userDocs(uid, ["vehicles"]))("vehicles").filter((x) => !x.void);
+  const digs = [...caption.matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map((x) => x[1]);
+  let car: Doc | undefined;
+  if (digs.length) { const hit = cars.filter((x) => (normPlate(x.plate).match(/\d{3}/g) || []).some((d: string) => digs.includes(d))); if (hit.length === 1) car = hit[0]; }
+  if (!car && c.thread) { const { data } = await admin.from("rp_config").select("value").eq("key", `topic:${c.group}:${c.thread}`).maybeSingle(); if (data?.value) car = cars.find((x) => x.id === String(data.value)); }
+  if (!car) return false;
+  return !!(await attachToCar(uid, chat, String(car.plate || ""), "", "Ҳужжат", orig, mime));
 }
 
 const RU_M: Record<string, string> = { января: "01", февраля: "02", марта: "03", апреля: "04", мая: "05", июня: "06", июля: "07", августа: "08", сентября: "09", октября: "10", ноября: "11", декабря: "12" };
@@ -549,7 +596,7 @@ function parseAll(t: string) {
   return { fine, sig, pol, veh };
 }
 
-Deno.serve((req) => SENDER.run({ from: "" }, () => handle(req)));
+Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); return r; }));
 async function handle(req: Request): Promise<Response> {
   try {
     if (req.headers.get("x-cron-secret")) {
@@ -571,6 +618,7 @@ async function handle(req: Request): Promise<Response> {
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
     const m = upd.message;
+    if (await qGate(m)) return new Response("ok");
     { const st = SENDER.getStore(); if (st && m?.from?.id) st.from = String(m.from.id); }
     const isPdf = !!m?.document && (m.document.mime_type === "application/pdf" || /\.pdf$/i.test(m.document.file_name || ""));
     const isImg = !!m && (m.photo || isPdf || (m.document && /^image\//.test(m.document.mime_type || "")));
@@ -621,7 +669,7 @@ async function handle(req: Request): Promise<Response> {
             if (fine) { await saveFine(uid, m.chat.id, fine); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }
             else if (sig) { await saveSignal(uid, m.chat.id, sig); }
             else if (pol) { await savePolicy(uid, m.chat.id, pol, text); await attachToCar(uid, m.chat.id, pol.plate, compact, KIND_UZ[pol.kind], orig, mime); }
-            else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); }
+            else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); await topicRemember(uid, String(veh!.plate)); }
             return new Response("ok");
           }
           if (uid && (tb || backLike)) {
@@ -632,6 +680,11 @@ async function handle(req: Request): Promise<Response> {
             return new Response("ok");
           }
           if (uid && !m.caption && await attachToCar(uid, m.chat.id, "", compact, "Ҳужжат", orig, mime)) return new Response("ok");
+          if (uid && SENDER.getStore()?.group) {
+            if (await groupAttach(uid, m.chat.id, String(m.caption || ""), orig, mime)) return new Response("ok");
+            await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: "⚠️ Ҳужжат сақланмади: қайси машинага тегишли эканини билмадим.\nИзоҳга давлат рақамини (масалан, 188) ёзиб қайта ташланг ёки машинанинг мавзусига ташланг." });
+            return new Response("ok");
+          }
           if (uid && isPdf) {
             await tg("sendMessage", { chat_id: m.chat.id, text: tooBig ? "⚠️ PDF 1 МБ дан катта, ўқиб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг." : "⚠️ PDF дан ҳужжат тури ва авто рақамини аниқлаб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг.\n\nЎқилган матн: " + (String(text || "").replace(/\s+/g, " ").slice(0, 300) || "бўш") });
             return new Response("ok");
@@ -639,6 +692,8 @@ async function handle(req: Request): Promise<Response> {
         }
       }
     }
+    // гуруҳдан келган ҳужжат пул ботига ўтмайди (чек гуруҳдан ёзилмайди)
+    if (SENDER.getStore()?.group) { await tg("sendMessage", { chat_id: m!.chat.id, parse_mode: "HTML", text: "⚠️ Ҳужжат сақланмади: файлни ўқиб бўлмади. Қайта ташланг." }); return new Response("ok"); }
     const r = await forward(raw, secret);
     return new Response(await r.text(), { status: r.status });
   } catch (e) {

@@ -6,6 +6,7 @@
 // v14: паспорт / ID келганда «🚗 Ҳайдовчи ёки 🏠 Квартира ижарачиси?» деб сўрайди; квартира бўлса шартномага ёзади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
@@ -20,9 +21,39 @@ const dmy = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`
 async function cfg(key: string) { const { data } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle(); return data?.value || ""; }
 let tok = "";
 async function token() { if (tok) return tok; tok = Deno.env.get("RP_BOT_TOKEN") || (await admin.rpc("rp_get_bot_token")).data || ""; return tok; }
-async function tg(method: string, body: Doc) {
+async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
+}
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean };
+const SENDER = new AsyncLocalStorage<QCtx>();
+const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false });
+// v182 (16.12): гуруҳда бот жимжит. Гуруҳга ёзмоқчи бўлган хабарлар йиғилади; ҳужжат сақланмаса ёки бирор жойи
+// ноаниқ бўлса, ўша хабарлар ҳужжатни ташлаган одамга шахсий чатда юборилади. Гуруҳга ҳеч нарса ёзилмайди.
+{ const f0 = admin.from.bind(admin); (admin as Doc).from = (t: string) => { const b: Doc = f0(t); if (t === "rp_docs") for (const k of ["upsert", "insert", "update"]) { const o = b[k].bind(b); b[k] = (...a: unknown[]) => { const c = SENDER.getStore(); if (c) c.saved = true; return o(...a); }; } return b; }; }
+async function tg(method: string, body: Doc) {
+  const c = SENDER.getStore();
+  if (c?.group && body && String(body.chat_id) === c.group) { c.msgs.push({ method, body }); return { ok: true, result: { message_id: 0 } }; }
+  return await tgRaw(method, body);
+}
+const Q_PROBLEM = /Аниқ ўқилмади|ўқий олмадим|ўқиб бўлмади|топилмади|билмадим|Ҳужжат сақланмади|⚠️|❗/;
+async function qFlush() {
+  const c = SENDER.getStore();
+  if (!c?.group || !c.from) return;
+  const txt = c.msgs.filter((x) => x.method === "sendMessage").map((x) => String(x.body.text || "").trim()).filter((t) => t && !t.startsWith("⏳"));
+  c.msgs = [];
+  if (!txt.length || (c.saved && !txt.some((t) => Q_PROBLEM.test(t)))) return;
+  await tgRaw("sendMessage", { chat_id: c.from, parse_mode: "HTML", text: "👥 <b>Гуруҳга ташланган ҳужжат</b>\n\n" + txt.join("\n\n").slice(0, 3800) });
+}
+// Гуруҳ: фақат рухсати бор ходим ташлаган расм ва файл ўқилади, бошқа ҳамма нарсага жавоб берилмайди. true = ўтказиб юбориш
+async function qGate(m: Doc | undefined): Promise<boolean> {
+  if (!m || !m.chat?.type || m.chat.type === "private") return false;
+  if (!(m.photo || m.document) || !m.from?.id || m.from.is_bot) return true;
+  const { data: ga } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", String(m.from.id)).maybeSingle();
+  if (!(ga && (ga.role === "owner" || ga.can_approve))) return true;
+  const c = SENDER.getStore();
+  if (c) { c.from = String(m.from.id); c.group = String(m.chat.id); c.thread = m.is_topic_message ? Number(m.message_thread_id) || 0 : 0; }
+  return false;
 }
 const forward = (raw: string, secret: string) => fetch(HOOK_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw });
 
@@ -655,7 +686,8 @@ async function carPhoto(m: Doc, st: Doc) {
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
-Deno.serve(async (req) => {
+Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); return r; }));
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let raw = "", secret = "";
   try {
@@ -693,6 +725,7 @@ Deno.serve(async (req) => {
     if (upd.callback_query && /^ex:(ok|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^who:(d|c|k):/.test(String(upd.callback_query.data || ""))) { await whoAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
+    if (await qGate(m)) return new Response("ok");
     if (m?.text && m.chat?.type === "private" && /^\/?(ҳисоблагич|хисоблагич|hisoblagich|счетчик|счётчик)$/i.test(String(m.text).trim())) {
       await tg("sendMessage", { chat_id: m.chat.id, text: "📷 Ҳисоблагич (свет, газ, сув) расмини олинг ва изоҳга «ҳисоблагич» ёки «свет» / «газ» / «сув» деб ёзиб юборинг. Рақамлар аниқ кўринсин." });
       return new Response("ok");
@@ -770,6 +803,7 @@ Deno.serve(async (req) => {
               else if (p && p.kind === "id" && !DRV_CAP.test(String(m.caption || ""))) {
                 // паспорт / ID: изоҳда «квартира» бўлса тўғри шартномага, акс ҳолда «ҳайдовчи ёки квартира?» деб сўрайди
                 if (APT_CAP.test(String(m.caption || ""))) { const id = crypto.randomUUID().replace(/-/g, "").slice(0, 10); if (!(await saveTenantDoc(uid, m.chat.id, p, orig, mime))) { await admin.from("rp_config").upsert({ key: "pend:" + id, value: JSON.stringify({ p, fid, mime, chat: m.chat.id, from: String(m.from.id), ts: Date.now() }) }); await tenantOrPick(uid, m.chat.id, id, p, orig, mime); } }
+                else if (SENDER.getStore()?.group) await saveDriver(uid, m.chat.id, p, orig, mime, String(m.from.id)); // гуруҳда сўралмайди: ҳайдовчи
                 else await askWho(m.chat.id, String(m.from.id), p, fid, mime);
               }
               else if (p) await saveDriver(uid, m.chat.id, p, orig, mime, String(m.from.id));
@@ -789,4 +823,4 @@ Deno.serve(async (req) => {
     }
   } catch (e) { console.error("hook2", e); }
   try { const r = await forward(raw, secret); return new Response(await r.text(), { status: r.status }); } catch (e) { console.error("fwd", e); return new Response("ok"); }
-});
+}

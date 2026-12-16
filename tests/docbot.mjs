@@ -51,6 +51,9 @@ globalThis.fetch = async (url, o = {}) => {
 await import(pathToFileURL(path.join(tmp, 'bot.js')).href);
 const call = async (upd) => { sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(upd) })); return sent; };
 const photo = (from, caption) => ({ message: { message_id: 1, from: { id: +from }, chat: { id: +from, type: 'private' }, photo: [{ file_id: 'F1', file_size: 1000 }], ...(caption ? { caption } : {}) } });
+const GRP = -500;
+const gphoto = (from, thread, caption) => ({ message: { message_id: 3, from: { id: +from }, chat: { id: GRP, type: 'supergroup', is_forum: true }, ...(thread ? { is_topic_message: true, message_thread_id: thread } : {}), photo: [{ file_id: 'G1', file_size: 1000 }], ...(caption ? { caption } : {}) } });
+const toGroup = (s) => s.filter((x) => String(x.chat_id) === String(GRP));
 const press = (from, data) => ({ callback_query: { id: 'q', from: { id: +from }, data, message: { chat: { id: +from }, message_id: 5 } } });
 const docs = (coll) => T.rp_docs.filter((r) => r.coll === coll);
 const pend = () => T.rp_config.filter((r) => r.key.startsWith('pend:'));
@@ -112,6 +115,26 @@ ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-0
   drv('Sinovov Ikkinchi').data.licenseUntil = '2028-01-01';
   await call(photo(OWNER));
   ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2030-01-09', 'янги ҳужжатдаги кейинроқ муддат ёзилди');
+}
+
+// 4в) Гуруҳ (16.12): бот гуруҳга ҳеч нарса ёзмайди; паспорт сўралмасдан ҳайдовчига; муаммо бўлса ташлаган одамга шахсий хабар
+{
+  OCR = PASS;
+  let g = await call(gphoto(STAFF, 0));
+  ok(toGroup(g).length === 0 && !g.some((x) => /who:/.test(JSON.stringify(x.reply_markup || ''))), 'гуруҳ: паспортдан кейин гуруҳга ҳеч нарса ёзилмади, «ким?» тугмаси чиқмади');
+  ok(!!drv('Testov Ali Valiyevich'), 'гуруҳ: паспорт сўралмасдан ҳайдовчи карточкасига сақланди');
+  OCR = lic('GURUHOV', 'BIRINCHI', '01.02.1990', '30102910000011', 'AF 0000011');
+  g = await call(gphoto(STAFF, 0));
+  ok(toGroup(g).length === 0 && !!drv('Guruhov Birinchi'), 'гуруҳ: гувоҳнома сақланди, гуруҳга ёзилмади');
+  ok(g.some((x) => x.m === 'sendMessage' && String(x.chat_id) === STAFF && /Аниқ ўқилмади/.test(x.text || '')), 'гуруҳ: ноаниқ жой бўлса, ташлаган ходимга шахсий хабар келди');
+  OCR = lic('GURUHOV', 'IKKINCHI', '06.04.1986', '30604860000033', 'AF 0000012');
+  g = await call(gphoto(OWNER, 0));
+  ok(g.filter((x) => x.m === 'sendMessage').length === 0, 'гуруҳ: ҳаммаси тўғри сақланса, ҳеч кимга хабар юборилмади');
+  g = await call({ message: { message_id: 4, from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } });
+  ok(g.length === 0 && forwarded === 0, 'гуруҳ: оддий ёзишмага жавоб берилмади, бошқа ботга ҳам ўтмади');
+  OCR = PASS;
+  g = await call(gphoto(STRANGER, 0));
+  ok(g.length === 0 && forwarded === 0, 'гуруҳ: рухсати йўқ одам ташлаган ҳужжат ўқилмади');
 }
 
 // 5) VIN назорат рақами (rp-hook): хато ўқилган VIN ёзилмайди
@@ -208,12 +231,23 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
   const cc = hr.cars?.find((x) => /333/.test(x.name)), cdd = hr.cars?.find((x) => /444/.test(x.name));
   ok((cc?.fill || []).includes('двигател рақами') && !(cc?.fill || []).includes('техпаспорт рақами') && !(cc?.fix || []).includes('техпаспорт рақами'), 'нотўғри шаклдаги техпаспорт рақами (2 ҳарф + 6 рақам) олинмади');
   ok((cdd?.fill || []).includes('техпаспорт рақами'), 'тўғри шаклдаги техпаспорт рақами олинди');
-  // гуруҳда: жавоб гуруҳга кетади ва юборган одамнинг исми ёзилади
+  // гуруҳ мавзуси: техпаспорт ташланса мавзу машинага уланади, кейинги файллар ўша машинага сақланади, гуруҳга ҳеч нарса ёзилмайди
   const vinE = mk('LGXCE4CB0N2000055');
   OCR = front('01 E 555 EE', vinE);
-  const gs = await call({ message: { message_id: 2, from: { id: +STAFF }, chat: { id: -500, type: 'supergroup' }, photo: [{ file_id: 'F9', file_size: 1000 }] } });
-  const gm = gs.filter((x) => x.m === 'sendMessage');
-  ok(gm.length && gm.every((x) => x.chat_id === -500) && gm.some((x) => /📨 Юборган: Test Xodim/.test(x.text || '')), 'гуруҳда: жавоб гуруҳга борди, юборган ходимнинг исми ёзилди');
+  let gs = await call(gphoto(STAFF, 77));
+  const ve = T.rp_docs.find((r) => r.coll === 'vehicles' && /555/.test(r.data.plate || ''));
+  ok(toGroup(gs).length === 0 && !!ve, 'гуруҳ: техпаспортдан машина очилди, гуруҳга ҳеч нарса ёзилмади');
+  ok(T.rp_config.find((r) => r.key === `topic:${GRP}:77`)?.value === ve?.id, 'гуруҳ: мавзу шу машинага уланди');
+  const nDocs = () => T.rp_docs.filter((r) => r.coll === 'documents' && r.data.link === 'v:' + ve?.id).length;
+  const before = nDocs();
+  OCR = 'SALOM DUNYO';
+  gs = await call(gphoto(STAFF, 77));
+  ok(nDocs() === before + 1 && gs.filter((x) => x.m === 'sendMessage').length === 0 && forwarded === 0, 'гуруҳ: мавзуга ташланган бошқа файл ўша машинага сақланди, ҳеч кимга хабар йўқ');
+  for (const r of T.rp_docs) if (r.coll === 'documents' && r.data.link === 'v:' + ve?.id && /^Ҳужжат/.test(r.data.name || '')) r.data.void = true; // бир хил сохта файл қайта сақланиши учун
+  gs = await call(gphoto(STAFF, 0, 'sugurta 555'));
+  ok(nDocs() === before + 2 && toGroup(gs).length === 0, 'гуруҳ: изоҳдаги рақам бўйича машинага сақланди');
+  gs = await call(gphoto(STAFF, 0));
+  ok(toGroup(gs).length === 0 && forwarded === 0 && gs.some((x) => x.m === 'sendMessage' && String(x.chat_id) === STAFF && /сақланмади/.test(x.text || '')), 'гуруҳ: машинаси топилмаса ҳеч нарса ёзилмади, ташлаган ходимга шахсий хабар келди');
   OCR = front('01 F 666 FF', mk('LGXCE4CB0N2000066'));
   const ps = await call(photo(OWNER));
   ok(ps.some((x) => x.m === 'sendMessage' && /📨 Юборган: Test Ega/.test(x.text || '')), 'шахсий чатда: эганинг исми ёзилди');
