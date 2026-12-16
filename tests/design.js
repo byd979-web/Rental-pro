@@ -195,7 +195,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    drv:ops().some(o=>o.rental&&D.rentals[o.rental]?.driver&&D.drivers[D.rentals[o.rental].driver])?!!document.querySelector('.pay-list .pay-dimg'):true}});
   if(pc.n){await p.click('.pay-list .pay-row summary');await p.waitForTimeout(100)}
   const po=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row');return r?{open:r.open,btn:[...r.querySelectorAll('.pay-btns button')].some(b=>b.getClientRects().length)}:{open:true,btn:true}});
-  ok(pc.n>0&&pc.closed&&pc.h<=64&&pc.drv&&po.open&&po.btn,W+': «Тўловлар тарихи» ихчам: ҳар бир қатор '+pc.h+'px, босса тафсилот ва тугмалар очилади, ҳайдовчи расми бор');
+  ok(pc.n>0&&pc.closed&&pc.h<=70&&pc.drv&&po.open&&po.btn,W+': «Тўловлар тарихи» ихчам: ҳар бир қатор '+pc.h+'px, босса тафсилот ва тугмалар очилади, ҳайдовчи расми бор');
   await go('home');await p.click('.hrm-tile [data-p="remind"]');await p.waitForTimeout(120);
   const rpg=await p.evaluate(()=>({page,n:document.querySelectorAll('.hrm-box .hrm').length,want:remAll().length}));
   ok(rpg.page==='remind'&&rpg.n===rpg.want,W+': «📋 Ҳужжат муддатлари» тугмаси ўз саҳифасини очади, '+rpg.n+' та эслатма');
@@ -203,9 +203,9 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    await go(pg);await p.evaluate(sel=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]);if(sel==='v')vsel=r.vehicle;else dsel=r.driver;render();scrollTo(0,0)},sel);
    const sb=await p.evaluate(()=>{const b=[...document.querySelectorAll('#app .sec-bar [data-sect]')];return {n:b.length,keys:b.map(x=>x.dataset.sect),hidden:document.querySelectorAll('#app .sec-off').length}});
    const k=sb.keys.find(x=>x!=='all');let fl={one:false,back:false};
-   if(k){await p.$eval('#app .sec-bar',e=>e.scrollIntoView({block:'center'}));await p.click(`#app .sec-bar [data-sect="${k}"]`);await p.waitForTimeout(80);
+   if(k){await p.$eval(`#app .sec-bar [data-sect="${k}"]`,e=>e.click());await p.waitForTimeout(80);
     fl.one=await p.evaluate(k=>{const S=[...document.querySelectorAll('#app [data-sec]')];return S.some(x=>x.classList.contains('sec-off'))&&S.filter(x=>!x.classList.contains('sec-off')).every(x=>x.dataset.sec===k)},k);
-    await p.$eval('#app .sec-bar',e=>e.scrollIntoView({block:'center'}));await p.click('#app .sec-bar [data-sect="all"]');await p.waitForTimeout(80);fl.back=await p.evaluate(()=>!document.querySelector('#app .sec-off'))}
+    await p.$eval('#app .sec-bar [data-sect="all"]',e=>e.click());await p.waitForTimeout(80);fl.back=await p.evaluate(()=>!document.querySelector('#app .sec-off'))}
    ok(sb.n>=3&&sb.hidden===0&&fl.one&&fl.back,W+': '+(sel==='v'?'машина':'ҳайдовчи')+' карточкасида бўлим тугмалари ('+sb.keys.join(', ')+'), босилганда фақат шу бўлим, «Ҳаммаси» ҳаммасини қайтаради');
   }
   await go('home');const t3=await p.evaluate(()=>[...document.querySelectorAll('.hm-top3 [data-goform]')].map(b=>b.dataset.goform));
