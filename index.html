@@ -451,6 +451,16 @@ img.stk{border-radius:0!important;object-fit:contain!important;background:transp
 img.stk.cv-dav,img.stk.dpic-d,img.stk.dphoto{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 6px #0008)}
 .pay-av:has(img.stk),.cv-dbtn:has(img.stk){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-align:middle;width:26px;height:26px;border-radius:50%;object-fit:cover;margin:0 6px 0 0;font-size:10px!important;font-weight:800}
+/* v173: бош саҳифада бир қаторда битта ҳайдовчи, исм тўлиқ кўринади */
+.hdc-grid{grid-template-columns:minmax(0,1fr)!important;gap:7px}
+.hdc{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:5px;padding:8px 10px}
+.hdc .hdc-r1{grid-column:1;grid-row:1;min-width:0}
+.hdc .hdc-plw{grid-column:2;grid-row:1;justify-content:flex-end;padding-right:8px}
+.hdc .hdc-rm{grid-column:1/-1}
+.hdc .hdc-t b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:14px;line-height:1.2}
+.hdc .hdc-t small{font-size:11.5px}
+.hdc .hdc-av{width:36px;height:36px;font-size:12px}
+.hdc-rm .rm-chip{font-size:10.5px;padding:1px 6px}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -696,7 +706,7 @@ function hdcL(l){l=String(l||'');return HDCL[l]||(l.length>9?l.slice(0,7)+'.':l)
 function hdcT(s){return String(s||'').replace(/ кун қолди$/,'к').replace(/ кун$/,'к')}
 function hmDrv(h){const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
  const C=h.oR.map(r=>{const d=r.driver&&D.drivers[r.driver]?{...D.drivers[r.driver],id:r.driver}:null,v=D.vehicles[r.vehicle]||{},w=remWorst([...remOf('v',r.vehicle),...(d?remOf('d',d.id):[])]);return{r,d,v,w,o:w==='r'?0:w==='y'?1:2}}).sort((a,b)=>a.o-b.o||String(a.d?.name||a.r.tenant||'').localeCompare(String(b.d?.name||b.r.tenant||'')));
- const card=({r,d,v,w})=>{const ri=[...remOf('v',r.vehicle),...(d?remOf('d',d.id):[])].sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n);return `<button type="button" class="hdc" ${d?`data-dopen="${esc(d.id)}"`:`data-vopen="${esc(r.vehicle)}"`}>${w?`<span class="hdc-w ${w}">!</span>`:''}<span class="hdc-r1">${d?dImg(d,'hdc-av'):`<span class="hdc-av drv-ini">${ini(r.tenant)}</span>`}<span class="hdc-t"><b>${esc(d?.name||r.tenant||'—')}</b><small><i class="hdc-st" title="Актив">●</i> ${esc(v.name||'—')}</small></span></span><span class="hdc-plw">${plateH(v.plate,'pin hdc-pl')}</span>${ri.length?`<span class="hdc-rm">${ri.map(x=>`<span class="rm-chip ${x.cls}" title="${esc(x.l+' · '+x.t)}">${esc(hdcL(x.l))} ${esc(hdcT(x.t))}</span>`).join('')}</span>`:''}</button>`};
+ const card=({r,d,v,w})=>{const ri=[...remOf('v',r.vehicle),...(d?remOf('d',d.id):[])].sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n);return `<button type="button" class="hdc" ${d?`data-dopen="${esc(d.id)}"`:`data-vopen="${esc(r.vehicle)}"`}>${w?`<span class="hdc-w ${w}">!</span>`:''}<span class="hdc-r1">${d?dImg(d,'hdc-av'):`<span class="hdc-av drv-ini">${ini(r.tenant)}</span>`}<span class="hdc-t"><b>${esc(d?.name||r.tenant||'—')}</b><small><i class="hdc-st" title="Актив">●</i> ${esc(v.name||'—')}</small></span></span><span class="hdc-plw">${plateH(v.plate,'pin hdc-pl')}</span>${ri.length?`<span class="hdc-rm">${ri.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.t)}</span>`).join('')}</span>`:''}</button>`};
  const R=remAll(),nr=R.filter(x=>x.cls==='r').length,ny=R.length-nr;
  return `<section class="hdc-box"><div class="hdc-bar"><b>🛞 Ҳайдовчилар ва машиналар</b><button type="button" data-p="drivers">Барчаси →</button></div>${C.length?`<div class="hdc-grid">${C.slice(0,4).map(card).join('')}</div>`:empty('Ҳозир машина минаётган ҳайдовчи йўқ.')}</section><div class="hm-secs hrm-tile">${B_('remind','📋','Ҳужжат муддатлари',R.length?[nr?nr+' та ўтган':'',ny?ny+' та яқин':''].filter(Boolean).join(' · '):'ҳаммаси жойида',nr?'hm-red':'')}</div>`}
 function remRow(x){const v=x.kind==='v'?D.vehicles[x.id]:null,d=v?null:{...D.drivers[x.id],id:x.id};return `<button type="button" class="hrm" ${v?`data-vopen="${esc(x.id)}"`:`data-dopen="${esc(x.id)}"`}>${v?vImg(x.id,'hrm-pic'):dImg(d,'hrm-pic hrm-av')}<span class="hrm-t"><b>${esc(v?v.name:d.name)}</b>${v?plateH(v.plate,'pin'):''}<small>${esc(x.l)}</small></span><span class="rm-chip ${x.cls}">${esc(x.t)}</span></button>`}
