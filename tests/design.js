@@ -53,7 +53,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // Тартиб: минаётганлар тепада, қарзини бермасдан кетганлар қизил
   await go('drivers');
   const so=await p.evaluate(()=>{const g=drvSort(list('drivers').filter(d=>!d.void));const order=g.map(x=>x.g);const sorted=order.every((v,i)=>!i||order[i-1]<=v);
-   const R=[...document.querySelectorAll('.drv-row')];const ids=R.map(r=>r.querySelector('[data-dopen]').dataset.dopen);
+   const R=[...document.querySelectorAll('.drv-row')];const ids=R.map(r=>r.dataset.drow);
    const same=ids.join()===g.map(x=>x.d.id).join();const red=g.filter(x=>x.g===1).every(x=>{const r=R[ids.indexOf(x.d.id)];return r.classList.contains('drv-debt')&&/Қарзини бермасдан кетган/.test(r.textContent)});
    const noRed=g.filter(x=>x.g!==1).every(x=>!R[ids.indexOf(x.d.id)].classList.contains('drv-debt'));
    const onTop=g.filter(x=>x.g===0).every(x=>/Ҳозир минмоқда/.test(R[ids.indexOf(x.d.id)].textContent));
@@ -63,7 +63,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // Ҳайдовчи карточкаси: каттароқ расм, минаётган машина расми, ҳар бир бўлимда кичик расм
   await go('drivers');
   const did=await p.evaluate(()=>{const g=drvSort(list('drivers').filter(d=>!d.void));return (g.find(x=>x.g===0)||g[0]).d.id});
-  await p.click(`#app .drv-row [data-dopen="${did}"]`);await p.waitForTimeout(200);
+  await p.click(`#app .drv-row[data-drow="${did}"] small`);await p.waitForTimeout(200);
   const dc=await p.evaluate(()=>{const big=document.querySelector('.dhero-l .dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dhero');
    const L=pics&&pics.querySelector('.dhero-l').getBoundingClientRect(),Rr=pics&&pics.querySelector('.dhero-r').getBoundingClientRect();
    const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details>summary')];
