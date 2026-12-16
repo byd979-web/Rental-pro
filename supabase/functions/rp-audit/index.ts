@@ -14,6 +14,10 @@ const sameName = (a: unknown, b: unknown) => { const x = nameKey(a), y = nameKey
 const tk = (ts: string) => { const d = new Date(Date.parse(ts) + 5 * 3600e3).toISOString(); return `${d.slice(8, 10)}.${d.slice(5, 7)} ${d.slice(11, 16)}`; };
 const LBL: Record<string, string> = { name: "исм", home: "прописка", license: "гувоҳнома рақами", licenseUntil: "гувоҳнома муддати", until: "муддат", cat: "тоифа", pinfl: "ЖШШИР", birth: "туғилган сана", passport: "паспорт рақами", passportUntil: "паспорт муддати", issued: "паспорт берилган сана", issuedBy: "паспортни ким берган", serial: "гувоҳнома рақами", vin: "VIN", techpass: "техпаспорт рақами", year: "йили", plate: "давлат рақами", owner: "эгаси", color: "ранги", ownerAddress: "эгасининг манзили", ownerPinfl: "эгасининг ЖШШИР/СТИР", engine: "двигател рақами", power: "қуввати", seats: "ўринлар", massFull: "тўла вазни", massEmpty: "юксиз вазни", bodyType: "тури", fuel: "ёқилғи" };
 const L = (k: string) => LBL[k] || k;
+const SAFE = new Set(["fuel", "color", "year", "bodyType", "seats", "power", "name", "licenseUntil", "passportUntil", "issued", "until", "cat"]);
+const CYR: Record<string, string> = { "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X", "У": "Y" };
+const nz = (s: unknown) => { const t = String(s ?? ""); return /\d/.test(t) && t.replace(/\D/g, "").length >= 4 ? t.toUpperCase().replace(/[АВЕКМНОРСТХУ]/g, (c) => CYR[c] || c).replace(/[^A-Z0-9]/g, "") : lat(t).replace(/\s+/g, " ").trim(); };
+const lev = (a: string, b: string) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 20) return 99; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
 const same = (a: unknown, b: unknown) => norm(a) === norm(b) || String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
 
 Deno.serve(async (req) => {
@@ -37,8 +41,15 @@ Deno.serve(async (req) => {
     const row: Doc = { t: tk(r.ts), by: who(r.tg_id), kind };
     const cmp = (cur: Doc, vals: Doc) => {
       const read: string[] = [], diff: string[] = [], empty: string[] = [];
-      for (const [k, v] of Object.entries(vals)) { if (!v) continue; read.push(L(k)); if (!cur[k]) empty.push(L(k)); else if (!same(cur[k], v)) diff.push(L(k)); }
-      Object.assign(row, { read, diff, cardEmpty: empty });
+      const dd: Doc[] = [];
+      for (const [k, v] of Object.entries(vals)) { if (!v) continue; read.push(L(k)); if (!cur[k]) empty.push(L(k)); else if (!same(cur[k], v)) {
+        diff.push(L(k));
+        const A = nz(cur[k]), B = nz(v);
+        const e: Doc = { f: L(k), sameLatin: A === B, dist: lev(A, B), lenCard: A.length, lenDoc: B.length };
+        if (SAFE.has(k)) { e.card = String(cur[k]); e.doc = String(v); }
+        dd.push(e);
+      } }
+      Object.assign(row, { read, diff, cardEmpty: empty, dd });
     };
     if (/^driverdoc:(lic|id)$/.test(kind)) {
       const a = parseDriverDoc(String(r.t2 || "")), b = parseDriverDoc(String(r.t1 || ""));
