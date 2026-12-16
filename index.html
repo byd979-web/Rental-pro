@@ -741,7 +741,7 @@ function remAll(){const busy=new Set(list('rentals').filter(r=>ropen(r)&&r.drive
 // Давлат рақамини ҳамма жойда рамкада кўрсатиш
 // v172: карточка бўлимлари тугмалар билан (ҳеч нарса ўчмайди, фақат кўрсатилади ёки яширилади)
 const SECL=[['all','Ҳаммаси'],['rent','🔑 Ижара'],['pay','💵 Тўловлар'],['ex','🔧 Харажатлар'],['fine','🚨 Жарималар'],['docs','📁 Ҳужжатлар'],['gps','🛰 GPS'],['hist','📜 Тарих']];
-let SECT={v:'rent',d:'pay'};
+let SECT={v:'all',d:'all'};
 function secOf(el){if(!el||el.nodeType!==1)return'';
  if(el.id==='cvrent'||el.id==='cvdep'||el.classList.contains('cv-h'))return'rent';
  if(el.id==='exdet')return'ex';if(el.id==='cvfines')return'fine';if(el.id==='cvdocs')return'docs';if(el.id==='cvgps')return'gps';

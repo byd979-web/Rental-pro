@@ -193,6 +193,16 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.c b.n{display:block;font-size:21px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}.row div:last-child{text-align:right}
 .drv-row>div:first-of-type{flex:1;min-width:0}.dphoto{width:150px!important;height:150px!important}
+.sec-bar{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 6px;margin:8px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sec-bar::-webkit-scrollbar{display:none}
+.sec-bar button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.sec-bar button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.sec-off{display:none!important}
+details.dfull.sec-flat{border:0;background:none;padding:0}details.dfull.sec-flat>summary{display:none}
+.hm-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.hm-top3 button{border:0;border-radius:12px;padding:10px 4px;font-weight:800;font-size:13px;color:#fff}
+/* ихчам */
+.c{padding:11px}
 .plate.pin{font-size:.78em;border-width:2px;border-radius:5px;padding:1px 5px;margin:0 3px;letter-spacing:.5px;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,.25);line-height:1.15}
 .plate.pin .preg{padding-right:4px;margin-right:4px;border-right-width:2px}
 .plate.pin .pflag{margin-left:5px}.plate.pin .pflag i{width:11px;height:7px}.plate.pin .pflag small{font-size:6px}
@@ -1102,7 +1112,7 @@ function homeTop(h) {
   return '<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">'.concat(esc(h.brand), "</div></div></div>").concat((() => {
     const me = profMe();
     return me ? '<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>'.concat(esc(me.name || "\u2014"), "</b>").concat(me.role === "owner" ? "" : "<i>".concat(esc(me.position || "\u0425\u043E\u0434\u0438\u043C"), "</i>"), "</span>").concat(profAv(me, "hm-ma"), "</button></div>") : "";
-  })(), '</div>\n <div class="hm-tiles"><button type="button" class="hm-t hm-b" data-p="vehicles"><small>\u{1F697} \u041E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440</small><b>').concat(h.V.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.P.length, " \u0443\u0439</b><i>").concat(h.oR.length + h.busy, ' \u0442\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u203A</i></button>\n <button type="button" class="hm-t hm-gr" data-p="money"><small>\u{1F4B0} \u041E\u0439\u043B\u0438\u043A \u0434\u0430\u0440\u043E\u043C\u0430\u0434</small><b>').concat(num(h.inc), ' \u0441\u045E\u043C</b><i>\u0411\u0443 \u043E\u0439 \u203A</i></button>\n <button type="button" class="hm-t hm-pu" data-p="money"><small>\u{1F45B} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440</small><b>').concat(num(h.out), ' \u0441\u045E\u043C</b><i>\u0411\u0443 \u043E\u0439 \u203A</i></button>\n <button type="button" class="hm-t hm-go" data-p="reports"><small>\u{1F4C8} \u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430</small><b>').concat(num(h.inc - h.out), " \u0441\u045E\u043C</b><i>").concat(rate() ? "$ " + usd(h.inc - h.out, rate()) + " \u203A" : "\u0411\u0443 \u043E\u0439 \u203A", '</i></button></div>\n <button type="button" class="hm-dep" data-p="zalog"><span>\u{1F512} \u0417\u0430\u043B\u043E\u0433 \u0431\u0430\u043B\u0430\u043D\u0441\u0438 <small>').concat(h.dR.length, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \xB7 \u0434\u0430\u0440\u043E\u043C\u0430\u0434 \u044D\u043C\u0430\u0441</small></span><b>").concat(fusd(h.depUsd)).concat(h.depZ ? " + " + num(h.depZ) + " \u0441\u045E\u043C" : "", ' \u203A</b></button>\n <div class="hm-trk"><small>\u0418\u0436\u0430\u0440\u0430 \u0442\u0443\u0448\u0443\u043C\u0438: ').concat(num(h.got), " / ").concat(num(h.plan), ' \u0441\u045E\u043C</small><div class="track"><i style="width:').concat(h.plan ? Math.min(100, h.got / h.plan * 100) : 0, '%"></i></div><small class="hm-rate">\u{1F4B5} 1 $ = ').concat(rate().toLocaleString("ru-RU"), ' \u0441\u045E\u043C</small></div></section>\n <section class="c hm-occ">').concat(hmCar(), "<div><small>\u0424\u0430\u043E\u043B \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440</small><b>").concat(h.oR.length + h.aC.length, " \u0442\u0430</b><small>").concat(h.oR.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.aC.length, " \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430</small></div><div><small>\u0411\u0430\u043D\u0434\u043B\u0438\u043A</small><b>").concat(h.occ, "%</b><small>").concat(h.oR.length + h.busy, " / ").concat(h.V.length + h.P.length, " \u043E\u0431\u044A\u0435\u043A\u0442</small></div></section>\n ").concat(hmDrv(h), '<div class="hm-qa"><button type="button" class="hm-gr" data-p="vehicles">\u{1F697} \u0410\u0432\u0442\u043E</button><button type="button" class="hm-b" data-p="properties">\u{1F3E2} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440</button><button type="button" class="hm-pu" data-p="money">\u{1F4B3} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440</button><button type="button" class="hm-go" data-p="contracts">\u{1F4C4} \u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</button></div>');
+  })(), '</div>\n <div class="hm-tiles"><button type="button" class="hm-t hm-b" data-p="vehicles"><small>\u{1F697} \u041E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440</small><b>').concat(h.V.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.P.length, " \u0443\u0439</b><i>").concat(h.oR.length + h.busy, ' \u0442\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u203A</i></button>\n <button type="button" class="hm-t hm-gr" data-p="money"><small>\u{1F4B0} \u041E\u0439\u043B\u0438\u043A \u0434\u0430\u0440\u043E\u043C\u0430\u0434</small><b>').concat(num(h.inc), ' \u0441\u045E\u043C</b><i>\u0411\u0443 \u043E\u0439 \u203A</i></button>\n <button type="button" class="hm-t hm-pu" data-p="money"><small>\u{1F45B} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440</small><b>').concat(num(h.out), ' \u0441\u045E\u043C</b><i>\u0411\u0443 \u043E\u0439 \u203A</i></button>\n <button type="button" class="hm-t hm-go" data-p="reports"><small>\u{1F4C8} \u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430</small><b>').concat(num(h.inc - h.out), " \u0441\u045E\u043C</b><i>").concat(rate() ? "$ " + usd(h.inc - h.out, rate()) + " \u203A" : "\u0411\u0443 \u043E\u0439 \u203A", '</i></button></div>\n <button type="button" class="hm-dep" data-p="zalog"><span>\u{1F512} \u0417\u0430\u043B\u043E\u0433 \u0431\u0430\u043B\u0430\u043D\u0441\u0438 <small>').concat(h.dR.length, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \xB7 \u0434\u0430\u0440\u043E\u043C\u0430\u0434 \u044D\u043C\u0430\u0441</small></span><b>").concat(fusd(h.depUsd)).concat(h.depZ ? " + " + num(h.depZ) + " \u0441\u045E\u043C" : "", ' \u203A</b></button>\n <div class="hm-trk"><small>\u0418\u0436\u0430\u0440\u0430 \u0442\u0443\u0448\u0443\u043C\u0438: ').concat(num(h.got), " / ").concat(num(h.plan), ' \u0441\u045E\u043C</small><div class="track"><i style="width:').concat(h.plan ? Math.min(100, h.got / h.plan * 100) : 0, '%"></i></div><small class="hm-rate">\u{1F4B5} 1 $ = ').concat(rate().toLocaleString("ru-RU"), ' \u0441\u045E\u043C</small></div></section>\n <div class="hm-top3"><button type="button" class="hm-gr" data-goform="vehicles:rentals">\u{1F511} \u0418\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0438\u0448</button><button type="button" class="hm-b" data-goform="vehicles:carpay">\u{1F4B5} \u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button><button type="button" class="hm-go" data-goform="money:out">\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442</button></div><section class="c hm-occ">').concat(hmCar(), "<div><small>\u0424\u0430\u043E\u043B \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440</small><b>").concat(h.oR.length + h.aC.length, " \u0442\u0430</b><small>").concat(h.oR.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.aC.length, " \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430</small></div><div><small>\u0411\u0430\u043D\u0434\u043B\u0438\u043A</small><b>").concat(h.occ, "%</b><small>").concat(h.oR.length + h.busy, " / ").concat(h.V.length + h.P.length, " \u043E\u0431\u044A\u0435\u043A\u0442</small></div></section>\n ").concat(hmDrv(h), '<div class="hm-qa"><button type="button" class="hm-gr" data-p="vehicles">\u{1F697} \u0410\u0432\u0442\u043E</button><button type="button" class="hm-b" data-p="properties">\u{1F3E2} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440</button><button type="button" class="hm-pu" data-p="money">\u{1F4B3} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440</button><button type="button" class="hm-go" data-p="contracts">\u{1F4C4} \u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</button></div>');
 }
 const opRows = (a, cancel) => a.map((o) => {
   var _a;
@@ -1170,6 +1180,89 @@ const remChips = (a) => a.length ? '<div class="rm-chips">'.concat(a.slice().sor
 function remAll() {
   const busy = new Set(list("rentals").filter((r) => ropen(r) && r.driver && D.drivers[r.driver]).map((r) => r.driver));
   return [...list("vehicles").filter((v) => !v.void).flatMap((v) => remOf("v", v.id)), ...[...busy].flatMap((id) => remOf("d", id))].filter((x) => x.cls !== "g").sort((a, b) => (a.cls === b.cls ? 0 : a.cls === "r" ? -1 : 1) || a.n - b.n);
+}
+const SECL = [["all", "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438"], ["rent", "\u{1F511} \u0418\u0436\u0430\u0440\u0430"], ["pay", "\u{1F4B5} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440"], ["ex", "\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440"], ["fine", "\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440"], ["docs", "\u{1F4C1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440"], ["gps", "\u{1F6F0} GPS"], ["hist", "\u{1F4DC} \u0422\u0430\u0440\u0438\u0445"]];
+let SECT = { v: "all", d: "all" };
+function secOf(el) {
+  if (!el || el.nodeType !== 1) return "";
+  if (el.id === "cvrent" || el.id === "cvdep" || el.classList.contains("cv-h")) return "rent";
+  if (el.id === "exdet") return "ex";
+  if (el.id === "cvfines") return "fine";
+  if (el.id === "cvdocs") return "docs";
+  if (el.id === "cvgps") return "gps";
+  const k = el.dataset.keep;
+  if (k === "buy" || k === "hist" || k === "set") return "hist";
+  if (el.classList.contains("cv-st2") || el.matches("p.carbtn")) return "pay";
+  if (el.querySelector(":scope>.carimg")) return "docs";
+  const h = el.querySelector(":scope>h2,:scope>summary,:scope>small,:scope>div>h2");
+  const t = h ? h.textContent : "";
+  if (!t) return "";
+  for (const [re, s] of [[/Жарима|ЙҲХХ/i, "fine"], [/GPS/, "gps"], [/Харажат|сервис|Эҳтиёт|Шина/i, "ex"], [/Ҳужжат|Муддат|Кимлиги|Изоҳ|Эслатма/i, "docs"], [/Тўлов|Берган кун|Баланс|Календар|статистика|Акага/i, "pay"], [/Жорий ижара|Залог|Депозит/i, "rent"], [/Тарих|минган|Сотиб олиш|Созлама|Рейтинг|Баҳо/i, "hist"]]) if (re.test(t)) return s;
+  return "";
+}
+function secApply(kind, key) {
+  const root = $("#app");
+  if (!root) return;
+  SECT[kind] = key;
+  root.querySelectorAll("[data-sec]").forEach((el) => el.classList.toggle("sec-off", key !== "all" && el.dataset.sec !== key));
+  root.querySelectorAll(".sec-bar [data-sect]").forEach((b) => b.classList.toggle("on", b.dataset.sect === key));
+}
+function secReveal(el) {
+  const s = el && el.closest && el.closest("[data-sec]");
+  if (!s || !s.classList.contains("sec-off")) return;
+  secApply($("#app .cv") ? "v" : "d", s.dataset.sec);
+}
+function secTabs() {
+  const app = $("#app");
+  if (!app || doc) return;
+  const cv = app.querySelector(".cv"), dh = app.querySelector(".dhero");
+  if (!cv && !dh) return;
+  const kind = cv ? "v" : "d", root = cv || app, els = [...root.children];
+  const dfull = !cv && app.querySelector("details.dfull");
+  if (dfull) {
+    dfull.open = true;
+    dfull.classList.add("sec-flat");
+  }
+  for (const w of root.querySelectorAll(":scope>.two,:scope>details.dfull>.two")) els.push(...w.children);
+  const used = /* @__PURE__ */ new Set();
+  for (const el of els) {
+    if (el.classList.contains("two") || el.classList.contains("dfull")) continue;
+    const s = secOf(el);
+    if (s) {
+      el.dataset.sec = s;
+      used.add(s);
+    }
+  }
+  if (used.size < 2) return;
+  const L = SECL.filter(([k]) => k === "all" || used.has(k));
+  const bar = document.createElement("nav");
+  bar.className = "sec-bar";
+  bar.innerHTML = L.map(([k, l]) => '<button type="button" data-sect="'.concat(k, '">').concat(l, "</button>")).join("");
+  const after = cv ? cv.querySelector(":scope>.cv-acts") || cv.querySelector(":scope>.cv-hero") : app.querySelector(".dtop") || dh;
+  after.after(bar);
+  let key = SECT[kind];
+  if (key !== "all" && !used.has(key)) key = used.has(kind === "v" ? "rent" : "pay") ? kind === "v" ? "rent" : "pay" : [...used][0];
+  secApply(kind, key);
+  if (edit) {
+    const f = app.querySelector('form[data-k="'.concat(edit.k, '"]'));
+    if (f) secReveal(f);
+  }
+  if (fix) secReveal(app.querySelector("#exdet"));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".sec-bar [data-sect]");
+  if (!b) return;
+  secApply($("#app .cv") ? "v" : "d", b.dataset.sect);
+});
+{
+  const _siv = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function(...a) {
+    try {
+      secReveal(this);
+    } catch (e) {
+    }
+    return _siv.apply(this, a);
+  };
 }
 function plateify(root) {
   if (!root || doc) return;
@@ -2836,6 +2929,11 @@ function render() {
   translate();
   try {
     plateify($("#app"));
+  } catch (e) {
+    console.error(e);
+  }
+  try {
+    secTabs();
   } catch (e) {
     console.error(e);
   }

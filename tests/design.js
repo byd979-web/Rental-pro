@@ -199,6 +199,20 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await go('home');await p.click('.hrm-tile [data-p="remind"]');await p.waitForTimeout(120);
   const rpg=await p.evaluate(()=>({page,n:document.querySelectorAll('.hrm-box .hrm').length,want:remAll().length}));
   ok(rpg.page==='remind'&&rpg.n===rpg.want,W+': «🔔 Эслатмалар» тугмаси ўз саҳифасини очади, '+rpg.n+' та эслатма');
+  for(const [pg,sel] of [['vehicles','v'],['drivers','d']]){
+   await go(pg);await p.evaluate(sel=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]);if(sel==='v')vsel=r.vehicle;else dsel=r.driver;render();scrollTo(0,0)},sel);
+   const sb=await p.evaluate(()=>{const b=[...document.querySelectorAll('#app .sec-bar [data-sect]')];return {n:b.length,keys:b.map(x=>x.dataset.sect),hidden:document.querySelectorAll('#app .sec-off').length}});
+   const k=sb.keys.find(x=>x!=='all');let fl={one:false,back:false};
+   if(k){await p.click(`#app .sec-bar [data-sect="${k}"]`);await p.waitForTimeout(80);
+    fl.one=await p.evaluate(k=>{const S=[...document.querySelectorAll('#app [data-sec]')];return S.some(x=>x.classList.contains('sec-off'))&&S.filter(x=>!x.classList.contains('sec-off')).every(x=>x.dataset.sec===k)},k);
+    await p.click('#app .sec-bar [data-sect="all"]');await p.waitForTimeout(80);fl.back=await p.evaluate(()=>!document.querySelector('#app .sec-off'))}
+   ok(sb.n>=3&&sb.hidden===0&&fl.one&&fl.back,W+': '+(sel==='v'?'машина':'ҳайдовчи')+' карточкасида бўлим тугмалари ('+sb.keys.join(', ')+'), босилганда фақат шу бўлим, «Ҳаммаси» ҳаммасини қайтаради');
+  }
+  await go('home');const t3=await p.evaluate(()=>[...document.querySelectorAll('.hm-top3 [data-goform]')].map(b=>b.dataset.goform));
+  let t3ok=t3.length===3;
+  for(const g of t3){await go('home');await p.click(`.hm-top3 [data-goform="${g}"]`);await p.waitForTimeout(200);
+   const r=await p.evaluate(g=>{const [pg,f]=g.split(':');const x=document.querySelector(`form[data-k="${f}"]`);return page===(pg==='money'?'money':pg)&&!!x&&(!x.closest('details')||x.closest('details').open)},g);if(!r)t3ok=false}
+  ok(t3ok,W+': бош саҳифадаги 3 та асосий тугма ўз формасини очади ('+t3.join(', ')+')');
   await go('vehicles');
   const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);return !!b&&!!b.querySelector('.cl-dav')&&b.textContent.includes(D.drivers[r.driver].name)}));
   ok(cld.length>0&&cld.every(Boolean),W+': «Объектлар»да ижарадаги ҳар бир машинада ҳайдовчи исми ва расми бор ('+cld.length+' та)');
