@@ -598,6 +598,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .cv-cost>summary .pay-ch{font-style:normal;transition:transform .15s}.cv-cost[open]>summary .pay-ch{transform:rotate(90deg)}
 .cv-cost-b{padding:0 12px 10px}.cv-cost-b h3{font-size:13px;margin:10px 0 2px;color:var(--mut)}
 .rbusy{margin:.2em 0 .7em;padding:.55em .75em;border-radius:12px;background:rgba(255,166,0,.15);font-size:.92em;line-height:1.4}.rbusy button{margin-top:.45em}
+[data-drow]{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.06)}[data-drow]:active{opacity:.75}.drow-go{font-size:1.4em;line-height:1;opacity:.45}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1834,7 +1835,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v177")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v178")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2229,7 +2230,7 @@ function drivers() {
   const L = list("drivers").filter((d) => !d.void && hit([d.name, d.phone, d.passport, d.license].join(" "))).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(form("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DF())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", drvSort(L).map(({ d, b, on, left }) => {
     const n = fileList("d:" + d.id).length;
-    return row(esc(d.name) + (on ? '<br><small class="g">\u{1F697} \u04B2\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430</small>' : "") + (b.bal < 0 ? left ? '<br><b class="r">\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0431\u0435\u0440\u043C\u0430\u0441\u0434\u0430\u043D \u043A\u0435\u0442\u0433\u0430\u043D: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : '<br><b class="r">\u049A\u0430\u0440\u0437\u0438: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : ""), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length && b.bal >= 0 ? '<span class="g">\u0431\u0430\u043B\u0430\u043D\u0441 '.concat(num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", act("dopen", d.id, "\u041E\u0447\u0438\u0448")).replace('<div class="row">', '<div class="row drv-row' + (left && b.bal < 0 ? " drv-debt" : "") + '">' + drvAv(d));
+    return row(esc(d.name) + (on ? '<br><small class="g">\u{1F697} \u04B2\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430</small>' : "") + (b.bal < 0 ? left ? '<br><b class="r">\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0431\u0435\u0440\u043C\u0430\u0441\u0434\u0430\u043D \u043A\u0435\u0442\u0433\u0430\u043D: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : '<br><b class="r">\u049A\u0430\u0440\u0437\u0438: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : ""), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length && b.bal >= 0 ? '<span class="g">\u0431\u0430\u043B\u0430\u043D\u0441 '.concat(num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", '<span class="drow-go">\u203A</span>').replace('<div class="row">', '<div class="row drv-row' + (left && b.bal < 0 ? " drv-debt" : "") + '" data-drow="' + esc(d.id) + '" role="button" tabindex="0">' + drvAv(d));
   }).join("") || empty("\u04B2\u0430\u043B\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0433\u0430\u043D."))).concat(card("\u041A\u0438\u043C \u049B\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", rchains(list("rentals")).filter((c) => hit([c.last.tenant, vname(c.last.vehicle)].join(" "))).map((c) => chainRow(c, true)).join("") || empty("\u04B2\u0430\u043B\u0438 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")), "</div>");
 }
 function drvRents(d) {
@@ -2352,6 +2353,29 @@ function rbusyUpd(f) {
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t && t.name === "vehicle" && t.form && t.form.dataset.k === "rentals") rbusyUpd(t.form);
+});
+const drowGo = (r) => {
+  const id = r && r.dataset.drow;
+  if (!id || !D.drivers[id]) return;
+  const t = document.createElement("button");
+  t.type = "button";
+  t.hidden = true;
+  t.dataset.dopen = id;
+  r.appendChild(t);
+  t.click();
+  t.remove();
+};
+document.addEventListener("click", (e) => {
+  const r = e.target.closest && e.target.closest("[data-drow]");
+  if (!r || e.target.closest("button,a,input,select,textarea,label,summary")) return;
+  drowGo(r);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const r = e.target.closest && e.target.closest("[data-drow]");
+  if (!r || e.target !== r) return;
+  e.preventDefault();
+  drowGo(r);
 });
 function cars() {
   const created = (x) => +x.created || parseInt(String(x.id).slice(0, 8), 36) || 0, R0 = list("rentals"), rentedNow = (v) => R0.some((r) => r.vehicle === v.id && r.from <= today && ropen(r)), V = list("vehicles").sort((a, b) => rentedNow(b) - rentedNow(a) || String(a.plate || "").replace(/\s/g, "").localeCompare(String(b.plate || "").replace(/\s/g, ""))), R = list("rentals").sort((a, b) => b.from.localeCompare(a.from)), pick = V.map((v) => [v.id, vname(v.id)]);
@@ -2512,7 +2536,7 @@ function debts() {
 }
 function find() {
   const m = (t, f, line) => list(t).filter((x) => !x.void && hit(f(x).join(" "))).map(line).join("");
-  const h = q ? m("contracts", (c) => [c.tenant, c.phone, pname(c.property)], (c) => row(esc(c.tenant), esc(c.phone), act("open", c.id, "\u041E\u0447\u0438\u0448"))) + m("properties", (p) => [p.name, p.address], (p) => row(esc(p.name), esc(p.address), act("edit", "properties:" + p.id, "\u041E\u0431\u044A\u0435\u043A\u0442"))) + m("vehicles", (v) => [v.name, v.plate], (v) => row(esc(v.name), esc(v.plate), act("vopen", v.id, "\u041E\u0447\u0438\u0448"))) + m("drivers", (d) => [d.name, d.phone, d.passport, d.license], (d) => row(esc(d.name), esc([d.phone, d.passport].filter(Boolean).join(", ")), act("dopen", d.id, "\u041E\u0447\u0438\u0448"))) + opRows(ops().filter((o) => {
+  const h = q ? m("contracts", (c) => [c.tenant, c.phone, pname(c.property)], (c) => row(esc(c.tenant), esc(c.phone), act("open", c.id, "\u041E\u0447\u0438\u0448"))) + m("properties", (p) => [p.name, p.address], (p) => row(esc(p.name), esc(p.address), act("edit", "properties:" + p.id, "\u041E\u0431\u044A\u0435\u043A\u0442"))) + m("vehicles", (v) => [v.name, v.plate], (v) => row(esc(v.name), esc(v.plate), act("vopen", v.id, "\u041E\u0447\u0438\u0448"))) + m("drivers", (d) => [d.name, d.phone, d.passport, d.license], (d) => row(esc(d.name), esc([d.phone, d.passport].filter(Boolean).join(", ")), '<span class="drow-go">\u203A</span>').replace('<div class="row">', '<div class="row" data-drow="' + esc(d.id) + '" role="button" tabindex="0">')) + opRows(ops().filter((o) => {
     var _a;
     return hit([o.type, o.date, o.amount, o.note, (_a = D.contracts[o.contract]) == null ? void 0 : _a.tenant].join(" "));
   })) : "";
@@ -3711,7 +3735,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v177")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v178")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");

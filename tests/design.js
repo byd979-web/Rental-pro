@@ -44,8 +44,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const dv=await p.evaluate(()=>{const ids=Object.keys(D.drivers).filter(i=>!D.drivers[i].void);const id=ids[0];D.documents=D.documents||{};D.documents.tphoto={link:'d:'+id,kind:'Фото',name:'f.jpg',asset:'tphoto1',ts:1};render();
    const R=[...document.querySelectorAll('.drv-row')];const f=R.map(r=>{const a=r.querySelector('.drv-av'),t=r.querySelector('div');const ab=a&&a.getBoundingClientRect(),tb=t&&t.getBoundingClientRect();return !!a&&getComputedStyle(a).borderRadius==='50%'&&ab.width>=44&&Math.abs(ab.width-ab.height)<1&&ab.right<=tb.left+1});
    const img=R.filter(r=>r.querySelector('img.drv-av')).length,ini=R.filter(r=>r.querySelector('.drv-ini')).length;delete D.documents.tphoto;
-   return{n:R.length,all:f.every(Boolean),img,ini,act:R.every(r=>r.querySelector('[data-dopen]'))}});
+   return{n:R.length,all:f.every(Boolean),img,ini,act:R.every(r=>r.dataset.drow&&!r.querySelector('[data-dopen]')&&!/Очиш/.test(r.textContent))}});
   ok(dv.n>0&&dv.all&&dv.act,W+': ҳайдовчилар рўйхатида ҳар бир қаторда чапда юмалоқ расм, «Очиш» тугмаси жойида ('+dv.n+' та)');
+  const dg=await p.evaluate(()=>{const r=document.querySelector('.drv-row[data-drow]');if(!r)return null;const id=r.dataset.drow;const t=r.querySelector('small')||r;t.click();const ok1=dsel===id&&page==='drivers';
+   dsel='';q=(D.drivers[id].name||'').split(' ')[0];page='find';render();const s=[...document.querySelectorAll('[data-drow]')].find(x=>x.dataset.drow===id);const noBtn=s&&!/Очиш/.test(s.textContent);if(s)s.querySelector('div').click();const ok2=dsel===id;q='';dsel='';page='drivers';render();return{ok1,ok2,noBtn}});
+  ok(dg&&dg.ok1&&dg.ok2&&dg.noBtn,W+': ҳайдовчи қаторининг исталган жойини босса карточкаси очилади (рўйхат ва қидирувда), «Очиш» тугмаси йўқ');
   ok(dv.img===1&&dv.ini===dv.n-1,W+': расми бор ҳайдовчида расм, қолганларида бош ҳарфлар');
   // Тартиб: минаётганлар тепада, қарзини бермасдан кетганлар қизил
   await go('drivers');
