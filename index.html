@@ -836,8 +836,10 @@ const VD=[['insuranceUntil','Суғурта'],['liabilityUntil','Жавобга�
 // v186: ишончнома ва жарима жавобгарлиги (my.gov.uz) ҳар бир ҳайдовчи + машина учун алоҳида, иккала карточкада кўринади
 const PK=[['proxy','Ишончнома'],['liab','Жарима жавобгарлиги (my.gov.uz)']],PKF={proxy:'proxyUntil',liab:'liabilityUntil'};
 const pkL=k=>(PK.find(x=>x[0]===k)||[k,k])[1].replace(/ \(my\.gov\.uz\)$/,'');
-const permitsOf=(f,id)=>list('permits').filter(p=>!p.void&&p[f]===id).sort((a,b)=>String(a.until||'').localeCompare(String(b.until||'')));
-function permitBox(f,id){const P=permitsOf(f,id),key='pm-'+f,cur=f==='driver'?(list('rentals').find(r=>r.driver===id&&ropen(r))||{}).vehicle:'';
+// v188: машина қайтарилган бўлса, ўша ҳайдовчининг ишончнома/жавобгарлиги машина карточкасида кўринмайди (ҳайдовчида тарих қолади)
+const pmGone=p=>{const R=list('rentals',true).filter(r=>!r.void&&r.driver===p.driver&&r.vehicle===p.vehicle);return R.length>0&&R.every(r=>!ropen(r))&&!(p.set>R.map(r=>r.end||r.to||'').sort().pop())};
+const permitsOf=(f,id,all)=>list('permits').filter(p=>!p.void&&p[f]===id&&(all||!pmGone(p))).sort((a,b)=>String(a.until||'').localeCompare(String(b.until||'')));
+function permitBox(f,id){const P=permitsOf(f,id,f==='driver'),key='pm-'+f,cur=f==='driver'?(list('rentals').find(r=>r.driver===id&&ropen(r))||{}).vehicle:'';
  const who=p=>f==='driver'?(plateH(D.vehicles[p.vehicle]?.plate)||esc(vname(p.vehicle))):esc(D.drivers[p.driver]?.name||'—');
  const rows=P.map(p=>row(esc(pkL(p.kind))+' · '+who(p),p.until?esc(fdt(p.until))+' гача':'муддати киритилмаган',p.until?dueTag(p.until):'',`<button type="button" data-t="permits" data-void="${esc(p.id)}">${armed===p.id?'Тасдиқлайсизми?':'Ўчириш'}</button>`)).join('');
  const near=P.filter(p=>p.until).sort((a,b)=>a.until.localeCompare(b.until))[0];
@@ -1037,7 +1039,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v187');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v188');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1676,10 +1678,19 @@ function render(){
 }
 function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);return String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40)}catch{return ''}}
 function lastLine(x){if(!x||!x.lastBy||!+x.lastAt)return '';const d=new Date(+x.lastAt),p=n=>String(n).padStart(2,'0');return `<small class="lastby">✏️ ${esc(x.lastBy)}, ${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}</small>`}
+// v188: ижара ёпилганда машинадаги ишончнома/жавобгарлик санаси тозаланади; ёпиш бекор қилинса қайтади
+const PF=['proxyUntil','liabilityUntil'];
 async function save(t,id,v,auto){
+ const was=t==='rentals'?D.rentals[id]:null,car=was&&v?D.vehicles[v.vehicle]:null;let carNew=null;
+ if(car&&!was.end&&v.end&&!list('rentals').some(r=>r.id!==id&&r.vehicle===v.vehicle&&ropen(r))){
+  const old=Object.fromEntries(PF.filter(k=>car[k]).map(k=>[k,car[k]]));
+  if(Object.keys(old).length){v={...v,permitsWas:old};carNew={...car,proxyUntil:'',liabilityUntil:''};
+   if(v.driver)for(const[kind,f]of Object.entries(PKF))if(old[f]&&!list('permits').some(p=>!p.void&&p.driver===v.driver&&p.vehicle===v.vehicle&&p.kind===kind))await save('permits','pm_'+id+'_'+kind,{kind,driver:v.driver,vehicle:v.vehicle,until:old[f]})}}
+ else if(car&&was.end&&!v.end&&v.permitsWas){const{permitsWas,...x}=v;v=x;carNew={...car};for(const k of PF)if(!carNew[k]&&permitsWas[k])carNew[k]=permitsWas[k]}
  if(!auto&&(t==='vehicles'||t==='drivers')&&v&&typeof v==='object'){const n=myName();if(n)v={...v,lastBy:n,lastAt:Date.now()}}
  if(db)await db.collection(base+t).doc(id).set(v);
  D[t][id]=v;
+ if(carNew)await save('vehicles',v.vehicle,carNew);
 }
 async function tenantNote(k,v,phones){
  try{const{data:{session}}=await RPDB.sb.auth.getSession();
@@ -1917,7 +1928,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v187');
+  const{makePdf}=await import('./pdf.js?v188');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -2087,7 +2098,7 @@ document.addEventListener('submit',async e=>{
  if(k==='rentals'&&'offDays' in v&&v.offDays==='')v.offDays=2;
 if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2&&+v.daily>0&&v.daily2>=+v.daily)return say('2-ойдан нарх кунлик тўловдан кам бўлиши керак.')}
  if(k==='rentals'&&'offAllow' in v){v.offAllow=v.offAllow===''?(old?offA(old):2):+v.offAllow||0;if(!old)v.offDays=0}
- if(k==='permits'){if(!D.drivers[v.driver]||D.drivers[v.driver].void)return say('Ҳайдовчини танланг.');if(!D.vehicles[v.vehicle]||D.vehicles[v.vehicle].void)return say('Машинани танланг.');if(!PK.some(x=>x[0]===v.kind))return say('Ҳужжат турини танланг.');if(!/^\d{4}-\d\d-\d\d$/.test(v.until||''))return say('Қачонгача эканини киритинг.');
+ if(k==='permits'){if(!D.drivers[v.driver]||D.drivers[v.driver].void)return say('Ҳайдовчини танланг.');if(!D.vehicles[v.vehicle]||D.vehicles[v.vehicle].void)return say('Машинани танланг.');if(!PK.some(x=>x[0]===v.kind))return say('Ҳужжат турини танланг.');if(!/^\d{4}-\d\d-\d\d$/.test(v.until||''))return say('Қачонгача эканини киритинг.');v.set=today;
   const dup=list('permits').find(p=>!p.void&&p.id!==id&&p.driver===v.driver&&p.vehicle===v.vehicle&&p.kind===v.kind);if(dup){Object.assign(v,{...dup,...v});id=dup.id}}
  if(k==='vehicles'&&!old)v.created=Date.now();
  if(k==='vehicles'&&v.plate&&list('vehicles').some(c=>c.id!==id&&norm(c.plate)===norm(v.plate)))return say('Бу давлат рақами билан автомобиль аллақачон киритилган.');
@@ -2212,7 +2223,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v187"></script>
+<script src="r/rp-react.js?v188"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
