@@ -185,6 +185,12 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(gl.t.length>=2&&gl.t.every(x=>/1\s?012 км/.test(x))&&/Бугун 12[.,]4 км/.test(gl.ld),W+': пробег GPS билан: 1 000 + бугун 12,4 = '+gl.t[0]);
   ok(/1\s?020 км/.test(gl.t2)&&gl.stored==='1000'&&gl.same,W+': янги GPS маълумоти саҳифани қайта чизмасдан ёзилади, базадаги пробег ўзгармайди '+(gl.t2&&/1\s?020/.test(gl.t2)&&gl.same?'':JSON.stringify(gl)));
   await go('vehicles');
+  const fm=await p.evaluate(()=>({onV:!!document.querySelector('form[data-k="fines"]')}));
+  await go('menu');const inMenu=await p.evaluate(()=>!!document.querySelector('#app [data-p="fines"]'));
+  await p.click('#app [data-p="fines"]');await p.waitForTimeout(150);
+  const fp=await p.evaluate(()=>({page,form:!!document.querySelector('form[data-k="fines"]'),h:(document.querySelector('#app h1')||{}).textContent||''}));
+  ok(!fm.onV&&inMenu&&fp.page==='fines'&&fp.form&&/Жарималар/.test(fp.h),W+': жарималар «Объектлар»дан «Яна» менюсидаги ўз саҳифасига кўчди ва очилади');
+  await go('vehicles');
   const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);return !!b&&!!b.querySelector('.cl-dav')&&b.textContent.includes(D.drivers[r.driver].name)}));
   ok(cld.length>0&&cld.every(Boolean),W+': «Объектлар»да ижарадаги ҳар бир машинада ҳайдовчи исми ва расми бор ('+cld.length+' та)');
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
