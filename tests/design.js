@@ -226,7 +226,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(stk.stk&&stk.rad==='0px'&&stk.src==='data:image/png'&&stk.orig&&stk.ini,W+': стикер расм бор бўлса фонсиз ва юмалоқ эмас, бўлмаса асл расм, расм йўқ бўлса исм ҳарфлари '+JSON.stringify(stk));
   if(W===390){const sg=await p.evaluate(async()=>{try{const seg=await stkModel();const c=document.createElement('canvas');c.width=200;c.height=260;const x=c.getContext('2d');x.fillStyle='#8ab';x.fillRect(0,0,200,260);x.fillStyle='#d9a37a';x.beginPath();x.ellipse(100,95,45,58,0,0,7);x.fill();x.fillStyle='#234';x.fillRect(30,160,140,100);
     const out=await stkCut(await stkImg(c.toDataURL()),seg);return{ok:true,out:out===null?'null':String(out).slice(0,22)}}catch(e){return{ok:false,out:String(e)}}});
-   ok(sg.ok&&(sg.out==='null'||sg.out.startsWith('data:image/png')),W+': фон олиш дастури ташқи сайтсиз, илованинг ўзидан ишлайди ('+sg.out+')')}
+   ok(sg.ok&&(sg.out==='null'||sg.out.startsWith('data:image/png')),W+': фон олиш дастури ташқи сайтсиз, илованинг ўзидан ишлайди ('+sg.out+')')
+   const pq=await p.evaluate(async()=>{try{const seg=await stkModel();const out=await stkCut(await stkImg('tests/fixtures/portrait.jpg'),seg);if(!out)return{ok:false,why:'null'};const im=await stkImg(out),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let tr=0,n=c.width*c.height;for(let i=3;i<d.length;i+=4)if(d[i]<20)tr++;
+    const A=(px,py)=>d[(Math.floor(py)*c.width+Math.floor(px))*4+3];return{ok:true,w:c.width,h:c.height,tr:Math.round(tr/n*100),mid:A(c.width/2,c.height*.4),out}}catch(e){return{ok:false,why:String(e)}}});
+   console.log('STKPNG:'+(pq.out||''));
+   ok(pq.ok&&pq.mid>200&&pq.tr>=8&&pq.tr<=70,W+': намуна портретда фон олинди: юз жойида, фоннинг '+pq.tr+'% шаффоф ('+(pq.why||pq.w+'x'+pq.h)+')')}
   await go('fines');
   const fn=await p.evaluate(()=>{const id=Object.keys(D.drivers).find(i=>!D.drivers[i].void);const f=Object.keys(D.fines).find(k=>!D.fines[k].void);D.fines[f].driver=id;render();return document.querySelectorAll('#app .row .lst-dav').length});
   ok(fn>0,W+': жарималар рўйхатида ҳайдовчи расми бор ('+fn+')');

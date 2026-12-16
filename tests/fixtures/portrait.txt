@@ -1,0 +1,1 @@
+portrait.jpg: crop of demo/sample6.jpg from npm @vladmandic/face-api 1.7.15 (MIT). Test image for the sticker background cut only; not a customer.
