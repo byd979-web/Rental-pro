@@ -498,7 +498,7 @@ nav button.mm{display:flex!important}
 .pay-chip .dot,.pay-bd{font-style:normal}
 .pay-chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .dot.gr{background:#22c55e}.dot.re{background:#ef4444}.dot.go{background:#f59e0b}
-.pay-row{display:block;padding:7px 0;border-bottom:1px solid var(--line,#ffffff1a)}.pay-sum{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:9px;align-items:center;list-style:none;cursor:pointer}.pay-sum::-webkit-details-marker{display:none}.pay-sum .pay-av{width:36px;height:36px;font-size:12.5px}.pay-sum .pay-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.pay-sum .pay-m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pay-r{display:flex;align-items:center;gap:6px}.pay-ch{font-style:normal;opacity:.55;transition:transform .15s}.pay-row[open] .pay-ch{transform:rotate(90deg)}.pay-det{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px 45px}.pay-det .pay-btns{justify-content:flex-start}.pay-dimg{width:100%;height:100%;border-radius:50%;object-fit:cover;font-size:12px}
+.pay-row>.pay-sum{background:none;min-height:0;margin:0;padding:0;border-radius:0;color:inherit;font-weight:inherit;justify-content:normal}.pay-row>.pay-sum::before{content:none;display:none}.pay-row{display:block;padding:7px 0;border-bottom:1px solid var(--line,#ffffff1a)}.pay-sum{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:9px;align-items:center;list-style:none;cursor:pointer}.pay-sum::-webkit-details-marker{display:none}.pay-sum .pay-av{width:36px;height:36px;font-size:12.5px}.pay-sum .pay-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.pay-sum .pay-m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pay-r{display:flex;align-items:center;gap:6px}.pay-ch{font-style:normal;opacity:.55;transition:transform .15s}.pay-row[open] .pay-ch{transform:rotate(90deg)}.pay-det{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px 45px}.pay-det .pay-btns{justify-content:flex-start}.pay-dimg{width:100%;height:100%;border-radius:50%;object-fit:cover;font-size:12px}
 .pay-row.cal-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;align-items:start;padding:10px 0}
 .pay-row[hidden]{display:none}
 .pay-row:last-of-type{border-bottom:0}
@@ -563,6 +563,8 @@ nav button.mm{display:flex!important}
 @media (max-width:620px){.hm-head:not(.pay-head) .hm-row{flex-wrap:nowrap;align-items:flex-start;min-height:78px}.hm-head:not(.pay-head) .hm-logo{flex:1 1 auto;min-width:0;gap:6px}.hm-head:not(.pay-head) .hm-emb.hm-img{width:clamp(44px,13vw,60px)}.hm-head:not(.pay-head) .hm-brand{font-size:clamp(17px,5.2vw,26px)}.hm-head:not(.pay-head) .hm-me{max-width:42%;margin-left:auto}}
 html.authed #thm{display:none}
 #bell{width:34px!important;height:34px!important;min-height:34px!important;font-size:15px!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:max(10px,env(safe-area-inset-right,0px))!important;box-shadow:0 2px 6px #0003!important}#bell b{min-width:16px!important;height:16px!important;line-height:16px!important;font-size:10px!important;top:-3px!important;right:-3px!important}
+/* 16.12: бир хил, тиниқ шрифт (Golos Text илованинг ўзида) */
+body{font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}h1{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}h2,.cv-h{font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3}h3{font-size:15px;font-weight:600}.pay-list>h2{font-size:17px;font-weight:600;margin-bottom:6px}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1069,6 +1071,14 @@ function hmCar() {
   const p = v ? vpic(v.id) : null;
   return p ? '<img src="'.concat(B(p.asset), '" alt="BYD Song Plus" class="hm-car">') : HM_CAR ? '<img src="'.concat(HM_CAR, '" alt="BYD Song Plus" class="hm-car">') : '<span class="hm-car hm-carsvg">'.concat(HM_CARSVG, "</span>");
 }
+const HDCL = { "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A": "\u0416\u0430\u0432\u043E\u0431.", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430": "\u0418\u0448\u043E\u043D\u0447.", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A": "\u0422\u0435\u0445\u043A.", "\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F": "\u041B\u0438\u0446.", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430": "\u0413\u0443\u0432\u043E\u04B3.", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430": "\u0422\u043E\u043D\u0438\u0440." };
+function hdcL(l) {
+  l = String(l || "");
+  return HDCL[l] || (l.length > 9 ? l.slice(0, 7) + "." : l);
+}
+function hdcT(s) {
+  return String(s || "").replace(/ кун қолди$/, "\u043A").replace(/ кун$/, "\u043A");
+}
 function hmDrv(h) {
   const ini = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?");
   const C = h.oR.map((r) => {
@@ -1080,10 +1090,10 @@ function hmDrv(h) {
   });
   const card2 = ({ r, d, v, w }) => {
     const ri = [...remOf("v", r.vehicle), ...d ? remOf("d", d.id) : []].sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n);
-    return '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "", '<span class="hdc-r1">').concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), '</b><small><i class="hdc-st" title="\u0410\u043A\u0442\u0438\u0432">\u25CF</i> ').concat(esc(v.name || "\u2014"), '</small></span></span><span class="hdc-plw">').concat(plateH(v.plate, "pin hdc-pl"), "</span>").concat(ri.length ? '<span class="hdc-rm">'.concat(ri.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.t), "</span>")).join(""), "</span>") : "", "</button>");
+    return '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "", '<span class="hdc-r1">').concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), '</b><small><i class="hdc-st" title="\u0410\u043A\u0442\u0438\u0432">\u25CF</i> ').concat(esc(v.name || "\u2014"), '</small></span></span><span class="hdc-plw">').concat(plateH(v.plate, "pin hdc-pl"), "</span>").concat(ri.length ? '<span class="hdc-rm">'.concat(ri.map((x) => '<span class="rm-chip '.concat(x.cls, '" title="').concat(esc(x.l + " \xB7 " + x.t), '">').concat(esc(hdcL(x.l)), " ").concat(esc(hdcT(x.t)), "</span>")).join(""), "</span>") : "", "</button>");
   };
   const R = remAll(), nr = R.filter((x) => x.cls === "r").length, ny = R.length - nr;
-  return '<section class="hdc-box"><div class="hdc-bar"><b>\u{1F6DE} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440</b><button type="button" data-p="drivers">\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u2192</button></div>'.concat(C.length ? '<div class="hdc-grid">'.concat(C.slice(0, 4).map(card2).join(""), "</div>") : empty("\u04B2\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0439\u045E\u049B."), '</section><div class="hm-secs hrm-tile">').concat(B_("remind", "\u{1F514}", "\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", R.length ? [nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430", nr ? "hm-red" : ""), "</div>");
+  return '<section class="hdc-box"><div class="hdc-bar"><b>\u{1F6DE} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440</b><button type="button" data-p="drivers">\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u2192</button></div>'.concat(C.length ? '<div class="hdc-grid">'.concat(C.slice(0, 4).map(card2).join(""), "</div>") : empty("\u04B2\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0439\u045E\u049B."), '</section><div class="hm-secs hrm-tile">').concat(B_("remind", "\u{1F4CB}", "\u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", R.length ? [nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430", nr ? "hm-red" : ""), "</div>");
 }
 function remRow(x) {
   const v = x.kind === "v" ? D.vehicles[x.id] : null, d = v ? null : { ...D.drivers[x.id], id: x.id };
@@ -1091,7 +1101,7 @@ function remRow(x) {
 }
 function remPage() {
   const R = remAll();
-  return hsBack("\u{1F514} \u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440") + '<section class="c hrm-box">'.concat(R.length ? R.map(remRow).join("") : "<p>\u2705 \u04B2\u0430\u043C\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0436\u043E\u0439\u0438\u0434\u0430.</p>", "</section>");
+  return hsBack("\u{1F4CB} \u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438") + '<section class="c hrm-box">'.concat(R.length ? R.map(remRow).join("") : "<p>\u2705 \u04B2\u0430\u043C\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0436\u043E\u0439\u0438\u0434\u0430.</p>", "</section>");
 }
 function homeTop(h) {
   const ini = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), dd = (d) => d ? esc(d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4)) : "";
@@ -2865,7 +2875,7 @@ const pages = {
   vehicles: ["\u0410\u0432\u0442\u043E", cars],
   carlist: ["\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440", carlist],
   drivers: ["\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440", drivers],
-  remind: ["\u{1F514} \u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", () => remPage()],
+  remind: ["\u{1F4CB} \u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", () => remPage()],
   fines: ["\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440", () => "<h1>\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440</h1>".concat(fineBlock(list("vehicles").filter((v) => !v.void)))],
   calendar: ["\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C", calendar],
   reports: ["\u04B2\u0438\u0441\u043E\u0431\u043E\u0442", reports],
@@ -4651,6 +4661,3 @@ let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),2600)},{once:true});
 </script></body></html>
-/* 16.12: бир хил, тиниқ шрифт (Golos Text илованинг ўзида) */
-body{font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}h1{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}h2,.cv-h{font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3}h3{font-size:15px;font-weight:600}.pay-list>h2{font-size:17px;font-weight:600;margin-bottom:6px}
-
