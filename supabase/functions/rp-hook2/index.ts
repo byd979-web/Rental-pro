@@ -6,7 +6,7 @@
 // v14: паспорт / ID келганда «🚗 Ҳайдовчи ёки 🏠 Квартира ижарачиси?» деб сўрайди; квартира бўлса шартномага ёзади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { parseDriverDoc, CAP_HINT } from "./parse.js";
+import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
@@ -204,6 +204,43 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   await say(`👤 <b>Ҳайдовчи ҳужжати ўқилди</b> (${p.kind === "lic" ? "ҳайдовчилик гувоҳномаси" : "паспорт / ID карта"})\n${L}\n\n✅ ${isNew ? "Янги ҳайдовчи қўшилди" : "Ҳайдовчи карточкаси тўлдирилди"} (Ҳайдовчилар)${saved === "new" ? ", расм карточкага сақланди" : saved === "dup" ? ", бу ҳужжат расми карточкада аллақачон бор, қайта сақланмади" : ""}. Бу чек ёки тўлов эмас, ҳисобга ёзилмади.${data.name === "Номи ўқилмади" || !data.name ? "\n⚠️ Исмни ўқий олмадим, иловада тўғрилаб қўйинг." : ""}${p.kind === "lic" && !p.license ? "\n⚠️ Гувоҳнома рақамини ўқий олмадим. Ёруғроқ жойда, ялтирамасдан қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${p.kind === "id" && !p.passport ? "\n⚠️ Паспорт рақамини ўқий олмадим. Ёруғроқ жойда қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${data.phone ? "" : "\nТелефон рақамини иловада киритинг."}${unclearTxt(p)}${who ? "\n📨 Юборган: " + esc(who) : ""}`);
 }
 
+// v18 (16.12): олдин ташланган ҳужжат матнларидан (rp_ocrlog) фақат БЎШ майдонларни тўлдириш.
+// Стандарт ҳолатда фақат рўйхат қайтаради (ким, қайси майдон), ҳеч нарса ёзмайди ва рақамларни қайтармайди.
+// apply:true — бўш майдонлар ёзилади; fix:true — хато ЖШШИР тўғриси билан алмаштирилади (эга алоҳида рухсат берса).
+const RF_LBL: Record<string, string> = { home: "прописка", license: "гувоҳнома рақами", licenseUntil: "гувоҳнома муддати", cat: "тоифа", pinfl: "ЖШШИР", birth: "туғилган сана", passport: "паспорт рақами", passportUntil: "паспорт муддати", issued: "паспорт берилган сана", issuedBy: "паспортни ким берган" };
+async function refillDrivers(apply: boolean, fix: boolean) {
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || "")); if (!uid) return { error: "uid" };
+  const list = await drivers(uid);
+  const { data: logs } = await admin.from("rp_ocrlog").select("id,ts,kind,t2,t1").order("ts", { ascending: true }).limit(2000);
+  const W = new Map<string, { name: string; fill: Set<string>; fix: Set<string>; data: Doc }>();
+  let docs = 0, unmatched = 0, conflict = 0;
+  for (const r of (logs || []) as Doc[]) {
+    if (!/^driverdoc:(lic|id)$/.test(String(r.kind))) continue;
+    docs++;
+    const a = parseDriverDoc(String(r.t2 || "")), b = parseDriverDoc(String(r.t1 || ""));
+    const p: Doc | null = a || b; if (!p) { unmatched++; continue; }
+    if (a && b && a.kind === b.kind) for (const [k, v] of Object.entries(b)) if (v && !p[k] && k !== "unclear") p[k] = v;
+    if (p.pinfl && !pinflOk(p.pinfl, p.birth)) delete p.pinfl;
+    const nm = norm(p.name);
+    const d = list.find((x) => (p.pinfl && x.data.pinfl === p.pinfl) || (p.passport && norm(x.data.passport) === norm(p.passport)) || (p.license && norm(x.data.license) === norm(p.license)) || (nm && norm(x.data.name) === nm)) || (p.name ? list.find((x) => sameName(x.data.name, p.name)) : undefined);
+    if (!d) { unmatched++; continue; }
+    const w = W.get(d.id) || { name: String(d.data.name || ""), fill: new Set<string>(), fix: new Set<string>(), data: { ...d.data } };
+    const cur = w.data;
+    // Бошқа одамнинг ҳужжати бўлса (ЖШШИР ёки туғилган сана бошқа) — ҳеч нарса олинмайди
+    if ((p.birth && cur.birth && p.birth !== cur.birth) || (p.pinfl && cur.pinfl && pinflOk(cur.pinfl, cur.birth) && p.pinfl !== cur.pinfl)) { conflict++; continue; }
+    const val: Doc = p.kind === "lic" ? { license: p.license, licenseUntil: p.until, cat: p.cat, home: p.home, pinfl: p.pinfl, birth: p.birth } : { passport: p.passport, passportUntil: p.until, issued: p.issued, issuedBy: p.issuedBy, pinfl: p.pinfl, birth: p.birth };
+    for (const [k, v] of Object.entries(val)) {
+      if (!v) continue;
+      if (!cur[k]) { cur[k] = v; w.fill.add(k); }
+      else if (k === "pinfl" && !pinflOk(cur.pinfl, cur.birth) && pinflOk(v, cur.birth || p.birth) && !w.fix.has(k)) { w.fix.add(k); if (fix) cur[k] = v; }
+    }
+    W.set(d.id, w);
+  }
+  const out = [...W.entries()].filter(([, w]) => w.fill.size || w.fix.size);
+  if (apply) for (const [id, w] of out) await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data: w.data });
+  return { apply, fix, docs, unmatched, conflict, drivers: out.map(([, w]) => ({ name: w.name, fill: [...w.fill].map((k) => RF_LBL[k] || k), fix: [...w.fix].map((k) => RF_LBL[k] || k) })) };
+}
 // v14: паспорт / ID карта келганда «ҳайдовчи ёки квартира ижарачиси?» деб сўрайди. Жавоб келгунча ҳужжат rp_config да («pend:...») туради.
 const APT_CAP = /квартира|kvartira|ижарачи|ijarachi|арендатор|uy ijara|уй ижара/i;
 const DRV_CAP = /haydovchi|ҳайдовчи|хайдовчи|водител|prava|права|гувоҳнома|гувохнома|guvohnoma/i;
@@ -635,6 +672,7 @@ Deno.serve(async (req) => {
       if (b.job === "balance") return Response.json({ text: await balance(0, { user_id: b.user_id, phone9: b.phone9 }) });
       if (b.job === "alerts") return Response.json(await morningAlerts(!!b.dry));
       if (b.job === "qa") return Response.json({ text: await qaText(String(b.text || "")) });
+      if (b.job === "refill") return Response.json(await refillDrivers(!!b.apply, !!b.fix));
       if (b.job === "parse") return Response.json(parseDriverDoc(String(b.text || ""), !!b.hint));
       if (b.job === "photocap") return Response.json({ photo: isPhotoCap(String(b.text || "")) });
       return Response.json({ error: "job" }, { status: 400 });

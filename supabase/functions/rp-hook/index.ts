@@ -483,6 +483,52 @@ async function attachToCar(uid: string, chat: number, plate: string, compactText
   } catch (e) { console.error("attach", e); return false; }
 }
 
+// v21 (16.12): олдин ташланган техпаспорт матнларидан (rp_ocrlog) фақат БЎШ майдонларни тўлдириш.
+// Стандарт ҳолатда фақат рўйхат (қайси авто, қайси майдон), ҳеч нарса ёзмайди. apply:true — бўш майдонлар ёзилади;
+// fix:true — назорат рақами хато VIN тўғри ўқилгани билан алмаштирилади (эга алоҳида рухсат берса).
+const RV_LBL: Record<string, string> = { vin: "VIN", techpass: "техпаспорт рақами", year: "йили", engine: "двигател рақами", bodyType: "тури", power: "қуввати", fuel: "ёқилғи", seats: "ўринлар", massFull: "тўла вазни", massEmpty: "юксиз вазни", owner: "эгаси", color: "ранги", modelFull: "модели", ownerAddress: "эгасининг манзили", techIssued: "техпаспорт берилган сана", techUntil: "техпаспорт муддати", ownerPinfl: "эгасининг ПИНФЛ/СТИР" };
+async function refillCars(apply: boolean, fix: boolean) {
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || "")); if (!uid) return { error: "uid" };
+  const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
+  const { data: logs } = await admin.from("rp_ocrlog").select("id,ts,tg_id,kind,t2,t1").order("ts", { ascending: true }).limit(2000);
+  const W = new Map<string, { name: string; fill: Set<string>; fix: Set<string>; data: Doc }>();
+  const lastFront = new Map<string, { plate: string; ts: number }>();
+  let docs = 0, unmatched = 0;
+  const put = (v: Doc, vals: Doc) => {
+    const w = W.get(v.id) || { name: `${v.name || ""} ${v.plate || ""}`.trim(), fill: new Set<string>(), fix: new Set<string>(), data: (({ id: _i, ...x }) => ({ ...x }))(v) };
+    for (const [k, x] of Object.entries(vals)) {
+      if (!x) continue;
+      if (k === "vin") { if (!vinCDok(String(x))) continue; if (!w.data.vin) { w.data.vin = x; w.fill.add(k); } else if (!vinCDok(String(w.data.vin).toUpperCase()) && String(w.data.vin).toUpperCase() !== x) { w.fix.add(k); if (fix) w.data.vin = x; } continue; }
+      if (!w.data[k]) { w.data[k] = k === "year" ? String(x) : x; w.fill.add(k); }
+    }
+    W.set(v.id, w);
+  };
+  for (const r of (logs || []) as Doc[]) {
+    const kind = String(r.kind).replace(/^pdf:/, "");
+    if (kind === "techpass") {
+      docs++;
+      const p = parseVehicle(String(r.t2 || "")) || parseVehicle(String(r.t1 || "")) || parseVehicle(String(r.t2 || "") + "\n" + String(r.t1 || ""));
+      const v = p && cars.find((x) => normPlate(x.plate) === normPlate(p.plate));
+      if (!p || !v) { unmatched++; continue; }
+      lastFront.set(String(r.tg_id), { plate: String(v.plate), ts: Date.parse(r.ts) });
+      const vals: Doc = { vin: p.vin, techpass: p.techpass, year: p.year }; for (const k of FRONT_KEYS) vals[k] = p[k];
+      put(v, vals);
+    } else if (kind === "techback") {
+      docs++;
+      const tb = parseTechBack(String(r.t2 || "") + "\n" + String(r.t1 || ""));
+      if (!tb) { unmatched++; continue; }
+      const tpc = normPlate(tb.techpass);
+      let v = cars.find((x) => (tb.vin && String(x.vin || "").toUpperCase() === tb.vin) || (tpc && x.techpass && normPlate(x.techpass) === tpc));
+      if (!v) { const lf = lastFront.get(String(r.tg_id)); if (lf && Date.parse(r.ts) - lf.ts < 90 * 60e3) v = cars.find((x) => x.plate === lf.plate); }
+      if (!v) { unmatched++; continue; }
+      put(v, { vin: tb.vin, techpass: tb.techpass, year: tb.year, bodyType: tb.bodyType, engine: tb.engine, power: tb.power, fuel: tb.fuel, seats: tb.seats, massFull: tb.massFull, massEmpty: tb.massEmpty });
+    }
+  }
+  const out = [...W.entries()].filter(([, w]) => w.fill.size || w.fix.size);
+  if (apply) for (const [id, w] of out) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id, data: w.data });
+  return { apply, fix, docs, unmatched, cars: out.map(([, w]) => ({ name: w.name, fill: [...w.fill].map((k) => RV_LBL[k] || k), fix: [...w.fix].map((k) => RV_LBL[k] || k) })) };
+}
 async function forward(raw: string, secret: string) {
   return await fetch(BOT_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw });
 }
@@ -506,6 +552,7 @@ Deno.serve(async (req) => {
         const a = await tg("setWebhook", { url, secret_token: secret, allowed_updates: info?.result?.allowed_updates?.length ? info.result.allowed_updates : ["message", "callback_query"] });
         return Response.json({ ok: a.ok, url });
       }
+      if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
       return Response.json({ error: "job" }, { status: 400 });
     }
     const secret = await cfg("webhook_secret");

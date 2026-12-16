@@ -17,7 +17,7 @@ execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--mod
 
 // ---- сохта база ----
 const OWNER = '1000', STAFF = '2000', STRANGER = '3000', OUID = 'u-owner', SUID = 'u-staff';
-const T = { rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }, { tg_id: STAFF, role: 'user', shared: true, can_write: true, can_approve: true }], rp_config: [{ key: 'webhook_secret', value: 'S' }], rp_docs: [], rp_ocrlog: [], rp_profiles: [{ tg_id: OWNER, name: 'Test Ega' }, { tg_id: STAFF, name: 'Test Xodim' }] };
+const T = { rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }, { tg_id: STAFF, role: 'user', shared: true, can_write: true, can_approve: true }], rp_config: [{ key: 'webhook_secret', value: 'S' }, { key: 'cron_secret', value: 'C' }], rp_docs: [], rp_ocrlog: [], rp_profiles: [{ tg_id: OWNER, name: 'Test Ega' }, { tg_id: STAFF, name: 'Test Xodim' }] };
 const keyOf = (t, r) => t === 'rp_config' ? r.key : t === 'rp_docs' ? [r.user_id, r.coll, r.id].join('|') : null;
 function q(t) {
   const f = []; let mode = 'select', lim = 0;
@@ -111,6 +111,61 @@ const cnBad = cn.slice(0, 12) + (cn[12] === '3' ? '8' : '3') + cn.slice(13);
 ok(V.findVin('VIN ' + cnBad) === '' && V.vinUnclear('VIN ' + cnBad), 'битта белгиси хато ўқилган хитой VIN ёзилмайди, «аниқ ўқилмади» дейилади');
 ok(V.vinShape(cnBad) && !V.vinOk(cnBad), 'карточкадаги эски VIN ўчирилмайди (шакли тўғри), лекин янги тўғри ўқилгани билан алмаштирилади');
 ok(V.findVin('TEXPASPORT AVTOMOTOTRANSPORT') === '', 'оддий сўз VIN деб олинмайди');
+
+// 6) Олдин ташланган ҳужжатлардан бўш жойларни тўлдириш (ҳайдовчилар): аввал фақат рўйхат, рақам қайтмайди
+const cron = async (job) => { const r = await handler(new Request('https://x/', { method: 'POST', headers: { 'x-cron-secret': 'C' }, body: JSON.stringify(job) })); return await r.json(); };
+T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'drivers');
+T.rp_docs.push({ user_id: OUID, coll: 'drivers', id: 'rf1', data: { name: 'Toldirov Beshinchi', birth: '1993-04-09', pinfl: '123', license: 'AF 0000005', phone: '+998900000005' } });
+T.rp_docs.push({ user_id: OUID, coll: 'drivers', id: 'rf2', data: { name: 'Boshqa Oltinchi', birth: '1988-01-01', home: 'Eski Manzil' } });
+const iso = (m) => new Date(Date.UTC(2026, 11, 16, 8, m)).toISOString();
+T.rp_ocrlog = [
+  { id: 1, ts: iso(0), tg_id: STAFF, kind: 'driverdoc:lic', t2: lic('TOLDIROV', 'BESHINCHI', '09.04.1993', '30904930000055', 'AF 0000005'), t1: '' },
+  { id: 2, ts: iso(1), tg_id: OWNER, kind: 'driverdoc:lic', t2: lic('NOMALUM', 'ODAM', '02.02.1980', '30202800000066', 'AF 0000066'), t1: '' },
+  { id: 3, ts: iso(2), tg_id: OWNER, kind: 'driverdoc:lic', t2: lic('BOSHQA', 'OLTINCHI', '05.05.1975', '30505750000077', 'AF 0000077'), t1: '' },
+];
+const snap = JSON.stringify(T.rp_docs);
+let rf = await cron({ job: 'refill' });
+const r1 = rf.drivers?.find((x) => x.name === 'Toldirov Beshinchi');
+ok(r1 && r1.fill.includes('прописка') && r1.fix.includes('ЖШШИР') && !r1.fill.includes('гувоҳнома рақами'), 'рўйхат: прописка бўш — тўлдирилади, хато ЖШШИР — алоҳида «тузатиш» рўйхатида, бор гувоҳнома тегилмайди');
+ok(rf.unmatched === 1 && rf.conflict === 1 && !rf.drivers.some((x) => x.name === 'Boshqa Oltinchi'), 'бегона ҳужжат уланмади, туғилган санаси бошқа бўлса ҳеч нарса олинмади');
+ok(!/\d{7,}/.test(JSON.stringify(rf)) && JSON.stringify(T.rp_docs) === snap, 'рўйхатда рақамлар йўқ ва базага ҳеч нарса ёзилмади');
+rf = await cron({ job: 'refill', apply: true });
+let t5 = T.rp_docs.find((r) => r.id === 'rf1').data;
+ok(/Toshkent/i.test(t5.home || '') && t5.pinfl === '123' && t5.license === 'AF 0000005' && t5.phone === '+998900000005', '«ёз» буйруғи: фақат бўш жой тўлди, хато ЖШШИР рухсатсиз алмашмади, бошқа маълумот ўзгармади');
+ok(T.rp_docs.find((r) => r.id === 'rf2').data.home === 'Eski Manzil', 'бошқа ҳайдовчининг маълумоти ўзгармади');
+await cron({ job: 'refill', apply: true, fix: true });
+ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'рухсат билан хато ЖШШИР тўғриси билан алмашди');
+
+// 7) Олдин ташланган техпаспортлардан (rp-hook): VIN, двигател; хато VIN рухсатсиз алмашмайди
+{
+  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;');
+  fs.writeFileSync(path.join(tmp, 'hook.ts'), hsrc);
+  execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'hook.ts')]);
+  const prev = handler;
+  await import(pathToFileURL(path.join(tmp, 'hook.js')).href);
+  const hcron = async (job) => { const r = await handler(new Request('https://x/', { method: 'POST', headers: { 'x-cron-secret': 'C' }, body: JSON.stringify(job) })); return await r.json(); };
+  const vinA = mk('LGXCE4CB0N2000011'), vinB = mk('LGXCE4CB0N2000022'), vinOld = cnBad;
+  T.rp_docs.push({ user_id: OUID, coll: 'vehicles', id: 'va', data: { name: 'Byd Song', plate: '01 A 111 AA', year: '2023' } });
+  T.rp_docs.push({ user_id: OUID, coll: 'vehicles', id: 'vb', data: { name: 'Byd Yuan', plate: '01 B 222 BB', vin: vinOld } });
+  const front = (pl, v) => `TEXPASPORT\n${pl}\nVIN ${v}\n2. BYD SONG PLUS\n3. OQ\n4. SINOV EGA`;
+  T.rp_ocrlog = [
+    { id: 11, ts: iso(10), tg_id: STAFF, kind: 'techpass', t2: front('01 A 111 AA', vinA), t1: '' },
+    { id: 12, ts: iso(12), tg_id: STAFF, kind: 'techback', t2: 'DVIGATEL\n14. ABC123456\n16. ELEKTR\nAAF 0000011', t1: '' },
+    { id: 13, ts: iso(14), tg_id: OWNER, kind: 'techpass', t2: front('01 B 222 BB', vinB), t1: '' },
+  ];
+  const s0 = JSON.stringify(T.rp_docs);
+  let hr = await hcron({ job: 'refill' });
+  const ca = hr.cars?.find((x) => /111/.test(x.name)), cb = hr.cars?.find((x) => /222/.test(x.name));
+  ok(ca && ca.fill.includes('VIN') && ca.fill.includes('двигател рақами') && !ca.fill.includes('йили'), 'машиналар рўйхати: бўш VIN ва двигател тўлдирилади, бор йил тегилмайди');
+  ok(cb && cb.fix.includes('VIN') && !cb.fill.includes('VIN'), 'хато VIN алоҳида «тузатиш» рўйхатида');
+  ok(JSON.stringify(T.rp_docs) === s0 && !/[A-Z0-9]{17}/.test(JSON.stringify(hr)), 'рўйхатда VIN йўқ ва базага ҳеч нарса ёзилмади');
+  await hcron({ job: 'refill', apply: true });
+  const va = T.rp_docs.find((r) => r.id === 'va').data, vb = T.rp_docs.find((r) => r.id === 'vb').data;
+  ok(va.vin === vinA && va.engine === 'ABC123456' && va.year === '2023' && vb.vin === vinOld, '«ёз»: бўш жойлар тўлди, хато VIN рухсатсиз алмашмади');
+  await hcron({ job: 'refill', apply: true, fix: true });
+  ok(T.rp_docs.find((r) => r.id === 'vb').data.vin === vinB, 'рухсат билан хато VIN тўғриси билан алмашди');
+  handler = prev;
+}
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `\n${fails} та муаммо` : '\nҲаммаси ўтди');
