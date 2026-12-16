@@ -190,6 +190,12 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await p.click('#app [data-p="fines"]');await p.waitForTimeout(150);
   const fp=await p.evaluate(()=>({page,form:!!document.querySelector('form[data-k="fines"]'),h:(document.querySelector('#app h1')||{}).textContent||''}));
   ok(!fm.onV&&inMenu&&fp.page==='fines'&&fp.form&&/Жарималар/.test(fp.h),W+': жарималар «Объектлар»дан «Яна» менюсидаги ўз саҳифасига кўчди ва очилади');
+  await go('money');await p.evaluate(()=>{PAYF='all';PAYQ='';render()});
+  const pc=await p.evaluate(()=>{const R=[...document.querySelectorAll('.pay-list .pay-row')];const r=R[0];return {n:R.length,closed:R.every(x=>x.tagName==='DETAILS'&&!x.open),h:r?Math.round(r.getBoundingClientRect().height):0,
+   drv:ops().some(o=>o.rental&&D.rentals[o.rental]?.driver&&D.drivers[D.rentals[o.rental].driver])?!!document.querySelector('.pay-list .pay-dimg'):true}});
+  if(pc.n){await p.click('.pay-list .pay-row summary');await p.waitForTimeout(100)}
+  const po=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row');return r?{open:r.open,btn:[...r.querySelectorAll('.pay-btns button')].some(b=>b.getClientRects().length)}:{open:true,btn:true}});
+  ok(pc.n>0&&pc.closed&&pc.h<=64&&pc.drv&&po.open&&po.btn,W+': «Тўловлар тарихи» ихчам: ҳар бир қатор '+pc.h+'px, босса тафсилот ва тугмалар очилади, ҳайдовчи расми бор');
   await go('vehicles');
   const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);return !!b&&!!b.querySelector('.cl-dav')&&b.textContent.includes(D.drivers[r.driver].name)}));
   ok(cld.length>0&&cld.every(Boolean),W+': «Объектлар»да ижарадаги ҳар бир машинада ҳайдовчи исми ва расми бор ('+cld.length+' та)');

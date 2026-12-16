@@ -474,10 +474,12 @@ nav button.mm{display:flex!important}
 .pay-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
 .pay-chip{flex:none;border-radius:999px;padding:7px 13px;min-height:36px;white-space:nowrap}
 .pay-chip.on{background:#2563EB!important;color:#fff!important;border-color:#2563EB!important}
+.pay-chip[data-payf="in"],.pay-chip[data-payf="out"]{font-weight:800;padding:8px 16px}.pay-chip[data-payf="in"].on{background:#16a34a!important;border-color:#16a34a!important}.pay-chip[data-payf="out"].on{background:#dc2626!important;border-color:#dc2626!important}
 .pay-chip .dot,.pay-bd{font-style:normal}
 .pay-chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .dot.gr{background:#22c55e}.dot.re{background:#ef4444}.dot.go{background:#f59e0b}
-.pay-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line,#ffffff1a)}
+.pay-row{display:block;padding:7px 0;border-bottom:1px solid var(--line,#ffffff1a)}.pay-sum{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:9px;align-items:center;list-style:none;cursor:pointer}.pay-sum::-webkit-details-marker{display:none}.pay-sum .pay-av{width:36px;height:36px;font-size:12.5px}.pay-sum .pay-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.pay-sum .pay-m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pay-r{display:flex;align-items:center;gap:6px}.pay-ch{font-style:normal;opacity:.55;transition:transform .15s}.pay-row[open] .pay-ch{transform:rotate(90deg)}.pay-det{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px 45px}.pay-det .pay-btns{justify-content:flex-start}.pay-dimg{width:100%;height:100%;border-radius:50%;object-fit:cover;font-size:12px}
+.pay-row.cal-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;align-items:start;padding:10px 0}
 .pay-row[hidden]{display:none}
 .pay-row:last-of-type{border-bottom:0}
 .pay-av{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#2563EB33;font-weight:700;font-size:14px}
@@ -788,13 +790,17 @@ function payPage() {
   const dC = list("contracts").map((c) => ({ c, ...state(c) })).filter((x) => x.debt), dR = list("rentals").filter((r) => (r.daily || r.to < today) && rdebt(r));
   const nIn = O.filter((o) => o.kind === "in").length, nOut = O.filter((o) => o.kind === "out").length, nDep = h.dR.length + dOps.length, nDebt = dC.length + dR.length;
   const chip = (k, t) => '<button type="button" class="pay-chip'.concat(PAYF === k ? " on" : "", '" data-payf="').concat(k, '">').concat(t, "</button>");
-  const who = (o) => o.rental && D.rentals[o.rental] ? D.rentals[o.rental].tenant : o.contract && D.contracts[o.contract] ? D.contracts[o.contract].tenant : "";
+  const drv = (o) => {
+    const r = o.rental && D.rentals[o.rental], id = r && r.driver;
+    return id && D.drivers[id] ? { ...D.drivers[id], id } : null;
+  };
+  const who = (o) => drv(o) ? drv(o).name : o.rental && D.rentals[o.rental] ? D.rentals[o.rental].tenant : o.contract && D.contracts[o.contract] ? D.contracts[o.contract].tenant : "";
   const obj = (o) => o.vehicle && D.vehicles[o.vehicle] ? vname(o.vehicle) : o.rental && D.rentals[o.rental] ? vname(D.rentals[o.rental].vehicle) : o.property && D.properties[o.property] ? pname(o.property) : o.contract && D.contracts[o.contract] ? pname(D.contracts[o.contract].property) : "";
   const badge = (o) => o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" ? '<em class="pay-bd go">\u0417\u0430\u043B\u043E\u0433</em>' : o.kind === "in" ? '<em class="pay-bd gr">\u041A\u0430\u0441\u0441\u0430\u0433\u0430 \u043A\u0438\u0440\u0438\u043C</em>' : '<em class="pay-bd re">\u0427\u0438\u049B\u0438\u043C</em>';
-  const pr = (av, sgn, t, sub2, amt, cls, bd, btns, txt) => '<div class="pay-row" data-txt="'.concat(esc(String(txt || "").toLowerCase()), '"><span class="pay-av">').concat(av, '<i class="').concat(sgn === "+" ? "gr" : sgn === "\u2212" ? "re" : "go", '">').concat(sgn, '</i></span><span class="pay-m"><b>').concat(t, "</b><small>").concat(sub2, "</small>").concat(bd || "", '</span><span class="pay-r"><b class="').concat(cls, '">').concat(amt, "</b></span>").concat(btns ? '<span class="pay-btns">'.concat(btns, "</span>") : "", "</div>");
+  const pr = (av, sgn, t, sub2, amt, cls, bd, btns, txt, sh) => '<details class="pay-row" data-txt="'.concat(esc(String(txt || "").toLowerCase()), '"><summary class="pay-sum"><span class="pay-av">').concat(av, '<i class="').concat(sgn === "+" ? "gr" : sgn === "\u2212" ? "re" : "go", '">').concat(sgn, '</i></span><span class="pay-m"><b>').concat(t, "</b><small>").concat(sh || sub2, '</small></span><span class="pay-r"><b class="').concat(cls, '">').concat(amt, '</b><i class="pay-ch">\u203A</i></span></summary><div class="pay-det">').concat(bd || "", "<small>").concat(sub2, "</small>").concat(btns ? '<span class="pay-btns">'.concat(btns, "</span>") : "", "</div></details>");
   const opR = (o) => {
-    const w = who(o), ob = obj(o), t = [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type);
-    return pr(w ? ini(w) : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", o.kind === "in" ? "+" : "\u2212", esc(t), esc([o.type, o.method, dd(o.date), o.note].filter(Boolean).join(" \u2022 ")), "".concat(o.kind === "in" ? "+" : "\u2212").concat(money(o.amount, +o.usdRate || rate(o.date))), o.kind === "in" ? "g" : "r", badge(o), (o.kind === "in" ? act("doc", "r:" + o.id, "\u0427\u0435\u043A") + " " : "") + act("fix", o.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + '<button data-void="'.concat(esc(o.id), '">').concat(armed === o.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448", "</button>"), [w, ob, o.type, o.method, o.note, o.date, o.amount].join(" "));
+    const w = who(o), ob = obj(o), dv = drv(o), t = [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type);
+    return pr(dv ? dImg(dv, "pay-dimg") : w ? ini(w) : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", o.kind === "in" ? "+" : "\u2212", esc(t), esc([o.type, o.method, dd(o.date), o.note].filter(Boolean).join(" \u2022 ")), "".concat(o.kind === "in" ? "+" : "\u2212").concat(money(o.amount, +o.usdRate || rate(o.date))), o.kind === "in" ? "g" : "r", badge(o), (o.kind === "in" ? act("doc", "r:" + o.id, "\u0427\u0435\u043A") + " " : "") + act("fix", o.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + '<button data-void="'.concat(esc(o.id), '">').concat(armed === o.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448", "</button>"), [w, ob, o.type, o.method, o.note, o.date, o.amount].join(" "), esc([dd(o.date), o.type].filter(Boolean).join(" \u2022 ")));
   };
   let rows = "", more = 0;
   if (PAYF === "dep") {
