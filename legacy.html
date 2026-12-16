@@ -588,7 +588,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .lnk-v{color:var(--acc,#2563eb);text-decoration:underline dotted;text-underline-offset:3px}
 .av-go{display:block;width:100%;height:100%;border-radius:inherit}
 .dph-go{display:block;margin:0 auto}
-.zoomov{position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center;padding:12px}.zoomov img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}.zoomov .zx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:22px;line-height:44px;padding:0;min-height:0}img.cv-img[data-zoom]{cursor:zoom-in}
+.zoomov{position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center;padding:12px}.zoomov img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}.zoomov .zx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:22px;line-height:44px;padding:0;min-height:0}img:not(.zoomov img){-webkit-touch-callout:none;-webkit-user-drag:none}
 
 .cv-dname{color:#fff;font-weight:700;text-align:center;font-size:13px}
 
@@ -1964,7 +1964,7 @@ function carTop(v, R, photos) {
   const c = R.find(ropen), dp = c ? depSom(c, today) : 0, day2 = (c == null ? void 0 : c.daily) || +v.price || 0, st = c ? "\u0418\u0436\u0430\u0440\u0430\u0434\u0430" : v.status || "\u0411\u045E\u0448", ph = photos && photos[0];
   const tile = (cl, ic, l, val, go) => '<button type="button" class="cv-t '.concat(cl, '" ').concat(go, "><small>").concat(ic, " ").concat(l, "</small><b>").concat(val, "</b></button>");
   const cd = c && c.driver && D.drivers[c.driver] ? { ...D.drivers[c.driver], id: c.driver } : null;
-  return '<section class="cv-hero"><span class="cv-st '.concat(c ? "on" : "", '">\u25CF ').concat(esc(st.toUpperCase()), '</span><div class="cv-pair">').concat(ph ? '<img class="cv-img" src="'.concat(B(ph.asset), '" alt="" data-zoom="').concat(B(ph.asset), '" role="button" tabindex="0">') : '<div class="cv-img cv-ph">\u{1F697}</div>', '<div class="cv-drv">').concat(c ? "".concat(cd ? '<button type="button" class="cv-dbtn" data-dopen="'.concat(esc(cd.id), '">').concat(dImg(cd, "cv-dav"), "</button>") : '<span class="cv-dav drv-ini">'.concat(esc(String(c.tenant || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), "</span>")).concat(cd ? '<button type="button" class="cv-dbtn cv-dname" data-dopen="'.concat(esc(cd.id), '">').concat(esc(cd.name), "</button>") : "<b>".concat(esc(c.tenant || "\u2014"), "</b>"), "<small>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \xB7 ").concat(esc(fdt(rstart(c))), " \u0434\u0430\u043D</small>") : '<span class="cv-dav cv-free">\u2014</span><b>\u0411\u045E\u0448</b><small>\u04B2\u043E\u0437\u0438\u0440 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0439\u045E\u049B</small>', "</div></div><h1>").concat(swatch(v)).concat(esc(v.plate ? v.name : vname(vsel)), "</h1>").concat(plateH(v.plate), '<div class="cv-meta">').concat(carMeta(v)).concat([v.color && "\u0420\u0430\u043D\u0433\u0438: " + esc(v.color), v.year && "\u0419\u0438\u043B\u0438: " + esc(v.year)].filter(Boolean).join(" \xB7 "), "</div>").concat(lastLine(v)).concat(remChips(remOf("v", v.id)), '</section>\n <div class="cv-tiles">').concat(tile("hm-b", "\u{1F697}", "\u041A\u0443\u043D\u0438\u0433\u0430", day2 ? num(day2) + " \u0441\u045E\u043C" : "\u2014", 'data-scroll="cvrent"')).concat(tile("hm-go", "\u{1F512}", "\u0417\u0430\u043B\u043E\u0433", dp ? depLbl(c) : "\u2014", c ? 'data-scroll="cvdep"' : 'data-p="zalog"')).concat(tile("cv-te", "\u23F1", "\u041F\u0440\u043E\u0431\u0435\u0433", +v.mileage ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", 'data-scroll="cvgps"')).concat(tile("cv-or", "\u26FD", "\u0401\u049B\u0438\u043B\u0493\u0438", v.fuel ? esc(v.fuel) : "\u2014", 'data-edit="vehicles:' + esc(v.id) + '"'), "</div>");
+  return '<section class="cv-hero"><span class="cv-st '.concat(c ? "on" : "", '">\u25CF ').concat(esc(st.toUpperCase()), '</span><div class="cv-pair">').concat(ph ? '<img class="cv-img" src="'.concat(B(ph.asset), '" alt="">') : '<div class="cv-img cv-ph">\u{1F697}</div>', '<div class="cv-drv">').concat(c ? "".concat(cd ? '<button type="button" class="cv-dbtn" data-dopen="'.concat(esc(cd.id), '">').concat(dImg(cd, "cv-dav"), "</button>") : '<span class="cv-dav drv-ini">'.concat(esc(String(c.tenant || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), "</span>")).concat(cd ? '<button type="button" class="cv-dbtn cv-dname" data-dopen="'.concat(esc(cd.id), '">').concat(esc(cd.name), "</button>") : "<b>".concat(esc(c.tenant || "\u2014"), "</b>"), "<small>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \xB7 ").concat(esc(fdt(rstart(c))), " \u0434\u0430\u043D</small>") : '<span class="cv-dav cv-free">\u2014</span><b>\u0411\u045E\u0448</b><small>\u04B2\u043E\u0437\u0438\u0440 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0439\u045E\u049B</small>', "</div></div><h1>").concat(swatch(v)).concat(esc(v.plate ? v.name : vname(vsel)), "</h1>").concat(plateH(v.plate), '<div class="cv-meta">').concat(carMeta(v)).concat([v.color && "\u0420\u0430\u043D\u0433\u0438: " + esc(v.color), v.year && "\u0419\u0438\u043B\u0438: " + esc(v.year)].filter(Boolean).join(" \xB7 "), "</div>").concat(lastLine(v)).concat(remChips(remOf("v", v.id)), '</section>\n <div class="cv-tiles">').concat(tile("hm-b", "\u{1F697}", "\u041A\u0443\u043D\u0438\u0433\u0430", day2 ? num(day2) + " \u0441\u045E\u043C" : "\u2014", 'data-scroll="cvrent"')).concat(tile("hm-go", "\u{1F512}", "\u0417\u0430\u043B\u043E\u0433", dp ? depLbl(c) : "\u2014", c ? 'data-scroll="cvdep"' : 'data-p="zalog"')).concat(tile("cv-te", "\u23F1", "\u041F\u0440\u043E\u0431\u0435\u0433", +v.mileage ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", 'data-scroll="cvgps"')).concat(tile("cv-or", "\u26FD", "\u0401\u049B\u0438\u043B\u0493\u0438", v.fuel ? esc(v.fuel) : "\u2014", 'data-edit="vehicles:' + esc(v.id) + '"'), "</div>");
 }
 function cvRentHead(c, dr, nm, ph) {
   const d = rdebt(c), ini = esc(String(nm || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?");
@@ -2104,7 +2104,7 @@ function carCard(v, R) {
 }
 const dphoto = (id) => {
   const ph = fileList("d:" + id).filter((x) => x.kind === "\u0424\u043E\u0442\u043E" && isImg(x))[0];
-  return '<section class="dph">'.concat(ph ? '<button type="button" class="dph-go" data-zoom="'.concat(B(ph.asset), '" aria-label="\u0420\u0430\u0441\u043C\u043D\u0438 \u043A\u0430\u0442\u0442\u0430 \u043E\u0447\u0438\u0448">').concat(STK[ph.asset] ? '<img class="dphoto stk" src="'.concat(STK[ph.asset], '" alt="">') : (stkWant(ph.asset), '<img class="dphoto" src="'.concat(B(ph.asset), '" alt="">')), "</button>") : '<div class="dphoto ph">\u{1F464}</div>', '<div class="carbtn">').concat(upBtn("d:" + id, ph ? "\u{1F5BC} \u0420\u0430\u0441\u043C\u043D\u0438 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448" : "\u{1F5BC} \u0420\u0430\u0441\u043C \u044E\u043A\u043B\u0430\u0448", "\u0424\u043E\u0442\u043E"), "</div></section>");
+  return '<section class="dph">'.concat(ph ? '<button type="button" class="dph-go" data-dopen="'.concat(esc(id), '">').concat(STK[ph.asset] ? '<img class="dphoto stk" src="'.concat(STK[ph.asset], '" alt="" data-zoom="').concat(ph.asset, '">') : (stkWant(ph.asset), '<img class="dphoto" src="'.concat(B(ph.asset), '" alt="">')), "</button>") : '<div class="dphoto ph">\u{1F464}</div>', '<div class="carbtn">').concat(upBtn("d:" + id, ph ? "\u{1F5BC} \u0420\u0430\u0441\u043C\u043D\u0438 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448" : "\u{1F5BC} \u0420\u0430\u0441\u043C \u044E\u043A\u043B\u0430\u0448", "\u0424\u043E\u0442\u043E"), "</div></section>");
 };
 const fileList = (link) => list("documents").filter((d) => !d.void && d.link === link && /^[\w-]+$/.test(d.asset)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 const thumb = (d) => /\.(jpe?g|png|webp)$/i.test(d.name) ? '<img src="'.concat(B(d.asset), '" alt="" class="th">') : '<span class="th pdf">PDF</span>';
@@ -2271,7 +2271,7 @@ async function stkRun() {
 if (window.indexedDB) stkLoad();
 const dImg = (d, cls) => {
   const ph = fileList("d:" + d.id).filter((x) => x.kind === "\u0424\u043E\u0442\u043E" && isImg(x))[0];
-  if (ph && STK[ph.asset]) return '<img class="'.concat(cls, ' stk" src="').concat(STK[ph.asset], '" alt="">');
+  if (ph && STK[ph.asset]) return '<img class="'.concat(cls, ' stk" src="').concat(STK[ph.asset], '" alt="" data-zoom="').concat(ph.asset, '">');
   if (ph) stkWant(ph.asset);
   return ph ? '<img class="'.concat(cls, '" src="').concat(B(ph.asset), '" alt="">') : '<span class="'.concat(cls, ' drv-ini">').concat(esc(String(d.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), "</span>");
 };
@@ -2430,38 +2430,70 @@ document.addEventListener("click", (e) => {
   if (!r || e.target.closest("button,a,input,select,textarea,label,summary")) return;
   drowGo(r);
 });
-const zoomOpen = (u) => {
-  if (!u || document.querySelector(".zoomov")) return;
+const zAsset = (im) => im && (im.dataset.zoom || (/\/rp-files\/[^/]+\/([\w-]+)(?:\?|$)/.exec(im.currentSrc || im.src || "") || [])[1]) || "";
+const zoomOpen = (a) => {
+  if (!a || document.querySelector(".zoomov")) return;
   const o = document.createElement("div");
   o.className = "zoomov";
   o.setAttribute("role", "dialog");
+  o.dataset.asset = a;
   o.innerHTML = '<img alt=""><button type="button" class="zx" aria-label="\u0401\u043F\u0438\u0448">\u2715</button>';
-  o.querySelector("img").src = u;
+  const im = o.querySelector("img");
+  let n = 0;
+  const set = () => {
+    const u = B(a);
+    if (u && !/^data:image\/gif/.test(u)) {
+      im.src = u;
+      return;
+    }
+    im.src = u || "";
+    if (++n < 40 && o.isConnected) setTimeout(set, 300);
+  };
+  set();
   o.addEventListener("click", (ev) => {
     ev.stopPropagation();
     o.remove();
   });
   document.body.appendChild(o);
 };
+let LP = null, LPfired = false;
+const lpStop = () => {
+  if (LP) {
+    clearTimeout(LP.t);
+    LP = null;
+  }
+};
+document.addEventListener("pointerdown", (e) => {
+  LPfired = false;
+  lpStop();
+  const im = e.target.closest && e.target.closest("img");
+  if (!im || im.closest(".zoomov")) return;
+  const a = zAsset(im);
+  if (!a) return;
+  LP = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    LP = null;
+    LPfired = true;
+    zoomOpen(a);
+  }, 1e3) };
+}, { passive: true, capture: true });
+document.addEventListener("pointermove", (e) => {
+  if (LP && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) lpStop();
+}, { passive: true, capture: true });
+["pointerup", "pointercancel", "scroll"].forEach((n) => document.addEventListener(n, lpStop, { passive: true, capture: true }));
 document.addEventListener("click", (e) => {
-  const z = e.target.closest && e.target.closest("[data-zoom]");
-  if (!z) return;
-  e.preventDefault();
-  e.stopPropagation();
-  zoomOpen(z.dataset.zoom);
+  if (LPfired) {
+    LPfired = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
+document.addEventListener("contextmenu", (e) => {
+  const im = e.target.closest && e.target.closest("img");
+  if (im && !im.closest(".zoomov") && zAsset(im)) e.preventDefault();
 }, true);
 document.addEventListener("keydown", (e) => {
   const o = document.querySelector(".zoomov");
-  if (o && e.key === "Escape") {
-    o.remove();
-    return;
-  }
-  if (e.key !== "Enter" && e.key !== " ") return;
-  const z = e.target.matches && e.target.matches("img[data-zoom]") ? e.target : null;
-  if (z) {
-    e.preventDefault();
-    zoomOpen(z.dataset.zoom);
-  }
+  if (o && e.key === "Escape") o.remove();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" && e.key !== " ") return;
