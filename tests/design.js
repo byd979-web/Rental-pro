@@ -14,6 +14,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await go('home');
   const hd=await p.evaluate(()=>({emb:!!document.querySelector('.hm-head .hm-emb'),me:(document.querySelector('.hm-head .hm-mb')||{}).textContent||'',tag:!document.querySelector('.hm-tag')&&!document.querySelector('.hm-sub'),thmTop:getComputedStyle(document.getElementById('thm')).display==='none',car:!!document.querySelector('.hm-occ .hm-car')}));
   ok(hd.emb&&/Тест Эга/.test(hd.me)&&!/Егаси/.test(hd.me)&&hd.tag&&hd.car&&hd.thmTop,W+': бош саҳифа тепасида белги ва исм бор, «Егаси», шиор ва кун/тун тугмаси тепада йўқ');
+  {const bx=await p.evaluate(()=>{const i=document.querySelector('.hm-occ .hm-carbtn>.hm-car');if(!i)return null;const r=i.getBoundingClientRect();return{w:r.width,h:r.height,lab:(document.querySelector('.hm-carbtn')||{}).textContent.trim()}});
+   if(bx){await p.click('.hm-occ .hm-carbtn>.hm-car');await p.waitForTimeout(150);const cl=await p.evaluate(()=>({pg:page,n:document.querySelectorAll('#app [data-vopen2]').length,v:Object.values(D.vehicles).filter(v=>!v.void).length}));
+    let op=false;if(cl.n){const id=await p.evaluate(()=>document.querySelector('#app [data-vopen2]').dataset.vopen2);await p.click('#app [data-vopen2]');await p.waitForTimeout(150);op=await p.evaluate(i=>vsel===i,id)}
+    ok(bx.w>40&&bx.h>=60&&bx.lab===''&&cl.pg==='carlist'&&cl.n===cl.v&&op,W+': бош саҳифадаги машина расмини босса ҳамма машиналар рўйхати очилади, машинани босса карточкаси; расмда ёзув йўқ');
+    await go('home')}else ok(false,W+': бош саҳифада машина расми тугмаси йўқ')}
   ok(await p.evaluate(()=>{const a=document.querySelector('.hm-head .hm-ma');return !!a&&a.getBoundingClientRect().width>=58}),W+': бош саҳифадаги профиль расми каттароқ');
   ok(await p.evaluate(()=>!/Тошкент/.test(document.querySelector('.hm-head').textContent)),W+': бош саҳифа тепасида «Тошкент» йўқ');
   // Профиль расми Telegram'дан: тугма босилса сервер чақирилади ва профиль қайта юкланади

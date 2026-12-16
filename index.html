@@ -481,6 +481,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .rbusy{margin:.2em 0 .7em;padding:.55em .75em;border-radius:12px;background:rgba(255,166,0,.15);font-size:.92em;line-height:1.4}.rbusy button{margin-top:.45em}
 [data-drow]{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.06)}[data-drow]:active{opacity:.75}.drow-go{font-size:1.4em;line-height:1;opacity:.45}
 .bon-card{margin:.5em 0;padding:.7em .85em;border-radius:14px;background:linear-gradient(135deg,rgba(147,51,234,.2),rgba(236,72,153,.16));border:1px solid rgba(147,51,234,.45)}.bon-card b{display:block;font-size:1.1em}.bon-card small{display:block;margin-top:.25em;opacity:.85}.day-acts button{margin:.15em .2em .15em 0}
+.hm-carbtn{all:unset;display:contents}.hm-carbtn>.hm-car{cursor:pointer}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -720,7 +721,9 @@ const HM_EMB=`<svg class="hm-emb" viewBox="0 0 72 60" aria-hidden="true"><defs><
 const HM_CAR='car979.jpg',HM_PLATE='01U979PC';
 const HM_CARSVG='<svg viewBox="0 0 120 64" aria-hidden="true"><defs><linearGradient id="hmc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 44l6-14c2-5 6-8 12-9l18-3c8-1 16 0 23 3l16 8 18 3c6 1 10 5 10 11v6c0 2-2 4-4 4H12c-2 0-4-2-4-4z" fill="url(#hmc)" stroke="#94a3b8" stroke-width="1.5"/><path d="M30 24l14-3c7-1 14 0 20 3l12 7H26z" fill="#1e3a5f" opacity=".75"/><circle cx="30" cy="52" r="9" fill="#1f2937"/><circle cx="30" cy="52" r="4" fill="#cbd5e1"/><circle cx="92" cy="52" r="9" fill="#1f2937"/><circle cx="92" cy="52" r="4" fill="#cbd5e1"/></svg>';
 function hmCar(){const nz=t=>String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,'');const v=Object.values(D.vehicles||{}).find(x=>!x.void&&nz(x.plate)===HM_PLATE);const p=v?vpic(v.id):null;
- return p?`<img src="${B(p.asset)}" alt="BYD Song Plus" class="hm-car">`:HM_CAR?`<img src="${HM_CAR}" alt="BYD Song Plus" class="hm-car">`:`<span class="hm-car hm-carsvg">${HM_CARSVG}</span>`}
+ // v180: расм ўзгармайди, фақат босилади → ҳамма машиналар рўйхати
+ const im=p?`<img src="${B(p.asset)}" alt="BYD Song Plus" class="hm-car">`:HM_CAR?`<img src="${HM_CAR}" alt="BYD Song Plus" class="hm-car">`:`<span class="hm-car hm-carsvg">${HM_CARSVG}</span>`;
+ return `<button type="button" class="hm-carbtn" data-p="carlist" aria-label="Ҳамма машиналар">${im}</button>`}
 const HDCL={'Жавобгарлик':'Жавоб.','Ишончнома':'Ишонч.','Техкўрик':'Техк.','Лицензия':'Лиц.','Гувоҳнома':'Гувоҳ.','Тонировка':'Тонир.'};
 function hdcL(l){l=String(l||'');return HDCL[l]||(l.length>9?l.slice(0,7)+'.':l)}
 function hdcT(s){return String(s||'').replace(/ кун қолди$/,'к').replace(/ кун$/,'к')}
@@ -1019,7 +1022,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v179');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v180');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1873,7 +1876,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v179');
+  const{makePdf}=await import('./pdf.js?v180');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
