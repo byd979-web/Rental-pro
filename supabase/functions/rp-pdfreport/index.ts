@@ -5,6 +5,11 @@ import { buildPdf, fetchFonts } from "./pdfs.ts";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
+// 2-ойдан нарх (иловадаги rtotal билан бир хил, v185): daily2 бўлса, бошланган кундан 1 ой ўтгач кунлик нарх daily2
+const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
+const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
+const rdailyNow = (r: Doc, td: string) => { const s = d2From(r); return s && td >= s ? +r.daily2 : +r.daily || 0; };
+const d2Less = (r: Doc, td: string, n: number, off: number, L: string[] | null, last: string, oD: number) => { const s = d2From(r); if (!s || s > last) return 0; const s2 = s < r.from ? r.from : s; const n2 = Math.round((Date.parse(r.end || td) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1); const off2 = L ? new Set(L.filter((d) => d >= s2 && d <= last)).size : off - Math.floor((n - n2) / 30) * oD; return Math.max(0, n2 - off2) * (r.daily - r.daily2); };
 const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
 const sum = (a: Doc[]) => a.reduce((s, o) => s + (+o.amount || 0), 0);
 const COLLS = ["properties", "contracts", "ops", "settings", "vehicles", "rentals", "drivers", "fines"];
@@ -84,7 +89,7 @@ Deno.serve(async (req) => {
     const rate = k ? rates[k] : 0;
     const isIn = (o: Doc) => o.kind === "in" && o.type !== "Депозит";
     const ropen = (r: Doc) => (r.daily ? !r.end : (r.to || "9") >= T);
-    const rtotal = (r: Doc) => { if (!r.daily) return +r.total || 0; if (r.from > T) return 0; const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const off = Math.floor(n / 30) * (+r.offDays || 0); return Math.max(1, n - off) * r.daily; };
+    const rtotal = (r: Doc) => { if (!r.daily) return +r.total || 0; if (r.from > T) return 0; const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const off = Math.floor(n / 30) * (+r.offDays || 0); const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : T; return Math.max(1, n - off) * r.daily - d2Less(r, T, n, off, null, last, +r.offDays || 0); };
     const vn = (id: string) => { const v = D.vehicles[id]; return v ? `${v.name || [v.brand, v.model].filter(Boolean).join(" ")} ${v.plate || ""}`.trim() : "—"; };
     const vs = vehicles.map((v) => {
       const o = ops.filter((x) => x.vehicle === v.id), op = o.filter((x) => x.date >= from && x.date <= P).sort((a, b) => b.date.localeCompare(a.date));

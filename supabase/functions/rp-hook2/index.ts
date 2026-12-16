@@ -360,6 +360,11 @@ const num = (n: number) => Math.round(n).toLocaleString("ru-RU").replace(/,/g, "
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
 // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
 const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
+// 2-ойдан нарх (иловадаги rtotal билан бир хил, v185): daily2 бўлса, бошланган кундан 1 ой ўтгач кунлик нарх daily2
+const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
+const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
+const rdailyNow = (r: Doc, td: string) => { const s = d2From(r); return s && td >= s ? +r.daily2 : +r.daily || 0; };
+const d2Less = (r: Doc, td: string, n: number, off: number, L: string[] | null, last: string, oD: number) => { const s = d2From(r); if (!s || s > last) return 0; const s2 = s < r.from ? r.from : s; const n2 = Math.round((Date.parse(r.end || td) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1); const off2 = L ? new Set(L.filter((d) => d >= s2 && d <= last)).size : off - Math.floor((n - n2) / 30) * oD; return Math.max(0, n2 - off2) * (r.daily - r.daily2); };
 function rtotal(r: Doc, td: string) {
   if (!r.daily) return +r.total || 0;
   if (r.from > td) return 0;
@@ -367,7 +372,7 @@ function rtotal(r: Doc, td: string) {
   const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null;
   const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : td;
   const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r);
-  return Math.max(L ? 0 : 1, n - off) * r.daily;
+  return Math.max(L ? 0 : 1, n - off) * r.daily - d2Less(r, td, n, off, L, last, offD(r));
 }
 // Ҳайдовчининг пастки тугмалари (доим туради)
 const DKB = { keyboard: [[{ text: "💰 Баланс" }], [{ text: "🚗 Машинани қабул қилдим" }, { text: "↩️ Машинани қайтараман" }]], resize_keyboard: true, is_persistent: true };
@@ -402,7 +407,7 @@ async function balance(chat: number, dry?: Doc, reqMid = 0): Promise<string> {
   const open = R.filter((r: Doc) => !r.end && r.daily);
   const bal = paid - acc - fu;
   const L = [`💰 <b>Балансингиз</b> (${dmy(td)})`, ""];
-  for (const r of open) L.push(`🚗 ${esc(V[r.vehicle]?.plate || "")} · ${dmy(r.from)} дан · ${num(r.daily)} сўм/кун`);
+  for (const r of open) L.push(`🚗 ${esc(V[r.vehicle]?.plate || "")} · ${dmy(r.from)} дан · ${num(rdailyNow(r, today()))} сўм/кун`);
   L.push(`Ижара ҳисобланди: ${num(acc)} сўм`, `Тўладингиз: ${num(paid)} сўм`);
   if (Fi.length) L.push(`Тўланмаган штрафлар: ${Fi.length} та, ${num(fu)} сўм`);
   L.push("", bal < 0 ? `❗ <b>Қарзингиз: ${num(-bal)} сўм</b>` : `✅ <b>Қарзингиз йўқ</b>${bal > 0 ? ` (олдиндан тўланган: ${num(bal)} сўм)` : ""}`);

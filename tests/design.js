@@ -39,6 +39,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    return{manual:['tenant','phone','passport','license'].filter(n=>f.elements[n]).length,req:dr.required,first:dr.options[0].value,noManual:!opts.some(t=>/рўйхатда йўқ/.test(t)),drivers:dr.options.length-1,keep:['from','daily','depositUsd','depositNote','offAllow'].every(n=>f.elements[n]),daily:+d.value,price:+D.vehicles[v2].price}});
   ok(rf&&rf.manual===0&&rf.noManual&&rf.req&&rf.first===''&&rf.drivers>0,W+': ижара формасида ҳайдовчи фақат рўйхатдан, қўлда ёзиш йўқ');
   ok(rf&&rf.keep&&rf.daily===rf.price&&rf.price>0,W+': сана, кунлик тўлов, залог ва дам олиш куни қолди, кунлик тўлов машина нархидан ёзилди');
+  // v185: «2-ойдан кунлик тўлов» ўзи 50 000 кам ёзилади, қўлда ўзгартирилса тегмайди
+  const r2=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');if(!f||!f.elements.daily2)return null;const d=f.elements.daily,d2=f.elements.daily2;const a1=+d2.value===(+d.value>50000?+d.value-50000:0);
+   d.value='400000';d.dispatchEvent(new Event('input',{bubbles:true}));const a2=+d2.value===350000;d2.value='370000';d2.dispatchEvent(new Event('input',{bubbles:true}));d.value='500000';d.dispatchEvent(new Event('input',{bubbles:true}));const a3=+d2.value===370000;
+   delete d2.dataset.hand;d.dispatchEvent(new Event('input',{bubbles:true}));const a4=+d2.value===450000;return{a1,a2,a3,a4,req:d2.required}});
+  ok(r2&&r2.a1&&r2.a2&&r2.a3&&r2.a4&&!r2.req,W+': «2-ойдан кунлик тўлов» ўзи 50 000 кам ёзилади, қўлда ўзгартирилса тегмайди, мажбурий эмас '+JSON.stringify(r2));
   const rb=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');if(!f)return null;const ve=f.elements.vehicle,O=[...ve.options];const isB=o=>/ — банд: /.test(o.textContent);const busy=O.filter(isB),free=O.filter(o=>!isB(o));const order=!busy.length||!free.length||O.indexOf(free[free.length-1])<O.indexOf(busy[0]);const exp=O.filter(o=>rHold(o.value)).length;
    let hint=null,clear=null;if(busy.length){ve.value=busy[0].value;ve.dispatchEvent(new Event('change',{bubbles:true}));const h=f.querySelector('#rbusy');hint=!!h&&!h.hidden&&!!h.querySelector('[data-actnew],[data-aopen]')}
    if(free.length){ve.value=free[0].value;ve.dispatchEvent(new Event('change',{bubbles:true}));clear=f.querySelector('#rbusy').hidden}

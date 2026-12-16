@@ -32,6 +32,17 @@ let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
  const calc=await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));const out=[];const eq=(n,a,b)=>out.push([n,a,b,a===b]);
   eq('offD бўш → 2',offD({offDays:''}),2);eq('offDates аниқ дам кунлари',rtotal({daily:100,from:'2026-11-01',end:'2026-11-11',offDates:['2026-11-03','2026-11-04','2026-11-20']}),800);eq('offDates календарда',rentDays({id:'zz',daily:100,from:'2026-11-01',end:'2026-11-05',offDates:['2026-11-03']}).st['2026-11-03'],'off');eq('offD 0 → 0',offD({offDays:0}),0);
   const d=depCalc({...D.rentals.r4,id:'r4'});eq('эрта қайтариш 3 кун',d.early,d.days<30?1200000:0);
+  // v185: янги ҳайдовчи — 2-ойдан 50 000 кам, ижара битта
+  eq('2-ой нархи: 1 ой 350 000, кейин 300 000',rtotal({daily:350000,daily2:300000,from:'2026-11-03',end:'2027-01-03',offDays:0}),30*350000+31*300000);
+  eq('2-ой нархи йўқ бўлса аввалгидек',rtotal({daily:100,from:'2026-11-01',end:'2026-11-11',offDays:0}),1000);
+  eq('2-ой нархи аниқ санадан',rtotal({daily:500000,daily2:450000,daily2From:'2026-11-06',from:'2026-11-01',end:'2026-11-11',offDays:0}),5*500000+5*450000);
+  eq('2-ой нархи дам кунлари билан',rtotal({daily:350000,daily2:300000,from:'2026-11-03',end:'2027-01-03',offDates:['2026-11-10','2026-12-10']}),29*350000+30*300000);
+  eq('ой охири 31 → 28 феврал',monAdd('2026-01-31'),'2026-02-28');
+  eq('бугунги нарх 1-ойда',rdaily({daily:350000,daily2:300000,from:'2026-11-03'},'2026-12-02'),350000);
+  eq('бугунги нарх 2-ойда',rdaily({daily:350000,daily2:300000,from:'2026-11-03'},'2026-12-03'),300000);
+  {const vid=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void);D.rentals.tA={driver:'dTT',tenant:'T T',vehicle:vid,from:'2026-10-03',end:'2026-11-03',daily:350000,offDays:0,deposit:2400000};D.rentals.tB={driver:'dTT',tenant:'T T',vehicle:vid,from:'2026-11-03',daily:300000,offDays:0,depositUsd:''};
+   const c=depCalc({...D.rentals.tB,id:'tB'});eq('бўлинган ижара: «1 ойдан олдин» йўқ',c.early,0);eq('бўлинган ижара: залог биринчисидан',c.dep,2400000);
+   eq('бўлинган ижара: қарз иккаласидан',c.debt,rdebt({...D.rentals.tA,id:'tA'})+rdebt({...D.rentals.tB,id:'tB'}));delete D.rentals.tA;delete D.rentals.tB}
   eq('шартнома 2 бет',contractPages({...D.rentals.r1,id:'r1'}).length,2);
   return out},DATA);
  for(const [n,a,b2,ok] of calc)ok?0:bad('ҳисоб',n,'кутилган',b2,'чиқди',a);
