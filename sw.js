@@ -2,7 +2,7 @@
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
 const V = 'rp-v172';
 const SHELL = ['./', 'index.html', 'mrz.js', 'report.js', 'notif.js', 'camera.js', 'vdoc.js', 'nav.js', 'lock.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'car979.jpg', 'rent-manzil-emblem.png', 'hm-city.svg', 'hm-house.png', 'vendor/supabase.js', 'vendor/three.module.min.js'];
+  'icon-192.png', 'icon-512.png', 'car979.jpg', 'rent-manzil-emblem.png', 'hm-city.svg', 'hm-house.png', 'fonts/golos-text-latin-400-normal.woff2', 'fonts/golos-text-latin-600-normal.woff2', 'fonts/golos-text-latin-700-normal.woff2', 'fonts/golos-text-cyrillic-400-normal.woff2', 'fonts/golos-text-cyrillic-600-normal.woff2', 'fonts/golos-text-cyrillic-700-normal.woff2', 'fonts/golos-text-cyrillic-ext-400-normal.woff2', 'fonts/golos-text-cyrillic-ext-600-normal.woff2', 'fonts/golos-text-cyrillic-ext-700-normal.woff2', 'vendor/supabase.js', 'vendor/three.module.min.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting()));
 });

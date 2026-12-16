@@ -42,8 +42,18 @@ document.addEventListener('DOMContentLoaded',apply);
 <script src="vendor/supabase.js"></script>
 <script src="backend.js?v138"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/golos-text-cyrillic-ext-400-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/golos-text-cyrillic-ext-600-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/golos-text-cyrillic-ext-700-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/golos-text-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{--bg:#f4f6fa;--card:#fff;--ink:#14213d;--mut:#66728a;--line:#e3e8f0;--navy:#122a54;--sky:#2f9be0;--g:#138a5b;--y:#b7791f;--r:#c9363e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1322;--card:#151f33;--ink:#e8edf7;--mut:#99a6bf;--line:#273450;--navy:#1d3a70;--g:#42c78f;--y:#e5ae4d;--r:#f4757c;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0c1322;--card:#151f33;--ink:#e8edf7;--mut:#99a6bf;--line:#273450;--navy:#1d3a70;--g:#42c78f;--y:#e5ae4d;--r:#f4757c;color-scheme:dark}
@@ -82,7 +92,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .hdc-plw{flex:0 0 100%;display:flex;justify-content:center;min-width:0}.hdc .hdc-pl{margin:2px 0 0;font-size:10.5px;max-width:100%}
 .hdc-w{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;background:#f59e0b;box-shadow:0 0 0 2px var(--bg,#fff)}.hdc-w.r{background:#dc2626}
 .cl-dav{display:inline-grid!important;place-items:center;vertical-align:middle;width:24px;height:24px;border-radius:50%;object-fit:cover;margin:0 4px 0 2px;font-size:9.5px!important;font-weight:800}.cl-dn{color:inherit}
-.hdc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 7px}.hdc-r1{display:flex;align-items:center;gap:6px;min-width:0}.hdc .hdc-av{width:28px;height:28px;font-size:11px;border-color:#22c55e}.hdc-t b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.hdc-t small i.hdc-st{font-style:normal;font-size:10px}.hdc-plw{justify-content:flex-start}.hdc-grid{align-items:start}.hdc-rm{display:flex;flex-wrap:wrap;gap:3px;min-width:0;max-width:100%}.hdc-rm .rm-chip{font-size:9.5px;padding:1px 5px;line-height:1.3;white-space:normal;max-width:100%;overflow-wrap:anywhere;margin:0}
+.hdc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 7px}.hdc-r1{display:flex;align-items:center;gap:6px;min-width:0}.hdc .hdc-av{width:28px;height:28px;font-size:11px;border-color:#22c55e}.hdc-t b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.hdc-t small i.hdc-st{font-style:normal;font-size:10px}.hdc .hdc-plw{flex:none;justify-content:flex-start}.hdc-grid{align-items:start}.hdc-rm{display:flex;flex-wrap:wrap;gap:3px;min-width:0;max-width:100%}.hdc-rm .rm-chip{font-size:9.5px;padding:1px 5px;line-height:1.3;white-space:normal;max-width:100%;overflow-wrap:anywhere;margin:0}
 .hrm-box h2{font-size:15px}
 .hrm{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;color:inherit;text-align:left}
 .hrm-box h2+.hrm{border-top:0}
@@ -667,8 +677,10 @@ function hmCar(){const nz=t=>String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,''
 function hmDrv(h){const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
  const C=h.oR.map(r=>{const d=r.driver&&D.drivers[r.driver]?{...D.drivers[r.driver],id:r.driver}:null,v=D.vehicles[r.vehicle]||{},w=remWorst([...remOf('v',r.vehicle),...(d?remOf('d',d.id):[])]);return{r,d,v,w,o:w==='r'?0:w==='y'?1:2}}).sort((a,b)=>a.o-b.o||String(a.d?.name||a.r.tenant||'').localeCompare(String(b.d?.name||b.r.tenant||'')));
  const card=({r,d,v,w})=>{const ri=[...remOf('v',r.vehicle),...(d?remOf('d',d.id):[])].sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n);return `<button type="button" class="hdc" ${d?`data-dopen="${esc(d.id)}"`:`data-vopen="${esc(r.vehicle)}"`}>${w?`<span class="hdc-w ${w}">!</span>`:''}<span class="hdc-r1">${d?dImg(d,'hdc-av'):`<span class="hdc-av drv-ini">${ini(r.tenant)}</span>`}<span class="hdc-t"><b>${esc(d?.name||r.tenant||'—')}</b><small><i class="hdc-st" title="Актив">●</i> ${esc(v.name||'—')}</small></span></span><span class="hdc-plw">${plateH(v.plate,'pin hdc-pl')}</span>${ri.length?`<span class="hdc-rm">${ri.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.t)}</span>`).join('')}</span>`:''}</button>`};
- const R=remAll(),rrow=x=>{const v=x.kind==='v'?D.vehicles[x.id]:null,d=v?null:{...D.drivers[x.id],id:x.id};return `<button type="button" class="hrm" ${v?`data-vopen="${esc(x.id)}"`:`data-dopen="${esc(x.id)}"`}>${v?vImg(x.id,'hrm-pic'):dImg(d,'hrm-pic hrm-av')}<span class="hrm-t"><b>${esc(v?v.name:d.name)}</b>${v?plateH(v.plate,'pin'):''}<small>${esc(x.l)}</small></span><span class="rm-chip ${x.cls}">${esc(x.t)}</span></button>`};
- return `<section class="hdc-box"><div class="hdc-bar"><b>🛞 Ҳайдовчилар ва машиналар</b><button type="button" data-p="drivers">Барчаси →</button></div>${C.length?`<div class="hdc-grid">${C.slice(0,4).map(card).join('')}</div>`:empty('Ҳозир машина минаётган ҳайдовчи йўқ.')}</section><section class="c hrm-box"><h2>${R.length?'⚠️ Эслатмалар ('+R.length+')':'✅ Ҳамма муддатлар жойида'}</h2>${R.slice(0,6).map(rrow).join('')}${R.length>6?`<button type="button" class="hrm-more" data-p="vehicles">Яна ${R.length-6} та ›</button>`:''}</section>`}
+ const R=remAll(),nr=R.filter(x=>x.cls==='r').length,ny=R.length-nr;
+ return `<section class="hdc-box"><div class="hdc-bar"><b>🛞 Ҳайдовчилар ва машиналар</b><button type="button" data-p="drivers">Барчаси →</button></div>${C.length?`<div class="hdc-grid">${C.slice(0,4).map(card).join('')}</div>`:empty('Ҳозир машина минаётган ҳайдовчи йўқ.')}</section><div class="hm-secs hrm-tile">${B_('remind','🔔','Эслатмалар',R.length?[nr?nr+' та ўтган':'',ny?ny+' та яқин':''].filter(Boolean).join(' · '):'ҳаммаси жойида',nr?'hm-red':'')}</div>`}
+function remRow(x){const v=x.kind==='v'?D.vehicles[x.id]:null,d=v?null:{...D.drivers[x.id],id:x.id};return `<button type="button" class="hrm" ${v?`data-vopen="${esc(x.id)}"`:`data-dopen="${esc(x.id)}"`}>${v?vImg(x.id,'hrm-pic'):dImg(d,'hrm-pic hrm-av')}<span class="hrm-t"><b>${esc(v?v.name:d.name)}</b>${v?plateH(v.plate,'pin'):''}<small>${esc(x.l)}</small></span><span class="rm-chip ${x.cls}">${esc(x.t)}</span></button>`}
+function remPage(){const R=remAll();return hsBack('🔔 Эслатмалар')+`<section class="c hrm-box">${R.length?R.map(remRow).join(''):'<p>✅ Ҳамма муддатлар жойида.</p>'}</section>`}
 function homeTop(h){
  const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'),dd=d=>d?esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)):'';
  const pic=v=>{const p=vpic(v);return p?`<img src="${B(p.asset)}" alt="" class="hm-pic">`:'<span class="hm-pic hm-ph">🚗</span>'};
@@ -1457,6 +1469,7 @@ const pages={
  vehicles:['Авто',cars],
  carlist:['Автомобиллар',carlist],
  drivers:['Ҳайдовчилар',drivers],
+ remind:['🔔 Эслатмалар',()=>remPage()],
  fines:['🚨 Жарималар',()=>`<h1>🚨 Жарималар</h1>${fineBlock(list('vehicles').filter(v=>!v.void))}`],
  calendar:['Календарь',calendar],
  reports:['Ҳисобот',reports],
@@ -2031,3 +2044,6 @@ let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});
 document.addEventListener('rp-authed',()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),2600)},{once:true});
 </script></body></html>
+/* 16.12: бир хил, тиниқ шрифт (Golos Text илованинг ўзида) */
+body{font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}h1{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}h2,.cv-h{font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3}h3{font-size:15px;font-weight:600}.pay-list>h2{font-size:17px;font-weight:600;margin-bottom:6px}
+
