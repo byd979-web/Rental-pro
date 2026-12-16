@@ -27,6 +27,16 @@ jobs:
             node -e "for(const[n,f]of[['ОЛДИН','/tmp/old$w.json'],['ҲОЗИР','/tmp/new$w.json']]){const o=require(f);for(const[k,L]of Object.entries(o.pages))for(const s of L)if(/[Ии]жар|[Тт]опшир|[Шш]артнома/.test(s))console.log(n,'['+k+']',s)}"
 
           done
+      - name: Тугмалар v171 ва ҳозир
+        run: |
+          git fetch -q --depth=1 origin 503b3fd964a857c1c8432d0b691ddf2c0d183dfc || git fetch -q origin main
+          git worktree add -q /tmp/v171 503b3fd964a857c1c8432d0b691ddf2c0d183dfc
+          for w in 390 1280; do
+            node tests/buttons.js /tmp/v171 $w > /tmp/o171_$w.json
+            node tests/buttons.js . $w > /tmp/n171_$w.json
+            echo "== v171 билан, эни $w"
+            node tests/buttons-diff.js /tmp/o171_$w.json /tmp/n171_$w.json || true
+          done
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/check.js
       - run: node tests/zalog.js
