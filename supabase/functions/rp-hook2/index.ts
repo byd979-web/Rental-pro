@@ -25,12 +25,30 @@ async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
 }
-type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean };
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string };
 const SENDER = new AsyncLocalStorage<QCtx>();
-const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false });
+const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false, byName: "" });
+// «Ким ўзгартирди» сатри: ходим ташлаган ҳужжат машина ёки ҳайдовчи карточкасига ёзилса, исми ва вақти қўшилади.
+function qStamp(a: unknown[]) {
+  const c = SENDER.getStore();
+  if (!c?.byName) return;
+  const rows = (Array.isArray(a[0]) ? a[0] : [a[0]]) as Doc[];
+  for (const r of rows) if (r && (r.coll === "vehicles" || r.coll === "drivers") && r.data && typeof r.data === "object") r.data = { ...r.data, lastBy: c.byName, lastAt: Date.now() };
+}
+async function qWho(u: Doc | undefined) {
+  const c = SENDER.getStore();
+  if (!c || !u?.id || u.is_bot) return;
+  try {
+    const id = String(u.id);
+    const { data: al } = await admin.from("rp_allowed").select("note").eq("tg_id", id).maybeSingle();
+    if (!al) return;
+    const { data: p } = await admin.from("rp_profiles").select("name").eq("tg_id", id).maybeSingle();
+    c.byName = String(p?.name || al.note || u.first_name || "").trim().slice(0, 40);
+  } catch { /* */ }
+}
 // v182 (16.12): гуруҳда бот жимжит. Гуруҳга ёзмоқчи бўлган хабарлар йиғилади; ҳужжат сақланмаса ёки бирор жойи
 // ноаниқ бўлса, ўша хабарлар ҳужжатни ташлаган одамга шахсий чатда юборилади. Гуруҳга ҳеч нарса ёзилмайди.
-{ const f0 = admin.from.bind(admin); (admin as Doc).from = (t: string) => { const b: Doc = f0(t); if (t === "rp_docs") for (const k of ["upsert", "insert", "update"]) { const o = b[k].bind(b); b[k] = (...a: unknown[]) => { const c = SENDER.getStore(); if (c) c.saved = true; return o(...a); }; } return b; }; }
+{ const f0 = admin.from.bind(admin); (admin as Doc).from = (t: string) => { const b: Doc = f0(t); if (t === "rp_docs") for (const k of ["upsert", "insert", "update"]) { const o = b[k].bind(b); b[k] = (...a: unknown[]) => { const c = SENDER.getStore(); if (c) c.saved = true; if (k !== "update") qStamp(a); return o(...a); }; } return b; }; }
 async function tg(method: string, body: Doc) {
   const c = SENDER.getStore();
   if (c?.group && body && String(body.chat_id) === c.group) { c.msgs.push({ method, body }); return { ok: true, result: { message_id: 0 } }; }
@@ -720,6 +738,7 @@ async function handle(req: Request): Promise<Response> {
     raw = await req.text();
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
+    await qWho(upd.message?.from || upd.callback_query?.from);
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^ex:(ok|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }

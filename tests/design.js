@@ -285,6 +285,20 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const dr=await p.evaluate(id=>{D.documents=D.documents||{};D.documents.t174={link:'d:'+id,kind:'Фото',name:'s.png',asset:'t174a',ts:1};render();const g=document.querySelector('.dhero .dph-go[data-dopen]');const a=document.querySelector('.dhero .dph a[target]');const v=document.querySelector('.dhero .dhero-r[data-vopen]');const vid=v&&v.dataset.vopen;if(v)v.click();const res={g:!!g&&g.dataset.dopen===id,a:!!a,pg:page,vs:vsel,vid};delete D.documents.t174;return res},cvd[1]);
    ok(dr.g&&!dr.a&&dr.pg==='vehicles'&&dr.vs===dr.vid,W+': ҳайдовчи карточкасида расм профилни очади (файл эмас), машина расми машина профилини очади');}
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
+  // «Ким ўзгартирди» сатри (16.12): қўлда сақланса исм ва вақт ёзилади, GPS/км каби автоматик сақлашда ёзилмайди
+  {await go('drivers');const lb=await p.evaluate(async()=>{const old=db;db=null;try{
+    await save('vehicles','a',{...D.vehicles.a,kmLog:{x:1}},true);const auto=!('lastBy' in D.vehicles.a);
+    await save('drivers','d1',{...D.drivers.d1,note:'test'});const dd=D.drivers.d1;
+    await save('vehicles','b',{...D.vehicles.b,color:'Оқ'});
+    dsel='d1';page='drivers';render();const dl=(document.querySelector('#app .lastby')||{}).textContent||'';
+    dsel='';vsel='b';page='vehicles';render();const vl=(document.querySelector('#app .cv-hero .lastby')||{}).textContent||'';
+    vsel='c';render();const none=!document.querySelector('#app .lastby');
+    return{auto,by:dd.lastBy,at:+dd.lastAt,dl,vl,none}}finally{db=old}});
+   ok(lb.auto,W+': ким ўзгартирди: автоматик сақлашда исм ёзилмади');
+   ok(lb.by==='Тест Эга'&&Math.abs(Date.now()-lb.at)<60000,W+': ким ўзгартирди: қўлда сақланганда исм ва вақт ёзилди');
+   ok(/✏️ Тест Эга, \d\d\.\d\d \d\d:\d\d/.test(lb.dl),W+': ҳайдовчи карточкасида кичик сатр кўринди: '+lb.dl);
+   ok(/Тест Эга/.test(lb.vl),W+': машина карточкасида кичик сатр кўринди: '+lb.vl);
+   ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
  await b.close();srv.close();if(bad){console.log(bad+' та хато');process.exit(1)}console.log('Ҳаммаси ўтди')})().catch(e=>{console.error(e);process.exit(1)});

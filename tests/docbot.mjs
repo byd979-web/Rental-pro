@@ -126,6 +126,7 @@ ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-0
   OCR = lic('GURUHOV', 'BIRINCHI', '01.02.1990', '30102910000011', 'AF 0000011');
   g = await call(gphoto(STAFF, 0));
   ok(toGroup(g).length === 0 && !!drv('Guruhov Birinchi'), 'гуруҳ: гувоҳнома сақланди, гуруҳга ёзилмади');
+  { const gd = T.rp_docs.find((r) => r.coll === 'drivers' && r.data.name === 'Guruhov Birinchi')?.data; ok(gd?.lastBy === 'Test Xodim' && Math.abs(Date.now() - (+gd.lastAt || 0)) < 60000, 'ким ўзгартирди: ҳайдовчи карточкасига ташлаган ходимнинг исми ва вақти ёзилди'); }
   ok(g.some((x) => x.m === 'sendMessage' && String(x.chat_id) === STAFF && /Аниқ ўқилмади/.test(x.text || '')), 'гуруҳ: ноаниқ жой бўлса, ташлаган ходимга шахсий хабар келди');
   OCR = lic('GURUHOV', 'IKKINCHI', '06.04.1986', '30604860000033', 'AF 0000012');
   g = await call(gphoto(OWNER, 0));
@@ -188,6 +189,7 @@ rf = await cron({ job: 'refill', apply: true });
 let t5 = T.rp_docs.find((r) => r.id === 'rf1').data;
 ok(/Toshkent/i.test(t5.home || '') && t5.pinfl === '123' && t5.license === 'AF 0000005' && t5.phone === '+998900000005', '«ёз» буйруғи: фақат бўш жой тўлди, хато ЖШШИР рухсатсиз алмашмади, бошқа маълумот ўзгармади');
 ok(T.rp_docs.find((r) => r.id === 'rf2').data.home === 'Eski Manzil', 'бошқа ҳайдовчининг маълумоти ўзгармади');
+ok(!('lastBy' in t5), 'ким ўзгартирди: автоматик тўлдиришда исм ёзилмади (ҳеч ким ташламаган)');
 await cron({ job: 'refill', apply: true, fix: true });
 ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'рухсат билан хато ЖШШИР тўғриси билан алмашди');
 
@@ -237,6 +239,7 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
   let gs = await call(gphoto(STAFF, 77));
   const ve = T.rp_docs.find((r) => r.coll === 'vehicles' && /555/.test(r.data.plate || ''));
   ok(toGroup(gs).length === 0 && !!ve, 'гуруҳ: техпаспортдан машина очилди, гуруҳга ҳеч нарса ёзилмади');
+  ok(ve?.data?.lastBy === 'Test Xodim' && +ve?.data?.lastAt > 0, 'ким ўзгартирди: машина карточкасига ташлаган ходимнинг исми ёзилди');
   ok(T.rp_config.find((r) => r.key === `topic:${GRP}:77`)?.value === ve?.id, 'гуруҳ: мавзу шу машинага уланди');
   const nDocs = () => T.rp_docs.filter((r) => r.coll === 'documents' && r.data.link === 'v:' + ve?.id).length;
   const before = nDocs();

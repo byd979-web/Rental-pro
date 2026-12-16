@@ -323,7 +323,7 @@ button.cv-t{font:inherit;text-align:left;cursor:pointer;width:100%;display:block
 .cv-hero h1{position:relative;color:#fff;font-size:clamp(20px,6vw,26px);margin:8px 0 2px;padding:0!important;z-index:1}.cv-hero .plate{position:relative;z-index:1}
 .cv-st{position:absolute;left:12px;top:12px;z-index:2;font-size:12.5px;font-weight:800;letter-spacing:.4px;padding:3px 10px;border-radius:999px;background:#ffffff26;color:#e8edf7;border:1px solid #ffffff40}.cv-st.on{background:#15803D;color:#fff;border-color:#4ade80}
 .cv-img{position:relative;z-index:1;display:block;width:min(100%,420px);aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:28px auto 2px;background:#ffffff14}.cv-ph{display:grid;place-items:center;font-size:58px}
-.cv-meta{position:relative;z-index:1;color:#c9d6f0;font-size:14px}.cv-meta .own{color:#c9d6f0}.cv-meta b{color:#fff}.cv-meta *{color:inherit}
+.cv-meta{position:relative;z-index:1;color:#c9d6f0;font-size:14px}.lastby{display:block;font-size:11px;color:var(--mut,#8a8f98);margin:2px 0 4px}.cv-hero .lastby{position:relative;z-index:1;color:#9fb0cf}.cv-meta .own{color:#c9d6f0}.cv-meta b{color:#fff}.cv-meta *{color:inherit}
 .cv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}@media(min-width:640px){.cv-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cv-t{border-radius:14px;padding:9px 11px;color:#fff;border:1px solid #ffffff33;box-shadow:inset 0 1px 0 #ffffff40,0 6px 16px #0000002e;min-width:0}.cv-t small{display:block;color:#fffffff0;font-weight:600;font-size:13px}.cv-t b{font-size:clamp(15px,4.4vw,18px);overflow-wrap:anywhere}
 .cv-te{background:linear-gradient(145deg,#38bdf8,#0e7490)}.cv-or{background:linear-gradient(145deg,#fb923c,#c2410c)}
@@ -1022,7 +1022,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v181');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v182');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1052,7 +1052,7 @@ function carTop(v,R,photos){
  const c=R.find(ropen),dp=c?depSom(c,today):0,day=c?.daily||+v.price||0,st=c?'Ижарада':(v.status||'Бўш'),ph=photos&&photos[0];
  const tile=(cl,ic,l,val,go)=>`<button type="button" class="cv-t ${cl}" ${go}><small>${ic} ${l}</small><b>${val}</b></button>`;
  const cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null;
- return `<section class="cv-hero"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span><div class="cv-pair">${ph?`<img class="cv-img" src="${B(ph.asset)}" alt="">`:'<div class="cv-img cv-ph">🚗</div>'}<div class="cv-drv">${c?`${cd?`<button type="button" class="cv-dbtn" data-dopen="${esc(cd.id)}">${dImg(cd,'cv-dav')}</button>`:`<span class="cv-dav drv-ini">${esc(String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`}${cd?`<button type="button" class="cv-dbtn cv-dname" data-dopen="${esc(cd.id)}">${esc(cd.name)}</button>`:`<b>${esc(c.tenant||'—')}</b>`}<small>Ҳайдовчи · ${esc(fdt(rstart(c)))} дан</small>`:'<span class="cv-dav cv-free">—</span><b>Бўш</b><small>Ҳозир ҳайдовчи йўқ</small>'}</div></div><h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div>${remChips(remOf('v',v.id))}</section>
+ return `<section class="cv-hero"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span><div class="cv-pair">${ph?`<img class="cv-img" src="${B(ph.asset)}" alt="">`:'<div class="cv-img cv-ph">🚗</div>'}<div class="cv-drv">${c?`${cd?`<button type="button" class="cv-dbtn" data-dopen="${esc(cd.id)}">${dImg(cd,'cv-dav')}</button>`:`<span class="cv-dav drv-ini">${esc(String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`}${cd?`<button type="button" class="cv-dbtn cv-dname" data-dopen="${esc(cd.id)}">${esc(cd.name)}</button>`:`<b>${esc(c.tenant||'—')}</b>`}<small>Ҳайдовчи · ${esc(fdt(rstart(c)))} дан</small>`:'<span class="cv-dav cv-free">—</span><b>Бўш</b><small>Ҳозир ҳайдовчи йўқ</small>'}</div></div><h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div>${lastLine(v)}${remChips(remOf('v',v.id))}</section>
  <div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
 }
 function cvRentHead(c,dr,nm,ph){const d=rdebt(c),ini=esc(String(nm||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
@@ -1168,7 +1168,7 @@ function driver(){
  const dcar=cur||last,dpics=`<div class="dpics">${dImg(d,'dpic-d')}${dcar?`<div class="dpic-cw">${vImg(dcar.vehicle,'dpic-v')}<small>${cur?'Ҳозир минмоқда':'Охирги машина'}<br><b>${esc(vname(dcar.vehicle))}</b></small></div>`:''}</div>`;
  const top=`<section class="c dtop"><div class="balbig ${b.bal<0?'r':'g'}">${b.bal<0?'Қарзи ':'Ортиқча '}${num(Math.abs(b.bal))} сўм</div><small>Ижара ${num(b.acc)} · Тўлади ${num(b.paid)}${b.fu?' · Штраф <b class="r">'+num(b.fu)+'</b>':''}</small><p>${cur?`🚗 Ҳозир: <b>${esc(vname(cur.vehicle))}</b> · ${esc(fdt(rstart(cur)))} дан${cur.daily?' · кунига '+num(cur.daily):''}`:last?`🚗 Ҳозир машина минмаяпти · охирги: ${esc(vname(last.vehicle))}, ${esc(fdt(last.from))} → ${esc(fdt(last.end||last.to||''))}`:'🚗 Ҳали ижара олмаган'}</p></section>`;
  const ddue=`<section class="c"><small>📅 Ҳужжат муддатлари</small>${[['Гувоҳнома',d.licenseUntil],['Паспорт / ID',d.passportUntil]].map(([l,x])=>row(l,x?esc(fdt(x)):'киритилмаган',x?dueTag(x):'')).join('')}</section>`;
- const _h=`<p>${act('p','drivers','Орқага')}</p><section class="dhero"><div class="dhero-l">${dphoto(dsel)}</div>${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}</section><h1>${esc(d.name)}</h1><small>${tel(d.phone)}</small>${remChips(remOf('d',d.id))}${top}${ddue}${dnotes(d)}${(()=>{const C=rchains(R);return C.length?card('🚗 Қайси машинани минган ('+C.length+')',C.map(c=>chainRow(c,true).replace('<div class="row">','<div class="row dch-row">'+vImg(c.last.vehicle,'dch-v'))).join('')+`<small>Жами ${C.reduce((a,c)=>a+c.days,0)} кун</small>`):''})()}${calView('d:'+dsel,'📆 Календар')}<details class="c buyd dfull" data-keep="dfull" ${OPEN.dfull?'open':''}><summary><b>📂 Тўлиқ маълумот</b><br><small>Баланс, берган кунлари (${pays.length}), харажатлар (${exs.length}), ҳужжатлар, ижара тарихи · очиш учун босинг</small></summary><div class="two">${balCard(d)}${scoreCard(d)}${R.filter(ropen).map(depCard).join('')}${card('💵 Берган кунлари ('+pays.length+')',pays.map(o=>row(esc(fdt(o.date)),esc([vname(D.rentals[o.rental]?.vehicle||o.vehicle),o.method,o.note].filter(Boolean).join(' · ')),`<b class="g">+${num(o.amount)}</b>`)).join('')||empty('Тўлов йўқ.'))}${card('🧾 Харажатлар (минган даврида, '+exs.length+')',exs.map(o=>row(`<b>${esc(o.type||'Харажат')}</b> · ${esc(fdt(o.date))}`,esc([vname(o.vehicle),o.note].filter(Boolean).join(' · ')),`<b class="r">−${num(o.amount)}</b>`)).join('')||empty('Харажат йўқ.'))}${card('Кимлиги',info+act('edit','drivers:'+dsel,'Таҳрирлаш')+` <button type="button" data-t="drivers" data-void="${esc(dsel)}">${armed===dsel?'Тасдиқлайсизми?':'🗑 Ҳайдовчини ўчириш'}</button>`)}${docsCard('d:'+dsel,DKINDS)}${card('Ижара тарихи',R.map(r=>row(esc(vname(r.vehicle)),esc(r.from+' / '+(r.end||r.to||'давом этмоқда')),money(rtotal(r)),(rdebt(r)?'<span class="r">Қарз '+num(rdebt(r))+'</span>':'Тўланган')+' '+act('edit','rentals:'+r.id,'✏️ Ўзгартириш')+` <button type="button" data-t="rentals" data-void="${esc(r.id)}">${armed===r.id?'Тасдиқлайсизми?':'🗑'}</button>`)).join('')||empty('Ҳали ижара олмаган.'))}</div></details>`;
+ const _h=`<p>${act('p','drivers','Орқага')}</p><section class="dhero"><div class="dhero-l">${dphoto(dsel)}</div>${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}</section><h1>${esc(d.name)}</h1>${lastLine(D.drivers[dsel])}<small>${tel(d.phone)}</small>${remChips(remOf('d',d.id))}${top}${ddue}${dnotes(d)}${(()=>{const C=rchains(R);return C.length?card('🚗 Қайси машинани минган ('+C.length+')',C.map(c=>chainRow(c,true).replace('<div class="row">','<div class="row dch-row">'+vImg(c.last.vehicle,'dch-v'))).join('')+`<small>Жами ${C.reduce((a,c)=>a+c.days,0)} кун</small>`):''})()}${calView('d:'+dsel,'📆 Календар')}<details class="c buyd dfull" data-keep="dfull" ${OPEN.dfull?'open':''}><summary><b>📂 Тўлиқ маълумот</b><br><small>Баланс, берган кунлари (${pays.length}), харажатлар (${exs.length}), ҳужжатлар, ижара тарихи · очиш учун босинг</small></summary><div class="two">${balCard(d)}${scoreCard(d)}${R.filter(ropen).map(depCard).join('')}${card('💵 Берган кунлари ('+pays.length+')',pays.map(o=>row(esc(fdt(o.date)),esc([vname(D.rentals[o.rental]?.vehicle||o.vehicle),o.method,o.note].filter(Boolean).join(' · ')),`<b class="g">+${num(o.amount)}</b>`)).join('')||empty('Тўлов йўқ.'))}${card('🧾 Харажатлар (минган даврида, '+exs.length+')',exs.map(o=>row(`<b>${esc(o.type||'Харажат')}</b> · ${esc(fdt(o.date))}`,esc([vname(o.vehicle),o.note].filter(Boolean).join(' · ')),`<b class="r">−${num(o.amount)}</b>`)).join('')||empty('Харажат йўқ.'))}${card('Кимлиги',info+act('edit','drivers:'+dsel,'Таҳрирлаш')+` <button type="button" data-t="drivers" data-void="${esc(dsel)}">${armed===dsel?'Тасдиқлайсизми?':'🗑 Ҳайдовчини ўчириш'}</button>`)}${docsCard('d:'+dsel,DKINDS)}${card('Ижара тарихи',R.map(r=>row(esc(vname(r.vehicle)),esc(r.from+' / '+(r.end||r.to||'давом этмоқда')),money(rtotal(r)),(rdebt(r)?'<span class="r">Қарз '+num(rdebt(r))+'</span>':'Тўланган')+' '+act('edit','rentals:'+r.id,'✏️ Ўзгартириш')+` <button type="button" data-t="rentals" data-void="${esc(r.id)}">${armed===r.id?'Тасдиқлайсизми?':'🗑'}</button>`)).join('')||empty('Ҳали ижара олмаган.'))}</div></details>`;
  const _m=dImg(d,'drv-mini');
  return _h.replace(/<h2>/g,'<h2>'+_m).replace(/<summary><b>/g,'<summary>'+_m+'<b>');
 }
@@ -1636,7 +1636,10 @@ function render(){
  for(const[k,x]of Object.entries(keep)){const g=$(`#app form[data-k="${k}"]`);if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}}
  document.querySelectorAll('#app form[data-k="rentals"]').forEach(rbusyUpd);
 }
-async function save(t,id,v){
+function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);return String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40)}catch{return ''}}
+function lastLine(x){if(!x||!x.lastBy||!+x.lastAt)return '';const d=new Date(+x.lastAt),p=n=>String(n).padStart(2,'0');return `<small class="lastby">✏️ ${esc(x.lastBy)}, ${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}</small>`}
+async function save(t,id,v,auto){
+ if(!auto&&(t==='vehicles'||t==='drivers')&&v&&typeof v==='object'){const n=myName();if(n)v={...v,lastBy:n,lastAt:Date.now()}}
  if(db)await db.collection(base+t).doc(id).set(v);
  D[t][id]=v;
 }
@@ -1673,7 +1676,7 @@ async function importMileage(file){
    const nm=norm(cn>=0?r[cn]:'');
    const v=V.find(v=>norm(v.plate)&&((key&&(key.includes(norm(v.plate))||norm(v.plate).includes(key)))||(nm&&nm.includes(norm(v.plate)))));
    if(!v){miss.push(String(r[cp>=0?cp:cn]||'').slice(0,20));continue}
-   if(km!==+v.mileage){await save('vehicles',v.id,{...v,mileage:String(km)});n++}
+   if(km!==+v.mileage){await save('vehicles',v.id,{...v,mileage:String(km)},true);n++}
   }
   msg(`Пробег янгиланди: ${n} та машина.${miss.length?' Топилмади: '+miss.slice(0,5).join(', '):''}`,true);render();
  }catch(e){msg('Файлни ўқиб бўлмади. Excel ёки CSV юкланг.')}
@@ -1721,7 +1724,7 @@ async function gpsSync(){
     else if(quiet&&(()=>{const la=+last.latitude,lo=+last.longitude;return la&&lo&&Math.hypot((la-41.3111)*111,(lo-69.2797)*83.5)>45})()){alerts.push(`🧭 ${vname(v.id)}: Тошкентдан ${Math.round(Math.hypot((+last.latitude-41.3111)*111,(+last.longitude-69.2797)*83.5))} км узоқда`)}
     else if(quiet&&v.status==='Ижарада'&&ms.length>3&&mx<3&&(now-new Date(ms[0].deviceTime))>10*3600e3){alerts.push(`⏸ ${vname(v.id)}: ижарада, лекин 10 соатдан кўп жойидан қўзғалмаган`)}
     if(alerts.length&&alerts[alerts.length-1].includes(vname(v.id)))upd.gpsAlertAt=Date.now()}
-   await save('vehicles',v.id,upd);n++;
+   await save('vehicles',v.id,upd,true);n++;
   }
   msg('Километр тўлдирилмоқда… иловани ёпманг',true);const nb=await kmBackfill(g,30,t=>msg(t+'. Иловани ёпманг',true));await odoApply(list('vehicles').filter(v=>!v.void&&v.plate));
   if(alerts.length){const{data:{session}}=await RPDB.sb.auth.getSession();fetch(RP_CONFIG.url+'/functions/v1/rp-glonass',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify({alert:'🛰 GPS огоҳлантириш\n'+alerts.join('\n')})}).catch(()=>{})}
@@ -1757,7 +1760,7 @@ async function kmBackfill(g,max,say){ // odoDate дан кейинги кунл�
  for(const pr of g.pairs){
   const v0=D.vehicles[pr.v.id];if(!v0||!v0.odoDate)continue;
   const kl={...(v0.kmLog||{})};let ch=0;
-  const flush=async()=>{if(!ch)return;const keep=Object.keys(kl).sort().slice(-400),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',pr.v.id,{...D.vehicles[pr.v.id],kmLog:nk});ch=0};
+  const flush=async()=>{if(!ch)return;const keep=Object.keys(kl).sort().slice(-400),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',pr.v.id,{...D.vehicles[pr.v.id],kmLog:nk},true);ch=0};
   const st=(v0.gpsFrom&&v0.gpsFrom<=v0.odoDate)?v0.gpsFrom:null;for(let t=st?tkDay(st).getTime():tkDay(v0.odoDate).getTime()+864e5;;t+=864e5){
    const d=new Date(t+5*36e5).toISOString().slice(0,10);if(d>=today)break;
    if(kl[d]!=null)continue;
@@ -1781,7 +1784,7 @@ async function autoKm(){ // кунига бир марта: охирги 3 ку�
   for(const pr of g.pairs){
    const v=D.vehicles[pr.v.id];if(!v)continue;const kl={...(v.kmLog||{})};let ch=false;
    for(const d of ds){if(kl[d]!=null)continue;const a=tkDay(d),ms=await g.msgs(pr.x,a,new Date(a.getTime()+864e5));kl[d]=Math.round(trackKm(ms)*10)/10;ch=true}
-   if(ch){const keep=Object.keys(kl).sort().slice(-400),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',v.id||pr.v.id,{...v,kmLog:nk})}
+   if(ch){const keep=Object.keys(kl).sort().slice(-400),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',v.id||pr.v.id,{...v,kmLog:nk},true)}
   }
   await kmBackfill(g,12);
   await odoApply(V);
@@ -1807,7 +1810,7 @@ async function gpsLiveTick(){
   if(Date.now()-glSaveAt>10*60e3&&!typing){glSaveAt=Date.now();
    for(const id in GLIVE){const L=GLIVE[id],v=D.vehicles[id];if(!v||L.d!==today||L.saved===L.km+'|'+(L.last&&L.last.deviceTime))continue;
     const u={...v,gpsToday:{d:today,km:L.km,at:new Date(L.at).toISOString()}};if(L.last){u.gpsLat=L.last.latitude;u.gpsLon=L.last.longitude;u.gpsTime=L.last.deviceTime;u.gpsSpeed=L.last.speed}
-    await save('vehicles',id,u);L.saved=L.km+'|'+(L.last&&L.last.deviceTime)}}
+    await save('vehicles',id,u,true);L.saved=L.km+'|'+(L.last&&L.last.deviceTime)}}
  }catch(e){const m=String(e&&e.message||'');if(/ҳуқуқи|уланмаган|аввал киринг|логин/.test(m))glStop=true;glG=null;console.warn('gpsLive',m)}
  finally{glBusy=false}
 }
@@ -1825,7 +1828,7 @@ async function odoApply(V){ // спидометр кўрсаткичи (odoKm, o
   const b=D.vehicles[x.id];if(!b||!b.odoDate||!(+b.odoKm>0))continue;
   const kl=b.kmLog||{},ds=[];for(let t=tkDay(b.odoDate).getTime()+864e5;;t+=864e5){const d=new Date(t+5*36e5).toISOString().slice(0,10);if(d>=today||kl[d]==null)break;ds.push(d)}if(!ds.length)continue;
   const exact=+b.odoKm+ds.reduce((a,d)=>a+(+kl[d]||0),0);
-  await save('vehicles',x.id,{...b,mileage:String(Math.round(exact)),odoKm:Math.round(exact*10)/10,odoDate:ds[ds.length-1]});
+  await save('vehicles',x.id,{...b,mileage:String(Math.round(exact)),odoKm:Math.round(exact*10)/10,odoDate:ds[ds.length-1]},true);
  }
 }
 function pdfAsk(){
@@ -1862,7 +1865,7 @@ async function pdfRun(from,to){
      km.push(trackKm(ms));maxSp.push(Math.max(0,...ms.map(q=>+q.speed||0)));first.push(mv.length?hm(mv[0].deviceTime):'');last.push(mv.length?hm(mv[mv.length-1].deviceTime):'');
     }
    }else days.forEach(()=>{km.push(0);maxSp.push(0);first.push('');last.push('')});
-   if(pr){try{const kl={...(v.kmLog||{})};days.forEach((dd,i)=>{if(dd<today)kl[dd]=Math.round(km[i]*10)/10});const keep=Object.keys(kl).sort().slice(-62),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',v.id,{...v,kmLog:nk})}catch{}}
+   if(pr){try{const kl={...(v.kmLog||{})};days.forEach((dd,i)=>{if(dd<today)kl[dd]=Math.round(km[i]*10)/10});const keep=Object.keys(kl).sort().slice(-62),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',v.id,{...v,kmLog:nk},true)}catch{}}
    const o=O.filter(x=>x.vehicle===v.id),op=o.filter(x=>x.date>=from&&x.date<=to).sort((a,b)=>b.date.localeCompare(a.date));
    const sm=a=>a.reduce((s,x)=>s+(+x.amount||0),0),incAll=sm(o.filter(isIn)),capx=sm(o.filter(x=>x.kind==='out'&&x.capex)),outAll=sm(o.filter(x=>x.kind==='out'&&!x.capex)),buy=+v.buyPrice||0,cost=buy+capx;
    const rr=R.find(r=>r.vehicle===v.id&&r.from<=today&&ropen(r));
@@ -1876,7 +1879,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v181');
+  const{makePdf}=await import('./pdf.js?v182');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -1916,7 +1919,7 @@ async function gpsWeek(){
   const rows=[];
   for(const p of g.pairs){const cells=[];let tot=0;
    for(const d of days){const ms=await g.msgs(p.x,d,new Date(Math.min(d.getTime()+864e5,Date.now())));const k=trackKm(ms);tot+=k;cells.push(k)}
-   try{const kl={...(p.v.kmLog||{})};days.forEach((d,i)=>{const k=new Date(d.getTime()+5*3600e3).toISOString().slice(0,10);if(k<today)kl[k]=Math.round(cells[i]*10)/10});const keep=Object.keys(kl).sort().slice(-62),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',p.v.id,{...p.v,kmLog:nk})}catch{}
+   try{const kl={...(p.v.kmLog||{})};days.forEach((d,i)=>{const k=new Date(d.getTime()+5*3600e3).toISOString().slice(0,10);if(k<today)kl[k]=Math.round(cells[i]*10)/10});const keep=Object.keys(kl).sort().slice(-62),nk={};keep.forEach(x=>nk[x]=kl[x]);await save('vehicles',p.v.id,{...p.v,kmLog:nk},true)}catch{}
    rows.push({v:p.v,cells,tot})}
   const hd=days.map(d=>new Date(d.getTime()+5*3600e3).toISOString().slice(5,10));
   gpsOverlay('7 кунлик пробег (км)',`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th align="left">Машина</th>${hd.map(h=>`<th>${h}</th>`).join('')}<th>Жами</th></tr>${rows.map(r=>`<tr style="border-top:1px solid #ffffff22"><td>${esc(vname(r.v.id))}</td>${r.cells.map(c=>`<td align="right">${c?c.toFixed(0):'–'}</td>`).join('')}<td align="right"><b>${r.tot.toFixed(0)}</b></td></tr>`).join('')}</table>`);
@@ -1981,8 +1984,8 @@ document.addEventListener('click',async e=>{
   return render()}
  if(b.dataset.fix){fix=b.dataset.fix;render();scrollTo(0,0)}
  if(b.dataset.doc){doc=b.dataset.doc;render();scrollTo(0,0)}
- if(b.dataset.restore2&&pendAll){b.disabled=true;try{for(const x of pendAll)await save(...x);pending=null;pendAll=null;msg('Захирадан тўлиқ тикланди.',true);render()}catch{b.disabled=false;msg('Тиклаш тўлиқ бажарилмади. Қайта урининг.')}}
- if(b.dataset.restore&&pending){b.disabled=true;try{for(const x of pending)await save(...x);pending=null;msg('Захирадан тикланди.',true);render()}catch{b.disabled=false;msg('Тиклаш тўлиқ бажарилмади. Қайта урининг.')}}
+ if(b.dataset.restore2&&pendAll){b.disabled=true;try{for(const x of pendAll)await save(...x,true);pending=null;pendAll=null;msg('Захирадан тўлиқ тикланди.',true);render()}catch{b.disabled=false;msg('Тиклаш тўлиқ бажарилмади. Қайта урининг.')}}
+ if(b.dataset.restore&&pending){b.disabled=true;try{for(const x of pending)await save(...x,true);pending=null;msg('Захирадан тикланди.',true);render()}catch{b.disabled=false;msg('Тиклаш тўлиқ бажарилмади. Қайта урининг.')}}
  if(b.dataset.open){doc='';fix='';vsel='';dsel='';edit=null;armed='';sel=b.dataset.open;render();scrollTo(0,0)}
  if(b.dataset.edit){const[k,i]=b.dataset.edit.split(':');edit={k,id:i,ret:{sel,vsel,dsel}};page=k==='rentals'?'vehicles':k;doc='';fix='';sel='';dsel='';vsel='';q='';render();$(`form[data-k="${k}"]`)?.scrollIntoView()}
  if(b.dataset.p){asel='';actNew=null;fix='';doc='';armed='';pending=null;sel='';dsel='';vsel='';edit=null;page=b.dataset.p==='objects'?'vehicles':b.dataset.p;q='';$('#msg').textContent=db?'':$('#msg').textContent;render();scrollTo(0,0)}
