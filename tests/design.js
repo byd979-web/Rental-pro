@@ -34,6 +34,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    return{manual:['tenant','phone','passport','license'].filter(n=>f.elements[n]).length,req:dr.required,first:dr.options[0].value,noManual:!opts.some(t=>/рўйхатда йўқ/.test(t)),drivers:dr.options.length-1,keep:['from','daily','depositUsd','depositNote','offAllow'].every(n=>f.elements[n]),daily:+d.value,price:+D.vehicles[v2].price}});
   ok(rf&&rf.manual===0&&rf.noManual&&rf.req&&rf.first===''&&rf.drivers>0,W+': ижара формасида ҳайдовчи фақат рўйхатдан, қўлда ёзиш йўқ');
   ok(rf&&rf.keep&&rf.daily===rf.price&&rf.price>0,W+': сана, кунлик тўлов, залог ва дам олиш куни қолди, кунлик тўлов машина нархидан ёзилди');
+  const rb=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');if(!f)return null;const ve=f.elements.vehicle,O=[...ve.options];const isB=o=>/ — банд: /.test(o.textContent);const busy=O.filter(isB),free=O.filter(o=>!isB(o));const order=!busy.length||!free.length||O.indexOf(free[free.length-1])<O.indexOf(busy[0]);const exp=O.filter(o=>rHold(o.value)).length;
+   let hint=null,clear=null;if(busy.length){ve.value=busy[0].value;ve.dispatchEvent(new Event('change',{bubbles:true}));const h=f.querySelector('#rbusy');hint=!!h&&!h.hidden&&!!h.querySelector('[data-actnew],[data-aopen]')}
+   if(free.length){ve.value=free[0].value;ve.dispatchEvent(new Event('change',{bubbles:true}));clear=f.querySelector('#rbusy').hidden}
+   return{order,busy:busy.length,exp,hint,clear}});
+  ok(rb&&rb.order&&rb.busy===rb.exp&&rb.hint!==false&&rb.clear!==false,W+': ижара формасида бўш машиналар олдинда, банд машинада ҳайдовчи исми ва «қайтариб олиш» тугмаси');
   // Ҳайдовчилар рўйхати: ҳар бир қаторда чапда юмалоқ расм ёки бош ҳарфлар
   await go('drivers');
   const dv=await p.evaluate(()=>{const ids=Object.keys(D.drivers).filter(i=>!D.drivers[i].void);const id=ids[0];D.documents=D.documents||{};D.documents.tphoto={link:'d:'+id,kind:'Фото',name:'f.jpg',asset:'tphoto1',ts:1};render();
