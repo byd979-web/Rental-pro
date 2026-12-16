@@ -183,11 +183,11 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   if (p.name && (!data.name || data.name === "Номи ўқилмади" || (String(p.name).length > String(data.name).length && String(p.name).toUpperCase().startsWith(String(data.name).toUpperCase())))) data.name = p.name;
   set("birth", p.birth); set("pinfl", p.pinfl);
   if (p.kind === "lic") {
-    set("license", p.license); if (p.until) data.licenseUntil = p.until;
+    set("license", p.license); if (p.until && (!data.licenseUntil || p.until > data.licenseUntil)) data.licenseUntil = p.until; // муддат фақат кейинроғи бўлса алмашади
     if (p.cat) data.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
     set("home", p.home);
     if (p.licIssuer && !String(data.note || "").includes(p.licIssuer)) data.note = [data.note, `Гувоҳномани берган: ${p.licIssuer}`].filter(Boolean).join(". ");
-  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); if (p.until) data.passportUntil = p.until; }
+  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); if (p.until && (!data.passportUntil || p.until > data.passportUntil)) data.passportUntil = p.until; }
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
   const saved = await attach(uid, "d:" + id, p.kind === "lic" ? "Гувоҳнома" : "Паспорт", bytes, mime, p.kind === "lic" ? "front" : String(p.side || ""));
   const L = [

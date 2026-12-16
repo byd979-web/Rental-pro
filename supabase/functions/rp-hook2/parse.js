@@ -79,6 +79,8 @@ export function mrzDigit(str) {
   for (let i = 0; i < str.length; i++) { const c = str[i]; const v = c === "<" ? 0 : /\d/.test(c) ? +c : /[A-Z]/.test(c) ? c.charCodeAt(0) - 55 : -1; if (v < 0) return -1; t += v * W[i % 3]; }
   return t % 10;
 }
+// тақвимда бор санами (31.02, 37-кун ва ҳоказо ўтмайди)
+export const realDate = (d, m, y) => { const D = new Date(Date.UTC(+y, +m - 1, +d)); return D.getUTCFullYear() === +y && D.getUTCMonth() === +m - 1 && D.getUTCDate() === +d; };
 export function parseDriverDoc(raw, hint = false) {
   const U = String(raw || "").replace(/[く«‹]/g, "<").toUpperCase().replace(/[‘’`´ʻʼ]/g, "'");
   const flat = U.replace(/\s+/g, " ");
@@ -95,8 +97,10 @@ export function parseDriverDoc(raw, hint = false) {
   if (licBack) {
     const out = { kind: "licback" };
     const ser = flat.match(/\b([A-Z]{3}) ?(\d{7})\b/); if (ser) out.serial = ser[1] + ser[2];
-    const dts = [...flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)].map((x) => iso(x[1], x[2], x[3])).filter((d) => +d.slice(0, 4) >= 1950 && +d.slice(0, 4) <= 2070).sort();
-    if (dts.length) out.until = dts[dts.length - 1];
+    const dts = [...flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)].filter((x) => realDate(x[1], x[2], x[3])).map((x) => iso(x[1], x[2], x[3])).filter((d) => +d.slice(0, 4) >= 1950 && +d.slice(0, 4) <= 2070).sort();
+    // орқа томонда тоифалар санаси ҳам бор: энг кечки сана бугундан олдин бўлса, бу муддат эмас (тоифа санаси) — олинмайди
+    const today = new Date().toISOString().slice(0, 10);
+    if (dts.length && dts[dts.length - 1] >= today) out.until = dts[dts.length - 1];
     return out;
   }
   if (!kindLic && !kindId) return null;
@@ -127,7 +131,7 @@ export function parseDriverDoc(raw, hint = false) {
   const name = [sur, giv, pat].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   if (name && /^[A-Z' -]{4,70}$/.test(name)) out.name = cap(name);
   const dts = [];
-  for (const x of flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 1930 && y <= 2070 && +x[2] >= 1 && +x[2] <= 12 && +x[1] >= 1 && +x[1] <= 31) dts.push(iso(x[1], x[2], x[3])); }
+  for (const x of flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 1930 && y <= 2070 && realDate(x[1], x[2], x[3])) dts.push(iso(x[1], x[2], x[3])); }
   let mrzDates = null; for (const l of mrzLines) { const m = l.match(/(\d{6})(\d)[MF<](\d{6})(\d)/); const mm = m && mrzDigit(m[1]) === +m[2] && mrzDigit(m[3]) === +m[4] ? [m[0], m[1].slice(0, 2), m[1].slice(2, 4), m[1].slice(4, 6), m[3].slice(0, 2), m[3].slice(2, 4), m[3].slice(4, 6)] : null; if (mm && +mm[2] <= 12 && +mm[3] <= 31 && +mm[5] <= 12 && +mm[6] <= 31) { mrzDates = mm; break; } }
   if (mrzDates) { const yy = +mrzDates[1], by = yy > (new Date().getFullYear() % 100) ? 1900 + yy : 2000 + yy; out.birth = iso(mrzDates[3], mrzDates[2], String(by)); out.until = iso(mrzDates[6], mrzDates[5], String(2000 + +mrzDates[4])); }
   const uniq = [...new Set(dts)].sort();

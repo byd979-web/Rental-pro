@@ -1862,7 +1862,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v180")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v181")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -3762,7 +3762,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v180")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v181")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -4498,7 +4498,7 @@ document.addEventListener("change", async (e) => {
     msg("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u04B3\u0443\u0436\u0436\u0430\u0442\u0438 \u045E\u049B\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
     scrollTo(0, 0);
     try {
-      const { scanVehicleDoc } = await Promise.resolve().then(() => __toESM(require("./vdoc.js?v138")));
+      const { scanVehicleDoc } = await Promise.resolve().then(() => __toESM(require("./vdoc.js?v181")));
       const r = await scanVehicleDoc(file2);
       if (!r) {
         msg("\u04B2\u0443\u0436\u0436\u0430\u0442\u0434\u0430\u043D \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u045E\u049B\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438. \u0420\u0430\u0441\u043C\u043D\u0438 \u0440\u0430\u0432\u0448\u0430\u043D\u0440\u043E\u049B, \u04B3\u0443\u0436\u0436\u0430\u0442 \u0442\u045E\u043B\u0438\u049B \u043A\u0430\u0434\u0440\u0434\u0430 \u043E\u043B\u0438\u043D\u0433 \u0451\u043A\u0438 \u049B\u045E\u043B\u0434\u0430 \u043A\u0438\u0440\u0438\u0442\u0438\u043D\u0433.");
@@ -4517,7 +4517,7 @@ document.addEventListener("change", async (e) => {
       put("vin", r.vin);
       put("techpass", r.techpass);
       pendingVeh.push(file2);
-      msg("\u040E\u049B\u0438\u043B\u0434\u0438: " + [r.name, r.plate, r.year, r.vin].filter(Boolean).join(", ") + ". \u0422\u0435\u043A\u0448\u0438\u0440\u0438\u0431, \u043A\u0435\u0440\u0430\u043A \u0431\u045E\u043B\u0441\u0430 \u0442\u0443\u0437\u0430\u0442\u0438\u043D\u0433, \u043A\u0435\u0439\u0438\u043D \xAB\u0421\u0430\u049B\u043B\u0430\u0448\xBB.", true);
+      msg("\u040E\u049B\u0438\u043B\u0434\u0438: " + [r.name, r.plate, r.year, r.vin].filter(Boolean).join(", ") + "." + (r.vinBad ? " \u26A0\uFE0F VIN \u0430\u043D\u0438\u049B \u045E\u049B\u0438\u043B\u043C\u0430\u0434\u0438, \u0451\u0437\u0438\u043B\u043C\u0430\u0434\u0438: \u0442\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0434\u0430\u043D \u049B\u045E\u043B\u0434\u0430 \u043A\u0438\u0440\u0438\u0442\u0438\u043D\u0433." : "") + " \u0422\u0435\u043A\u0448\u0438\u0440\u0438\u0431, \u043A\u0435\u0440\u0430\u043A \u0431\u045E\u043B\u0441\u0430 \u0442\u0443\u0437\u0430\u0442\u0438\u043D\u0433, \u043A\u0435\u0439\u0438\u043D \xAB\u0421\u0430\u049B\u043B\u0430\u0448\xBB.", true);
     } catch (err) {
       console.error(err);
       msg("\u0421\u043A\u0430\u043D\u0435\u0440\u043B\u0430\u0448 \u0438\u0448\u043B\u0430\u043C\u0430\u0434\u0438: " + (err && err.message || err));

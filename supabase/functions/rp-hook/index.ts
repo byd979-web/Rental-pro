@@ -10,6 +10,9 @@
 // v20: рухсат берилган ходимлар (can_approve) юборган ҳужжат ҳам худди бош админникидек ишланади ва бош ҳисобга ёзилади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { AsyncLocalStorage } from "node:async_hooks";
+// Ҳар бир Telegram хабари учун юборувчи (гуруҳда чат рақами юборувчи эмас)
+const SENDER = new AsyncLocalStorage<{ from: string }>();
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -125,7 +128,7 @@ function parseVehicle(text: string) {
     if (mi >= 0) out.name = cap(toks.slice(mi, mi + 2).filter((t, k) => k === 0 || /^[A-Z0-9-]{1,4}$/.test(t)).join(" "));
   }
   const rest2 = flat.replace(out.plate || "§", "").replace(out.vin || "§", "");
-  const tp = rest2.match(/\b([A-Z]{2,3}) ?(\d{6,7})\b/); if (tp) out.techpass = tp[1] + " " + tp[2];
+  const tp = rest2.match(/\b([A-Z]{3}) ?(\d{7})\b/) || rest2.match(/\b([A-Z]{2}) ?(\d{7})\b/); if (tp) out.techpass = tp[1] + " " + tp[2];
   const isDoc = /TEXPASPORT|TECHPASSPORT|ТЕХПАСПОРТ|ТЕХНИЧЕСКИЙ ПАСПОРТ|VIN|КУЗОВ|KUZOV|TRANSPORT VOSITASI/.test(flat) || /AVTOMOTOTRANSPORT|TRANSPORT VOSITAS|VEHICLE LICEN/.test(flat);
   // Тўлиқ маълумот: 2-модел, 3-ранги, 4-эгаси (Ф.И.Ш.), 5-манзил, 6-берилган/муддат, 8-ПИНФЛ/СТИР
   const mf = firstGood(text, 2, (s) => s.length >= 4 && !LABEL_RE.test(s) && !/^\d/.test(s)); if (mf) out.modelFull = mf;
@@ -150,8 +153,9 @@ function parseTechBack(raw: string) {
   if (!BACK_RE.test(flat)) return null;
   if (/\d ?(СУМ|СЎМ|SO'M)\b/.test(flat)) return null;
   const vin = findVin(flat); const vinBad = !vin && vinUnclear(flat);
-  const tps = [...flat.matchAll(/\b([A-Z]{2,3}) ?(\d{6,7})\b/g)].filter((x) => x[0].replace(/ /g, "") !== vin);
-  const tp = tps.find((x) => x[1].length === 3 && x[2].length === 7) || tps[0];
+  // техпаспорт рақами: 3 ҳарф + 7 рақам (масалан AAF 1234567); бошқа шаклдагиси олинмайди
+  const tps = [...flat.matchAll(/\b([A-Z]{3}) ?(\d{7})\b/g)].filter((x) => x[0].replace(/ /g, "") !== vin && !vin.includes(x[1] + x[2]));
+  const tp = tps[0];
   const techpass = tp ? tp[1] + " " + tp[2] : "";
   const dated = flat.replace(/\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}/g, " ");
   const cy = new Date().getFullYear() + 1;
@@ -291,6 +295,11 @@ async function enhanceVariants(bytes: Uint8Array): Promise<{ bytes: Uint8Array; 
   } catch (e) { console.error("enhance", e); }
   return out;
 }
+// Ким юборгани: хабарни юборган одам (гуруҳда ҳам). Профил бўлмаса ҳеч нарса қўшилмайди.
+async function whoTail(chat: number | string): Promise<string> {
+  const who = SENDER.getStore()?.from || String(chat);
+  try { const { data } = await admin.from("rp_profiles").select("name").eq("tg_id", who).maybeSingle(); const n = String(data?.name || "").trim(); return n ? "\n📨 Юборган: " + esc(n) : ""; } catch { return ""; }
+}
 async function uidOf(tgId: string): Promise<string | null> {
   const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   for (const x of data?.users || []) if (x.email === `tg${tgId}@users.rentalpro.app`) return x.id;
@@ -315,7 +324,7 @@ function fineLine(date: string, amount: number, on: string) {
   return `⚠️ Чегирма муддати ўтган, тўлиқ сумма тўланади: <b>${money(c.base)} сўм</b>`;
 }
 async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>) {
-  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   const live = await userDocs(uid, ["vehicles", "rentals", "fines"]);
   const T = today();
   const date = f.date && f.date <= T ? f.date : T;
@@ -347,7 +356,7 @@ function frontLines(p: Doc): string {
   return L.join("\n");
 }
 async function saveVehicle(uid: string, chat: number, p: Doc) {
-  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   const live = await userDocs(uid, ["vehicles"]);
   const head = `🚗 <b>Техпаспорт ўқилди</b>\nНоми: <b>${esc(p.name || "ўқилмади")}</b>\nРақами: <b>${esc(p.plate)}</b>${p.year ? "\nЙили: " + p.year : ""}${p.vin ? "\nVIN: <code>" + esc(p.vin) + "</code>" + (p.vinWarn ? " ⚠️ техпаспортдан бир солиштириб кўринг" : "") : p.vinUnclear ? "\n⚠️ VIN аниқ ўқилмади, ёзилмади. Аниқроқ расм юборинг ёки иловада қўлда киритинг." : ""}${p.techpass ? "\nТехпаспорт: " + esc(p.techpass) : ""}\n${frontLines(p)}`;
   const extra: Doc = {}; for (const k of FRONT_KEYS) if (p[k]) extra[k] = p[k];
@@ -371,7 +380,7 @@ async function saveVehicle(uid: string, chat: number, p: Doc) {
 }
 const KIND_UZ: Record<string, string> = { insuranceUntil: "Суғурта", inspectionUntil: "Техкўрик", tintUntil: "Тонировка" };
 async function saveSignal(uid: string, chat: number, s: NonNullable<ReturnType<typeof parseSignal>>) {
-  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   const live = await userDocs(uid, ["vehicles"]);
   const v = live("vehicles").find((x) => normPlate(x.plate) === normPlate(s.plate));
   const lines = Object.entries(s.fields).map(([k, d]) => `• ${KIND_UZ[k]}: <b>${dmy(d)}</b>${s.expired.includes(k) ? " (муддати ўтган)" : ""}`).join("\n");
@@ -387,7 +396,7 @@ async function saveSignal(uid: string, chat: number, s: NonNullable<ReturnType<t
 }
 const lev1 = (a: string, b: string) => { if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i + 1), y = b.slice(i + 1); return a.length === b.length ? x === y : a.length > b.length ? x === b.slice(i) : a.slice(i) === y; };
 async function savePolicy(uid: string, chat: number, p: NonNullable<ReturnType<typeof parsePolicy>>, rawText: string) {
-  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   const live = await userDocs(uid, ["vehicles"]);
   const cars = live("vehicles");
   const compact = p.flat.replace(/[^A-Z0-9]/g, "");
@@ -415,7 +424,7 @@ async function lastFrontCar(uid: string, cars: Doc[]): Promise<Doc | undefined> 
 
 // Техпаспортнинг орқа томонини VIN / техпаспорт рақами бўйича автога улаймиз; топилмаса — яқинда юборилган олд томон автосига
 async function saveTechBack(uid: string, chat: number, tb: NonNullable<ReturnType<typeof parseTechBack>>, compact: string, orig: Uint8Array, mime: string) {
-  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
   const tpc = normPlate(tb.techpass);
   let v = cars.find((x) => (tb.vin && vinOk(x.vin) && String(x.vin).toUpperCase() === tb.vin) || (tpc && x.techpass && normPlate(x.techpass) === tpc) || (vinOk(x.vin) && compact.includes(String(x.vin).toUpperCase())) || (tpc && tpc.length >= 8 && x.techpass && compact.includes(normPlate(x.techpass))));
@@ -451,7 +460,7 @@ async function saveTechBack(uid: string, chat: number, tb: NonNullable<ReturnTyp
 }
 // Орқа томондан ҳеч нарса ўқилмаса: расмни яқинда юборилган олд томон автосига сақлаймиз
 async function saveBackNoData(uid: string, chat: number, orig: Uint8Array, mime: string) {
-  const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
+  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   let cars = (await userDocs(uid, ["vehicles"]))("vehicles");
   let v = await lastFrontCar(uid, cars);
   if (!v) { await new Promise((r) => setTimeout(r, 7000)); cars = (await userDocs(uid, ["vehicles"]))("vehicles"); v = await lastFrontCar(uid, cars); }
@@ -540,7 +549,8 @@ function parseAll(t: string) {
   return { fine, sig, pol, veh };
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) => SENDER.run({ from: "" }, () => handle(req)));
+async function handle(req: Request): Promise<Response> {
   try {
     if (req.headers.get("x-cron-secret")) {
       if (req.headers.get("x-cron-secret") !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
@@ -561,6 +571,7 @@ Deno.serve(async (req) => {
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
     const m = upd.message;
+    { const st = SENDER.getStore(); if (st && m?.from?.id) st.from = String(m.from.id); }
     const isPdf = !!m?.document && (m.document.mime_type === "application/pdf" || /\.pdf$/i.test(m.document.file_name || ""));
     const isImg = !!m && (m.photo || isPdf || (m.document && /^image\//.test(m.document.mime_type || "")));
     if (isImg && m.from?.id) {
@@ -634,4 +645,4 @@ Deno.serve(async (req) => {
     console.error("hook", e);
     return new Response("ok");
   }
-});
+}

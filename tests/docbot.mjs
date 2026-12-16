@@ -97,6 +97,23 @@ ok(good && good.passport === 'AB 1234567' && good.birth === '1990-02-01', 'MRZ �
 ok(bad && bad.passport !== 'AB 1234567' && bad.unclear?.includes('passport'), 'MRZ назорат рақами хато: рақам олинмади, «ўқилмади» деб белгиланди');
 ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-02-01') && !pinflOk('70102900000011') && !pinflOk('3010290000001'), 'ЖШШИР текшируви: сана, 1-рақам ва узунлик');
 
+// 4б) Саналар (16.12): йўқ сана олинмайди, ўтган тоифа санаси муддат эмас, эски муддат янгисини босиб кетмайди
+{
+  const { realDate } = await import(pathToFileURL(path.join(fn, 'parse.js')).href);
+  ok(!realDate('37', '08', '2033') && !realDate('30', '02', '2026') && realDate('29', '02', '2024'), 'йўқ сана (37.08, 30.02) сана деб олинмайди');
+  ok(!parseDriverDoc(back)?.until, 'гувоҳнома орқасидаги ўтган тоифа санаси муддат деб олинмайди');
+  ok(!parseDriverDoc(back.replace('10.01.2020', '37.08.2033'))?.until, 'орқа томондаги йўқ сана муддат деб олинмайди');
+  ok(parseDriverDoc(back.replace('10.01.2020', '10.01.2035'))?.until === '2035-01-10', 'орқа томондаги келажакдаги сана муддат бўлиб олинади');
+  const d2 = drv('Sinovov Ikkinchi');
+  d2.data.licenseUntil = '2031-05-05';
+  OCR = lic('SINOVOV', 'IKKINCHI', '05.03.1985', '30503850000022', 'AF 0000002');
+  await call(photo(OWNER));
+  ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2031-05-05', 'карточкадаги кейинроқ муддат олдинроқ сана билан алмашмади');
+  drv('Sinovov Ikkinchi').data.licenseUntil = '2028-01-01';
+  await call(photo(OWNER));
+  ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2030-01-09', 'янги ҳужжатдаги кейинроқ муддат ёзилди');
+}
+
 // 5) VIN назорат рақами (rp-hook): хато ўқилган VIN ёзилмайди
 const hook = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8');
 const seg = hook.slice(hook.indexOf('const VIN_W'), hook.indexOf('// «Byd Byd E2»'));
@@ -111,6 +128,21 @@ const cnBad = cn.slice(0, 12) + (cn[12] === '3' ? '8' : '3') + cn.slice(13);
 ok(V.findVin('VIN ' + cnBad) === '' && V.vinUnclear('VIN ' + cnBad), 'битта белгиси хато ўқилган хитой VIN ёзилмайди, «аниқ ўқилмади» дейилади');
 ok(V.vinShape(cnBad) && !V.vinOk(cnBad), 'карточкадаги эски VIN ўчирилмайди (шакли тўғри), лекин янги тўғри ўқилгани билан алмаштирилади');
 ok(V.findVin('TEXPASPORT AVTOMOTOTRANSPORT') === '', 'оддий сўз VIN деб олинмайди');
+
+// 5б) Иловадаги техпаспорт ўқувчи (vdoc.js): VIN назорат рақами текширилади, хато ўқилгани ёзилмайди
+{
+  const vsrc = fs.readFileSync(path.join(root, 'vdoc.js'), 'utf8').replace(/^import \{remoteText\} from [^\n]+\n/m, 'const remoteText = async () => "";\n');
+  fs.writeFileSync(path.join(tmp, 'vdoc.mjs'), vsrc);
+  const VD = await import(pathToFileURL(path.join(tmp, 'vdoc.mjs')).href);
+  ok(VD.vinCD('LGXCE4CB0N2000001') === V.vinCD('LGXCE4CB0N2000001'), 'илова ва бот VIN назорат рақамини бир хил ҳисоблайди');
+  const okVin = mk('LGXCE4CB0N2000077');
+  const r1 = VD.parseVehicleDoc(`TEXPASPORT\n01 A 777 AA\nVIN ${okVin}\nAAF 0000077`);
+  ok(r1.vin === okVin && !r1.vinBad && r1.techpass === 'AAF 0000077', 'илова: тўғри VIN ва техпаспорт рақами олинди');
+  const r2 = VD.parseVehicleDoc(`TEXPASPORT\n01 A 777 AA\nVIN ${cnBad}`);
+  ok(!r2.vin && r2.vinBad, 'илова: битта белгиси хато хитой VIN ёзилмайди, «аниқ ўқилмади» дейилади');
+  const r3 = VD.parseVehicleDoc(`TEXPASPORT\n01 A 777 AA\nVIN ${okVin}\nAA 123456`);
+  ok(!r3.techpass, 'илова: нотўғри шаклдаги техпаспорт рақами олинмади');
+}
 
 // 6) Олдин ташланган ҳужжатлардан бўш жойларни тўлдириш (ҳайдовчилар): аввал фақат рўйхат, рақам қайтмайди
 const cron = async (job) => { const r = await handler(new Request('https://x/', { method: 'POST', headers: { 'x-cron-secret': 'C' }, body: JSON.stringify(job) })); return await r.json(); };
@@ -164,6 +196,27 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
   ok(va.vin === vinA && va.engine === 'ABC123456' && va.year === '2023' && vb.vin === vinOld, '«ёз»: бўш жойлар тўлди, хато VIN рухсатсиз алмашмади');
   await hcron({ job: 'refill', apply: true, fix: true });
   ok(T.rp_docs.find((r) => r.id === 'vb').data.vin === vinB, 'рухсат билан хато VIN тўғриси билан алмашди');
+  // техпаспорт рақами фақат тўғри шаклда (3 ҳарф + 7 рақам) олинади
+  const vinC = mk('LGXCE4CB0N2000033'), vinD = mk('LGXCE4CB0N2000044');
+  T.rp_docs.push({ user_id: OUID, coll: 'vehicles', id: 'vc', data: { name: 'Byd Han', plate: '01 C 333 CC', vin: vinC } });
+  T.rp_docs.push({ user_id: OUID, coll: 'vehicles', id: 'vd', data: { name: 'Byd Tang', plate: '01 D 444 DD', vin: vinD } });
+  T.rp_ocrlog = [
+    { id: 21, ts: iso(20), tg_id: STAFF, kind: 'techback', t2: `DVIGATEL\nVIN ${vinC}\n14. ABC333333\n16. ELEKTR\nAB 123456`, t1: '' },
+    { id: 22, ts: iso(22), tg_id: STAFF, kind: 'techback', t2: `DVIGATEL\nVIN ${vinD}\n14. ABC444444\n16. ELEKTR\nAAF 0000044`, t1: '' },
+  ];
+  hr = await hcron({ job: 'refill' });
+  const cc = hr.cars?.find((x) => /333/.test(x.name)), cdd = hr.cars?.find((x) => /444/.test(x.name));
+  ok((cc?.fill || []).includes('двигател рақами') && !(cc?.fill || []).includes('техпаспорт рақами') && !(cc?.fix || []).includes('техпаспорт рақами'), 'нотўғри шаклдаги техпаспорт рақами (2 ҳарф + 6 рақам) олинмади');
+  ok((cdd?.fill || []).includes('техпаспорт рақами'), 'тўғри шаклдаги техпаспорт рақами олинди');
+  // гуруҳда: жавоб гуруҳга кетади ва юборган одамнинг исми ёзилади
+  const vinE = mk('LGXCE4CB0N2000055');
+  OCR = front('01 E 555 EE', vinE);
+  const gs = await call({ message: { message_id: 2, from: { id: +STAFF }, chat: { id: -500, type: 'supergroup' }, photo: [{ file_id: 'F9', file_size: 1000 }] } });
+  const gm = gs.filter((x) => x.m === 'sendMessage');
+  ok(gm.length && gm.every((x) => x.chat_id === -500) && gm.some((x) => /📨 Юборган: Test Xodim/.test(x.text || '')), 'гуруҳда: жавоб гуруҳга борди, юборган ходимнинг исми ёзилди');
+  OCR = front('01 F 666 FF', mk('LGXCE4CB0N2000066'));
+  const ps = await call(photo(OWNER));
+  ok(ps.some((x) => x.m === 'sendMessage' && /📨 Юборган: Test Ega/.test(x.text || '')), 'шахсий чатда: эганинг исми ёзилди');
   handler = prev;
 }
 
