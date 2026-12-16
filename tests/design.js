@@ -248,6 +248,10 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    delete STK.tstk1;STKF.tstk1=1;render();const im2=document.querySelector(`.hdc[data-dopen="${id}"] img.hdc-av`);a.orig=!!im2&&!im2.classList.contains('stk');
    delete D.documents.tstk;render();a.ini=!!document.querySelector(`.hdc[data-dopen="${id}"] .hdc-av.drv-ini`);return a});
   ok(stk.stk&&stk.rad==='0px'&&stk.src==='data:image/png'&&stk.orig&&stk.ini,W+': стикер расм бор бўлса фонсиз ва юмалоқ эмас, бўлмаса асл расм, расм йўқ бўлса исм ҳарфлари '+JSON.stringify(stk));
+  const wb=await p.evaluate(()=>{const r={};['','dphoto','cv-dav','dpic-d','hdc-av'].forEach(c=>{const im=document.createElement('img');im.className='stk '+c;document.body.appendChild(im);r[c||'base']=getComputedStyle(im).filter;im.remove()});
+   const mk=tr=>{const c=document.createElement('canvas');c.width=100;c.height=120;const x=c.getContext('2d');if(!tr){x.fillStyle='#ddd';x.fillRect(0,0,100,120)}x.fillStyle='#a76';x.fillRect(25,20,50,90);return c};
+   const t=stkPre(mk(true)),o=stkPre(mk(false));return{r,t:t?String(t).slice(0,14):null,o}});
+  ok(!Object.values(wb.r).some(f=>/255, 255, 255|#fff/i.test(f))&&wb.t==='data:image/png'&&wb.o===null,W+': стикер атрофида оқ чегара йўқ, фонсиз расм қайта кесилмайди '+JSON.stringify(wb));
   if(W===390){const sg=await p.evaluate(async()=>{try{const seg=await stkModel();const c=document.createElement('canvas');c.width=200;c.height=260;const x=c.getContext('2d');x.fillStyle='#8ab';x.fillRect(0,0,200,260);x.fillStyle='#d9a37a';x.beginPath();x.ellipse(100,95,45,58,0,0,7);x.fill();x.fillStyle='#234';x.fillRect(30,160,140,100);
     const out=await stkCut(await stkImg(c.toDataURL()),seg);return{ok:true,out:out===null?'null':String(out).slice(0,22)}}catch(e){return{ok:false,out:String(e)}}});
    ok(sg.ok&&(sg.out==='null'||sg.out.startsWith('data:image/png')),W+': фон олиш дастури ташқи сайтсиз, илованинг ўзидан ишлайди ('+sg.out+')')

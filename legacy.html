@@ -566,8 +566,8 @@ html.authed #thm{display:none}
 /* 16.12: бир хил, тиниқ шрифт (Golos Text илованинг ўзида) */
 body{font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}h1{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}h2,.cv-h{font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3}h3{font-size:15px;font-weight:600}.pay-list>h2{font-size:17px;font-weight:600;margin-bottom:6px}
 /* v173: стикер расм: фонсиз, оқ чизиқли, юмалоқ эмас */
-img.stk{border-radius:0!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 3px #0008)}
-img.stk.cv-dav,img.stk.dpic-d,img.stk.dphoto{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 6px #0008)}
+img.stk{border-radius:0!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #0006)}
+img.stk.cv-dav,img.stk.dpic-d,img.stk.dphoto{filter:drop-shadow(0 4px 6px #0007)}
 .pay-av:has(img.stk),.cv-dbtn:has(img.stk){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-align:middle;width:26px;height:26px;border-radius:50%;object-fit:cover;margin:0 6px 0 0;font-size:10px!important;font-weight:800}
 /* v173: бош саҳифада бир қаторда битта ҳайдовчи, исм тўлиқ кўринади */
@@ -1862,7 +1862,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v182")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v183")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2204,6 +2204,37 @@ async function stkCut(img, seg) {
   o.getContext("2d").drawImage(c, cx, cy, cw, ch, 0, 0, o.width, o.height);
   return o.toDataURL("image/png");
 }
+function stkPre(img) {
+  try {
+    const M = 512, k = Math.min(1, M / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), w = Math.max(1, Math.round((img.naturalWidth || img.width) * k)), h = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(img, 0, 0, w, h);
+    const p = x.getImageData(0, 0, w, h).data;
+    let t = 0, n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const al = p[(yy * w + xx) * 4 + 3];
+      if (al < 20) t++;
+      if (al > 127) {
+        n++;
+        if (xx < x0) x0 = xx;
+        if (xx > x1) x1 = xx;
+        if (yy < y0) y0 = yy;
+        if (yy > y1) y1 = yy;
+      }
+    }
+    if (t / (w * h) < 0.03 || n / (w * h) < 0.06) return null;
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, S = 256, s = Math.min(1, S / Math.max(cw, ch)), o = document.createElement("canvas");
+    o.width = Math.max(1, Math.round(cw * s));
+    o.height = Math.max(1, Math.round(ch * s));
+    o.getContext("2d").drawImage(c, x0, y0, cw, ch, 0, 0, o.width, o.height);
+    return o.toDataURL("image/png");
+  } catch (e) {
+    return null;
+  }
+}
 async function stkRun() {
   if (stkBusy) return;
   stkBusy = true;
@@ -2216,8 +2247,8 @@ async function stkRun() {
           STKF[id] = 1;
           continue;
         }
-        const seg = await stkModel();
-        const out = await stkCut(await stkImg(src), seg);
+        const im = await stkImg(src);
+        const out = stkPre(im) || await stkCut(im, await stkModel());
         if (out) {
           STK[id] = out;
           stkPut(id, out);
@@ -3780,7 +3811,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v182")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v183")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");

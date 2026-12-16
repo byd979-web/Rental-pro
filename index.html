@@ -447,8 +447,8 @@ html.authed #thm{display:none}
 /* 16.12: бир хил, тиниқ шрифт (Golos Text илованинг ўзида) */
 body{font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}h1{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}h2,.cv-h{font-size:17px;font-weight:600;letter-spacing:-.005em;line-height:1.3}h3{font-size:15px;font-weight:600}.pay-list>h2{font-size:17px;font-weight:600;margin-bottom:6px}
 /* v173: стикер расм: фонсиз, оқ чизиқли, юмалоқ эмас */
-img.stk{border-radius:0!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 3px #0008)}
-img.stk.cv-dav,img.stk.dpic-d,img.stk.dphoto{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 6px #0008)}
+img.stk{border-radius:0!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #0006)}
+img.stk.cv-dav,img.stk.dpic-d,img.stk.dphoto{filter:drop-shadow(0 4px 6px #0007)}
 .pay-av:has(img.stk),.cv-dbtn:has(img.stk){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-align:middle;width:26px;height:26px;border-radius:50%;object-fit:cover;margin:0 6px 0 0;font-size:10px!important;font-weight:800}
 /* v173: бош саҳифада бир қаторда битта ҳайдовчи, исм тўлиқ кўринади */
@@ -1022,7 +1022,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v182');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v183');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1142,7 +1142,11 @@ async function stkCut(img,seg){const M=512,k=Math.min(1,M/Math.max(img.naturalWi
  x.putImageData(D_,0,0);const pad=Math.round(Math.max(x1-x0,y1-y0)*.04),cx=Math.max(0,x0-pad),cy=Math.max(0,y0-pad),cw=Math.min(w,x1+pad+1)-cx,ch=Math.min(h,y1+pad+1)-cy;
  const S=256,s=Math.min(1,S/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));o.getContext('2d').drawImage(c,cx,cy,cw,ch,0,0,o.width,o.height);
  return o.toDataURL('image/png')}
-async function stkRun(){if(stkBusy)return;stkBusy=true;try{while(stkQ.length){const id=stkQ.shift();try{const src=await window.assetData(id);if(!src){STKF[id]=1;continue}const seg=await stkModel();const out=await stkCut(await stkImg(src),seg);if(out){STK[id]=out;stkPut(id,out);clearTimeout(stkRT);stkRT=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},300)}else STKF[id]=1}catch(e){STKF[id]=1;console.warn('stk',e)}}}finally{stkBusy=false}}
+function stkPre(img){try{const M=512,k=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const p=x.getImageData(0,0,w,h).data;
+ let t=0,n=0,x0=w,y0=h,x1=0,y1=0;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const al=p[(yy*w+xx)*4+3];if(al<20)t++;if(al>127){n++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
+ if(t/(w*h)<.03||n/(w*h)<.06)return null;const cw=x1-x0+1,ch=y1-y0+1,S=256,s=Math.min(1,S/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png')}catch(e){return null}}
+async function stkRun(){if(stkBusy)return;stkBusy=true;try{while(stkQ.length){const id=stkQ.shift();try{const src=await window.assetData(id);if(!src){STKF[id]=1;continue}const im=await stkImg(src);const out=stkPre(im)||await stkCut(im,await stkModel());if(out){STK[id]=out;stkPut(id,out);clearTimeout(stkRT);stkRT=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},300)}else STKF[id]=1}catch(e){STKF[id]=1;console.warn('stk',e)}}}finally{stkBusy=false}}
 if(window.indexedDB)stkLoad();
 const dImg=(d,cls)=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return `<img class="${cls} stk" src="${STK[ph.asset]}" alt="">`;if(ph)stkWant(ph.asset);return ph?`<img class="${cls}" src="${B(ph.asset)}" alt="">`:`<span class="${cls} drv-ini">${esc(String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`};
 const vImg=(vid,cls)=>{const ph=vid?vpic(vid):null;return ph?`<img class="${cls}" src="${B(ph.asset)}" alt="">`:`<span class="${cls} vimg-ph">🚗</span>`};
@@ -1879,7 +1883,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v182');
+  const{makePdf}=await import('./pdf.js?v183');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
