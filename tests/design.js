@@ -242,6 +242,24 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await go('drivers');
   const ch=await p.evaluate(()=>document.querySelectorAll('#app .row .lst-dav').length);
   ok(ch>0,W+': «Ким қайси машинани минган» рўйхатида ҳайдовчи расми ('+ch+')');
+  // v174: қарзлар, карточкалар ва давлат рақамидан профилга ўтиш
+  await go('debts');
+  const db1=await p.evaluate(()=>{const R=list('rentals').filter(r=>(r.daily||r.to<today)&&rdebt(r));const want=R.length,wd=R.filter(r=>r.driver&&D.drivers[r.driver]).length;const v=document.querySelectorAll('#app .lnk-v[data-vopen]').length,d=document.querySelectorAll('#app .lnk-d[data-dopen]').length;const b=document.querySelector('#app .lnk-d[data-dopen]');const id=b&&b.dataset.dopen;if(b)b.click();return{want,wd,v,d,id,pg:page,ds:dsel}});
+  ok(db1.v===db1.want&&db1.d===db1.wd&&(!db1.id||(db1.pg==='drivers'&&db1.ds===db1.id)),W+': «Қарздорлик»да ҳайдовчини боссангиз профили очилади ('+db1.d+'/'+db1.wd+')');
+  await go('debts');
+  const db2=await p.evaluate(()=>{const b=document.querySelector('#app .lnk-v[data-vopen]');if(!b)return{none:true};const id=b.dataset.vopen;b.click();return{id,pg:page,vs:vsel}});
+  ok(db2.none||(db2.pg==='vehicles'&&db2.vs===db2.id),W+': «Қарздорлик»да машинани боссангиз машина профили очилади');
+  await go('money');
+  const db3=await p.evaluate(()=>{PAYF='debt';render();const av=document.querySelectorAll('.pay-list .av-go[data-dopen]').length,vb=document.querySelectorAll('.pay-list .pay-det [data-vopen]').length,R=list('rentals').filter(r=>(r.daily||r.to<today)&&rdebt(r)&&!r.void);const b=document.querySelector('.pay-list .av-go[data-dopen]');const id=b&&b.dataset.dopen;if(b)b.click();return{av,vb,id,pg:page,ds:dsel}});
+  ok(db3.vb>0&&(!db3.id||(db3.pg==='drivers'&&db3.ds===db3.id)),W+': «Тўловлар»даги «Қарз» рўйхатида ҳайдовчи расми ва машина тугмаси очилади ('+db3.av+' расм, '+db3.vb+' машина)');
+  await go('home');
+  const pl=await p.evaluate(()=>{const n=x=>String(x||'').toUpperCase().replace(/[^0-9A-Z]/g,'');const s=document.querySelector('#app .hdc .plate')||document.querySelector('#app .plate');if(!s)return{none:true};const v=list('vehicles').find(v=>n(v.plate)===n(s.title));s.click();return{want:v&&v.id,pg:page,vs:vsel}});
+  ok(!pl.none&&pl.pg==='vehicles'&&pl.vs===pl.want,W+': давлат рақамини боссангиз ўша машина профили очилади');
+  const cvd=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&!r.void);return r?[r.vehicle,r.driver]:null});
+  if(cvd){await go('vehicles',cvd[0]);const r=await p.evaluate(()=>{const n=document.querySelector('.cv-hero .cv-dname[data-dopen]');const im=document.querySelector('.cv-hero .cv-dbtn[data-dopen] .cv-dav');if(n)n.click();return{n:!!n,im:!!im,pg:page,ds:dsel}});
+   ok(r.n&&r.im&&r.pg==='drivers'&&r.ds===cvd[1],W+': машина карточкасида ҳайдовчи расми ва исми, боссангиз ҳайдовчи профили очилади');
+   const dr=await p.evaluate(id=>{D.documents=D.documents||{};D.documents.t174={link:'d:'+id,kind:'Фото',name:'s.png',asset:'t174a',ts:1};render();const g=document.querySelector('.dhero .dph-go[data-dopen]');const a=document.querySelector('.dhero .dph a[target]');const v=document.querySelector('.dhero .dhero-r[data-vopen]');const vid=v&&v.dataset.vopen;if(v)v.click();const res={g:!!g&&g.dataset.dopen===id,a:!!a,pg:page,vs:vsel,vid};delete D.documents.t174;return res},cvd[1]);
+   ok(dr.g&&!dr.a&&dr.pg==='vehicles'&&dr.vs===dr.vid,W+': ҳайдовчи карточкасида расм профилни очади (файл эмас), машина расми машина профилини очади');}
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
