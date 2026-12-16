@@ -49,6 +49,12 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const dg=await p.evaluate(()=>{const r=document.querySelector('.drv-row[data-drow]');if(!r)return null;const id=r.dataset.drow;const t=r.querySelector('small')||r;t.click();const ok1=dsel===id&&page==='drivers';
    dsel='';q=(D.drivers[id].name||'').split(' ')[0];page='find';render();const s=[...document.querySelectorAll('[data-drow]')].find(x=>x.dataset.drow===id);const noBtn=s&&!/Очиш/.test(s.textContent);if(s)s.querySelector('div').click();const ok2=dsel===id;q='';dsel='';page='drivers';render();return{ok1,ok2,noBtn}});
   ok(dg&&dg.ok1&&dg.ok2&&dg.noBtn,W+': ҳайдовчи қаторининг исталган жойини босса карточкаси очилади (рўйхат ва қидирувда), «Очиш» тугмаси йўқ');
+  const bo=await p.evaluate(()=>{const r=list('rentals').find(r=>!r.void&&r.daily&&r.from&&r.from<today&&!r.end&&D.rentals[r.id]);if(!r)return null;const d=r.from;
+   const R1={...r,offDates:[d],bonusDates:[d]},R2={...r,offDates:[d]};const s1=rentDays(R1).st,s2=rentDays(R2).st;const diff=Object.keys(s1).filter(k=>s1[k]!==s2[k]);
+   const x=calDay(r.vehicle,[R1],d,ops(),[],[]);const html=dayPanel(r.vehicle,[R1],d,s1[d],x);const html2=dayPanel(r.vehicle,[R2],d,s2[d],calDay(r.vehicle,[R2],d,ops(),[],[]));
+   const t1=rtotal({...R1,id:r.id}),t2=rtotal({...R2,id:r.id});
+   return{a:s1[d],b:s2[d],lab:stT(s1[d]),card:/Бонусли кун/.test(html)&&/data-bontog/.test(html)&&!/Бонусли кун/.test(html2)&&/Бонус кун қилиш/.test(html2),diff:diff.join(),d,money:t1===t2}});
+  ok(bo===null||(bo.a==='off bon'&&bo.b==='off'&&bo.lab==='🎁 бонусли кун'&&bo.card&&bo.diff===bo.d&&bo.money),W+': бонусли кун календарда 🎁, кунни босса «Бонусли кун» ойнаси, пул ҳисоби дам олиш куни билан бир хил');
   ok(dv.img===1&&dv.ini===dv.n-1,W+': расми бор ҳайдовчида расм, қолганларида бош ҳарфлар');
   // Тартиб: минаётганлар тепада, қарзини бермасдан кетганлар қизил
   await go('drivers');
