@@ -200,6 +200,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .hdc-car{flex:none;width:46px;height:34px;border-radius:9px;object-fit:cover;background:var(--line)}.hdc-car.vimg-ph{font-size:20px}
 .hdc-plw{flex:0 0 100%;display:flex;justify-content:center;min-width:0}.hdc .hdc-pl{margin:2px 0 0;font-size:10.5px;max-width:100%}
 .hdc-w{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;background:#f59e0b;box-shadow:0 0 0 2px var(--bg,#fff)}.hdc-w.r{background:#dc2626}
+.cl-dav{display:inline-grid!important;place-items:center;vertical-align:middle;width:24px;height:24px;border-radius:50%;object-fit:cover;margin:0 4px 0 2px;font-size:9.5px!important;font-weight:800}.cl-dn{color:inherit}
 .hdc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 7px}.hdc-r1{display:flex;align-items:center;gap:6px;min-width:0}.hdc .hdc-av{width:28px;height:28px;font-size:11px;border-color:#22c55e}.hdc-t b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.hdc-t small i.hdc-st{font-style:normal;font-size:10px}.hdc-plw{justify-content:flex-start}.hdc-rm{display:flex;flex-wrap:wrap;gap:3px;min-width:0}.hdc-rm .rm-chip{font-size:10px;padding:1px 6px;line-height:1.35;white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .hrm-box h2{font-size:15px}
 .hrm{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;color:inherit;text-align:left}
@@ -1854,7 +1855,7 @@ const odoLine = (v) => {
 };
 function carLine(v, R) {
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
-  const rn = R.find((r) => r.vehicle === v.id && r.from <= today && ropen(r)), dr = rn ? rn.tenant || "" : "";
+  const rn = R.find((r) => r.vehicle === v.id && r.from <= today && ropen(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
   const ex = VD.filter(([k]) => k !== "oilDate" && v[k]).map(([k, l]) => [l, dd(v[k])]).sort((a, b) => a[1] - b[1])[0];
   const chips = [];
   if (ex && ex[1] <= 30) chips.push('<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>"));
@@ -1866,7 +1867,7 @@ function carLine(v, R) {
     const bp = partsOf(v).filter((x) => x.lvl !== "g");
     if (bp.length) chips.push('<span class="'.concat(bp[0].lvl, '">\u{1F527} ').concat(esc(bp[0].name)).concat(bp.length > 1 ? " +" + (bp.length - 1) : "", "</span>"));
   }
-  const st = rn ? '<b class="y">\u0418\u0436\u0430\u0440\u0430\u0434\u0430</b>'.concat(dr ? " \xB7 " + esc(dr) : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(v.status || "\u0411\u045E\u0448"), "</b>");
+  const st = rn ? '<b class="y">\u0418\u0436\u0430\u0440\u0430\u0434\u0430</b>'.concat(dr ? " \xB7 ".concat(rd ? dImg(rd, "cl-dav") : "", '<b class="cl-dn">').concat(esc(dr), "</b>") : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(v.status || "\u0411\u045E\u0448"), "</b>");
   const yd = new Date(Date.now() + 5 * 36e5 - 864e5).toISOString().slice(0, 10), yk = v.kmLog && v.kmLog[yd];
   const ph = vpic(v.id), im = ph ? '<img src="'.concat(B(ph.asset), '" alt="" loading="lazy" style="width:76px;height:56px;object-fit:cover;border-radius:10px;flex:none">') : '<span style="width:76px;height:56px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.18);font-size:24px">\u{1F697}</span>';
   return '<div class="row cline" style="align-items:center;gap:10px">'.concat(im, '<button type="button" class="rowb" data-vopen="').concat(esc(v.id), '" style="flex:1;text-align:left"><b>').concat(swatch(v)).concat(esc(v.name || ""), " ").concat(esc(v.plate || ""), "</b><br><small>").concat(st).concat(ownerShort(v) ? " \xB7 \u{1F464} " + esc(ownerShort(v)) : "", "</small><br><small>").concat(+v.mileage > 0 ? "\u{1F6E3} " + num(v.mileage) + " \u043A\u043C" : "").concat(yk != null ? " \xB7 <b>\u041A\u0435\u0447\u0430 " + num(Math.round(+yk)) + " \u043A\u043C</b>" : "").concat(chips.length ? " \xB7 " : "").concat(chips.join(" \xB7 "), "</small></button><span>").concat(act("edit", "vehicles:" + v.id, "\u270F\uFE0F"), "</span></div>");
@@ -2705,10 +2706,10 @@ function carlist() {
   const R = list("rentals"), V = list("vehicles").filter((v) => !v.void && hit([v.name, v.plate, v.vin].join(" "))).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
   const rows = V.map((v) => {
-    const rn = R.find((r) => r.vehicle === v.id && r.from <= today && ropen(r)), dr = rn ? rn.tenant || "" : "";
+    const rn = R.find((r) => r.vehicle === v.id && r.from <= today && ropen(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
     const ex = VD.filter(([k]) => k !== "oilDate" && v[k]).map(([k, l]) => [l, dd(v[k])]).sort((a, b) => a[1] - b[1])[0];
     const exs = ex ? '<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>") : "";
-    const st = rn ? '<b class="y">\u0418\u0436\u0430\u0440\u0430\u0434\u0430</b>'.concat(dr ? " \xB7 " + esc(dr) : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(v.status || "\u0411\u045E\u0448"), "</b>");
+    const st = rn ? '<b class="y">\u0418\u0436\u0430\u0440\u0430\u0434\u0430</b>'.concat(dr ? " \xB7 ".concat(rd ? dImg(rd, "cl-dav") : "", '<b class="cl-dn">').concat(esc(dr), "</b>") : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(v.status || "\u0411\u045E\u0448"), "</b>");
     return '<button type="button" class="rowb" data-vopen2="'.concat(esc(v.id), '"><div class="row"><div><b>').concat(swatch(v)).concat(esc(v.name), " ").concat(esc(v.plate), "</b><br><small>").concat(ownerShort(v) ? "\u{1F464} " + esc(ownerShort(v)) + " \xB7 " : "").concat(st, "</small></div><div>").concat(+v.mileage > 0 ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", "<br><small>").concat(exs, "</small> \u203A</div></div></button>");
   }).join("");
   return "<h1>\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440</h1>".concat(search()).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + V.length + ")", rows || empty("\u04B2\u0430\u043B\u0438 \u0430\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u0439\u045E\u049B.")));

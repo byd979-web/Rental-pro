@@ -184,6 +184,9 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const r={t,ld,t2,stored:D.vehicles[id].mileage};delete GLIVE[id];v.odoDate=today;const same=vkm(v)===1000;return {...r,same}},vid);
   ok(gl.t.length>=2&&gl.t.every(x=>/1\s?012 км/.test(x))&&/Бугун 12[.,]4 км/.test(gl.ld),W+': пробег GPS билан: 1 000 + бугун 12,4 = '+gl.t[0]);
   ok(/1\s?020 км/.test(gl.t2)&&gl.stored==='1000'&&gl.same,W+': янги GPS маълумоти саҳифани қайта чизмасдан ёзилади, базадаги пробег ўзгармайди '+(gl.t2&&/1\s?020/.test(gl.t2)&&gl.same?'':JSON.stringify(gl)));
+  await go('vehicles');
+  const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);return !!b&&!!b.querySelector('.cl-dav')&&b.textContent.includes(D.drivers[r.driver].name)}));
+  ok(cld.length>0&&cld.every(Boolean),W+': «Объектлар»да ижарадаги ҳар бир машинада ҳайдовчи исми ва расми бор ('+cld.length+' та)');
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
