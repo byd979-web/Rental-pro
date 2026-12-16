@@ -1888,7 +1888,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v186")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v187")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -3930,7 +3930,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v186")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v187")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -5124,6 +5124,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
+<script src="r/rp-react.js?v187"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

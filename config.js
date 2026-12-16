@@ -4,3 +4,5 @@ window.RP_CONFIG={
   key:'sb_publishable_xJe-vmZCA2_Uymb_B-3UfA_zCS7Kq3T',
   bot:'manzul_rentbot' // Telegram бот номи (@ белгисиз)
 };
+// React экранлари (16.12). false қилинса ҳамма экран эски кодда ишлайди.
+window.RP_REACT_ON=true;

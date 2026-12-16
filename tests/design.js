@@ -330,6 +330,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(/✏️ Тест Эга, \d\d\.\d\d \d\d:\d\d/.test(lb.dl),W+': ҳайдовчи карточкасида кичик сатр кўринди: '+lb.dl);
    ok(/Тест Эга/.test(lb.vl),W+': машина карточкасида кичик сатр кўринди: '+lb.vl);
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
+  // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
+  {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null}));
+   ok(r.m==='ok'&&r.v===1&&r.n===0&&r.h===false,W+': React қобиғи юкланди, экранлар ҳали эскисида '+JSON.stringify(r));
+   const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
+   await p2.goto(URL+(URL.includes('?')?'&':'?')+'react=0');await p2.waitForTimeout(1500);
+   const r2=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),app:((document.querySelector('#app')||{}).innerHTML||'').length}));
+   ok(r2.m==='off'&&r2.off&&r2.app>100&&!e2.length,W+': React ўчирилганда илова эскисидек очилди '+JSON.stringify(r2)+' '+e2.join(' | '));await p2.close();}
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
  await b.close();srv.close();if(bad){console.log(bad+' та хато');process.exit(1)}console.log('Ҳаммаси ўтди')})().catch(e=>{console.error(e);process.exit(1)});

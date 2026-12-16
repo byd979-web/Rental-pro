@@ -1,0 +1,54 @@
+// Rental Pro: React экранлари. Эски илова (index.html) ҳар бир экранни чизишдан олдин
+// window.RPR.has(ном) ни сўрайди: true бўлса React чизади, бўлмаса эски код чизади.
+// Ўчириш тугмаси: config.js даги RP_REACT_ON=false, ёки localStorage rp_react_off=1,
+// ёки манзилга ?react=0. Ўчирилса ҳамма экран эскисидек ишлайди.
+import { createRoot, type Root } from 'react-dom/client';
+import type { ReactElement } from 'react';
+
+type ScreenFn = (props: Record<string, unknown>) => ReactElement;
+
+const screens: Record<string, ScreenFn> = {};
+const roots = new WeakMap<Element, Root>();
+
+function isOff(): boolean {
+  try {
+    const w = window as unknown as { RP_REACT_ON?: boolean };
+    if (w.RP_REACT_ON === false) return true;
+    if (localStorage.getItem('rp_react_off') === '1') return true;
+    if (/[?&]react=0\b/.test(location.search)) return true;
+  } catch {
+    /* localStorage йўқ бўлса ҳам ишлайверади */
+  }
+  return false;
+}
+
+const RPR = {
+  version: 1,
+  off: isOff(),
+  has(name: string): boolean {
+    return !RPR.off && Object.prototype.hasOwnProperty.call(screens, name);
+  },
+  list(): string[] {
+    return Object.keys(screens);
+  },
+  mount(name: string, el: Element, props: Record<string, unknown> = {}): boolean {
+    if (!RPR.has(name)) return false;
+    let root = roots.get(el);
+    if (!root) {
+      root = createRoot(el);
+      roots.set(el, root);
+    }
+    root.render(screens[name](props));
+    return true;
+  },
+  unmount(el: Element): void {
+    const root = roots.get(el);
+    if (root) {
+      root.unmount();
+      roots.delete(el);
+    }
+  },
+};
+
+(window as unknown as { RPR: typeof RPR }).RPR = RPR;
+document.documentElement.dataset.react = RPR.off ? 'off' : 'ok';

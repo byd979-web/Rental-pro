@@ -4,3 +4,4 @@ window.RP_CONFIG = {
   bot: "manzul_rentbot"
   // Telegram бот номи (@ белгисиз)
 };
+window.RP_REACT_ON = true;
