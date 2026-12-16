@@ -1,7 +1,7 @@
 // Янги дизайн: ҳар бир тугма ўз бўлимини очади (ўйлаб топилган маълумот). node tests/design.js
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));const DATA=require('./fixture.js');
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm','.mjs':'text/javascript'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Тест Эга","position":"Бош админ","phone":"","photo":"","buttons":{}}]}';
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
@@ -216,6 +216,29 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await go('vehicles');
   const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);return !!b&&!!b.querySelector('.cl-dav')&&b.textContent.includes(D.drivers[r.driver].name)}));
   ok(cld.length>0&&cld.every(Boolean),W+': «Объектлар»да ижарадаги ҳар бир машинада ҳайдовчи исми ва расми бор ('+cld.length+' та)');
+  // v173: стикер расм ва рўйхатлардаги ҳайдовчи расми
+  await go('home');
+  const stk=await p.evaluate(()=>{const id=Object.keys(D.drivers).find(i=>!D.drivers[i].void&&list('rentals').some(r=>ropen(r)&&r.driver===i));D.documents=D.documents||{};D.documents.tstk={link:'d:'+id,kind:'Фото',name:'s.png',asset:'tstk1',ts:1};
+   const c=document.createElement('canvas');c.width=c.height=8;STK.tstk1=c.toDataURL('image/png');render();
+   const im=document.querySelector(`.hdc[data-dopen="${id}"] img.hdc-av`);const a={stk:!!im&&im.classList.contains('stk'),rad:im?getComputedStyle(im).borderRadius:'',src:im?im.src.slice(0,14):''};
+   delete STK.tstk1;STKF.tstk1=1;render();const im2=document.querySelector(`.hdc[data-dopen="${id}"] img.hdc-av`);a.orig=!!im2&&!im2.classList.contains('stk');
+   delete D.documents.tstk;render();a.ini=!!document.querySelector(`.hdc[data-dopen="${id}"] .hdc-av.drv-ini`);return a});
+  ok(stk.stk&&stk.rad==='0px'&&stk.src==='data:image/png'&&stk.orig&&stk.ini,W+': стикер расм бор бўлса фонсиз ва юмалоқ эмас, бўлмаса асл расм, расм йўқ бўлса исм ҳарфлари '+JSON.stringify(stk));
+  if(W===390){const sg=await p.evaluate(async()=>{try{const seg=await stkModel();const c=document.createElement('canvas');c.width=200;c.height=260;const x=c.getContext('2d');x.fillStyle='#8ab';x.fillRect(0,0,200,260);x.fillStyle='#d9a37a';x.beginPath();x.ellipse(100,95,45,58,0,0,7);x.fill();x.fillStyle='#234';x.fillRect(30,160,140,100);
+    const out=await stkCut(await stkImg(c.toDataURL()),seg);return{ok:true,out:out===null?'null':String(out).slice(0,22)}}catch(e){return{ok:false,out:String(e)}}});
+   ok(sg.ok&&(sg.out==='null'||sg.out.startsWith('data:image/png')),W+': фон олиш дастури ташқи сайтсиз, илованинг ўзидан ишлайди ('+sg.out+')')}
+  await go('fines');
+  const fn=await p.evaluate(()=>{const id=Object.keys(D.drivers).find(i=>!D.drivers[i].void);const f=Object.keys(D.fines).find(k=>!D.fines[k].void);D.fines[f].driver=id;render();return document.querySelectorAll('#app .row .lst-dav').length});
+  ok(fn>0,W+': жарималар рўйхатида ҳайдовчи расми бор ('+fn+')');
+  await go('debts');
+  const db_=await p.evaluate(()=>{const want=list('rentals').filter(r=>(r.daily||r.to<today)&&rdebt(r)&&r.driver&&D.drivers[r.driver]).length;return{want,n:document.querySelectorAll('#app .row .lst-dav').length}});
+  ok(db_.want>0&&db_.n>=db_.want,W+': қарзлар рўйхатида ҳайдовчи расми ('+db_.n+'/'+db_.want+')');
+  await go('money');
+  const ex=await p.evaluate(()=>{PAYF='out';render();const O=ops().filter(o=>o.kind==='out'&&!o.rental&&o.vehicle&&o.date&&drvAt(o.vehicle,o.date));return{want:O.length,n:document.querySelectorAll('.pay-row .pay-dimg').length}});
+  ok(ex.n>=ex.want,W+': харажатларда машина ўша куни кимда бўлса, ўша ҳайдовчи расми ('+ex.n+'/'+ex.want+')');
+  await go('drivers');
+  const ch=await p.evaluate(()=>document.querySelectorAll('#app .row .lst-dav').length);
+  ok(ch>0,W+': «Ким қайси машинани минган» рўйхатида ҳайдовчи расми ('+ch+')');
   await p.evaluate(()=>{rf='';rt='';PAYF='all'});
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
