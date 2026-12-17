@@ -11,7 +11,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
  const r=await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));
   // r1: $116,89, r4: $297,61, r5: эски сўм ёзув қолади
   D.rentals.r1.deposit=0;D.rentals.r1.depositUsd=116.89;D.rentals.r4.deposit=0;D.rentals.r4.depositUsd=297.61;
-  const h=homeData();const home=document.createElement('div');home.innerHTML=pages.home[1]();
+  const h=homeData();const home=document.createElement('div');home.innerHTML=pages.home[1]();document.body.append(home);home.querySelectorAll('[data-rpr]').forEach(el=>{const n=el.dataset.rpr;if(window.RPR&&RPRP[n])RPR.mount(n,el,RPRP[n](el))});/* v222: бош саҳифанинг React қисмлари ҳам чизилади */
   const btn=home.querySelector('[data-p="zalog"]');const z=document.createElement('div');z.innerHTML=pages.zalog[1]();
   return {usd:Math.round(h.depUsd*100)/100,som:h.depZ,n:h.dR.length,btn:btn?btn.textContent.replace(/\s+/g,' ').trim():null,list:z.textContent.replace(/\s+/g,' ').trim(),
    menu:!MAINF().includes('zalog'),som6:h.dep}},DATA);
