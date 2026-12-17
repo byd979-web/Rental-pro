@@ -20,6 +20,8 @@ export async function buildWorkbook(ExcelJS,x){
  const vehicles=live('vehicles'),rentals=live('rentals'),contracts=live('contracts'),drivers=live('drivers'),props=live('properties');
  const busy=v=>rentals.some(r=>r.vehicle===v.id&&r.from<=today&&(r.daily?!r.end:(r.to||'9')>=today));
  const driverOf=v=>{const r=rentals.filter(r=>r.vehicle===v.id&&r.from<=today&&(r.daily?!r.end:(r.to||'9')>=today))[0];return r?r.tenant:''};
+ // v189: ишончнома/жавобгарлик санаси фақат машина ижарада бўлса
+ const pk=(v,k)=>(k==='proxyUntil'||k==='liabilityUntil')&&!busy(v)?'':v[k];
  const light=(d)=>{if(!d)return{t:'—',c:C.mut};const left=Math.round((Date.parse(d)-Date.parse(today))/864e5);return left<0?{t:'🔴 '+left*-1+' кун ўтган',c:C.red}:left<=14?{t:'🟡 '+left+' кун қолди',c:C.yel}:{t:'🟢 '+left+' кун',c:C.grn}};
  const stat=v=>{const o=O.filter(o=>o.vehicle===v.id),inc=sum(o.filter(isIn)),capx=sum(o.filter(o=>o.kind==='out'&&o.capex)),out=sum(o.filter(o=>o.kind==='out'&&!o.capex)),buy=+v.buyPrice||0,cost=buy+capx;return{o,inc,capx,out,buy,cost,net:inc-out,roi:cost?(inc-out)/cost:null}};
 
@@ -60,7 +62,7 @@ export async function buildWorkbook(ExcelJS,x){
  bar(ds,`C${m0}:C${r-1}`,'FF86EFAC');bar(ds,`D${m0}:D${r-1}`,'FFFCA5A5');
  r++;sec('⏰ Яқин муддатлар ва огоҳлантиришлар');
  head(ds,r,['Нима','Қайси','Муддат','Ҳолат','','','',''],2);r++;
- const alerts=[];for(const v of vehicles)for(const[k,l]of[['insuranceUntil','Суғурта'],['liabilityUntil','Жавобгарлик'],['proxyUntil','Ишончнома'],['inspectionUntil','Техкўрик'],['tintUntil','Тонировка'],['licenseUntil','Лицензия'],['oilDate','Мой алмаштириш']])if(v[k])alerts.push({what:l,who:vname(v.id),d:v[k]});
+ const alerts=[];for(const v of vehicles)for(const[k,l]of[['insuranceUntil','Суғурта'],['liabilityUntil','Жавобгарлик'],['proxyUntil','Ишончнома'],['inspectionUntil','Техкўрик'],['tintUntil','Тонировка'],['licenseUntil','Лицензия'],['oilDate','Мой алмаштириш']])if(pk(v,k))alerts.push({what:l,who:vname(v.id),d:v[k]});
  for(const d of drivers)if(d.licenseUntil)alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil});
  alerts.sort((a,b)=>a.d.localeCompare(b.d)).slice(0,14).forEach((a,i)=>{const lt=light(a.d);body(ds,r,[a.what,a.who,dt(a.d),lt.t],[null,null,DT,null],i%2===1,2);ds.getCell(r,5).font={bold:true,color:{argb:lt.c}};r++});
  if(!alerts.length){body(ds,r,['Муддатлар киритилмаган','','',''],[],false,2);r++}
@@ -71,7 +73,7 @@ export async function buildWorkbook(ExcelJS,x){
  banner(vs,'🚗 Автопарк','Ҳар бир машина: ҳолат, даромад, харажат, фойда ва ҳужжат муддатлари',15);
  head(vs,5,['Авто','Рақами','Ҳолат','Ҳайдовчи','Даромад','Харажат','Таннарх','Соф фойда','Қопланиш','Пробег (км)','Суғурта','Тонировка','Ишончнома','Мой','Техкўрик'],1);
  vehicles.forEach((v,i)=>{const s=stat(v),rr=6+i;body(vs,rr,['🚗 '+v.name,v.plate,busy(v)?'🟢 Ижарада':'⚪ Бўш',driverOf(v),s.inc,s.out,s.cost||null,s.net,s.roi==null?null:s.roi,+v.mileage||null,'','','',''],[null,null,null,null,NUM,NUM,NUM,NUM,'0%',NUM],i%2===1);tcol(vs.getCell(rr,8),s.net);
-  [['insuranceUntil',11],['tintUntil',12],['proxyUntil',13],['inspectionUntil',15],['oilDate',14]].forEach(([k,c])=>{const l=light(v[k]);const cc=vs.getCell(rr,c);cc.value=l.t;cc.font={bold:true,color:{argb:l.c}};cc.border=box});vs.getRow(rr).height=24});
+  [['insuranceUntil',11],['tintUntil',12],['proxyUntil',13],['inspectionUntil',15],['oilDate',14]].forEach(([k,c])=>{const l=light(pk(v,k));const cc=vs.getCell(rr,c);cc.value=l.t;cc.font={bold:true,color:{argb:l.c}};cc.border=box});vs.getRow(rr).height=24});
  if(vehicles.length){bar(vs,`I6:I${5+vehicles.length}`,'FF60A5FA');bar(vs,`E6:E${5+vehicles.length}`,'FF86EFAC')}
  vs.views=[{showGridLines:false,state:'frozen',ySplit:5,xSplit:2}];
 

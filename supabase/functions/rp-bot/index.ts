@@ -108,10 +108,23 @@ function brief(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
   const dueTomorrow = rows.filter((r) => r.s.next === addDays(today, 1) && r.s.left > 0);
   const dueIn2 = rows.filter((r) => r.s.next === addDays(today, 2) && r.s.left > 0);
   const debtors = rows.filter((r) => r.s.debt > 0).sort((a, b) => b.s.debt - a.s.debt);
-  const VD: [string, string][] = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "ОСАГО"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]];
+  const VD: [string, string][] = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]];
   const horizon = addDays(today, 7);
   const expiries: { name: string; what: string; date: string }[] = [];
-  for (const v of u.vehicles) for (const [k, l] of VD) if (v[k] && v[k] <= horizon) expiries.push({ name: `${v.name} ${v.plate || ""}`.trim(), what: l, date: v[k] });
+  // v189: ишончнома ва жавобгарлик ҳайдовчиники: машина топширилса (ижара ёпилса) огоҳлантирилмайди
+  const openR = (vid: string, did?: string) => u.rentals.some((r) => r.vehicle === vid && (!did || r.driver === did) && r.from <= today && (r.daily ? !r.end : (r.to || "9") >= today));
+  const PKF: Record<string, string> = { proxy: "proxyUntil", liab: "liabilityUntil" };
+  const permits = u.all.filter((r) => r.coll === "permits" && !r.data?.void).map((r) => r.data as Doc).filter((p) => PKF[p.kind] && openR(p.vehicle, p.driver));
+  const carName = (v: Doc) => `${v.name || ""} ${v.plate || ""}`.trim();
+  for (const v of u.vehicles) for (const [k, l] of VD) {
+    if (!v[k] || v[k] > horizon) continue;
+    if ((k === "proxyUntil" || k === "liabilityUntil") && (!openR(v.id) || permits.some((p) => p.vehicle === v.id && PKF[p.kind] === k))) continue;
+    expiries.push({ name: carName(v), what: l, date: v[k] });
+  }
+  for (const p of permits) if (p.until && p.until <= horizon) {
+    const v = u.vehicles.find((x) => x.id === p.vehicle), d = u.drivers.find((x) => x.id === p.driver);
+    expiries.push({ name: `${d?.name || "—"}${v ? " · " + carName(v) : ""}`, what: p.kind === "proxy" ? "Ишончнома" : "Жавобгарлик", date: p.until });
+  }
   for (const d of u.drivers) if (d.licenseUntil && d.licenseUntil <= horizon) expiries.push({ name: d.name, what: "Ҳайдовчилик гувоҳномаси", date: d.licenseUntil });
   const endings = u.contracts.filter((c) => c.end && c.end >= today && c.end <= horizon).map((c) => ({ name: c.tenant, what: "Шартнома тугайди", date: c.end }));
   const tasks = u.tasks.filter((t) => t.date && t.date <= addDays(today, 2)).map((t) => ({ name: t.title, what: t.type || "Эслатма", date: t.date }));

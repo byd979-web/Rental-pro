@@ -338,6 +338,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
    const on=await look(''),off=await look('?react=0');
    ok(on.m==='ok'&&off.m==='off'&&off.off&&off.fn==='function'&&off.t.length>20&&off.t===on.t&&!off.e.length&&!on.e.length,W+': React ўчирилганда илова худди ёқилгандагидек очилди ('+off.t.length+' белги) '+off.e.join(' | '));}
+  // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
+  {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
+    const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
+    D.permits=D.permits||{};D.vehicles[vid]={...D.vehicles[vid],proxyUntil:t1,liabilityUntil:t1};D.permits.tpm={kind:'proxy',driver:did,vehicle:vid,until:t1};
+    const has=()=>({v:remOf('v',vid).filter(x=>/Ишончнома|Жавобгарлик/.test(x.l)).length,d:remOf('d',did).filter(x=>/Ишончнома/.test(x.l)).length});
+    const open=has();const others=list('rentals').filter(x=>x.vehicle===vid&&ropen(x));for(const x of others)D.rentals[x.id]={...D.rentals[x.id],end:today};
+    const closed=has();vsel=vid;page='vehicles';render();const card=(document.querySelector('#cvdocs')||{}).textContent||'';
+    const k=JSON.parse(keep);D.vehicles[vid]=k.v;for(const x of others)D.rentals[x.id]={...x,id:undefined};delete D.rentals[r.id].id;D.permits=k.pm;
+    return{open,closed,card:/машина ижарада эмас/.test(card)}});
+   ok(pk.none||(pk.open.v>=1&&pk.open.d===1),W+': ижарада машина: ишончнома огоҳлантириши бор '+JSON.stringify(pk));
+   ok(pk.none||(pk.closed.v===0&&pk.closed.d===0&&pk.card),W+': машина топширилгач ишончнома ва жавобгарлик огоҳлантирилмайди '+JSON.stringify(pk));}
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
  await b.close();srv.close();if(bad){console.log(bad+' та хато');process.exit(1)}console.log('Ҳаммаси ўтди')})().catch(e=>{console.error(e);process.exit(1)});
