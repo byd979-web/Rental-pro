@@ -1,14 +1,16 @@
 // 6-босқич: оддий формалар (масалан «Янги эслатма»). Майдонлар рўйхати эски коддан келади (formR),
 // бу ер фақат чизади. Сақлаш, таҳрирлашда тўлдириш ва текширишлар эски кодда қолади, кўриниши эскиси билан бир хил.
-import type { ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 
 type In = { f: 'in'; l: string; a: Record<string, string> };
 type Sel = { f: 'sel'; l: string; n: string; o: { v?: string; t: string }[] };
-type Fld = In | Sel;
+// el: изоҳ, яширин майдон, расм тугмаси каби кичик қисмлар (formR даги HX ўқийди)
+type El = { f: 'el'; tag: string; a: Record<string, string>; c: (El | string)[]; dv?: string | string[] };
+type Fld = In | Sel | El | string;
 type D = { k: string; t: string; open: boolean; cancel: boolean; fields: Fld[] };
 
 const REN: Record<string, string> = { value: 'defaultValue', checked: 'defaultChecked', maxlength: 'maxLength', minlength: 'minLength', inputmode: 'inputMode', readonly: 'readOnly', autocomplete: 'autoComplete', autofocus: 'autoFocus', class: 'className', for: 'htmlFor', enterkeyhint: 'enterKeyHint' };
-const BOOL = new Set(['required', 'disabled', 'multiple', 'readOnly', 'autoFocus', 'defaultChecked']);
+const BOOL = new Set(['required', 'disabled', 'multiple', 'readOnly', 'autoFocus', 'defaultChecked', 'hidden']);
 
 function attrs(a: Record<string, string>): Record<string, unknown> {
   const o: Record<string, unknown> = {};
@@ -19,7 +21,28 @@ function attrs(a: Record<string, string>): Record<string, unknown> {
   return o;
 }
 
+function el(x: El | string, i: number): ReactNode {
+  if (typeof x === 'string') return x;
+  const a = { ...x.a };
+  // value фақат input учун бошланғич қиймат; option'да асл value қолади
+  if (x.tag !== 'input' && 'value' in a) {
+    const v = a.value;
+    delete a.value;
+    const p = attrs(a);
+    p.value = v;
+    return createElement(x.tag, { key: i, ...p }, ...(x.c || []).map(el));
+  }
+  const p = attrs(a);
+  if (x.tag === 'select' && x.dv !== undefined) p.defaultValue = x.dv;
+  if (x.tag === 'input' || x.tag === 'br') return createElement(x.tag, { key: i, ...p });
+  // select ичидаги бўш жойлар (матн) чизилмайди, фақат option'лар
+  const c = x.tag === 'select' ? (x.c || []).filter((q) => typeof q !== 'string') : x.c || [];
+  return createElement(x.tag, { key: i, ...p }, ...c.map(el));
+}
+
 function field(x: Fld, i: number): ReactNode {
+  if (typeof x === 'string') return x;
+  if (x.f === 'el') return el(x, i);
   if (x.f === 'sel')
     return (
       <label key={i}>
