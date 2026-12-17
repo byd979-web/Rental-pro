@@ -51,7 +51,7 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 26,
+  version: 27,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),

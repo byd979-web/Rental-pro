@@ -1341,7 +1341,7 @@ function secTabs() {
     dfull.open = true;
     dfull.classList.add("sec-flat");
   }
-  for (const w of root.querySelectorAll(":scope>.two,:scope>details.dfull>.two")) els.push(...w.children);
+  for (const w of root.querySelectorAll(":scope>.two,:scope>details.dfull>.two")) for (const c of w.children) els.push(...c.dataset && c.dataset.rpr ? c.children : [c]);
   const used = /* @__PURE__ */ new Set();
   for (const el of els) {
     if (el.classList.contains("two") || el.classList.contains("dfull")) continue;

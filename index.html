@@ -812,7 +812,7 @@ function secReveal(el){const s=el&&el.closest&&el.closest('[data-sec]');if(!s||!
 function secTabs(){const app=$('#app');if(!app||doc)return;const cv=app.querySelector('.cv'),dh=app.querySelector('.dhero');if(!cv&&!dh)return;
  const kind=cv?'v':'d',root=cv||app,els=[...root.children].flatMap(e=>e.dataset&&e.dataset.rpr?[...e.children]:[e]);
  const dfull=!cv&&app.querySelector('details.dfull');if(dfull){dfull.open=true;dfull.classList.add('sec-flat')}
- for(const w of root.querySelectorAll(':scope>.two,:scope>details.dfull>.two'))els.push(...w.children);
+ for(const w of root.querySelectorAll(':scope>.two,:scope>details.dfull>.two'))for(const c of w.children)els.push(...(c.dataset&&c.dataset.rpr?c.children:[c]));
  const used=new Set();for(const el of els){if(el.classList.contains('two')||el.classList.contains('dfull'))continue;const s=secOf(el);if(s){el.dataset.sec=s;used.add(s)}}
  if(used.size<2)return;
  const L=SECL.filter(([k])=>k==='all'||used.has(k));
