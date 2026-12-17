@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===21&&r.n===21&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===22&&r.n===22&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -690,6 +690,27 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!cg.bad.length&&cg.n===8,W+': тўлов календари тўри React ва эскисида бир хил (машина ва ҳайдовчи, 3 ой, танланган кун билан) '+cg.bad.join(' | '));
    ok(cg.react&&cg.same,W+': календарли машина ва ҳайдовчи карточкаси ҳамма бўлим тугмаларида эскисидек '+cg.diff);
    ok(cg.sel1&&cg.nav,W+': календарда кун босилса танланади, ‹ › ой алмашади '+JSON.stringify({sel:cg.sel1,nav:cg.nav}));}
+  // React 4-босқич, 19-қисм: календарда танланган кун ойнасидаги пул, харажат ва штрафлар React'да эскиси билан бир хил
+  {await go('vehicles');const dr=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify({v:D.vehicles,o:D.ops,r:D.rentals,d:D.drivers,f:D.fines}),cm=JSON.stringify({m:calM,d:calD}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+    D.drivers.tkd1={name:'Тест <Кун>'};D.vehicles.tkv1={name:'Тест Кун',plate:'01A303KK'};
+    D.rentals.tkr1={driver:'tkd1',tenant:'Тест <Кун>',vehicle:'tkv1',from:d1(-20),daily:300000};
+    const day=d1(-3),day2=d1(-4);
+    D.ops.tko1={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:300000,date:day,method:'Карта <1>',note:'изоҳ "а"'};D.ops.tko2={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:150000,date:day};D.ops.tko3={kind:'out',vehicle:'tkv1',amount:80000,date:day,type:'Ювиш',note:'тест'};D.ops.tko4={kind:'out',vehicle:'tkv1',amount:20000,date:day};
+    D.fines=D.fines||{};D.fines.tkf1={vehicle:'tkv1',date:day,amount:250000,place:'Чилонзор <к>'};D.fines.tkf2={vehicle:'tkv1',date:day,amount:100000,note:'тўланган',paid:true};
+    const bad=[];let n=0;
+    for(const key of ['tkv1','d:tkd1']){for(const sd of [day,day2]){n++;calM[key]=day.slice(0,7);calD[key]=sd;for(const k in CHN)delete CHN[k];calView(key);const g=Object.values(CHN).find(x=>x&&x.d&&x.d.pays);if(!g){bad.push(key+' '+sd+': ойна топилмади');continue}const e=cmpN('dayrows',g.d,g.h);if(e)bad.push(key+' '+sd+': '+e)}}
+    for(const k in CHN)delete CHN[k];
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=(pg,id,key)=>{const out=[];calM[key]=day.slice(0,7);calD[key]=day;SECT={v:'all',d:'all'};page=pg;if(pg==='drivers'){dsel=id;vsel=''}else{vsel=id;dsel=''}sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('#dayp [data-rpr="dayrows"]')}};
+    let same=true,react=true,diff='';for(const[pg,id,key]of [['vehicles','tkv1','tkv1'],['drivers','tkd1','d:tkd1']]){const on=look(pg,id,key);RPR.off=true;const off=look(pg,id,key);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=pg+' '+(on.out.find((x,i)=>x!==off.out[i])||'').slice(0,200)}}
+    look('vehicles','tkv1','tkv1');const cb=app.querySelector('#dayp [aria-label="Ёпиш"]');let closed=false;if(cb){cb.click();closed=calD.tkv1===''&&!app.querySelector('#dayp')}
+    const k=JSON.parse(keep),c0=JSON.parse(cm);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.drivers=k.d;D.fines=k.f;calM=c0.m;calD=c0.d;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,closed}});
+   ok(!dr.bad.length&&dr.n===4,W+': кун ойнасидаги пул, харажат ва штрафлар React ва эскисида бир хил (машина ва ҳайдовчи, пулли ва пулсиз кун) '+dr.bad.join(' | '));
+   ok(dr.react&&dr.same&&dr.closed,W+': кун ойнаси очиқ машина ва ҳайдовчи карточкаси эскисидек, ✕ ойнани ёпади '+dr.diff+' '+dr.closed);}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
