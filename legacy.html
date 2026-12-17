@@ -3970,10 +3970,14 @@ function render() {
     return;
   }
   const s = [page, sel, dsel, vsel, doc, fix, (edit == null ? void 0 : edit.k) || "", (edit == null ? void 0 : edit.id) || ""].join("|"), keep = {};
-  if (s === sig) document.querySelectorAll("#app form[data-k]").forEach((f2) => {
-    var _a2;
-    keep[f2.dataset.k] = { open: !!((_a2 = f2.closest("details")) == null ? void 0 : _a2.open), vals: [...f2.elements].filter((el) => el.name && el.type !== "file").map((el) => [el.name, el.value]) };
-  });
+  if (s === sig) {
+    const cnt = {};
+    document.querySelectorAll("#app form[data-k]").forEach((f2) => {
+      var _a2;
+      const n = cnt[f2.dataset.k] = (cnt[f2.dataset.k] || 0) + 1;
+      keep[f2.dataset.k + "#" + n] = { open: !!((_a2 = f2.closest("details")) == null ? void 0 : _a2.open), vals: [...f2.elements].filter((el) => el.name && el.type !== "file" && el.type !== "hidden").map((el) => [el.name, el.value]) };
+    });
+  }
   sig = s;
   const MAINN = MAINF();
   $("#nav").innerHTML = MAINN.map((k) => [k, pages[k]]).map(([k, v]) => '<button data-p="'.concat(k, '" class="').concat(k === "menu" ? "mm" : "", " ").concat(k === page || k === "objects" && OBJP.includes(page) || k === "home" && page.startsWith("hs_") || k === "menu" && !MAINN.includes(page) && !page.startsWith("hs_") && !(MAINN.includes("objects") && OBJP.includes(page)) ? "on" : "", '">').concat(ICON[k] || ICON2[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.concat(ICON[k] || ICON2[k], '"/></svg>') : "", "<span>").concat(SHORT[k] || v[0], "</span></button>")).join("");
@@ -4009,8 +4013,8 @@ function render() {
     }
     edit.filled = true;
   }
-  for (const [k, x] of Object.entries(keep)) {
-    const g = $('#app form[data-k="'.concat(k, '"]'));
+  for (const [kk, x] of Object.entries(keep)) {
+    const j = kk.lastIndexOf("#"), k = kk.slice(0, j), g = document.querySelectorAll('#app form[data-k="'.concat(k, '"]'))[+kk.slice(j + 1) - 1];
     if (!g) continue;
     const d = g.closest("details");
     if (d && x.open) d.open = true;

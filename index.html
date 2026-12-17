@@ -1865,7 +1865,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)se
 function render(){
  if(picking()){pickWait=true;return}
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
- if(s===sig)document.querySelectorAll('#app form[data-k]').forEach(f=>{keep[f.dataset.k]={open:!!f.closest('details')?.open,vals:[...f.elements].filter(el=>el.name&&el.type!=='file').map(el=>[el.name,el.value])}});
+ // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
+ if(s===sig){const cnt={};document.querySelectorAll('#app form[data-k]').forEach(f=>{const n=cnt[f.dataset.k]=(cnt[f.dataset.k]||0)+1;keep[f.dataset.k+'#'+n]={open:!!f.closest('details')?.open,vals:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='hidden').map(el=>[el.name,el.value])}})}
  sig=s;
  const MAINN=MAINF();$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${SHORT[k]||v[0]}</span></button>`).join('');
  rprOut();
@@ -1877,7 +1878,7 @@ function render(){
  try{secTabs()}catch(e){console.error(e)}
  const f=edit&&$(`form[data-k="${edit.k}"]`);
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=D[edit.k][edit.id][el.name]??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name)}edit.filled=true}
- for(const[k,x]of Object.entries(keep)){const g=$(`#app form[data-k="${k}"]`);if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}}
+ for(const[kk,x]of Object.entries(keep)){const j=kk.lastIndexOf('#'),k=kk.slice(0,j),g=document.querySelectorAll(`#app form[data-k="${k}"]`)[+kk.slice(j+1)-1];if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}}
  document.querySelectorAll('#app form[data-k="rentals"]').forEach(rbusyUpd);
 }
 function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);return String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40)}catch{return ''}}
