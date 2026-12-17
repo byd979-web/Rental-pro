@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===8&&r.n===7&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===9&&r.n===8&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -442,6 +442,30 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!pm.bad.length&&pm.n===15,W+': «Ишончнома ва жавобгарлик» қаторлари React ва эскисида бир хил ('+pm.n+' ҳолат: рақамли/рақамсиз машина, муддати ўтган, бугун, киритилмаган, «Тасдиқлайсизми?») '+pm.bad.join(' | '));
    ok(pm.react&&pm.same,W+': ҳайдовчи ва машина карточкаси «Ишончнома» бўлими билан ҳар бир бўлим тугмасида эскиси билан бир хил '+pm.diff);
    ok(pm.btn&&pm.arm,W+': React қаторидаги «Ўчириш» тугмаси босилганда «Тасдиқлайсизми?» чиқди, ҳеч нарса ўчирилмади '+JSON.stringify({btn:pm.btn,arm:pm.arm}));}
+  // React 4-босқич, 5-қисм: машина карточкасининг юқори қисми (расм, ҳайдовчи, пробег, плиткалар) React'да эскиси билан бир хил
+  {await go('vehicles');const ct=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.name==='style'?n.style.cssText:a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify({v:D.vehicles,r:D.rentals,d:D.drivers}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10),ld=new Date(Date.now()+5*36e5-864e5).toISOString().slice(0,10);
+    D.drivers.tca={name:'Тест <Ҳайдовчи> "А"'};
+    D.vehicles.tcv1={name:'Тест Машина 1',plate:'01A123BC',color:'Оқ',year:'2021',owner:'Тест Эгаси Бир Икки Уч',mileage:52000,buyKm:40000,fuel:'Газ & бензин',gpsFrom:d1(-5),kmLog:{[d1(-3)]:120,[ld]:85},lastBy:'Тест <Ходим>',lastAt:Date.now()-36e5,proxyUntil:d1(3)};
+    D.vehicles.tcv2={name:'Тест Бўш',plate:'  ',status:'Таъмирда'};D.vehicles.tcv3={name:'Тест Ижарачи',plate:'10 777 ABC',color:'кўк металлик',mileage:1000,buyKm:5000,price:250000};
+    D.vehicles.tcv4={name:'Тест Нархсиз',plate:'01Z999ZZ'};
+    D.rentals.tcr1={driver:'tca',tenant:'Тест Ҳайдовчи А',vehicle:'tcv1',from:d1(-10),daily:300000,deposit:2000000,depositUsd:150};
+    D.rentals.tcr3={tenant:'Тест Ижарачи Одам',vehicle:'tcv3',from:d1(-4),daily:0};
+    const bad=[];let n=0;const ids=[...Object.keys(D.vehicles).filter(k=>!D.vehicles[k].void)];
+    for(const id of ids){const v={...D.vehicles[id],id};vsel=id;const R=list('rentals').filter(r=>r.vehicle===id).sort((a,b)=>b.from.localeCompare(a.from)),ph=fileList('v:'+id).filter(d=>isImg(d)&&(!d.kind||d.kind==='Расм'));n++;
+     const e=cmpN('cartop',cvTopData(v,R,ph),carTop(v,R,ph));if(e)bad.push(id+': '+e)}
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=id=>{const out=[];SECT={v:'all',d:'all'};page='vehicles';vsel=id;dsel='';sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('[data-rpr="cartop"] .cv-hero')}};
+    let same=true,react=true,diff='';for(const id of ['tcv1','tcv2','tcv3','tcv4']){const on=look(id);RPR.off=true;const off=look(id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=id+' '+(on.out.find((x,i)=>x!==off.out[i])||'').slice(0,200)}}
+    look('tcv1');const db=app.querySelector('[data-rpr="cartop"] .cv-dname');let dOpen=false;if(db){db.click();dOpen=dsel==='tca'}
+    look('tcv1');const tl=app.querySelector('[data-rpr="cartop"] .cv-t.cv-or');let ed=false;if(tl){tl.click();ed=!!edit&&edit.k==='vehicles'&&edit.id==='tcv1';edit=null}
+    const k=JSON.parse(keep);D.vehicles=k.v;D.rentals=k.r;D.drivers=k.d;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,dOpen,ed,db:!!db,tl:!!tl}});
+   ok(!ct.bad.length&&ct.n>=4,W+': машина карточкаси юқори қисми React ва эскисида бир хил ('+ct.n+' машина: ижарада, бўш, ҳайдовчисиз ижарачи, пробегсиз, ранг, эгаси, GPS, залог $) '+ct.bad.join(' | '));
+   ok(ct.react&&ct.same,W+': машина карточкаси юқори қисми React билан очилди, ҳар бир бўлим тугмасида эскиси билан бир хил '+ct.diff);
+   ok(ct.db&&ct.dOpen&&ct.tl&&ct.ed,W+': юқори қисмдаги ҳайдовчи исми профилни очади, «Ёқилғи» плиткаси таҳрирлашни очади '+JSON.stringify({db:ct.db,dOpen:ct.dOpen,tl:ct.tl,ed:ct.ed}));}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
