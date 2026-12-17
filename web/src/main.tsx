@@ -4,6 +4,7 @@
 // ёки манзилга ?react=0. Ўчирилса ҳамма экран эскисидек ишлайди.
 import { createRoot, type Root } from 'react-dom/client';
 import type { ReactElement } from 'react';
+import { makeCalc } from './calc';
 
 type ScreenFn = (props: Record<string, unknown>) => ReactElement;
 
@@ -23,7 +24,9 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 1,
+  version: 2,
+  // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
+  calc: makeCalc,
   off: isOff(),
   has(name: string): boolean {
     return !RPR.off && Object.prototype.hasOwnProperty.call(screens, name);

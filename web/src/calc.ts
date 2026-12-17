@@ -1,0 +1,194 @@
+// Rental Pro: пул ҳисоблари (2-босқич). index.html даги эски формулаларнинг айнан нусхаси,
+// фақат маълумот (D) ва бугунги сана (today) ташқаридан берилади. Иловада ҳали ишлатилмайди:
+// тестлар эски ва янги натижа бир хил эканини текширади, кейинги босқичларда экранлар шу ердан олади.
+
+export type Doc = Record<string, any>;
+export type Data = Record<string, Record<string, Doc>>;
+
+const NOT_VOID_COLLS = ['vehicles', 'contracts', 'rentals'];
+
+export function makeCalc(D: Data, today: string) {
+  const ym = today.slice(0, 7);
+  const list = (t: string): Doc[] =>
+    Object.entries(D[t] || {})
+      .map(([id, v]): Doc => ({ ...v, id }))
+      .filter((x) => !(NOT_VOID_COLLS.includes(t) && x.void));
+  const ops = () => list('ops').filter((o) => !o.void);
+  const sum = (a: Doc[]) => a.reduce((s, o) => s + o.amount, 0);
+  const isIn = (o: Doc) => o.kind === 'in' && o.type !== 'Депозит';
+  const iso = (d: Date) =>
+    d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const norm = (s: unknown) => String(s || '').replace(/\s/g, '').toUpperCase();
+  const calAdd = (s: string, n: number) =>
+    new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
+  // Доллар курси
+  const RATES = () => {
+    const m: Record<string, number> = { '2026-12-08': 12101.96 };
+    for (const [id, v] of Object.entries(D.settings || {})) if (id.startsWith('rate-')) m[id.slice(5)] = +v.rate;
+    return m;
+  };
+  const rate = (d: string = today): number => {
+    const m = RATES(),
+      ks = Object.keys(m).filter((x) => m[x] > 0).sort(),
+      k = ks.filter((x) => x <= d).pop();
+    return k ? m[k] : +((D.settings || {}).main?.rate) || (ks[0] ? m[ks[0]] : 0);
+  };
+  const depSom = (r: Doc, d?: string) => (+r.deposit || 0) + Math.round((+r.depositUsd || 0) * (rate(d) || 0));
+
+  // Дам олиш кунлари
+  const offD = (r: Doc) => (r.offDays === '' || r.offDays == null ? 2 : +r.offDays || 0);
+  const offSet = (r: Doc): Set<string> | null =>
+    Array.isArray(r.offDates) && r.offDates.length ? new Set<string>(r.offDates) : null;
+  const offA = (r: Doc) => (r.offAllow != null && r.offAllow !== '' ? +r.offAllow || 0 : offD(r));
+
+  // 2-ойдан нарх
+  const monAdd = (d: string) => {
+    const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number);
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m, Math.min(dd, last))).toISOString().slice(0, 10);
+  };
+  const d2From = (r: Doc): string =>
+    +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || '') ? r.daily2From : monAdd(r.from)) : '';
+  const rdaily = (r: Doc, d: string = today): number => {
+    const s = d2From(r);
+    return s && d >= s ? +r.daily2 : +r.daily || 0;
+  };
+
+  // Ижара
+  const rtotal = (r: Doc): number => {
+    if (!r.daily) return r.total;
+    if (r.from > today) return 0;
+    const n = Math.round((+new Date(r.end || today) - +new Date(r.from)) / 864e5) + (r.end ? 0 : 1);
+    const L = offSet(r),
+      last = r.end ? calAdd(r.end, -1) : today,
+      off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
+    const base = Math.max(L ? 0 : 1, n - off) * r.daily,
+      s = d2From(r);
+    if (!s || s > last) return base;
+    const s2 = s < r.from ? r.from : s,
+      n2 = Math.round((+new Date(r.end || today) - +new Date(s2)) / 864e5) + (r.end ? 0 : 1),
+      off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - Math.floor((n - n2) / 30) * offD(r);
+    return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
+  };
+  const ropen = (r: Doc): boolean => (r.daily ? !r.end : r.to >= today);
+  const rdebt = (r: Doc) => Math.max(0, rtotal(r) - sum(ops().filter((o) => o.rental === r.id)));
+
+  type Chain = { k: string; R: Doc[]; from: string; e: string; open: boolean; last?: Doc; days?: number };
+  const rchains = (R: Doc[]): Chain[] => {
+    const A = [...R]
+        .filter((r) => !r.void && r.from)
+        .sort(
+          (a, b) =>
+            a.from.localeCompare(b.from) || String(a.end || a.to || '').localeCompare(String(b.end || b.to || '')),
+        ),
+      C: Chain[] = [];
+    for (const r of A) {
+      const k = (r.driver || norm(r.tenant || '')) + '|' + r.vehicle,
+        o = ropen(r),
+        re = r.end || r.to || '';
+      const c = C.find((c) => c.k === k && !c.open && c.e && r.from <= calAdd(c.e, 1));
+      if (c) {
+        c.R.push(r);
+        if (o) {
+          c.open = true;
+          c.e = '';
+        } else if (re > c.e) c.e = re;
+      } else C.push({ k, R: [r], from: r.from, e: o ? '' : re, open: o });
+    }
+    for (const c of C) {
+      c.last = c.R[c.R.length - 1];
+      const e = c.open ? today : c.e > today ? today : c.e;
+      c.days = Math.max(0, Math.round((+new Date(e) - +new Date(c.from)) / 864e5) + (c.open ? 1 : 0));
+    }
+    return C.sort((a, b) => b.from.localeCompare(a.from));
+  };
+
+  // Квартира шартномаси
+  const state = (c: Doc) => {
+    const paid = sum(ops().filter((o) => o.contract === c.id && o.type === 'Ижара'));
+    let [y, m] = c.start.split('-').map(Number);
+    const due: string[] = [];
+    let next: string | undefined;
+    for (let i = 0; i < 600; i++, m++) {
+      const last = new Date(y, m, 0).getDate(),
+        d = iso(new Date(y, m - 1, Math.min(c.day, last)));
+      if (d < c.start) continue;
+      if (c.end && d > c.end) break;
+      if (d < today) due.push(d);
+      const covered = paid >= c.rent * (due.length + (d >= today ? 1 : 0));
+      if (d >= today) {
+        if (!covered) {
+          next = d;
+          break;
+        }
+        due.push(d);
+      }
+    }
+    const past = due.filter((d) => d < today),
+      debt = Math.max(0, past.length * c.rent - paid);
+    const since = debt ? past[Math.floor(paid / c.rent)] : null;
+    return {
+      paid,
+      debt,
+      since,
+      next,
+      left: next ? Math.min(c.rent, c.rent * (due.length + 1) - paid) : 0,
+      days: since ? Math.round((+new Date(today) - +new Date(since)) / 864e5) : 0,
+    };
+  };
+  const active = (c: Doc) => c.start <= today && (!c.end || c.end >= today);
+
+  // Депозит (залог) ҳисоби
+  const depCalc = (r: Doc) => {
+    const ch = rchains(list('rentals')).find((c) => c.R.some((x) => x.id === r.id)),
+      CR = ch ? ch.R : [r],
+      st = ch && ch.from < r.from ? ch.from : r.from;
+    const debt = CR.reduce((a, x) => a + rdebt(x), 0),
+      Fi = list('fines').filter(
+        (x) => !x.void && !x.paid && x.vehicle === r.vehicle && x.date >= st && x.date <= (r.end || today),
+      ),
+      fu = Fi.reduce((a, x) => a + (+x.amount || 0), 0),
+      dmg = list('acts')
+        .filter((a) => !a.void && a.rental === r.id && a.type === 'in')
+        .reduce((a, x) => a + (+x.damageSum || 0), 0);
+    const ret0 = list('acts').find((a) => !a.void && a.rental === r.id && a.type === 'in'),
+      endD: string = r.end || ret0?.date || today,
+      days = Math.round((Date.parse(endD) - Date.parse(st)) / 864e5) + (r.end ? 0 : 1),
+      early = r.daily && days < 30 ? 3 * rdaily(r, endD) : 0,
+      d0 = depSom(r, endD),
+      dr = d0 ? r : CR.find((x) => x !== r && depSom(x, endD)) || r,
+      usd = +dr.depositUsd || 0,
+      rt = usd ? rate(endD) || 0 : 0,
+      dep = d0 || depSom(dr, endD);
+    return { dep, usd, rt, debt, Fi, fu, dmg, days, early, endD, ret: dep - debt - fu - dmg - early };
+  };
+
+  // 6 та асосий ҳисоб (tests/calc6.js билан бир хил)
+  const totals6 = () => {
+    const P = list('properties'),
+      C = list('contracts'),
+      O = ops(),
+      M = O.filter((o) => o.date.startsWith(ym));
+    const inc = sum(M.filter(isIn)),
+      out = sum(M.filter((o) => o.kind === 'out'));
+    const busy = P.filter((p) => C.some((c) => c.property === p.id && active(c))).length;
+    const debt =
+      C.map((c) => state(c)).reduce((s, x) => s + x.debt, 0) +
+      list('rentals')
+        .filter((r) => r.daily || r.to < today)
+        .reduce((s, r) => s + rdebt(r), 0);
+    const V = list('vehicles'),
+      oR = list('rentals').filter((r) => r.from <= today && ropen(r)),
+      dep = oR.reduce((a, r) => a + depSom(r, today), 0),
+      tot = V.length + P.length,
+      occ = tot ? Math.round(((oR.length + busy) / tot) * 100) : 0;
+    return { daromad: inc, xarajat: out, sof_foyda: inc - out, zalog: dep, qarz: debt, bandlik: occ };
+  };
+
+  return {
+    today, list, ops, sum, isIn, rate, depSom, offD, offSet, offA, monAdd, d2From, rdaily,
+    rtotal, ropen, rdebt, rchains, state, active, depCalc, totals6, calAdd,
+  };
+}
+export type Calc = ReturnType<typeof makeCalc>;
