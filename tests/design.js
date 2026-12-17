@@ -870,7 +870,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(hs.react&&hs.same,W+': бош саҳифа React билан эскисидек '+hs.diff);
    ok(hs.opened,W+': «⏰ Кечиккан тўловлар» тугмаси босилса ўз бўлими очилди');}
   // React 5-босқич, 4-қисм: бош саҳифадаги «🛞 Ҳайдовчилар ва машиналар» ва «📋 Ҳужжат муддатлари» React'да эскиси билан бир хил
-  {await go('home');const hd=await p.evaluate(()=>{
+  {await go('home');const hd=await p.evaluate(async()=>{
     const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
     const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
     const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
@@ -881,11 +881,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const bad=[];let n=0,chips=0,noDrv=0;for(const k in CHN)delete CHN[k];page='home';home();
     for(const g of Object.values(CHN)){if(!g||!g.d||!g.d.cards)continue;n++;g.d.cards.forEach(c=>{chips+=c.chips.length;if(!c.did)noDrv++});const e=cmpN('homedrv',{d:g.d},hmDrvH(g.h));if(e)bad.push(e)}
     const app=document.querySelector('#app'),RO=RPR.off;
-    const look=()=>{page='home';render();return{t:[...app.querySelectorAll('section,div,button,span,i,em')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="homedrv"] .hdc-box')}};
+    const look=()=>{page='home';dsel='';vsel='';sel='';render();return{t:[...app.querySelectorAll('section,div,button,span,i,em')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="homedrv"] .hdc-box')}};
     const on=look();RPR.off=true;const off=look();RPR.off=RO;
     let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;const diff=on.t===off.t?'':on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120);
     look();let dop=false,rem=false;const b=app.querySelector('[data-rpr="homedrv"] .hdc[data-dopen="thd1"]');if(b){b.click();dop=dsel==='thd1'}
-    look();const rb=app.querySelector('[data-rpr="homedrv"] .hrm-tile [data-p="remind"]');if(rb){rb.click();rem=page==='remind'}
+    look();const rb=app.querySelector('[data-rpr="homedrv"] .hrm-tile [data-p="remind"]');if(rb){rb.click();await new Promise(r=>setTimeout(r,80));rem=page==='remind'}
     const k=JSON.parse(keep);D.vehicles=k.v;D.rentals=k.r;D.drivers=k.d;dsel='';page='home';render();return{n,bad,chips,noDrv,same:on.t===off.t,react:on.react&&!off.react,diff,dop,rem}});
    ok(!hd.bad.length&&hd.n===1&&hd.chips>0&&hd.noDrv>0,W+': бош саҳифа ҳайдовчи карточкалари React ва эскисида бир хил '+JSON.stringify({n:hd.n,c:hd.chips,nd:hd.noDrv})+' '+hd.bad.join(' | '));
    ok(hd.react&&hd.same,W+': бош саҳифа ҳайдовчи карточкалари билан эскисидек '+hd.diff);
