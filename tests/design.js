@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===28&&r.n===28&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===29&&r.n===29&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -810,6 +810,29 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!dn.bad.length&&dn.n===4,W+': ҳайдовчи изоҳлари қаторлари React ва эскисида бир хил (изоҳли, изоҳсиз, 🗑 босилган) '+dn.bad.join(' | '));
    ok(dn.react&&dn.same,W+': изоҳлари бор ҳайдовчи карточкаси ҳамма бўлим тугмаларида эскисидек '+dn.diff);
    ok(dn.arm&&dn.ed,W+': изоҳда 🗑 босилганда «Тасдиқлайсизми?» чиқди, изоҳ ўчирилмади; ✏️ таҳрирлаш формасини очди '+JSON.stringify({arm:dn.arm,ed:dn.ed}));}
+  // React 5-босқич, 1-қисм: «Тўловлар ва касса» рўйхати қаторлари React'да эскиси билан бир хил, тугмалар ишлайди
+  {await go('money');const py=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify({v:D.vehicles,o:D.ops,r:D.rentals,d:D.drivers}),kf=JSON.stringify({f:PAYF,q:PAYQ,n:PAYN}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+    D.vehicles.tkv1={name:'Тест <Касса>',plate:'01A410KK'};D.drivers.tkp1={name:'Тест <Тўловчи> "А"'};
+    D.rentals.tkr1={driver:'tkp1',tenant:'Тест <Тўловчи> "А"',vehicle:'tkv1',from:d1(-20),daily:300000};D.rentals.tkr2={tenant:'Ташқи Ижарачи',vehicle:'tkv1',from:d1(-40),end:d1(-21),daily:200000};
+    D.ops.tko1={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:300000,date:d1(0),method:'Карта <1>',note:'изоҳ "а" & б'};
+    D.ops.tko2={kind:'in',vehicle:'tkv1',rental:'tkr2',amount:150000,date:d1(-25),usdRate:12500};
+    D.ops.tko3={kind:'out',vehicle:'tkv1',amount:80000,date:d1(-2),type:'Ювиш'};D.ops.tko4={kind:'out',amount:20000,date:d1(-1),type:'Бошқа <х>'};
+    D.ops.tko5={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:500000,date:d1(-3),type:'Депозит'};
+    const app=document.querySelector('#app'),RO=RPR.off,bad=[];let n=0;
+    const look=(f,q)=>{PAYF=f;PAYQ=q;PAYN=60;page='money';sel='';vsel='';dsel='';render();app.querySelectorAll('details').forEach(x=>x.open=true);return{t:[...app.querySelectorAll('section,details,div.row,button,em')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="payrows"]')}};
+    let same=true,react=true,diff='';
+    for(const arm of ['','tko3'])for(const[f,q]of [['all',''],['in',''],['out',''],['all','тест <тўловчи>'],['all','йўқ-бундай']]){armed=arm;for(const k in CHN)delete CHN[k];PAYF=f;PAYQ=q;PAYN=60;payPage();for(const g of Object.values(CHN)){if(!g||!g.d||!Array.isArray(g.d)||!g.d[0]||g.d[0].txt==null)continue;n++;const e=cmpN('payrows',{rows:g.d},g.h);if(e)bad.push(f+' '+q+' '+arm+': '+e)}
+      const on=look(f,q);RPR.off=true;const off=look(f,q);RPR.off=RO;if(q!=='йўқ-бундай')react=react&&on.react&&!off.react;if(on.t!==off.t){same=false;diff=f+' '+q+' '+arm+' '+on.t.slice(0,80)+' ≠ '+off.t.slice(0,80)}}
+    armed='';look('all','');let arm=false,fx=false;const vb=app.querySelector('[data-rpr="payrows"] ~ * [data-void="tko3"], [data-void="tko3"]');if(vb){vb.click();arm=!D.ops.tko3.void&&[...app.querySelectorAll('[data-void="tko3"]')].some(b=>b.textContent==='Тасдиқлайсизми?')}
+    armed='';look('all','');const fb=app.querySelector('[data-fix="tko1"]');if(fb){fb.click();fx=fix==='tko1'}fix='';armed='';
+    const k=JSON.parse(keep),f0=JSON.parse(kf);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.drivers=k.d;PAYF=f0.f;PAYQ=f0.q;PAYN=f0.n;page='home';render();return{n,bad,same,react,diff,arm,fx}});
+   ok(!py.bad.length&&py.n>=8,W+': тўловлар рўйхати қаторлари React ва эскисида бир хил (барчаси, кирим, чиқим, қидирув, ҳайдовчи расми, $ курс, залог) '+py.n+' '+py.bad.join(' | '));
+   ok(py.react&&py.same,W+': «Тўловлар ва касса» саҳифаси ҳар бир фильтр ва қидирувда эскисидек '+py.diff);
+   ok(py.arm&&py.fx,W+': тўловда «Бекор қилиш» босилганда «Тасдиқлайсизми?» чиқди, ҳеч нарса ўчирилмади; «Таҳрирлаш» тўловни очди '+JSON.stringify({arm:py.arm,fx:py.fx}));}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
