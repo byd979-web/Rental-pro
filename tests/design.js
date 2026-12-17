@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===33&&r.n===33&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===34&&r.n===34&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -911,6 +911,22 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!hl.bad.length&&hl.n>=2&&hl.chips>=3,W+': «Ижарадаги объектлар» React ва эскисида бир хил '+JSON.stringify({n:hl.n,c:hl.chips})+' '+hl.bad.join(' | '));
    ok(hl.react&&hl.same,W+': «Ижарадаги объектлар» саҳифаси эскисидек '+hl.diff);
    ok(hl.vop,W+': рўйхатдаги машина босилганда очилди');}
+  // React 5-босқич, 6-қисм: бош саҳифанинг 4 та плиткаси (Объектлар, даромад, харажат, соф фойда) React'да эскиси билан бир хил
+  {await go('home');const ht=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const strip=h=>h.replace(/>\s+</g,'><');
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=strip(old);const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    for(const k in CHN)delete CHN[k];page='home';home();const g=Object.values(CHN).find(x=>x&&Array.isArray(x.d)&&x.d[0]&&'sm' in x.d[0]);const n=g?g.d.length:0,bad=g?cmpN('hometiles',{items:g.d},g.h):'йўқ';
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=()=>{page='home';dsel='';vsel='';sel='';render();const t=app.querySelector('.hm-head .hm-tiles');return{t:[...app.querySelectorAll('section,div,button,small,b,i')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="hometiles"] .hm-tiles'),w:t?Math.round(t.getBoundingClientRect().width)+'x'+Math.round(t.getBoundingClientRect().height):'йўқ',cols:t?getComputedStyle(t).gridTemplateColumns:''}};
+    const on=look();RPR.off=true;const off=look();RPR.off=RO;
+    let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;const diff=on.t===off.t?'':on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120);
+    look();let opened=false;const b=app.querySelector('[data-rpr="hometiles"] .hm-t[data-p="reports"]');if(b){b.click();opened=page==='reports'}
+    page='home';render();return{n,bad,same:on.t===off.t,react:on.react&&!off.react,size:on.w===off.w&&on.cols===off.cols,sz:on.w+' '+off.w,diff,opened}});
+   ok(!ht.bad&&ht.n===4,W+': бош саҳифа плиткалари React ва эскисида бир хил '+ht.n+' '+ht.bad);
+   ok(ht.react&&ht.same&&ht.size,W+': бош саҳифа плиткалари билан эскисидек '+ht.sz+' '+ht.diff);
+   ok(ht.opened,W+': «📈 Соф фойда» плиткаси босилса ҳисоботлар очилди');}
   // v217: илова очиқ турганда GPS ҳар 10 дақиқада ўзи тўлиқ янгиланади (жимжит), тугма ҳам ишлайди, бошқа маълумот ўчмайди
   {await go('vehicles');const ga=await p.evaluate(async()=>{
     const keepV=JSON.stringify(D.vehicles),oLogin=gpsLogin,oOdo=odoApply,oReady=ready,oStop=[gaStop,glStop,gaLast];
