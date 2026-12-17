@@ -34,12 +34,13 @@ import { DnRows } from './screens/dnrows';
 import { PayRows } from './screens/payrows';
 import { PayGen } from './screens/paygen';
 import { HomeSecs } from './screens/homesecs';
+import { HomeDrv } from './screens/homedrv';
 
 type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, parts: Parts, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs };
+const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, parts: Parts, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -55,7 +56,7 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 31,
+  version: 32,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),
