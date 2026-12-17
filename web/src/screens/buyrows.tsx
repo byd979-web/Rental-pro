@@ -132,7 +132,7 @@ export function BuyRows(props: Record<string, unknown>) {
         <Row a="Ўзини оқлаш прогнози" b="машина нархи киритилмаган" c="—" />
       )}
       <button type="button" data-edit={'vehicles:' + d.vid}>
-        ✏️ Таҳрирлаш
+        Таҳрирлаш
       </button>
     </>
   );

@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===22&&r.n===22&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===23&&r.n===23&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -711,6 +711,27 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const k=JSON.parse(keep),c0=JSON.parse(cm);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.drivers=k.d;D.fines=k.f;calM=c0.m;calD=c0.d;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,closed}});
    ok(!dr.bad.length&&dr.n===4,W+': кун ойнасидаги пул, харажат ва штрафлар React ва эскисида бир хил (машина ва ҳайдовчи, пулли ва пулсиз кун) '+dr.bad.join(' | '));
    ok(dr.react&&dr.same&&dr.closed,W+': кун ойнаси очиқ машина ва ҳайдовчи карточкаси эскисидек, ✕ ойнани ёпади '+dr.diff+' '+dr.closed);}
+  // React 4-босқич, 20-қисм: ҳайдовчи карточкасидаги «💰 Баланс» ва «⭐ Ҳайдовчи рейтинги» React'да эскиси билан бир хил
+  {await go('drivers');const bs=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify({v:D.vehicles,o:D.ops,r:D.rentals,d:D.drivers,f:D.fines,a:D.acts}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+    D.vehicles.tkv1={name:'Тест Баланс',plate:'01A404KK'};D.vehicles.tkv2={name:'Тест Иккинчи',plate:'01A405KK'};
+    D.drivers.tkb1={name:'Тест <Қарз>'};D.drivers.tkb2={name:'Тест Ортиқча'};D.drivers.tkb3={name:'Тест Ижарасиз'};
+    D.rentals.tkr1={driver:'tkb1',tenant:'Тест <Қарз>',vehicle:'tkv1',from:d1(-30),daily:300000,deposit:2000000};
+    D.rentals.tkr2={driver:'tkb2',tenant:'Тест Ортиқча',vehicle:'tkv2',from:d1(-5),end:d1(-1),daily:200000};
+    D.ops.tko1={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:1500000,date:d1(-10)};D.ops.tko2={kind:'in',vehicle:'tkv2',rental:'tkr2',amount:5000000,date:d1(-2)};
+    D.fines=D.fines||{};D.fines.tkf1={vehicle:'tkv1',driver:'tkb1',date:d1(-8),amount:250000,place:'Чилонзор <к>'};D.fines.tkf2={vehicle:'tkv1',driver:'tkb1',date:d1(-6),amount:100000,note:'изоҳ "а"',paid:true};
+    D.acts=D.acts||{};D.acts.tka1={type:'in',rental:'tkr2',damageSum:300000,date:d1(-1)};
+    const bad=[];let n=0;
+    for(const id of ['tkb1','tkb2','tkb3']){const d={...D.drivers[id],id};n++;let e=cmpN('drvbal',{d:balData(d)},balCard(d));if(e)bad.push(id+' баланс: '+e);const sd=scoreData(d);if(sd){n++;e=cmpN('drvscore',{d:sd},scoreCard(d));if(e)bad.push(id+' рейтинг: '+e)}else if(scoreCard(d)!=='')bad.push(id+': рейтинг йўқ, эскиси бор')}
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=id=>{const out=[];SECT={v:'all',d:'all'};page='drivers';dsel=id;vsel='';sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}app.querySelectorAll('details').forEach(x=>x.open=true);out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('[data-rpr="drvbal"]')}};
+    let same=true,react=true,diff='';for(const id of ['tkb1','tkb2','tkb3']){const on=look(id);RPR.off=true;const off=look(id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=id+' '+(on.out.find((x,i)=>x!==off.out[i])||'').slice(0,200)}}
+    const k=JSON.parse(keep);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.drivers=k.d;D.fines=k.f;D.acts=k.a;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff}});
+   ok(!bs.bad.length&&bs.n===5,W+': ҳайдовчи баланси ва рейтинги React ва эскисида бир хил (қарзли, ортиқча тўлаган, ижарасиз) '+bs.n+' '+bs.bad.join(' | '));
+   ok(bs.react&&bs.same,W+': баланс ва рейтинг бор ҳайдовчи карточкаси ҳамма бўлим тугмаларида эскисидек '+bs.diff);}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
