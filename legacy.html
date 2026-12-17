@@ -1161,15 +1161,20 @@ function rprOut() {
     }
   });
 }
+const RPRP = { remind: () => ({ rows: remData() }), drvlist: () => ({ rows: drvRowsData(drvL()) }) }, RPRF = { remind: () => remPage(), drvlist: () => drvRowsH(drvL()) };
 function rprIn() {
   if (!window.RPR) return;
   document.querySelectorAll("#app [data-rpr]").forEach((el) => {
     const n = el.dataset.rpr;
     try {
-      if (!RPR.mount(n, el, n === "remind" ? { rows: remData() } : {})) throw new Error("mount " + n);
+      if (!RPRP[n] || !RPR.mount(n, el, RPRP[n]())) throw new Error("mount " + n);
     } catch (e) {
       console.error(e);
-      if (n === "remind") el.outerHTML = remPage();
+      try {
+        RPR.unmount(el);
+      } catch (e2) {
+      }
+      el.outerHTML = RPRF[n] ? RPRF[n]() : "";
     }
   });
 }
@@ -1932,7 +1937,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v191")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v192")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2370,12 +2375,26 @@ function drvSort(L) {
     return { d, b, on, left, g: on ? 0 : left && b.bal < 0 ? 1 : 2 };
   }).sort((x, y) => x.g - y.g || String(x.d.name).localeCompare(String(y.d.name)));
 }
-function drivers() {
-  const L = list("drivers").filter((d) => !d.void && hit([d.name, d.phone, d.passport, d.license].join(" "))).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(form("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DF())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", drvSort(L).map(({ d, b, on, left }) => {
+const drvL = () => list("drivers").filter((d) => !d.void && hit([d.name, d.phone, d.passport, d.license].join(" "))).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+function drvRowsH(L) {
+  return drvSort(L).map(({ d, b, on, left }) => {
     const n = fileList("d:" + d.id).length;
     return row(esc(d.name) + (on ? '<br><small class="g">\u{1F697} \u04B2\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430</small>' : "") + (b.bal < 0 ? left ? '<br><b class="r">\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0431\u0435\u0440\u043C\u0430\u0441\u0434\u0430\u043D \u043A\u0435\u0442\u0433\u0430\u043D: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : '<br><b class="r">\u049A\u0430\u0440\u0437\u0438: '.concat(num(-b.bal), " \u0441\u045E\u043C</b>") : ""), esc([d.phone, d.passport].filter(Boolean).join(", ")), (b.R.length && b.bal >= 0 ? '<span class="g">\u0431\u0430\u043B\u0430\u043D\u0441 '.concat(num(b.bal), "</span> \xB7 ") : "") + (b.R.length ? starsH(drvScore({ ...d })) + " \xB7 " : "") + n + " \u0442\u0430 \u0444\u0430\u0439\u043B", '<span class="drow-go">\u203A</span>').replace('<div class="row">', '<div class="row drv-row' + (left && b.bal < 0 ? " drv-debt" : "") + '" data-drow="' + esc(d.id) + '" role="button" tabindex="0">' + drvAv(d));
-  }).join("") || empty("\u04B2\u0430\u043B\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0433\u0430\u043D."))).concat(card("\u041A\u0438\u043C \u049B\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", rchains(list("rentals")).filter((c) => hit([c.last.tenant, vname(c.last.vehicle)].join(" "))).map((c) => chainRow(c, true)).join("") || empty("\u04B2\u0430\u043B\u0438 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")), "</div>");
+  }).join("") || empty("\u04B2\u0430\u043B\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0433\u0430\u043D.");
+}
+function drvRowsData(L) {
+  return drvSort(L).map(({ d, b, on, left }) => {
+    var _a;
+    const s = b.R.length ? drvScore({ ...d }) : null;
+    return { id: d.id, name: String((_a = d.name) != null ? _a : ""), on, left, debt: b.bal < 0 ? num(-b.bal) : "", bal: b.R.length && b.bal >= 0 ? num(b.bal) : "", hasR: !!b.R.length, score: s ? { sc: s.sc, stars: s.stars } : null, sub: [d.phone, d.passport].filter(Boolean).join(", "), files: fileList("d:" + d.id).length, pic: dPicI(d), ini: dIni(d) };
+  });
+}
+function drvListScreen(L) {
+  return window.RPR && RPR.has("drvlist") ? '<div data-rpr="drvlist" style="display:contents"></div>' : drvRowsH(L);
+}
+function drivers() {
+  const L = drvL();
+  return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(form("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DF())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", drvListScreen(L))).concat(card("\u041A\u0438\u043C \u049B\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", rchains(list("rentals")).filter((c) => hit([c.last.tenant, vname(c.last.vehicle)].join(" "))).map((c) => chainRow(c, true)).join("") || empty("\u04B2\u0430\u043B\u0438 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")), "</div>");
 }
 function drvRents(d) {
   return list("rentals").filter((r) => !r.void && (r.driver === d.id || !r.driver && (d.passport && norm(r.passport) === norm(d.passport) || norm(r.tenant) === norm(d.name))));
@@ -4015,7 +4034,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v191")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v192")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -5210,7 +5229,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v191"></script>
+<script src="r/rp-react.js?v192"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

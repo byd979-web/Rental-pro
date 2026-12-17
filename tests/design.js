@@ -331,8 +331,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(/Тест Эга/.test(lb.vl),W+': машина карточкасида кичик сатр кўринди: '+lb.vl);
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
-  {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null}));
-   ok(r.m==='ok'&&r.v===3&&r.n===1&&r.h===false&&r.rm===true,W+': React қобиғи юкланди, фақат «Ҳужжат муддатлари» React\'да '+JSON.stringify(r));
+  {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
+   ok(r.m==='ok'&&r.v===4&&r.n===2&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: «Ҳужжат муддатлари» ва «Ҳайдовчилар» рўйхати React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -340,9 +340,10 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(on.m==='ok'&&off.m==='off'&&off.off&&off.fn==='function'&&off.t.length>20&&off.t===on.t&&!off.e.length&&!on.e.length,W+': React ўчирилганда илова худди ёқилгандагидек очилди ('+off.t.length+' белги) '+off.e.join(' | '));}
   // v191 (React 3-босқич): «Ҳужжат муддатлари» React'да эски HTML билан бир хил чизилади, тугмалари ишлайди
   {await go('remind');const rm=await p.evaluate(()=>{
-    const norm=n=>n.nodeType===3?(n.textContent.trim()?JSON.stringify(n.textContent):''):n.nodeType!==1?'':'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+[...n.childNodes].map(norm).join('')+'</>';
-    const same=()=>{const el=document.createElement('div');document.body.append(el);RPR.mount('remind',el,{rows:remData()});const a=[...el.childNodes].map(norm).join('');RPR.unmount(el);el.remove();
-     const o=document.createElement('div');o.innerHTML=remPage();const b=[...o.childNodes].map(norm).join('');return{eq:a===b,len:a.length,a:a===b?'':a.slice(0,300),b:a===b?'':b.slice(0,300)}};
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const same=()=>{const el=document.createElement('div');document.body.append(el);RPR.mount('remind',el,{rows:remData()});const a=kids(el);RPR.unmount(el);el.remove();
+     const o=document.createElement('div');o.innerHTML=remPage();const b=kids(o);return{eq:a===b,len:a.length,a:a===b?'':a.slice(0,300),b:a===b?'':b.slice(0,300)}};
     const empty=same(),keep=JSON.stringify({v:D.vehicles,d:D.drivers}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
     const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);
     const v0=r?r.vehicle:Object.keys(D.vehicles)[0];if(v0){const v=D.vehicles[v0];v.insuranceUntil=d1(-3);v.inspectionUntil=d1(5);v.tintUntil=d1(0)}
@@ -359,6 +360,26 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(rm.empty.eq&&rm.full.eq&&rm.rows>=1,W+': «Ҳужжат муддатлари»: React ва эски HTML бир хил (бўш ва '+rm.rows+' қатор) '+JSON.stringify({e:rm.empty.eq,f:rm.full.eq,a:rm.full.a||rm.empty.a,b:rm.full.b||rm.empty.b}));
    ok(rm.btns===rm.rows&&rm.sameText&&rm.oldBox,W+': «Ҳужжат муддатлари» иловада React билан очилди, ўчирилганда эскиси худди шундай '+JSON.stringify({btns:rm.btns,rows:rm.rows,same:rm.sameText,t:rm.txt}));
    ok(rm.opened&&rm.opened===rm.want&&rm.home,W+': «Ҳужжат муддатлари»: қаторни босса карточка очилди, «Орқага» ишлади '+JSON.stringify({o:rm.opened,w:rm.want,h:rm.home}));}
+  // v192 (React 3-босқич, 2-қисм): «Ҳайдовчилар» рўйхати React'да эски HTML билан бир хил, қатор босилса карточка очилади
+  {await go('drivers');const dl=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const same=L=>{const el=document.createElement('div');document.body.append(el);RPR.mount('drvlist',el,{rows:drvRowsData(L)});const a=kids(el);RPR.unmount(el);el.remove();
+     const o=document.createElement('div');o.innerHTML=drvRowsH(L);const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return{eq:a===b,n:L.length,at:a===b?'':a.slice(Math.max(0,i-80),i+160)+' ≠ '+b.slice(Math.max(0,i-80),i+160)}};
+    const empty=same([]),L=drvL(),full=same(L);
+    // қарзли, кетган ва юлдузли ҳолатлар ҳам бўлсин: синтетик ҳайдовчи
+    const keep=JSON.stringify({d:D.drivers,r:D.rentals}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10),vid=Object.keys(D.vehicles)[0];
+    D.drivers.tst1={name:'Тест Кетган',phone:'+998 90 000 00 00'};D.rentals.tstr1={driver:'tst1',tenant:'Тест Кетган',vehicle:vid,from:d1(-40),end:d1(-20),daily:300000};
+    const mix=same(drvL()),states=drvRowsData(drvL()).filter(x=>x.left&&x.debt).length;
+    page='drivers';sel='';dsel='';vsel='';render();
+    const app=document.querySelector('#app'),box=app.querySelector('[data-rpr="drvlist"]'),rowsN=box?box.querySelectorAll('.drv-row').length:-1,txt=app.innerText.replace(/\s+/g,' ').trim();
+    const RO=RPR.off;RPR.off=true;render();const txtOld=app.innerText.replace(/\s+/g,' ').trim(),oldBox=!app.querySelector('[data-rpr]');RPR.off=RO;render();
+    const first=app.querySelector('[data-rpr="drvlist"] .drv-row');const want=first?first.dataset.drow:'';if(first)first.querySelector('div').click();const opened=dsel;
+    const k=JSON.parse(keep);D.drivers=k.d;D.rentals=k.r;dsel='';page='home';render();
+    return{empty,full,mix,states,rowsN,want:drvL().length,sameText:txt===txtOld,oldBox,opened:!!want&&opened===want}});
+   ok(dl.empty.eq&&dl.full.eq&&dl.mix.eq&&dl.states>=1,W+': «Ҳайдовчилар» рўйхати: React ва эски HTML бир хил (бўш, '+dl.full.n+' та, қарзи билан кетган '+dl.states+' та) '+(dl.empty.at||dl.full.at||dl.mix.at));
+   ok(dl.rowsN===dl.want+1&&dl.sameText&&dl.oldBox,W+': «Ҳайдовчилар» саҳифаси React билан очилди, ўчирилганда эскиси худди шундай '+JSON.stringify({rows:dl.rowsN,want:dl.want,same:dl.sameText}));
+   ok(dl.opened,W+': «Ҳайдовчилар»: қаторни босса ҳайдовчи карточкаси очилди');}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});

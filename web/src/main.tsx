@@ -7,11 +7,12 @@ import { flushSync } from 'react-dom';
 import { createElement, type FunctionComponent } from 'react';
 import { makeCalc } from './calc';
 import { Remind } from './screens/remind';
+import { DrvList } from './screens/drvlist';
 
 type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
-// 3-босқич: «Ҳужжат муддатлари» экрани
-const screens: Record<string, ScreenFn> = { remind: Remind };
+// 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
+const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -27,7 +28,7 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 3,
+  version: 4,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),
