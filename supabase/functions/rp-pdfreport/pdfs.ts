@@ -80,7 +80,7 @@ export async function buildPdf(d: Doc, fb: { r: Uint8Array; b: Uint8Array }): Pr
     newPage(`${v.name} · ${v.plate}`, (v.busy ? "Ижарада" : "Бўш") + (v.driver ? "  ·  Ҳайдовчи: " + v.driver : ""));
     kpis([{ l: "ЮРГАН (давр)", v: has(v) ? num(km(v)) + " км" : "—", c: "#b45309", bg: "#fef3c7" }, { l: "ДАРОМАД", v: num(v.inc), c: "#16a34a", bg: "#dcfce7" }, { l: "ХАРАЖАТ", v: num(v.out), c: "#dc2626", bg: "#fee2e2" }, { l: "СОФ", v: num(v.inc - v.out), c: "#2563eb", bg: "#dbeafe" }]);
     const oilL = v.oilKm > 0 && v.odo > 0 ? v.oilKm - v.odo : null;
-    const e1 = kv(M, 255, [["Умумий пробег (GPS)", v.odo ? num(v.odo) + " км" : "—"], ["Мой (км бўйича)", oilL == null ? "—" : oilL <= 0 ? { t: "• вақти ўтди", c: "#dc2626", b: true } : { t: `• ${num(oilL)} км қолди`, c: oilL <= 500 ? "#ca8a04" : "#16a34a", b: true }], ["Мой санаси", light(v.oilDate)], ["Суғурта", light(v.ins)], ["ОСАГО", light(v.lia)], ["Ишончнома", light(v.proxy)]]);
+    const e1 = kv(M, 255, [["Умумий пробег (GPS)", v.odo ? num(v.odo) + " км" : "—"], ["Мой (км бўйича)", oilL == null ? "—" : oilL <= 0 ? { t: "• вақти ўтди", c: "#dc2626", b: true } : { t: `• ${num(oilL)} км қолди`, c: oilL <= 500 ? "#ca8a04" : "#16a34a", b: true }], ["Мой санаси", light(v.oilDate)], ["Суғурта", light(v.ins)], ["Жавобгарлик", light(v.lia)], ["Ишончнома", light(v.proxy)]]);
     const e2 = kv(M + 270, 255, [["Сотиб олинган нарх", v.buy ? num(v.buy) + " сўм" : "—"], ["Қўшимча сарф", num(v.capex) + " сўм"], ["Жами таннарх", v.cost ? num(v.cost) + " сўм" : "—"], ["Бутун даромад", num(v.incAll) + " сўм"], ["Бутун харажат", num(v.outAll) + " сўм"], ["Қопланиши", v.roi == null ? "—" : Math.round(v.roi * 100) + "%"]]);
     y = Math.min(e1, e2) - 10;
     h2("Кунлик масофа (GPS)");

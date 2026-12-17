@@ -1,3 +1,4 @@
+// v5 (17.12): 2-ойдан нарх, ОСАГО→Жавобгарлик, топширилган машинада ишончнома/жавобгарлик кўринмайди.
 // PDF ҳисобот: кунига 2 марта (11:00 ва 23:00 Тошкент, охирги 7 кун) ва ҳар ойнинг 1-куни ўтган ой учун ({period:"month"}). Фақат rp_allowed.report=true бўлганларга.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { buildPdf, fetchFonts } from "./pdfs.ts";
@@ -7,8 +8,13 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 type Doc = Record<string, any>;
 const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
 const sum = (a: Doc[]) => a.reduce((s, o) => s + (+o.amount || 0), 0);
-const COLLS = ["properties", "contracts", "ops", "settings", "vehicles", "rentals", "drivers", "fines"];
+const COLLS = ["properties", "contracts", "ops", "settings", "vehicles", "rentals", "drivers", "fines", "permits"];
 const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+// v5: иловадаги каби 2-ойдан нарх (янги ҳайдовчилар: daily2, бошланган кундан 1 ой ўтгач)
+const calAdd = (s: string, n: number) => new Date(Date.parse(s + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, last))).toISOString().slice(0, 10); };
+const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
+const PKF: Record<string, string> = { proxy: "proxyUntil", liab: "liabilityUntil" };
 let fonts: { r: Uint8Array; b: Uint8Array } | null = null;
 
 async function cfg(key: string) {
@@ -86,13 +92,28 @@ Deno.serve(async (req) => {
     const ropen = (r: Doc) => (r.daily ? !r.end : (r.to || "9") >= T);
     // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
     const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
-    const rtotal = (r: Doc) => { if (!r.daily) return +r.total || 0; if (r.from > T) return 0; const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : T; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r); return Math.max(L ? 0 : 1, n - off) * r.daily; };
+    const rtotal = (r: Doc) => {
+      if (!r.daily) return +r.total || 0; if (r.from > T) return 0;
+      const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
+      const L: Set<string> | null = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates as string[]) : null;
+      const last = r.end ? calAdd(r.end, -1) : T;
+      const off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
+      const base = Math.max(L ? 0 : 1, n - off) * r.daily, s = d2From(r);
+      if (!s || s > last) return base;
+      const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1);
+      const off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - Math.floor((n - n2) / 30) * offD(r);
+      return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
+    };
+    // v5: ишончнома ва жавобгарлик ҳайдовчиники: фақат ижара очиқ бўлса кўринади (илова ва кундалик бот каби)
+    const openR = (vid: string, did?: string) => rentals.some((r) => r.vehicle === vid && (!did || r.driver === did) && r.from <= T && ropen(r));
+    const permits = live("permits").filter((p) => PKF[p.kind] && openR(p.vehicle, p.driver));
+    const pmUntil = (vid: string, did: string | undefined, kind: string) => did ? permits.filter((p) => p.vehicle === vid && p.driver === did && p.kind === kind && p.until).map((p) => p.until as string).sort().pop() || "" : "";
     const vn = (id: string) => { const v = D.vehicles[id]; return v ? `${v.name || [v.brand, v.model].filter(Boolean).join(" ")} ${v.plate || ""}`.trim() : "—"; };
     const vs = vehicles.map((v) => {
       const o = ops.filter((x) => x.vehicle === v.id), op = o.filter((x) => x.date >= from && x.date <= P).sort((a, b) => b.date.localeCompare(a.date));
       const capx = sum(o.filter((x) => x.kind === "out" && x.capex)), incAll = sum(o.filter(isIn)), outAll = sum(o.filter((x) => x.kind === "out" && !x.capex)), buy = +v.buyPrice || 0, cost = buy + capx;
       const rr = rentals.find((r) => r.vehicle === v.id && r.from <= T && ropen(r));
-      return { name: v.name || [v.brand, v.model].filter(Boolean).join(" ") || "", plate: v.plate || "", busy: !!rr, driver: rr?.tenant || "", kmLog: v.kmLog || {}, odo: +v.mileage || 0, oilKm: +v.oilKm || 0, oilDate: v.oilDate, ins: v.insuranceUntil, lia: v.liabilityUntil, proxy: v.proxyUntil,
+      return { name: v.name || [v.brand, v.model].filter(Boolean).join(" ") || "", plate: v.plate || "", busy: !!rr, driver: rr?.tenant || "", kmLog: v.kmLog || {}, odo: +v.mileage || 0, oilKm: +v.oilKm || 0, oilDate: v.oilDate, ins: v.insuranceUntil, lia: rr ? pmUntil(v.id, rr.driver, "liab") || v.liabilityUntil || "" : "", proxy: rr ? pmUntil(v.id, rr.driver, "proxy") || v.proxyUntil || "" : "",
         inc: sum(op.filter(isIn)), out: sum(op.filter((x) => x.kind === "out" && !x.capex)), ops: op, buy, capex: capx, cost, incAll, outAll, roi: cost ? (incAll - outAll) / cost : null };
     });
     const debts: Doc[] = [];
@@ -100,7 +121,12 @@ Deno.serve(async (req) => {
     for (const r of rentals) { const x = Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id))); if (x > 0) debts.push({ who: r.tenant, phone: r.phone, what: vn(r.vehicle), amt: x, days: Math.max(0, Math.round((Date.parse(T) - Date.parse(r.from)) / 864e5)) }); }
     debts.sort((a, b) => b.amt - a.amt);
     const alerts: Doc[] = [];
-    for (const v of vehicles) for (const [kk, l] of [["insuranceUntil", "Суғурта"], ["liabilityUntil", "ОСАГО"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]]) if (v[kk]) alerts.push({ what: l, who: vn(v.id), d: v[kk] });
+    for (const v of vehicles) for (const [kk, l] of [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]]) {
+      if (!v[kk]) continue;
+      if ((kk === "proxyUntil" || kk === "liabilityUntil") && (!openR(v.id) || permits.some((p) => p.vehicle === v.id && PKF[p.kind] === kk))) continue;
+      alerts.push({ what: l, who: vn(v.id), d: v[kk] });
+    }
+    for (const p of permits) if (p.until) alerts.push({ what: p.kind === "proxy" ? "Ишончнома" : "Жавобгарлик", who: `${D.drivers[p.driver]?.name || "—"} · ${vn(p.vehicle)}`, d: p.until });
     for (const d of live("drivers")) if (d.licenseUntil) alerts.push({ what: "Ҳайдовчилик гувоҳномаси", who: d.name, d: d.licenseUntil });
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     let buf: Uint8Array;
