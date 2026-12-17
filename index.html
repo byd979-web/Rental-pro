@@ -740,7 +740,9 @@ function remData(){return remAll().map(x=>{const v=x.kind==='v'?D.vehicles[x.id]
 function remScreen(){return window.RPR&&RPR.has('remind')?'<div data-rpr="remind" style="display:contents"></div>':remPage()}
 function rprOut(){if(!window.RPR)return;document.querySelectorAll('#app [data-rpr]').forEach(el=>{try{RPR.unmount(el)}catch(e){console.error(e)}})}
 const RPRP={remind:()=>({rows:remData()}),drvlist:()=>({rows:drvRowsData(drvL())}),drvtop:()=>drvTopData(dsel),drvdue:()=>({rows:drvDueData({...D.drivers[dsel],id:dsel})}),rows:el=>({rows:RSRC[el.dataset.src].data()})},RPRF={remind:()=>remPage(),drvlist:()=>drvRowsH(drvL()),drvtop:()=>topOldH(dsel),drvdue:()=>drvDueH({...D.drivers[dsel],id:dsel}),rows:el=>RSRC[el.dataset.src].html()};
-const RSRC={cardue:{data:()=>carDueData({...D.vehicles[vsel],id:vsel},vsel),html:()=>carDueH({...D.vehicles[vsel],id:vsel},vsel)}};
+const RSRC={cardue:{data:()=>carDueData({...D.vehicles[vsel],id:vsel},vsel),html:()=>carDueH({...D.vehicles[vsel],id:vsel},vsel)},
+ cvst1:{data:()=>{const x=cvIO(vsel);return cvStatsData({...D.vehicles[vsel],id:vsel},x.inc,x.out)[0]},html:()=>{const x=cvIO(vsel);return cvStH({...D.vehicles[vsel],id:vsel},x.inc,x.out)[0]}},
+ cvst2:{data:()=>{const x=cvIO(vsel);return cvStatsData({...D.vehicles[vsel],id:vsel},x.inc,x.out)[1]},html:()=>{const x=cvIO(vsel);return cvStH({...D.vehicles[vsel],id:vsel},x.inc,x.out)[1]}}};
 function rprIn(){if(!window.RPR)return;document.querySelectorAll('#app [data-rpr]').forEach(el=>{const n=el.dataset.rpr;try{if(!RPRP[n]||!RPR.mount(n,el,RPRP[n](el)))throw new Error('mount '+n)}catch(e){console.error(e);try{RPR.unmount(el)}catch{}el.outerHTML=RPRF[n]?RPRF[n](el):''}})}
 function remPage(){const R=remAll();return hsBack('📋 Ҳужжат муддатлари')+`<section class="c hrm-box">${R.length?R.map(remRow).join(''):'<p>✅ Ҳамма муддатлар жойида.</p>'}</section>`}
 function homeTop(h){
@@ -1049,7 +1051,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v194');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v195');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1086,9 +1088,17 @@ function cvRentHead(c,dr,nm,ph){const d=rdebt(c),ini=esc(String(nm||'?').trim().
  return `<div class="cv-rh"><span class="hm-av">${ini}</span><div class="cv-rn"><small>Жорий ижара (Фаол)</small>${dr?`<button type="button" class="rowb" data-dopen="${esc(c.driver)}"><b>${nm||'—'} ›</b></button>`:`<b>${nm||'—'}</b>`}</div>${ph?`<span class="cv-tel">${tel(ph)}</span>`:''}</div><div class="cv-rows">${row('Ижара муддати','',esc(fdt(rstart(c)))+' — '+(c.to?esc(fdt(c.to)):'муддатсиз'))}${c.daily?row('Кунлик тўлов','',num(rdaily(c))+' сўм'):''}${d2From(c)&&d2From(c)>today?row('2-ойдан','',num(c.daily2)+' сўм ('+esc(fdt(d2From(c)))+' дан)'):''}${row('Қарз','бугунгача',d?`<b class="r">${num(d)} сўм</b>`:'<b class="g">йўқ</b>')}${depSom(c,today)?row('Кассадан алоҳида залог','қайтариладиган',`<b>${esc(depLbl(c))} 🔒</b>`):''}</div>`}
 function cvActs(c,v){const A=c?actsOf(c.id):[],i=A.find(x=>x.type==='in');
  return `<div class="cv-acts">${c?`<button type="button" class="cv-a hm-gr" data-goform="vehicles:carpay:${esc(c.id)}">💵 Пул қабул қилиш</button>`:`<button type="button" class="cv-a hm-gr" data-goform="vehicles:rentals:${esc(v.id)}">🔑 Ижарага бериш</button>`}${c?(i?`<button type="button" class="cv-a hm-b" data-aopen="${esc(i.id)}">🔑 Қайтариб олиш акти</button>`:`<button type="button" class="cv-a hm-b" data-actnew="in:${esc(c.id)}">🔑 Машинани қайтариб олиш</button>`):''}<button type="button" class="cv-a cv-or" data-openf="carex">🔧 Харажат / Сервис</button>${c?`<button type="button" class="cv-a hm-go" data-rentpdf="${esc(c.id)}">📄 Шартномани кўриш</button>`:''}</div>`}
-function cvStats(v,inc,out){const F=list('fines').filter(x=>!x.void&&!x.paid&&x.vehicle===vsel),fs=F.reduce((a,x)=>a+(+x.amount||0),0),fp=F.reduce((a,x)=>a+(+fineNow(x).pay||0),0);
+function cvStH(v,inc,out){const F=list('fines').filter(x=>!x.void&&!x.paid&&x.vehicle===vsel),fs=F.reduce((a,x)=>a+(+x.amount||0),0),fp=F.reduce((a,x)=>a+(+fineNow(x).pay||0),0);
  const ins=['insuranceUntil','inspectionUntil'].map(k=>v[k]).filter(Boolean).sort()[0],oil=+v.oilKm>0&&+v.mileage>0?v.oilKm-v.mileage:null;
- return `<section class="c cv-st2"><h2>📊 Автомобил статистикаси ва ҳолати</h2><div class="cv-sg"><div>${row('Жами тушум','',num(inc)+' сўм')}${row('Харажатлар','',num(out)+' сўм')}${row('Соф фойда','',`<b class="${inc-out>=0?'g':'r'}">${num(inc-out)} сўм</b>`)}</div><div>${row('Мой алмашишига','',oil===null?'<small>киритилмаган</small>':oil<=0?`<b class="r">${num(-oil)} км ошди</b>`:num(oil)+' км қолди')}${row('Суғурта / Техкўрик','',ins?esc(fdt(ins))+' гача':'<small>киритилмаган</small>')}${row('Тўланмаган жарималар',fs&&fp!==fs?'ҳозир тўланса '+num(fp)+' сўм':'',fs?`<b class="r">${num(fs)} сўм</b>`:'<b class="g">0 сўм (Тоза)</b>')}</div></div></section>`}
+ return['' + row('Жами тушум','',num(inc)+' сўм')}${row('Харажатлар','',num(out)+' сўм')}${row('Соф фойда','',`<b class="${inc-out>=0?'g':'r'}">${num(inc-out)} сўм</b>`),'' + row('Мой алмашишига','',oil===null?'<small>киритилмаган</small>':oil<=0?`<b class="r">${num(-oil)} км ошди</b>`:num(oil)+' км қолди')}${row('Суғурта / Техкўрик','',ins?esc(fdt(ins))+' гача':'<small>киритилмаган</small>')}${row('Тўланмаган жарималар',fs&&fp!==fs?'ҳозир тўланса '+num(fp)+' сўм':'',fs?`<b class="r">${num(fs)} сўм</b>`:'<b class="g">0 сўм (Тоза)</b>')]}
+function cvStatsData(v,inc,out){const F=list('fines').filter(x=>!x.void&&!x.paid&&x.vehicle===v.id),fs=F.reduce((a,x)=>a+(+x.amount||0),0),fp=F.reduce((a,x)=>a+(+fineNow(x).pay||0),0);
+ const ins=['insuranceUntil','inspectionUntil'].map(k=>v[k]).filter(Boolean).sort()[0],oil=+v.oilKm>0&&+v.mileage>0?v.oilKm-v.mileage:null,T=t=>({tag:'text',text:t});
+ return[[{a:'Жами тушум',b:'',c:T(num(inc)+' сўм')},{a:'Харажатлар',b:'',c:T(num(out)+' сўм')},{a:'Соф фойда',b:'',c:{tag:'b',cls:inc-out>=0?'g':'r',text:num(inc-out)+' сўм'}}],
+  [{a:'Мой алмашишига',b:'',c:oil===null?{tag:'small',text:'киритилмаган'}:oil<=0?{tag:'b',cls:'r',text:num(-oil)+' км ошди'}:T(num(oil)+' км қолди')},{a:'Суғурта / Техкўрик',b:'',c:ins?T(fdt(ins)+' гача'):{tag:'small',text:'киритилмаган'}},{a:'Тўланмаган жарималар',b:fs&&fp!==fs?'ҳозир тўланса '+num(fp)+' сўм':'',c:fs?{tag:'b',cls:'r',text:num(fs)+' сўм'}:{tag:'b',cls:'g',text:'0 сўм (Тоза)'}}]]}
+function cvIO(id){const o=ops().filter(x=>x.vehicle===id);return{inc:sum(o.filter(isIn)),out:sum(o.filter(x=>x.kind==='out'&&!x.capex))}}
+// v195 (React 4-босқич, 3-қисм): «📊 Автомобил статистикаси» қаторлари React'да; эскиси захирада
+function cvStats(v,inc,out){const on=window.RPR&&RPR.has('rows'),H=on?null:cvStH(v,inc,out),P=k=>'<div data-rpr="rows" data-src="'+k+'" style="display:contents"></div>';
+ return `<section class="c cv-st2"><h2>📊 Автомобил статистикаси ва ҳолати</h2><div class="cv-sg"><div>${on?P('cvst1'):H[0]}</div><div>${on?P('cvst2'):H[1]}</div></div></section>`}
 function oilBar(v){if(!(+v.oilKm>0&&+v.mileage>0))return '';const last=+v.oilLastKm>0?+v.oilLastKm:Math.max(0,v.oilKm-10000),span=Math.max(1,v.oilKm-last),pct=Math.max(0,Math.min(100,Math.round((v.mileage-last)/span*100))),left=v.oilKm-v.mileage;
  return `<div class="cv-oil"><b>Кейинги мой алмаштириш: ${num(v.oilKm)} км да</b><div class="track"><i style="width:${pct}%"></i></div><small>${left<=0?`<b class="r">${num(-left)} км ошиб кетди</b>`:num(left)+' км қолди'}${v.oilDate?' · Тавсия: '+esc(fdt(v.oilDate))+' гача':''} · ${pct}%</small></div>`}
 function cvFines(vid){const F=list('fines').filter(x=>!x.void&&!x.paid&&x.vehicle===vid).sort((a,b)=>String(a.date).localeCompare(String(b.date))),fs=F.reduce((a,x)=>a+(+x.amount||0),0);
@@ -1962,7 +1972,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v194');
+  const{makePdf}=await import('./pdf.js?v195');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -2257,7 +2267,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v194"></script>
+<script src="r/rp-react.js?v195"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
