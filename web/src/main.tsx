@@ -18,12 +18,13 @@ import { CvFines, OilBar } from './screens/cvfines';
 import { Files } from './screens/files';
 import { Gps } from './screens/gps';
 import { Hist } from './screens/hist';
+import { Chains } from './screens/chains';
 
 type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist };
+const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -39,7 +40,7 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 14,
+  version: 15,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),
