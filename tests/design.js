@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===30&&r.n===30&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===31&&r.n===31&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -854,6 +854,21 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!pg.bad.length&&pg.n===4&&/dep/.test(pg.kinds)&&/go/.test(pg.kinds)&&/op/.test(pg.kinds)&&/amt/.test(pg.kinds),W+': залоглар ва қарздорлар рўйхати React ва эскисида бир хил '+pg.n+' '+pg.kinds+' '+pg.bad.join(' | '));
    ok(pg.react&&pg.same,W+': «Залоглар» ва «Қарздорлар» тугмаси босилганда саҳифа эскисидек '+pg.diff);
    ok(pg.dop&&pg.vop,W+': қарздорлар рўйхатида «👤 Ҳайдовчи» ва «🚗 Машина» тугмалари очди '+JSON.stringify({dop:pg.dop,vop:pg.vop}));}
+  // React 5-босқич, 3-қисм: бош саҳифадаги бўлим тугмалари React'да эскиси билан бир хил, босилса бўлим очилади
+  {await go('home');const hs=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    for(const k in CHN)delete CHN[k];page='home';home();const g=Object.values(CHN).find(x=>x&&Array.isArray(x.d)&&x.d[0]&&'ic' in x.d[0]);const n=g?g.d.length:0,bad=g?cmpN('homesecs',{items:g.d},g.h):'йўқ';
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=()=>{page='home';render();return{t:[...app.querySelectorAll('section,div,button,i,em')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="homesecs"]')}};
+    const on=look();RPR.off=true;const off=look();RPR.off=RO;
+    let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;const diff=on.t===off.t?'':on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120);
+    look();let opened=false;const b=app.querySelector('[data-rpr="homesecs"] .hm-s[data-p="hs_late"]');if(b){b.click();opened=page==='hs_late'}
+    page='home';render();return{n,bad,same:on.t===off.t,react:on.react&&!off.react,diff,opened}});
+   ok(!hs.bad&&hs.n===7,W+': бош саҳифа бўлим тугмалари React ва эскисида бир хил '+hs.n+' '+hs.bad);
+   ok(hs.react&&hs.same,W+': бош саҳифа React билан эскисидек '+hs.diff);
+   ok(hs.opened,W+': «⏰ Кечиккан тўловлар» тугмаси босилса ўз бўлими очилди');}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
