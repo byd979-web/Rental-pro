@@ -73,3 +73,9 @@ export function FormBox(props: Record<string, unknown>) {
     </details>
   );
 }
+
+// v230: ўзига хос формалар (ишончнома, техник хизмат қисми, кунлик воқеа, акт): ичидаги ҳамма нарса эски коддан HX орқали келади
+export function HxForm(props: Record<string, unknown>) {
+  const d = (props.d || {}) as { k: string; c: Fld[] };
+  return <form data-k={d.k}>{(d.c || []).map(field)}</form>;
+}
