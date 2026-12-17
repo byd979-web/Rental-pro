@@ -3,16 +3,23 @@
 import { Mini, type MiniD } from './mini';
 
 type M = { s: string; u: string };
-type R = { id: string; txt: string; av: MiniD; ini: string; in: boolean; t: string; sub: string; sh: string; amt: M; dep: boolean; armed: boolean };
+export type R = { id: string; txt: string; av: MiniD; ini: string; in: boolean; t: string; sub: string; sh: string; amt: M; dep: boolean; armed: boolean };
 
 export function PayRows(props: Record<string, unknown>) {
   const rows = (props.rows as R[]) || [];
   return (
     <>
-      {rows.map((o) => {
+      {rows.map((o) => (
+        <OpRow o={o} key={o.id} />
+      ))}
+    </>
+  );
+}
+
+export function OpRow({ o }: { o: R }) {
         const sg = o.in ? '+' : '−';
         return (
-          <details className="pay-row" data-txt={o.txt} key={o.id}>
+          <details className="pay-row" data-txt={o.txt}>
             <summary className="pay-sum">
               <span className="pay-av">
                 {o.av ? <Mini m={o.av} cls="pay-dimg" /> : o.ini}
@@ -54,7 +61,4 @@ export function PayRows(props: Record<string, unknown>) {
             </div>
           </details>
         );
-      })}
-    </>
-  );
 }

@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===29&&r.n===29&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===30&&r.n===30&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -833,6 +833,27 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!py.bad.length&&py.n>=8,W+': тўловлар рўйхати қаторлари React ва эскисида бир хил (барчаси, кирим, чиқим, қидирув, ҳайдовчи расми, $ курс, залог) '+py.n+' '+py.bad.join(' | '));
    ok(py.react&&py.same,W+': «Тўловлар ва касса» саҳифаси ҳар бир фильтр ва қидирувда эскисидек '+py.diff);
    ok(py.arm&&py.fx,W+': тўловда «Бекор қилиш» босилганда «Тасдиқлайсизми?» чиқди, ҳеч нарса ўчирилмади; «Таҳрирлаш» тўловни очди '+JSON.stringify({arm:py.arm,fx:py.fx}));}
+  // React 5-босқич, 2-қисм: «🔒 Залоглар» ва «⚠️ Қарздорлар» рўйхатлари React'да эскиси билан бир хил, тугмалар ишлайди
+  {await go('money');const pg=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify({v:D.vehicles,o:D.ops,r:D.rentals,d:D.drivers,c:D.contracts,p:D.properties}),kf=JSON.stringify({f:PAYF,q:PAYQ,n:PAYN}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+    D.vehicles.tkv1={name:'Тест <Залог>',plate:'01A411KK'};D.vehicles.tkv2={name:'Тест Қарз',plate:'01A412KK'};D.drivers.tkg1={name:'Тест <Қарздор>'};
+    D.rentals.tkr1={driver:'tkg1',tenant:'Тест <Қарздор>',vehicle:'tkv1',from:d1(-20),daily:300000,deposit:1000000,depUsd:200};
+    D.rentals.tkr2={tenant:'Ташқи "Ижарачи"',vehicle:'tkv2',from:d1(-10),daily:250000,deposit:500000};
+    D.ops.tko1={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:300000,date:d1(-2)};D.ops.tko2={kind:'in',vehicle:'tkv1',rental:'tkr1',amount:400000,date:d1(-3),type:'Депозит',note:'залог <а>'};
+    const bad=[];let n=0,kinds=new Set();
+    for(const arm of ['','tko2'])for(const f of ['dep','debt']){armed=arm;for(const k in CHN)delete CHN[k];PAYF=f;PAYQ='';PAYN=60;payPage();for(const g of Object.values(CHN)){if(!g||!Array.isArray(g.d)||!g.d[0]||!('g' in g.d[0]||'op' in g.d[0]))continue;n++;g.d.forEach(x=>kinds.add(x.op?'op':x.g.av.go?'go':x.g.amt?'amt':'dep'));const e=cmpN('paygen',{items:g.d},g.h);if(e)bad.push(f+' '+arm+': '+e)}}
+    armed='';const app=document.querySelector('#app'),RO=RPR.off;
+    const look=f=>{PAYF=f;PAYQ='';PAYN=60;page='money';sel='';vsel='';dsel='';render();app.querySelectorAll('details').forEach(x=>x.open=true);return{t:[...app.querySelectorAll('section,details,div.row,button,em')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="paygen"]')}};
+    let same=true,react=true,diff='';for(const f of ['dep','debt']){const on=look(f);RPR.off=true;const off=look(f);RPR.off=RO;react=react&&on.react&&!off.react;if(on.t!==off.t){same=false;diff=f+' '+on.t.slice(0,120)+' ≠ '+off.t.slice(0,120)}}
+    look('debt');let dop=false,vop=false;const db=app.querySelector('[data-rpr="paygen"] ~ * [data-dopen="tkg1"], .pay-btns [data-dopen="tkg1"]');if(db){db.click();dop=dsel==='tkg1'}
+    look('debt');const vb=app.querySelector('.pay-btns [data-vopen="tkv2"]');if(vb){vb.click();vop=vsel==='tkv2'}
+    const k=JSON.parse(keep),f0=JSON.parse(kf);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.drivers=k.d;D.contracts=k.c;D.properties=k.p;PAYF=f0.f;PAYQ=f0.q;PAYN=f0.n;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,dop,vop,kinds:[...kinds].sort().join(',')}});
+   ok(!pg.bad.length&&pg.n===4&&/dep/.test(pg.kinds)&&/go/.test(pg.kinds)&&/op/.test(pg.kinds)&&/amt/.test(pg.kinds),W+': залоглар ва қарздорлар рўйхати React ва эскисида бир хил '+pg.n+' '+pg.kinds+' '+pg.bad.join(' | '));
+   ok(pg.react&&pg.same,W+': «Залоглар» ва «Қарздорлар» тугмаси босилганда саҳифа эскисидек '+pg.diff);
+   ok(pg.dop&&pg.vop,W+': қарздорлар рўйхатида «👤 Ҳайдовчи» ва «🚗 Машина» тугмалари очди '+JSON.stringify({dop:pg.dop,vop:pg.vop}));}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});

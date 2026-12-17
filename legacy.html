@@ -845,6 +845,7 @@ function home() {
 const hsBack = (t) => "<p>".concat(act("p", "home", "\u2039 \u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>").concat(t, "</h1>");
 let PAYF = "all", PAYQ = "", PAYN = 60;
 const payIni = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), payDd = (d) => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "";
+const payIniT = (t) => String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?";
 const payDrv = (o) => {
   const r = o.rental && D.rentals[o.rental], id = r && r.driver;
   return id && D.drivers[id] ? { ...D.drivers[id], id } : !o.rental && o.kind === "out" && o.vehicle && o.date ? drvAt(o.vehicle, o.date) : null;
@@ -880,11 +881,24 @@ function payPage() {
   let rows = "", more = 0;
   if (PAYF === "dep") {
     rows = h.dR.map((r) => pr(ini(r.tenant), "\u{1F512}", esc(r.tenant || "\u2014") + " \u2022 " + esc(vname(r.vehicle)), "\u0417\u0430\u043B\u043E\u0433 \xB7 \u043A\u0430\u0441\u0441\u0430\u0434\u0430\u043D \u0430\u043B\u043E\u04B3\u0438\u0434\u0430, \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u043B\u0430\u0434\u0438\u0433\u0430\u043D", "<b>" + esc(depLbl(r)) + "</b>", "", '<em class="pay-bd go">\u0417\u0430\u043B\u043E\u0433 \u04B3\u0438\u0441\u043E\u0431\u0438</em>', "", [r.tenant, vname(r.vehicle)].join(" "))).join("") + dOps.map(opR).join("");
+    if (rows && window.RPR && RPR.has("paygen")) {
+      const k = "q" + ++chnN;
+      CHN[k] = { d: [...h.dR.map((r) => ({ g: { av: { ini: payIniT(r.tenant) }, sg: "\u{1F512}", t: (r.tenant || "\u2014") + " \u2022 " + vname(r.vehicle), sub: "\u0417\u0430\u043B\u043E\u0433 \xB7 \u043A\u0430\u0441\u0441\u0430\u0434\u0430\u043D \u0430\u043B\u043E\u04B3\u0438\u0434\u0430, \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u043B\u0430\u0434\u0438\u0433\u0430\u043D", amt: null, amtB: depLbl(r), cls: "", bd: { c: "go", t: "\u0417\u0430\u043B\u043E\u0433 \u04B3\u0438\u0441\u043E\u0431\u0438" }, btns: [], txt: String([r.tenant, vname(r.vehicle)].join(" ")).toLowerCase() } })), ...dOps.map((o) => ({ op: payOpData(o) }))], h: rows };
+      rows = '<div data-rpr="paygen" data-k="'.concat(k, '" style="display:contents"></div>');
+    }
   } else if (PAYF === "debt") {
     rows = dC.sort((a, b) => b.days - a.days).map((x) => pr(ini(x.c.tenant), "!", esc(x.c.tenant) + " \u2022 " + esc(pname(x.c.property)), esc("".concat(x.days, " \u043A\u0443\u043D \xB7 \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since || "")), money(x.debt), "r", '<em class="pay-bd re">\u049A\u0430\u0440\u0437\u0434\u043E\u0440</em>', act("open", x.c.id, "\u041E\u0447\u0438\u0448"), [x.c.tenant, pname(x.c.property)].join(" "))).join("") + dR.map((r) => {
       const dv = r.driver && D.drivers[r.driver] ? { ...D.drivers[r.driver], id: r.driver } : null;
       return pr(dv ? '<button type="button" class="av-go" data-dopen="'.concat(esc(dv.id), '">').concat(dImg(dv, "pay-dimg"), "</button>") : ini(r.tenant), "!", esc(r.tenant) + " \u2022 " + esc(vname(r.vehicle)), esc(dd(r.from) + " \u0434\u0430\u043D"), money(rdebt(r)), "r", '<em class="pay-bd re">\u049A\u0430\u0440\u0437</em>', (dv ? '<button type="button" data-dopen="'.concat(esc(dv.id), '">\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438</button>') : "") + '<button type="button" data-vopen="'.concat(esc(r.vehicle), '">\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430</button><button type="button" data-goform="vehicles:carpay:').concat(esc(r.id), '">\u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button>'), [r.tenant, vname(r.vehicle)].join(" "));
     }).join("");
+    if (rows && window.RPR && RPR.has("paygen")) {
+      const k = "q" + ++chnN, bt = (pre, a, t) => ({ pre, a, t });
+      CHN[k] = { d: [...dC.map((x) => ({ g: { av: { ini: payIniT(x.c.tenant) }, sg: "!", t: x.c.tenant + " \u2022 " + pname(x.c.property), sub: "".concat(x.days, " \u043A\u0443\u043D \xB7 \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since || ""), amt: mny(x.debt), amtB: "", cls: "r", bd: { c: "re", t: "\u049A\u0430\u0440\u0437\u0434\u043E\u0440" }, btns: [bt("", { type: "button", "data-open": String(x.c.id) }, "\u041E\u0447\u0438\u0448")], txt: String([x.c.tenant, pname(x.c.property)].join(" ")).toLowerCase() } })), ...dR.map((r) => {
+        const dv = r.driver && D.drivers[r.driver] ? { ...D.drivers[r.driver], id: r.driver } : null, i = dv ? dPicI(dv) : null;
+        return { g: { av: dv ? { go: dv.id, m: i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } } : { ini: payIniT(r.tenant) }, sg: "!", t: r.tenant + " \u2022 " + vname(r.vehicle), sub: dd(r.from) + " \u0434\u0430\u043D", amt: mny(rdebt(r)), amtB: "", cls: "r", bd: { c: "re", t: "\u049A\u0430\u0440\u0437" }, btns: [...dv ? [bt("", { type: "button", "data-dopen": dv.id }, "\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438")] : [], bt("", { type: "button", "data-vopen": String(r.vehicle) }, "\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430"), bt("", { type: "button", "data-goform": "vehicles:carpay:" + r.id }, "\u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448")], txt: String([r.tenant, vname(r.vehicle)].join(" ")).toLowerCase() } };
+      })], h: rows };
+      rows = '<div data-rpr="paygen" data-k="'.concat(k, '" style="display:contents"></div>');
+    }
   } else {
     const L = O.filter((o) => PAYF === "in" ? o.kind === "in" : PAYF === "out" ? o.kind === "out" : true).filter((o) => !PAYQ || [who(o), obj(o), o.type, o.method, o.note, o.date, o.amount].join(" ").toLowerCase().includes(PAYQ.toLowerCase()));
     more = Math.max(0, L.length - PAYN);
@@ -1175,13 +1189,13 @@ function rprOut() {
     }
   });
 }
-const RPRP = { payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
+const RPRP = { paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
   const g = CHN[el.dataset.k] || { w0: 0, cells: [] };
   return { w0: g.w0, cells: g.cells };
 }, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), parts: (el) => ({ rows: partsData(partsOf({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid })) }), remind: () => ({ rows: remData() }), drvlist: () => ({ rows: drvRowsData(drvL()) }), drvtop: () => drvTopData(dsel), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { remind: () => remPage(), drvlist: () => drvRowsH(drvL()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
+} }, RPRF = { remind: () => remPage(), drvlist: () => drvRowsH(drvL()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
   const d = { ...D.drivers[el.dataset.did], id: el.dataset.did };
   return dnRowsH(d, dnList(d), () => "");
 }, drvwho: (el) => miniH(el, whoH({ ...D.drivers[el.dataset.did], id: el.dataset.did })), renthist: (el) => miniH(el, rhistH({ ...D.drivers[el.dataset.did], id: el.dataset.did })), drvops: (el) => miniH(el, drvOpsH(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did })), drvbal: (el) => miniH(el, balCard({ ...D.drivers[el.dataset.did], id: el.dataset.did })), drvscore: (el) => miniH(el, scoreCard({ ...D.drivers[el.dataset.did], id: el.dataset.did })), dayrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, calgrid: (el) => (CHN[el.dataset.k] || { h: "" }).h, depcard: (el) => miniH(el, depCard({ ...D.rentals[el.dataset.rid], id: el.dataset.rid })), buyrows: (el) => buyH(el.dataset.vid), exlist: (el) => exH(...exIn(el.dataset.vid)), cvcost: (el) => cvCost(...cvCostIn(el.dataset.vid)), parts: (el) => partsH(partsOf({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid })) || empty("\u04B2\u0430\u043B\u0438 \u049B\u0438\u0441\u043C \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0433\u0430\u043D."), chains: (el) => {
@@ -2012,7 +2026,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v215")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v216")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -4378,7 +4392,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v215")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v216")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -5573,7 +5587,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v215"></script>
+<script src="r/rp-react.js?v216"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
