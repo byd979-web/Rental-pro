@@ -11,12 +11,13 @@ import { DrvList } from './screens/drvlist';
 import { DrvTop, DrvDue } from './screens/drvcard';
 import { Rows } from './screens/rows';
 import { RentHead } from './screens/renthead';
+import { Permits } from './screens/permits';
 
 type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead };
+const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -32,7 +33,7 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 7,
+  version: 8,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),
