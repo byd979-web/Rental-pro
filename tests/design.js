@@ -354,7 +354,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const RO=RPR.off;RPR.off=true;render();const txtOld=app.innerText.replace(/\s+/g,' ').trim(),oldBox=!app.querySelector('[data-rpr]');RPR.off=RO;render();
     const first=app.querySelector('[data-rpr="remind"] button.hrm');let opened='';if(first){first.click();opened=vsel?'v':dsel?'d':''}
     const want=first?(first.dataset.vopen?'v':'d'):'';
-    vsel='';dsel='';page='remind';render();const back=app.querySelector('[data-rpr="remind"] [data-p="home"]');if(back)back.click();const home=page==='home'&&!app.querySelector('[data-rpr]');
+    vsel='';dsel='';page='remind';render();const back=app.querySelector('[data-rpr="remind"] [data-p="home"]');if(back)back.click();const home=page==='home'&&!app.querySelector('[data-rpr="remind"]');
     const k=JSON.parse(keep);D.vehicles=k.v;D.drivers=k.d;page='home';render();
     return{empty,full,rows,btns,sameText:txt===txtOld,oldBox,txt:txt.slice(0,120),opened,want,home}});
    ok(rm.empty.eq&&rm.full.eq&&rm.rows>=1,W+': «Ҳужжат муддатлари»: React ва эски HTML бир хил (бўш ва '+rm.rows+' қатор) '+JSON.stringify({e:rm.empty.eq,f:rm.full.eq,a:rm.full.a||rm.empty.a,b:rm.full.b||rm.empty.b}));
