@@ -3,12 +3,15 @@
 // Ўчириш тугмаси: config.js даги RP_REACT_ON=false, ёки localStorage rp_react_off=1,
 // ёки манзилга ?react=0. Ўчирилса ҳамма экран эскисидек ишлайди.
 import { createRoot, type Root } from 'react-dom/client';
-import type { ReactElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createElement, type FunctionComponent } from 'react';
 import { makeCalc } from './calc';
+import { Remind } from './screens/remind';
 
-type ScreenFn = (props: Record<string, unknown>) => ReactElement;
+type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
-const screens: Record<string, ScreenFn> = {};
+// 3-босқич: «Ҳужжат муддатлари» экрани
+const screens: Record<string, ScreenFn> = { remind: Remind };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -24,7 +27,7 @@ function isOff(): boolean {
 }
 
 const RPR = {
-  version: 2,
+  version: 3,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),
@@ -41,7 +44,9 @@ const RPR = {
       root = createRoot(el);
       roots.set(el, root);
     }
-    root.render(screens[name](props));
+    // Эски код чизгандан кейин дарҳол таржима ва рақам рамкаси қўйилади, шунинг учун дарҳол чизамиз
+    const r = root;
+    flushSync(() => r.render(createElement(screens[name], props)));
     return true;
   },
   unmount(el: Element): void {

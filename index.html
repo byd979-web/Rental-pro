@@ -735,6 +735,11 @@ function hmDrv(h){const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2)
  const R=remAll(),nr=R.filter(x=>x.cls==='r').length,ny=R.length-nr;
  return `<section class="hdc-box"><div class="hdc-bar"><b>🛞 Ҳайдовчилар ва машиналар</b><button type="button" data-p="drivers">Барчаси →</button></div>${C.length?`<div class="hdc-grid">${C.slice(0,4).map(card).join('')}</div>`:empty('Ҳозир машина минаётган ҳайдовчи йўқ.')}</section><div class="hm-secs hrm-tile">${B_('remind','📋','Ҳужжат муддатлари',R.length?[nr?nr+' та ўтган':'',ny?ny+' та яқин':''].filter(Boolean).join(' · '):'ҳаммаси жойида',nr?'hm-red':'')}</div>`}
 function remRow(x){const v=x.kind==='v'?D.vehicles[x.id]:null,d=v?null:{...D.drivers[x.id],id:x.id};return `<button type="button" class="hrm" ${v?`data-vopen="${esc(x.id)}"`:`data-dopen="${esc(x.id)}"`}>${v?vImg(x.id,'hrm-pic'):dImg(d,'hrm-pic hrm-av')}<span class="hrm-t"><b>${esc(v?v.name:d.name)}</b>${v?plateH(v.plate,'pin'):''}<small>${esc(x.l)}</small></span><span class="rm-chip ${x.cls}">${esc(x.t)}</span></button>`}
+// v191: «Ҳужжат муддатлари» React'да чизилади (web/src/screens/remind.tsx); React йўқ ёки ўчирилган бўлса эски HTML
+function remData(){return remAll().map(x=>{const v=x.kind==='v'?D.vehicles[x.id]:null,d=v?null:{...D.drivers[x.id],id:x.id};return{kind:x.kind,id:x.id,l:x.l,cls:x.cls,t:x.t,name:String((v?v.name:d.name)??''),plate:v?String(v.plate||''):'',pic:v?vPicI(x.id):dPicI(d),ini:v?'':dIni(d)}})}
+function remScreen(){return window.RPR&&RPR.has('remind')?'<div data-rpr="remind" style="display:contents"></div>':remPage()}
+function rprOut(){if(!window.RPR)return;document.querySelectorAll('#app [data-rpr]').forEach(el=>{try{RPR.unmount(el)}catch(e){console.error(e)}})}
+function rprIn(){if(!window.RPR)return;document.querySelectorAll('#app [data-rpr]').forEach(el=>{const n=el.dataset.rpr;try{if(!RPR.mount(n,el,n==='remind'?{rows:remData()}:{}))throw new Error('mount '+n)}catch(e){console.error(e);if(n==='remind')el.outerHTML=remPage()}})}
 function remPage(){const R=remAll();return hsBack('📋 Ҳужжат муддатлари')+`<section class="c hrm-box">${R.length?R.map(remRow).join(''):'<p>✅ Ҳамма муддатлар жойида.</p>'}</section>`}
 function homeTop(h){
  const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'),dd=d=>d?esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)):'';
@@ -1042,7 +1047,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v190');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v191');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1168,8 +1173,12 @@ function stkPre(img){try{const M=512,k=Math.min(1,M/Math.max(img.naturalWidth||i
  if(t/(w*h)<.03||n/(w*h)<.06)return null;const cw=x1-x0+1,ch=y1-y0+1,S=256,s=Math.min(1,S/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png')}catch(e){return null}}
 async function stkRun(){if(stkBusy)return;stkBusy=true;try{while(stkQ.length){const id=stkQ.shift();try{const src=await window.assetData(id);if(!src){STKF[id]=1;continue}const im=await stkImg(src);const out=stkPre(im)||await stkCut(im,await stkModel());if(out){STK[id]=out;stkPut(id,out);clearTimeout(stkRT);stkRT=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},300)}else STKF[id]=1}catch(e){STKF[id]=1;console.warn('stk',e)}}}finally{stkBusy=false}}
 if(window.indexedDB)stkLoad();
-const dImg=(d,cls)=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return `<img class="${cls} stk" src="${STK[ph.asset]}" alt="" data-zoom="${ph.asset}">`;if(ph)stkWant(ph.asset);return ph?`<img class="${cls}" src="${B(ph.asset)}" alt="">`:`<span class="${cls} drv-ini">${esc(String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`};
-const vImg=(vid,cls)=>{const ph=vid?vpic(vid):null;return ph?`<img class="${cls}" src="${B(ph.asset)}" alt="">`:`<span class="${cls} vimg-ph">🚗</span>`};
+// v191: расм маълумоти битта жойда (эски HTML ва React экрани бир хил расм олади)
+const dPicI=d=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return{src:STK[ph.asset],stk:1,zoom:ph.asset};if(ph)stkWant(ph.asset);return ph?{src:B(ph.asset)}:null};
+const dIni=d=>String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const dImg=(d,cls)=>{const i=dPicI(d);if(i&&i.stk)return `<img class="${cls} stk" src="${i.src}" alt="" data-zoom="${i.zoom}">`;return i?`<img class="${cls}" src="${i.src}" alt="">`:`<span class="${cls} drv-ini">${esc(dIni(d))}</span>`};
+const vPicI=vid=>{const ph=vid?vpic(vid):null;return ph?{src:B(ph.asset)}:null};
+const vImg=(vid,cls)=>{const i=vPicI(vid);return i?`<img class="${cls}" src="${i.src}" alt="">`:`<span class="${cls} vimg-ph">🚗</span>`};
 const drvAv=d=>dImg(d,'drv-av');
 // 15.12: тартиб — ҳозир минаётганлар тепада, кейин қарзини бермасдан кетганлар, энг пастда қолганлар (ҳар гуруҳ ичида исм бўйича).
 function drvSort(L){return L.map(d=>{const b=drvBal({...d}),on=b.R.some(r=>ropen(r)&&r.from<=today),left=!on&&b.R.length>0;return{d,b,on,left,g:on?0:left&&b.bal<0?1:2}}).sort((x,y)=>x.g-y.g||String(x.d.name).localeCompare(String(y.d.name)))}
@@ -1641,7 +1650,7 @@ const pages={
  vehicles:['Авто',cars],
  carlist:['Автомобиллар',carlist],
  drivers:['Ҳайдовчилар',drivers],
- remind:['📋 Ҳужжат муддатлари',()=>remPage()],
+ remind:['📋 Ҳужжат муддатлари',()=>remScreen()],
  fines:['🚨 Жарималар',()=>`<h1>🚨 Жарималар</h1>${fineBlock(list('vehicles').filter(v=>!v.void))}`],
  calendar:['Календарь',calendar],
  reports:['Ҳисобот',reports],
@@ -1669,8 +1678,10 @@ function render(){
  if(s===sig)document.querySelectorAll('#app form[data-k]').forEach(f=>{keep[f.dataset.k]={open:!!f.closest('details')?.open,vals:[...f.elements].filter(el=>el.name&&el.type!=='file').map(el=>[el.name,el.value])}});
  sig=s;
  const MAINN=MAINF();$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${SHORT[k]||v[0]}</span></button>`).join('');
+ rprOut();
  try{$('#app').innerHTML=ready?(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]()):''}
  catch(err){console.error(err);$('#app').innerHTML=card('Бу саҳифани кўрсатиб бўлмади','<p class="m">Баъзи ёзувларда маълумот етишмаяпти. Бошқа бўлимни очиб кўринг.</p>'+act('p','home','Бош саҳифа'))}
+ try{rprIn()}catch(e){console.error(e)}
  translate();
  try{plateify($('#app'))}catch(e){console.error(e)}
  try{secTabs()}catch(e){console.error(e)}
@@ -1931,7 +1942,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v190');
+  const{makePdf}=await import('./pdf.js?v191');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -2226,7 +2237,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v190"></script>
+<script src="r/rp-react.js?v191"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

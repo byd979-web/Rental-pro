@@ -1141,6 +1141,38 @@ function remRow(x) {
   const v = x.kind === "v" ? D.vehicles[x.id] : null, d = v ? null : { ...D.drivers[x.id], id: x.id };
   return '<button type="button" class="hrm" '.concat(v ? 'data-vopen="'.concat(esc(x.id), '"') : 'data-dopen="'.concat(esc(x.id), '"'), ">").concat(v ? vImg(x.id, "hrm-pic") : dImg(d, "hrm-pic hrm-av"), '<span class="hrm-t"><b>').concat(esc(v ? v.name : d.name), "</b>").concat(v ? plateH(v.plate, "pin") : "", "<small>").concat(esc(x.l), '</small></span><span class="rm-chip ').concat(x.cls, '">').concat(esc(x.t), "</span></button>");
 }
+function remData() {
+  return remAll().map((x) => {
+    var _a;
+    const v = x.kind === "v" ? D.vehicles[x.id] : null, d = v ? null : { ...D.drivers[x.id], id: x.id };
+    return { kind: x.kind, id: x.id, l: x.l, cls: x.cls, t: x.t, name: String((_a = v ? v.name : d.name) != null ? _a : ""), plate: v ? String(v.plate || "") : "", pic: v ? vPicI(x.id) : dPicI(d), ini: v ? "" : dIni(d) };
+  });
+}
+function remScreen() {
+  return window.RPR && RPR.has("remind") ? '<div data-rpr="remind" style="display:contents"></div>' : remPage();
+}
+function rprOut() {
+  if (!window.RPR) return;
+  document.querySelectorAll("#app [data-rpr]").forEach((el) => {
+    try {
+      RPR.unmount(el);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+}
+function rprIn() {
+  if (!window.RPR) return;
+  document.querySelectorAll("#app [data-rpr]").forEach((el) => {
+    const n = el.dataset.rpr;
+    try {
+      if (!RPR.mount(n, el, n === "remind" ? { rows: remData() } : {})) throw new Error("mount " + n);
+    } catch (e) {
+      console.error(e);
+      if (n === "remind") el.outerHTML = remPage();
+    }
+  });
+}
 function remPage() {
   const R = remAll();
   return hsBack("\u{1F4CB} \u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438") + '<section class="c hrm-box">'.concat(R.length ? R.map(remRow).join("") : "<p>\u2705 \u04B2\u0430\u043C\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0436\u043E\u0439\u0438\u0434\u0430.</p>", "</section>");
@@ -1900,7 +1932,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v190")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v191")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2311,15 +2343,25 @@ async function stkRun() {
   }
 }
 if (window.indexedDB) stkLoad();
-const dImg = (d, cls) => {
+const dPicI = (d) => {
   const ph = fileList("d:" + d.id).filter((x) => x.kind === "\u0424\u043E\u0442\u043E" && isImg(x))[0];
-  if (ph && STK[ph.asset]) return '<img class="'.concat(cls, ' stk" src="').concat(STK[ph.asset], '" alt="" data-zoom="').concat(ph.asset, '">');
+  if (ph && STK[ph.asset]) return { src: STK[ph.asset], stk: 1, zoom: ph.asset };
   if (ph) stkWant(ph.asset);
-  return ph ? '<img class="'.concat(cls, '" src="').concat(B(ph.asset), '" alt="">') : '<span class="'.concat(cls, ' drv-ini">').concat(esc(String(d.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), "</span>");
+  return ph ? { src: B(ph.asset) } : null;
+};
+const dIni = (d) => String(d.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?";
+const dImg = (d, cls) => {
+  const i = dPicI(d);
+  if (i && i.stk) return '<img class="'.concat(cls, ' stk" src="').concat(i.src, '" alt="" data-zoom="').concat(i.zoom, '">');
+  return i ? '<img class="'.concat(cls, '" src="').concat(i.src, '" alt="">') : '<span class="'.concat(cls, ' drv-ini">').concat(esc(dIni(d)), "</span>");
+};
+const vPicI = (vid) => {
+  const ph = vid ? vpic(vid) : null;
+  return ph ? { src: B(ph.asset) } : null;
 };
 const vImg = (vid, cls) => {
-  const ph = vid ? vpic(vid) : null;
-  return ph ? '<img class="'.concat(cls, '" src="').concat(B(ph.asset), '" alt="">') : '<span class="'.concat(cls, ' vimg-ph">\u{1F697}</span>');
+  const i = vPicI(vid);
+  return i ? '<img class="'.concat(cls, '" src="').concat(i.src, '" alt="">') : '<span class="'.concat(cls, ' vimg-ph">\u{1F697}</span>');
 };
 const drvAv = (d) => dImg(d, "drv-av");
 function drvSort(L) {
@@ -3310,7 +3352,7 @@ const pages = {
   vehicles: ["\u0410\u0432\u0442\u043E", cars],
   carlist: ["\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440", carlist],
   drivers: ["\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440", drivers],
-  remind: ["\u{1F4CB} \u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", () => remPage()],
+  remind: ["\u{1F4CB} \u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", () => remScreen()],
   fines: ["\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440", () => "<h1>\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440</h1>".concat(fineBlock(list("vehicles").filter((v) => !v.void)))],
   calendar: ["\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C", calendar],
   reports: ["\u04B2\u0438\u0441\u043E\u0431\u043E\u0442", reports],
@@ -3367,11 +3409,17 @@ function render() {
   sig = s;
   const MAINN = MAINF();
   $("#nav").innerHTML = MAINN.map((k) => [k, pages[k]]).map(([k, v]) => '<button data-p="'.concat(k, '" class="').concat(k === "menu" ? "mm" : "", " ").concat(k === page || k === "objects" && OBJP.includes(page) || k === "home" && page.startsWith("hs_") || k === "menu" && !MAINN.includes(page) && !page.startsWith("hs_") && !(MAINN.includes("objects") && OBJP.includes(page)) ? "on" : "", '">').concat(ICON[k] || ICON2[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.concat(ICON[k] || ICON2[k], '"/></svg>') : "", "<span>").concat(SHORT[k] || v[0], "</span></button>")).join("");
+  rprOut();
   try {
     $("#app").innerHTML = ready ? doc ? docView() : actNew ? actForm() : asel && D.acts[asel] && !D.acts[asel].void ? actView() : vsel && D.vehicles[vsel] ? carView() : dsel && D.drivers[dsel] ? driver() : sel ? tenant() : (pages[page] || pages.home)[1]() : "";
   } catch (err) {
     console.error(err);
     $("#app").innerHTML = card("\u0411\u0443 \u0441\u0430\u04B3\u0438\u0444\u0430\u043D\u0438 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438", '<p class="m">\u0411\u0430\u044A\u0437\u0438 \u0451\u0437\u0443\u0432\u043B\u0430\u0440\u0434\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u0435\u0442\u0438\u0448\u043C\u0430\u044F\u043F\u0442\u0438. \u0411\u043E\u0448\u049B\u0430 \u0431\u045E\u043B\u0438\u043C\u043D\u0438 \u043E\u0447\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.</p>' + act("p", "home", "\u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430"));
+  }
+  try {
+    rprIn();
+  } catch (e) {
+    console.error(e);
   }
   translate();
   try {
@@ -3967,7 +4015,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v190")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v191")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -5162,7 +5210,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v190"></script>
+<script src="r/rp-react.js?v191"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
