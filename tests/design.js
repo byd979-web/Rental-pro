@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===5&&r.n===4&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===6&&r.n===5&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -398,6 +398,24 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const k=JSON.parse(keep);D.drivers=k.d;D.rentals=k.r;dsel='';page='home';render();return{n,bad,same,react,diff}});
    ok(!dc.bad.length&&dc.n>=4,W+': ҳайдовчи карточкаси: баланс ва муддатлар React ва эскисида бир хил ('+dc.n+' ҳайдовчи) '+dc.bad.join(' | '));
    ok(dc.react&&dc.same,W+': ҳайдовчи карточкаси React билан очилди, ҳар бир бўлим тугмасида эскиси билан бир хил '+dc.diff);}
+  // v194 (React 4-босқич, 2-қисм): машина карточкасидаги муддатлар React'да эскиси билан бир хил, бўлим тугмалари ўзгармади
+  {await go('vehicles');const cd=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmp=(props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount('rows',el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);return a===b?'':a.slice(0,220)+' ≠ '+b.slice(0,220)};
+    const keep=JSON.stringify({v:D.vehicles,r:D.rentals,d:D.drivers}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+    D.drivers.tcd={name:'Тест Ҳайдовчи'};
+    D.vehicles.tva={name:'Тест Ижарада',plate:'01A123BC',insuranceUntil:d1(-4),proxyUntil:d1(3),liabilityUntil:d1(40),inspectionUntil:d1(0),oilKm:60000,mileage:59700,oilLastDate:d1(-90),oilLastKm:50000};D.rentals.tvar={driver:'tcd',tenant:'Тест Ҳайдовчи',vehicle:'tva',from:d1(-5),daily:300000};
+    D.vehicles.tvb={name:'Тест Бўш',plate:'01B456DE',proxyUntil:d1(10),oilKm:60000,oilDate:d1(8)};
+    D.vehicles.tvc={name:'Тест Мой',plate:'01C789FG',oilKm:60000,mileage:61000,oilDate:d1(-1)};
+    D.vehicles.tvd={name:'Тест Сана',plate:'01D111HH',oilDate:d1(2),tintUntil:d1(15)};
+    const bad=[];let n=0;for(const id of Object.keys(D.vehicles)){if(D.vehicles[id].void)continue;n++;const v={...D.vehicles[id],id};const e=cmp({rows:carDueData(v,id)},carDueH(v,id));if(e)bad.push(id+': '+e)}
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=id=>{const out=[];SECT={v:'all',d:'all'};vsel=id;dsel='';sel='';render();const ids=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...ids]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}return{out,react:!!app.querySelector('#cvdocs [data-rpr="rows"]')}};
+    let same=true,react=true,diff='';for(const id of ['tva','tvb','tvc','tvd']){const on=look(id);RPR.off=true;const off=look(id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=id+' '+(on.out.find((x,i)=>x!==off.out[i])||'').slice(0,160)}}
+    const k=JSON.parse(keep);D.vehicles=k.v;D.rentals=k.r;D.drivers=k.d;vsel='';page='home';render();return{n,bad,same,react,diff}});
+   ok(!cd.bad.length&&cd.n>=5,W+': машина карточкаси: муддатлар React ва эскисида бир хил ('+cd.n+' машина, мой км ва сана билан) '+cd.bad.join(' | '));
+   ok(cd.react&&cd.same,W+': машина карточкаси React билан очилди, ҳар бир бўлим тугмасида эскиси билан бир хил '+cd.diff);}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});

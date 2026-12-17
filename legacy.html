@@ -1161,20 +1161,21 @@ function rprOut() {
     }
   });
 }
-const RPRP = { remind: () => ({ rows: remData() }), drvlist: () => ({ rows: drvRowsData(drvL()) }), drvtop: () => drvTopData(dsel), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }) }, RPRF = { remind: () => remPage(), drvlist: () => drvRowsH(drvL()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }) };
+const RPRP = { remind: () => ({ rows: remData() }), drvlist: () => ({ rows: drvRowsData(drvL()) }), drvtop: () => drvTopData(dsel), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }) }, RPRF = { remind: () => remPage(), drvlist: () => drvRowsH(drvL()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html() };
+const RSRC = { cardue: { data: () => carDueData({ ...D.vehicles[vsel], id: vsel }, vsel), html: () => carDueH({ ...D.vehicles[vsel], id: vsel }, vsel) } };
 function rprIn() {
   if (!window.RPR) return;
   document.querySelectorAll("#app [data-rpr]").forEach((el) => {
     const n = el.dataset.rpr;
     try {
-      if (!RPRP[n] || !RPR.mount(n, el, RPRP[n]())) throw new Error("mount " + n);
+      if (!RPRP[n] || !RPR.mount(n, el, RPRP[n](el))) throw new Error("mount " + n);
     } catch (e) {
       console.error(e);
       try {
         RPR.unmount(el);
       } catch (e2) {
       }
-      el.outerHTML = RPRF[n] ? RPRF[n]() : "";
+      el.outerHTML = RPRF[n] ? RPRF[n](el) : "";
     }
   });
 }
@@ -1937,7 +1938,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v193")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v194")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -2065,6 +2066,31 @@ function cvCost(v, o, buy, capx, cost) {
   const X = o.filter((x) => x.kind === "out" && x.capex).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   return '<details class="cv-cost" data-keep="cost" '.concat(OPEN.cost ? "open" : "", "><summary><span>\u{1F4BC} \u041D\u0430\u0440\u0445\u0438 \u0432\u0430 \u0440\u0430\u0441\u043C\u0438\u0439\u043B\u0430\u0448\u0442\u0438\u0440\u0438\u0448</span><b>").concat(cost ? num(cost) + " \u0441\u045E\u043C" : "\u2014", '</b><i class="pay-ch">\u203A</i></summary><div class="cv-cost-b">').concat(row("\u{1F697} \u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u043D\u0433\u0430\u043D \u043D\u0430\u0440\u0445", v.buyDate ? esc(fdt(v.buyDate)) : "", buy ? money(buy, +v.buyUsd && buy ? buy / +v.buyUsd : rate(v.buyDate || today)) : "<small>\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small>"), "<h3>\u{1F4D1} \u0420\u0430\u0441\u043C\u0438\u0439\u043B\u0430\u0448\u0442\u0438\u0440\u0438\u0448 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440\u0438 (").concat(X.length, ")</h3>").concat(X.map((x) => row(esc(x.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442") + " \xB7 " + esc(fdt(x.date || "")), esc(x.note || ""), "<b>" + money(x.amount, +x.usdRate || rate(x.date)) + "</b>")).join("") || "<p><small>\u04B2\u0430\u043B\u0438 \u0440\u0430\u0441\u043C\u0438\u0439\u043B\u0430\u0448\u0442\u0438\u0440\u0438\u0448 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D.</small></p>").concat(capx ? row("\u0416\u0430\u043C\u0438 \u0440\u0430\u0441\u043C\u0438\u0439\u043B\u0430\u0448\u0442\u0438\u0440\u0438\u0448", "", "<b>" + money(capx) + "</b>") : "").concat(row("<b>\u0416\u0430\u043C\u0438 \u0442\u0430\u043D\u043D\u0430\u0440\u0445</b>", buy ? "\u043D\u0430\u0440\u0445 + \u0440\u0430\u0441\u043C\u0438\u0439\u043B\u0430\u0448\u0442\u0438\u0440\u0438\u0448" : "\u043C\u0430\u0448\u0438\u043D\u0430 \u043D\u0430\u0440\u0445\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", "<b>" + (cost ? money(cost) : "\u2014") + "</b>")).concat(buy ? "" : "<p>".concat(act("edit", "vehicles:" + v.id, "\u270F\uFE0F \u041D\u0430\u0440\u0445\u043D\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u0448"), "</p>"), "</div></details>");
 }
+function carDueH(v, id) {
+  return VD.filter(([k]) => !(k === "oilDate" && !v.oilDate && +v.oilKm > 0)).map(([k, l]) => {
+    const x = vdv(v, k, id);
+    return row(k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, x ? esc(fdt(x)) : v[k] ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", x ? dueTag(x) : "");
+  }).join("") + (+v.oilKm > 0 ? row("\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448 (\u043A\u043C \u0431\u045E\u0439\u0438\u0447\u0430)", (v.oilLastDate ? "\u043E\u0445\u0438\u0440\u0433\u0438: " + esc(fdt(v.oilLastDate)) + (+v.oilLastKm ? ", " + num(v.oilLastKm) + " \u043A\u043C" : "") + " \xB7 " : "") + "\u043A\u0435\u0439\u0438\u043D\u0433\u0438\u0441\u0438 " + num(v.oilKm) + " \u043A\u043C \u0434\u0430", +v.mileage > 0 ? '<b class="'.concat(v.oilKm - v.mileage <= 0 ? "r" : v.oilKm - v.mileage <= 500 ? "y" : "g", '">').concat(v.oilKm - v.mileage <= 0 ? num(v.mileage - v.oilKm) + " \u043A\u043C \u043E\u0448\u0438\u0431 \u043A\u0435\u0442\u0434\u0438" : num(v.oilKm - v.mileage) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438", "</b>") : "<small>\u04B3\u043E\u0437\u0438\u0440\u0433\u0438 \u043F\u0440\u043E\u0431\u0435\u0433 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small>") : "");
+}
+function carDueData(v, id) {
+  const R = VD.filter(([k]) => !(k === "oilDate" && !v.oilDate && +v.oilKm > 0)).map(([k, l]) => {
+    const x = vdv(v, k, id);
+    let c = null;
+    if (x) {
+      const n = dleft(x);
+      c = { tag: "b", cls: dueCls(n), text: n < 0 ? "\u041C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D (" + -n + " \u043A\u0443\u043D)" : n === 0 ? "\u0411\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" };
+    }
+    return { a: k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, b: x ? fdt(x) : v[k] ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", c };
+  });
+  if (+v.oilKm > 0) {
+    const left = v.oilKm - v.mileage;
+    R.push({ a: "\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448 (\u043A\u043C \u0431\u045E\u0439\u0438\u0447\u0430)", b: (v.oilLastDate ? "\u043E\u0445\u0438\u0440\u0433\u0438: " + fdt(v.oilLastDate) + (+v.oilLastKm ? ", " + num(v.oilLastKm) + " \u043A\u043C" : "") + " \xB7 " : "") + "\u043A\u0435\u0439\u0438\u043D\u0433\u0438\u0441\u0438 " + num(v.oilKm) + " \u043A\u043C \u0434\u0430", c: +v.mileage > 0 ? { tag: "b", cls: left <= 0 ? "r" : left <= 500 ? "y" : "g", text: left <= 0 ? num(v.mileage - v.oilKm) + " \u043A\u043C \u043E\u0448\u0438\u0431 \u043A\u0435\u0442\u0434\u0438" : num(left) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438" } : { tag: "small", cls: "", text: "\u04B3\u043E\u0437\u0438\u0440\u0433\u0438 \u043F\u0440\u043E\u0431\u0435\u0433 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" } });
+  }
+  return R;
+}
+function carDueScreen(v, id) {
+  return window.RPR && RPR.has("rows") ? '<div data-rpr="rows" data-src="cardue" style="display:contents"></div>' : carDueH(v, id);
+}
 function carView() {
   const v = { ...D.vehicles[vsel], id: vsel }, H = hist(vsel), photos = fileList("v:" + vsel).filter((d) => isImg(d) && (!d.kind || d.kind === "\u0420\u0430\u0441\u043C"));
   const o = ops().filter((o2) => o2.vehicle === vsel), inc = sum(o.filter(isIn)), capx = sum(o.filter((o2) => o2.kind === "out" && o2.capex)), out = sum(o.filter((o2) => o2.kind === "out" && !o2.capex)), buy = +v.buyPrice || 0, cost = buy + capx, R = list("rentals").filter((r) => r.vehicle === vsel).sort((a, b) => b.from.localeCompare(a.from));
@@ -2092,10 +2118,7 @@ function carView() {
       const A = actsOf(c.id), o2 = A.find((x) => x.type === "out"), i = A.find((x) => x.type === "in");
       return '<div class="carbtn">'.concat(o2 ? act("aopen", o2.id, "\u{1F4CB} \u0422\u043E\u043F\u0448\u0438\u0440\u0438\u0448 \u0430\u043A\u0442\u0438") : '<button type="button" data-actnew="out:'.concat(esc(c.id), '">\u{1F4CB} \u0422\u043E\u043F\u0448\u0438\u0440\u0438\u0448 \u0430\u043A\u0442\u0438 \u0442\u0443\u0437\u0438\u0448</button>'), '</div><div class="carbtn"><button type="button" data-rentsign="').concat(esc(c.id), '">').concat(c.sigAt ? "\u270F\uFE0F \u0418\u043C\u0437\u043E\u043D\u0438 \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448 \u2705" : "\u270D\uFE0F \u0418\u043C\u0437\u043E\u043B\u0430\u0448", "</button> ").concat(c.sigAt ? '<button type="button" data-rentunsign="'.concat(esc(c.id), '">\u{1F5D1} \u0418\u043C\u0437\u043E\u043D\u0438 \u045E\u0447\u0438\u0440\u0438\u0448</button> ') : "").concat(signTag(c), "</div>");
     })(), "</section>").concat(cvActs(c, v), '<div id="cvdep">').concat(depCard(c), "</div>");
-  })()).concat(payCal(vsel), '<p class="carbtn">').concat(act("p", "investors", "\u{1F91D} \u0410\u043A\u0430\u0433\u0430 \u04B3\u0438\u0441\u043E\u0431 \u203A"), '</p><details class="c buyd cv-sec" id="exdet" data-keep="ex" ').concat(OPEN.ex || fix ? "open" : "", "><summary><b>\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0435\u0440\u0432\u0438\u0441 \u0442\u0430\u0440\u0438\u0445\u0438</b><br><small>").concat(exs.length, " \u0442\u0430 \u0451\u0437\u0443\u0432 \xB7 \u0436\u0430\u043C\u0438 ").concat(num(sum(exs)), " \u0441\u045E\u043C \xB7 \u0442\u0430\u043D\u043D\u0430\u0440\u0445\u0433\u0430 ").concat(num(capx), ", \u0438\u0448\u043B\u0430\u0448 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u0438 ").concat(num(out), " \xB7 \u049B\u045E\u0448\u0438\u0448 \u0432\u0430 \u043A\u045E\u0440\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat(oilBar(v)).concat(fix && D.ops[fix] ? fixForm() : "").concat(exForm, '<div id="exlist">').concat(exCard, "</div></details>").concat(cvFines(vsel)).concat(permitBox("vehicle", vsel), '<section class="c cv-sec" id="cvdocs"><h2>\u{1F4C1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0443\u0493\u0443\u0440\u0442\u0430</h2><small>\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440</small>').concat(VD.filter(([k]) => !(k === "oilDate" && !v.oilDate && +v.oilKm > 0)).map(([k, l]) => {
-    const x = vdv(v, k, vsel);
-    return row(k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, x ? esc(fdt(x)) : v[k] ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", x ? dueTag(x) : "");
-  }).join("") + (+v.oilKm > 0 ? row("\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448 (\u043A\u043C \u0431\u045E\u0439\u0438\u0447\u0430)", (v.oilLastDate ? "\u043E\u0445\u0438\u0440\u0433\u0438: " + esc(fdt(v.oilLastDate)) + (+v.oilLastKm ? ", " + num(v.oilLastKm) + " \u043A\u043C" : "") + " \xB7 " : "") + "\u043A\u0435\u0439\u0438\u043D\u0433\u0438\u0441\u0438 " + num(v.oilKm) + " \u043A\u043C \u0434\u0430", +v.mileage > 0 ? '<b class="'.concat(v.oilKm - v.mileage <= 0 ? "r" : v.oilKm - v.mileage <= 500 ? "y" : "g", '">').concat(v.oilKm - v.mileage <= 0 ? num(v.mileage - v.oilKm) + " \u043A\u043C \u043E\u0448\u0438\u0431 \u043A\u0435\u0442\u0434\u0438" : num(v.oilKm - v.mileage) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438", "</b>") : "<small>\u04B3\u043E\u0437\u0438\u0440\u0433\u0438 \u043F\u0440\u043E\u0431\u0435\u0433 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small>") : "") + "<p>".concat(act("edit", "vehicles:" + vsel, "\u270F\uFE0F \u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u043D\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u0448 / \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"), "</p>"), "</section>").concat(docsCard("v:" + vsel, VKINDS, true), '<div class="two"><section class="c">').concat(photos[0] ? '<img class="carimg" style="aspect-ratio:16/9" src="'.concat(B(photos[0].asset), '" alt="">') : '<div class="carimg ph" style="aspect-ratio:16/9">\u0420\u0430\u0441\u043C \u0439\u045E\u049B</div>').concat(gal(photos.slice(1)), '<div class="carbtn">').concat(upBtn("v:" + vsel, "\u0420\u0430\u0441\u043C \u049B\u045E\u0448\u0438\u0448"), "</div></section>").concat(partsCard(v), '<details class="c buyd" id="cvgps" data-keep="gps" ').concat(OPEN.gps ? "open" : "", "><summary><b>\u{1F6F0} GPS</b><br><small>").concat((() => {
+  })()).concat(payCal(vsel), '<p class="carbtn">').concat(act("p", "investors", "\u{1F91D} \u0410\u043A\u0430\u0433\u0430 \u04B3\u0438\u0441\u043E\u0431 \u203A"), '</p><details class="c buyd cv-sec" id="exdet" data-keep="ex" ').concat(OPEN.ex || fix ? "open" : "", "><summary><b>\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0435\u0440\u0432\u0438\u0441 \u0442\u0430\u0440\u0438\u0445\u0438</b><br><small>").concat(exs.length, " \u0442\u0430 \u0451\u0437\u0443\u0432 \xB7 \u0436\u0430\u043C\u0438 ").concat(num(sum(exs)), " \u0441\u045E\u043C \xB7 \u0442\u0430\u043D\u043D\u0430\u0440\u0445\u0433\u0430 ").concat(num(capx), ", \u0438\u0448\u043B\u0430\u0448 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u0438 ").concat(num(out), " \xB7 \u049B\u045E\u0448\u0438\u0448 \u0432\u0430 \u043A\u045E\u0440\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat(oilBar(v)).concat(fix && D.ops[fix] ? fixForm() : "").concat(exForm, '<div id="exlist">').concat(exCard, "</div></details>").concat(cvFines(vsel)).concat(permitBox("vehicle", vsel), '<section class="c cv-sec" id="cvdocs"><h2>\u{1F4C1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0443\u0493\u0443\u0440\u0442\u0430</h2><small>\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440</small>').concat(carDueScreen(v, vsel) + "<p>".concat(act("edit", "vehicles:" + vsel, "\u270F\uFE0F \u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u043D\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u0448 / \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"), "</p>"), "</section>").concat(docsCard("v:" + vsel, VKINDS, true), '<div class="two"><section class="c">').concat(photos[0] ? '<img class="carimg" style="aspect-ratio:16/9" src="'.concat(B(photos[0].asset), '" alt="">') : '<div class="carimg ph" style="aspect-ratio:16/9">\u0420\u0430\u0441\u043C \u0439\u045E\u049B</div>').concat(gal(photos.slice(1)), '<div class="carbtn">').concat(upBtn("v:" + vsel, "\u0420\u0430\u0441\u043C \u049B\u045E\u0448\u0438\u0448"), "</div></section>").concat(partsCard(v), '<details class="c buyd" id="cvgps" data-keep="gps" ').concat(OPEN.gps ? "open" : "", "><summary><b>\u{1F6F0} GPS</b><br><small>").concat((() => {
     const km = v.kmLog || {}, yd = new Date(Date.now() + 5 * 36e5 - 864e5).toISOString().slice(0, 10), yk = km[yd], ds = Object.keys(km).sort().slice(-7), tot = ds.reduce((a, d) => a + (+km[d] || 0), 0);
     return v.gpsLat ? ["\u{1F4CD} " + esc(((t) => t.slice(8, 10) + "." + t.slice(5, 7) + " " + t.slice(11))(gpsT(v.gpsTime))), +v.gpsSpeed ? esc(v.gpsSpeed) + " \u043A\u043C/\u0441\u043E\u0430\u0442" : "\u0442\u045E\u0445\u0442\u0430\u0433\u0430\u043D", yk != null ? "\u043A\u0435\u0447\u0430 " + num(Math.round(+yk)) + " \u043A\u043C" : "", ds.length ? ds.length + " \u043A\u0443\u043D: " + num(Math.round(tot)) + " \u043A\u043C" : ""].filter(Boolean).join(" \xB7 ") : "GPS \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u0438 \u04B3\u0430\u043B\u0438 \u043E\u043B\u0438\u043D\u043C\u0430\u0433\u0430\u043D";
   })(), " \xB7 \u0431\u0430\u0442\u0430\u0444\u0441\u0438\u043B \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat((() => {
@@ -4058,7 +4081,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v193")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v194")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -5253,7 +5276,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v193"></script>
+<script src="r/rp-react.js?v194"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
