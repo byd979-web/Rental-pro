@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===37&&r.n===37&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===38&&r.n===38&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -965,6 +965,26 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!hb.bad&&hb.n===2,W+': тез тугмалар ва бандлик бўлими React ва эскисида бир хил '+hb.n+' '+hb.bad);
    ok(hb.react&&hb.same&&hb.size,W+': тез тугмалар ва бандлик бўлими билан бош саҳифа эскисидек '+hb.sz+' '+hb.diff);
    ok(hb.pg.qa==='contracts'&&hb.pg.car==='carlist'&&hb.fo,W+': «📄 Шартномалар», машина расми ва «🔧 Харажат» тугмалари ўз саҳифасини очди '+JSON.stringify(hb.pg)+' '+hb.fo);}
+  // React 5-босқич, 9-қисм: «Тўловлар» саҳифасидаги 4 та плитка ва сузгич тугмалари React'да эскиси билан бир хил, ҳар бир сузгичда
+  {await go('money');const pc=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.name==='style'?n.style.cssText:a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const strip=h=>h.replace(/>\s+</g,'><');
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=strip(old);const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const app=document.querySelector('#app'),RO=RPR.off,PF=PAYF,bad=[],res={};
+    for(const f of ['all','in','out','dep','debt']){PAYF=f;for(const k in CHN)delete CHN[k];payPage();const G=Object.values(CHN);
+      const t=G.find(x=>x&&Array.isArray(x.d)&&x.d[0]&&x.d[0].k==='payf'),c=G.find(x=>x&&Array.isArray(x.d)&&x.d[0]&&'on' in x.d[0]);
+      bad.push(t?cmpN('hometiles',{items:t.d},t.h):f+': плитка йўқ',c?cmpN('paychips',{items:c.d},c.h):f+': сузгич йўқ');
+      const look=()=>{page='money';PAYF=f;render();const r=sel=>{const e=app.querySelector(sel);if(!e)return 'йўқ';const b=e.getBoundingClientRect();return Math.round(b.width)+'x'+Math.round(b.height)};return{t:[...app.querySelectorAll('section,div,button,span,small,b,i')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="hometiles"] .hm-tiles')&&!!app.querySelector('[data-rpr="paychips"] .pay-chips'),sz:['.pay-head .hm-tiles','.pay-chips','.pay-chip.on','.pay-chip .dot'].map(r).join(' ')}};
+      const on=look();RPR.off=true;const off=look();RPR.off=RO;let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;
+      res[f]={same:on.t===off.t&&on.sz===off.sz,react:on.react&&!off.react,d:on.t===off.t?(on.sz===off.sz?'':on.sz+' / '+off.sz):on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120)}}
+    PAYF='all';page='money';render();let ch='';const b=app.querySelector('[data-rpr="paychips"] .pay-chip[data-payf="debt"]');if(b){b.click();ch=PAYF+(app.querySelector('[data-rpr="paychips"] .pay-chip.on[data-payf="debt"]')?':on':'')}
+    PAYF='all';page='money';render();let tz='';const z=app.querySelector('[data-rpr="hometiles"] .hm-t[data-p="zalog"]');if(z){z.click();tz=page}
+    PAYF='all';page='money';render();let ti='';const q=app.querySelector('[data-rpr="hometiles"] .hm-t[data-payf="out"]');if(q){q.click();ti=PAYF}
+    PAYF=PF;page='home';render();return{bad:bad.filter(Boolean).join(' | '),res,ch,tz,ti}});
+   ok(!pc.bad,W+': «Тўловлар» плиткалари ва сузгичлари React ва эскисида бир хил (5 та сузгичда) '+pc.bad);
+   ok(Object.values(pc.res).every(x=>x.same&&x.react),W+': «Тўловлар» саҳифаси React билан эскисидек '+JSON.stringify(Object.fromEntries(Object.entries(pc.res).filter(([k,x])=>!(x.same&&x.react)))));
+   ok(pc.ch==='debt:on'&&pc.tz==='zalog'&&pc.ti==='out',W+': сузгич, «🔒 Залог баланси» ва «🪙 Бугунги чиқим» тугмалари ишлади '+JSON.stringify([pc.ch,pc.tz,pc.ti]));}
   // v217: илова очиқ турганда GPS ҳар 10 дақиқада ўзи тўлиқ янгиланади (жимжит), тугма ҳам ишлайди, бошқа маълумот ўчмайди
   {await go('vehicles');const ga=await p.evaluate(async()=>{
     const keepV=JSON.stringify(D.vehicles),oLogin=gpsLogin,oOdo=odoApply,oReady=ready,oStop=[gaStop,glStop,gaLast];
