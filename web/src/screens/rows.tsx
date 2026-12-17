@@ -1,10 +1,11 @@
 // Умумий қаторлар: эски row(a,b,c) билан бир хил тузилма. Маълумот эски коддан келади.
-export type Cell = { tag: 'b' | 'small'; cls?: string; text: string } | null;
+export type Cell = { tag: 'b' | 'small' | 'text'; cls?: string; text: string } | null;
 export type RowData = { a: string; b: string; c: Cell };
 
 function C({ c }: { c: Cell }) {
   if (!c) return null;
   if (c.tag === 'small') return <small>{c.text}</small>;
+  if (c.tag === 'text') return <>{c.text}</>;
   return <b className={c.cls || undefined}>{c.text}</b>;
 }
 
