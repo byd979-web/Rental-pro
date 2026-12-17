@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===19&&r.n===19&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===20&&r.n===20&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -647,6 +647,27 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const k=JSON.parse(keep);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;OPEN.ex=false;OPEN.buy=false;vsel='';page='home';render();return{n,bad,same,react,diff,ed}});
    ok(!by.bad.length&&by.n===4,W+': нарх, сотиб олиш ва иқтисод қаторлари React ва эскисида бир хил (тўлиқ, нархсиз, оқлаган, бўш машина) '+by.bad.join(' | '));
    ok(by.react&&by.same&&by.ed,W+': бу қаторлар бор машина карточкаси ҳамма бўлим тугмаларида эскисидек, «✏️ Таҳрирлаш» ишлайди '+by.diff+' '+by.ed);}
+  // React 4-босқич, 17-қисм: машина карточкасидаги «💵 Депозит ҳисоби» React'да эскиси билан бир хил
+  {await go('vehicles');const dp=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify({v:D.vehicles,o:D.ops,r:D.rentals,f:D.fines,a:D.acts}),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+    D.vehicles.tdv1={name:'Тест Депозит',plate:'01A181DD'};D.vehicles.tdv2={name:'Тест Эрта',plate:'01A191DD'};
+    D.rentals.tdr1={tenant:'Тест <А>',vehicle:'tdv1',from:d1(-40),daily:400000,depositUsd:500,deposit:1000000,depositNote:'изоҳ "нақд"'};
+    D.rentals.tdr2={tenant:'Тест Б',vehicle:'tdv2',from:d1(-12),end:d1(-2),daily:300000,deposit:3000000};
+    D.rentals.tdr3={tenant:'Тест В',vehicle:'tdv2',from:d1(-1),daily:350000};
+    D.ops.tdo1={kind:'in',vehicle:'tdv1',amount:5000000,date:d1(-5),rental:'tdr1'};
+    D.fines=D.fines||{};D.fines.tdf1={vehicle:'tdv2',date:d1(-5),amount:250000};D.fines.tdf2={vehicle:'tdv2',date:d1(-6),amount:100000,paid:true};
+    D.acts=D.acts||{};D.acts.tda1={rental:'tdr2',type:'in',date:d1(-2),damageSum:400000};
+    const bad=[];let n=0;for(const id of ['tdr1','tdr2','tdr3']){n++;const r={...D.rentals[id],id};const e=cmpN('depcard',{d:depData(r)},depCard(r));if(e)bad.push(id+': '+e)}
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=id=>{const out=[];SECT={v:'all',d:'all'};page='vehicles';vsel=id;dsel='';sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('#cvdep [data-rpr="depcard"] section.c')}};
+    let same=true,react=true,diff='';for(const id of ['tdv1','tdv2']){const on=look(id);RPR.off=true;const off=look(id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=id+' '+(on.out.find((x,i)=>x!==off.out[i])||'').slice(0,200)}}
+    look('tdv1');const zb=app.querySelector('[data-scroll="cvdep"]');let tile=!!zb&&!!document.getElementById('cvdep');
+    const k=JSON.parse(keep);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.fines=k.f;D.acts=k.a;vsel='';page='home';render();return{n,bad,same,react,diff,tile}});
+   ok(!dp.bad.length&&dp.n===3,W+': депозит ҳисоби React ва эскисида бир хил ($ ва сўм депозит изоҳ билан, эрта қайтарилган штраф ва шикаст билан, депозитсиз) '+dp.bad.join(' | '));
+   ok(dp.react&&dp.same&&dp.tile,W+': депозит бор машина карточкаси ҳамма бўлим тугмаларида эскисидек, «Залог» плиткаси депозитга олиб боради '+dp.diff+' '+dp.tile);}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});
