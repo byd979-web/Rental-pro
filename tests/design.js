@@ -869,6 +869,27 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!hs.bad&&hs.n===7,W+': бош саҳифа бўлим тугмалари React ва эскисида бир хил '+hs.n+' '+hs.bad);
    ok(hs.react&&hs.same,W+': бош саҳифа React билан эскисидек '+hs.diff);
    ok(hs.opened,W+': «⏰ Кечиккан тўловлар» тугмаси босилса ўз бўлими очилди');}
+  // v217: илова очиқ турганда GPS ҳар 10 дақиқада ўзи тўлиқ янгиланади (жимжит), тугма ҳам ишлайди, бошқа маълумот ўчмайди
+  {await go('vehicles');const ga=await p.evaluate(async()=>{
+    const keepV=JSON.stringify(D.vehicles),oLogin=gpsLogin,oOdo=odoApply,oReady=ready,oStop=[gaStop,glStop,gaLast];
+    D.vehicles.tga1={name:'Тест GPS',plate:'01A777GA',note:'эски'};let logins=0;
+    const pt=(m,la)=>({latitude:la,longitude:69.28,speed:0,deviceTime:new Date(Date.now()-m*60e3).toISOString()});
+    gpsLogin=async()=>{logins++;const x={vehicleId:7,name:'01A777GA'};return{call:async()=>({}),wait:async()=>{},tok:'t',arr:[x],pairs:[{x,v:{...D.vehicles.tga1,id:'tga1'}}],msgs:async()=>{D.vehicles.tga1={...D.vehicles.tga1,note:'янги'};return[pt(20,41.30),pt(5,41.31)]}}};
+    odoApply=async()=>{};
+    const flt=()=>{const f=document.getElementById('flt');return f&&f.classList.contains('on')?f.textContent:''};
+    msg('');gaStop=false;gaBusy=false;await gpsSync(true);
+    const q={lat:D.vehicles.tga1.gpsLat,note:D.vehicles.tga1.note,toast:flt()};
+    const oDB=window.RPDB;if(!window.RPDB||!RPDB.sb)window.RPDB={...(oDB||{}),sb:{}};gaLast=0;glStop=false;ready=true;const t0=logins;await gpsLiveTick();for(let i=0;i<20&&gaBusy;i++)await new Promise(r=>setTimeout(r,50));
+    const tick=logins>t0&&gaLast>0;
+    gaLast=Date.now();const t1=logins;await gpsLiveTick();const noRepeat=logins===t1||!gaBusy;
+    await gpsSync();const btn=flt();
+    gpsLogin=async()=>{throw new Error('GPS ни фақат ҳисобот ҳуқуқи бор ходимлар ишлата олади')};gaStop=false;msg('');await gpsSync(true);const stop=gaStop&&!flt();
+    window.RPDB=oDB;gpsLogin=oLogin;odoApply=oOdo;ready=oReady;[gaStop,glStop,gaLast]=oStop;D.vehicles=JSON.parse(keepV);msg('');page='home';render();
+    return{q,tick,noRepeat,btn,stop}});
+   ok(ga.q.lat===41.31&&ga.q.note==='янги'&&!ga.q.toast,W+': GPS жимжит янгиланди, жой ёзилди, шу пайтда ўзгарган маълумот ўчмади, хабар чиқмади '+JSON.stringify(ga.q));
+   ok(ga.tick&&ga.noRepeat,W+': илова очиқ турганда 10 дақиқа ўтса GPS ўзи янгиланди, ундан олдин қайта янгиланмади '+JSON.stringify({t:ga.tick,n:ga.noRepeat}));
+   ok(/GPS янгиланди: 1 та машина/.test(ga.btn),W+': «🛰 GPS дан янгилаш» тугмаси олдингидек хабар билан ишлайди '+ga.btn);
+   ok(ga.stop,W+': GPS ҳуқуқи йўқ ходимда ўзи янгилаш жимжит тўхтайди');}
   // v189: машина топширилганда ишончнома ва жавобгарлик огоҳлантирилмайди (машинада ҳам, ҳайдовчида ҳам)
   {await go('vehicles');const pk=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return{none:true};
     const vid=r.vehicle,did=r.driver,t1=new Date(Date.now()+864e5).toISOString().slice(0,10),keep=JSON.stringify({v:D.vehicles[vid],r:D.rentals[r.id],pm:D.permits||{}});

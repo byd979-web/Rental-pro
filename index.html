@@ -1084,7 +1084,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v217');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v218');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1922,29 +1922,34 @@ const YKEY='be94a9a0-a944-4673-96f1-3fa9e4a7c618';
 const YKEY2='9da0d378-1532-4063-b218-9b9201396b98';
 async function leaflet(){if(!window.ymaps){const load=k=>new Promise((ok,no)=>{const q=document.createElement('script');q.src='https://api-maps.yandex.ru/2.1/?apikey='+k+'&lang=ru_RU';q.onload=ok;q.onerror=()=>{q.remove();no(new Error('харита калити'))};document.head.appendChild(q)});try{await load(YKEY)}catch(e){await load(YKEY2)}}await new Promise(r=>ymaps.ready(r))}
 const gpsErr=e=>msg('GPS: '+((e&&e.message)||'хато')+'.');
-async function gpsSync(){
+// GPS тўлиқ янгилаш: тугма босилганда (хабарлар билан) ёки илова очиқ турганда ҳар 10 дақиқада ўзи (quiet, жимжит)
+let gaBusy=false,gaLast=0,gaStop=false;
+async function gpsSync(quiet){
+ if(gaBusy){if(!quiet)msg('GPS янгиланмоқда, бироз кутинг…',true);return}gaBusy=true;gaLast=Date.now();
  try{
-  msg('GPS га уланмоқда…',true);
+  if(!quiet)msg('GPS га уланмоқда…',true);
   const g=await gpsLogin();let n=0;const miss=g.arr.filter(x=>!g.pairs.some(p=>p.x===x)).map(x=>String(x.name||x.vehicleId).slice(0,18)),alerts=[];
   for(const{x,v}of g.pairs){
    await g.wait();const d=await g.call('/vehicles/'+x.vehicleId,'GET',g.tok);
    const now=new Date(),ms=await g.msgs(x,new Date(now-12*3600e3),now);
-   const last=ms[ms.length-1],mil=d&&d.counters&&d.counters.mileage,upd={...v};
+   const last=ms[ms.length-1],mil=d&&d.counters&&d.counters.mileage,upd={};
 
    if(last){upd.gpsLat=last.latitude;upd.gpsLon=last.longitude;upd.gpsTime=last.deviceTime;upd.gpsSpeed=last.speed;
-    const ageMin=(now-new Date(last.deviceTime))/60000,hr=(now.getUTCHours()+5)%24,quiet=Date.now()-(+v.gpsAlertAt||0)>3*3600e3;
+    const ageMin=(now-new Date(last.deviceTime))/60000,hr=(now.getUTCHours()+5)%24,qa=Date.now()-(+v.gpsAlertAt||0)>3*3600e3;
     const mx=Math.max(0,...ms.map(q=>+q.speed||0));
-    if(quiet&&mx>120){alerts.push(`⚠️ ${vname(v.id)}: тезлик ${Math.round(mx)} км/с`)}
-    else if(quiet&&ageMin<30&&(+last.speed||0)>5&&(hr>=23||hr<5)){alerts.push(`🌙 ${vname(v.id)}: кечаси ҳаракатда (${Math.round(+last.speed)} км/с)`)}
-    else if(quiet&&(()=>{const la=+last.latitude,lo=+last.longitude;return la&&lo&&Math.hypot((la-41.3111)*111,(lo-69.2797)*83.5)>45})()){alerts.push(`🧭 ${vname(v.id)}: Тошкентдан ${Math.round(Math.hypot((+last.latitude-41.3111)*111,(+last.longitude-69.2797)*83.5))} км узоқда`)}
-    else if(quiet&&v.status==='Ижарада'&&ms.length>3&&mx<3&&(now-new Date(ms[0].deviceTime))>10*3600e3){alerts.push(`⏸ ${vname(v.id)}: ижарада, лекин 10 соатдан кўп жойидан қўзғалмаган`)}
+    if(qa&&mx>120){alerts.push(`⚠️ ${vname(v.id)}: тезлик ${Math.round(mx)} км/с`)}
+    else if(qa&&ageMin<30&&(+last.speed||0)>5&&(hr>=23||hr<5)){alerts.push(`🌙 ${vname(v.id)}: кечаси ҳаракатда (${Math.round(+last.speed)} км/с)`)}
+    else if(qa&&(()=>{const la=+last.latitude,lo=+last.longitude;return la&&lo&&Math.hypot((la-41.3111)*111,(lo-69.2797)*83.5)>45})()){alerts.push(`🧭 ${vname(v.id)}: Тошкентдан ${Math.round(Math.hypot((+last.latitude-41.3111)*111,(+last.longitude-69.2797)*83.5))} км узоқда`)}
+    else if(qa&&v.status==='Ижарада'&&ms.length>3&&mx<3&&(now-new Date(ms[0].deviceTime))>10*3600e3){alerts.push(`⏸ ${vname(v.id)}: ижарада, лекин 10 соатдан кўп жойидан қўзғалмаган`)}
     if(alerts.length&&alerts[alerts.length-1].includes(vname(v.id)))upd.gpsAlertAt=Date.now()}
-   await save('vehicles',v.id,upd,true);n++;
+   if(D.vehicles[v.id]&&Object.keys(upd).length)await save('vehicles',v.id,{...D.vehicles[v.id],...upd},true);n++;
   }
-  msg('Километр тўлдирилмоқда… иловани ёпманг',true);const nb=await kmBackfill(g,30,t=>msg(t+'. Иловани ёпманг',true));await odoApply(list('vehicles').filter(v=>!v.void&&v.plate));
+  if(!quiet)msg('Километр тўлдирилмоқда… иловани ёпманг',true);const nb=await kmBackfill(g,quiet?6:30,quiet?null:t=>msg(t+'. Иловани ёпманг',true));await odoApply(list('vehicles').filter(v=>!v.void&&v.plate));
   if(alerts.length){const{data:{session}}=await RPDB.sb.auth.getSession();fetch(RP_CONFIG.url+'/functions/v1/rp-glonass',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify({alert:'🛰 GPS огоҳлантириш\n'+alerts.join('\n')})}).catch(()=>{})}
+  if(quiet){glPaint();return}
   msg(`GPS янгиланди: ${n} та машина.${nb.did?' '+nb.did+' кун километри олинди.':''}${nb.rest?' Яна '+nb.rest+' кун етишмайди, яна босинг.':''}${alerts.length?' Огоҳлантириш: '+alerts.length+' та ботга юборилди.':''}${miss.length?' Мослашмади: '+miss.slice(0,4).join(', '):''}`,true);render();
- }catch(e){gpsErr(e)}
+ }catch(e){if(!quiet)return gpsErr(e);const m=String(e&&e.message||'');if(/ҳуқуқи|уланмаган|аввал киринг|логин/.test(m))gaStop=true;console.warn('gpsAuto',m)}
+ finally{gaBusy=false}
 }
 function drvAt(vid,date){const r=list('rentals').find(r=>!r.void&&r.vehicle===vid&&r.from<=date&&(r.daily?(!r.end||r.end>=date):(r.to||'9')>=date));return r&&r.driver&&D.drivers[r.driver]?{...D.drivers[r.driver],id:r.driver}:null}
 function lstAv(d){return d?dImg(d,'lst-dav'):''}
@@ -2010,7 +2015,9 @@ async function autoKm(){ // кунига бир марта: охирги 3 ку�
 let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null;
 function glPaint(){document.querySelectorAll('[data-lkm]').forEach(e=>{const id=e.dataset.lkm,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v&&+v.mileage>0)e.textContent=num(vkm(v))+' км'});document.querySelectorAll('[data-ltd]').forEach(e=>{const id=e.dataset.ltd,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v)e.innerHTML=ltd(v)})}
 async function gpsLiveTick(){
- if(glStop||glBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;glBusy=true;glLast=Date.now();
+ if(glStop||glBusy||gaBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;
+ if(!gaStop&&Date.now()-gaLast>10*60e3){glLast=Date.now();gpsSync(true);return}
+ glBusy=true;glLast=Date.now();
  try{
   if(!glG||Date.now()-glGAt>15*60e3){glG=await gpsLogin();glGAt=Date.now()}
   const now=new Date();
@@ -2094,7 +2101,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v217');
+  const{makePdf}=await import('./pdf.js?v218');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -2389,7 +2396,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v217"></script>
+<script src="r/rp-react.js?v218"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
