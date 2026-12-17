@@ -1,3 +1,4 @@
+import { Mini, type MiniD } from './mini';
 // Ҳайдовчи карточкасидаги «💰 Баланс» ва «⭐ Ҳайдовчи рейтинги».
 // Маълумот эски коддан келади (balData, scoreData), бу ер фақат чизади. Кўриниши эски balCard ва scoreCard билан бир хил.
 import type { ReactNode } from 'react';
@@ -43,7 +44,9 @@ export function DrvBal(props: Record<string, unknown>) {
   if (!b) return null;
   return (
     <section className="c balc">
-      <h2>💰 Баланс</h2>
+      <h2>
+        <Mini m={props.mini as MiniD} />
+        💰 Баланс</h2>
       <div className={'balbig ' + (b.neg ? 'r' : 'g')}>{(b.neg ? 'Қарз ' : 'Ортиқча ') + b.abs + ' сўм'}</div>
       <Row a="Ижара ҳисобланди" b="" c={<Money m={b.acc} />} />
       <Row a="Тўлади" b="" c={<Money m={b.paid} />} />
@@ -68,7 +71,9 @@ export function DrvScore(props: Record<string, unknown>) {
   if (!x) return null;
   return (
     <section className="c">
-      <h2>⭐ Ҳайдовчи рейтинги</h2>
+      <h2>
+        <Mini m={props.mini as MiniD} />
+        ⭐ Ҳайдовчи рейтинги</h2>
       <div className="balbig">
         <span className="stars" title={x.sc + ' балл'}>
           {'★'.repeat(x.stars) + '☆'.repeat(5 - x.stars)}

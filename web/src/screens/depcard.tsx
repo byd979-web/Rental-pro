@@ -1,3 +1,4 @@
+import { Mini, type MiniD } from './mini';
 // Машина карточкасидаги «💵 Депозит ҳисоби» (жорий ижара).
 // Маълумот эски коддан келади (depData), бу ер фақат чизади. Кўриниши эски depCard билан бир хил.
 import type { ReactNode } from 'react';
@@ -29,7 +30,9 @@ export function DepCard(props: Record<string, unknown>) {
   if (!d) return null;
   return (
     <section className="c">
-      <h2>💵 Депозит ҳисоби</h2>
+      <h2>
+        <Mini m={props.mini as MiniD} />
+        💵 Депозит ҳисоби</h2>
       <Row
         a="Депозит (бизда турибди)"
         b={d.sub}
