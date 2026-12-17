@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===35&&r.n===35&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===37&&r.n===37&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -945,6 +945,26 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!hm.bad,W+': залог тугмаси ва тушум чизиғи React ва эскисида бир хил '+hm.bad);
    ok(hm.react&&hm.same&&hm.size,W+': залог тугмаси ва тушум чизиғи билан бош саҳифа эскисидек '+hm.sz+' '+hm.diff);
    ok(hm.opened,W+': «🔒 Залог баланси» босилса залог саҳифаси очилди');}
+  // React 5-босқич, 8-қисм: тез тугмалар қаторлари ва машина расми/бандлик бўлими React'да эскиси билан бир хил, тугмалари ишлайди
+  {await go('home');const hb=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.name==='style'?n.style.cssText:a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    for(const k in CHN)delete CHN[k];page='home';home();const G=Object.values(CHN);
+    const bt=G.filter(x=>x&&x.d&&typeof x.d.cls==='string'&&Array.isArray(x.d.items)),oc=G.find(x=>x&&x.d&&'occS' in x.d);
+    const bad=[...bt.map(g=>cmpN('homebtns',g.d,g.h)),oc?cmpN('homeocc',{d:oc.d},oc.h):'йўқ'].filter(Boolean);
+    const app=document.querySelector('#app'),RO=RPR.off;
+    const look=()=>{page='home';dsel='';vsel='';sel='';render();const r=sel=>{const e=app.querySelector(sel);if(!e)return 'йўқ';const b=e.getBoundingClientRect();return Math.round(b.width)+'x'+Math.round(b.height)};
+      return{t:[...app.querySelectorAll('section,div,button,span,small,b,i,img')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="homebtns"] .hm-top3')&&!!app.querySelector('[data-rpr="homebtns"] .hm-qa')&&!!app.querySelector('[data-rpr="homeocc"] .hm-occ'),sz:['.hm-top3','.hm-qa','.hm-occ','.hm-occ .hm-car','.hm-occ div+div'].map(r).join(' ')}};
+    const on=look();RPR.off=true;const off=look();RPR.off=RO;
+    let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;const diff=on.t===off.t?'':on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120);
+    const cl=sel=>{look();const b=app.querySelector(sel);if(!b)return 'йўқ';b.click();return page};
+    const pg={qa:cl('[data-rpr="homebtns"] .hm-qa [data-p="contracts"]'),car:cl('[data-rpr="homeocc"] .hm-carbtn')};
+    look();let fo=false;const f=app.querySelector('[data-rpr="homebtns"] .hm-top3 [data-goform="money:out"]');if(f){f.click();fo=page==='money'}
+    page='home';render();return{n:bt.length,bad:bad.join(' | '),same:on.t===off.t,react:on.react&&!off.react,size:on.sz===off.sz,sz:on.sz+' / '+off.sz,diff,pg,fo}});
+   ok(!hb.bad&&hb.n===2,W+': тез тугмалар ва бандлик бўлими React ва эскисида бир хил '+hb.n+' '+hb.bad);
+   ok(hb.react&&hb.same&&hb.size,W+': тез тугмалар ва бандлик бўлими билан бош саҳифа эскисидек '+hb.sz+' '+hb.diff);
+   ok(hb.pg.qa==='contracts'&&hb.pg.car==='carlist'&&hb.fo,W+': «📄 Шартномалар», машина расми ва «🔧 Харажат» тугмалари ўз саҳифасини очди '+JSON.stringify(hb.pg)+' '+hb.fo);}
   // v217: илова очиқ турганда GPS ҳар 10 дақиқада ўзи тўлиқ янгиланади (жимжит), тугма ҳам ишлайди, бошқа маълумот ўчмайди
   {await go('vehicles');const ga=await p.evaluate(async()=>{
     const keepV=JSON.stringify(D.vehicles),oLogin=gpsLogin,oOdo=odoApply,oReady=ready,oStop=[gaStop,glStop,gaLast];
