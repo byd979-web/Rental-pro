@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===38&&r.n===38&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===39&&r.n===39&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -985,6 +985,29 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!pc.bad,W+': «Тўловлар» плиткалари ва сузгичлари React ва эскисида бир хил (5 та сузгичда) '+pc.bad);
    ok(Object.values(pc.res).every(x=>x.same&&x.react),W+': «Тўловлар» саҳифаси React билан эскисидек '+JSON.stringify(Object.fromEntries(Object.entries(pc.res).filter(([k,x])=>!(x.same&&x.react)))));
    ok(pc.ch==='debt:on'&&pc.tz==='zalog'&&pc.ti==='out',W+': сузгич, «🔒 Залог баланси» ва «🪙 Бугунги чиқим» тугмалари ишлади '+JSON.stringify([pc.ch,pc.tz,pc.ti]));}
+  // React 6-босқич, 1-қисм: «Янги эслатма» формаси React'да эскиси билан бир хил; таҳрирлашда тўлади, юборадиган маълумоти бир хил
+  {await go('calendar');const fb=await p.evaluate(()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
+    const strip=h=>h.replace(/>\s+</g,'><');
+    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=strip(old);const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
+    const keep=JSON.stringify(D.tasks||{}),app=document.querySelector('#app'),RO=RPR.off,bad=[];
+    D.tasks=D.tasks||{};D.tasks.tft1={title:'Тест <эслатма> & "1"',type:'Ишончнома',date:'2027-01-15'};
+    const grab=()=>{for(const k in CHN)delete CHN[k];calendar();return Object.values(CHN).find(x=>x&&x.d&&x.d.k==='tasks'&&Array.isArray(x.d.fields))};
+    edit=null;let g=grab();bad.push(g?cmpN('formbox',{d:g.d},g.h):'йўқ');const nf=g?g.d.fields.length:0;
+    edit={k:'tasks',id:'tft1',ret:{sel:'',vsel:'',dsel:''}};g=grab();bad.push(g?cmpN('formbox',{d:g.d},g.h):'таҳрир йўқ');edit=null;
+    const look=ed=>{page='calendar';dsel='';vsel='';sel='';edit=ed?{k:'tasks',id:'tft1',ret:{sel:'',vsel:'',dsel:''}}:null;render();const f=app.querySelector('form[data-k="tasks"]'),d=f&&f.closest('details');
+      const r=e=>{if(!e)return 'йўқ';const b=e.getBoundingClientRect();return Math.round(b.width)+'x'+Math.round(b.height)};
+      return{t:[...app.querySelectorAll('section,div,button,label,input,select,details,summary')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),react:!!app.querySelector('[data-rpr="formbox"] form[data-k="tasks"]'),open:d?d.open:null,fd:f?JSON.stringify([...new FormData(f)]):'йўқ',sz:[d,f,f&&f.querySelector('select'),f&&f.querySelector('input[type=date]')].map(r).join(' ')}};
+    const res={};for(const ed of [false,true]){const on=look(ed);RPR.off=true;const off=look(ed);RPR.off=RO;let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;
+      res[ed?'edit':'new']={ok:on.react&&!off.react&&on.t===off.t&&on.fd===off.fd&&on.open===off.open&&on.sz===off.sz,fd:on.fd,open:on.open,d:on.t===off.t?on.sz+' / '+off.sz+' '+on.fd+' / '+off.fd:on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120)}}
+    // очиқ форма ва ёзилган қиймат қайта чизилганда сақланади
+    edit=null;page='calendar';render();let kept=false;{const f=app.querySelector('form[data-k="tasks"]');if(f){f.closest('details').open=true;f.elements.title.value='Қўлда ёзилди';render();const g2=app.querySelector('form[data-k="tasks"]');kept=!!g2&&g2.closest('details').open&&g2.elements.title.value==='Қўлда ёзилди'}}
+    D.tasks=JSON.parse(keep);edit=null;page='home';render();return{nf,bad:bad.filter(Boolean).join(' | '),res,kept}});
+   ok(!fb.bad&&fb.nf===3,W+': «Янги эслатма» формаси React ва эскисида бир хил (янги ва таҳрирлаш) '+fb.nf+' '+fb.bad);
+   ok(fb.res.new.ok&&fb.res.edit.ok,W+': «Янги эслатма» формаси билан саҳифа эскисидек, юбориладиган маълумот бир хил '+JSON.stringify(fb.res));
+   ok(fb.res.edit.fd.includes('Ишончнома')&&fb.res.edit.fd.includes('2027-01-15')&&fb.res.edit.open===true,W+': таҳрирлашда форма очиқ ва эски қиймат билан тўлди '+fb.res.edit.fd);
+   ok(fb.kept,W+': очиқ форма ва ёзилган матн қайта чизилганда йўқолмади');}
   // v217: илова очиқ турганда GPS ҳар 10 дақиқада ўзи тўлиқ янгиланади (жимжит), тугма ҳам ишлайди, бошқа маълумот ўчмайди
   {await go('vehicles');const ga=await p.evaluate(async()=>{
     const keepV=JSON.stringify(D.vehicles),oLogin=gpsLogin,oOdo=odoApply,oReady=ready,oStop=[gaStop,glStop,gaLast];
