@@ -8,6 +8,7 @@ export type DrvRow = {
   on: boolean;
   left: boolean;
   debt: string;
+  days?: string;
   bal: string;
   hasR: boolean;
   score: { sc: number; stars: number } | null;
@@ -50,7 +51,7 @@ function Row({ x }: { x: DrvRow }) {
         {x.debt ? (
           <>
             <br />
-            <b className="r">{(x.left ? 'Қарзини бермасдан кетган: ' : 'Қарзи: ') + x.debt + ' сўм'}</b>
+            <b className="r">{(x.left ? 'Қарзини бермасдан кетган: ' : 'Қарзи: ') + x.debt + ' сўм' + (x.days ? ' · ' + x.days + ' кунлик' : '')}</b>
           </>
         ) : null}
         <br />

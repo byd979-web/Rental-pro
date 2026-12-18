@@ -4,6 +4,7 @@
 type Top = {
   neg: boolean;
   amt: string;
+  days?: string;
   acc: string;
   paid: string;
   fu: string;
@@ -30,6 +31,7 @@ export function DrvTop(props: Record<string, unknown>) {
   return (
     <section className="c dtop">
       <div className={'balbig ' + (x.neg ? 'r' : 'g')}>{(x.neg ? 'Қарзи ' : 'Ортиқча ') + x.amt + ' сўм'}</div>
+      {x.days ? <div className="dday r">{x.days + ' кунлик қарз'}</div> : null}
       <small>
         {'Ижара ' + x.acc + ' · Тўлади ' + x.paid}
         {x.fu ? (
