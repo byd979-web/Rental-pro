@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v138"></script>
+<script src="legacy/backend.js?v232"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
@@ -2140,7 +2140,7 @@ async function rentPdf(rid, send) {
   if (!r.vehicle) return;
   try {
     msg("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 PDF \u0442\u0430\u0439\u0451\u0440\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430\u2026", true);
-    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v231")));
+    const { htmlPdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v232")));
     const bytes = await htmlPdf(contractPages(r, await passPack(r)), today);
     if (!send) {
       const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
@@ -4225,6 +4225,9 @@ async function leaflet() {
 const gpsErr = (e) => msg("GPS: " + (e && e.message || "\u0445\u0430\u0442\u043E") + ".");
 let gaBusy = false, gaLast = 0, gaStop = false;
 async function gpsSync(quiet) {
+  return holdRender(() => gpsSync0(quiet));
+}
+async function gpsSync0(quiet) {
   if (gaBusy) {
     if (!quiet) msg("GPS \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u043C\u043E\u049B\u0434\u0430, \u0431\u0438\u0440\u043E\u0437 \u043A\u0443\u0442\u0438\u043D\u0433\u2026", true);
     return;
@@ -4375,6 +4378,9 @@ async function kmBackfill(g, max, say) {
 }
 let kmAutoRan = false;
 async function autoKm() {
+  return holdRender(autoKm0);
+}
+async function autoKm0() {
   if (kmAutoRan) return;
   kmAutoRan = true;
   try {
@@ -4419,6 +4425,9 @@ function glPaint() {
   });
 }
 async function gpsLiveTick() {
+  return holdRender(gpsLiveTick0);
+}
+async function gpsLiveTick0() {
   if (glStop || glBusy || gaBusy || document.hidden || !ready || !window.RPDB || !RPDB.sb) return;
   if (!gaStop && Date.now() - gaLast > 10 * 6e4) {
     glLast = Date.now();
@@ -4638,7 +4647,7 @@ async function pdfRun(from, to) {
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
-    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v231")));
+    const { makePdf } = await Promise.resolve().then(() => __toESM(require("./pdf.js?v232")));
     const bytes = await makePdf({ from, to, days, today, rate: rate(today) || 0, props: list("properties").filter((p) => !p.void).length, vehicles: vs, debts: debts2, fines: list("fines").filter((x) => !x.void && !x.paid).map((x) => ({ veh: vname(x.vehicle), date: x.date, who: x.needsCheck ? "\u26A0\uFE0F \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : fineWho(x), amt: +x.amount || 0, place: x.place || x.note || "" })).sort((p, q2) => q2.date.localeCompare(p.date)), alerts: alerts.slice(0, 16) }, (i, n) => say("PDF \u0441\u0430\u04B3\u0438\u0444\u0430 ".concat(i, "/").concat(n, "\u2026")));
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
     if (!dl) throw new Error("\u044E\u043A\u043B\u0430\u0448 \u0439\u045E\u049B");
@@ -5744,7 +5753,47 @@ document.addEventListener("submit", async (e) => {
 });
 const NAMES = { permits: "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430\u043B\u0430\u0440", acts: "\u0410\u043A\u0442\u043B\u0430\u0440", fines: "\u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440", investors: "\u0410\u043A\u0430 (\u0448\u0435\u0440\u0438\u043A)", payouts: "\u0410\u043A\u0430\u0433\u0430 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", properties: "\u041E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440", contracts: "\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440", ops: "\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", settings: "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", meters: "\u04B2\u0438\u0441\u043E\u0431\u043B\u0430\u0433\u0438\u0447\u043B\u0430\u0440", readings: "\u041A\u045E\u0440\u0441\u0430\u0442\u043A\u0438\u0447\u043B\u0430\u0440", vehicles: "\u0410\u0432\u0442\u043E", rentals: "\u0410\u0432\u0442\u043E \u0438\u0436\u0430\u0440\u0430", tasks: "\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", documents: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", categories: "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044F\u043B\u0430\u0440", drivers: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440", history: "\u0410\u0432\u0442\u043E \u0442\u0430\u0440\u0438\u0445\u0438" };
 const ALL = Object.keys(D).length, got = /* @__PURE__ */ new Set(), unsub = {};
-let tmr = 0, starting = false;
+let tmr = 0, starting = false, booted = false;
+let rsT = 0, rsHold = 0, rsWait = false;
+function renderSoon() {
+  if (rsHold > 0) {
+    rsWait = true;
+    return;
+  }
+  if (rsT) return;
+  rsT = setTimeout(() => {
+    var _a;
+    rsT = 0;
+    if (rsHold > 0) {
+      rsWait = true;
+      return;
+    }
+    if ((_a = document.activeElement) == null ? void 0 : _a.closest("form")) {
+      if (!rsWait) {
+        rsWait = true;
+        document.addEventListener("focusout", () => setTimeout(() => {
+          rsWait = false;
+          renderSoon();
+        }, 0), { once: true });
+      }
+      return;
+    }
+    rsWait = false;
+    render();
+  }, 30);
+}
+async function holdRender(f) {
+  rsHold++;
+  try {
+    return await f();
+  } finally {
+    rsHold--;
+    if (!rsHold && rsWait) {
+      rsWait = false;
+      renderSoon();
+    }
+  }
+}
 const wait = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r("timeout"), ms))]);
 const retryBtn = '<button type="button" data-retry="1" style="margin-left:8px">\u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448</button>';
 function progress() {
@@ -5763,10 +5812,10 @@ function sub(t) {
   } catch (e) {
   }
   unsub[t] = db.collection(base + t).onSnapshot((s) => {
-    var _a;
     D[t] = Object.fromEntries(s.docs.map((d) => [d.id, d.data()]));
     got.add(t);
-    if (got.size === ALL) {
+    if (got.size === ALL && !booted) {
+      booted = true;
       clearTimeout(tmr);
       if (!ready || $("#msg [data-retry]")) $("#msg").textContent = "";
       ready = true;
@@ -5775,7 +5824,8 @@ function sub(t) {
         autoKm().finally(() => setTimeout(gpsLiveStart, 3e3));
       }, 6e3);
     } else if (ready) {
-      if (!((_a = document.activeElement) == null ? void 0 : _a.closest("form"))) render();
+      if (got.size === ALL && $("#msg [data-retry]")) $("#msg").textContent = "";
+      renderSoon();
     } else progress();
   }, () => {
     got.delete(t);
@@ -5833,7 +5883,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v231"></script>
+<script src="r/rp-react.js?v232"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

@@ -89,7 +89,14 @@
   const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   // шартнома PDF учун: омбордаги расмни data: манзил сифатида ўқиш (ташқи сайтга чиқмайди)
   window.assetData=async id=>{if(!sb||!uid||!id)return'';const{data,error}=await sb.storage.from('rp-files').download(uid+'/'+id);if(error||!data)return'';return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result||''));fr.onerror=()=>ok('');fr.readAsDataURL(data)})};
-  window.B=id=>{if(BL[id])return BL[id];if(!BP[id]&&sb&&uid)BP[id]=sb.storage.from('rp-files').createSignedUrl(uid+'/'+id,60*60*24*7).then(({data})=>{if(!data)return;BL[id]=data.signedUrl;clearTimeout(rt);rt=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},60)}).catch(()=>{});return PX};
+  // v232: расм ҳаволалари бир йўла сўралади (30 та расм = 1 та сўров, олдин 30 та эди)
+  const BQ=new Set();let bqT=0;
+  const bFlush=()=>{bqT=0;const ids=[...BQ];BQ.clear();
+    for(let i=0;i<ids.length;i+=100){const part=ids.slice(i,i+100),pre=uid+'/';
+      sb.storage.from('rp-files').createSignedUrls(part.map(x=>pre+x),60*60*24*7).then(({data})=>{let any=false;
+        for(const r of data||[]){const id=String(r&&r.path||'').slice(pre.length);if(r&&r.signedUrl&&!r.error&&id){BL[id]=r.signedUrl;any=true}}
+        if(any){clearTimeout(rt);rt=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},60)}}).catch(()=>{})}};
+  window.B=id=>{if(BL[id])return BL[id];if(!BP[id]&&sb&&uid){BP[id]=1;BQ.add(id);if(!bqT)bqT=setTimeout(bFlush,20)}return PX};
 
   // ---- юклаб олиш: браузерда тўғридан-тўғри, Telegram'да ташқи браузер орқали ----
   const downloads={save:async({filename,data})=>{

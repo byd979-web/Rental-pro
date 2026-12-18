@@ -60,4 +60,5 @@ jobs:
         run: |
           [ -d /tmp/base ] || { git fetch -q --depth=1 origin main && git worktree add -q /tmp/base FETCH_HEAD; }
           echo "Олдин: $(node tests/perf.js /tmp/base)"
-          echo "Кейин: $(node tests/perf.js)"
+          node tests/perf.js > /tmp/perf.json; echo "Кейин: $(cat /tmp/perf.json)"
+          node -e "const r=require('/tmp/perf.json');const ok=r.back.renders===1&&r.hold&&r.hold.held===0&&r.hold.after===1&&!r.errors.length;console.log(ok?'тезлик текшируви ўтди':'тезлик текшируви ЎТМАДИ: '+JSON.stringify({back:r.back,hold:r.hold,errors:r.errors}));process.exit(ok?0:1)"

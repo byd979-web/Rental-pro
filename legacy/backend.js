@@ -224,17 +224,40 @@
       fr.readAsDataURL(data);
     });
   };
+  const BQ = /* @__PURE__ */ new Set();
+  let bqT = 0;
+  const bFlush = () => {
+    bqT = 0;
+    const ids = [...BQ];
+    BQ.clear();
+    for (let i = 0; i < ids.length; i += 100) {
+      const part = ids.slice(i, i + 100), pre = uid + "/";
+      sb.storage.from("rp-files").createSignedUrls(part.map((x) => pre + x), 60 * 60 * 24 * 7).then(({ data }) => {
+        let any = false;
+        for (const r of data || []) {
+          const id = String(r && r.path || "").slice(pre.length);
+          if (r && r.signedUrl && !r.error && id) {
+            BL[id] = r.signedUrl;
+            any = true;
+          }
+        }
+        if (any) {
+          clearTimeout(rt);
+          rt = setTimeout(() => {
+            if (typeof render === "function" && !(document.activeElement && document.activeElement.closest("form"))) render();
+          }, 60);
+        }
+      }).catch(() => {
+      });
+    }
+  };
   window.B = (id) => {
     if (BL[id]) return BL[id];
-    if (!BP[id] && sb && uid) BP[id] = sb.storage.from("rp-files").createSignedUrl(uid + "/" + id, 60 * 60 * 24 * 7).then(({ data }) => {
-      if (!data) return;
-      BL[id] = data.signedUrl;
-      clearTimeout(rt);
-      rt = setTimeout(() => {
-        if (typeof render === "function" && !(document.activeElement && document.activeElement.closest("form"))) render();
-      }, 60);
-    }).catch(() => {
-    });
+    if (!BP[id] && sb && uid) {
+      BP[id] = 1;
+      BQ.add(id);
+      if (!bqT) bqT = setTimeout(bFlush, 20);
+    }
     return PX;
   };
   const downloads = { save: async ({ filename, data }) => {

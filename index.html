@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v138"></script>
+<script src="backend.js?v232"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
@@ -1103,7 +1103,7 @@ async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v231');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v232');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});
@@ -1966,7 +1966,8 @@ async function leaflet(){if(!window.ymaps){const load=k=>new Promise((ok,no)=>{c
 const gpsErr=e=>msg('GPS: '+((e&&e.message)||'хато')+'.');
 // GPS тўлиқ янгилаш: тугма босилганда (хабарлар билан) ёки илова очиқ турганда ҳар 10 дақиқада ўзи (quiet, жимжит)
 let gaBusy=false,gaLast=0,gaStop=false;
-async function gpsSync(quiet){
+async function gpsSync(quiet){return holdRender(()=>gpsSync0(quiet))}
+async function gpsSync0(quiet){
  if(gaBusy){if(!quiet)msg('GPS янгиланмоқда, бироз кутинг…',true);return}gaBusy=true;gaLast=Date.now();
  try{
   if(!quiet)msg('GPS га уланмоқда…',true);
@@ -2036,7 +2037,8 @@ async function kmBackfill(g,max,say){ // odoDate дан кейинги кунл�
  return{did,rest};
 }
 let kmAutoRan=false;
-async function autoKm(){ // кунига бир марта: охирги 3 кунлик километрни GPS дан олиб сақлайди (фақат бош админ телефонида ишлайди)
+async function autoKm(){return holdRender(autoKm0)}
+async function autoKm0(){ // кунига бир марта: охирги 3 кунлик километрни GPS дан олиб сақлайди (фақат бош админ телефонида ишлайди)
  if(kmAutoRan)return;kmAutoRan=true;
  try{
   if(localStorage.getItem('rp-kmauto')===today)return;
@@ -2056,7 +2058,8 @@ async function autoKm(){ // кунига бир марта: охирги 3 ку�
 // GPS жонли: илова очиқ турганда ҳар 90 сонияда бугунги километр ва жой янгиланади (базага ҳар 10 дақиқада)
 let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null;
 function glPaint(){document.querySelectorAll('[data-lkm]').forEach(e=>{const id=e.dataset.lkm,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v&&+v.mileage>0)e.textContent=num(vkm(v))+' км'});document.querySelectorAll('[data-ltd]').forEach(e=>{const id=e.dataset.ltd,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v)e.innerHTML=ltd(v)})}
-async function gpsLiveTick(){
+async function gpsLiveTick(){return holdRender(gpsLiveTick0)}
+async function gpsLiveTick0(){
  if(glStop||glBusy||gaBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;
  if(!gaStop&&Date.now()-gaLast>10*60e3){glLast=Date.now();gpsSync(true);return}
  glBusy=true;glLast=Date.now();
@@ -2143,7 +2146,7 @@ async function pdfRun(from,to){
   list('drivers').filter(d=>d.licenseUntil&&!d.void).forEach(d=>alerts.push({what:'Ҳайдовчилик гувоҳномаси',who:d.name,d:d.licenseUntil}));
   alerts.sort((a,b)=>a.d.localeCompare(b.d));
   say('PDF чизилмоқда…');
-  const{makePdf}=await import('./pdf.js?v231');
+  const{makePdf}=await import('./pdf.js?v232');
   const bytes=await makePdf({from,to,days,today,rate:rate(today)||0,props:list('properties').filter(p=>!p.void).length,vehicles:vs,debts,fines:list('fines').filter(x=>!x.void&&!x.paid).map(x=>({veh:vname(x.vehicle),date:x.date,who:x.needsCheck?'⚠️ текшириш керак':fineWho(x),amt:+x.amount||0,place:x.place||x.note||''})).sort((p,q)=>q.date.localeCompare(p.date)),alerts:alerts.slice(0,16)},(i,n)=>say(`PDF саҳифа ${i}/${n}…`));
   const dl=await window.claude?.use('downloads');if(!dl)throw new Error('юклаш йўқ');
   const sv=await dl.save({filename:`rent-manzul-${from}${to!==from?'_'+to:''}.pdf`,data:bytes});
@@ -2396,7 +2399,14 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   if(db||k==='drivers')say(k==='drivers'&&!old?'Сақланди. Энди паспорт ва файлларни юкланг.':'Сақланди ✓',true);render()}catch{btn.disabled=false;say('Сақланмади. Интернетни текшириб, қайта уриниб кўринг.')}finally{window._subBusy=false}
 });
 const NAMES={permits:'Ишончномалар',acts:'Актлар',fines:'Штрафлар',investors:'Ака (шерик)',payouts:'Акага тўловлар',properties:'Объектлар',contracts:'Шартномалар',ops:'Тўловлар',settings:'Созламалар',meters:'Ҳисоблагичлар',readings:'Кўрсаткичлар',vehicles:'Авто',rentals:'Авто ижара',tasks:'Эслатмалар',documents:'Ҳужжатлар',categories:'Категориялар',drivers:'Ҳайдовчилар',history:'Авто тарихи'};
-const ALL=Object.keys(D).length,got=new Set(),unsub={};let tmr=0,starting=false;
+const ALL=Object.keys(D).length,got=new Set(),unsub={};let tmr=0,starting=false,booted=false;
+// v232: бир нечта бўлим кетма-кет келса (иловага қайтилганда 18 та), экран 18 марта эмас, бир марта чизилади.
+// Форма тўлдирилаётганда чизилмайди (клавиатура ёпилмасин), ундан чиқилганда чизилади. GPS айланишида охирида бир марта.
+let rsT=0,rsHold=0,rsWait=false;
+function renderSoon(){if(rsHold>0){rsWait=true;return}if(rsT)return;rsT=setTimeout(()=>{rsT=0;if(rsHold>0){rsWait=true;return}
+ if(document.activeElement?.closest('form')){if(!rsWait){rsWait=true;document.addEventListener('focusout',()=>setTimeout(()=>{rsWait=false;renderSoon()},0),{once:true})}return}
+ rsWait=false;render()},30)}
+async function holdRender(f){rsHold++;try{return await f()}finally{rsHold--;if(!rsHold&&rsWait){rsWait=false;renderSoon()}}}
 const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r('timeout'),ms))]);
 const retryBtn='<button type="button" data-retry="1" style="margin-left:8px">Қайта уриниш</button>';
 function progress(){if(got.size<ALL&&!ready)$('#msg').textContent='Юкланмоқда… '+got.size+' / '+ALL}
@@ -2409,8 +2419,8 @@ function sub(t){
  try{typeof unsub[t]==='function'&&unsub[t]()}catch{}
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
   D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got.add(t);
-  if(got.size===ALL){clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000)}
-  else if(ready){if(!document.activeElement?.closest('form'))render()}
+  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000)}
+  else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon()}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});
 }
@@ -2438,7 +2448,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v231"></script>
+<script src="r/rp-react.js?v232"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
