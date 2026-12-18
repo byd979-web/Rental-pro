@@ -56,3 +56,8 @@ jobs:
           echo "Олдин: $(cat /tmp/before.json)"
           echo "Кейин: $(cat /tmp/after.json)"
           diff /tmp/before.json /tmp/after.json
+      - name: Тезлик ўлчови (олдин ва кейин, телефон 4 баробар секин)
+        run: |
+          [ -d /tmp/base ] || { git fetch -q --depth=1 origin main && git worktree add -q /tmp/base FETCH_HEAD; }
+          echo "Олдин: $(node tests/perf.js /tmp/base)"
+          echo "Кейин: $(node tests/perf.js)"
