@@ -1178,6 +1178,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     return{open,closed,card:/машина ижарада эмас/.test(card)}});
    ok(pk.none||(pk.open.v>=1&&pk.open.d===1),W+': ижарада машина: ишончнома огоҳлантириши бор '+JSON.stringify(pk));
    ok(pk.none||(pk.closed.v===0&&pk.closed.d===0&&pk.card),W+': машина топширилгач ишончнома ва жавобгарлик огоҳлантирилмайди '+JSON.stringify(pk));}
+  // v243: илова очилганда катта эслатма ойнаси (квартиралар, 2 кунлик қарз, муддати ўтган ҳужжатлар); ҳисоблар ўзгармайди
+  {await go('home');await p.waitForTimeout(100);const rp=await p.evaluate(async()=>{const wt=n=>new Promise(r=>setTimeout(r,n));const out={auto:!document.getElementById('rpop')||!document.getElementById('rpop').classList.contains('on')};
+    const t0=homeData().debt;const r=list('rentals').find(r=>ropen(r)&&r.daily>0&&r.driver&&D.drivers[r.driver]);out.has=!!r;
+    const keep=r?JSON.stringify(D.rentals[r.id]):'';if(r)D.rentals[r.id]={...D.rentals[r.id],from:calAdd(today,-10),offDates:[],offDays:0,daily2:0};
+    const P=remPopData();out.dr=r?P.Dr.some(x=>x.t===String(D.drivers[r.driver].name)):true;out.n=P.n;out.shown=remPop();const w=document.getElementById('rpop');
+    out.on=!!w&&w.classList.contains('on');out.h3=w?w.querySelectorAll('h3').length:0;out.rows=w?w.querySelectorAll('.rp-i').length:0;out.fit=w?w.querySelector('.hps-p').getBoundingClientRect().height<=innerHeight+1:false;
+    if(w){w.querySelector('.hps-ok').click();out.closed=!w.classList.contains('on');remPop();w.querySelector('.hps-bg').click();out.closed2=!w.classList.contains('on')}
+    if(r){const k=JSON.parse(keep);D.rentals[r.id]=k}out.same=homeData().debt===t0;out.pg=page;return out});
+   ok(rp.auto,W+': автотестда ойна ўзи очилмайди');
+   ok(!rp.has||(rp.dr&&rp.shown&&rp.on&&rp.h3>=1&&rp.rows===rp.n&&rp.fit),W+': эслатма ойнаси чиқади, 2 кун тўламаган ҳайдовчи бор, экранга сиғади '+JSON.stringify(rp));
+   ok(!rp.has||(rp.closed&&rp.closed2&&rp.same&&rp.pg==='home'),W+': «Тушундим» ва фон билан ёпилади, ҳисоблар ва саҳифа ўзгармайди '+JSON.stringify(rp));}
   ok(!errs.length,W+': саҳифада хато йўқ '+errs.join(' | '));
   await p.close()}
  await b.close();srv.close();if(bad){console.log(bad+' та хато');process.exit(1)}console.log('Ҳаммаси ўтди')})().catch(e=>{console.error(e);process.exit(1)});
