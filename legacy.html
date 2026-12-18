@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v234"></script>
+<script src="legacy/backend.js?v235"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -399,6 +399,10 @@ details.exd{margin:6px 0}details.exd>summary{cursor:pointer;padding:8px 10px;bor
 .hm-t{min-height:98px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-width:0}
 .hm-t small{color:#fffffff0;font-size:13.5px;font-weight:600}.hm-t b{font-size:clamp(16px,4.6vw,20px);line-height:1.15;overflow-wrap:anywhere}.hm-t i{font-style:normal;font-size:12.5px;color:#ffffffe6}
 .hm-b{background:linear-gradient(145deg,#4f8ff7,#2563EB 55%,#1d4ed8)!important}.hm-gr{background:linear-gradient(145deg,#2fb469,#15803D)!important}.hm-pu{background:linear-gradient(145deg,#9a6cf7,#6d28d9)!important}.hm-go{background:linear-gradient(145deg,#f4bf4f,#D97706)!important}
+.hm-te{background:linear-gradient(145deg,#2dd4bf,#0f766e)!important}
+.hm-rd{background:linear-gradient(145deg,#f87171,#dc2626)!important}
+.hm-rw{margin-top:14px}.hm-sw{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.hm-sw::-webkit-scrollbar{display:none}.hm-swp{flex:0 0 100%;min-width:0;scroll-snap-align:start}.hm-swp .hm-tiles{margin-top:0}
+.hm-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}.hm-dots i{width:6px;height:6px;border-radius:3px;background:currentColor;opacity:.25;transition:width .2s,opacity .2s}.hm-dots i.on{width:16px;opacity:.7}
 .hm-dep{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;border:1.5px solid #f0b43c;background:#D977062e;font-weight:600}.hm-dep small{color:#e8dcc0;font-weight:400}button.hm-dep{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}.hm-dep b{color:#fcd27a;font-size:18px;white-space:nowrap}
 .hm-trk{position:relative;margin-top:10px}.hm-trk small{color:#c9d6f0}.hm-trk .track{margin:6px 0}.hm-trk .track i{background:linear-gradient(90deg,#15803D,#f0b43c)}.hm-rate{display:block;font-weight:700;color:#fcd27a!important;font-size:15px}
 .hm-occ{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.hm-occ div{display:flex;flex-direction:column}.hm-occ div+div{border-left:1px solid var(--line);padding-left:12px}.hm-occ b{font-size:28px;line-height:1.15}
@@ -839,7 +843,7 @@ function home() {
   const { P, C, O, M, inc, out, busy, S, debt, plan, got: got2, months, max, late, soon, ending, V, oR, aC, dep, tot, occ, dR, depUsd, depZ } = homeData();
   const nd = list("rentals").filter((r) => r.daily && (!r.end || rdebt(r))).length, nev = events().filter((e) => e[0] <= day(30)).length;
   if (!PROF && !profTried && window.RPDB && RPDB.uid) profLoad();
-  return homeTop({ brand: ((_a = D.settings.brand) == null ? void 0 : _a.name) || "Rental Pro", V, P, busy, oR, aC, inc, out, got: got2, plan, dep, occ, dR, depUsd, depZ }) + (() => {
+  return homeTop({ brand: ((_a = D.settings.brand) == null ? void 0 : _a.name) || "Rental Pro", V, P, busy, oR, aC, inc, out, got: got2, plan, dep, occ, dR, depUsd, depZ, row: hmRowData({ oR, aC, out, late, soon, nd, nev }) }) + (() => {
     const HSB = { hs_obj: () => B_("hs_obj", "\u{1F697}", "\u0418\u0436\u0430\u0440\u0430\u0434\u0430\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440", oR.length + aC.length), hs_today: () => B_("hs_today", "\u{1F4B5}", "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", nd), hs_late: () => B_("hs_late", "\u23F0", "\u041A\u0435\u0447\u0438\u043A\u043A\u0430\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", late.length, late.length ? "hm-red" : ""), hs_soon: () => B_("hs_soon", "\u{1F4C5}", "\u042F\u049B\u0438\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", soon.length), hs_ops: () => B_("hs_ops", "\u{1F9FE}", "\u041E\u0445\u0438\u0440\u0433\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440", ""), hs_rem: () => B_("hs_rem", "\u{1F514}", "\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", nev), hs_exp: () => B_("hs_exp", "\u{1F4CA}", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0433\u0440\u0430\u0444\u0438\u043A\u043B\u0430\u0440", "") };
     const L = btnsOf(profMe()).home;
     if (!L.length) return "";
@@ -921,6 +925,7 @@ function zalogPage() {
 }
 function hsPage(k) {
   const { P, C, O, M, inc, out, busy, S, debt, plan, got: got2, months, max, late, soon, ending, V, oR, aC, dep, tot, occ } = homeData();
+  if (k === "drv") return "<p>".concat(act("p", "home", "\u2039 \u041E\u0440\u049B\u0430\u0433\u0430"), "</p>") + hmDrv({ oR, aC, all: 1 });
   if (k === "obj") return hsBack("\u{1F697} \u0418\u0436\u0430\u0440\u0430\u0434\u0430\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440") + (window.RPR && RPR.has("homelist") ? (() => {
     const k2 = "l" + ++chnN;
     CHN[k2] = { d: hmListData(oR, aC), h: homeTop({ only: "list", oR, aC }) };
@@ -1016,10 +1021,11 @@ async function profSave(body) {
   render();
 }
 const NAVDEF = ["objects", "money", "reports"], HSDEF = ["hs_obj", "hs_today", "hs_late", "hs_soon", "hs_ops", "hs_rem", "hs_exp"];
+const ROWALL = ["hs_drv", "hs_docs", ...HSDEF], ROWDEF = ["hs_drv", "hs_docs"];
 const NAVOK = (k) => !!pages[k] && !["home", "menu", "perm", "mcpkeys", "zalog"].includes(k) && !k.startsWith("hs_");
 function btnsOf(p) {
   const b = p && p.buttons || {};
-  return { nav: Array.isArray(b.nav) ? [...new Set(b.nav)].filter(NAVOK).slice(0, 3) : NAVDEF.slice(), home: Array.isArray(b.home) ? [...new Set(b.home)].filter((k) => HSDEF.includes(k)) : HSDEF.slice() };
+  return { nav: Array.isArray(b.nav) ? [...new Set(b.nav)].filter(NAVOK).slice(0, 3) : NAVDEF.slice(), home: Array.isArray(b.home) ? [...new Set(b.home)].filter((k) => HSDEF.includes(k)) : HSDEF.slice(), row: Array.isArray(b.row) ? [...new Set(b.row)].filter((k) => ROWALL.includes(k)) : ROWDEF.slice() };
 }
 const MAINF = () => ["home", ...btnsOf(profMe()).nav, "menu"];
 var btnTg = null, btnEd = null;
@@ -1161,6 +1167,53 @@ function hdcL(l) {
 function hdcT(s) {
   return String(s || "").replace(/ кун қолди$/, "\u043A").replace(/ кун$/, "\u043A");
 }
+function hmRowData(h) {
+  const L = btnsOf(profMe()).row;
+  if (!L.length) return [];
+  const CL = ["hm-b", "hm-gr", "hm-pu", "hm-go", "hm-te"];
+  const T = {
+    hs_drv: () => {
+      const C = hmDrvC(h), wr = C.filter((x) => x.w === "r").length, wy = C.filter((x) => x.w === "y").length;
+      return { p: "hs_drv", cls: "hm-te", sm: "\u{1F6DE} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440", b: h.oR.length + " \u0442\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430", i: ([wr ? wr + " \u0442\u0430\u0441\u0438\u0434\u0430 \u045E\u0442\u0433\u0430\u043D" : "", wy ? wy + " \u0442\u0430\u0441\u0438\u0434\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") || "\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0436\u043E\u0439\u0438\u0434\u0430") + " \u203A" };
+    },
+    hs_docs: () => {
+      const R = remAll(), nr = R.filter((x) => x.cls === "r").length, ny = R.length - nr;
+      return { p: "remind", cls: nr ? "hm-rd" : "hm-go", sm: "\u{1F4CB} \u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", b: R.length ? R.length + " \u0442\u0430 \u043C\u0443\u0434\u0434\u0430\u0442" : "\u0416\u043E\u0439\u0438\u0434\u0430", i: ([nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") || "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430") + " \u203A" };
+    },
+    hs_obj: () => ({ sm: "\u{1F697} \u0418\u0436\u0430\u0440\u0430\u0434\u0430\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440", b: h.oR.length + h.aC.length + " \u0442\u0430" }),
+    hs_today: () => ({ sm: "\u{1F4B5} \u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", b: h.nd + " \u0442\u0430" }),
+    hs_late: () => ({ sm: "\u23F0 \u041A\u0435\u0447\u0438\u043A\u043A\u0430\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", b: h.late.length + " \u0442\u0430", cls: h.late.length ? "hm-rd" : "" }),
+    hs_soon: () => ({ sm: "\u{1F4C5} \u042F\u049B\u0438\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", b: h.soon.length + " \u0442\u0430" }),
+    hs_ops: () => ({ sm: "\u{1F9FE} \u041E\u0445\u0438\u0440\u0433\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440", b: "\u041E\u0445\u0438\u0440\u0433\u0438 5 \u0442\u0430" }),
+    hs_rem: () => ({ sm: "\u{1F514} \u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", b: h.nev + " \u0442\u0430" }),
+    hs_exp: () => ({ sm: "\u{1F4CA} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440", b: num(h.out) + " \u0441\u045E\u043C", i: "\u0411\u0443 \u043E\u0439 \u203A" })
+  };
+  return L.map((k, n) => {
+    const t = T[k]();
+    return { p: t.p || k, cls: t.cls || CL[n % CL.length], sm: t.sm, b: String(t.b), i: t.i || "\u041A\u045E\u0440\u0438\u0448 \u203A" };
+  });
+}
+function hmRowH(L) {
+  if (!L.length) return "";
+  const P = [];
+  for (let i = 0; i < L.length; i += 2) P.push(L.slice(i, i + 2));
+  return '<div class="hm-rw"><div class="hm-sw">'.concat(P.map((p) => '<div class="hm-swp"><div class="hm-tiles">'.concat(p.map((t) => '<button type="button" class="hm-t '.concat(t.cls, '" data-p="').concat(esc(t.p), '"><small>').concat(esc(t.sm), "</small><b>").concat(esc(t.b), "</b><i>").concat(esc(t.i), "</i></button>")).join(""), "</div></div>")).join(""), "</div>").concat(P.length > 1 ? '<div class="hm-dots">'.concat(P.map((_, i) => '<i class="'.concat(i ? "" : "on", '"></i>')).join(""), "</div>") : "", "</div>");
+}
+function hmRow(L) {
+  if (!L.length) return "";
+  if (!(window.RPR && RPR.has("homerow"))) return hmRowH(L);
+  const k = "w" + ++chnN;
+  CHN[k] = { d: L, h: hmRowH(L) };
+  return '<div data-rpr="homerow" data-k="'.concat(k, '" style="display:contents"></div>');
+}
+document.addEventListener("scroll", (e) => {
+  const s = e.target;
+  if (!s || !s.classList || !s.classList.contains("hm-sw")) return;
+  const d = s.parentNode && s.parentNode.querySelector(".hm-dots");
+  if (!d) return;
+  const i = Math.round(s.scrollLeft / Math.max(1, s.clientWidth));
+  [...d.children].forEach((x, j) => x.classList.toggle("on", j === i));
+}, true);
 function hmDrv(h) {
   if (window.RPR && RPR.has("homedrv")) {
     const k = "h" + ++chnN;
@@ -1180,7 +1233,7 @@ function hmDrvC(h) {
 }
 function hmDrvData(h) {
   const ini = (t) => String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?", R = remAll(), nr = R.filter((x) => x.cls === "r").length, ny = R.length - nr;
-  return { cards: hmDrvC(h).slice(0, 4).map(({ r, d, v, w }) => ({ did: d ? d.id : "", vid: String(r.vehicle || ""), w: w || "", av: d ? miniD(d.id) : { ini: ini(r.tenant) }, name: String((d == null ? void 0 : d.name) || r.tenant || "\u2014"), vname: String(v.name || "\u2014"), plate: String(v.plate || ""), chips: [...remOf("v", r.vehicle), ...d ? remOf("d", d.id) : []].sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n).map((x) => ({ cls: String(x.cls), l: String(x.l), t: String(x.t) })) })), rem: { n: R.length ? [nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430", red: !!nr } };
+  return { cards: (h.all ? hmDrvC(h) : hmDrvC(h).slice(0, 4)).map(({ r, d, v, w }) => ({ did: d ? d.id : "", vid: String(r.vehicle || ""), w: w || "", av: d ? miniD(d.id) : { ini: ini(r.tenant) }, name: String((d == null ? void 0 : d.name) || r.tenant || "\u2014"), vname: String(v.name || "\u2014"), plate: String(v.plate || ""), chips: [...remOf("v", r.vehicle), ...d ? remOf("d", d.id) : []].sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n).map((x) => ({ cls: String(x.cls), l: String(x.l), t: String(x.t) })) })), rem: { n: R.length ? [nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430", red: !!nr } };
 }
 function hmDrvH(h) {
   const ini = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?");
@@ -1196,7 +1249,7 @@ function hmDrvH(h) {
     return '<button type="button" class="hdc" '.concat(d ? 'data-dopen="'.concat(esc(d.id), '"') : 'data-vopen="'.concat(esc(r.vehicle), '"'), ">").concat(w ? '<span class="hdc-w '.concat(w, '">!</span>') : "", '<span class="hdc-r1">').concat(d ? dImg(d, "hdc-av") : '<span class="hdc-av drv-ini">'.concat(ini(r.tenant), "</span>"), '<span class="hdc-t"><b>').concat(esc((d == null ? void 0 : d.name) || r.tenant || "\u2014"), '</b><small><i class="hdc-st" title="\u0410\u043A\u0442\u0438\u0432">\u25CF</i> ').concat(esc(v.name || "\u2014"), '</small></span></span><span class="hdc-plw">').concat(plateH(v.plate, "pin hdc-pl"), "</span>").concat(ri.length ? '<span class="hdc-rm">'.concat(ri.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.t), "</span>")).join(""), "</span>") : "", "</button>");
   };
   const R = remAll(), nr = R.filter((x) => x.cls === "r").length, ny = R.length - nr;
-  return '<section class="hdc-box"><div class="hdc-bar"><b>\u{1F6DE} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440</b><button type="button" data-p="drivers">\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u2192</button></div>'.concat(C.length ? '<div class="hdc-grid">'.concat(C.slice(0, 4).map(card2).join(""), "</div>") : empty("\u04B2\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0439\u045E\u049B."), '</section><div class="hm-secs hrm-tile">').concat(B_("remind", "\u{1F4CB}", "\u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", R.length ? [nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430", nr ? "hm-red" : ""), "</div>");
+  return '<section class="hdc-box"><div class="hdc-bar"><b>\u{1F6DE} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440</b><button type="button" data-p="drivers">\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u2192</button></div>'.concat(C.length ? '<div class="hdc-grid">'.concat((h.all ? C : C.slice(0, 4)).map(card2).join(""), "</div>") : empty("\u04B2\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0439\u045E\u049B."), '</section><div class="hm-secs hrm-tile">').concat(B_("remind", "\u{1F4CB}", "\u04B2\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438", R.length ? [nr ? nr + " \u0442\u0430 \u045E\u0442\u0433\u0430\u043D" : "", ny ? ny + " \u0442\u0430 \u044F\u049B\u0438\u043D" : ""].filter(Boolean).join(" \xB7 ") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0436\u043E\u0439\u0438\u0434\u0430", nr ? "hm-red" : ""), "</div>");
 }
 function remRow(x) {
   const v = x.kind === "v" ? D.vehicles[x.id] : null, d = v ? null : { ...D.drivers[x.id], id: x.id };
@@ -1223,13 +1276,13 @@ function rprOut() {
     }
   });
 }
-const RPRP = { hxbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hxform: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), formbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), paychips: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homebtns: (el) => (CHN[el.dataset.k] || { d: { cls: "", items: [] } }).d, homeocc: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), homemoney: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hometiles: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homelist: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homedrv: (el) => ({ d: (CHN[el.dataset.k] || { d: null }).d }), homesecs: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
+const RPRP = { hxbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hxform: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), formbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), paychips: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homebtns: (el) => (CHN[el.dataset.k] || { d: { cls: "", items: [] } }).d, homeocc: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), homemoney: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hometiles: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homerow: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homelist: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homedrv: (el) => ({ d: (CHN[el.dataset.k] || { d: null }).d }), homesecs: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
   const g = CHN[el.dataset.k] || { w0: 0, cells: [] };
   return { w0: g.w0, cells: g.cells };
 }, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), parts: (el) => ({ rows: partsData(partsOf({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid })) }), remind: () => ({ rows: remData() }), drvlist: () => ({ rows: drvRowsData(drvL()) }), drvtop: () => drvTopData(dsel), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), drvlist: () => drvRowsH(drvL()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
+} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), drvlist: () => drvRowsH(drvL()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
   const g = CHN[el.dataset.k];
   return g ? hmDrvH(g.h) : "";
 }, homesecs: (el) => (CHN[el.dataset.k] || { h: "" }).h, payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
@@ -1360,7 +1413,7 @@ function homeTop(h) {
   return '<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">'.concat(esc(h.brand), "</div></div></div>").concat((() => {
     const me = profMe();
     return me ? '<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>'.concat(esc(me.name || "\u2014"), "</b>").concat(me.role === "owner" ? "" : "<i>".concat(esc(me.position || "\u0425\u043E\u0434\u0438\u043C"), "</i>"), "</span>").concat(profAv(me, "hm-ma"), "</button></div>") : "";
-  })(), "</div>\n ").concat(hmTiles(h), "\n ").concat(hmMoney(h), "</section>\n ").concat(hmBtns("hm-top3", HM_TOP3)).concat(hmOcc(h), "\n ").concat(hmDrv(h)).concat(hmBtns("hm-qa", HM_QA));
+  })(), "</div>\n ").concat(hmTiles(h), "\n ").concat(hmMoney(h), "</section>\n ").concat(hmBtns("hm-top3", HM_TOP3)).concat(hmOcc(h), "\n ").concat(Array.isArray(h.row) ? hmRow(h.row) : hmDrv(h)).concat(hmBtns("hm-qa", HM_QA));
 }
 const opRows = (a, cancel) => a.map((o) => {
   var _a;
@@ -3922,10 +3975,11 @@ const objSw = (k) => '<div class="obj-sw"><button type="button" data-p="vehicles
 const fold = (k, t, body) => '<details class="c add" '.concat((edit == null ? void 0 : edit.k) === k || k === "fix" ? "open" : "", "><summary>").concat(t, "</summary>").concat(body, "</details>");
 const pages = {
   menu: ["\u042F\u043D\u0430", () => hxH('<h1>\u042F\u043D\u0430</h1><div class="grid"><button type="button" class="c" data-thm="1"><b>'.concat(RPTheme.eff() === "dark" ? "\u2600 \u041A\u0443\u043D\u0434\u0443\u0437\u0433\u0438 \u0440\u0435\u0436\u0438\u043C" : "\u263E \u0422\u0443\u043D\u0433\u0438 \u0440\u0435\u0436\u0438\u043C", "</b></button>").concat((() => {
-    const M = MAINF(), H = btnsOf(profMe()).home;
+    const M = MAINF(), BH = btnsOf(profMe()), H = [...BH.home, ...BH.row];
     return Object.entries(pages).filter(([k]) => !M.includes(k) && (!k.startsWith("hs_") || !H.includes(k)));
   })().map(([k, v]) => '<button class="c" data-p="'.concat(k, '"><b>').concat(v[0], "</b></button>")).join(""), "</div>"))],
   home: ["\u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430", home],
+  hs_drv: ["\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440", () => hsPage("drv")],
   hs_obj: ["\u0418\u0436\u0430\u0440\u0430\u0434\u0430\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440", () => hsPage("obj")],
   hs_today: ["\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", () => hsPage("today")],
   hs_late: ["\u041A\u0435\u0447\u0438\u043A\u043A\u0430\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", () => hsPage("late")],
@@ -5885,7 +5939,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v234"></script>
+<script src="r/rp-react.js?v235"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
