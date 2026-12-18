@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#0a1630">
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rental Pro"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Rental Pro">
 <meta name="mobile-web-app-capable" content="yes">
 <script>try{new Function('var a={};a?.b;a??1')}catch(e){if(!/legacy/.test(location.pathname))location.replace('legacy.html'+location.search+location.hash)}
 window.addEventListener('error',function(e){if(e&&/ResizeObserver|Script error/i.test(String(e.message||''))){e.stopImmediatePropagation&&e.stopImmediatePropagation();return}var m=document.getElementById('msg');if(m&&e&&e.message){m.textContent='Хато: '+e.message+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')';m.style.display='block'}try{window.rpLogErr&&rpLogErr(e.message,(String(e.filename||'').split('/').pop()+':'+e.lineno+' '+String(e.error&&e.error.stack||'')).slice(0,3000))}catch(_){}});
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v239"></script>
+<script src="backend.js?v240"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -2551,7 +2551,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v239"></script>
+<script src="r/rp-react.js?v240"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

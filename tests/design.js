@@ -131,6 +131,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const sh=await p.evaluate(async()=>{const h=document.querySelector('#app .sec-bar button[data-sect="gps"] .hp');if(!h)return{none:true};const s0=document.querySelector('#app .sec-bar button.on');const on0=s0?s0.dataset.sect:'';h.click();await new Promise(r=>setTimeout(r,60));const w=document.getElementById('hps');const r={open:!!w&&w.classList.contains('on'),t:w?w.querySelector('.hps-t').textContent:'',same:(document.querySelector('#app .sec-bar button.on')||{dataset:{}}).dataset.sect===on0};if(w)w.querySelector('.hps-ok').click();return r});
    ok(all(m.menu)&&all(mo.tiles)&&all(mo.chips)&&all(cv.sec)&&all(cv.cva)&&m.txt&&mo.txt&&cv.txt&&mo.clean&&cv.clean,W+': «?» «Яна» менюси, «Тўловлар» плиткалари ва сузгичлари, машина карточкасида бор, ёзувни ёпмайди '+JSON.stringify({m:m.menu,t:mo.tiles,c:mo.chips,s:cv.sec,a:cv.cva,b:[m.big,mo.big,cv.big],x:[m.bad,mo.bad,cv.bad]}));
    ok(sh.open&&/GPS/.test(sh.t)&&sh.same,W+': карточкадаги «?» босилса тушунтириш чиқади, бўлим алмашмайди '+JSON.stringify(sh));}
+  // v240: иловани Android ва iPhone'га ўрнатиш: manifest, белгилар, iPhone тег
+  {const m=JSON.parse(fs.readFileSync(path.join(ROOT,'manifest.webmanifest'),'utf8'));const sz=f=>{const b=fs.readFileSync(path.join(ROOT,f));return b.readUInt32BE(16)+'x'+b.readUInt32BE(20)};
+   const ic=m.icons.map(i=>i.src+':'+i.sizes+':'+(fs.existsSync(path.join(ROOT,i.src))&&sz(i.src)===i.sizes));const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
+   const tags=await p.evaluate(()=>({at:document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href'),cap:document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.content,tt:document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content,mf:document.querySelector('link[rel="manifest"]')?.getAttribute('href')}));
+   const okm=m.name==='Rental Pro'&&m.display==='standalone'&&m.start_url&&m.icons.some(i=>i.sizes==='512x512'&&i.purpose==='maskable')&&m.icons.some(i=>i.sizes==='192x192')&&ic.every(x=>x.endsWith(':true'));
+   const okt=tags.at==='apple-touch-icon.png'&&sz('apple-touch-icon.png')==='180x180'&&tags.cap==='yes'&&tags.tt==='Rental Pro'&&tags.mf==='manifest.webmanifest'&&m.icons.every(i=>sw.includes("'"+i.src+"'"));
+   ok(okm&&okt,W+': илова телефонга ўрнатилади: номи, белгилари (Android ва iPhone) жойида '+JSON.stringify([ic,tags]))}
   // v239: бош саҳифа учга бўлинади: Умумий · Квартиралар · Машиналар (босиш ва ёнга суриш)
   await go('home');await p.waitForTimeout(120);
   const hv=await p.evaluate(async()=>{const c=q=>[...document.querySelectorAll(q)];const wt=ms=>new Promise(r=>setTimeout(r,ms));const out={};
