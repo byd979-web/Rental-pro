@@ -332,7 +332,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===40&&r.n===40&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===41&&r.n===41&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -1042,6 +1042,30 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
       out.push((off?'эски':'React')+':'+s1.join(',')+','+s2+','+(!hf||hf.elements.vehicle.value===v.id)+(off?'':','+!!f.closest('[data-rpr="hxform"]')))}
     RPR.off=RO;Object.keys(calD).forEach(k=>delete calD[k]);Object.assign(calD,JSON.parse(ck));vsel='';page='home';render();return{out}});
    ok(!dq.err&&dq.out.length===2&&dq.out.every(x=>!/false/.test(x)),W+': календардаги воқеа формаси: қайта чизилганда сана, машина, ҳайдовчи ва ёзилган изоҳ тўғри қолади '+JSON.stringify(dq));}
+  // v231: 5 та кичик саҳифа («Яна», Рухсатлар, MCP, Профиль, Тугмаларим) React'да эскисидек; рухсат ва MCP қутилари юклангандан кейин ҳам бир хил
+  {await go('home');const sp=await p.evaluate(async()=>{
+    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
+    const norm=n=>{const op=n.tagName==='OPTION';return'<'+n.tagName.toLowerCase()+[...n.attributes].filter(a=>!(op&&a.name==='selected')&&!(a.name==='data-rpr')).map(a=>' '+a.name+'='+JSON.stringify(a.name==='style'?n.style.cssText:a.value)).sort().join('')+(op?' :sel='+n.selected:'')+(n.tagName==='INPUT'?' :v='+n.value+' :c='+n.checked:'')+'>'+kids(n)+'</>'};
+    const strip=h=>h.replace(/>\s+</g,'><');
+    const flat=el=>{const d=document.createElement('div');d.innerHTML=strip(el.innerHTML);d.querySelectorAll('[data-rpr][data-k]').forEach(x=>x.replaceWith(...x.childNodes));return kids(d)};
+    const app=document.querySelector('#app'),RO=RPR.off,kp=PROF,kpc=permCall,kmc=mcpCall,kmn=mcpNew,out={},bad=[],react={};
+    PROF={owner:true,me:'11',list:[{tg_id:'11',name:'Эга <b>',role:'owner',position:'Раҳбар',phone:'+998 90 000 00 00',photo:''},{tg_id:'22',name:'Ходим Бир',role:'staff',position:'',phone:'',photo:'',buttons:{nav:['vehicles'],home:[]}}]};btnEd=null;btnTg=null;
+    permCall=async b=>b.list?{list:[{role:'owner',tg_id:'11',note:'Эга'},{role:'staff',tg_id:'22',note:'Ходим "1"',shared:true,can_write:false,can_approve:true,report:false}],requests:[{tg_id:'33',name:'Сўровчи',username:'u_1'}]}:{};
+    mcpCall=async b=>b.list?{people:[{name:'Эга',owner:true,tg_id:'11',key:{id:'k1',link:'https://example.invalid/mcp/x1',last_used:null}},{name:'Ходим',tg_id:'22',key:null}],old:[{name:'Эски калит'}]}:{};mcpNew={name:'Ходим',link:'https://example.invalid/mcp/x2'};
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    for(const pg of ['menu','perm','mcpkeys','profile','btns']){const R={};
+      for(const off of [false,true]){RPR.off=off;page=pg;sel='';dsel='';vsel='';edit=null;doc='';fix='';render();await wait(120);
+        R[off?'off':'on']={t:[...app.querySelectorAll('section,div,button,label,input,select,details,summary,p,h1,h2')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),k:flat(app)};
+        if(!off)react[pg]=!!app.querySelector('[data-rpr="hxbox"]')&&(!['perm','mcpkeys'].includes(pg)||!!app.querySelector((pg==='perm'?'#permbox':'#mcpbox')+'[data-rpr="hxbox"] .c'))}
+      if(R.on.t!==R.off.t){let i=0;while(i<R.on.t.length&&R.on.t[i]===R.off.t[i])i++;bad.push(pg+' матн: '+R.on.t.slice(Math.max(0,i-60),i+100)+' ≠ '+R.off.t.slice(Math.max(0,i-60),i+100))}
+      else if(R.on.k!==R.off.k){let i=0;while(i<R.on.k.length&&R.on.k[i]===R.off.k[i])i++;bad.push(pg+' тузилиш: '+R.on.k.slice(Math.max(0,i-80),i+140)+' ≠ '+R.off.k.slice(Math.max(0,i-80),i+140))}
+      out[pg]=R.on.t.length}
+    // тугмаларим: ↑ ва Сақлашсиз ўзгариш иккаласида бир хил ишлайди
+    const mv=[];for(const off of [false,true]){RPR.off=off;btnEd=null;page='btns';render();const b=app.querySelector('[data-bt="dn"][data-bl="home"][data-bi="0"]');if(b)b.click();mv.push(btnEd&&btnEd.home.join(','))}
+    RPR.off=RO;PROF=kp;permCall=kpc;mcpCall=kmc;mcpNew=kmn;btnEd=null;btnTg=null;page='home';render();return{bad,react,out,mv}});
+   ok(!sp.bad.length,W+': 5 та кичик саҳифа React ва эскисида бир хил '+JSON.stringify(sp.bad).slice(0,1500));
+   ok(Object.keys(sp.react).length===5&&Object.values(sp.react).every(Boolean),W+': 5 та кичик саҳифа React\'да чизилди '+JSON.stringify(sp.react));
+   ok(sp.mv.length===2&&sp.mv[0]===sp.mv[1]&&!!sp.mv[0],W+': «Тугмаларим»да ↓ тугмаси React ва эскисида бир хил ишлайди '+JSON.stringify(sp.mv));}
   // v217: илова очиқ турганда GPS ҳар 10 дақиқада ўзи тўлиқ янгиланади (жимжит), тугма ҳам ишлайди, бошқа маълумот ўчмайди
   {await go('vehicles');const ga=await p.evaluate(async()=>{
     const keepV=JSON.stringify(D.vehicles),oLogin=gpsLogin,oOdo=odoApply,oReady=ready,oStop=[gaStop,glStop,gaLast];

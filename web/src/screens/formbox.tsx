@@ -10,13 +10,26 @@ type Fld = In | Sel | El | string;
 type D = { k: string; t: string; open: boolean; cancel: boolean; fields: Fld[] };
 
 const REN: Record<string, string> = { value: 'defaultValue', checked: 'defaultChecked', maxlength: 'maxLength', minlength: 'minLength', inputmode: 'inputMode', readonly: 'readOnly', autocomplete: 'autoComplete', autofocus: 'autoFocus', class: 'className', for: 'htmlFor', enterkeyhint: 'enterKeyHint' };
-const BOOL = new Set(['required', 'disabled', 'multiple', 'readOnly', 'autoFocus', 'defaultChecked', 'hidden']);
+const BOOL = new Set(['required', 'disabled', 'multiple', 'readOnly', 'autoFocus', 'defaultChecked', 'hidden', 'open']);
+// style="a:b;c:d" → {a:'b',c:'d'} (React шундай талаб қилади); --ўзгарувчилар ўз номи билан қолади
+function css(t: string): Record<string, string> {
+  const o: Record<string, string> = {};
+  for (const part of t.split(';')) {
+    const i = part.indexOf(':');
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim();
+    const v = part.slice(i + 1).trim();
+    if (!k) continue;
+    o[k.startsWith('--') ? k : k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = v;
+  }
+  return o;
+}
 
 function attrs(a: Record<string, string>): Record<string, unknown> {
   const o: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(a || {})) {
     const n = REN[k] || k;
-    o[n] = BOOL.has(n) ? true : v;
+    o[n] = k === 'style' ? css(v) : BOOL.has(n) ? true : v;
   }
   return o;
 }
@@ -34,7 +47,7 @@ function el(x: El | string, i: number): ReactNode {
   }
   const p = attrs(a);
   if (x.tag === 'select' && x.dv !== undefined) p.defaultValue = x.dv;
-  if (x.tag === 'input' || x.tag === 'br') return createElement(x.tag, { key: i, ...p });
+  if (x.tag === 'input' || x.tag === 'br' || x.tag === 'img') return createElement(x.tag, { key: i, ...p });
   // select ичидаги бўш жойлар (матн) чизилмайди, фақат option'лар
   const c = x.tag === 'select' ? (x.c || []).filter((q) => typeof q !== 'string') : x.c || [];
   return createElement(x.tag, { key: i, ...p }, ...c.map(el));
@@ -78,4 +91,10 @@ export function FormBox(props: Record<string, unknown>) {
 export function HxForm(props: Record<string, unknown>) {
   const d = (props.d || {}) as { k: string; c: Fld[] };
   return <form data-k={d.k}>{(d.c || []).map(field)}</form>;
+}
+
+// v231: кичик саҳифалар («Яна», рухсатлар, MCP, профиль, тугмаларим): эски HTML'дан HX орқали келган бўлак
+export function HxBox(props: Record<string, unknown>) {
+  const d = (props.d || {}) as { c: Fld[] };
+  return <>{(d.c || []).map(field)}</>;
 }
