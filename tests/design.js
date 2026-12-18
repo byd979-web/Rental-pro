@@ -106,6 +106,22 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     nm:C.every(c=>{const b=c.querySelector('.hdc-t b');return !!b&&b.scrollWidth<=b.clientWidth+1&&getComputedStyle(b).textOverflow!=='ellipsis'}),ov:C.every(c=>[...c.children].every(x=>x.getBoundingClientRect().right<=c.getBoundingClientRect().right+8&&x.getBoundingClientRect().left>=c.getBoundingClientRect().left-8)),why:C.map(c=>{const R=c.getBoundingClientRect();return c.clientWidth+':'+[...c.children].map(x=>{const r=x.getBoundingClientRect();return x.className.split(' ')[0]+'='+Math.round(r.left-R.left)+'..'+Math.round(r.right-R.right)}).join(',')}).join(' | ')}});
   ok(hb.box&&hb.n===hb.want&&hb.okc&&hb.lr&&hb.all&&hb.rm,W+': «🛞 Ҳайдовчилар» саҳифасида «Ҳайдовчилар ва машиналар»: '+hb.n+' та ихчам карточка (ҳайдовчи, рамкада рақам, ҳамма муддатлар), «Барчаси» ва эслатмалар'+(hb.okc&&hb.lr?'':' ['+hb.okc+' '+hb.lr+' '+hb.dbg+']'));
   ok(hb.n===0||(hb.grid===1&&hb.ov&&hb.nm),W+': бир қаторда битта ҳайдовчи, исми тўлиқ кўринади, ичидагилар сиғади'+(hb.ov?'':' ['+hb.grid+' '+hb.why+']'));
+  // v236: «?» ёрдам белгилари: бош саҳифа ва пастки менюдаги ҳар тугмада, босилса тушунтириш чиқади, тугманинг ўзи олдингидек ишлайди
+  await go('home');await p.waitForTimeout(150);
+  const hp=await p.evaluate(async()=>{const c=q=>[...document.querySelectorAll(q)];const cnt=q=>{const B=c(q);return B.length+'/'+B.filter(b=>b.querySelector(':scope>.hp')).length};
+   const out={tiles:cnt('#app .hm-head .hm-t'),top3:cnt('#app .hm-top3 button'),row:cnt('#app .hm-rw .hm-t'),qa:cnt('#app .hm-qa button'),secs:cnt('#app .hm-secs .hm-s'),nav:cnt('#nav button')};
+   out.txt=c('#app .hm-head .hm-t,#nav button').every(b=>!/\?/.test(b.textContent));
+   out.fit=c('#app .hp').every(h=>{const r=h.getBoundingClientRect(),b=h.parentElement.getBoundingClientRect();return r.width>=14&&r.right<=b.right+1&&r.top>=b.top-1});
+   out.over=c('#app .hm-head .hm-t').every(t=>{const h=t.querySelector('.hp'),sm=t.querySelector('small');if(!h||!sm)return false;const a=h.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(sm);return [...r.getClientRects()].every(x=>x.right<=a.left+1||x.top>=a.bottom-1)});
+   const pg0=page;const h1=document.querySelector('#app .hm-rw .hm-t[data-p="hs_drv"] .hp');h1.click();await new Promise(r=>setTimeout(r,60));const w=document.getElementById('hps');
+   out.open=!!w&&w.classList.contains('on')&&page===pg0;out.t=w?w.querySelector('.hps-t').textContent:'';out.x=w?w.querySelector('.hps-x').textContent.length:0;
+   w.querySelector('.hps-ok').click();out.closed=!w.classList.contains('on');
+   const n1=document.querySelector('#nav button[data-p="menu"] .hp');if(n1){n1.click();await new Promise(r=>setTimeout(r,40));out.nav=w.classList.contains('on')&&page===pg0&&w.querySelector('.hps-t').textContent==='Яна';w.querySelector('.hps-bg').click();out.nclosed=!w.classList.contains('on')}
+   document.querySelector('#app .hm-rw .hm-t[data-p="hs_drv"]').click();await new Promise(r=>setTimeout(r,80));out.still=page==='hs_drv';
+   await new Promise(r=>setTimeout(r,80));out.inner=c('#app .hrm-tile .hm-s .hp').length;page='home';render();await new Promise(r=>setTimeout(r,80));out.again=c('#app .hm-head .hm-t>.hp').length;return out});
+  ok(hp.tiles==='4/4'&&hp.top3==='3/3'&&hp.row==='2/2'&&hp.qa==='4/4'&&/^(\d+)\/\1$/.test(hp.secs)&&/^(\d+)\/\1$/.test(hp.nav)&&hp.txt&&hp.fit&&hp.over,W+': «?» белгиси бош саҳифа ва пастки менюдаги ҳар тугмада, бурчакда, ёзувни ёпмайди '+JSON.stringify(hp));
+  ok(hp.open&&hp.t==='🛞 Ҳайдовчилар'&&hp.x>40&&hp.closed&&hp.nav&&hp.nclosed,W+': «?» босилса тушунтириш пастдан чиқади, саҳифа ўзгармайди, «Тушундим» ва фон билан ёпилади');
+  ok(hp.still&&hp.inner===1&&hp.again===4,W+': тугманинг ўзи олдингидек ишлайди, қайта чизилганда белги яна чиқади');
   // v235: бош саҳифада карточкалар ўрнида ёнга суриладиган рангли плиткалар қатори
   await go('home');
   const hrw=await p.evaluate(async()=>{const r=document.querySelector('#app .hm-rw');const T=r?[...r.querySelectorAll('.hm-t')]:[];const head=document.querySelector('#app .hm-head .hm-tiles');
