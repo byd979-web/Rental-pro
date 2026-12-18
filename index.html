@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v238"></script>
+<script src="backend.js?v239"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -277,6 +277,7 @@ details.exd{margin:6px 0}details.exd>summary{cursor:pointer;padding:8px 10px;bor
 .hm-sub{position:relative;color:#c9d6f0;font-size:14px;margin-top:2px}
 .hm-tiles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}@media(min-width:640px){.hm-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hm-t,.hm-qa button{border:1px solid #ffffff33;color:#fff;text-align:left;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff40,0 8px 20px #0000003d}
+.hm-vw{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px #0000001f}.hm-vw button{border:0;background:transparent;color:inherit;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-vw button.on{background:var(--navy);color:#fff}.hm-vh{font-size:15px;margin:14px 2px 8px}.hm-in-r{animation:hmInR .22s ease-out}.hm-in-l{animation:hmInL .22s ease-out}@keyframes hmInR{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes hmInL{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
 .hm-t{min-height:98px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-width:0}
 .hm-t small{color:#fffffff0;font-size:13.5px;font-weight:600}.hm-t b{font-size:clamp(16px,4.6vw,20px);line-height:1.15;overflow-wrap:anywhere}.hm-t i{font-style:normal;font-size:12.5px;color:#ffffffe6}
 .hm-b{background:linear-gradient(145deg,#4f8ff7,#2563EB 55%,#1d4ed8)!important}.hm-gr{background:linear-gradient(145deg,#2fb469,#15803D)!important}.hm-pu{background:linear-gradient(145deg,#9a6cf7,#6d28d9)!important}.hm-go{background:linear-gradient(145deg,#f4bf4f,#D97706)!important}
@@ -599,7 +600,10 @@ function home(){
  const {P,C,O,M,inc,out,busy,S,debt,plan,got,months,max,late,soon,ending,V,oR,aC,dep,tot,occ,dR,depUsd,depZ}=homeData();
  const nd=list('rentals').filter(r=>r.daily&&(!r.end||rdebt(r))).length,nev=events().filter(e=>e[0]<=day(30)).length;
  if(!PROF&&!profTried&&window.RPDB&&RPDB.uid)profLoad();
- return homeTop({brand:D.settings.brand?.name||'Rental Pro',V,P,busy,oR,aC,inc,out,got,plan,dep,occ,dR,depUsd,depZ,row:hmRowData({oR,aC,out,late,soon,nd,nev})})+(()=>{const HSB={hs_obj:()=>B_('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length),hs_today:()=>B_('hs_today','💵','Бугунги тўловлар',nd),hs_late:()=>B_('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':''),hs_soon:()=>B_('hs_soon','📅','Яқин тўловлар',soon.length),hs_ops:()=>B_('hs_ops','🧾','Охирги операциялар',''),hs_rem:()=>B_('hs_rem','🔔','Эслатмалар',nev),hs_exp:()=>B_('hs_exp','📊','Харажатлар ва графиклар','')};const L=btnsOf(profMe()).home;if(!L.length)return '';const h=`<div class="hm-secs">${L.map(k=>HSB[k]()).join('')}</div>`;if(!(window.RPR&&RPR.has('homesecs')))return h;const SD={hs_obj:()=>hsD('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length),hs_today:()=>hsD('hs_today','💵','Бугунги тўловлар',nd),hs_late:()=>hsD('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':''),hs_soon:()=>hsD('hs_soon','📅','Яқин тўловлар',soon.length),hs_ops:()=>hsD('hs_ops','🧾','Охирги операциялар',''),hs_rem:()=>hsD('hs_rem','🔔','Эслатмалар',nev),hs_exp:()=>hsD('hs_exp','📊','Харажатлар ва графиклар','')};const k='s'+(++chnN);CHN[k]={d:L.map(x=>SD[x]()),h};return `<div data-rpr="homesecs" data-k="${k}" style="display:contents"></div>`})();
+ const vw=hmv(),row=hmRowData({oR,aC,out,late,soon,nd,nev});
+ if(vw==='apt')return hmVw(vw)+'<div class="hm-view">'+hmApt({P,C,M,busy,S,late,soon,aC,V,oR})+'</div>';
+ if(vw==='car')return hmVw(vw)+'<div class="hm-view">'+hmCars({V,M,oR,P,busy},{nd,row})+'</div>';
+ return hmVw(vw)+'<div class="hm-view">'+homeTop({brand:D.settings.brand?.name||'Rental Pro',V,P,busy,oR,aC,inc,out,got,plan,dep,occ,dR,depUsd,depZ,row})+(()=>{const HSB={hs_obj:()=>B_('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length),hs_today:()=>B_('hs_today','💵','Бугунги тўловлар',nd),hs_late:()=>B_('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':''),hs_soon:()=>B_('hs_soon','📅','Яқин тўловлар',soon.length),hs_ops:()=>B_('hs_ops','🧾','Охирги операциялар',''),hs_rem:()=>B_('hs_rem','🔔','Эслатмалар',nev),hs_exp:()=>B_('hs_exp','📊','Харажатлар ва графиклар','')};const L=btnsOf(profMe()).home;if(!L.length)return '';const h=`<div class="hm-secs">${L.map(k=>HSB[k]()).join('')}</div>`;if(!(window.RPR&&RPR.has('homesecs')))return h;const SD={hs_obj:()=>hsD('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length),hs_today:()=>hsD('hs_today','💵','Бугунги тўловлар',nd),hs_late:()=>hsD('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':''),hs_soon:()=>hsD('hs_soon','📅','Яқин тўловлар',soon.length),hs_ops:()=>hsD('hs_ops','🧾','Охирги операциялар',''),hs_rem:()=>hsD('hs_rem','🔔','Эслатмалар',nev),hs_exp:()=>hsD('hs_exp','📊','Харажатлар ва графиклар','')};const k='s'+(++chnN);CHN[k]={d:L.map(x=>SD[x]()),h};return `<div data-rpr="homesecs" data-k="${k}" style="display:contents"></div>`})()+'</div>';
 }
 const hsBack=t=>`<p>${act('p','home','‹ Орқага')}</p><h1>${t}</h1>`;
 let PAYF='all',PAYQ='',PAYN=60;
@@ -860,13 +864,29 @@ function payChips(A){const L=A.map(([k,dot,t])=>({k,on:PAYF===k,dot,t}));if(!(wi
 function hmTilesData(h){return [{p:'vehicles',cls:'hm-b',sm:'🚗 Объектлар',b:`${h.V.length} авто · ${h.P.length} уй`,i:`${h.oR.length+h.busy} та ижарада ›`},{p:'money',cls:'hm-gr',sm:'💰 Ойлик даромад',b:`${num(h.inc)} сўм`,i:'Бу ой ›'},{p:'money',cls:'hm-pu',sm:'👛 Харажатлар',b:`${num(h.out)} сўм`,i:'Бу ой ›'},{p:'reports',cls:'hm-go',sm:'📈 Соф фойда',b:`${num(h.inc-h.out)} сўм`,i:rate()?'$ '+usd(h.inc-h.out,rate())+' ›':'Бу ой ›'}]}
 function hmTilesH(h,L){return '<div class="hm-tiles">'+(L||hmTilesData(h)).map(t=>`<button type="button" class="hm-t ${t.cls}" data-${t.k||'p'}="${t.p}"><small>${t.sm}</small><b>${esc(t.b)}</b><i>${esc(t.i)}</i></button>`).join('\n ')+'</div>'}
 function hmTiles(h,L){if(!(window.RPR&&RPR.has('hometiles')))return hmTilesH(h,L);const k='t'+(++chnN);CHN[k]={d:L||hmTilesData(h),h:hmTilesH(h,L)};return `<div data-rpr="hometiles" data-k="${k}" style="display:contents"></div>`}
+function hmLogo(brand){const me=profMe();return `<div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">${esc(brand)}</div></div></div>${me?`<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>${esc(me.name||'—')}</b>${me.role==='owner'?'':`<i>${esc(me.position||'Ходим')}</i>`}</span>${profAv(me,'hm-ma')}</button></div>`:''}</div>`}
+// v239: бош саҳифа учга бўлинади: Умумий · Квартиралар · Машиналар (ёнга суриш ёки босиш билан)
+const HMV=['all','apt','car'],HMVT={all:'Умумий',apt:'🏢 Квартиралар',car:'🚗 Машиналар'};
+const hmv=()=>{try{const v=localStorage.getItem('rp-hmv');return HMV.includes(v)?v:'all'}catch(e){return 'all'}};
+const hmVw=v=>`<div class="hm-vw" role="tablist">${HMV.map(k=>`<button type="button" role="tab" data-hmv="${k}" class="${k===v?'on':''}" aria-selected="${k===v}">${HMVT[k]}</button>`).join('')}</div>`;
+function hmSet(v,dir){try{localStorage.setItem('rp-hmv',v)}catch(e){}render();scrollTo(0,0);const a=document.querySelector('#app .hm-view');if(a&&dir)a.classList.add(dir>0?'hm-in-r':'hm-in-l')}
+function hmApt(d){const {P,C,M,busy,S,late,soon,aC}=d,inc=sum(M.filter(o=>isIn(o)&&(o.contract||o.property))),debt=S.reduce((s,x)=>s+x.debt,0);
+ const L=[{p:'properties',cls:'hm-b',sm:'🏢 Квартиралар',b:`${P.length} та уй`,i:`${busy} та ижарада ›`},{p:'money',cls:'hm-gr',sm:'💰 Ойлик тушум',b:`${num(inc)} сўм`,i:'Бу ой ›'},{p:'hs_late',cls:debt?'hm-rd':'hm-pu',sm:'⏰ Қарз',b:`${num(debt)} сўм`,i:(late.length?late.length+' та кечикди':'Кечикиш йўқ')+' ›'},{p:'hs_soon',cls:'hm-go',sm:'📅 Яқин тўловлар',b:soon.length+' та',i:(soon[0]?soon[0].next.slice(8,10)+'.'+soon[0].next.slice(5,7)+' дан':'Йўқ')+' ›'}];
+ return `<section class="hm-head">${hmLogo(D.settings.brand?.name||'Rental Pro')}${hmTiles(d,L)}</section><h2 class="hm-vh">Ижарадаги квартиралар</h2>${homeTop({oR:[],aC,only:'list'})}${hmBtns('hm-qa',[{cls:'hm-b',k:'p',v:'properties',t:'🏢 Квартиралар'},{cls:'hm-go',k:'p',v:'contracts',t:'📄 Шартномалар'},{cls:'hm-gr',k:'p',v:'utility',t:'💡 Коммунал'},{cls:'hm-pu',k:'p',v:'money',t:'💳 Тўловлар'}])}`}
+function hmCars(d,x){const {V,M,oR}=d,inc=sum(M.filter(o=>isIn(o)&&(o.rental||o.vehicle))),debt=list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
+ const L=[{p:'vehicles',cls:'hm-b',sm:'🚗 Машиналар',b:`${V.length} та авто`,i:`${oR.length} та ижарада ›`},{p:'money',cls:'hm-gr',sm:'💰 Ойлик тушум',b:`${num(inc)} сўм`,i:'Бу ой ›'},{p:'hs_today',cls:'hm-go',sm:'💵 Бугунги тўловлар',b:x.nd+' та',i:'Кунлик ижара ›'},{p:'debts',cls:debt?'hm-rd':'hm-pu',sm:'💸 Қарз',b:`${num(debt)} сўм`,i:'Ҳайдовчилар ›'}];
+ return `<section class="hm-head">${hmLogo(D.settings.brand?.name||'Rental Pro')}${hmTiles(d,L)}</section>${hmBtns('hm-top3',HM_TOP3)}${Array.isArray(x.row)?hmRow(x.row):''}${hmBtns('hm-qa',[{cls:'hm-gr',k:'p',v:'carlist',t:'🚗 Автомобиллар'},{cls:'hm-b',k:'p',v:'drivers',t:'🛞 Ҳайдовчилар'},{cls:'hm-pu',k:'p',v:'fines',t:'🚨 Жарималар'},{cls:'hm-go',k:'p',v:'calendar',t:'📅 Календарь'}])}`}
+let hmTX=null;
+document.addEventListener('touchstart',e=>{hmTX=null;if(page!=='home'||e.touches.length!==1)return;if(e.target.closest&&e.target.closest('.hm-sw,.sec-bar,input,textarea,select,.hps,.hm-chart'))return;const t=e.touches[0];hmTX=[t.clientX,t.clientY,Date.now()]},{passive:true});
+document.addEventListener('touchend',e=>{if(!hmTX||page!=='home')return;const t=e.changedTouches[0],dx=t.clientX-hmTX[0],dy=t.clientY-hmTX[1],dt=Date.now()-hmTX[2];hmTX=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6||dt>900)return;const i=HMV.indexOf(hmv())+(dx<0?1:-1);if(i<0||i>=HMV.length)return;hmSet(HMV[i],dx<0?1:-1)},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hmv]');if(!b)return;const i=HMV.indexOf(b.dataset.hmv),j=HMV.indexOf(hmv());if(i<0||i===j)return;hmSet(b.dataset.hmv,i>j?1:-1)});
 function homeTop(h){
  const ini=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'),dd=d=>d?esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)):'';
  const pic=v=>{const p=vpic(v);return p?`<img src="${B(p.asset)}" alt="" class="hm-pic">`:'<span class="hm-pic hm-ph">🚗</span>'};
  const items=[...h.oR.map(r=>{const d=rdebt(r),ds=depSom(r,today),pl=D.vehicles[r.vehicle]?.plate||'';return `<button type="button" class="hm-it" data-vopen="${esc(r.vehicle)}"><span class="hm-av">${ini(r.tenant)}</span><span class="hm-tx"><b>${esc(r.tenant||'—')}</b><small>${esc(D.vehicles[r.vehicle]?.name||'—')}${pl?' · '+esc(pl):''}</small><span class="hm-chips">${r.daily?`<span class="hm-chip">Кунига ${num(rdaily(r))} сўм</span>`:r.to?`<span class="hm-chip">Муддати: ${dd(r.to)}</span>`:''}${ds?`<span class="hm-chip y">Залог: ${depLbl(r)}</span>`:''}${d?`<span class="hm-chip r">Қарз: ${num(d)} сўм</span>`:''}</span></span><span class="hm-rt"><span class="hm-bd">● Ижарада</span>${pic(r.vehicle)}</span></button>`}),
  ...h.aC.map(c=>{const st=state(c);return `<button type="button" class="hm-it" data-hopen="${esc(c.id)}"><span class="hm-av pu">${ini(c.tenant)}</span><span class="hm-tx"><b>${esc(c.tenant||'—')}</b><small>${esc(pname(c.property))}</small><span class="hm-chips"><span class="hm-chip">Муддати: ${c.end?dd(c.end):'муддатсиз'}</span>${st.debt?`<span class="hm-chip r">Қарз: ${num(st.debt)} сўм</span>`:''}</span></span><span class="hm-rt"><span class="hm-bd">● Ижарада</span><span class="hm-pic hm-ph">🏢</span></span></button>`})].join('');
  if(h.only==='list')return `<div class="hm-list">${items||empty('Ҳозир ижарада объект йўқ.')}</div>`;
- return `<section class="hm-head"><div class="hm-row"><div class="hm-logo"><img class="hm-emb hm-img" src="rent-manzil-emblem.png" alt="" width="168" height="183"><div class="hm-lt"><div class="hm-brand">${esc(h.brand)}</div></div></div>${(()=>{const me=profMe();return me?`<div class="hm-me"><button type="button" class="hm-mb" data-p="profile"><span class="hm-mt"><b>${esc(me.name||'—')}</b>${me.role==='owner'?'':`<i>${esc(me.position||'Ходим')}</i>`}</span>${profAv(me,'hm-ma')}</button></div>`:''})()}</div>
+ return `<section class="hm-head">${hmLogo(h.brand)}
  ${hmTiles(h)}
  ${hmMoney(h)}</section>
  ${hmBtns('hm-top3',HM_TOP3)}${hmOcc(h)}
@@ -2531,7 +2551,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v238"></script>
+<script src="r/rp-react.js?v239"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
