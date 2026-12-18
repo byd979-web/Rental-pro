@@ -1,5 +1,5 @@
 // v243: rp-remind матни: 2 кун қолганда, кечикканда, тўланганда йўқ.
-import { aptText, contractState } from "../supabase/functions/rp-remind/apt.js";
+import { aptText, contractState, drvList, drvText, rtotal } from "../supabase/functions/rp-remind/apt.js";
 let bad = 0; const ok = (c, m) => { console.log((c ? "ok " : "FAIL ") + m); if (!c) bad++; };
 const T = "2026-12-18";
 const D = { properties: { p1: { name: "Уй 1" }, p2: { name: "Уй 2" }, p3: { name: "Уй 3" } }, ops: {}, contracts: {
@@ -15,4 +15,16 @@ ok(!/Гани/.test(t) && !/Ўчган/.test(t), "узоқ ва ўчирилга
 ok(t.indexOf("Вали") < t.indexOf("Али"), "кечикканлар тепада");
 ok(aptText({ ...D, contracts: { c: D.contracts.c } }, T) === "", "эслатадиган нарса бўлмаса бўш");
 const s = contractState(D.contracts.b, 0, T); ok(s.debt === 1000 && s.days === 38 && s.since === "2026-11-10", "state иловадагидек");
+
+// 2-босқич: ҳайдовчилар
+const R = { properties: {}, contracts: {}, drivers: { d1: { name: "Ҳасан" }, d2: { name: "Ҳусан" }, d3: { name: "Эски" } }, vehicles: { v1: { name: "BYD", plate: "01A111AA" }, v2: { name: "Kia", plate: "01B222BB" }, v3: { name: "Chevy", plate: "01C333CC" } },
+  rentals: { r1: { driver: "d1", vehicle: "v1", daily: 300000, from: "2026-12-14", offDates: [] }, r2: { driver: "d2", vehicle: "v2", daily: 400000, from: "2026-12-16", offDates: [] },
+    r3: { driver: "d3", vehicle: "v3", daily: 300000, from: "2026-11-01", end: "2026-12-01", offDates: [] } },
+  ops: { p1: { rental: "r1", amount: 600000 }, p2: { rental: "r2", amount: 800000 } } };
+ok(rtotal(R.rentals.r1, T) === 1500000, "кунлик ҳисоб иловадагидек (5 кун)");
+const L = drvList(R, T);
+ok(L.length === 1 && L[0].name === "Ҳасан" && L[0].debt === 900000 && L[0].days === 3, "2 кундан кўп тўламаган битта ҳайдовчи " + JSON.stringify(L));
+ok(!L.some((x) => x.name === "Ҳусан" || x.name === "Эски"), "1 кунлик қарз ва ёпилган ижара кирмайди");
+const dt = drvText(R, T); ok(/Ҳасан/.test(dt) && /01A111AA/.test(dt) && /3 кунлик қарз/.test(dt) && /900\s000/.test(dt), "хабар матни");
+ok(drvText({ ...R, ops: { ...R.ops, p3: { rental: "r1", amount: 900000 } } }, T) === "", "тўласа рўйхатдан чиқади");
 if (bad) { console.log(bad + " та хато"); process.exit(1); } console.log("Ҳаммаси ўтди");

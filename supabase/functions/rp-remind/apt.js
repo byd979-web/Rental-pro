@@ -45,3 +45,39 @@ export function aptText(D, T) {
   return `🔔 <b>Квартира тўловлари · ${fd(T)}</b>\n\n${L.join("\n\n")}`;
 }
 
+
+// 2-босқич: ҳайдовчилар қарзи. Иловадаги rtotal, rdebt, rchains, rdaily билан бир хил.
+const monAdd = (d) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, last))).toISOString().slice(0, 10); };
+const offSet = (r) => Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates) : null;
+const offD = (r) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
+const d2From = (r) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
+const norm = (s) => String(s || "").replace(/\s/g, "").toUpperCase();
+export function rtotal(r, T) {
+  if (!r.daily) return +r.total || 0; if (r.from > T) return 0;
+  const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
+  const L = offSet(r), last = r.end ? addDays(r.end, -1) : T, off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
+  const base = Math.max(L ? 0 : 1, n - off) * r.daily, s = d2From(r); if (!s || s > last) return base;
+  const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1), off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - Math.floor((n - n2) / 30) * offD(r);
+  return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
+}
+const rdaily = (r, d) => { const s = d2From(r); return s && d >= s ? +r.daily2 : +r.daily || 0; };
+const ropen = (r, T) => r.daily ? !r.end : r.to >= T;
+function rchains(R, T) {
+  const A = [...R].filter((r) => !r.void && r.from).sort((a, b) => a.from.localeCompare(b.from) || String(a.end || a.to || "").localeCompare(String(b.end || b.to || ""))), C = [];
+  for (const r of A) { const k = (r.driver || norm(r.tenant || "")) + "|" + r.vehicle, o = ropen(r, T), re = r.end || r.to || ""; const c = C.find((c) => c.k === k && !c.open && c.e && r.from <= addDays(c.e, 1)); if (c) { c.R.push(r); if (o) { c.open = true; c.e = ""; } else if (re > c.e) c.e = re; } else C.push({ k, R: [r], from: r.from, e: o ? "" : re, open: o }); }
+  for (const c of C) c.last = c.R[c.R.length - 1];
+  return C;
+}
+// 2 кунлик ва ундан кўп қарзи бор ҳайдовчилар (иловадаги катта ойна билан бир хил рўйхат).
+export function drvList(D, T) {
+  const live = (t) => Object.entries(D[t] || {}).filter(([, v]) => !v.void).map(([id, v]) => ({ ...v, id }));
+  const ops = live("ops");
+  const rdebt = (r) => Math.max(0, rtotal(r, T) - sum(ops.filter((o) => o.rental === r.id)));
+  return rchains(live("rentals"), T).filter((c) => c.open).map((c) => { const r = c.last, dd = rdaily(r, T), debt = c.R.reduce((a, x) => a + rdebt(x), 0); return { r, dd, debt }; })
+    .filter((x) => x.dd > 0 && x.debt >= 2 * x.dd).sort((a, b) => b.debt - a.debt)
+    .map(({ r, dd, debt }) => { const v = D.vehicles?.[r.vehicle]; return { name: String(D.drivers?.[r.driver]?.name || r.tenant || "—"), car: v ? `${v.name || ""} ${v.plate || ""}`.trim() : "—", debt, days: Math.floor(debt / dd) }; });
+}
+export function drvText(D, T) {
+  const L = drvList(D, T); if (!L.length) return "";
+  return `🚗 <b>Ҳайдовчилар: 2 кун ва ундан кўп тўламаган (${L.length})</b>\n\n` + L.map((x) => `👤 <b>${esc(x.name)}</b> · ${esc(x.car)}\n🔴 ${x.days} кунлик қарз · <b>${f(x.debt)}</b> сўм`).join("\n\n");
+}

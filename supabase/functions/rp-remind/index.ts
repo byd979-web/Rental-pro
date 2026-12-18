@@ -1,8 +1,9 @@
 // v243: кунлик эслатма (12:00 Тошкент, cron 07:00 UTC). Фақат rp_allowed.report=true бўлганларга (эгаси ва ходимлар).
-// 1-босқич: квартиралар — тўлов кунига 2 кун қолганда ва кечикканлар. Ҳайдовчиларга ҳеч нарса юборилмайди.
+// 1-босқич: квартиралар — тўлов кунига 2 кун қолганда ва кечикканлар. 2-босқич: 2 кун ва ундан кўп тўламаган ҳайдовчилар.
+// Ҳайдовчиларнинг ўзига ҳеч нарса юборилмайди.
 // Кунига бир марта: rp_remind_log (kind='apt-day', contract_id='YYYY-MM-DD'). body {"dry":true} — юбормасдан матнни қайтаради.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { aptText } from "./apt.js";
+import { aptText, drvText } from "./apt.js";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
@@ -28,13 +29,13 @@ Deno.serve(async (req) => {
     if (!dry && seen?.length) { out.push({ skip: "already" }); continue; }
     const all: { coll: string; id: string; data: Doc }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties"]).range(from, from + 999);
+      const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles"]).order("coll").order("id").range(from, from + 999);
       all.push(...(data || []));
       if (!data || data.length < 1000) break;
     }
-    const D: Record<string, Record<string, Doc>> = { contracts: {}, ops: {}, properties: {} };
+    const D: Record<string, Record<string, Doc>> = { contracts: {}, ops: {}, properties: {}, rentals: {}, drivers: {}, vehicles: {} };
     for (const r of all) D[r.coll][r.id] = r.data;
-    const text = aptText(D, T);
+    const text = [aptText(D, T), drvText(D, T)].filter(Boolean).join("\n\n━━━━━━━━━━\n\n");
     if (!text) { out.push({ empty: true }); continue; }
     if (dry) { out.push({ text, to: (to || []).length }); continue; }
     let sent = 0;
