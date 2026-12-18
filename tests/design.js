@@ -129,11 +129,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(q.a1&&q.a2&&q.a3,W+': қарзини бермасдан кетган ҳайдовчи ўзи қора рўйхатда, паспорти бир хил бошқа карточкаси ҳам, қарзсиз ҳайдовчи эмас '+JSON.stringify(q));
    ok(q.fm&&q.add&&q.chip&&q.lst&&q.off&&q.saved===2,W+': «⛔ Қора рўйхатга қўшиш» ва «чиқариш» тугмалари ишлайди, карточка ва рўйхатда белги '+JSON.stringify(q));}
   // v246: машина карточкасида «📈 Соф фойда ва қопланиш»: неча ойда қопланади, неча кун бекор турди
-  {const q=await p.evaluate(()=>{D.vehicles.tv246={name:'Синов машина',buyPrice:30000000,buyDate:'2026-01-01'};D.rentals.tr246={vehicle:'tv246',tenant:'Синов',from:'2026-01-11',daily:100000};
+  {const q=await p.evaluate(()=>{D.vehicles.tv246={name:'Синов машина',buyPrice:300000000,buyDate:'2026-01-01'};D.rentals.tr246={vehicle:'tv246',tenant:'Синов',from:'2026-01-11',daily:100000};
     const x=carProfData({...D.vehicles.tv246,id:'tv246'});page='vehicles';vsel='tv246';OPEN.prof=true;render();const el=document.querySelector('#app .cv-prof');const t=el?el.textContent:'';
     delete D.vehicles.tv246;delete D.rentals.tr246;OPEN.prof=false;vsel='';render();
     return{idle:x.I.idle,mon:x.mon,total:x.total,leftM:x.leftM,eta:x.e.eta,el:!!el,open:!!el&&el.open,t:/неча ойда қопланади/.test(t)&&/Бекор турган кунлар/.test(t)&&/10 кун/.test(t)}});
-   ok(q.el&&q.open&&q.t&&q.idle===10&&q.mon>0&&Math.abs(q.total-Math.round(30000000/q.mon*10)/10)<0.01&&q.leftM===Math.round(q.eta/30*10)/10,W+': машина карточкасида соф фойда, қопланиш (ой) ва бекор кунлар '+JSON.stringify(q));}
+   ok(q.el&&q.open&&q.t&&q.idle===10&&q.mon>0&&Math.abs(q.total-Math.round(300000000/q.mon*10)/10)<0.01&&q.eta>0&&q.leftM===Math.round(q.eta/30*10)/10,W+': машина карточкасида соф фойда, қопланиш (ой) ва бекор кунлар '+JSON.stringify(q));}
   // v171: бош саҳифада «Ҳайдовчилар ва машиналар», эслатмалар, машина карточкаси, рақам рамкада
   await go('hs_drv');
   const hb=await p.evaluate(()=>{const box=document.querySelector('.hdc-box');const C=[...document.querySelectorAll('.hdc')];const open=list('rentals').filter(r=>ropen(r)).length;
