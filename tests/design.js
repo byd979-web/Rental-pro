@@ -49,6 +49,12 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    if(free.length){ve.value=free[0].value;ve.dispatchEvent(new Event('change',{bubbles:true}));clear=f.querySelector('#rbusy').hidden}
    return{order,busy:busy.length,exp,hint,clear}});
   ok(rb&&rb.order&&rb.busy===rb.exp&&rb.hint!==false&&rb.clear!==false,W+': ижара формасида бўш машиналар олдинда, банд машинада ҳайдовчи исми ва «қайтариб олиш» тугмаси');
+  // v245: қора рўйхатдаги ҳайдовчи танланса ижара формасида қизил огоҳлантириш
+  {const bk=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');if(!f||!f.elements.driver)return null;const se=f.elements.driver,el=f.querySelector('#rblack');const ds=list('drivers').filter(d=>!d.void&&[...se.options].some(o=>o.value===d.id));const x=ds[0];if(!x||!el)return{el:!!el};
+    const was=D.drivers[x.id].black;D.drivers[x.id].black={on:true,reason:'Тест сабаб',date:today};se.value=x.id;se.dispatchEvent(new Event('change',{bubbles:true}));const shown=!el.hidden&&/Тест сабаб/.test(el.textContent)&&/қора рўйхатда/.test(el.textContent);
+    if(was)D.drivers[x.id].black=was;else delete D.drivers[x.id].black;const clean=ds.find(d=>!drvBlack(d));let hid=true;if(clean){se.value=clean.id;se.dispatchEvent(new Event('change',{bubbles:true}));hid=el.hidden}
+    se.value='';se.dispatchEvent(new Event('change',{bubbles:true}));return{el:true,shown,hid,empty:el.hidden}});
+   ok(bk&&bk.shown&&bk.hid&&bk.empty,W+': ижара формасида қора рўйхатдаги ҳайдовчи танланса қизил огоҳлантириш, бошқасида йўқ '+JSON.stringify(bk));}
   // v186: ишончнома ва жарима жавобгарлиги ҳайдовчи ва машина карточкасида, эслатмада, такрор сақланса янгиланади
   await go('vehicles');
   const pm0=await p.evaluate(()=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]&&D.vehicles[r.vehicle]);if(!r)return null;page='drivers';dsel=r.driver;vsel='';render();
@@ -108,6 +114,20 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(h.dd.join('|')==='2|1,5||1,5',W+': қарз неча кунлик: 800 000 ÷ 400 000 = 2, 600 000 ÷ 400 000 = 1,5, қайтарилган машина охирги нарх ('+h.dd.join('|')+')');
    const z=await p.evaluate(()=>{const L=drvSort(list('drivers').filter(d=>!d.void)).filter(x=>x.b.bal<0);const x=L[0];if(!x)return null;dsel=x.d.id;render();const t=document.querySelector('#app .dtop');return{t:t?t.textContent:'',want:dDays(x.b)}});
    if(z)ok(z.want&&z.t.includes(z.want+' кунлик қарз'),W+': қарзи бор ҳайдовчи карточкасида «'+(z&&z.want)+' кунлик қарз» ёзилди');}
+  // v245: қора рўйхат: қарз билан кетган ўзи тушади (бошқа карточкаси ҳам), қўлда қўшиш ва чиқариш, карточка ва рўйхатда белги
+  {const q=await p.evaluate(async()=>{const vid=Object.keys(D.vehicles)[0];D.drivers.tbl1={name:'Синов Бир',passport:'ZZ0000001'};D.drivers.tbl2={name:'Синов Икки',passport:'ZZ 0000001'};D.drivers.tbl3={name:'Синов Уч'};
+    D.rentals.tblr={driver:'tbl1',vehicle:vid,tenant:'Синов Бир',from:'2026-01-01',end:'2026-01-05',daily:100000};
+    const a1=drvBlack({...D.drivers.tbl1,id:'tbl1'}),a2=drvBlack({...D.drivers.tbl2,id:'tbl2'}),a3=drvBlack({...D.drivers.tbl3,id:'tbl3'});
+    const sv=save;let saved=0;save=async(tt,id,v)=>{saved++;D[tt][id]=v};const app=document.querySelector('#app');
+    page='drivers';dsel='tbl3';OPEN.dblack=true;render();const fm=app.querySelector('form[data-k="dblack"]');let add=false,chip=false,off=false,lst=false;
+    if(fm){fm.elements.reason.value='Машинани бузиб қайтарди';fm.querySelector('.p').click();await new Promise(r=>setTimeout(r,150));add=!!(D.drivers.tbl3.black&&D.drivers.tbl3.black.on);render();
+     chip=/Қора рўйхат/.test((app.querySelector('.dhero .dh-docs')||{}).textContent||'')&&/Машинани бузиб/.test((app.querySelector('.dblack')||{}).textContent||'');
+     dsel='';render();await new Promise(r=>setTimeout(r,80));const row=app.querySelector('.drv-row[data-drow="tbl3"]');lst=!!row&&/⛔ Қора рўйхат: Машинани бузиб/.test(row.textContent);
+     dsel='tbl3';render();let b=app.querySelector('[data-dblackoff="tbl3"]');if(b){b.click();await new Promise(r=>setTimeout(r,80));b=app.querySelector('[data-dblackoff="tbl3"]');if(b){b.click();await new Promise(r=>setTimeout(r,150))}}off=!!D.drivers.tbl3.black&&D.drivers.tbl3.black.on===false}
+    save=sv;for(const k of ['tbl1','tbl2','tbl3'])delete D.drivers[k];delete D.rentals.tblr;OPEN.dblack=false;dsel='';armed='';render();
+    return{a1:!!(a1&&!a1.man&&a1.debt>0),a2:!!(a2&&a2.id==='tbl1'),a3:a3===null,fm:!!fm,add,chip,lst,off,saved}});
+   ok(q.a1&&q.a2&&q.a3,W+': қарзини бермасдан кетган ҳайдовчи ўзи қора рўйхатда, паспорти бир хил бошқа карточкаси ҳам, қарзсиз ҳайдовчи эмас '+JSON.stringify(q));
+   ok(q.fm&&q.add&&q.chip&&q.lst&&q.off&&q.saved===2,W+': «⛔ Қора рўйхатга қўшиш» ва «чиқариш» тугмалари ишлайди, карточка ва рўйхатда белги '+JSON.stringify(q));}
   // v171: бош саҳифада «Ҳайдовчилар ва машиналар», эслатмалар, машина карточкаси, рақам рамкада
   await go('hs_drv');
   const hb=await p.evaluate(()=>{const box=document.querySelector('.hdc-box');const C=[...document.querySelectorAll('.hdc')];const open=list('rentals').filter(r=>ropen(r)).length;
