@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v241"></script>
+<script src="backend.js?v242"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -851,7 +851,7 @@ const HM_QA=[{cls:'hm-gr',k:'p',v:'vehicles',t:'🚗 Авто'},{cls:'hm-b',k:'p
 function hmBtnsH(cls,L){return `<div class="${cls}">`+L.map(b=>`<button type="button" class="${b.cls}" data-${b.k}="${b.v}">${b.t}</button>`).join('')+'</div>'}
 function hmBtns(cls,L){if(!(window.RPR&&RPR.has('homebtns')))return hmBtnsH(cls,L);const k='b'+(++chnN);CHN[k]={d:{cls,items:L},h:hmBtnsH(cls,L)};return `<div data-rpr="homebtns" data-k="${k}" style="display:contents"></div>`}
 function hmOccData(h){const nz=t=>String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,'');const v=Object.values(D.vehicles||{}).find(x=>!x.void&&nz(x.plate)===HM_PLATE);const p=v?vpic(v.id):null;
- return{src:p?B(p.asset):HM_CAR||'',svg:HM_CARSVG,act:`${h.oR.length+h.aC.length} та`,actS:`${h.oR.length} авто · ${h.aC.length} квартира`,occ:`${h.occ}%`,occS:`${h.oR.length+h.busy} / ${h.V.length+h.P.length} объект`}}
+ return{src:p?B(p.asset):HM_CAR||'',svg:HM_CARSVG,act:`${h.oR.length+h.aC.length} та`,actS:h.carOnly?`${h.oR.length} та машина ижарада`:`${h.oR.length} авто · ${h.aC.length} квартира`,occ:`${h.occ}%`,occS:h.carOnly?`${h.oR.length} / ${h.V.length} машина`:`${h.oR.length+h.busy} / ${h.V.length+h.P.length} объект`}}
 function hmOccH(h){const d=hmOccData(h);return `<section class="c hm-occ">${hmCar()}<div><small>Фаол ижаралар</small><b>${d.act}</b><small>${d.actS}</small></div><div><small>Бандлик</small><b>${d.occ}</b><small>${d.occS}</small></div></section>`}
 function hmOcc(h){if(!(window.RPR&&RPR.has('homeocc')))return hmOccH(h);const k='o'+(++chnN);CHN[k]={d:hmOccData(h),h:hmOccH(h)};return `<div data-rpr="homeocc" data-k="${k}" style="display:contents"></div>`}
 function hmMoneyData(h){return{n:h.dR.length,dep:fusd(h.depUsd)+(h.depZ?' + '+num(h.depZ)+' сўм':''),got:num(h.got),plan:num(h.plan),w:h.plan?Math.min(100,h.got/h.plan*100):0,rate:rate().toLocaleString('ru-RU')}}
@@ -875,7 +875,7 @@ function hmApt(d){const {P,C,M,busy,S,late,soon,aC}=d,inc=sum(M.filter(o=>isIn(o
  return `<section class="hm-head">${hmLogo(D.settings.brand?.name||'Rental Pro')}${hmTiles(d,L)}</section><h2 class="hm-vh">Ижарадаги квартиралар</h2>${homeTop({oR:[],aC,only:'list'})}${hmBtns('hm-qa',[{cls:'hm-b',k:'p',v:'properties',t:'🏢 Квартиралар'},{cls:'hm-go',k:'p',v:'contracts',t:'📄 Шартномалар'},{cls:'hm-gr',k:'p',v:'utility',t:'💡 Коммунал'},{cls:'hm-pu',k:'p',v:'money',t:'💳 Тўловлар'}])}`}
 function hmCars(d,x){const {V,M,oR}=d,inc=sum(M.filter(o=>isIn(o)&&(o.rental||o.vehicle))),debt=list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
  const L=[{p:'vehicles',cls:'hm-b',sm:'🚗 Машиналар',b:`${V.length} та авто`,i:`${oR.length} та ижарада ›`},{p:'money',cls:'hm-gr',sm:'💰 Ойлик тушум',b:`${num(inc)} сўм`,i:'Бу ой ›'},{p:'hs_today',cls:'hm-go',sm:'💵 Бугунги тўловлар',b:x.nd+' та',i:'Кунлик ижара ›'},{p:'debts',cls:debt?'hm-rd':'hm-pu',sm:'💸 Қарз',b:`${num(debt)} сўм`,i:'Ҳайдовчилар ›'}];
- return `<section class="hm-head">${hmLogo(D.settings.brand?.name||'Rental Pro')}${hmTiles(d,L)}</section>${hmBtns('hm-top3',HM_TOP3)}${Array.isArray(x.row)?hmRow(x.row):''}${hmBtns('hm-qa',[{cls:'hm-gr',k:'p',v:'carlist',t:'🚗 Автомобиллар'},{cls:'hm-b',k:'p',v:'drivers',t:'🛞 Ҳайдовчилар'},{cls:'hm-pu',k:'p',v:'fines',t:'🚨 Жарималар'},{cls:'hm-go',k:'p',v:'calendar',t:'📅 Календарь'}])}`}
+ return `<section class="hm-head">${hmLogo(D.settings.brand?.name||'Rental Pro')}${hmTiles(d,L)}</section>${hmBtns('hm-top3',HM_TOP3)}${hmOcc({carOnly:1,oR,aC:[],busy:0,V,P:[],occ:V.length?Math.round(oR.length/V.length*100):0})}${Array.isArray(x.row)?hmRow(x.row):''}${hmBtns('hm-qa',[{cls:'hm-gr',k:'p',v:'carlist',t:'🚗 Автомобиллар'},{cls:'hm-b',k:'p',v:'drivers',t:'🛞 Ҳайдовчилар'},{cls:'hm-pu',k:'p',v:'fines',t:'🚨 Жарималар'},{cls:'hm-go',k:'p',v:'calendar',t:'📅 Календарь'}])}`}
 let hmTX=null;
 // v241: телефонда бармоқ бир оз тик юрса, браузер айлантиришни бошлаб touchend ўрнига touchcancel юборади; шунда охирги нуқта touchmove'дан олинади
 const hmSwEnd=(x,y)=>{if(!hmTX||page!=='home'){hmTX=null;return}const dx=x-hmTX[0],dy=y-hmTX[1],dt=Date.now()-hmTX[2];hmTX=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)*0.75||dt>1200)return;const i=HMV.indexOf(hmv())+(dx<0?1:-1);if(i<0||i>=HMV.length)return;hmSet(HMV[i],dx<0?1:-1)};
@@ -2555,7 +2555,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v241"></script>
+<script src="r/rp-react.js?v242"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

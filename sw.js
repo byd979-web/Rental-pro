@@ -1,7 +1,7 @@
 // Rental Pro — service worker: илова қобиғи интернетсиз ҳам очилади.
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
 // v234: илова телефондаги нусхадан дарров очилади, янгиси орқада юкланади (кейинги очилишда кўринади).
-const V = 'rp-v241';
+const V = 'rp-v242';
 const SHELL = ['./', 'index.html', 'mrz.js', 'report.js', 'notif.js', 'camera.js', 'vdoc.js', 'nav.js', 'r/rp-react.js', 'lock.js', 'backend.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'car979.jpg', 'rent-manzil-emblem.png', 'hm-city.svg', 'hm-house.png', 'fonts/playfair-cyrillic-800i.woff2', 'fonts/playfair-latin-800i.woff2', 'fonts/golos-text-latin-400-normal.woff2', 'fonts/golos-text-latin-600-normal.woff2', 'fonts/golos-text-latin-700-normal.woff2', 'fonts/golos-text-cyrillic-400-normal.woff2', 'fonts/golos-text-cyrillic-600-normal.woff2', 'fonts/golos-text-cyrillic-700-normal.woff2', 'fonts/golos-text-cyrillic-ext-400-normal.woff2', 'fonts/golos-text-cyrillic-ext-600-normal.woff2', 'fonts/golos-text-cyrillic-ext-700-normal.woff2', 'vendor/supabase.js', 'vendor/three.module.min.js'];
 self.addEventListener('install', (e) => {
