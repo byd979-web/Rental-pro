@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v240"></script>
+<script src="legacy/backend.js?v241"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1591,21 +1591,38 @@ function hmCars(d, x) {
   return '<section class="hm-head">'.concat(hmLogo(((_a = D.settings.brand) == null ? void 0 : _a.name) || "Rental Pro")).concat(hmTiles(d, L), "</section>").concat(hmBtns("hm-top3", HM_TOP3)).concat(Array.isArray(x.row) ? hmRow(x.row) : "").concat(hmBtns("hm-qa", [{ cls: "hm-gr", k: "p", v: "carlist", t: "\u{1F697} \u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440" }, { cls: "hm-b", k: "p", v: "drivers", t: "\u{1F6DE} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440" }, { cls: "hm-pu", k: "p", v: "fines", t: "\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440" }, { cls: "hm-go", k: "p", v: "calendar", t: "\u{1F4C5} \u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C" }]));
 }
 let hmTX = null;
+const hmSwEnd = (x, y) => {
+  if (!hmTX || page !== "home") {
+    hmTX = null;
+    return;
+  }
+  const dx = x - hmTX[0], dy = y - hmTX[1], dt = Date.now() - hmTX[2];
+  hmTX = null;
+  if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.75 || dt > 1200) return;
+  const i = HMV.indexOf(hmv()) + (dx < 0 ? 1 : -1);
+  if (i < 0 || i >= HMV.length) return;
+  hmSet(HMV[i], dx < 0 ? 1 : -1);
+};
 document.addEventListener("touchstart", (e) => {
   hmTX = null;
   if (page !== "home" || e.touches.length !== 1) return;
   if (e.target.closest && e.target.closest(".hm-sw,.sec-bar,input,textarea,select,.hps,.hm-chart")) return;
   const t = e.touches[0];
-  hmTX = [t.clientX, t.clientY, Date.now()];
+  hmTX = [t.clientX, t.clientY, Date.now(), t.clientX, t.clientY];
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (!hmTX || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  hmTX[3] = t.clientX;
+  hmTX[4] = t.clientY;
 }, { passive: true });
 document.addEventListener("touchend", (e) => {
-  if (!hmTX || page !== "home") return;
-  const t = e.changedTouches[0], dx = t.clientX - hmTX[0], dy = t.clientY - hmTX[1], dt = Date.now() - hmTX[2];
-  hmTX = null;
-  if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6 || dt > 900) return;
-  const i = HMV.indexOf(hmv()) + (dx < 0 ? 1 : -1);
-  if (i < 0 || i >= HMV.length) return;
-  hmSet(HMV[i], dx < 0 ? 1 : -1);
+  if (!hmTX) return;
+  const t = e.changedTouches[0];
+  hmSwEnd(t ? t.clientX : hmTX[3], t ? t.clientY : hmTX[4]);
+}, { passive: true });
+document.addEventListener("touchcancel", () => {
+  if (hmTX) hmSwEnd(hmTX[3], hmTX[4]);
 }, { passive: true });
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-hmv]");
@@ -6158,7 +6175,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v240"></script>
+<script src="r/rp-react.js?v241"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
