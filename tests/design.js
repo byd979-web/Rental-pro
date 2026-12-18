@@ -116,11 +116,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const pg0=page;const h1=document.querySelector('#app .hm-rw .hm-t[data-p="hs_drv"] .hp');h1.click();await new Promise(r=>setTimeout(r,60));const w=document.getElementById('hps');
    out.open=!!w&&w.classList.contains('on')&&page===pg0;out.t=w?w.querySelector('.hps-t').textContent:'';out.x=w?w.querySelector('.hps-x').textContent.length:0;
    w.querySelector('.hps-ok').click();out.closed=!w.classList.contains('on');
-   const n1=document.querySelector('#nav button[data-p="menu"] .hp');if(n1){n1.click();await new Promise(r=>setTimeout(r,40));out.nav=w.classList.contains('on')&&page===pg0&&w.querySelector('.hps-t').textContent==='Яна';w.querySelector('.hps-bg').click();out.nclosed=!w.classList.contains('on')}
+   const n1=document.querySelector('#nav button[data-p="menu"] .hp');if(n1){n1.click();await new Promise(r=>setTimeout(r,40));out.navs=w.classList.contains('on')&&page===pg0&&w.querySelector('.hps-t').textContent==='Яна';w.querySelector('.hps-bg').click();out.nclosed=!w.classList.contains('on')}
    document.querySelector('#app .hm-rw .hm-t[data-p="hs_drv"]').click();await new Promise(r=>setTimeout(r,80));out.still=page==='hs_drv';
    await new Promise(r=>setTimeout(r,80));out.inner=c('#app .hrm-tile .hm-s .hp').length;page='home';render();await new Promise(r=>setTimeout(r,80));out.again=c('#app .hm-head .hm-t>.hp').length;return out});
   ok(hp.tiles==='4/4'&&hp.top3==='3/3'&&hp.row==='2/2'&&hp.qa==='4/4'&&/^(\d+)\/\1$/.test(hp.secs)&&/^(\d+)\/\1$/.test(hp.nav)&&hp.txt&&hp.fit&&hp.over,W+': «?» белгиси бош саҳифа ва пастки менюдаги ҳар тугмада, бурчакда, ёзувни ёпмайди '+JSON.stringify(hp));
-  ok(hp.open&&hp.t==='🛞 Ҳайдовчилар'&&hp.x>40&&hp.closed&&hp.nav&&hp.nclosed,W+': «?» босилса тушунтириш пастдан чиқади, саҳифа ўзгармайди, «Тушундим» ва фон билан ёпилади');
+  ok(hp.open&&hp.t==='🛞 Ҳайдовчилар'&&hp.x>40&&hp.closed&&hp.navs&&hp.nclosed,W+': «?» босилса тушунтириш пастдан чиқади, саҳифа ўзгармайди, «Тушундим» ва фон билан ёпилади');
   ok(hp.still&&hp.inner===1&&hp.again===4,W+': тугманинг ўзи олдингидек ишлайди, қайта чизилганда белги яна чиқади');
   // v235: бош саҳифада карточкалар ўрнида ёнга суриладиган рангли плиткалар қатори
   await go('home');
