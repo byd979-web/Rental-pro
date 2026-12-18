@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v246"></script>
+<script src="legacy/backend.js?v247"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -274,7 +274,7 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 form>b{margin-top:6px}
 [hidden]{display:none!important}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;background:var(--card)}a.tel{color:var(--sky);text-decoration:none}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:8px 0}.gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--line)}
+.a4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.a4-s{border:1px solid var(--line);border-radius:12px;padding:6px;min-width:0}.a4-s>small{display:block;font-weight:700;margin-bottom:4px}.a4-s img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--line)}.a4-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.a4-pair i{display:block;font-size:11px;font-style:normal;opacity:.7;text-align:center}.a4-e{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:8px;background:var(--line)}.a4-up{display:flex;gap:4px;flex-wrap:wrap}.a4-up .up{flex:1 1 40px;justify-content:center;padding:0 6px} .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:8px 0}.gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--line)}
 .hist{border-top:1px solid var(--line);padding:8px 0}.hist .row{border:0;padding:4px 0}.hist p{margin:4px 0}
 label.up.sm{min-height:42px;font-size:14px}
 label.up,button.up{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
@@ -2574,7 +2574,18 @@ function actView() {
     cmp = card("\u{1F50D} \u0422\u043E\u043F\u0448\u0438\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430\u0433\u0438 \u04B3\u043E\u043B\u0430\u0442 \u0431\u0438\u043B\u0430\u043D \u0441\u043E\u043B\u0438\u0448\u0442\u0438\u0440\u0438\u0448", row("\u042E\u0440\u0433\u0430\u043D", fdt(pr.date) + " \u2192 " + fdt(a.date), dk > 0 ? num(dk) + " \u043A\u043C" : "\u2014") + row("\u0411\u0430\u0442\u0430\u0440\u0435\u044F / \u0451\u049B\u0438\u043B\u0493\u0438", "", ((_a = pr.battery) != null ? _a : "\u2014") + "% \u2192 " + ((_b = a.battery) != null ? _b : "\u2014") + "%") + row("\u0428\u0438\u043A\u0430\u0441\u0442 (\u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430)", "", esc(pr.damage || "\u0439\u045E\u049B")) + row("\u0428\u0438\u043A\u0430\u0441\u0442 (\u049B\u0430\u0439\u0442\u0433\u0430\u043D\u0434\u0430)", "", '<b class="'.concat((a.damage || "") && a.damage !== pr.damage ? "r" : "g", '">').concat(esc(a.damage || "\u0439\u045E\u049B"), "</b>")) + (a.damage && a.damage !== pr.damage ? '<p class="r">\u26A0\uFE0F \u042F\u043D\u0433\u0438 \u0448\u0438\u043A\u0430\u0441\u0442 \u0431\u043E\u0440. \u0414\u0435\u043F\u043E\u0437\u0438\u0442\u0434\u0430\u043D \u0443\u0448\u043B\u0430\u0431 \u049B\u043E\u043B\u0438\u0448\u043D\u0438 \u043A\u045E\u0440\u0438\u0431 \u0447\u0438\u049B\u0438\u043D\u0433.</p>' : "") + '<div class="carbtn">'.concat(act("aopen", pr.id, "\u0422\u043E\u043F\u0448\u0438\u0440\u0438\u0448 \u0430\u043A\u0442\u0438\u043D\u0438 \u043E\u0447\u0438\u0448"), "</div>"));
   }
   if (a.type === "in") cmp += depCard({ ...r, id: a.rental });
-  return "<p>".concat(act("actback", "1", "\u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>\u{1F4CB} ").concat(ATN[a.type] || "\u0410\u043A\u0442", '</h1><div class="two">').concat(card("\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", L + "<p>" + st + "</p>" + '<div class="carbtn"><button type="button" data-actedit="'.concat(esc(asel), '">\u270F\uFE0F \u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448</button> <button type="button" data-t="acts" data-void="').concat(esc(asel), '">').concat(armed === asel ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1} \u040E\u0447\u0438\u0440\u0438\u0448", "</button></div>"))).concat(cmp).concat(docsCard("a:" + asel, AKINDS), "</div>");
+  return "<p>".concat(act("actback", "1", "\u041E\u0440\u049B\u0430\u0433\u0430"), "</p><h1>\u{1F4CB} ").concat(ATN[a.type] || "\u0410\u043A\u0442", '</h1><div class="two">').concat(card("\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", L + "<p>" + st + "</p>" + '<div class="carbtn"><button type="button" data-actedit="'.concat(esc(asel), '">\u270F\uFE0F \u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448</button> <button type="button" data-t="acts" data-void="').concat(esc(asel), '">').concat(armed === asel ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1} \u040E\u0447\u0438\u0440\u0438\u0448", "</button></div>"))).concat(cmp).concat(act4(asel, pr)).concat(docsCard("a:" + asel, AKINDS), "</div>");
+}
+const A4 = ["\u041E\u043B\u0434\u0438", "\u041E\u0440\u049B\u0430\u0441\u0438", "\u0427\u0430\u043F \u0442\u043E\u043C\u043E\u043D\u0438", "\u040E\u043D\u0433 \u0442\u043E\u043C\u043E\u043D\u0438"];
+function act4(id, pr) {
+  const img = (d) => '<a href="'.concat(B(d.asset), '" target="_blank" rel="noopener"><img src="').concat(B(d.asset), '" alt="" loading="lazy"></a>'), f = fileList("a:" + id).filter(isImg), pf = pr ? fileList("a:" + pr.id).filter(isImg) : [], n = A4.filter((k) => f.some((x) => x.kind === k)).length, up = (k) => '<div class="a4-up"><label class="up sm">\u{1F4F7}<input type="file" accept="image/*" capture="environment" data-up="a:'.concat(esc(id), '" data-kind="').concat(esc(k), '" hidden></label><label class="up sm">\u{1F5BC}<input type="file" accept="image/jpeg,image/png,image/webp" data-up="a:').concat(esc(id), '" data-kind="').concat(esc(k), '" hidden></label></div>'), one = (k) => {
+    const p = f.find((x) => x.kind === k);
+    return p ? img(p) : up(k);
+  }, sl = A4.map((k) => {
+    const q2 = pf.find((x) => x.kind === k);
+    return '<div class="a4-s" data-a4="'.concat(esc(k), '"><small>').concat(k, "</small>").concat(pr ? '<div class="a4-pair"><div>'.concat(q2 ? img(q2) : '<span class="a4-e">\u2014</span>', "<i>\u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430</i></div><div>").concat(one(k), "<i>\u049B\u0430\u0439\u0442\u0433\u0430\u043D\u0434\u0430</i></div></div>") : one(k), "</div>");
+  }).join("");
+  return card("\u{1F4F8} 4 \u0442\u043E\u043C\u043E\u043D\u0434\u0430\u043D \u0440\u0430\u0441\u043C \xB7 " + n + "/4", '<p class="a4-n"><small>\u0418\u0445\u0442\u0438\u0451\u0440\u0438\u0439. \u04B2\u0430\u0440 \u0442\u043E\u043C\u043E\u043D\u043D\u0438 \u{1F4F7} \u043A\u0430\u043C\u0435\u0440\u0430 \u0451\u043A\u0438 \u{1F5BC} \u0433\u0430\u043B\u0435\u0440\u0435\u044F\u0434\u0430\u043D \u044E\u043A\u043B\u0430\u043D\u0433.</small></p><div class="a4">'.concat(sl, "</div>"));
 }
 async function actSend(id) {
   const a = D.acts[id];
@@ -6322,7 +6333,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v246"></script>
+<script src="r/rp-react.js?v247"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v246"></script>
+<script src="backend.js?v247"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -155,7 +155,7 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 form>b{margin-top:6px}
 [hidden]{display:none!important}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;background:var(--card)}a.tel{color:var(--sky);text-decoration:none}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:8px 0}.gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--line)}
+.a4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.a4-s{border:1px solid var(--line);border-radius:12px;padding:6px;min-width:0}.a4-s>small{display:block;font-weight:700;margin-bottom:4px}.a4-s img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--line)}.a4-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.a4-pair i{display:block;font-size:11px;font-style:normal;opacity:.7;text-align:center}.a4-e{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:8px;background:var(--line)}.a4-up{display:flex;gap:4px;flex-wrap:wrap}.a4-up .up{flex:1 1 40px;justify-content:center;padding:0 6px} .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:8px 0}.gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--line)}
 .hist{border-top:1px solid var(--line);padding:8px 0}.hist .row{border:0;padding:4px 0}.hist p{margin:4px 0}
 label.up.sm{min-height:42px;font-size:14px}
 label.up,button.up{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
@@ -1263,7 +1263,15 @@ function actView(){const a={...D.acts[asel],id:asel},r=D.rentals[a.rental]||{},p
  const L=[['Сана',fdt(a.date)],['Машина',vname(a.vehicle)],['Ҳайдовчи',r.tenant||''],['Пробег',+a.km?num(a.km)+' км':''],['Батарея / ёқилғи',a.battery!==''&&a.battery!=null?a.battery+'%':''],['Шикастлар',a.damage||'йўқ'],['Комплект',a.kit||''],['Депозит (ижара шартномасида)',a.type==='out'&&depTxt(r)?depTxt(r)+(r.depositNote?' · '+r.depositNote:''):''],['Шикаст учун ушлаб қолинади',+a.damageSum?num(a.damageSum)+' сўм':''],['Изоҳ',a.note||'']].filter(x=>x[1]).map(([k,v])=>row(k,'',esc(v))).join('');
  const st='';
  let cmp='';if(pr){const dk=(+a.km||0)-(+pr.km||0);cmp=card('🔍 Топширилгандаги ҳолат билан солиштириш',row('Юрган',fdt(pr.date)+' → '+fdt(a.date),dk>0?num(dk)+' км':'—')+row('Батарея / ёқилғи','',(pr.battery??'—')+'% → '+(a.battery??'—')+'%')+row('Шикаст (берилганда)','',esc(pr.damage||'йўқ'))+row('Шикаст (қайтганда)','',`<b class="${(a.damage||'')&&a.damage!==pr.damage?'r':'g'}">${esc(a.damage||'йўқ')}</b>`)+(a.damage&&a.damage!==pr.damage?'<p class="r">⚠️ Янги шикаст бор. Депозитдан ушлаб қолишни кўриб чиқинг.</p>':'')+`<div class="carbtn">${act('aopen',pr.id,'Топшириш актини очиш')}</div>`)}if(a.type==='in')cmp+=depCard({...r,id:a.rental});
- return `<p>${act('actback','1','Орқага')}</p><h1>📋 ${ATN[a.type]||'Акт'}</h1><div class="two">${card('Маълумот',L+'<p>'+st+'</p>'+`<div class="carbtn"><button type="button" data-actedit="${esc(asel)}">✏️ Таҳрирлаш</button> <button type="button" data-t="acts" data-void="${esc(asel)}">${armed===asel?'Тасдиқлайсизми?':'🗑 Ўчириш'}</button></div>`)}${cmp}${docsCard('a:'+asel,AKINDS)}</div>`}
+ return `<p>${act('actback','1','Орқага')}</p><h1>📋 ${ATN[a.type]||'Акт'}</h1><div class="two">${card('Маълумот',L+'<p>'+st+'</p>'+`<div class="carbtn"><button type="button" data-actedit="${esc(asel)}">✏️ Таҳрирлаш</button> <button type="button" data-t="acts" data-void="${esc(asel)}">${armed===asel?'Тасдиқлайсизми?':'🗑 Ўчириш'}</button></div>`)}${cmp}${act4(asel,pr)}${docsCard('a:'+asel,AKINDS)}</div>`}
+// v247: актда 4 томондан расм (ихтиёрий). Қайтаришда берилгандаги расм билан ёнма-ён.
+const A4=['Олди','Орқаси','Чап томони','Ўнг томони'];
+function act4(id,pr){const img=d=>`<a href="${B(d.asset)}" target="_blank" rel="noopener"><img src="${B(d.asset)}" alt="" loading="lazy"></a>`,
+ f=fileList('a:'+id).filter(isImg),pf=pr?fileList('a:'+pr.id).filter(isImg):[],n=A4.filter(k=>f.some(x=>x.kind===k)).length,
+ up=k=>`<div class="a4-up"><label class="up sm">📷<input type="file" accept="image/*" capture="environment" data-up="a:${esc(id)}" data-kind="${esc(k)}" hidden></label><label class="up sm">🖼<input type="file" accept="image/jpeg,image/png,image/webp" data-up="a:${esc(id)}" data-kind="${esc(k)}" hidden></label></div>`,
+ one=k=>{const p=f.find(x=>x.kind===k);return p?img(p):up(k)},
+ sl=A4.map(k=>{const q=pf.find(x=>x.kind===k);return `<div class="a4-s" data-a4="${esc(k)}"><small>${k}</small>${pr?`<div class="a4-pair"><div>${q?img(q):'<span class="a4-e">—</span>'}<i>берилганда</i></div><div>${one(k)}<i>қайтганда</i></div></div>`:one(k)}</div>`}).join('');
+ return card('📸 4 томондан расм · '+n+'/4',`<p class="a4-n"><small>Ихтиёрий. Ҳар томонни 📷 камера ёки 🖼 галереядан юкланг.</small></p><div class="a4">${sl}</div>`)}
 async function actSend(id){const a=D.acts[id];if(!a)return;msg('Юборилмоқда…',true);
  try{const{data:{session}}=await RPDB.sb.auth.getSession();const r=await fetch(RP_CONFIG.url+'/functions/v1/rp-hook2',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify({job:'actsend',id})});const j=await r.json().catch(()=>({}));
   if(j.ok){msg('Ҳайдовчига юборилди. У «Розиман» деб босса, шу ерда кўринади.',true)}else msg(j.error||'Юборилмади.')}catch(e){msg('Юборилмади: интернетни текширинг.')}}
@@ -2607,7 +2615,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v138"></script>
-<script src="r/rp-react.js?v246"></script>
+<script src="r/rp-react.js?v247"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

@@ -134,6 +134,19 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     delete D.vehicles.tv246;delete D.rentals.tr246;OPEN.prof=false;vsel='';render();
     return{idle:x.I.idle,mon:x.mon,total:x.total,leftM:x.leftM,eta:x.e.eta,el:!!el,open:!!el&&el.open,t:/неча ойда қопланади/.test(t)&&/Бекор турган кунлар/.test(t)&&/10 кун/.test(t)}});
    ok(q.el&&q.open&&q.t&&q.idle===10&&q.mon>0&&Math.abs(q.total-Math.round(300000000/q.mon*10)/10)<0.01&&q.eta>0&&q.leftM===Math.round(q.eta/30*10)/10,W+': машина карточкасида соф фойда, қопланиш (ой) ва бекор кунлар '+JSON.stringify(q));}
+  // v247: актда «📸 4 томондан расм» (ихтиёрий): 4 та жой, N/4, қайтаришда берилгандаги расм ёнма-ён
+  {const q=await p.evaluate(()=>{D.vehicles.tv247={name:'Синов машина'};D.rentals.tr247={vehicle:'tv247',tenant:'Синов',from:'2026-01-11',daily:100000};
+    D.acts.ta247={type:'out',rental:'tr247',vehicle:'tv247',date:'2026-01-11'};D.acts.tb247={type:'in',rental:'tr247',vehicle:'tv247',date:'2026-02-11'};
+    D.documents=D.documents||{};D.documents.td247={link:'a:ta247',kind:'Олди',name:'olди.jpg',asset:'x247a',ts:1};
+    const r={};const see=()=>{const B=[...document.querySelectorAll('#app .a4-s')],c=B[0]&&B[0].closest('.c'),cr=c?c.getBoundingClientRect():null;
+     return{n:B.length,h:c?c.textContent:'',kinds:B.map(b=>b.dataset.a4).join('|'),pair:document.querySelectorAll('#app .a4-pair').length,
+      img:B.map(b=>b.querySelectorAll('img').length).join(''),inp:B.map(b=>b.querySelectorAll('input[type=file]').length).join(''),
+      up:B.every(b=>[...b.querySelectorAll('input[type=file]')].every(i=>i.dataset.kind===b.dataset.a4&&i.dataset.up==='a:'+asel)),
+      fit:!!cr&&B.every(b=>{const x=b.getBoundingClientRect();return x.right<=cr.right+1&&x.left>=cr.left-1}),docs:!!document.querySelector('#app [data-kind="Салон"]')}};
+    page='acts';asel='ta247';render();r.o=see();asel='tb247';render();r.i=see();
+    delete D.vehicles.tv247;delete D.rentals.tr247;delete D.acts.ta247;delete D.acts.tb247;delete D.documents.td247;asel='';page='home';render();return r});
+   ok(q.o.n===4&&q.o.kinds==='Олди|Орқаси|Чап томони|Ўнг томони'&&/1\/4/.test(q.o.h)&&/Ихтиёрий/.test(q.o.h)&&q.o.img==='1000'&&q.o.inp==='0222'&&q.o.up&&q.o.pair===0&&q.o.fit&&q.o.docs,W+': топшириш актида 4 та томон, 1/4, бор расм кўринади, бўшида 📷 ва 🖼, бошқа ҳужжатлар жойида '+JSON.stringify(q.o));
+   ok(q.i.n===4&&q.i.pair===4&&/0\/4/.test(q.i.h)&&q.i.img==='1000'&&q.i.inp==='2222'&&q.i.up&&q.i.fit,W+': қайтариш актида берилгандаги расм ва қайтгандаги жой ёнма-ён '+JSON.stringify(q.i));}
   // v171: бош саҳифада «Ҳайдовчилар ва машиналар», эслатмалар, машина карточкаси, рақам рамкада
   await go('hs_drv');
   const hb=await p.evaluate(()=>{const box=document.querySelector('.hdc-box');const C=[...document.querySelectorAll('.hdc')];const open=list('rentals').filter(r=>ropen(r)).length;
