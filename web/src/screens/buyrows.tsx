@@ -1,4 +1,5 @@
-// Машина карточкасидаги «Нарх, сотиб олиш ва иқтисод» қаторлари (buyCard ва econRows).
+// Машина карточкасидаги «Сотиб олиш ва иқтисод» қаторлари (buyCard ва econRows).
+// v251: нарх, расмийлаштириш ва соф фойда қаторлари олинди (улар «💼 Нархи ва расмийлаштириш» ва «📈 Соф фойда»да бор).
 // Маълумот эски коддан келади (buyData), бу ер фақат чизади. Кўриниши эски buyCard билан бир хил.
 import type { ReactNode } from 'react';
 
@@ -45,8 +46,6 @@ export function BuyRows(props: Record<string, unknown>) {
   const e = d.e;
   return (
     <>
-      <Row a="Нарх" b="" c={d.buy ? <Money m={d.buy} /> : <small>киритилмаган</small>} />
-      {d.buyUsd ? <Row a="Долларда" b="" c={'$ ' + d.buyUsd} /> : null}
       <Ln a="Кимдан" v={d.seller} />
       <Ln a="Сотувчи телефони" v={d.sellerPhone} />
       <Ln a="Сана" v={d.buyDate} />
@@ -62,36 +61,6 @@ export function BuyRows(props: Record<string, unknown>) {
           </span>
         }
       />
-      {d.capx ? (
-        d.hasBuy ? (
-          <>
-            <Row
-              a="Сотиб олиш нархига қўшилган харажат"
-              b="расмийлаштириш, нотариус ва ҳ.к."
-              c={
-                <b>
-                  <Money m={d.capx} />
-                </b>
-              }
-            />
-            <Row
-              a="Жами таннарх (нарх + қўшилган харажат)"
-              b=""
-              c={<b>{d.cost ? <Money m={d.cost} /> : null}</b>}
-            />
-          </>
-        ) : (
-          <Row
-            a="Таннарх (расмийлаштириш, нотариус ва ҳ.к.)"
-            b="машина нархи киритилмаган: «Нарх» ни киритсангиз, жами таннарх ҳисобланади"
-            c={
-              <b>
-                <Money m={d.capx} />
-              </b>
-            }
-          />
-        )
-      ) : null}
       <Row
         a="Ишлаш харажатлари"
         b="нима учун — босиб кўринг"
@@ -104,7 +73,6 @@ export function BuyRows(props: Record<string, unknown>) {
           </button>
         }
       />
-      <Row a="Соф фойда (тўланган пул бўйича)" b={d.netSub} c={<Money m={d.net} />} />
       <Row a={'Бандлик (сўнгги ' + e.days + ' кун)'} b={e.idleSub} c={<b className={e.occCls}>{e.occ + '%'}</b>} />
       <Row a="Ҳисобланган даромад" b={e.paidSub} c={<Money m={e.earned} />} />
       {e.hasCost ? (

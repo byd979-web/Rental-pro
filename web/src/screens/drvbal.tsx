@@ -47,8 +47,6 @@ export function DrvBal(props: Record<string, unknown>) {
       <h2>
         <Mini m={props.mini as MiniD} />
         💰 Баланс</h2>
-      <div className={'balbig ' + (b.neg ? 'r' : 'g')}>{(b.neg ? 'Қарз ' : 'Ортиқча ') + b.abs + ' сўм'}</div>
-      {b.days ? <div className="dday r">{b.days + ' кунлик қарз'}</div> : null}
       <Row a="Ижара ҳисобланди" b="" c={<Money m={b.acc} />} />
       <Row a="Тўлади" b="" c={<Money m={b.paid} />} />
       <Row a="Тўланмаган штрафлар" b={b.fiN + ' та штраф'} c={b.fu ? <span className="r">{b.fu + ' сўм'}</span> : 'йўқ'} />

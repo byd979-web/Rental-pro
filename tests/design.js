@@ -134,6 +134,15 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     delete D.vehicles.tv246;delete D.rentals.tr246;OPEN.prof=false;vsel='';render();
     return{idle:x.I.idle,mon:x.mon,total:x.total,leftM:x.leftM,eta:x.e.eta,el:!!el,open:!!el&&el.open,t:/неча ойда қопланади/.test(t)&&/Бекор турган кунлар/.test(t)&&/10 кун/.test(t)}});
    ok(q.el&&q.open&&q.t&&q.idle===10&&q.mon>0&&Math.abs(q.total-Math.round(300000000/q.mon*10)/10)<0.01&&q.eta>0&&q.leftM===Math.round(q.eta/30*10)/10,W+': машина карточкасида соф фойда, қопланиш (ой) ва бекор кунлар '+JSON.stringify(q));}
+  // v251: ортиқча ва такрорий 10 та нарса олинди
+  {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app'),T=()=>A.innerText;
+    page='menu';vsel='';dsel='';render();const M=[...A.querySelectorAll('.grid .c[data-p]')].map(b=>b.dataset.p);r.menu=M.join(',');r.m=!M.some(k=>['vehicles','properties','zalog','invest','remind'].includes(k))&&M.includes('investors');
+    page='investors';render();r.inv=!!A.querySelector('.ikpis')&&/Акага ҳисоб ва пул топшириш/.test(T())&&A.querySelectorAll('h1').length===1;
+    page='drivers';render();r.drv=!/Ким қайси машинани минган/.test(T());
+    const ro=list('rentals').find(x=>ropen(x)&&D.vehicles[x.vehicle]&&x.driver&&D.drivers[x.driver]);if(ro){OPEN.buy=true;SECT={v:'all',d:'all'};page='vehicles';vsel=ro.vehicle;render();const b=A.querySelector('details[data-keep="buy"]');const bt=b?b.textContent:'';r.buy=!!b&&!/Соф фойда \(тўланган|Долларда|Жами таннарх|Сотиб олиш нархига қўшилган/.test(bt)&&/Кимдан/.test(bt)&&!!A.querySelector('.cv-cost');OPEN.buy=false;
+     vsel='';page='drivers';dsel=ro.driver;render();r.bal=!!A.querySelector('.balc')&&!A.querySelector('.balc .balbig')&&!!A.querySelector('.dtop, [data-rpr="drvtop"]');r.due=!/📅 Ҳужжат муддатлари/.test(T())}
+    SECT={v:'',d:''};page='home';vsel='';dsel='';render();return r});
+   ok(q.m&&q.inv&&q.drv&&q.buy!==false&&q.bal!==false&&q.due!==false,W+': v251: «Яна»да такрорлар йўқ, инвестор саҳифаси битта, машина ва ҳайдовчи карточкасида такрор нарх, соф фойда, қарз ва муддатлар йўқ '+JSON.stringify(q));}
   // v250: «Орқага» тугмалари йўқ, телефоннинг ўз «орқага»си (nav.js, тарих) олдинги саҳифага қайтаради, актлар ҳам
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,250)),S=()=>{try{return JSON.parse(history.state.s)}catch(e){return{}}};
     page='home';sel='';dsel='';vsel='';asel='';actNew=null;doc='';render();const vid=list('vehicles').find(v=>!v.void).id;
@@ -450,8 +459,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const ex=await p.evaluate(()=>{PAYF='out';render();const O=ops().filter(o=>o.kind==='out'&&!o.rental&&o.vehicle&&o.date&&drvAt(o.vehicle,o.date));return{want:O.length,n:document.querySelectorAll('.pay-row .pay-dimg').length}});
   ok(ex.n>=ex.want,W+': харажатларда машина ўша куни кимда бўлса, ўша ҳайдовчи расми ('+ex.n+'/'+ex.want+')');
   await go('drivers');
-  const ch=await p.evaluate(()=>document.querySelectorAll('#app .row .lst-dav').length);
-  ok(ch>0,W+': «Ким қайси машинани минган» рўйхатида ҳайдовчи расми ('+ch+')');
+  const ch=await p.evaluate(()=>!/Ким қайси машинани минган/.test(document.querySelector('#app').innerText)&&document.querySelectorAll('#app .drv-row').length>0);
+  ok(ch,W+': v251: «Ҳайдовчилар» саҳифасида такрорий «Ким қайси машинани минган» рўйхати йўқ, ҳайдовчилар рўйхати бор');
   // v174: қарзлар, карточкалар ва давлат рақамидан профилга ўтиш
   await go('debts');
   const db1=await p.evaluate(()=>{const R=list('rentals').filter(r=>(r.daily||r.to<today)&&rdebt(r));const want=R.length,wd=R.filter(r=>r.driver&&D.drivers[r.driver]).length;const v=document.querySelectorAll('#app .lnk-v[data-vopen]').length,d=document.querySelectorAll('#app .lnk-d[data-dopen]').length;const b=document.querySelector('#app .lnk-d[data-dopen]');const id=b&&b.dataset.dopen;if(b)b.click();return{want,wd,v,d,id,pg:page,ds:dsel}});
