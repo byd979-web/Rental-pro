@@ -11,12 +11,13 @@ const DATA=(()=>{const D=JSON.parse(JSON.stringify(RAW)),FN=['Ali Valiyev','Sard
  for(const id in D.properties||{}){const x=D.properties[id];x.name='Uy '+(++k);if(x.address)x.address='Toshkent'}
  for(const id in D.investors||{})D.investors[id].name='Investor';
  return D})();
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.wasm':'application/wasm','.webp':'image/webp','.tflite':'application/octet-stream'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;fs.mkdirSync(path.join(ROOT,'shots'),{recursive:true});
  const b=await chromium.launch();
  const W=+process.env.W||390,TH=(process.env.TH||'light,dark').split(',');
  for(const theme of TH){const p=await b.newPage({viewport:{width:W,height:W>600?900:844},deviceScaleFactor:W>600?1:2,colorScheme:theme});
+  if(process.env.STK)await p.addInitScript(()=>{window.STK_TEST=true});
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
   for(const a of process.argv.slice(2)){let [page,vsel]=a.split(':');let hv='',ds='';if(page.includes('@'))[page,hv]=page.split('@');if(page.includes('#'))[page,ds]=page.split('#');
@@ -24,6 +25,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
    // v255: бош саҳифа кўриниши (@all/@apt/@car), ҳайдовчи (#d1), 497 рақами (P497=машина id), катта шрифт (FZ=1.3)
    await p.evaluate(([hv,ds,p497])=>{if(p497&&D.vehicles[p497])D.vehicles[p497].plate='01 B 497 GD';try{if(hv)localStorage.setItem('rp-hmv',hv)}catch(e){}if(ds){dsel=ds}render()},[hv,ds,process.env.P497||'']);
    await p.waitForTimeout(500);
+   if(process.env.STK){await p.waitForTimeout(12000);console.log('STK',await p.evaluate(()=>JSON.stringify({keys:Object.keys(STK),fail:Object.keys(STKF)})));await p.evaluate(()=>render());await p.waitForTimeout(500)}
    const fz=+process.env.FZ||1;if(fz!==1)await p.evaluate(fz=>{const E=[...document.querySelectorAll('#app *,#nav *')],F=E.map(e=>parseFloat(getComputedStyle(e).fontSize));E.forEach((e,i)=>{e.style.fontSize=(F[i]*fz)+'px'})},fz);
    await p.waitForTimeout(200);
    const ov=await p.evaluate(()=>{const bad=[];for(const root of [document.querySelector('#app'),document.querySelector('#nav')].filter(Boolean)){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const el=n.parentElement;if(!el||el.offsetParent===null)continue;const box=el.closest('button,.hm-t,.cv-t,.nh-t,.sec-t,.c,label');if(!box)continue;const r=document.createRange();r.selectNodeContents(n);const t=r.getBoundingClientRect(),b=box.getBoundingClientRect();if(!t.width)continue;
