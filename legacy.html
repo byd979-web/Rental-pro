@@ -220,7 +220,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .nh-bd.g{background:#eaf3de;color:#27500a}.nh-bd.r{background:#fcebeb;color:#791f1f}:root[data-theme=dark] .nh-bd.g{background:#27500a;color:#eaf3de}:root[data-theme=dark] .nh-bd.r{background:#791f1f;color:#fcebeb}
 .nh-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .nh-st,.nh-qa{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;min-width:0}.nh-st{display:flex;flex-direction:column;gap:2px}.nh-st small,.nh-qa>small{font-weight:800;font-size:13px;color:var(--ink)}.nh-st b{font-size:17px;font-weight:800;color:var(--ink)}.nh-st b i{font-style:normal;font-size:12px}.nh-st .nh-pct{align-self:flex-start;margin-top:2px}.nh-ch{width:100%;height:46px;color:var(--navy);fill:var(--navy)}
-:root[data-theme=dark] .nh-ch{color:#85b7eb;fill:#85b7eb}
+:root[data-theme=dark] .nh-ch{color:#85b7eb;fill:#85b7eb}:root[data-theme=dark] .e3d[data-cp="1f464"],:root[data-theme=dark] .e3d[data-cp="1f465"]{filter:brightness(2.4) saturate(.7)}
 .nh-qa>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.nh-qa button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 6px;font-size:12px;font-weight:700;text-align:center;color:var(--ink);min-height:44px}
 /* v252: ўқилиши: ҳамма ёзув фонга нисбатан аниқ (кундуз ва тун) */
 .rep-chips .pay-chip:not(.on){background:#ffffff1f!important;color:#fff!important;border-color:#ffffff40!important}.sec-tiles .sec-t small,.sec-tiles .sec-t b{color:inherit}.p .usd,button.p .usd,.on .usd{color:#fff}html[data-theme=light] .hm-s i{color:#7a4d00;background:#f6e3b8}
@@ -3298,6 +3298,7 @@ function e3dDom(root) {
       if (ix > pos) fr.appendChild(document.createTextNode(v.slice(pos, ix)));
       const sp = document.createElement("span");
       sp.className = "e3d";
+      sp.dataset.cp = cp;
       sp.style.backgroundImage = "url(e3d/".concat(cp, ".webp)");
       const i = document.createElement("i");
       i.textContent = e;
