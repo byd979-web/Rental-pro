@@ -978,7 +978,7 @@ function secOf(el,kind){if(!el||el.nodeType!==1)return'';
  return''}
 function secApply(kind,key){const root=$('#app');if(!root)return;SECT[kind]=key;
  root.querySelectorAll('[data-sec]').forEach(el=>el.classList.toggle('sec-off',key!=='all'&&el.dataset.sec!==key));
- root.querySelectorAll('.sec-bar [data-sect]').forEach(b=>b.classList.toggle('on',b.dataset.sect===key));if(key&&key!=='all')root.querySelectorAll('details[data-sec="'+key+'"]').forEach(dt=>{if(!dt.open&&(dt.id==='exdet'||dt.id==='cvgps'||['buy','prof','hist','set','dnotes','dblack'].includes(dt.dataset.keep))){dt.dataset.auto='1';dt.open=true}});if(key==='ex'){const d=root.querySelector('#exdet');if(d&&!d.open){d.open=true;OPEN.ex=true}}}
+ root.querySelectorAll('.sec-bar [data-sect]').forEach(b=>b.classList.toggle('on',b.dataset.sect===key));if(key&&key!=='all')root.querySelectorAll('details[data-sec="'+key+'"]').forEach(dt=>{if(!dt.open&&(dt.id==='exdet'||dt.id==='cvgps'||['buy','prof','hist','set','dnotes','dblack'].includes(dt.dataset.keep))){dt.dataset.auto='1';dt.dataset.ao='1';dt.open=true}});if(key==='ex'){const d=root.querySelector('#exdet');if(d&&!d.open){d.open=true;OPEN.ex=true}}}
 function secReveal(el){const s=el&&el.closest&&el.closest('[data-sec]');if(!s||!s.classList.contains('sec-off'))return;secApply($('#app .cv')?'v':'d',s.dataset.sec)}
 function secTabs(){const app=$('#app');if(!app||doc)return;const cv=app.querySelector('.cv'),dh=app.querySelector('.dhero');if(!cv&&!dh)return;
  const kind=cv?'v':'d',root=cv||app,els=[...root.children].flatMap(e=>e.dataset&&e.dataset.rpr?[...e.children]:[e]);
@@ -2053,7 +2053,7 @@ function render(){
  if(picking()){pickWait=true;return}
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
- if(s===sig){const cnt={};document.querySelectorAll('#app form[data-k]').forEach(f=>{const n=cnt[f.dataset.k]=(cnt[f.dataset.k]||0)+1;keep[f.dataset.k+'#'+n]={open:!!f.closest('details')?.open,vals:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='hidden').map(el=>[el.name,el.value])}})}
+ if(s===sig){const cnt={};document.querySelectorAll('#app form[data-k]').forEach(f=>{const n=cnt[f.dataset.k]=(cnt[f.dataset.k]||0)+1;keep[f.dataset.k+'#'+n]={open:!!f.closest('details')?.open&&!f.closest('details').dataset.ao,vals:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='hidden').map(el=>[el.name,el.value])}})}
  sig=s;
  const MAINN=MAINF();$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${SHORT[k]||v[0]}</span></button>`).join('');
  rprOut();
