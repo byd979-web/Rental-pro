@@ -157,6 +157,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     D.ops.t258.amount=r0.debt;const T2=nhTodayRows(nhCarData()),r2=T2.find(x=>x.r.id===r0.r.id);const ok2=r2.debt<=0&&/Тўланган/.test(r2.st[1]);
     delete D.ops.t258;const T3=nhTodayRows(nhCarData()),r3=T3.find(x=>x.r.id===r0.r.id);return{ok1,ok2,back:r3.debt===r0.debt&&r3.paid===r0.paid,st0:r0.st[1]}});
    ok(q.skip||(q.ok1&&q.ok2&&q.back),W+': v258: бугунги тўлов қаторга тушади (қисман → тўланган), жами бир марта қўшилади '+JSON.stringify(q));}
+  // v259: машиналар ва ҳайдовчилар рўйхатида фильтр тугмалари: сонлар жамига тенг, босилганда рўйхат шу бўлимга тушади, «Барчаси» ҳаммасини қайтаради, ҳисоблар ўзгармайди
+  {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app'),w=()=>new Promise(x=>setTimeout(x,350)),num=t=>+String(t).replace(/\D/g,'')||0,ttl=()=>{const h=[...A.querySelectorAll('h2,h3,.c > b,summary')].map(x=>x.textContent).find(x=>/Автопарк|Рўйхат \(/.test(x));return h?num(h.match(/\((\d+)\)/)?.[1]):-1};
+    page='vehicles';vsel='';dsel='';LF.car='all';render();await w();const cb=[...A.querySelectorAll('[data-lf^="car:"]')];r.cn=cb.length;const cc=cb.map(b=>num(b.querySelector('b').textContent));r.csum=cc.slice(1).reduce((a,x)=>a+x,0)===cc[0];r.call=ttl()===cc[0];
+    r.cf=[];for(const b of cb.slice(1)){const k=b.dataset.lf;A.querySelector(`[data-lf="${k}"]`).click();await w();const n=num(A.querySelector(`[data-lf="${k}"] b`).textContent);r.cf.push([k,n,ttl(),A.querySelector(`[data-lf="${k}"]`).classList.contains('on')])}
+    r.cok=r.cf.every(x=>x[1]===x[2]&&x[3]);A.querySelector('[data-lf="car:all"]').click();await w();r.cback=ttl()===cc[0];
+    page='drivers';LF.drv='all';render();await w();const db=[...A.querySelectorAll('[data-lf^="drv:"]')];r.dn=db.length;const dc=db.map(b=>num(b.querySelector('b').textContent));r.dsum=dc.slice(1).reduce((a,x)=>a+x,0)===dc[0];
+    const rows=()=>A.querySelectorAll('[data-drow]').length;r.dall=rows()===dc[0];r.df=[];
+    for(const b of db.slice(1)){const k=b.dataset.lf;A.querySelector(`[data-lf="${k}"]`).click();await w();r.df.push([k,num(A.querySelector(`[data-lf="${k}"] b`).textContent),rows()])}
+    r.dok=r.df.every(x=>x[1]===x[2]);A.querySelector('[data-lf="drv:all"]').click();await w();r.dback=rows()===dc[0];
+    LF.car='all';LF.drv='all';page='home';render();return r});
+   ok(q.cn===5&&q.csum&&q.call&&q.cok&&q.cback&&q.dn===4&&q.dsum&&q.dall&&q.dok&&q.dback,W+': v259: машиналар (5 та) ва ҳайдовчилар (4 та) фильтр тугмалари тўғри санайди ва рўйхатни танлайди '+JSON.stringify(q));}
   // v253: 01 B 497 GD учун чизилган расм (cars/01B497GD.jpg) машина карточкаси, рўйхат ва бош саҳифада; ҳақиқий расмлар ўчмайди
   {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app');const v=list('vehicles').find(x=>!x.void);if(!v)return{skip:1};const old=D.vehicles[v.id].plate;D.vehicles[v.id].plate='01 B 497 GD';
     r.img=vImg(v.id,'x').includes('cars/01B497GD-stk.webp');page='vehicles';vsel=v.id;render();await new Promise(z=>setTimeout(z,400));const hi=A.querySelector('.cv-hero img.cv-img');r.card=!!hi&&hi.getAttribute('src')==='cars/01B497GD-stk.webp'&&hi.offsetParent!==null&&hi.getBoundingClientRect().width>60;
