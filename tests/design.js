@@ -134,6 +134,23 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     delete D.vehicles.tv246;delete D.rentals.tr246;OPEN.prof=false;vsel='';render();
     return{idle:x.I.idle,mon:x.mon,total:x.total,leftM:x.leftM,eta:x.e.eta,el:!!el,open:!!el&&el.open,t:/неча ойда қопланади/.test(t)&&/Бекор турган кунлар/.test(t)&&/10 кун/.test(t)}});
    ok(q.el&&q.open&&q.t&&q.idle===10&&q.mon>0&&Math.abs(q.total-Math.round(300000000/q.mon*10)/10)<0.01&&q.eta>0&&q.leftM===Math.round(q.eta/30*10)/10,W+': машина карточкасида соф фойда, қопланиш (ой) ва бекор кунлар '+JSON.stringify(q));}
+  // v250 текширув: телефон энида устма-уст чиқиш ва рамкадан чиқиб кетган ёзувлар (фақат ҳисобот)
+  if(W===390){const pages=[['home','all'],['home','apt'],['home','car'],['hs_drv',''],['drivers',''],['vehicles',''],['money',''],['menu',''],['car',''],['drv','']];
+   for(const[pg,hv]of pages){await go(pg==='car'||pg==='drv'?'home':pg);const r=await p.evaluate(([pg,hv])=>{
+     if(pg==='home'){try{localStorage.setItem('rp-hmv',hv)}catch(e){}render()}
+     const ro=list('rentals').find(x=>ropen(x)&&x.driver&&D.drivers[x.driver]&&D.vehicles[x.vehicle]);
+     if(ro){D.drivers[ro.driver].name='Абдурахмонов Шохруххон Бахтиёрович';}
+     if(pg==='car'&&ro){page='vehicles';vsel=ro.vehicle;render()}if(pg==='drv'&&ro){page='drivers';dsel=ro.driver;render()}if(pg==='hs_drv'||pg==='drivers')render();
+     const app=document.querySelector('#app'),vis=e=>{const s=getComputedStyle(e);return e.offsetParent!==null&&s.visibility!=='hidden'&&+s.opacity>0},R=e=>e.getBoundingClientRect(),nm=e=>(e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(e.dataset.p?'['+e.dataset.p+']':''));
+     const ov=[],sp=[];
+     for(const e of app.querySelectorAll('*')){if(!vis(e))continue;const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+      if(own){const c=e.closest('.hm-t,.sec-t,.cv-t,.hdc,.drv-row,button,.c,section,details,.row,.rm-chip');if(c&&c!==e){const a=R(e),b=R(c);if(a.right>b.right+1.5||a.left<b.left-1.5)sp.push(nm(c)+'>'+nm(e)+' «'+e.textContent.trim().slice(0,30)+'» '+Math.round(a.left-b.left)+'/'+Math.round(a.right-b.right))}
+       const s=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&s.overflow!=='visible'&&s.textOverflow!=='ellipsis')sp.push('кесилди '+nm(e)+' «'+e.textContent.trim().slice(0,30)+'»')}
+      const K=[...e.children].filter(x=>vis(x)&&!['absolute','fixed'].includes(getComputedStyle(x).position));if(K.length<2||K.length>40)continue;
+      for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=R(K[i]),b=R(K[j]);const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>3&&h>3)ov.push(nm(e)+': '+nm(K[i])+' ⟂ '+nm(K[j])+' '+Math.round(w)+'x'+Math.round(h))}}
+     return{ov:[...new Set(ov)].slice(0,25),sp:[...new Set(sp)].slice(0,25),wide:document.documentElement.scrollWidth>innerWidth+1}},[pg,hv]);
+    console.log('LAYOUT '+pg+(hv?':'+hv:'')+' wide='+r.wide+' ov='+r.ov.length+' sp='+r.sp.length+'\n  OV '+r.ov.join('\n  OV ')+'\n  SP '+r.sp.join('\n  SP '));}
+   try{localStorage.setItem('rp-hmv','all')}catch(e){}}
   // v248: карточка бўлимлари рангли плиткалар: машинада 8 тагача, ҳайдовчида 6 тагача, Календар доим кўринади, қизил рақам
   {const q=await p.evaluate(()=>{const r={};const C=q=>[...document.querySelectorAll(q)];
     const vid=(list('rentals').find(x=>ropen(x)&&D.vehicles[x.vehicle])||{}).vehicle||list('vehicles')[0].id;SECT={v:'',d:''};page='vehicles';vsel=vid;dsel='';render();
