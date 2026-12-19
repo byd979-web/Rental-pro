@@ -304,16 +304,16 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const cv2=await p.evaluate(()=>{const pr=document.querySelector('.cv-pair');if(!pr)return null;const im=pr.querySelector('.cv-img').getBoundingClientRect(),dr=pr.querySelector('.cv-drv').getBoundingClientRect();
    return{lr:im.right<=dr.left+1,drv:!!pr.querySelector('.cv-dav'),chips:!!document.querySelector('.cv-hero .rm-chips'),pl:!!document.querySelector('.cv-hero .plate')}});
   ok(cv2&&cv2.lr&&cv2.drv&&cv2.chips&&cv2.pl,W+': машина карточкаси: чапда машина, ўнгда ҳайдовчи, муддатлар рангли, рақам рамкада');
-  // Расмни 1 сония босиб турса катта очилади, оддий босиш аввалгидек (16.12)
+  // Расмни 1 сония босиб турса катта очилади (16.12); v257: эгаси сўраганидек бир босишда ҳам катта очилади
   const lp=await p.evaluate(async id=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const pe=(el,n)=>{const b=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:b.left+5,clientY:b.top+5,pointerType:'touch',isPrimary:true}))};
    D.documents=D.documents||{};D.documents.t184={link:'v:'+id,kind:'Расм',name:'c.jpg',asset:'t184a',ts:9e15};const old=window.B;window.B=a=>'https://x.test/rp-files/u/'+a+'?t=1';render();await w(50);
-   const pg0=page,vs0=vsel;let im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(400);pe(im,'pointerup');im.click();const short=!document.querySelector('.zoomov')&&page===pg0&&vsel===vs0;
+   const pg0=page,vs0=vsel;let im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(100);pe(im,'pointerup');im.click();await w(50);const sov=document.querySelector('.zoomov');const short=!!sov&&sov.dataset.asset==='t184a'&&page===pg0&&vsel===vs0;if(sov){const z=sov.querySelector('.zx');pe(z,'pointerdown');pe(z,'pointerup');z.click()}await w(50);
    im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(1150);const ov=document.querySelector('.zoomov');const big=!!ov&&ov.dataset.asset==='t184a'&&/t184a/.test(ov.querySelector('img').src);pe(im,'pointerup');im.click();const stay=!!document.querySelector('.zoomov')&&page===pg0&&vsel===vs0;
    const zx=document.querySelector('.zoomov .zx');if(zx){pe(zx,'pointerdown');pe(zx,'pointerup');zx.click()}const gone=!document.querySelector('.zoomov');
    im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(1150);pe(im,'pointerup');document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const esc=!document.querySelector('.zoomov');
    const dv=document.querySelector('.cv-hero .cv-dbtn[data-dopen]');let tap=null;if(dv){const did=dv.dataset.dopen;const di=dv.querySelector('img')||dv;pe(di,'pointerdown');pe(di,'pointerup');di.click();tap=page==='drivers'&&dsel===did&&!document.querySelector('.zoomov')}
    delete D.documents.t184;window.B=old;return{short,big,stay,gone,esc,tap}},cvid);
-  ok(lp.short&&lp.big&&lp.stay&&lp.gone&&lp.esc&&lp.tap!==false,W+': расмни 1 сония босиб турса бутун экранда очилади, қисқа босишда очилмайди, ✕ ёки Esc ёпади, ҳайдовчи расмига босса профил очилади '+JSON.stringify(lp));
+  ok(lp.short&&lp.big&&lp.stay&&lp.gone&&lp.esc&&lp.tap!==false,W+': v257: машина расмини бир босса ҳам, босиб турса ҳам катта очилади, саҳифа алмашмайди, ✕ ёки Esc ёпади, ҳайдовчи расмига босса профил очилади '+JSON.stringify(lp));
   await go('vehicles',cvid);await p.waitForTimeout(100);
   await go('vehicles');
   const pf=await p.evaluate(()=>{const P=list('vehicles').filter(v=>!v.void&&String(v.plate||'').replace(/\s/g,'').length>=6).map(v=>String(v.plate).toUpperCase().replace(/[^0-9A-Z]/g,''));
