@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v247"></script>
+<script src="legacy/backend.js?v248"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -197,6 +197,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .drv-row>div:first-of-type{flex:1;min-width:0}.dphoto{width:150px!important;height:150px!important}
 .sec-bar{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 6px;margin:8px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sec-bar::-webkit-scrollbar{display:none}
+.sec-tiles{gap:10px;padding:4px 1px 10px;scroll-snap-type:x proximity}.sec-tiles button.sec-t{position:relative;flex:0 0 112px;height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;text-align:left;white-space:normal;border:2px solid transparent;border-radius:16px;padding:10px;scroll-snap-align:start}.sec-tiles .sec-i{font-size:28px;line-height:1;margin-bottom:auto}.sec-tiles .sec-t b{font-size:13px;line-height:1.2}.sec-tiles .sec-t small{font-size:11px;font-weight:600;opacity:.8;line-height:1.2}.sec-tiles button.sec-t.on{border-color:#2563eb;background-clip:padding-box;outline:2px solid #2563eb33}.sec-n{position:absolute;top:6px;left:6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center}.sec-tiles button.sec-t .hp{top:6px;right:6px;width:16px;height:16px;font-size:10px}.sec-tiles .t-am{background:#FAEEDA;color:#633806}.sec-tiles .t-co{background:#FAECE7;color:#712B13}.sec-tiles .t-gr{background:#EAF3DE;color:#27500A}.sec-tiles .t-te{background:#E1F5EE;color:#085041}.sec-tiles .t-bl{background:#E6F1FB;color:#0C447C}.sec-tiles .t-pi{background:#FBEAF0;color:#72243E}.sec-tiles .t-pu{background:#EEEDFE;color:#3C3489}.sec-tiles .t-gy{background:#EFEFEF;color:#444}.sec-tiles .t-re{background:#FCEBEB;color:#791F1F}.sec-tiles button.sec-t.on.t-am,.sec-tiles button.sec-t.on{color:inherit}
 .sec-bar button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 .sec-bar button.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .sec-off{display:none!important}
@@ -1243,12 +1244,20 @@ const HELP = {
   "chip:debt": ["\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440", "\u049A\u0430\u0440\u0437\u0438 \u0431\u043E\u0440 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u049B\u0430\u043D\u0447\u0430 \u049B\u0430\u0440\u0437\u0438 \u0431\u043E\u0440\u043B\u0438\u0433\u0438."],
   "sec:all": ["\u04B2\u0430\u043C\u043C\u0430\u0441\u0438", "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0434\u0430\u0433\u0438 \u04B3\u0430\u043C\u043C\u0430 \u0431\u045E\u043B\u0438\u043C\u043B\u0430\u0440\u043D\u0438 \u0431\u0438\u0440\u0433\u0430 \u043A\u045E\u0440\u0441\u0430\u0442\u0430\u0434\u0438."],
   "sec:rent": ["\u{1F511} \u0418\u0436\u0430\u0440\u0430", "\u0418\u0436\u0430\u0440\u0430: \u043A\u0438\u043C \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D\u0438, \u049B\u0430\u0447\u043E\u043D\u0434\u0430\u043D, \u043A\u0443\u043D\u043B\u0438\u043A \u043D\u0430\u0440\u0445\u0438 \u0432\u0430 \u0438\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440\u0438."],
-  "sec:pay": ["\u{1F4B5} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", "\u0428\u0443 \u043C\u0430\u0448\u0438\u043D\u0430 \u0451\u043A\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0434\u0430\u043D \u0442\u0443\u0448\u0433\u0430\u043D \u043F\u0443\u043B\u043B\u0430\u0440 \u0432\u0430 \u049B\u0430\u0440\u0437."],
-  "sec:ex": ["\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440", "\u0428\u0443 \u043C\u0430\u0448\u0438\u043D\u0430\u0433\u0430 \u049B\u0438\u043B\u0438\u043D\u0433\u0430\u043D \u0442\u0430\u044A\u043C\u0438\u0440, \u043C\u043E\u0439 \u0432\u0430 \u0431\u043E\u0448\u049B\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440."],
+  "sec:pay": ["\u{1F4B5} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u0431\u0430\u043B\u0430\u043D\u0441\u0438, \u0431\u0435\u0440\u0433\u0430\u043D \u043A\u0443\u043D\u043B\u0430\u0440\u0438 \u0432\u0430 \u0437\u0430\u043B\u043E\u0433\u0438. \u049A\u0438\u0437\u0438\u043B \u0440\u0430\u049B\u0430\u043C: \u0431\u0443\u0433\u0443\u043D \u043D\u0435\u0447\u0442\u0430 \u0442\u045E\u043B\u043E\u0432 \u043A\u0435\u043B\u0433\u0430\u043D\u0438."],
+  "sec:ex": ["\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440", "\u0428\u0443 \u043C\u0430\u0448\u0438\u043D\u0430\u0433\u0430 \u049B\u0438\u043B\u0438\u043D\u0433\u0430\u043D \u0442\u0430\u044A\u043C\u0438\u0440, \u043C\u043E\u0439 \u0432\u0430 \u0431\u043E\u0448\u049B\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440. \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440 \u0432\u0430 \u044D\u04B3\u0442\u0438\u0451\u0442 \u049B\u0438\u0441\u043C\u043B\u0430\u0440 \u04B3\u0430\u043C \u0448\u0443 \u0435\u0440\u0434\u0430."],
   "sec:fine": ["\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440", "\u0428\u0443 \u043C\u0430\u0448\u0438\u043D\u0430\u0433\u0430 \u043A\u0435\u043B\u0433\u0430\u043D \u0436\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440 \u0432\u0430 \u043A\u0438\u043C\u0433\u0430 \u0442\u0435\u0433\u0438\u0448\u043B\u0438\u043B\u0438\u0433\u0438."],
-  "sec:docs": ["\u{1F4C1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442, \u0441\u0443\u0493\u0443\u0440\u0442\u0430, \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043A\u0430\u0431\u0438 \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0440\u0430\u0441\u043C\u043B\u0430\u0440."],
+  "sec:docs": ["\u{1F4C1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442, \u0441\u0443\u0493\u0443\u0440\u0442\u0430, \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043A\u0430\u0431\u0438 \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0440\u0430\u0441\u043C\u043B\u0430\u0440. \u049A\u0438\u0437\u0438\u043B \u0440\u0430\u049B\u0430\u043C: \u043C\u0443\u0434\u0434\u0430\u0442\u0438 7 \u043A\u0443\u043D \u0438\u0447\u0438\u0434\u0430 \u0442\u0443\u0433\u0430\u0439\u0434\u0438\u0433\u0430\u043D \u0451\u043A\u0438 \u045E\u0442\u0433\u0430\u043D \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u0441\u043E\u043D\u0438."],
   "sec:gps": ["\u{1F6F0} GPS", "\u041C\u0430\u0448\u0438\u043D\u0430 \u04B3\u043E\u0437\u0438\u0440 \u049B\u0430\u0435\u0440\u0434\u0430 \u0432\u0430 \u049B\u0430\u043D\u0447\u0430 \u044E\u0440\u0433\u0430\u043D\u0438. \u0418\u043B\u043E\u0432\u0430 \u043E\u0447\u0438\u049B \u0442\u0443\u0440\u0441\u0430, \u04B3\u0430\u0440 10 \u0434\u0430\u049B\u0438\u049B\u0430\u0434\u0430 \u045E\u0437\u0438 \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u0430\u0434\u0438."],
-  "sec:hist": ["\u{1F4DC} \u0422\u0430\u0440\u0438\u0445", "\u041A\u0438\u043C, \u049B\u0430\u0447\u043E\u043D, \u043D\u0438\u043C\u0430\u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0433\u0430\u043D\u0438."],
+  "sec:hist": ["\u{1F4DC} \u0422\u0430\u0440\u0438\u0445", "\u041C\u0430\u0448\u0438\u043D\u0430\u0434\u0430 \u043D\u0438\u043C\u0430 \u0431\u045E\u043B\u0433\u0430\u043D\u0438: \u0442\u0430\u044A\u043C\u0438\u0440, \u0414\u0422\u041F \u0432\u0430 \u0431\u043E\u0448\u049B\u0430 \u0451\u0437\u0443\u0432\u043B\u0430\u0440. \u0401\u0437\u0443\u0432 \u049B\u045E\u0448\u0438\u0448 \u04B3\u0430\u043C \u0448\u0443 \u0435\u0440\u0434\u0430."],
+  "sec:buy": ["\u{1F4B0} \u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448", "\u041C\u0430\u0448\u0438\u043D\u0430 \u043D\u0430\u0440\u0445\u0438, \u043A\u0438\u043C\u0434\u0430\u043D \u043E\u043B\u0438\u043D\u0433\u0430\u043D\u0438, \u0440\u0430\u0441\u043C\u0438\u0439\u043B\u0430\u0448\u0442\u0438\u0440\u0438\u0448 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440\u0438 \u0432\u0430 \u0431\u0430\u043D\u0434\u043B\u0438\u043A."],
+  "sec:prof": ["\u{1F4C8} \u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430", "\u041C\u0430\u0448\u0438\u043D\u0430 \u043D\u0435\u0447\u0430 \u043E\u0439\u0434\u0430 \u045E\u0437\u0438\u043D\u0438 \u049B\u043E\u043F\u043B\u0430\u0439\u0434\u0438 \u0432\u0430 \u043D\u0435\u0447\u0430 \u043A\u0443\u043D \u0431\u0435\u043A\u043E\u0440 \u0442\u0443\u0440\u0434\u0438."],
+  "sec:rents": ["\u{1F697} \u0418\u0436\u0430\u0440\u0430\u043B\u0430\u0440", "\u0428\u0443 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043A\u0438\u043C, \u049B\u0430\u0447\u043E\u043D\u0434\u0430\u043D \u049B\u0430\u0447\u043E\u043D\u0433\u0430\u0447\u0430 \u043C\u0438\u043D\u0433\u0430\u043D\u0438\u043D\u0438\u043D\u0433 \u0442\u045E\u043B\u0438\u049B \u0440\u045E\u0439\u0445\u0430\u0442\u0438."],
+  "sec:set": ["\u2699\uFE0F \u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", "\u041C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448 \u0451\u043A\u0438 \u0445\u0430\u0442\u043E \u049B\u045E\u0448\u0438\u043B\u0433\u0430\u043D \u0431\u045E\u043B\u0441\u0430 \u045E\u0447\u0438\u0440\u0438\u0448."],
+  "sec:cars": ["\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u0438", "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D \u0432\u0430 \u043D\u0435\u0447\u0430 \u043A\u0443\u043D."],
+  "sec:notes": ["\u{1F4DD} \u0418\u0437\u043E\u04B3\u043B\u0430\u0440", "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u04B3\u0430\u049B\u0438\u0434\u0430 \u045E\u0437\u0438\u043D\u0433\u0438\u0437 \u0451\u0437\u0433\u0430\u043D \u0438\u0437\u043E\u04B3\u043B\u0430\u0440. \u0424\u0430\u049B\u0430\u0442 \u0441\u0438\u0437 \u043A\u045E\u0440\u0430\u0441\u0438\u0437."],
+  "sec:black": ["\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442", "\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0431\u0435\u0440\u043C\u0430\u0441\u0434\u0430\u043D \u043A\u0435\u0442\u0433\u0430\u043D \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u045E\u0437\u0438 \u0442\u0443\u0448\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u049B\u045E\u0448\u0438\u0448 \u0432\u0430 \u0447\u0438\u049B\u0430\u0440\u0438\u0448 \u04B3\u0430\u043C \u0448\u0443 \u0435\u0440\u0434\u0430."],
+  "sec:full": ["\u{1F4C2} \u0422\u045E\u043B\u0438\u049B \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", "\u041A\u0438\u043C\u043B\u0438\u0433\u0438, \u0440\u0435\u0439\u0442\u0438\u043D\u0433\u0438 \u0432\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0432\u0430\u049B\u0442\u0438\u0434\u0430\u0433\u0438 \u043C\u0430\u0448\u0438\u043D\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440\u0438."],
   "\u049A\u0430\u0439\u0442\u0430\u0440\u0438\u0431 \u043E\u043B\u0438\u0448 \u0430\u043A\u0442\u0438": ["\u{1F511} \u049A\u0430\u0439\u0442\u0430\u0440\u0438\u0431 \u043E\u043B\u0438\u0448 \u0430\u043A\u0442\u0438", "\u041C\u0430\u0448\u0438\u043D\u0430 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0431 \u043E\u043B\u0438\u043D\u0433\u0430\u043D\u0434\u0430 \u0451\u0437\u0438\u043B\u0433\u0430\u043D \u0430\u043A\u0442. \u0411\u043E\u0441\u0441\u0430\u043D\u0433\u0438\u0437, \u0430\u043A\u0442\u043D\u0438 \u043A\u045E\u0440\u0430\u0441\u0438\u0437."],
   "\u041C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0431 \u043E\u043B\u0438\u0448": ["\u{1F511} \u041C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0431 \u043E\u043B\u0438\u0448", "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u0442\u043E\u043F\u0448\u0438\u0440\u0433\u0430\u043D\u0434\u0430 \u0431\u043E\u0441\u0430\u0441\u0438\u0437: \u043A\u0438\u043B\u043E\u043C\u0435\u0442\u0440, \u04B3\u043E\u043B\u0430\u0442\u0438 \u0432\u0430 \u0440\u0430\u0441\u043C\u043B\u0430\u0440 \u0451\u0437\u0438\u043B\u0430\u0434\u0438, \u0438\u0436\u0430\u0440\u0430 \u0451\u043F\u0438\u043B\u0430\u0434\u0438."],
   "\u0425\u0430\u0440\u0430\u0436\u0430\u0442 \u0421\u0435\u0440\u0432\u0438\u0441": ["\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442 / \u0421\u0435\u0440\u0432\u0438\u0441", "\u0428\u0443 \u043C\u0430\u0448\u0438\u043D\u0430\u0433\u0430 \u049B\u0438\u043B\u0438\u043D\u0433\u0430\u043D \u0442\u0430\u044A\u043C\u0438\u0440, \u043C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448 \u0451\u043A\u0438 \u0431\u043E\u0448\u049B\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043D\u0438 \u0451\u0437\u0430\u0441\u0438\u0437."],
@@ -1770,24 +1779,64 @@ function remAll() {
   const busy = new Set(list("rentals").filter((r) => ropen(r) && r.driver && D.drivers[r.driver]).map((r) => r.driver));
   return [...list("vehicles").filter((v) => !v.void).flatMap((v) => remOf("v", v.id)), ...[...busy].flatMap((id) => remOf("d", id))].filter((x) => x.cls !== "g").sort((a, b) => (a.cls === b.cls ? 0 : a.cls === "r" ? -1 : 1) || a.n - b.n);
 }
-const SECL = [["all", "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438"], ["rent", "\u{1F511} \u0418\u0436\u0430\u0440\u0430"], ["pay", "\u{1F4B5} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440"], ["ex", "\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440"], ["fine", "\u{1F6A8} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440"], ["docs", "\u{1F4C1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440"], ["gps", "\u{1F6F0} GPS"], ["hist", "\u{1F4DC} \u0422\u0430\u0440\u0438\u0445"]];
-let SECT = { v: "all", d: "all" };
-function secOf(el) {
+const SECL = [["all", "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438"]];
+const SECT_V = [["docs", "\u{1F4C1}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "t-am"], ["ex", "\u{1F527}", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440", "t-co"], ["buy", "\u{1F4B0}", "\u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448", "t-gr"], ["prof", "\u{1F4C8}", "\u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430", "t-te"], ["gps", "\u{1F6F0}", "GPS", "t-bl"], ["rents", "\u{1F697}", "\u0418\u0436\u0430\u0440\u0430\u043B\u0430\u0440", "t-pi"], ["hist", "\u{1F4DC}", "\u0422\u0430\u0440\u0438\u0445", "t-pu"], ["set", "\u2699\uFE0F", "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", "t-gy"]];
+const SECT_D = [["pay", "\u{1F4B5}", "\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", "t-gr"], ["docs", "\u{1F4C1}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "t-am"], ["cars", "\u{1F697}", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u0438", "t-bl"], ["notes", "\u{1F4DD}", "\u0418\u0437\u043E\u04B3\u043B\u0430\u0440", "t-te"], ["black", "\u26D4", "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442", "t-re"], ["full", "\u{1F4C2}", "\u0422\u045E\u043B\u0438\u049B \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", "t-gy"]];
+let SECT = { v: "", d: "" };
+const remSoon = (a) => a.filter((x) => x.n <= 7);
+const remSub = (a) => {
+  const x = a.slice().sort((p, q2) => p.n - q2.n)[0];
+  return x ? String(x.l).split(/\s+/)[0] + " \xB7 " + (x.n < 0 ? "\u045E\u0442\u0434\u0438" : x.n === 0 ? "\u0431\u0443\u0433\u0443\u043D" : x.n + " \u043A\u0443\u043D") : "\u043C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0436\u043E\u0439\u0438\u0434\u0430";
+};
+function secInfo(kind) {
+  const o = {};
+  try {
+    if (kind === "v") {
+      const v = { ...D.vehicles[vsel], id: vsel }, rm = remOf("v", vsel), ex = ops().filter((x) => x.vehicle === vsel && x.kind === "out"), fn = list("fines").filter((f) => !f.void && f.vehicle === vsel), R = list("rentals").filter((r) => r.vehicle === vsel && !r.void), H = hist(vsel), E = carEcon(v), P = carProfData(v), gk = gTodayKm(v);
+      o.docs = [remSub(rm), remSoon(rm).length];
+      o.ex = [ex.length + " \u0442\u0430 \u0451\u0437\u0443\u0432" + (fn.length ? " \xB7 " + fn.length + " \u0436\u0430\u0440\u0438\u043C\u0430" : ""), 0];
+      o.buy = ["\u0431\u0430\u043D\u0434\u043B\u0438\u043A " + E.occ + "%", 0];
+      o.prof = [P.e.cost ? P.e.left <= 0 ? "\u2705 \u049B\u043E\u043F\u043B\u0430\u043D\u0434\u0438" : P.leftM > 0 ? "~" + String(P.leftM).replace(".", ",") + " \u043E\u0439 \u049B\u043E\u043B\u0434\u0438" : num(P.net) + " \u0441\u045E\u043C" : num(P.net) + " \u0441\u045E\u043C", 0];
+      o.gps = [gk != null ? "\u0431\u0443\u0433\u0443\u043D " + num(Math.round(gk)) + " \u043A\u043C" : "\u0436\u043E\u0439\u0438 \u0432\u0430 \u044E\u0440\u0438\u0448\u0438", 0];
+      o.rents = [R.length + " \u0442\u0430 \u0438\u0436\u0430\u0440\u0430", 0];
+      o.hist = [H.length + " \u0442\u0430 \u0451\u0437\u0443\u0432", 0];
+      o.set = ["\u0442\u0430\u04B3\u0440\u0438\u0440, \u045E\u0447\u0438\u0440\u0438\u0448", 0];
+    } else {
+      const d = { ...D.drivers[dsel], id: dsel }, R = drvR(d), b = drvBal(d), { pays } = drvOps(R), rm = remOf("d", dsel), vs = new Set(R.map((r) => r.vehicle)), bl = drvBlack(d);
+      o.pay = [b.bal < 0 ? "\u049B\u0430\u0440\u0437 " + num(-b.bal) : "\u049B\u0430\u0440\u0437\u0438 \u0439\u045E\u049B", pays.filter((x) => x.date === today).length];
+      o.docs = [remSub(rm), remSoon(rm).length];
+      o.cars = [vs.size + " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430", 0];
+      o.notes = [(d.ownerNotes || []).length + " \u0442\u0430 \u0438\u0437\u043E\u04B3", 0];
+      o.black = [bl ? "\u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430" : "\u0439\u045E\u049B", 0];
+      o.full = ["\u043A\u0438\u043C\u043B\u0438\u0433\u0438, \u0431\u0430\u04B3\u043E", 0];
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  return o;
+}
+function secOf(el, kind) {
   if (!el || el.nodeType !== 1) return "";
-  if (el.id === "cvrent" || el.id === "cvdep" || el.classList.contains("cv-h")) return "rent";
-  if (el.id === "exdet") return "ex";
-  if (el.id === "cvfines") return "fine";
-  if (el.id === "cvdocs") return "docs";
-  if (el.id === "cvgps") return "gps";
-  const k = el.dataset.keep;
-  if (k === "buy" || k === "hist" || k === "set") return "hist";
-  if (k === "pm-vehicle" || k === "pm-driver") return "docs";
-  if (el.classList.contains("cv-st2") || el.matches("p.carbtn")) return "pay";
-  if (el.querySelector(":scope>.carimg")) return "docs";
-  const h = el.querySelector(":scope>h2,:scope>summary,:scope>small,:scope>div>h2");
-  const t = h ? h.textContent : "";
-  if (!t) return "";
-  for (const [re, s] of [[/Жарима|ЙҲХХ/i, "fine"], [/GPS/, "gps"], [/Харажат|сервис|Эҳтиёт|Шина/i, "ex"], [/Ҳужжат|Муддат|Кимлиги|Изоҳ|Эслатма/i, "docs"], [/Тўлов|Берган кун|Баланс|Календар|статистика|Акага/i, "pay"], [/Жорий ижара|Залог|Депозит/i, "rent"], [/Тарих|минган|Сотиб олиш|Созлама|Рейтинг|Баҳо/i, "hist"]]) if (re.test(t)) return s;
+  const k = el.dataset.keep || "", id = el.id, h = el.querySelector(":scope>h2,:scope>summary,:scope>small,:scope>div>h2"), t = h ? h.textContent : "";
+  if (kind === "v") {
+    if (id === "cvrent" || id === "cvdep" || el.classList.contains("cv-h")) return "";
+    if (id === "exdet" || id === "cvfines") return "ex";
+    if (id === "cvdocs" || k === "pm-vehicle" || el.querySelector(":scope>.carimg")) return "docs";
+    if (id === "cvgps") return "gps";
+    if (k === "buy" || k === "cost") return "buy";
+    if (k === "prof") return "prof";
+    if (k === "hist") return "hist";
+    if (k === "set") return "set";
+    if (/Ижаралар тарихи/.test(t)) return "rents";
+    if (/Жарима|ЙҲХХ|Эҳтиёт|Шина/i.test(t)) return "ex";
+    if (/Ҳужжат/.test(t)) return "docs";
+    return "";
+  }
+  if (el.classList.contains("dtop") || el.classList.contains("dhero")) return "";
+  if (k === "dnotes") return "notes";
+  if (k === "dblack" || el.classList.contains("dblack")) return "black";
+  if (k === "pm-driver") return "docs";
+  for (const [re, x] of [[/Календар/, ""], [/Ҳужжат|Муддат/i, "docs"], [/Баланс|Берган кун|Залог|Депозит/i, "pay"], [/минган|Ижара тарихи/i, "cars"], [/Изоҳ/, "notes"], [/Кимлиги|Рейтинг|Баҳо|Харажат/i, "full"]]) if (re.test(t)) return x;
   return "";
 }
 function secApply(kind, key) {
@@ -1824,21 +1873,24 @@ function secTabs() {
   const used = /* @__PURE__ */ new Set();
   for (const el of els) {
     if (el.classList.contains("two") || el.classList.contains("dfull")) continue;
-    const s = secOf(el);
+    const s = secOf(el, kind);
     if (s) {
       el.dataset.sec = s;
       used.add(s);
     }
   }
   if (used.size < 2) return;
-  const L = SECL.filter(([k]) => k === "all" || used.has(k));
+  const I = secInfo(kind), L = (kind === "v" ? SECT_V : SECT_D).filter(([k]) => used.has(k));
   const bar = document.createElement("nav");
-  bar.className = "sec-bar";
-  bar.innerHTML = L.map(([k, l]) => '<button type="button" data-sect="'.concat(k, '">').concat(l, "</button>")).join("");
+  bar.className = "sec-bar sec-tiles";
+  bar.innerHTML = L.map(([k, ic, l, cl]) => {
+    const [sub2, n] = I[k] || ["", 0];
+    return '<button type="button" class="sec-t '.concat(cl, '" data-sect="').concat(k, '">').concat(n > 0 ? '<span class="sec-n">'.concat(n, "</span>") : "", '<span class="sec-i">').concat(ic, "</span><b>").concat(esc(l), "</b><small>").concat(esc(sub2), "</small></button>");
+  }).join("");
   const top = (x) => x && x.parentElement && x.parentElement.dataset.rpr ? x.parentElement : x, after = top(cv ? cv.querySelector(":scope>.cv-acts,:scope>[data-rpr]>.cv-acts") || cv.querySelector(":scope>.cv-hero,:scope>[data-rpr]>.cv-hero") : app.querySelector(".dtop") || dh);
   after.after(bar);
   let key = SECT[kind];
-  if (key !== "all" && !used.has(key)) key = used.has(kind === "v" ? "rent" : "pay") ? kind === "v" ? "rent" : "pay" : [...used][0];
+  if (key && key !== "all" && !used.has(key)) key = "";
   secApply(kind, key);
   if (edit) {
     const f = app.querySelector('form[data-k="'.concat(edit.k, '"]'));
@@ -1848,8 +1900,20 @@ function secTabs() {
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest(".sec-bar [data-sect]");
-  if (!b) return;
-  secApply($("#app .cv") ? "v" : "d", b.dataset.sect);
+  if (!b || e.target.closest && e.target.closest(".hp")) return;
+  const kind = $("#app .cv") ? "v" : "d", k = b.dataset.sect, nk = SECT[kind] === k ? "" : k;
+  secApply(kind, nk);
+  if (!nk) return;
+  const S = [...document.querySelectorAll('#app [data-sec="' + k + '"]')];
+  for (const el of S) {
+    const dt = el.matches("details") ? el : null;
+    if (dt && !dt.open && !dt.classList.contains("dfull")) dt.open = true;
+  }
+  const f = S.find((el) => el.offsetParent !== null);
+  if (f) {
+    const y = f.getBoundingClientRect().top;
+    if (y < 0 || y > innerHeight * 0.8) f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 {
   const _siv = Element.prototype.scrollIntoView;
@@ -6333,7 +6397,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v138"></script>
-<script src="r/rp-react.js?v247"></script>
+<script src="r/rp-react.js?v248"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
