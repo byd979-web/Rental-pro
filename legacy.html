@@ -1586,7 +1586,8 @@ function hmOccData(h) {
   const nz = (t) => String(t || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
   const v = Object.values(D.vehicles || {}).find((x) => !x.void && nz(x.plate) === HM_PLATE);
   const p = v ? vpic(v.id) : null;
-  return { src: p ? B(p.asset) : HM_CAR || "", svg: HM_CARSVG, act: "".concat(h.oR.length + h.aC.length, " \u0442\u0430"), actS: h.carOnly ? "".concat(h.oR.length, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430") : "".concat(h.oR.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.aC.length, " \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430"), occ: "".concat(h.occ, "%"), occS: h.carOnly ? "".concat(h.oR.length, " / ").concat(h.V.length, " \u043C\u0430\u0448\u0438\u043D\u0430") : "".concat(h.oR.length + h.busy, " / ").concat(h.V.length + h.P.length, " \u043E\u0431\u044A\u0435\u043A\u0442") };
+  const hs = HM_CAR && VSTK[HM_CAR];
+  return { src: hs || (p ? B(p.asset) : HM_CAR || ""), stk: !!hs, svg: HM_CARSVG, act: "".concat(h.oR.length + h.aC.length, " \u0442\u0430"), actS: h.carOnly ? "".concat(h.oR.length, " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430") : "".concat(h.oR.length, " \u0430\u0432\u0442\u043E \xB7 ").concat(h.aC.length, " \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430"), occ: "".concat(h.occ, "%"), occS: h.carOnly ? "".concat(h.oR.length, " / ").concat(h.V.length, " \u043C\u0430\u0448\u0438\u043D\u0430") : "".concat(h.oR.length + h.busy, " / ").concat(h.V.length + h.P.length, " \u043E\u0431\u044A\u0435\u043A\u0442") };
 }
 function hmOccH(h) {
   const d = hmOccData(h);
