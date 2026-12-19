@@ -134,7 +134,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     delete D.vehicles.tv246;delete D.rentals.tr246;OPEN.prof=false;vsel='';render();
     return{idle:x.I.idle,mon:x.mon,total:x.total,leftM:x.leftM,eta:x.e.eta,el:!!el,open:!!el&&el.open,t:/неча ойда қопланади/.test(t)&&/Бекор турган кунлар/.test(t)&&/10 кун/.test(t)}});
    ok(q.el&&q.open&&q.t&&q.idle===10&&q.mon>0&&Math.abs(q.total-Math.round(300000000/q.mon*10)/10)<0.01&&q.eta>0&&q.leftM===Math.round(q.eta/30*10)/10,W+': машина карточкасида соф фойда, қопланиш (ой) ва бекор кунлар '+JSON.stringify(q));}
-  // v252: ҳамма тугма ва ёзувлар иккала режимда ўқиладими (контраст), фақат ҳисобот
+  // v252: ҳамма тугма ва ёзувлар иккала режимда ўқилади (контраст 4.5, катта ёзув 3)
   if(W===390){const R0=[];for(const th of ['light','dark'])for(const[pg,hv]of [['home','all'],['home','apt'],['home','car'],['vehicles',''],['drivers',''],['money',''],['reports',''],['menu',''],['car',''],['drv','']]){await go(pg==='car'||pg==='drv'?'home':pg);
    const r=await p.evaluate(([th,pg,hv])=>{if(!document.getElementById('notr')){const z=document.createElement('style');z.id='notr';z.textContent='*,*::before,*::after{transition:none!important;animation:none!important}';document.head.appendChild(z)}document.documentElement.dataset.theme=th;if(pg==='home'){try{localStorage.setItem('rp-hmv',hv)}catch(e){}}
     const ro=list('rentals').find(x=>ropen(x)&&x.driver&&D.drivers[x.driver]&&D.vehicles[x.vehicle]);if(pg==='car'&&ro){page='vehicles';vsel=ro.vehicle}if(pg==='drv'&&ro){page='drivers';dsel=ro.driver}SECT={v:'all',d:'all'};render();
@@ -148,7 +148,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
      if(cr<(big?3:4.5))bad.push(cr.toFixed(1)+' '+e.tagName.toLowerCase()+'.'+String(e.className||'').split(' ')[0]+(e.closest('button')?'@btn':'')+' «'+e.textContent.trim().slice(0,24)+'» '+s.color+' / rgb('+[b.c.r,b.c.g,b.c.b].map(Math.round)+')')}
     document.documentElement.dataset.theme='light';try{localStorage.setItem('rp-hmv','all')}catch(e){}return[...new Set(bad)]},[th,pg,hv]);
    R0.push(th+' '+pg+(hv?':'+hv:'')+' '+r.length);console.log('CONTRAST '+th+' '+pg+(hv?':'+hv:'')+' n='+r.length+'\n  C '+r.slice(0,40).join('\n  C '))}
-   console.log('CONTRAST-SUM '+R0.join(' | '));await p.evaluate(()=>{const z=document.getElementById('notr');if(z)z.remove()});await go('home')}
+   console.log('CONTRAST-SUM '+R0.join(' | '));ok(R0.every(x=>/ 0$/.test(x)),W+': v252: ҳамма тугма ва ёзув кундузги ва тунги режимда ўқилади (10 саҳифа) '+R0.filter(x=>!/ 0$/.test(x)).join(', '));await p.evaluate(()=>{const z=document.getElementById('notr');if(z)z.remove()});await go('home')}
   // v251: ортиқча ва такрорий 10 та нарса олинди
   {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app'),T=()=>A.innerText;
     page='menu';vsel='';dsel='';render();const M=[...A.querySelectorAll('.grid .c[data-p]')].map(b=>b.dataset.p);r.menu=M.join(',');r.m=!M.some(k=>['vehicles','properties','zalog','invest','remind'].includes(k))&&M.includes('investors');

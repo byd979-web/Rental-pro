@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v251"></script>
+<script src="legacy/backend.js?v252"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -175,9 +175,9 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 @font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-:root{--bg:#f4f6fa;--card:#fff;--ink:#14213d;--mut:#66728a;--line:#e3e8f0;--navy:#122a54;--sky:#2f9be0;--g:#138a5b;--y:#b7791f;--r:#c9363e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1322;--card:#151f33;--ink:#e8edf7;--mut:#99a6bf;--line:#273450;--navy:#1d3a70;--g:#42c78f;--y:#e5ae4d;--r:#f4757c;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0c1322;--card:#151f33;--ink:#e8edf7;--mut:#99a6bf;--line:#273450;--navy:#1d3a70;--g:#42c78f;--y:#e5ae4d;--r:#f4757c;color-scheme:dark}
+:root{--bg:#eef4fc;--card:#fff;--ink:#0b1b33;--mut:#55627a;--line:#dbe5f2;--navy:#1d4fb8;--sky:#2f7fe0;--g:#1e7f45;--y:#9a5c08;--r:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1630;--card:#12244a;--ink:#eaf1ff;--mut:#a9b7d3;--line:#22355e;--navy:#1d4fb8;--g:#4ad08a;--y:#f0b34d;--r:#ff7b81;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1630;--card:#12244a;--ink:#eaf1ff;--mut:#a9b7d3;--line:#22355e;--navy:#1d4fb8;--g:#4ad08a;--y:#f0b34d;--r:#ff7b81;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Golos Text',system-ui,sans-serif}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
@@ -197,6 +197,8 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .drv-row>div:first-of-type{flex:1;min-width:0}.dphoto{width:150px!important;height:150px!important}
 .sec-bar{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 6px;margin:8px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sec-bar::-webkit-scrollbar{display:none}
+/* v252: ўқилиши: ҳамма ёзув фонга нисбатан аниқ (кундуз ва тун) */
+.rep-chips .pay-chip:not(.on){background:#ffffff1f!important;color:#fff!important;border-color:#ffffff40!important}.sec-tiles .sec-t small,.sec-tiles .sec-t b{color:inherit}.p .usd,button.p .usd,.on .usd{color:#dce8ff}html[data-theme=light] .hm-s i{color:#7a4d00;background:#f6e3b8}
 .hdc .hdc-w{top:4px;right:4px}.pay-m .plate{font-size:.72em;vertical-align:middle}.cl-dn{white-space:nowrap}
 .sec-tiles{gap:10px;padding:4px 1px 10px;scroll-snap-type:x proximity}.sec-tiles button.sec-t{position:relative;flex:0 0 112px;height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;text-align:left;white-space:normal;border:2px solid transparent;border-radius:16px;padding:10px;scroll-snap-align:start}.sec-tiles .sec-i{font-size:28px;line-height:1;margin-bottom:auto}.sec-tiles .sec-t b{font-size:13px;line-height:1.2}.sec-tiles .sec-t small{font-size:11px;font-weight:600;opacity:.8;line-height:1.2}.sec-tiles button.sec-t.on{border-color:#2563eb;background-clip:padding-box;outline:2px solid #2563eb33}.sec-n{position:absolute;top:6px;right:26px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center}.sec-tiles button.sec-t .hp{top:6px;right:6px;width:16px;height:16px;font-size:10px}.sec-tiles .t-am{background:#FAEEDA;color:#633806}.sec-tiles .t-co{background:#FAECE7;color:#712B13}.sec-tiles .t-gr{background:#EAF3DE;color:#27500A}.sec-tiles .t-te{background:#E1F5EE;color:#085041}.sec-tiles .t-bl{background:#E6F1FB;color:#0C447C}.sec-tiles .t-pi{background:#FBEAF0;color:#72243E}.sec-tiles .t-pu{background:#EEEDFE;color:#3C3489}.sec-tiles .t-gy{background:#EFEFEF;color:#444}.sec-tiles .t-re{background:#FCEBEB;color:#791F1F}.sec-tiles button.sec-t.on.t-am,.sec-tiles button.sec-t.on{color:inherit}
 .sec-bar button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
@@ -6409,7 +6411,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v251"></script>
+<script src="r/rp-react.js?v252"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
