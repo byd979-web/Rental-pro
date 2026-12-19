@@ -151,10 +151,10 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    console.log('CONTRAST-SUM '+R0.join(' | '));ok(R0.every(x=>/ 0$/.test(x)),W+': v252: ҳамма тугма ва ёзув кундузги ва тунги режимда ўқилади (10 саҳифа) '+R0.filter(x=>!/ 0$/.test(x)).join(', '));await p.evaluate(()=>{const z=document.getElementById('notr');if(z)z.remove()});await go('home')}
   // v253: 01 B 497 GD учун чизилган расм (cars/01B497GD.jpg) машина карточкаси, рўйхат ва бош саҳифада; ҳақиқий расмлар ўчмайди
   {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app');const v=list('vehicles').find(x=>!x.void);if(!v)return{skip:1};const old=D.vehicles[v.id].plate;D.vehicles[v.id].plate='01 B 497 GD';
-    r.img=vImg(v.id,'x').includes('cars/01B497GD.jpg');page='vehicles';vsel=v.id;render();await new Promise(z=>setTimeout(z,400));const hi=A.querySelector('.cv-hero img.cv-img');r.card=!!hi&&hi.getAttribute('src')==='cars/01B497GD.jpg'&&hi.offsetParent!==null&&hi.getBoundingClientRect().width>60;
-    vsel='';page='carlist';render();r.list=!!A.querySelector('img[src="cars/01B497GD.jpg"]')||!A.querySelector('[data-vopen]');
-    D.vehicles[v.id].plate=old;r.back=!vImg(v.id,'x').includes('cars/01B497GD.jpg');page='home';vsel='';render();return r});
-   const ld=await p.evaluate(async()=>{const im=new Image();im.src='cars/01B497GD.jpg';try{await im.decode();return im.naturalWidth}catch(e){return 0}});
+    r.img=vImg(v.id,'x').includes('cars/01B497GD-stk.webp');page='vehicles';vsel=v.id;render();await new Promise(z=>setTimeout(z,400));const hi=A.querySelector('.cv-hero img.cv-img');r.card=!!hi&&hi.getAttribute('src')==='cars/01B497GD-stk.webp'&&hi.offsetParent!==null&&hi.getBoundingClientRect().width>60;
+    vsel='';page='carlist';render();r.list=!!A.querySelector('img[src="cars/01B497GD-stk.webp"]')||!A.querySelector('[data-vopen]');
+    D.vehicles[v.id].plate=old;r.back=!vImg(v.id,'x').includes('cars/01B497GD-stk.webp');page='home';vsel='';render();return r});
+   const ld=await p.evaluate(async()=>{const im=new Image();im.src='cars/01B497GD-stk.webp';try{await im.decode();return im.naturalWidth}catch(e){return 0}});
    ok(q.skip||(q.img&&q.card&&q.list&&q.back&&ld>500),W+': v253: 497 машинасининг чизилган расми карточкада ва рўйхатда, бошқа машиналар ўзгармади '+JSON.stringify([q,ld]));}
   // v251: ортиқча ва такрорий 10 та нарса олинди
   {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app'),T=()=>A.innerText;

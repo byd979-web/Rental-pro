@@ -1193,8 +1193,7 @@ function hmCar() {
   const nz = (t) => String(t || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
   const v = Object.values(D.vehicles || {}).find((x) => !x.void && nz(x.plate) === HM_PLATE);
   const p = v ? vpic(v.id) : null;
-  const hk = p ? "c:" + p.asset : HM_CAR ? "u:" + HM_CAR : "", hs = hk && STK[hk];
-  if (hk && !hs) stkWantC(hk);
+  const hs = HM_CAR && VSTK[HM_CAR];
   const im = hs ? '<img src="'.concat(hs, '" alt="BYD Song Plus" class="hm-car stk">') : p ? '<img src="'.concat(B(p.asset), '" alt="BYD Song Plus" class="hm-car">') : HM_CAR ? '<img src="'.concat(HM_CAR, '" alt="BYD Song Plus" class="hm-car">') : '<span class="hm-car hm-carsvg">'.concat(HM_CARSVG, "</span>");
   return '<button type="button" class="hm-carbtn" data-p="carlist" aria-label="\u04B2\u0430\u043C\u043C\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440">'.concat(im, "</button>");
 }
@@ -3134,61 +3133,6 @@ async function stkModel() {
   stkSeg = await ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: base2 + "selfie_segmenter.tflite", delegate: "CPU" }, runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false });
   return stkSeg;
 }
-let stkSegC = null;
-async function stkModelCar() {
-  if (stkSegC) return stkSegC;
-  const base2 = new URL("vendor/mp/", location.href).href;
-  const { FilesetResolver, ImageSegmenter } = await Promise.resolve().then(() => __toESM(require(base2 + "vision_bundle.mjs")));
-  const fs = await FilesetResolver.forVisionTasks(base2 + "wasm");
-  stkSegC = await ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: base2 + "deeplab_v3.tflite", delegate: "CPU" }, runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false });
-  return stkSegC;
-}
-async function stkCutCar(img, seg) {
-  const M = 640, k = Math.min(1, M / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), w = Math.max(1, Math.round((img.naturalWidth || img.width) * k)), h = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const x = c.getContext("2d", { willReadFrequently: true });
-  x.drawImage(img, 0, 0, w, h);
-  const res = seg.segment(c), ms = res.confidenceMasks || [];
-  if (ms.length < 8) {
-    ms.forEach((q2) => q2.close && q2.close());
-    return null;
-  }
-  const A = ms[7].getAsFloat32Array(), Bs = ms[6].getAsFloat32Array(), mw = ms[7].width, mh = ms[7].height;
-  const at = (px, py) => {
-    const i = Math.min(mh - 1, Math.floor(py * mh / h)) * mw + Math.min(mw - 1, Math.floor(px * mw / w));
-    return Math.max(A[i], Bs[i]);
-  };
-  const D_ = x.getImageData(0, 0, w, h), p = D_.data;
-  let n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
-  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
-    const v = at(xx, yy), al = v <= 0.3 ? 0 : v >= 0.6 ? 255 : Math.round((v - 0.3) / 0.3 * 255);
-    p[(yy * w + xx) * 4 + 3] = al;
-    if (al > 127) {
-      n++;
-      if (xx < x0) x0 = xx;
-      if (xx > x1) x1 = xx;
-      if (yy < y0) y0 = yy;
-      if (yy > y1) y1 = yy;
-    }
-  }
-  ms.forEach((q2) => q2.close && q2.close());
-  const f = n / (w * h);
-  if (f < 0.04 || f > 0.92) return null;
-  x.putImageData(D_, 0, 0);
-  const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.03), cx = Math.max(0, x0 - pad), cy = Math.max(0, y0 - pad), cw = Math.min(w, x1 + pad + 1) - cx, ch = Math.min(h, y1 + pad + 1) - cy;
-  const S = 480, s = Math.min(1, S / Math.max(cw, ch)), o = document.createElement("canvas");
-  o.width = Math.max(1, Math.round(cw * s));
-  o.height = Math.max(1, Math.round(ch * s));
-  o.getContext("2d").drawImage(c, cx, cy, cw, ch, 0, 0, o.width, o.height);
-  return o.toDataURL("image/png");
-}
-function stkWantC(key) {
-  if (!key || STK[key] || STKF[key] || stkQ.includes(key) || !window.indexedDB || navigator.webdriver && !window.STK_TEST) return;
-  stkQ.push(key);
-  setTimeout(stkRun, 1500);
-}
 const stkImg = (src) => new Promise((ok, no) => {
   const i = new Image();
   i.onload = () => ok(i);
@@ -3271,13 +3215,13 @@ async function stkRun() {
     while (stkQ.length) {
       const id = stkQ.shift();
       try {
-        const car = /^[cu]:/.test(id), src = id.startsWith("u:") ? id.slice(2) : await window.assetData(car ? id.slice(2) : id);
+        const src = await window.assetData(id);
         if (!src) {
           STKF[id] = 1;
           continue;
         }
         const im = await stkImg(src);
-        const out = stkPre(im) || (car ? await stkCutCar(im, await stkModelCar()) : await stkCut(im, await stkModel()));
+        const out = stkPre(im) || await stkCut(im, await stkModel());
         if (out) {
           STK[id] = out;
           stkPut(id, out);
@@ -3352,6 +3296,7 @@ function e3dDom(root) {
   }
 }
 const VDISP = { "01B497GD": "cars/01B497GD.jpg" };
+const VSTK = { "cars/01B497GD.jpg": "cars/01B497GD-stk.webp", "car979.jpg": "cars/car979-stk.webp" };
 const vDisp = (vid) => {
   const v = vid && D.vehicles && D.vehicles[vid];
   if (!v || v.void) return null;
@@ -3359,11 +3304,10 @@ const vDisp = (vid) => {
   return VDISP[k] || null;
 };
 const vPicI = (vid) => {
-  const dp = vDisp(vid), ph = !dp && vid ? vpic(vid) : null, key = dp ? "u:" + dp : ph ? "c:" + ph.asset : "";
-  if (!key) return null;
-  if (STK[key]) return { src: STK[key], stk: 1, zoom: key };
-  stkWantC(key);
-  return { src: dp || B(ph.asset), zoom: key };
+  const dp = vDisp(vid);
+  if (dp) return VSTK[dp] ? { src: VSTK[dp], stk: 1, zoom: "u:" + dp } : { src: dp, zoom: "u:" + dp };
+  const ph = vid ? vpic(vid) : null;
+  return ph ? { src: B(ph.asset), zoom: "c:" + ph.asset } : null;
 };
 const vImg = (vid, cls) => {
   const i = vPicI(vid);

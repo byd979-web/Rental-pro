@@ -49,7 +49,7 @@ jobs:
         if: startsWith(github.ref_name, 'design')
       - run: for w in 360 393; do for f in 1 1.3; do W=$w FZ=$f TH=light,dark P497=a node tests/shot.js home@all home@apt home@car vehicles:a drivers#d1 carlist money reports menu objects; done; done
         if: startsWith(github.ref_name, 'tiles') && !startsWith(github.ref_name, 'tiles-stk')
-      - run: W=393 TH=light,dark P497=a STK=1 node tests/shot.js home@car vehicles:a carlist
+      - run: W=393 TH=light,dark P497=a node tests/shot.js home@car vehicles:a home@all
         if: startsWith(github.ref_name, 'tiles-stk')
       - name: Расмларни shots шохобчасига сақлаш
         run: |
