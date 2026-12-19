@@ -19,8 +19,18 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
  for(const theme of TH){const p=await b.newPage({viewport:{width:W,height:W>600?900:844},deviceScaleFactor:W>600?1:2,colorScheme:theme});
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
-  for(const a of process.argv.slice(2)){const [page,vsel]=a.split(':');
+  for(const a of process.argv.slice(2)){let [page,vsel]=a.split(':');let hv='',ds='';if(page.includes('@'))[page,hv]=page.split('@');if(page.includes('#'))[page,ds]=page.split('#');
    await p.evaluate(([DATA,pg,vs,theme,pf])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';page=pg;if(vs)vsel=vs;if(pf)window.PROF=JSON.parse(pf);render()},[DATA,page,vsel||'',theme,process.env.PF||'']);
-   await p.waitForTimeout(600);await p.screenshot({path:path.join(ROOT,'shots',`${a.replace(':','-')}-${theme}${W>600?'-w'+W:''}.png`),fullPage:true});}
+   // v255: бош саҳифа кўриниши (@all/@apt/@car), ҳайдовчи (#d1), 497 рақами (P497=машина id), катта шрифт (FZ=1.3)
+   await p.evaluate(([hv,ds,p497])=>{if(p497&&D.vehicles[p497])D.vehicles[p497].plate='01 B 497 GD';try{if(hv)localStorage.setItem('rp-hmv',hv)}catch(e){}if(ds){dsel=ds}render()},[hv,ds,process.env.P497||'']);
+   await p.waitForTimeout(500);
+   const fz=+process.env.FZ||1;if(fz!==1)await p.evaluate(fz=>{const E=[...document.querySelectorAll('#app *,#nav *')],F=E.map(e=>parseFloat(getComputedStyle(e).fontSize));E.forEach((e,i)=>{e.style.fontSize=(F[i]*fz)+'px'})},fz);
+   await p.waitForTimeout(200);
+   const ov=await p.evaluate(()=>{const bad=[];const w=document.createTreeWalker(document.querySelector('#app'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const el=n.parentElement;if(!el||el.offsetParent===null)continue;const box=el.closest('button,.hm-t,.cv-t,.nh-t,.sec-t,.c,label');if(!box)continue;const r=document.createRange();r.selectNodeContents(n);const t=r.getBoundingClientRect(),b=box.getBoundingClientRect();if(!t.width)continue;
+     // ўзи «...» билан қисқарадиган ёзув чиқиб кетган ҳисобланмайди
+     let ell=false;for(let x=el;x&&x!==box.parentElement;x=x.parentElement){const s=getComputedStyle(x);if(s.textOverflow==='ellipsis'&&s.overflowX!=='visible'){ell=true;break}}if(ell)continue;const B=b;
+     if(t.right>B.right+1.5||t.left<B.left-1.5||t.bottom>B.bottom+1.5)bad.push((box.className||box.tagName).toString().split(' ')[0]+' «'+n.textContent.trim().slice(0,28)+'» +'+Math.round(Math.max(t.right-B.right,B.left-t.left,t.bottom-B.bottom))+'px')}return[...new Set(bad)]});
+   const nm=`${a.replace(/[:@#]/g,'-')}-${theme}-w${W}${fz!==1?'-fz'+fz:''}`;console.log('OVERFLOW '+nm+' n='+ov.length+(ov.length?'\n  '+ov.slice(0,30).join('\n  '):''));
+   await p.screenshot({path:path.join(ROOT,'shots',nm+'.png'),fullPage:true});}
   await p.close();}
  await b.close();srv.close();console.log('ok',fs.readdirSync(path.join(ROOT,'shots')).join(' '));})();

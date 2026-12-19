@@ -150,8 +150,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    R0.push(th+' '+pg+(hv?':'+hv:'')+' '+r.length);console.log('CONTRAST '+th+' '+pg+(hv?':'+hv:'')+' n='+r.length+'\n  C '+r.slice(0,40).join('\n  C '))}
    console.log('CONTRAST-SUM '+R0.join(' | '));ok(R0.every(x=>/ 0$/.test(x)),W+': v252: ҳамма тугма ва ёзув кундузги ва тунги режимда ўқилади (10 саҳифа) '+R0.filter(x=>!/ 0$/.test(x)).join(', '));await p.evaluate(()=>{const z=document.getElementById('notr');if(z)z.remove()});await go('home')}
   // v253: 01 B 497 GD учун чизилган расм (cars/01B497GD.jpg) машина карточкаси, рўйхат ва бош саҳифада; ҳақиқий расмлар ўчмайди
-  {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app');const v=list('vehicles').find(x=>!x.void);if(!v)return{skip:1};const old=D.vehicles[v.id].plate;D.vehicles[v.id].plate='01 B 497 GD';
-    r.img=vImg(v.id,'x').includes('cars/01B497GD.jpg');page='vehicles';vsel=v.id;render();r.card=!!A.querySelector('img.carimg[src="cars/01B497GD.jpg"]');
+  {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app');const v=list('vehicles').find(x=>!x.void);if(!v)return{skip:1};const old=D.vehicles[v.id].plate;D.vehicles[v.id].plate='01 B 497 GD';
+    r.img=vImg(v.id,'x').includes('cars/01B497GD.jpg');page='vehicles';vsel=v.id;render();await new Promise(z=>setTimeout(z,400));const hi=A.querySelector('.cv-hero img.cv-img');r.card=!!hi&&hi.getAttribute('src')==='cars/01B497GD.jpg'&&hi.offsetParent!==null&&hi.getBoundingClientRect().width>60;
     vsel='';page='carlist';render();r.list=!!A.querySelector('img[src="cars/01B497GD.jpg"]')||!A.querySelector('[data-vopen]');
     D.vehicles[v.id].plate=old;r.back=!vImg(v.id,'x').includes('cars/01B497GD.jpg');page='home';vsel='';render();return r});
    const ld=await p.evaluate(async()=>{const im=new Image();im.src='cars/01B497GD.jpg';try{await im.decode();return im.naturalWidth}catch(e){return 0}});

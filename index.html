@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v254"></script>
+<script src="backend.js?v255"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1350,7 +1350,7 @@ function carTop(v,R,photos){
  const c=R.find(ropen),dp=c?depSom(c,today):0,day=c?.daily||+v.price||0,st=c?'Ижарада':(v.status||'Бўш'),ph=photos&&photos[0];
  const tile=(cl,ic,l,val,go)=>`<button type="button" class="cv-t ${cl}" ${go}><small>${ic} ${l}</small><b>${val}</b></button>`;
  const cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null;
- return `<section class="cv-hero"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span><div class="cv-pair">${ph?`<img class="cv-img" src="${B(ph.asset)}" alt="">`:'<div class="cv-img cv-ph">🚗</div>'}<div class="cv-drv">${c?`${cd?`<button type="button" class="cv-dbtn" data-dopen="${esc(cd.id)}">${dImg(cd,'cv-dav')}</button>`:`<span class="cv-dav drv-ini">${esc(String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`}${cd?`<button type="button" class="cv-dbtn cv-dname" data-dopen="${esc(cd.id)}">${esc(cd.name)}</button>`:`<b>${esc(c.tenant||'—')}</b>`}<small>Ҳайдовчи · ${esc(fdt(rstart(c)))} дан</small>`:'<span class="cv-dav cv-free">—</span><b>Бўш</b><small>Ҳозир ҳайдовчи йўқ</small>'}</div></div><h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div>${lastLine(v)}${remChips(remOf('v',v.id))}</section><div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
+ return `<section class="cv-hero"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span><div class="cv-pair">${vDisp(v.id)||ph?`<img class="cv-img" src="${vDisp(v.id)||B(ph.asset)}" alt="">`:'<div class="cv-img cv-ph">🚗</div>'}<div class="cv-drv">${c?`${cd?`<button type="button" class="cv-dbtn" data-dopen="${esc(cd.id)}">${dImg(cd,'cv-dav')}</button>`:`<span class="cv-dav drv-ini">${esc(String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`}${cd?`<button type="button" class="cv-dbtn cv-dname" data-dopen="${esc(cd.id)}">${esc(cd.name)}</button>`:`<b>${esc(c.tenant||'—')}</b>`}<small>Ҳайдовчи · ${esc(fdt(rstart(c)))} дан</small>`:'<span class="cv-dav cv-free">—</span><b>Бўш</b><small>Ҳозир ҳайдовчи йўқ</small>'}</div></div><h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div>${lastLine(v)}${remChips(remOf('v',v.id))}</section><div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
 }
 // carTop маълумоти React учун (cartop экрани). Кўриниш carTop билан бир хил бўлиши тестда текширилади.
 const htx=h=>{if(!h)return'';const e=document.createElement('div');e.innerHTML=h;return e.textContent};
@@ -1360,7 +1360,7 @@ function cvTopData(v,R,photos){
  const cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,av=cd?dPicI(cd):null,h=carColor(v.color);
  const m=vkm(v),b=+v.buyKm||0;
  const T=(cl,ic,l,val,gk,gv,lkm='')=>({cl,ic,l,val,lkm,gk,gv});
- return{st:String(st).toUpperCase(),on:!!c,img:ph?B(ph.asset):'',rented:!!c,
+ return{st:String(st).toUpperCase(),on:!!c,img:vDisp(v.id)||(ph?B(ph.asset):''),rented:!!c,
   drv:cd?{id:cd.id,av:av?{src:av.src,stk:!!av.stk,zoom:av.stk?String(av.zoom):''}:null,ini:dIni(cd),name:cd.name||''}:null,
   tenantIni:c?String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?':'',tenant:c?String(c.tenant||''):'',since:c?fdt(rstart(c)):'',
   sw:h?{bg:h,title:String(v.color)}:null,title:String(v.plate?v.name:vname(vsel)),plate:String(v.plate||''),owner:ownerShort(v),
@@ -2689,7 +2689,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v250"></script>
-<script src="r/rp-react.js?v254"></script>
+<script src="r/rp-react.js?v255"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
