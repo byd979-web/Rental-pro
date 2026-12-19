@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v253"></script>
+<script src="backend.js?v254"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -96,7 +96,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .nh-sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 8px 8px}.nh-sh{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:8px 4px}.nh-sh b{font-size:16px;color:var(--ink)}.nh-sh span{color:var(--navy);font-weight:800;font-size:14px}
 :root[data-theme=dark] .nh-sh span{color:#85b7eb}
 .nh-row{display:flex;align-items:center;gap:8px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:6px}.nh-car{flex:none;width:76px;height:50px;border-radius:10px;object-fit:cover;background:var(--line)}.nh-car.vimg-ph{display:grid;place-items:center;font-size:26px}
-.nh-rm{flex:1;min-width:0;display:flex;flex-direction:column}.nh-rm b{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-rm .plate b{color:#000}.nh-tx small,.nh-tx em{color:inherit}.nh-rm small{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-rm{flex:1;min-width:0;display:flex;flex-direction:column}.nh-rm b{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-rm .plate b{color:#000}.nh-hico{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg);border-radius:12px}.nh-tx small,.nh-tx em{color:inherit}.nh-rm small{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nh-bd{flex:none;max-width:42%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;border-radius:12px;padding:6px 8px}.nh-bd b{font-size:13px}.nh-bd small{font-size:12px;font-weight:700}.nh-bd em{font-style:normal;font-size:11.5px;font-weight:600;opacity:.9}
 .nh-bd.g{background:#eaf3de;color:#27500a}.nh-bd.r{background:#fcebeb;color:#791f1f}:root[data-theme=dark] .nh-bd.g{background:#27500a;color:#eaf3de}:root[data-theme=dark] .nh-bd.r{background:#791f1f;color:#fcebeb}
 .nh-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -916,11 +916,19 @@ const HMV=['all','apt','car'],HMVT={all:'Умумий',apt:'🏢 Квартир�
 const hmv=()=>{try{const v=localStorage.getItem('rp-hmv');return HMV.includes(v)?v:'all'}catch(e){return 'all'}};
 const hmVw=v=>`<div class="hm-vw" role="tablist">${HMV.map(k=>`<button type="button" role="tab" data-hmv="${k}" class="${k===v?'on':''}" aria-selected="${k===v}">${HMVT[k]}</button>`).join('')}</div>`;
 function hmSet(v,dir){try{localStorage.setItem('rp-hmv',v)}catch(e){}render();scrollTo(0,0);const a=document.querySelector('#app .hm-view');if(a&&dir)a.classList.add(dir>0?'hm-in-r':'hm-in-l')}
-function hmApt(d){const {P,C,M,busy,S,late,soon,aC}=d,inc=sum(M.filter(o=>isIn(o)&&(o.contract||o.property))),debt=S.reduce((s,x)=>s+x.debt,0);
- const L=[{p:'properties',cls:'hm-b',sm:'🏢 Квартиралар',b:`${P.length} та уй`,i:`${busy} та ижарада ›`},{p:'money',cls:'hm-gr',sm:'💰 Ойлик тушум',b:`${num(inc)} сўм`,i:'Бу ой ›'},{p:'hs_late',cls:debt?'hm-rd':'hm-pu',sm:'⏰ Қарз',b:`${num(debt)} сўм`,i:(late.length?late.length+' та кечикди':'Кечикиш йўқ')+' ›'},{p:'hs_soon',cls:'hm-go',sm:'📅 Яқин тўловлар',b:soon.length+' та',i:(soon[0]?soon[0].next.slice(8,10)+'.'+soon[0].next.slice(5,7)+' дан':'Йўқ')+' ›'}];
- return `<section class="hm-head">${hmLogo(D.settings.brand?.name||'Rental Pro')}${hmTiles(d,L)}</section><h2 class="hm-vh">Ижарадаги квартиралар</h2>${homeTop({oR:[],aC,only:'list'})}${hmBtns('hm-qa',[{cls:'hm-b',k:'p',v:'properties',t:'🏢 Квартиралар'},{cls:'hm-go',k:'p',v:'contracts',t:'📄 Шартномалар'},{cls:'hm-gr',k:'p',v:'utility',t:'💡 Коммунал'},{cls:'hm-pu',k:'p',v:'money',t:'💳 Тўловлар'}])}`}
+// v254: «🏢 Квартиралар» бош саҳифаси янги дизайнда (машиналар каби). Ҳисоблар ўзгармайди, ҳамма плитка ва қатор босилади.
+function hmApt(d){const {P,S,late,soon}=d,R=nhMonths(o=>!!(o.contract||o.property)),inc=R[5].v,pct=nhPct(inc,R[4].v);
+ const A=S.filter(x=>active(x.c)).sort((a,b)=>(b.debt>0)-(a.debt>0)||b.debt-a.debt||String(pname(a.c.property)).localeCompare(String(pname(b.c.property))));
+ const busy=P.filter(p=>A.some(x=>x.c.property===p.id)).length,paid=A.filter(x=>x.debt<=0).length,owe=A.length-paid,t=A.length||1,pp=Math.round(paid/t*100),po=A.length?100-pp:0,debt=S.reduce((a,x)=>a+x.debt,0);
+ const dm=x=>x?esc(x.slice(8,10)+'.'+x.slice(5,7)):'';
+ const rows=A.map(x=>{const c=x.c;return `<button type="button" class="nh-row" data-hopen="${esc(c.id)}"><span class="nh-car nh-hico">🏢</span><span class="nh-rm"><b>${esc(pname(c.property))}</b><small>👤 ${esc(c.tenant||'—')}</small>${c.phone?`<small>📞 ${esc(c.phone)}</small>`:''}</span><span class="nh-bd ${x.debt>0?'r':'g'}">${x.debt>0?`<b>❗ Қарздор</b><small>${x.days?x.days+' кун · ':''}${num(x.debt)}</small>`:`<b>✅ Тўланган</b><small>${x.next?'кейингиси '+dm(x.next):'—'}</small>`}<em>${c.rent?num(c.rent)+' / ой':''}</em></span></button>`}).join('')||empty('Ҳозир ижарада квартира йўқ.');
+ return `<section class="nh">${nhHead('Квартира ижараси','properties')}<div class="nh-ban"><button type="button" class="nh-bt" data-p="money"><small>Квартиралардан тушум · бу ой</small><b>${num(inc)}</b><small>сўм</small>${nhPctH(pct)}</button><button type="button" class="hm-carbtn" data-p="properties" aria-label="Квартиралар"><img class="hm-car" src="hm-house.png" alt=""></button></div>
+ <div class="nh-g">${nhTile('c-b','🏢','Квартиралар',P.length+' та',busy+' та ижарада','data-p="properties"')}${nhTile('c-g','👥','Ижарачилар',A.length+' та','','data-p="contracts"')}${nhTile('c-b','📅','Яқин тўловлар',soon.length+' та',soon[0]?dm(soon[0].next)+' дан':'','data-p="hs_soon"')}${nhTile('c-g','✅','Тўлаган',paid+' та',pp+'% '+nhRing(pp),'data-p="contracts"')}${nhTile('c-r','❗','Қарздорлар',owe+' та',po+'% '+nhRing(po),'data-p="hs_late"')}${nhTile('c-y','💰','Умумий қарз',num(debt),'сўм','data-p="hs_late"')}</div>
+ <div class="nh-sec"><button type="button" class="nh-sh" data-p="contracts"><b>🏢 Квартиралар ва ижарачилар</b><span>Барчаси ›</span></button>${rows}</div>
+ <div class="nh-g2"><button type="button" class="nh-st" data-p="reports"><small>📊 Ойлик статистика</small><b>${num(inc)} <i>сўм</i></b>${nhPctH(pct)}${nhChart(R)}</button><div class="nh-qa"><small>⚡ Тез амаллар</small><div><button type="button" data-goform="contracts:contracts">📄 Янги шартнома</button><button type="button" data-goform="money:in">💵 Тўлов қабул қилиш</button><button type="button" data-p="utility">💡 Коммунал</button><button type="button" data-p="calendar">📅 Календарь</button></div></div></div></section>`}
+
 // v253: бош саҳифа «🚗 Машиналар» кўриниши янги дизайнда (намуна расм бўйича). Ҳамма плитка ва қатор босилади. Ҳисоблар ўзгармайди.
-function nhHead(sub){const me=profMe(),n=remAll().length;return `<div class="nh-top"><button type="button" class="nh-brand" data-p="carlist"><img class="nh-emb" src="rent-manzil-emblem.png" alt="" width="42" height="46"><span><b>Rental <i>Pro</i></b><small>${esc(sub)}</small></span></button><button type="button" class="nh-bell" data-p="remind" aria-label="Эслатмалар">🔔${n?`<i>${n}</i>`:''}</button>${me?`<button type="button" class="nh-me" data-p="profile">${profAv(me,'nh-av')}</button>`:''}</div>`}
+function nhHead(sub,go='carlist'){const me=profMe(),n=remAll().length;return `<div class="nh-top"><button type="button" class="nh-brand" data-p="${go}"><img class="nh-emb" src="rent-manzil-emblem.png" alt="" width="42" height="46"><span><b>Rental <i>Pro</i></b><small>${esc(sub)}</small></span></button><button type="button" class="nh-bell" data-p="remind" aria-label="Эслатмалар">🔔${n?`<i>${n}</i>`:''}</button>${me?`<button type="button" class="nh-me" data-p="profile">${profAv(me,'nh-av')}</button>`:''}</div>`}
 function nhMonths(f){const O=ops(),R=[];for(let i=5;i>=0;i--){const d=new Date(ym+'-15T00:00:00');d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);R.push({k,v:sum(O.filter(o=>o.date.startsWith(k)&&isIn(o)&&f(o)))})}return R}
 function nhChart(R){const mx=Math.max(1,...R.map(x=>x.v)),pt=R.map((x,i)=>[8+i*(184/5),52-Math.round(x.v/mx*44)]);return `<svg class="nh-ch" viewBox="0 0 200 60" aria-hidden="true"><polyline points="${pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('')}</svg>`}
 const nhPct=(a,b)=>b?Math.round((a-b)/b*100):null;
@@ -2681,7 +2689,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v250"></script>
-<script src="r/rp-react.js?v253"></script>
+<script src="r/rp-react.js?v254"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
