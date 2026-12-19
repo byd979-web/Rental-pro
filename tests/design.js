@@ -396,13 +396,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const rpg=await p.evaluate(()=>({page,n:document.querySelectorAll('.hrm-box .hrm').length,want:remAll().length}));
   ok(rpg.page==='remind'&&rpg.n===rpg.want,W+': «📋 Ҳужжат муддатлари» тугмаси ўз саҳифасини очади, '+rpg.n+' та эслатма');
   for(const [pg,sel] of [['vehicles','v'],['drivers','d']]){
-   await go(pg);await p.evaluate(sel=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]);if(sel==='v')vsel=r.vehicle;else dsel=r.driver;render();scrollTo(0,0)},sel);
-   const sb=await p.evaluate(()=>{const b=[...document.querySelectorAll('#app .sec-bar [data-sect]')];return {n:b.length,keys:b.map(x=>x.dataset.sect),hidden:document.querySelectorAll('#app .sec-off').length}});
+   await go(pg);await p.evaluate(sel=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]);if(sel==='v')vsel=r.vehicle;else dsel=r.driver;SECT={v:'',d:''};render();scrollTo(0,0)},sel);
+   const sb=await p.evaluate(()=>{const b=[...document.querySelectorAll('#app .sec-bar [data-sect]')];return {n:b.length,keys:b.map(x=>x.dataset.sect),hidden:document.querySelectorAll('#app .sec-off').length,all:document.querySelectorAll('#app [data-sec]').length}});
    const k=sb.keys.find(x=>x!=='all');let fl={one:false,back:false};
    if(k){await p.$eval(`#app .sec-bar [data-sect="${k}"]`,e=>e.click());await p.waitForTimeout(80);
     fl.one=await p.evaluate(k=>{const S=[...document.querySelectorAll('#app [data-sec]')];return S.some(x=>x.classList.contains('sec-off'))&&S.filter(x=>!x.classList.contains('sec-off')).every(x=>x.dataset.sec===k)},k);
-    await p.$eval('#app .sec-bar [data-sect="all"]',e=>e.click());await p.waitForTimeout(80);fl.back=await p.evaluate(()=>!document.querySelector('#app .sec-off'))}
-   ok(sb.n>=3&&sb.hidden===0&&fl.one&&fl.back,W+': '+(sel==='v'?'машина':'ҳайдовчи')+' карточкасида бўлим тугмалари ('+sb.keys.join(', ')+'), босилганда фақат шу бўлим, «Ҳаммаси» ҳаммасини қайтаради');
+    await p.$eval(`#app .sec-bar [data-sect="${k}"]`,e=>e.click());await p.waitForTimeout(80);fl.back=await p.evaluate(()=>[...document.querySelectorAll('#app [data-sec]')].every(x=>x.classList.contains('sec-off')))}
+   ok(sb.n>=3&&sb.all>0&&sb.hidden===sb.all&&fl.one&&fl.back,W+': '+(sel==='v'?'машина':'ҳайдовчи')+' карточкасида бўлим плиткалари ('+sb.keys.join(', ')+'), бошида ёпиқ, босилганда фақат шу бўлим, яна босилса ёпилади '+JSON.stringify(sb));
   }
   await go('home');const t3=await p.evaluate(()=>[...document.querySelectorAll('.hm-top3 [data-goform]')].map(b=>b.dataset.goform));
   let t3ok=t3.length===3;
