@@ -2050,15 +2050,6 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matche
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')setTimeout(pickDone,0)},true);
 document.addEventListener('cancel',e=>{const t=e.target;if(t&&t.type==='file')pickDone()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)setTimeout(()=>{if(pickAt&&Date.now()-pickAt>4000)pickDone()},4000)});
-// v250: телефоннинг ўз «орқага» тугмаси ва Telegram тепасидаги «‹» белгиси олдинги саҳифага қайтаради («Орқага» тугмалари олиб ташланди)
-let navCur='',navN=0;try{history.scrollRestoration='manual'}catch(e){}
-const navKey=()=>JSON.stringify([page,sel,dsel,vsel,asel,doc?1:0,actNew?JSON.stringify(actNew):'']);
-const navRoot=()=>page==='home'&&!sel&&!dsel&&!vsel&&!asel&&!actNew&&!doc;
-function tgBack(){try{const B=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData&&Telegram.WebApp.BackButton;if(!B)return;if(!tgBack.on){B.onClick(navBack);tgBack.on=1}navRoot()?B.hide():B.show()}catch(e){}}
-function navSync(){if(!ready)return;const k=navKey();if(k===navCur)return;const st={rp:1,page,sel,dsel,vsel,asel,actNew,doc:!!doc,n:navCur?navN+1:0};
- try{if(!navCur)history.replaceState(st,'');else history.pushState(st,'')}catch(e){}navN=st.n;navCur=k;tgBack()}
-function navBack(){if(navN>0)history.back();else{page='home';sel='';dsel='';vsel='';asel='';actNew=null;doc='';edit=null;fix='';render();scrollTo(0,0)}}
-addEventListener('popstate',e=>{const s=e.state;if(!s||!s.rp)return;page=s.page||'home';sel=s.sel||'';dsel=s.dsel||'';vsel=s.vsel||'';asel=s.asel||'';actNew=s.actNew||null;if(!s.doc)doc='';edit=null;fix='';armed='';navN=s.n||0;navCur=navKey();render();scrollTo(0,0);tgBack()});
 function render(){
  if(picking()){pickWait=true;return}
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
@@ -2073,7 +2064,6 @@ function render(){
  translate();
  try{plateify($('#app'))}catch(e){console.error(e)}
  try{secTabs()}catch(e){console.error(e)}
- try{navSync()}catch(e){console.error(e)}
  const f=edit&&$(`form[data-k="${edit.k}"]`);
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=D[edit.k][edit.id][el.name]??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name)}edit.filled=true}
  for(const[kk,x]of Object.entries(keep)){const j=kk.lastIndexOf('#'),k=kk.slice(0,j),g=document.querySelectorAll(`#app form[data-k="${k}"]`)[+kk.slice(j+1)-1];if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}}
@@ -2644,7 +2634,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="report.js?v138"></script>
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v138"></script>
+<script src="nav.js?v250"></script>
 <script src="r/rp-react.js?v250"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)

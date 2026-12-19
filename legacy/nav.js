@@ -1,6 +1,6 @@
 (() => {
-  const snap = () => JSON.stringify({ page, doc, sel, vsel, dsel });
-  const depth = () => page !== "home" || !!(doc || sel || vsel || dsel);
+  const snap = () => JSON.stringify({ page, doc, sel, vsel, dsel, asel, actNew });
+  const depth = () => page !== "home" || !!(doc || sel || vsel || dsel || asel || actNew);
   const tgw = window.Telegram && Telegram.WebApp, BB = tgw && tgw.BackButton;
   const ovOpen = () => {
     const a = document.getElementById("rcp"), b = document.getElementById("repov");
@@ -57,7 +57,10 @@
     applying = true;
     try {
       ({ page, doc, sel, vsel, dsel } = o);
+      asel = o.asel || "";
+      actNew = o.actNew || null;
       edit = null;
+      fix = "";
       last = s;
       window.render();
     } finally {

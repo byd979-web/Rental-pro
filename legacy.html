@@ -4480,74 +4480,6 @@ document.addEventListener("visibilitychange", () => {
     if (pickAt && Date.now() - pickAt > 4e3) pickDone();
   }, 4e3);
 });
-let navCur = "", navN = 0;
-try {
-  history.scrollRestoration = "manual";
-} catch (e) {
-}
-const navKey = () => JSON.stringify([page, sel, dsel, vsel, asel, doc ? 1 : 0, actNew ? JSON.stringify(actNew) : ""]);
-const navRoot = () => page === "home" && !sel && !dsel && !vsel && !asel && !actNew && !doc;
-function tgBack() {
-  try {
-    const B2 = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData && Telegram.WebApp.BackButton;
-    if (!B2) return;
-    if (!tgBack.on) {
-      B2.onClick(navBack);
-      tgBack.on = 1;
-    }
-    navRoot() ? B2.hide() : B2.show();
-  } catch (e) {
-  }
-}
-function navSync() {
-  if (!ready) return;
-  const k = navKey();
-  if (k === navCur) return;
-  const st = { rp: 1, page, sel, dsel, vsel, asel, actNew, doc: !!doc, n: navCur ? navN + 1 : 0 };
-  try {
-    if (!navCur) history.replaceState(st, "");
-    else history.pushState(st, "");
-  } catch (e) {
-  }
-  navN = st.n;
-  navCur = k;
-  tgBack();
-}
-function navBack() {
-  if (navN > 0) history.back();
-  else {
-    page = "home";
-    sel = "";
-    dsel = "";
-    vsel = "";
-    asel = "";
-    actNew = null;
-    doc = "";
-    edit = null;
-    fix = "";
-    render();
-    scrollTo(0, 0);
-  }
-}
-addEventListener("popstate", (e) => {
-  const s = e.state;
-  if (!s || !s.rp) return;
-  page = s.page || "home";
-  sel = s.sel || "";
-  dsel = s.dsel || "";
-  vsel = s.vsel || "";
-  asel = s.asel || "";
-  actNew = s.actNew || null;
-  if (!s.doc) doc = "";
-  edit = null;
-  fix = "";
-  armed = "";
-  navN = s.n || 0;
-  navCur = navKey();
-  render();
-  scrollTo(0, 0);
-  tgBack();
-});
 function render() {
   var _a, _b;
   if (picking()) {
@@ -4586,11 +4518,6 @@ function render() {
   }
   try {
     secTabs();
-  } catch (e) {
-    console.error(e);
-  }
-  try {
-    navSync();
   } catch (e) {
     console.error(e);
   }
@@ -6157,10 +6084,10 @@ document.addEventListener("submit", async (e) => {
     t = "ops";
     id = fix;
     if (ops().some((x) => x.id !== id && x.kind === o.kind && x.type === o.type && x.contract === o.contract && x.rental === o.rental && x.amount === v.amount && x.date === v.date && x.note === v.note)) return say("\u0411\u0443\u043D\u0434\u0430\u0439 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0451\u0437\u0438\u043B\u0433\u0430\u043D.");
-    const history2 = [...o.history || [], { amount: o.amount, date: o.date, method: o.method, note: o.note, changed: today }];
+    const history = [...o.history || [], { amount: o.amount, date: o.date, method: o.method, note: o.note, changed: today }];
     if ("capex" in v) v.capex = v.capex === "1";
     const same = v.amount === o.amount;
-    Object.assign(v, { ...o, ...v, history: history2 });
+    Object.assign(v, { ...o, ...v, history });
     if (!same) delete v.usd;
     if (v.date !== o.date) v.usdRate = RATES()[v.date] || 0;
   }
@@ -6477,7 +6404,7 @@ render();
 <script src="legacy/report.js?v138"></script>
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v138"></script>
+<script src="legacy/nav.js?v250"></script>
 <script src="r/rp-react.js?v250"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
