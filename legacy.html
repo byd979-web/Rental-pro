@@ -1907,7 +1907,7 @@ document.addEventListener("click", (e) => {
   const S = [...document.querySelectorAll('#app [data-sec="' + k + '"]')];
   for (const el of S) {
     const dt = el.matches("details") ? el : null;
-    if (dt && !dt.open && !dt.classList.contains("dfull")) dt.open = true;
+    if (dt && !dt.open && (dt.id === "exdet" || dt.id === "cvgps" || ["buy", "prof", "hist", "set", "dnotes", "dblack"].includes(dt.dataset.keep))) dt.open = true;
   }
   const f = S.find((el) => el.offsetParent !== null);
   if (f) {

@@ -994,7 +994,7 @@ function secTabs(){const app=$('#app');if(!app||doc)return;const cv=app.querySel
  if(edit){const f=app.querySelector(`form[data-k="${edit.k}"]`);if(f)secReveal(f)}
  if(fix)secReveal(app.querySelector('#exdet'))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sec-bar [data-sect]');if(!b||(e.target.closest&&e.target.closest('.hp')))return;const kind=$('#app .cv')?'v':'d',k=b.dataset.sect,nk=SECT[kind]===k?'':k;secApply(kind,nk);if(!nk)return;
- const S=[...document.querySelectorAll('#app [data-sec="'+k+'"]')];for(const el of S){const dt=el.matches('details')?el:null;if(dt&&!dt.open&&!dt.classList.contains('dfull'))dt.open=true}
+ const S=[...document.querySelectorAll('#app [data-sec="'+k+'"]')];for(const el of S){const dt=el.matches('details')?el:null;if(dt&&!dt.open&&(dt.id==='exdet'||dt.id==='cvgps'||['buy','prof','hist','set','dnotes','dblack'].includes(dt.dataset.keep)))dt.open=true}
  const f=S.find(el=>el.offsetParent!==null);if(f){const y=f.getBoundingClientRect().top;if(y<0||y>innerHeight*0.8)f.scrollIntoView({behavior:'smooth',block:'start'})}});
 {const _siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(...a){try{secReveal(this)}catch(e){}return _siv.apply(this,a)}}
 function plateify(root){if(!root||doc)return;const P=[...new Set(list('vehicles').map(v=>String(v.plate||'').toUpperCase().replace(/[^0-9A-Z]/g,'')).filter(c=>c.length>=6))].sort((a,b)=>b.length-a.length);if(!P.length)return;
