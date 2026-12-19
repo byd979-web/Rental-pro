@@ -3,7 +3,7 @@
 <!-- legacy build: ./build-legacy.sh --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rental Pro</title>
-<meta name="theme-color" content="#0a1630">
+<meta name="theme-color" content="#05152A">
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -120,7 +120,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
     var e = eff();
     h.dataset.theme = e;
     var m = document.querySelector("meta[name=theme-color]");
-    if (m) m.content = e === "dark" ? "#0a1630" : "#cfe6fc";
+    if (m) m.content = e === "dark" ? "#05152A" : "#cfe6fc";
     var b = document.getElementById("thm");
     if (b) {
       b.textContent = e === "dark" ? "\u2600" : "\u263E";
@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v255"></script>
+<script src="legacy/backend.js?v256"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -175,9 +175,9 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 @font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-:root{--bg:#eef4fc;--card:#fff;--ink:#0b1b33;--mut:#55627a;--line:#dbe5f2;--navy:#1d4fb8;--sky:#2f7fe0;--g:#1e7f45;--y:#9a5c08;--r:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1630;--card:#12244a;--ink:#eaf1ff;--mut:#a9b7d3;--line:#22355e;--navy:#1d4fb8;--g:#4ad08a;--y:#f0b34d;--r:#ff7b81;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0a1630;--card:#12244a;--ink:#eaf1ff;--mut:#a9b7d3;--line:#22355e;--navy:#1d4fb8;--g:#4ad08a;--y:#f0b34d;--r:#ff7b81;color-scheme:dark}
+:root{--bg:#FAFDFE;--bg2:#F2F6FE;--card:#EEF6FE;--card2:#F2F6FE;--ink:#272D44;--mut:#4F5A78;--line:#C4D9F4;--navy:#022879;--sky:#5389B1;--acc2:#025889;--g:#0A7F38;--y:#844800;--r:#A81818;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#05152A;--bg2:#0C1932;--card:#0F1E37;--card2:#182541;--ink:#FEFEFE;--mut:#B2BDD4;--line:#21345A;--navy:#022879;--sky:#4C8FD0;--acc2:#025889;--g:#2FCB6E;--y:#F2A33A;--r:#FF5A64;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#05152A;--bg2:#0C1932;--card:#0F1E37;--card2:#182541;--ink:#FEFEFE;--mut:#B2BDD4;--line:#21345A;--navy:#022879;--sky:#4C8FD0;--acc2:#025889;--g:#2FCB6E;--y:#F2A33A;--r:#FF5A64;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Golos Text',system-ui,sans-serif}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
@@ -203,7 +203,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .nh-top{display:flex;align-items:center;gap:10px}.nh-brand{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;min-width:0}.nh-emb{width:42px;height:auto}.nh-brand b{display:block;font-size:24px;line-height:1.1;font-weight:800;color:var(--ink)}.nh-brand b i{font-style:normal;color:var(--navy)}.nh-brand small{color:var(--mut);font-size:13px}
 .nh-bell{position:relative;background:var(--card);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:20px;display:grid;place-items:center;padding:0}.nh-bell i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font:800 11px/20px system-ui;text-align:center;font-style:normal;padding:0 4px}
 .nh-me{background:none;border:0;padding:0}.nh-av{width:44px;height:44px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:800}
-.nh-ban{position:relative;display:flex;align-items:center;min-height:150px;border-radius:22px;overflow:hidden;background:radial-gradient(80% 90% at 90% 10%,#3b82f655,transparent 60%),linear-gradient(135deg,#1d4fb8,#0f2f7a);color:#fff;box-shadow:0 10px 24px #1d4fb833}
+.nh-ban{position:relative;display:flex;align-items:center;min-height:150px;border-radius:22px;overflow:hidden;background:radial-gradient(80% 90% at 90% 10%,#3b82f655,transparent 60%),linear-gradient(135deg,#022879,#021E43);color:#fff;box-shadow:0 10px 24px #02287933}
 .nh-bt{position:relative;z-index:1;flex:1 1 55%;background:none;border:0;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.nh-bt small{font-size:14px;color:#dce8ff;font-weight:600}.nh-bt b{font-size:clamp(26px,8.5vw,38px);line-height:1.05;font-weight:800;color:#fff}
 .nh-pct{display:inline-block;margin-top:6px;background:#16a34a;color:#fff;border-radius:10px;padding:3px 9px;font-size:13px;font-weight:800}.nh-pct.dn{background:#dc2626}
 .nh-ban .hm-carbtn{flex:0 0 45%;background:none;border:0;padding:0;align-self:flex-end}.nh-ban .hm-car{width:100%;max-height:140px;object-fit:contain;display:block}
@@ -215,7 +215,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .nh-sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 8px 8px}.nh-sh{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:8px 4px}.nh-sh b{font-size:16px;color:var(--ink)}.nh-sh span{color:var(--navy);font-weight:800;font-size:14px}
 :root[data-theme=dark] .nh-sh span{color:#85b7eb}
 .nh-row{display:flex;align-items:center;gap:8px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:6px}.nh-car{flex:none;width:76px;height:50px;border-radius:10px;object-fit:cover;background:var(--line)}.nh-car.vimg-ph{display:grid;place-items:center;font-size:26px}
-.nh-rm{flex:1;min-width:0;display:flex;flex-direction:column}.nh-rm b{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-rm .plate b{color:#000}.nh-hico{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg);border-radius:12px}.nh-tx small,.nh-tx em{color:inherit}/* v255: тор телефонда (360–420px) ва катта шрифтда ёзувлар плиткадан чиқмасин */.nh-t{flex-direction:column;gap:4px}.nh-tx small{overflow-wrap:normal;word-break:keep-all}.nh-tx b{white-space:nowrap;overflow-wrap:normal;font-size:17px}.nh .nh-bt{min-width:0;flex:1 1 auto}.nh .nh-bt b{white-space:nowrap;font-size:clamp(20px,5.8vw,38px)}.nh .nh-bt small{white-space:normal}.nh .nh-ban .hm-carbtn{flex:0 0 34%;max-width:34%;min-width:0;width:auto}.nh .nh-ban .hm-car{height:auto;max-height:110px;flex:0 0 34%;width:34%;max-width:34%;min-width:0;object-fit:contain;align-self:center;margin-right:10px;border-radius:12px}.nh-sh b{flex:1;min-width:0;text-align:left}.nh-sh span{white-space:nowrap;margin-left:8px}#nav button>span{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all;text-align:center}.nh .nh-row{flex-wrap:wrap}.nh .nh-bd{flex:1 1 100%;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left;gap:2px 10px}@media (max-width:420px){.nh-g{grid-template-columns:repeat(2,minmax(0,1fr))}.nh-g2{grid-template-columns:minmax(0,1fr)}}.nh-rm small{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-rm{flex:1;min-width:0;display:flex;flex-direction:column}.nh-rm b{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-rm .plate b{color:#000}.nh-hico{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg);border-radius:12px}.nh-tx small,.nh-tx em{color:inherit}.e3d{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.28em;background:center/contain no-repeat;overflow:hidden;line-height:1.3em;text-align:center;flex:none}.e3d>i{opacity:0;font-style:normal}/* v255: тор телефонда (360–420px) ва катта шрифтда ёзувлар плиткадан чиқмасин */.nh-t{flex-direction:column;gap:4px}.nh-tx small{overflow-wrap:normal;word-break:keep-all}.nh-tx b{white-space:nowrap;overflow-wrap:normal;font-size:17px}.nh .nh-bt{min-width:0;flex:1 1 auto}.nh .nh-bt b{white-space:nowrap;font-size:clamp(20px,5.8vw,38px)}.nh .nh-bt small{white-space:normal}.nh .nh-ban .hm-carbtn{flex:0 0 34%;max-width:34%;min-width:0;width:auto}.nh .nh-ban .hm-car{height:auto;max-height:110px;flex:0 0 34%;width:34%;max-width:34%;min-width:0;object-fit:contain;align-self:center;margin-right:10px;border-radius:12px}.nh-sh b{flex:1;min-width:0;text-align:left}.nh-sh span{white-space:nowrap;margin-left:8px}#nav button>span{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all;text-align:center}.nh .nh-row{flex-wrap:wrap}.nh .nh-bd{flex:1 1 100%;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left;gap:2px 10px}@media (max-width:420px){.nh-g{grid-template-columns:repeat(2,minmax(0,1fr))}.nh-g2{grid-template-columns:minmax(0,1fr)}}.nh-rm small{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nh-bd{flex:none;max-width:42%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;border-radius:12px;padding:6px 8px}.nh-bd b{font-size:13px}.nh-bd small{font-size:12px;font-weight:700}.nh-bd em{font-style:normal;font-size:11.5px;font-weight:600;opacity:.9}
 .nh-bd.g{background:#eaf3de;color:#27500a}.nh-bd.r{background:#fcebeb;color:#791f1f}:root[data-theme=dark] .nh-bd.g{background:#27500a;color:#eaf3de}:root[data-theme=dark] .nh-bd.r{background:#791f1f;color:#fcebeb}
 .nh-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -311,7 +311,7 @@ label.up,button.up{display:inline-flex;align-items:center;min-height:46px;paddin
 /* ---- Кириш саҳифаси (3D) ---- */
 html:not(.authed) nav,html:not(.authed) main{display:none}
 html.authed #landing{display:none}
-#landing{position:relative;min-height:100vh;min-height:100dvh;color:#eef3ff;background:radial-gradient(120% 80% at 70% 0%,#1d3a70 0,#0a1630 55%,#060d1f 100%);overflow:hidden}
+#landing{position:relative;min-height:100vh;min-height:100dvh;color:#eef3ff;background:radial-gradient(120% 80% at 70% 0%,#1d3a70 0,#05152A 55%,#060d1f 100%);overflow:hidden}
 
 .lshade{position:absolute;inset:0;background:linear-gradient(90deg,#060d1fe6 0,#060d1f99 38%,#060d1f00 70%),linear-gradient(0deg,#060d1f 0,#060d1f00 35%);pointer-events:none}
 .lbar{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top,0px)) max(5vw,18px) 0;font-size:17px}
@@ -390,7 +390,7 @@ html.enter .grid>.c:nth-child(4),html.enter .cars>.c:nth-child(3){animation-dela
 html.enter .grid>.c:nth-child(n+5){animation-delay:.32s}
 @media(prefers-reduced-motion:reduce){#landing *,html.enter *{animation:none!important}#thm{transition:none}}
 /* ---- PIN қулф ва интернетсиз режим ---- */
-#lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 70% 0%,#1d3a70 0,#0a1630 55%,#060d1f 100%);color:#eef3ff;padding:20px}
+#lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 70% 0%,#1d3a70 0,#05152A 55%,#060d1f 100%);color:#eef3ff;padding:20px}
 html[data-theme=light] #lock{background:linear-gradient(180deg,#78b8f4 0,#c9e3fb 55%,#f1f7fe 100%);color:#14213d}
 #lock[hidden]{display:none}html.locked body{overflow:hidden}
 .lk-card{width:min(320px,100%);display:grid;gap:14px;justify-items:center;text-align:center;perspective:800px}
@@ -3248,6 +3248,24 @@ const dImg = (d, cls) => {
   if (i && i.stk) return '<img class="'.concat(cls, ' stk" src="').concat(i.src, '" alt="" data-zoom="').concat(i.zoom, '">');
   return i ? '<img class="'.concat(cls, '" src="').concat(i.src, '" alt="">') : '<span class="'.concat(cls, ' drv-ini">').concat(esc(dIni(d)), "</span>");
 };
+const E3D = /* @__PURE__ */ new Set(["1f381", "1f3e0", "1f3e2", "1f3f7", "1f45b", "1f464", "1f465", "1f4a1", "1f4b0", "1f4b3", "1f4b5", "1f4bc", "1f4be", "1f4c1", "1f4c2", "1f4c4", "1f4c5", "1f4c6", "1f4c8", "1f4ca", "1f4cb", "1f4cc", "1f4cd", "1f4d1", "1f4dc", "1f4dd", "1f4de", "1f4e4", "1f4e5", "1f4f2", "1f4f7", "1f4f8", "1f504", "1f50d", "1f511", "1f512", "1f514", "1f517", "1f527", "1f5bc", "1f5d1", "1f5d3", "1f5fa", "1f693", "1f697", "1f6a8", "1f6ab", "1f6de", "1f6e3", "1f6f0", "1f91d", "1f9e9", "1f9ed", "1f9ee", "1f9fe", "1fa99", "23f0", "23f1", "2699", "26a0", "26a1", "26d4", "26fd", "2705", "270d", "270f", "2728", "274c", "2757", "2795", "2b50"]);
+const E3RX = /([\u2600-\u27BF\u2B50\u231A-\u23FF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?/g;
+function e3d(h) {
+  if (!h) return h;
+  let skip = 0;
+  return h.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, tx) => {
+    if (tag) {
+      const t = tag.match(/^<(\/?)(option|textarea|title|script|style|select|text|tspan)\b/i);
+      if (t) skip += t[1] ? -1 : 1;
+      return tag;
+    }
+    if (skip > 0) return tx;
+    return tx.replace(E3RX, (e, c) => {
+      const cp = [...c].map((x) => x.codePointAt(0).toString(16)).join("-");
+      return E3D.has(cp) ? '<span class="e3d" style="background-image:url(e3d/'.concat(cp, '.webp)"><i>').concat(e, "</i></span>") : e;
+    });
+  });
+}
 const VDISP = { "01B497GD": "cars/01B497GD.jpg" };
 const vDisp = (vid) => {
   const v = vid && D.vehicles && D.vehicles[vid];
@@ -4579,7 +4597,7 @@ function render() {
   $("#nav").innerHTML = MAINN.map((k) => [k, pages[k]]).map(([k, v]) => '<button data-p="'.concat(k, '" class="').concat(k === "menu" ? "mm" : "", " ").concat(k === page || k === "objects" && OBJP.includes(page) || k === "home" && page.startsWith("hs_") || k === "menu" && !MAINN.includes(page) && !page.startsWith("hs_") && !(MAINN.includes("objects") && OBJP.includes(page)) ? "on" : "", '">').concat(ICON[k] || ICON2[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.concat(ICON[k] || ICON2[k], '"/></svg>') : "", "<span>").concat(SHORT[k] || v[0], "</span></button>")).join("");
   rprOut();
   try {
-    $("#app").innerHTML = ready ? doc ? docView() : actNew ? actForm() : asel && D.acts[asel] && !D.acts[asel].void ? actView() : vsel && D.vehicles[vsel] ? carView() : dsel && D.drivers[dsel] ? driver() : sel ? tenant() : (pages[page] || pages.home)[1]() : "";
+    $("#app").innerHTML = e3d(ready ? doc ? docView() : actNew ? actForm() : asel && D.acts[asel] && !D.acts[asel].void ? actView() : vsel && D.vehicles[vsel] ? carView() : dsel && D.drivers[dsel] ? driver() : sel ? tenant() : (pages[page] || pages.home)[1]() : "");
   } catch (err) {
     console.error(err);
     $("#app").innerHTML = card("\u0411\u0443 \u0441\u0430\u04B3\u0438\u0444\u0430\u043D\u0438 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438", '<p class="m">\u0411\u0430\u044A\u0437\u0438 \u0451\u0437\u0443\u0432\u043B\u0430\u0440\u0434\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u0435\u0442\u0438\u0448\u043C\u0430\u044F\u043F\u0442\u0438. \u0411\u043E\u0448\u049B\u0430 \u0431\u045E\u043B\u0438\u043C\u043D\u0438 \u043E\u0447\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.</p>' + act("p", "home", "\u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430"));
@@ -4759,7 +4777,7 @@ function gpsOverlay(title, html, after) {
   if (!o) {
     o = document.createElement("div");
     o.id = "gpso";
-    o.style.cssText = "position:fixed;inset:0;z-index:90;background:#0a1630;color:#eef3ff;display:flex;flex-direction:column";
+    o.style.cssText = "position:fixed;inset:0;z-index:90;background:#05152A;color:#eef3ff;display:flex;flex-direction:column";
     document.body.appendChild(o);
   }
   o.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px"><b>'.concat(esc(title), '</b><button type="button" id="gpsx" style="width:auto;padding:8px 14px">\u2715 \u0401\u043F\u0438\u0448</button></div><div id="gpsb" style="flex:1;overflow:auto;padding:0 12px 12px">').concat(html, "</div>");
@@ -6484,7 +6502,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v255"></script>
+<script src="r/rp-react.js?v256"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
