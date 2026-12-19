@@ -978,7 +978,7 @@ function secOf(el,kind){if(!el||el.nodeType!==1)return'';
  return''}
 function secApply(kind,key){const root=$('#app');if(!root)return;SECT[kind]=key;
  root.querySelectorAll('[data-sec]').forEach(el=>el.classList.toggle('sec-off',key!=='all'&&el.dataset.sec!==key));
- root.querySelectorAll('.sec-bar [data-sect]').forEach(b=>b.classList.toggle('on',b.dataset.sect===key));if(key==='ex'){const d=root.querySelector('#exdet');if(d&&!d.open){d.open=true;OPEN.ex=true}}}
+ root.querySelectorAll('.sec-bar [data-sect]').forEach(b=>b.classList.toggle('on',b.dataset.sect===key));if(key&&key!=='all')root.querySelectorAll('details[data-sec="'+key+'"]').forEach(dt=>{if(!dt.open&&(dt.id==='exdet'||dt.id==='cvgps'||['buy','prof','hist','set','dnotes','dblack'].includes(dt.dataset.keep))){dt.dataset.auto='1';dt.open=true}});if(key==='ex'){const d=root.querySelector('#exdet');if(d&&!d.open){d.open=true;OPEN.ex=true}}}
 function secReveal(el){const s=el&&el.closest&&el.closest('[data-sec]');if(!s||!s.classList.contains('sec-off'))return;secApply($('#app .cv')?'v':'d',s.dataset.sec)}
 function secTabs(){const app=$('#app');if(!app||doc)return;const cv=app.querySelector('.cv'),dh=app.querySelector('.dhero');if(!cv&&!dh)return;
  const kind=cv?'v':'d',root=cv||app,els=[...root.children].flatMap(e=>e.dataset&&e.dataset.rpr?[...e.children]:[e]);
@@ -994,7 +994,7 @@ function secTabs(){const app=$('#app');if(!app||doc)return;const cv=app.querySel
  if(edit){const f=app.querySelector(`form[data-k="${edit.k}"]`);if(f)secReveal(f)}
  if(fix)secReveal(app.querySelector('#exdet'))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sec-bar [data-sect]');if(!b||(e.target.closest&&e.target.closest('.hp')))return;const kind=$('#app .cv')?'v':'d',k=b.dataset.sect,nk=SECT[kind]===k?'':k;secApply(kind,nk);if(!nk)return;
- const S=[...document.querySelectorAll('#app [data-sec="'+k+'"]')];for(const el of S){const dt=el.matches('details')?el:null;if(dt&&!dt.open&&(dt.id==='exdet'||dt.id==='cvgps'||['buy','prof','hist','set','dnotes','dblack'].includes(dt.dataset.keep)))dt.open=true}
+ const S=[...document.querySelectorAll('#app [data-sec="'+k+'"]')];
  const f=S.find(el=>el.offsetParent!==null);if(f){const y=f.getBoundingClientRect().top;if(y<0||y>innerHeight*0.8)f.scrollIntoView({behavior:'smooth',block:'start'})}});
 {const _siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(...a){try{secReveal(this)}catch(e){}return _siv.apply(this,a)}}
 function plateify(root){if(!root||doc)return;const P=[...new Set(list('vehicles').map(v=>String(v.plate||'').toUpperCase().replace(/[^0-9A-Z]/g,'')).filter(c=>c.length>=6))].sort((a,b)=>b.length-a.length);if(!P.length)return;
@@ -1069,7 +1069,7 @@ const usdOf=o=>{const r=o.usd?+o.usdRate:(RATES()[o.date]||+o.usdRate||rate(o.da
 const usdBadge=o=>{const u=usdOf(o);return u?`<span class="usdb"><i>$</i>${u.v.toLocaleString('ru-RU',{maximumFractionDigits:2})}</span> <small>курс ${num(u.r)}</small>`:''};
 const capexDefault=(vid,date)=>{const b=D.vehicles[vid]?.buyDate;if(!b||!date)return false;const g=(new Date(date)-new Date(b))/864e5;return g>=-5&&g<=5};
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.name!=='date')return;const f=t.closest('form[data-k="carex"]');if(!f)return;const sel=f.querySelector('select[name="capex"]'),vh=f.querySelector('input[name="vehicle"]');if(!sel||!vh)return;sel.value=capexDefault(vh.value,t.value)?'1':'0'});
-const OPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.keep)OPEN[d.dataset.keep]=d.open},true);
+const OPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.auto){delete d.dataset.auto;return}if(d&&d.dataset&&d.dataset.keep)OPEN[d.dataset.keep]=d.open},true);
 const gpsT=t=>{const d=new Date(t);return isNaN(d)?String(t||'').replace('T',' ').slice(0,16):new Date(d.getTime()+5*36e5).toISOString().slice(0,16).replace('T',' ')};
 const PARTS=[['Тормоз колодкаси (олд)',30000,0],['Тормоз колодкаси (орқа)',40000,0],['Тормоз дисклари',80000,0],['Шиналар',50000,1095],['Салон фильтри',15000,365],['Трансмиссия мойи',60000,0],['Тормоз суюқлиги',40000,730],['Антифриз / совутиш суюқлиги',60000,730],['Аккумулятор (кафолат)',0,730],['Развал-сходимость',15000,0],['Амортизаторлар',80000,0],['Кондиционер (фреон)',0,365],['Дворниклар',0,365]];
 const partSt=(v,x)=>{const m=+v.mileage||0,kl=+x.everyKm>0&&+x.lastKm>=0&&m?(+x.lastKm+ +x.everyKm)-m:null,nd=+x.everyDays>0&&x.lastDate?new Date(new Date(x.lastDate).getTime()+x.everyDays*864e5).toISOString().slice(0,10):'',dl=nd?Math.round((new Date(nd)-new Date(today))/864e5):null;const lvl=(kl!=null&&kl<=0)||(dl!=null&&dl<=0)?'r':(kl!=null&&kl<=500)||(dl!=null&&dl<=14)?'y':'g';return{kl,nd,dl,lvl}};

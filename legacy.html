@@ -1845,6 +1845,12 @@ function secApply(kind, key) {
   SECT[kind] = key;
   root.querySelectorAll("[data-sec]").forEach((el) => el.classList.toggle("sec-off", key !== "all" && el.dataset.sec !== key));
   root.querySelectorAll(".sec-bar [data-sect]").forEach((b) => b.classList.toggle("on", b.dataset.sect === key));
+  if (key && key !== "all") root.querySelectorAll('details[data-sec="' + key + '"]').forEach((dt) => {
+    if (!dt.open && (dt.id === "exdet" || dt.id === "cvgps" || ["buy", "prof", "hist", "set", "dnotes", "dblack"].includes(dt.dataset.keep))) {
+      dt.dataset.auto = "1";
+      dt.open = true;
+    }
+  });
   if (key === "ex") {
     const d = root.querySelector("#exdet");
     if (d && !d.open) {
@@ -1905,10 +1911,6 @@ document.addEventListener("click", (e) => {
   secApply(kind, nk);
   if (!nk) return;
   const S = [...document.querySelectorAll('#app [data-sec="' + k + '"]')];
-  for (const el of S) {
-    const dt = el.matches("details") ? el : null;
-    if (dt && !dt.open && (dt.id === "exdet" || dt.id === "cvgps" || ["buy", "prof", "hist", "set", "dnotes", "dblack"].includes(dt.dataset.keep))) dt.open = true;
-  }
   const f = S.find((el) => el.offsetParent !== null);
   if (f) {
     const y = f.getBoundingClientRect().top;
@@ -2106,6 +2108,10 @@ document.addEventListener("change", (e) => {
 const OPEN = {};
 document.addEventListener("toggle", (e) => {
   const d = e.target;
+  if (d && d.dataset && d.dataset.auto) {
+    delete d.dataset.auto;
+    return;
+  }
   if (d && d.dataset && d.dataset.keep) OPEN[d.dataset.keep] = d.open;
 }, true);
 const gpsT = (t) => {
