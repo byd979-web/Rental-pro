@@ -149,6 +149,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     document.documentElement.dataset.theme='light';try{localStorage.setItem('rp-hmv','all')}catch(e){}return[...new Set(bad)]},[th,pg,hv]);
    R0.push(th+' '+pg+(hv?':'+hv:'')+' '+r.length);console.log('CONTRAST '+th+' '+pg+(hv?':'+hv:'')+' n='+r.length+'\n  C '+r.slice(0,40).join('\n  C '))}
    console.log('CONTRAST-SUM '+R0.join(' | '));ok(R0.every(x=>/ 0$/.test(x)),W+': v252: ҳамма тугма ва ёзув кундузги ва тунги режимда ўқилади (10 саҳифа) '+R0.filter(x=>!/ 0$/.test(x)).join(', '));await p.evaluate(()=>{const z=document.getElementById('notr');if(z)z.remove()});await go('home')}
+  // v253: 01 B 497 GD учун чизилган расм (cars/01B497GD.jpg) машина карточкаси, рўйхат ва бош саҳифада; ҳақиқий расмлар ўчмайди
+  {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app');const v=list('vehicles').find(x=>!x.void);if(!v)return{skip:1};const old=D.vehicles[v.id].plate;D.vehicles[v.id].plate='01 B 497 GD';
+    r.img=vImg(v.id,'x').includes('cars/01B497GD.jpg');page='vehicles';vsel=v.id;render();r.card=!!A.querySelector('img.carimg[src="cars/01B497GD.jpg"]');
+    vsel='';page='carlist';render();r.list=!!A.querySelector('img[src="cars/01B497GD.jpg"]')||!A.querySelector('[data-vopen]');
+    D.vehicles[v.id].plate=old;r.back=!vImg(v.id,'x').includes('cars/01B497GD.jpg');page='home';vsel='';render();return r});
+   const ld=await p.evaluate(async()=>{const im=new Image();im.src='cars/01B497GD.jpg';try{await im.decode();return im.naturalWidth}catch(e){return 0}});
+   ok(q.skip||(q.img&&q.card&&q.list&&q.back&&ld>500),W+': v253: 497 машинасининг чизилган расми карточкада ва рўйхатда, бошқа машиналар ўзгармади '+JSON.stringify([q,ld]));}
   // v251: ортиқча ва такрорий 10 та нарса олинди
   {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app'),T=()=>A.innerText;
     page='menu';vsel='';dsel='';render();const M=[...A.querySelectorAll('.grid .c[data-p]')].map(b=>b.dataset.p);r.menu=M.join(',');r.m=!M.some(k=>['vehicles','properties','zalog','invest','remind'].includes(k))&&M.includes('investors');
@@ -247,7 +254,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    document.querySelector('#app [data-hmv="apt"]').click();await wt(120);
    out.apt={pg:page,on:(document.querySelector('#app .hm-vw .on')||{}).dataset?.hmv,sm:sm(),car:c('#app .hm-list [data-vopen]').length,apt:c('#app .hm-list [data-hopen]').length,want:list('contracts').filter(active).length,qa:c('#app .hm-qa button').length,anim:!!document.querySelector('#app .hm-view.hm-in-r')};
    document.querySelector('#app [data-hmv="car"]').click();await wt(120);
-   out.car={pg:page,on:(document.querySelector('#app .hm-vw .on')||{}).dataset?.hmv,sm:sm(),row:c('#app .hm-rw .hm-t').length,apt:c('#app [data-hopen]').length,qa:c('#app .hm-qa button').length,top3:c('#app .hm-top3 button').length,occ:c('#app .hm-occ .hm-car').length,occT:(document.querySelector('#app .hm-occ')||{}).textContent||''};
+   out.car={pg:page,on:(document.querySelector('#app .hm-vw .on')||{}).dataset?.hmv,tiles:c('#app .nh .nh-g .nh-t').map(x=>x.textContent),rows:c('#app .nh .nh-row[data-vopen]').length,apt:c('#app [data-hopen]').length,qa:c('#app .nh .nh-qa button').length,img:!!document.querySelector('#app .nh .nh-ban img'),dead:c('#app .nh button').filter(b=>!Object.keys(b.dataset).length&&!b.getAttribute('aria-label')).map(b=>b.textContent.trim().slice(0,30)),badge:c('#app .nh .nh-row .nh-bd').every(x=>/Тўланган|Қарздор/.test(x.textContent))};
    out.keep=localStorage.getItem('rp-hmv');render();await wt(80);out.kept=(document.querySelector('#app .hm-vw .on')||{}).dataset?.hmv;
    // ёнга суриш: ўнгга сурилса олдинги саҳифа (Квартиралар)
    let sw='';try{const el=document.querySelector('#app .hm-head');const T=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[T(80,400)],changedTouches:[T(80,400)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[T(260,410)]}));await wt(100);sw=hmv()}catch(e){sw='skip'}
@@ -259,11 +266,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    let sc='';try{const el=document.querySelector('#app .hm-head');const T=(x,y)=>new Touch({identifier:3,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[T(300,400)],changedTouches:[T(300,400)]}));el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[T(120,430)],changedTouches:[T(120,430)]}));el.dispatchEvent(new TouchEvent('touchcancel',{bubbles:true,touches:[],changedTouches:[]}));await wt(100);sc=hmv()}catch(e){sc='skip'}
    out.sc=sc;
    document.querySelector('#app [data-hmv="all"]').click();await wt(120);out.back=c('#app .hm-head .hm-tiles .hm-t').length+'/'+c('#app .hm-rw').length+'/'+hmv();out.allOcc=c('#app .hm-occ .hm-car').length;
-   document.querySelector('#app [data-hmv="car"]').click();await wt(80);document.querySelector('#app .hm-qa [data-p="drivers"]').click();await wt(120);out.nav=page;
+   document.querySelector('#app [data-hmv="car"]').click();await wt(80);document.querySelector('#app .nh .nh-sh[data-p="hs_drv"]').click();await wt(120);out.nav=page;
    localStorage.removeItem('rp-hmv');page='home';render();await wt(80);out.def=(document.querySelector('#app .hm-vw .on')||{}).dataset?.hmv;return out});
   ok(hv.tabs==='all*,apt,car'&&hv.fitT&&hv.all==='4/1'&&hv.back==='4/1/all'&&hv.allOcc===1&&hv.def==='all',W+': бош саҳифа тепасида «Умумий · Квартиралар · Машиналар», «Умумий» олдингидек '+JSON.stringify([hv.tabs,hv.fitT,hv.tw,hv.all,hv.back,hv.def]));
   ok(hv.apt.pg==='home'&&hv.apt.on==='apt'&&hv.apt.sm.length===4&&/Квартиралар/.test(hv.apt.sm[0])&&hv.apt.car===0&&hv.apt.apt===hv.apt.want&&hv.apt.qa===4&&hv.apt.anim,W+': «Квартиралар»да фақат квартиралар '+JSON.stringify(hv.apt));
-  ok(hv.car.pg==='home'&&hv.car.on==='car'&&hv.car.sm.length===4&&/Машиналар/.test(hv.car.sm[0])&&hv.car.row===2&&hv.car.apt===0&&hv.car.qa===4&&hv.car.top3===3&&hv.car.occ===1&&/машина/.test(hv.car.occT)&&!/квартира/.test(hv.car.occT)&&hv.keep==='car'&&hv.kept==='car'&&hv.nav==='drivers',W+': «Машиналар»да фақат машиналар ва машина расми, танлов эслаб қолинади '+JSON.stringify([hv.car,hv.keep,hv.kept,hv.nav]));
+  ok(hv.car.pg==='home'&&hv.car.on==='car'&&hv.car.tiles.length===6&&/Машиналар/.test(hv.car.tiles[0])&&hv.car.rows>=1&&hv.car.apt===0&&hv.car.qa===4&&hv.car.img&&hv.car.dead.length===0&&hv.car.badge&&hv.keep==='car'&&hv.kept==='car'&&hv.nav==='hs_drv',W+': «Машиналар» янги кўриниш: банер, 6 плитка, машина қаторлари, ҳамма тугма босилади, танлов эслаб қолинади '+JSON.stringify([hv.car,hv.keep,hv.kept,hv.nav]));
   ok((hv.sw==='apt'||hv.sw==='skip')&&(hv.sv==='apt'||hv.sv==='skip')&&(hv.sc==='car'||hv.sc==='skip'),W+': ёнга сурилса саҳифа алмашади, тик сурилса алмашмайди '+JSON.stringify([hv.sw,hv.sv,hv.sc]));
   // v235: бош саҳифада карточкалар ўрнида ёнга суриладиган рангли плиткалар қатори
   await go('home');
