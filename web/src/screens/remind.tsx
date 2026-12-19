@@ -44,11 +44,6 @@ export function Remind(props: Record<string, unknown>) {
   const rows = (Array.isArray(props.rows) ? props.rows : []) as RemRow[];
   return (
     <>
-      <p>
-        <button type="button" data-p="home">
-          ‹ Орқага
-        </button>
-      </p>
       <h1>📋 Ҳужжат муддатлари</h1>
       <section className="c hrm-box">
         {rows.length ? rows.map((x) => <Row key={x.kind + ':' + x.id + ':' + x.l} x={x} />) : <p>✅ Ҳамма муддатлар жойида.</p>}
