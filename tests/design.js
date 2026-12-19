@@ -154,7 +154,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // v250: «Орқага» тугмалари йўқ, телефоннинг ўз «орқага»си (тарих) олдинги саҳифага қайтаради
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,250));
     page='home';sel='';dsel='';vsel='';asel='';actNew=null;doc='';render();const vid=list('vehicles').find(v=>!v.void).id;
-    page='vehicles';render();vsel=vid;render();r.n=history.state&&history.state.n;r.st=!!history.state&&history.state.vsel===vid&&history.state.n>0;
+    page='vehicles';render();vsel=vid;render();r.n=history.state&&history.state.n;r.dbg={hs:JSON.stringify(history.state).slice(0,160),cur:navCur.slice(0,80),N:navN,len:history.length,ready};try{history.pushState({x:1},'')}catch(e){r.dbg.err=String(e)}history.back();await w();r.st=!!history.state&&history.state.vsel===vid&&history.state.n>0;
     history.back();await w();r.b1=page==='vehicles'&&vsel==='';history.back();await w();r.b2=page==='home'&&!vsel;
     const did=(list('drivers').find(d=>!d.void)||{}).id,T=[];
     for(const[pg,v,d]of[['vehicles',vid,''],['drivers','',did],['remind','',''],['hs_drv','',''],['contracts','','']]){page=pg;vsel=v;dsel=d||'';render();await w();T.push(pg+':'+/Орқага/.test(document.querySelector('#app').innerText))}
