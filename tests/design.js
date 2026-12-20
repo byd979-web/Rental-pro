@@ -159,13 +159,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(q.skip||(q.ok1&&q.ok2&&q.back),W+': v258: бугунги тўлов қаторга тушади (қисман → тўланган), жами бир марта қўшилади '+JSON.stringify(q));}
   // v261: «Ҳисобот»: давр тугмалари, харажат турлари жами харажатга тенг, машина фойдаси ва ҳайдовчилар тўлови шу даврдан, ҳисоблар ўзгармайди
   {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app'),w=()=>new Promise(x=>setTimeout(x,350));const s0=[rf,rt,scope];scope='';
-    page='reports';vsel='';dsel='';rf='';rt='';render();await w();const pb=[...A.querySelectorAll('[data-repp]')];r.n=pb.length;r.per=[];
-    for(const k of ['d','w','m','y','a']){A.querySelector(`[data-repp="${k}"]`).click();await w();const O=repOps(),x=sum(O.filter(o=>o.kind==='out')),EG=repExGroups(O),CP=repCarProfit(O),DP=repDrvPay(O);
-     r.per.push([k,rf,rt,A.querySelector(`[data-repp="${k}"]`).classList.contains('on'),EG.reduce((a,[,v])=>a+v,0)===x,DP.reduce((a,d)=>a+d.s,0)===sum(O.filter(o=>isIn(o)&&o.rental&&D.rentals[o.rental])),CP.every(c=>c.p===c.i-c.o)])}
+    page='reports';vsel='';dsel='';rf='';rt='';render();await w();const pb=[...A.querySelectorAll('.rep-chips [data-r]')];r.n=pb.length;r.per=[];
+    for(const k of ['0','6','m','y','a']){A.querySelector(`.rep-chips [data-r="${k}"]`).click();await w();const O=repOps(),x=sum(O.filter(o=>o.kind==='out')),EG=repExGroups(O),CP=repCarProfit(O),DP=repDrvPay(O);
+     r.per.push([k,rf,rt,A.querySelector(`.rep-chips [data-r="${k}"]`).classList.contains('on'),EG.reduce((a,[,v])=>a+v,0)===x,DP.reduce((a,d)=>a+d.s,0)===sum(O.filter(o=>isIn(o)&&o.rental&&D.rentals[o.rental])),CP.every(c=>c.p===c.i-c.o)])}
     r.ok=r.per.every(x=>x[3]&&x[4]&&x[5]&&x[6])&&r.per[0][1]===today&&r.per[4][1]===''&&r.per[3][1]===today.slice(0,4)+'-01-01';
     r.cards=['Харажат турлари','Машиналар фойдаси','Ҳайдовчилар тўлови','Умумий қарз'].every(t=>A.innerText.includes(t));
     [rf,rt,scope]=s0;page='home';render();return r});
-   ok(q.n===5&&q.ok&&q.cards,W+': v261: «Ҳисобот» давр тугмалари (5 та), харажат турлари, машина фойдаси ва ҳайдовчилар тўлови тўғри ҳисобланади '+JSON.stringify(q));}
+   ok(q.n===6&&q.ok&&q.cards,W+': v261: «Ҳисобот» давр тугмалари (тепада 6 та), харажат турлари, машина фойдаси ва ҳайдовчилар тўлови тўғри ҳисобланади '+JSON.stringify(q));}
   // v260: «Тўловлар»: «Бугун» тугмаси, сана оралиғи, қарздорлар фильтри ва тартиби; ҳисоблар ўзгармайди
   {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app'),w=()=>new Promise(x=>setTimeout(x,350)),num=t=>+String(t).replace(/\D/g,'')||0,rows=()=>A.querySelectorAll('.pay-list details.pay-row').length;
     PAYF='all';PAYQ='';PAYD1='';PAYD2='';DEBTF='all';DEBTS='sum';PAYN=100000;page='money';vsel='';dsel='';render();await w();
