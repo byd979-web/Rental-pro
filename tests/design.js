@@ -157,6 +157,16 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     D.ops.t258.amount=r0.debt;const T2=nhTodayRows(nhCarData()),r2=T2.find(x=>x.r.id===r0.r.id);const ok2=r2.debt<=0&&/Тўланган/.test(r2.st[1]);
     delete D.ops.t258;const T3=nhTodayRows(nhCarData()),r3=T3.find(x=>x.r.id===r0.r.id);return{ok1,ok2,back:r3.debt===r0.debt&&r3.paid===r0.paid,st0:r0.st[1]}});
    ok(q.skip||(q.ok1&&q.ok2&&q.back),W+': v258: бугунги тўлов қаторга тушади (қисман → тўланган), жами бир марта қўшилади '+JSON.stringify(q));}
+  // v262: пастки меню бўлимга қараб алмашади, ҳар тугма ўз саҳифасини очади, «Яна»да йўқолган тугмалар («Тўловлар») бор, Умумийда эскисидек
+  {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,300)),N=()=>[...document.querySelectorAll('#nav button')],keys=()=>N().map(b=>b.dataset.p).join(','),lab=()=>N().map(b=>b.textContent.trim()).join(',');let old='all';try{old=localStorage.getItem('rp-hmv')||'all'}catch(e){}
+    page='home';vsel='';dsel='';sel='';const run=async v=>{localStorage.setItem('rp-hmv',v);page='home';render();await w();const o={k:keys(),l:lab(),open:[]};for(const b of N()){const k=b.dataset.p;document.querySelector(`#nav button[data-p="${k}"]`).click();await w();const on=document.querySelector(`#nav button[data-p="${k}"]`);o.open.push([k,page===k,!!on&&on.classList.contains('on'),!/Бу саҳифани кўрсатиб бўлмади/.test(document.querySelector('#app').innerText)])}
+      page='menu';render();await w();o.menu=[...document.querySelectorAll('#app .grid .c[data-p]')].map(b=>b.dataset.p);return o};
+    r.car=await run('car');r.apt=await run('apt');r.all=await run('all');
+    localStorage.setItem('rp-hmv',old);page='home';render();
+    r.okCar=r.car.k==='home,vehicles,drivers,reports,menu'&&/Машиналар/.test(r.car.l)&&/Ҳайдовчилар/.test(r.car.l)&&r.car.menu.includes('money')&&!r.car.menu.includes('drivers');
+    r.okApt=r.apt.k==='home,properties,contracts,reports,menu'&&/Квартиралар/.test(r.apt.l)&&/Ижарачилар/.test(r.apt.l)&&r.apt.menu.includes('money');
+    r.okAll=r.all.k===MAINF().join(',');r.okOpen=[...r.car.open,...r.apt.open,...r.all.open].every(x=>x[1]&&x[2]&&x[3]);return r});
+   ok(q.okCar&&q.okApt&&q.okAll&&q.okOpen,W+': v262: пастки меню бўлимга қараб алмашади (машиналар, квартиралар, умумий), ҳар тугма ўз саҳифасини очади, «Яна»да «Тўловлар» бор '+JSON.stringify({car:q.car&&q.car.k,apt:q.apt&&q.apt.k,all:q.all&&q.all.k,o:[q.okCar,q.okApt,q.okAll,q.okOpen],bad:[...(q.car?q.car.open:[]),...(q.apt?q.apt.open:[]),...(q.all?q.all.open:[])].filter(x=>!(x[1]&&x[2]&&x[3]))}));}
   // v261: «Ҳисобот»: давр тугмалари, харажат турлари жами харажатга тенг, машина фойдаси ва ҳайдовчилар тўлови шу даврдан, ҳисоблар ўзгармайди
   {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app'),w=()=>new Promise(x=>setTimeout(x,350));const s0=[rf,rt,scope];scope='';
     page='reports';vsel='';dsel='';rf='';rt='';render();await w();const pb=[...A.querySelectorAll('.rep-chips [data-r]')];r.n=pb.length;r.per=[];

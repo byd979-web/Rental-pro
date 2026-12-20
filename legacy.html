@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v261"></script>
+<script src="legacy/backend.js?v262"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1085,6 +1085,14 @@ function btnsOf(p) {
   return { nav: Array.isArray(b.nav) ? [...new Set(b.nav)].filter(NAVOK).slice(0, 3) : NAVDEF.slice(), home: Array.isArray(b.home) ? [...new Set(b.home)].filter((k) => HSDEF.includes(k)) : HSDEF.slice(), row: Array.isArray(b.row) ? [...new Set(b.row)].filter((k) => ROWALL.includes(k)) : ROWDEF.slice() };
 }
 const MAINF = () => ["home", ...btnsOf(profMe()).nav, "menu"];
+const MAINS = () => {
+  const v = typeof hmv === "function" ? hmv() : "all";
+  return v === "car" ? ["home", "vehicles", "drivers", "reports", "menu"] : v === "apt" ? ["home", "properties", "contracts", "reports", "menu"] : MAINF();
+};
+const NAVL = () => {
+  const v = typeof hmv === "function" ? hmv() : "all";
+  return v === "all" ? {} : { vehicles: "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440", properties: "\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440", contracts: "\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440", drivers: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440", reports: "\u04B2\u0438\u0441\u043E\u0431\u043E\u0442" };
+};
 var btnTg = null, btnEd = null;
 function btnPage() {
   if (!PROF) {
@@ -4644,7 +4652,7 @@ const objSw = (k) => '<div class="obj-sw"><button type="button" data-p="vehicles
 const fold = (k, t, body) => '<details class="c add" '.concat((edit == null ? void 0 : edit.k) === k || k === "fix" ? "open" : "", "><summary>").concat(t, "</summary>").concat(body, "</details>");
 const pages = {
   menu: ["\u042F\u043D\u0430", () => hxH('<h1>\u042F\u043D\u0430</h1><div class="grid"><button type="button" class="c" data-thm="1"><b>'.concat(RPTheme.eff() === "dark" ? "\u2600 \u041A\u0443\u043D\u0434\u0443\u0437\u0433\u0438 \u0440\u0435\u0436\u0438\u043C" : "\u263E \u0422\u0443\u043D\u0433\u0438 \u0440\u0435\u0436\u0438\u043C", "</b></button>").concat((() => {
-    const M = MAINF(), BH = btnsOf(profMe()), H = [...BH.home, ...BH.row];
+    const M = MAINS(), BH = btnsOf(profMe()), H = [...BH.home, ...BH.row];
     const DUP = ["zalog", "invest", ...M.includes("objects") ? ["vehicles", "properties"] : [], ...H.includes("hs_docs") ? ["remind"] : []];
     return Object.entries(pages).filter(([k]) => !M.includes(k) && !DUP.includes(k) && (!k.startsWith("hs_") || !H.includes(k)));
   })().map(([k, v]) => '<button class="c" data-p="'.concat(k, '"><b>').concat(v[0], "</b></button>")).join(""), "</div>"))],
@@ -4735,8 +4743,8 @@ function render() {
     });
   }
   sig = s;
-  const MAINN = MAINF();
-  $("#nav").innerHTML = MAINN.map((k) => [k, pages[k]]).map(([k, v]) => '<button data-p="'.concat(k, '" class="').concat(k === "menu" ? "mm" : "", " ").concat(k === page || k === "objects" && OBJP.includes(page) || k === "home" && page.startsWith("hs_") || k === "menu" && !MAINN.includes(page) && !page.startsWith("hs_") && !(MAINN.includes("objects") && OBJP.includes(page)) ? "on" : "", '">').concat(ICON[k] || ICON2[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.concat(ICON[k] || ICON2[k], '"/></svg>') : "", "<span>").concat(SHORT[k] || v[0], "</span></button>")).join("");
+  const MAINN = MAINS(), NL = NAVL();
+  $("#nav").innerHTML = MAINN.map((k) => [k, pages[k]]).map(([k, v]) => '<button data-p="'.concat(k, '" class="').concat(k === "menu" ? "mm" : "", " ").concat(k === page || k === "objects" && OBJP.includes(page) || k === "home" && page.startsWith("hs_") || k === "menu" && !MAINN.includes(page) && !page.startsWith("hs_") && !(MAINN.includes("objects") && OBJP.includes(page)) ? "on" : "", '">').concat(ICON[k] || ICON2[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.concat(ICON[k] || ICON2[k], '"/></svg>') : "", "<span>").concat(NL[k] || SHORT[k] || v[0], "</span></button>")).join("");
   rprOut();
   try {
     $("#app").innerHTML = ready ? doc ? docView() : actNew ? actForm() : asel && D.acts[asel] && !D.acts[asel].void ? actView() : vsel && D.vehicles[vsel] ? carView() : dsel && D.drivers[dsel] ? driver() : sel ? tenant() : (pages[page] || pages.home)[1]() : "";
@@ -6684,7 +6692,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v261"></script>
+<script src="r/rp-react.js?v262"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v261"></script>
+<script src="backend.js?v262"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -736,6 +736,9 @@ const ROWALL=['hs_drv','hs_docs',...HSDEF],ROWDEF=['hs_drv','hs_docs'];
 const NAVOK=k=>!!pages[k]&&!['home','menu','perm','mcpkeys','zalog'].includes(k)&&!k.startsWith('hs_');
 function btnsOf(p){const b=p&&p.buttons||{};return{nav:Array.isArray(b.nav)?[...new Set(b.nav)].filter(NAVOK).slice(0,3):NAVDEF.slice(),home:Array.isArray(b.home)?[...new Set(b.home)].filter(k=>HSDEF.includes(k)):HSDEF.slice(),row:Array.isArray(b.row)?[...new Set(b.row)].filter(k=>ROWALL.includes(k)):ROWDEF.slice()}}
 const MAINF=()=>['home',...btnsOf(profMe()).nav,'menu'];
+// v262: пастки меню бўлимга қараб: 🚗 Машиналар бўлимида — машиналар, ҳайдовчилар, ҳисобот; 🏢 Квартиралар бўлимида — квартиралар, ижарачилар, ҳисобот; Умумийда — ҳозиргидек (Тугмаларим созламаси)
+const MAINS=()=>{const v=typeof hmv==='function'?hmv():'all';return v==='car'?['home','vehicles','drivers','reports','menu']:v==='apt'?['home','properties','contracts','reports','menu']:MAINF()};
+const NAVL=()=>{const v=typeof hmv==='function'?hmv():'all';return v==='all'?{}:{vehicles:'Машиналар',properties:'Квартиралар',contracts:'Ижарачилар',drivers:'Ҳайдовчилар',reports:'Ҳисобот'}};
 var btnTg=null,btnEd=null;
 function btnPage(){
  if(!PROF){if(!profBusy)profLoad();return `<h1>🧩 Тугмаларим</h1>`+empty('Юкланмоқда… Интернет борлигини текширинг.')}
@@ -2104,7 +2107,7 @@ const MAIN=['home','vehicles','properties','money','menu'],OBJP=['objects','vehi
 const objSw=k=>`<div class="obj-sw"><button type="button" data-p="vehicles" class="${k==='vehicles'?'on':''}">🚗 Авто</button><button type="button" data-p="properties" class="${k==='properties'?'on':''}">🏢 Квартиралар</button></div>`;
 const fold=(k,t,body)=>`<details class="c add" ${edit?.k===k||k==='fix'?'open':''}><summary>${t}</summary>${body}</details>`;
 const pages={
- menu:['Яна',()=>hxH(`<h1>Яна</h1><div class="grid"><button type="button" class="c" data-thm="1"><b>${RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'}</b></button>${(()=>{const M=MAINF(),BH=btnsOf(profMe()),H=[...BH.home,...BH.row];const DUP=['zalog','invest',...(M.includes('objects')?['vehicles','properties']:[]),...(H.includes('hs_docs')?['remind']:[])];return Object.entries(pages).filter(([k])=>!M.includes(k)&&!DUP.includes(k)&&(!k.startsWith('hs_')||!H.includes(k)))})().map(([k,v])=>`<button class="c" data-p="${k}"><b>${v[0]}</b></button>`).join('')}</div>`)],
+ menu:['Яна',()=>hxH(`<h1>Яна</h1><div class="grid"><button type="button" class="c" data-thm="1"><b>${RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'}</b></button>${(()=>{const M=MAINS(),BH=btnsOf(profMe()),H=[...BH.home,...BH.row];const DUP=['zalog','invest',...(M.includes('objects')?['vehicles','properties']:[]),...(H.includes('hs_docs')?['remind']:[])];return Object.entries(pages).filter(([k])=>!M.includes(k)&&!DUP.includes(k)&&(!k.startsWith('hs_')||!H.includes(k)))})().map(([k,v])=>`<button class="c" data-p="${k}"><b>${v[0]}</b></button>`).join('')}</div>`)],
  home:['Бош саҳифа',home],
  hs_drv:['Ҳайдовчилар ва машиналар',()=>hsPage('drv')],hs_obj:['Ижарадаги объектлар',()=>hsPage('obj')],hs_today:['Бугунги тўловлар',()=>hsPage('today')],hs_late:['Кечиккан тўловлар',()=>hsPage('late')],hs_soon:['Яқин тўловлар',()=>hsPage('soon')],hs_ops:['Охирги операциялар',()=>hsPage('ops')],hs_rem:['Эслатмалар',()=>hsPage('rem')],hs_exp:['Харажатлар ва графиклар',()=>hsPage('exp')],
  properties:['Квартиралар',()=>`${objSw('properties')}<h1>Квартиралар</h1>${list('properties').length?'<p><button type="button" class="p bigrent" data-goform="contracts:contracts">🏠 Квартирани ижарага бериш</button></p>':''}${search()}<div class="two">${card('Рўйхат',list('properties').filter(p=>hit([p.name,p.address,p.type].join(' '))).map(p=>{const c=list('contracts').find(c=>c.property===p.id&&active(c));return row(pic('p:'+p.id)+esc(p.name),esc(p.type+', '+p.address),c?esc(c.tenant):esc(p.status),(c?money(c.rent)+' ':'')+act('edit','properties:'+p.id,'Таҳрирлаш'))}).join('')||empty('Объект топилмади.'))}${formR('properties','Янги объект',[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд'])])}</div>`],
@@ -2148,7 +2151,7 @@ function render(){
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
  if(s===sig){const cnt={};document.querySelectorAll('#app form[data-k]').forEach(f=>{const n=cnt[f.dataset.k]=(cnt[f.dataset.k]||0)+1;keep[f.dataset.k+'#'+n]={open:!!f.closest('details')?.open&&!f.closest('details').dataset.ao,vals:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='hidden').map(el=>[el.name,el.value])}})}
  sig=s;
- const MAINN=MAINF();$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${SHORT[k]||v[0]}</span></button>`).join('');
+ const MAINN=MAINS(),NL=NAVL();$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${NL[k]||SHORT[k]||v[0]}</span></button>`).join('');
  rprOut();
  try{$('#app').innerHTML=ready?(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]()):''}
  catch(err){console.error(err);$('#app').innerHTML=card('Бу саҳифани кўрсатиб бўлмади','<p class="m">Баъзи ёзувларда маълумот етишмаяпти. Бошқа бўлимни очиб кўринг.</p>'+act('p','home','Бош саҳифа'))}
@@ -2728,7 +2731,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v250"></script>
-<script src="r/rp-react.js?v261"></script>
+<script src="r/rp-react.js?v262"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
