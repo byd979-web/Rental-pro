@@ -219,6 +219,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const P=remPopData();r.pop=P.Fn.some(x=>/220\s000/.test(x.a)&&/10 кун қолди/.test(x.w));
     delete D.fines.tqF;vsel='';page='home';render();r.back=drvBal(d).fu===b0;return r});
    ok(q.skip||Object.values(q).every(Boolean),W+': v265: жарима ҳозирги фоизи билан қарзга қўшилади, карточкада ва катта ойнада кўринади '+JSON.stringify(q));}
+  // v266: «⏸ Тўхтатиш»: тўхтатилган кунлар ҳисобланмайди, календарда ⏸/🔧, «▶️ Давом эттириш» иккинчи босишда; бугундан ҳисоб қайта бошланади
+  {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,350));const V=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void&&!list('rentals').some(x=>x.vehicle===k&&ropen(x)));if(!V)return{skip:1};
+    const from=calAdd(today,-9);D.rentals.tqP={vehicle:V,tenant:'Тест Пауза',from,daily:300000,offDays:0};const R0=()=>({...D.rentals.tqP,id:'tqP'});
+    r.t0=rtotal(R0())===10*300000;page='vehicles';vsel=V;dsel='';render();await w();
+    const box=document.querySelector('details[data-keep="pztqP"]');r.box=!!box;if(box){box.open=true;const inp=box.querySelector('[data-pfrom="tqP"]');inp.value=calAdd(today,-3);box.querySelector('[data-pstart="tqP|Таъмир"]').click();await w()}
+    const P=D.rentals.tqP.pauses||[];r.saved=P.length===1&&P[0].from===calAdd(today,-3)&&P[0].to===''&&P[0].why==='Таъмир';r.less=rtotal(R0())===6*300000;
+    const st=rentDays(R0()).st;r.cal=st[calAdd(today,-2)]==='pause rep'&&st[calAdd(today,-5)]!=='pause rep';
+    r.on=/Таъмирда/.test(document.querySelector('#app').innerText);const rb=document.querySelector('[data-pres="tqP"]');if(rb){rb.click();await w();r.twice=!(D.rentals.tqP.pauses||[])[0].to;document.querySelector('[data-pres="tqP"]').click();await w()}
+    const P2=D.rentals.tqP.pauses||[];r.resumed=P2.length===1&&P2[0].to===calAdd(today,-1)&&rtotal(R0())===7*300000;
+    delete D.rentals.tqP;vsel='';page='home';render();return r});
+   ok(q.skip||Object.values(q).every(Boolean),W+': v266: тўхтатиш ва давом эттириш, тўхтатилган кунлар ҳисобланмайди '+JSON.stringify(q));}
   // v262: пастки меню бўлимга қараб алмашади, ҳар тугма ўз саҳифасини очади, «Яна»да йўқолган тугмалар («Тўловлар») бор, Умумийда эскисидек
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,300)),N=()=>[...document.querySelectorAll('#nav button')],keys=()=>N().map(b=>b.dataset.p).join(','),lab=()=>N().map(b=>b.textContent.trim()).join(',');let old='all';try{old=localStorage.getItem('rp-hmv')||'all'}catch(e){}
     page='home';vsel='';dsel='';sel='';const run=async v=>{localStorage.setItem('rp-hmv',v);page='home';render();await w();const o={k:keys(),l:lab(),open:[]};for(const b of N()){const k=b.dataset.p;document.querySelector(`#nav button[data-p="${k}"]`).click();await w();const on=document.querySelector(`#nav button[data-p="${k}"]`);o.open.push([k,page===k||(k==='objects'&&OBJP.includes(page)),!!on&&on.classList.contains('on'),!/Бу саҳифани кўрсатиб бўлмади/.test(document.querySelector('#app').innerText)])}

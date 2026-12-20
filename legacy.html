@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v265"></script>
+<script src="legacy/backend.js?v266"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -410,7 +410,8 @@ html.offline body::after{content:'Интернет йўқ: маълумот фа
 .rep-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.rep-quick button{min-height:54px;font-size:16px}
 .usdb{display:inline-flex;align-items:center;gap:5px;background:#e8f6ee;color:#14663c;border:1px solid #9fd8b6;border-radius:999px;padding:2px 10px 2px 3px;font-weight:700;font-size:.86em;white-space:nowrap}.usdb i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1f9d5c;color:#fff;font-style:normal;font-weight:800;font-size:13px}:root[data-theme=dark] .usdb{background:#143626;color:#8fe0b3;border-color:#2d6a49}
 html.ro details.add,html.ro .up,html.ro button[data-void],html.ro button[data-edit],html.ro button[data-fix],html.ro button[data-paid],html.ro button[data-ret],html.ro button[data-newd],html.ro button[data-goform],html.ro button[data-restore],html.ro button[data-restore2],html.ro input[data-f=file],html.ro [data-invcopy]{display:none!important}html.ro #msg:empty::after{content:none}html.ro body::after{content:'👁 Фақат кўриш режими';position:fixed;left:8px;bottom:70px;z-index:50;background:#14213dcc;color:#fff;padding:4px 10px;border-radius:999px;font:600 12px sans-serif;pointer-events:none}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.cal>b,.cal>[data-rpr]>b{font-size:11px;text-align:center;opacity:.7}.cal>i,.cal>button,.cal>[data-rpr]>i,.cal>[data-rpr]>button{font-style:normal;border-radius:8px;padding:5px 0 3px;text-align:center;font-size:13px;line-height:1.1;background:rgba(127,127,127,.12);position:relative;min-height:34px}.cal>i small,.cal>button small,.cal>[data-rpr]>i small,.cal>[data-rpr]>button small{display:block;font-size:11px;font-weight:700;color:inherit;opacity:.95}.cal>i.paid,.cal>button.paid,.cal>[data-rpr]>i.paid,.cal>[data-rpr]>button.paid{background:#0ea5e9;color:#fff}.cal>i.part,.cal>button.part,.cal>[data-rpr]>i.part,.cal>[data-rpr]>button.part{background:#f97316;color:#fff}.cal>i.due,.cal>button.due,.cal>[data-rpr]>i.due,.cal>[data-rpr]>button.due{background:#dc2626;color:#fff}.cal>i.off,.cal>button.off,.cal>[data-rpr]>i.off,.cal>[data-rpr]>button.off{background:#2563eb;color:#fff}.cal>i.off.bon,.cal>button.off.bon,.cal>[data-rpr]>i.off.bon,.cal>[data-rpr]>button.off.bon{background:#9333ea;color:#fff}.cal>i.nr,.cal>button.nr,.cal>[data-rpr]>i.nr,.cal>[data-rpr]>button.nr{opacity:.35}.cal>i.td,.cal>button.td,.cal>[data-rpr]>i.td,.cal>[data-rpr]>button.td{outline:2px solid var(--gold,#e5b84b)}.cal>i .cash,.cal>button .cash,.cal>[data-rpr]>i .cash,.cal>[data-rpr]>button .cash{position:absolute;top:1px;right:3px;font-size:10px}.cal>button .cash.amt,.cal>[data-rpr]>button .cash.amt,.cal>i .cash.amt{position:static;display:block;font-size:10px;font-weight:800;line-height:1.1;color:inherit;white-space:nowrap;margin-top:1px;letter-spacing:-.2px}.day-paid{margin:.3em 0;font-size:1.05em}.day-paid b{color:#16a36a}.daypay summary{font-weight:800}.calnav{display:flex;justify-content:space-between;align-items:center;gap:8px}.calleg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}.calleg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.cal>b,.cal>[data-rpr]>b{font-size:11px;text-align:center;opacity:.7}.cal>i,.cal>button,.cal>[data-rpr]>i,.cal>[data-rpr]>button{font-style:normal;border-radius:8px;padding:5px 0 3px;text-align:center;font-size:13px;line-height:1.1;background:rgba(127,127,127,.12);position:relative;min-height:34px}.cal>i small,.cal>button small,.cal>[data-rpr]>i small,.cal>[data-rpr]>button small{display:block;font-size:11px;font-weight:700;color:inherit;opacity:.95}.cal>i.paid,.cal>button.paid,.cal>[data-rpr]>i.paid,.cal>[data-rpr]>button.paid{background:#0ea5e9;color:#fff}.cal>i.part,.cal>button.part,.cal>[data-rpr]>i.part,.cal>[data-rpr]>button.part{background:#f97316;color:#fff}.cal>i.due,.cal>button.due,.cal>[data-rpr]>i.due,.cal>[data-rpr]>button.due{background:#dc2626;color:#fff}.cal>i.off,.cal>button.off,.cal>[data-rpr]>i.off,.cal>[data-rpr]>button.off{background:#2563eb;color:#fff}.cal>i.pause,.cal>button.pause,.cal>[data-rpr]>i.pause,.cal>[data-rpr]>button.pause{background:#64748b;color:#fff}
+.cal>i.off.bon,.cal>button.off.bon,.cal>[data-rpr]>i.off.bon,.cal>[data-rpr]>button.off.bon{background:#9333ea;color:#fff}.cal>i.nr,.cal>button.nr,.cal>[data-rpr]>i.nr,.cal>[data-rpr]>button.nr{opacity:.35}.cal>i.td,.cal>button.td,.cal>[data-rpr]>i.td,.cal>[data-rpr]>button.td{outline:2px solid var(--gold,#e5b84b)}.cal>i .cash,.cal>button .cash,.cal>[data-rpr]>i .cash,.cal>[data-rpr]>button .cash{position:absolute;top:1px;right:3px;font-size:10px}.cal>button .cash.amt,.cal>[data-rpr]>button .cash.amt,.cal>i .cash.amt{position:static;display:block;font-size:10px;font-weight:800;line-height:1.1;color:inherit;white-space:nowrap;margin-top:1px;letter-spacing:-.2px}.day-paid{margin:.3em 0;font-size:1.05em}.pause-box{margin:.6em 0}.pause-box.on{display:flex;flex-direction:column;gap:.35em;padding:.7em .8em;border-radius:12px;background:rgba(100,116,139,.15)}.pause-box label{display:block;margin:.4em 0}.day-paid b{color:#16a36a}.daypay summary{font-weight:800}.calnav{display:flex;justify-content:space-between;align-items:center;gap:8px}.calleg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}.calleg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
 .cal>button,.cal>[data-rpr]>button{border:0;font:inherit;font-size:13px;color:inherit;cursor:pointer;min-height:40px;padding:5px 0 3px;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.22,1,.36,1)}.cal>button:active,.cal>[data-rpr]>button:active{transform:scale(.92)}.cal>button.dtp,.cal>[data-rpr]>button.dtp{background:#facc15!important;color:#111!important;box-shadow:inset 0 0 0 2px #a16207}.cal>button.sel,.cal>[data-rpr]>button.sel{outline:3px solid #7c3aed;outline-offset:1px;z-index:1}.cal .exm{position:absolute;top:1px;left:3px;font-size:9px}.paywhy{border-left:4px solid #0ea5e9;padding:6px 10px;margin:6px 0;background:rgba(14,165,233,.08);border-radius:8px}.paywhy ul{margin:4px 0 4px 18px;padding:0}.paywhy li{margin:2px 0}.dayp{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.09);border:1px solid var(--line)}.dayp h3{margin:12px 0 4px;font-size:14px}.dayp .calnav button{min-height:32px;padding:2px 10px}.dtpt{color:#a16207}.dayadd{margin-top:10px}.dayadd summary{font-weight:600;cursor:pointer}.dtop .balbig{font-size:26px;font-weight:800}.dtop p{margin:8px 0 0}.dfull>summary{cursor:pointer}
 #flt{position:fixed;left:50%;transform:translate(-50%,8px);max-width:min(92vw,520px);padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;line-height:1.35;z-index:9999;box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.22,1,.36,1)}#flt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#flt.ok{background:#16a34a;color:#fff}#flt.er{background:#dc2626;color:#fff}@media print{#flt{display:none}}
 details.buyd>summary{display:block;text-align:left;padding:12px 42px 12px 14px;position:relative;margin:0;background:color-mix(in srgb,var(--navy) 60%,transparent)}details.buyd>summary::before{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;transition:transform .2s}details.buyd[open]>summary::before{transform:translateY(-50%) rotate(90deg)}details.buyd>summary br{display:none}details.buyd>summary small{display:block;font-weight:500;opacity:.85;margin-top:4px;line-height:1.35}.nowr{padding:12px 14px}.nowrow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:6px 0 2px}.nowrow .rowb{flex:1;text-align:left;width:auto;padding:0}
@@ -1744,7 +1745,7 @@ function nhTodayRows(h) {
   const O = ops();
   return h.C.map((c) => {
     var _a;
-    const ids = new Set(((_a = rchains(list("rentals")).find((x) => x.R.some((y) => y.id === c.r.id))) == null ? void 0 : _a.R.map((y) => y.id)) || [c.r.id]), L = offSet(c.r), off = !!(L && L.has(today)), due = off ? 0 : c.dd, paid = sum(O.filter((o) => o.date === today && isIn(o) && ids.has(o.rental)));
+    const ids = new Set(((_a = rchains(list("rentals")).find((x) => x.R.some((y) => y.id === c.r.id))) == null ? void 0 : _a.R.map((y) => y.id)) || [c.r.id]), L = offSet(c.r), off = !!(L && L.has(today)) || pauseMap(c.r, today).has(today), due = off ? 0 : c.dd, paid = sum(O.filter((o) => o.date === today && isIn(o) && ids.has(o.rental)));
     const st = c.debt <= 0 ? ["g", "\u2705 \u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D"] : paid > 0 ? ["y", "\u25D0 \u049A\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D"] : c.debt > due && due > 0 ? ["r", "\u23F0 \u041A\u0435\u0447\u0438\u043A\u043A\u0430\u043D"] : c.debt > due ? ["r", "\u23F0 \u041A\u0435\u0447\u0438\u043A\u043A\u0430\u043D"] : ["o", "\u25CB \u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D"];
     return { ...c, due, paid, off, st };
   });
@@ -2402,7 +2403,7 @@ const kfmt = (n) => {
 const calAdd = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 let calM = {}, calD = {};
 function rentDays(r) {
-  const st = {}, pays = {}, al = {}, off = offD(r), OS = offSet(r), BS = bonSet(r), dl = +r.daily || 0;
+  const st = {}, pays = {}, al = {}, off = offD(r), OS = offSet(r), BS = bonSet(r), PM = pauseMap(r, "9999-12-31"), dl = +r.daily || 0;
   if (!dl || !r.from) return { st, pays, al, dl };
   for (const o of ops().filter((o2) => o2.rental === r.id && o2.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && o2.kind !== "out")) pays[o.date] = (pays[o.date] || 0) + (+o.amount || 0);
   const Q = Object.keys(pays).sort().map((d) => ({ d, a: pays[d] })).filter((x) => x.a > 0);
@@ -2415,6 +2416,10 @@ function rentDays(r) {
     if (d > today && left() < dl) break;
     if (OS ? OS.has(d) : off && i % 30 >= 30 - off) {
       st[d] = (d > today ? "off f" : "off") + (OS && BS.has(d) ? " bon" : "");
+      continue;
+    }
+    if (PM.has(d)) {
+      st[d] = "pause" + (PM.get(d) === "\u0422\u0430\u044A\u043C\u0438\u0440" ? " rep" : "") + (d > today ? " f" : "");
       continue;
     }
     let need = dl;
@@ -2454,8 +2459,8 @@ const payWhy = (d, c, z) => {
   const head = s === "paid" ? z.al.length === 1 && z.al[0][0] === d ? "\u2705 \u0428\u0443 \u043A\u0443\u043D \u0443\u0447\u0443\u043D \u0448\u0443 \u043A\u0443\u043D\u0438 \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D" : z.al.every((x) => x[0] > d) ? "\u2705 \u0428\u0443 \u043A\u0443\u043D\u0438 \u0442\u045E\u043B\u0430\u043C\u0430\u0433\u0430\u043D, \u043A\u0435\u0439\u0438\u043D\u0440\u043E\u049B \u0442\u045E\u043B\u0430\u0433\u0430\u043D" : "\u2705 \u0422\u045E\u043B\u0438\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D" : s === "part" ? "\u{1F7E0} \u049A\u0438\u0441\u043C\u0430\u043D: ".concat(num(got2), " / ").concat(num(z.dl), " \u0441\u045E\u043C, \u049B\u043E\u043B\u0434\u0438 ").concat(num(z.dl - got2), " \u0441\u045E\u043C") : "\u274C \u0428\u0443 \u043A\u0443\u043D \u0443\u0447\u0443\u043D \u04B3\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D: ".concat(num(z.dl), " \u0441\u045E\u043C");
   return '<div class="paywhy"><b>'.concat(head, "</b>").concat(ln ? "<ul>" + ln + "</ul>" : "", "<small>\u041A\u0443\u043D\u043B\u0438\u043A \u043D\u0430\u0440\u0445 ").concat(num(z.dl), " \u0441\u045E\u043C. \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440 \u044D\u043D\u0433 \u044D\u0441\u043A\u0438 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D \u043A\u0443\u043D\u0434\u0430\u043D \u0431\u043E\u0448\u043B\u0430\u0431 \u0451\u043F\u0438\u043B\u0430\u0434\u0438.</small></div>");
 };
-const ST_T = { paid: "\u{1F537} \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", part: "\u{1F7E0} \u049B\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", due: "\u274C \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D", off: "\u{1F535} \u0434\u0430\u043C \u043E\u043B\u0438\u0448 \u043A\u0443\u043D\u0438" };
-const stT = (c) => /\bbon\b/.test(c || "") ? "\u{1F381} \u0431\u043E\u043D\u0443\u0441\u043B\u0438 \u043A\u0443\u043D" : ST_T[(c || "").split(" ")[0]];
+const ST_T = { paid: "\u{1F537} \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", part: "\u{1F7E0} \u049B\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", due: "\u274C \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D", off: "\u{1F535} \u0434\u0430\u043C \u043E\u043B\u0438\u0448 \u043A\u0443\u043D\u0438", pause: "\u23F8 \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D (\u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438)" };
+const stT = (c) => /\brep\b/.test(c || "") ? "\u{1F527} \u0442\u0430\u044A\u043C\u0438\u0440\u0434\u0430 (\u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438)" : /\bbon\b/.test(c || "") ? "\u{1F381} \u0431\u043E\u043D\u0443\u0441\u043B\u0438 \u043A\u0443\u043D" : ST_T[(c || "").split(" ")[0]];
 const dayRowsData = (x) => ({ pays: x.pay.map((o) => ({ a: String(o.method || "\u0422\u045E\u043B\u043E\u0432"), b: String(o.note || ""), amt: num(o.amount) })), exs: x.ex.map((o) => ({ a: String(o.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442"), b: String(o.note || ""), amt: num(o.amount) })), fis: x.Fi.map((f) => ({ b: String(f.place || f.note || ""), paid: !!f.paid, amt: num(f.amount) })) });
 const dayRowsBox = (x, old) => {
   if (!(window.RPR && RPR.has("dayrows"))) return old();
@@ -2522,13 +2527,13 @@ function calView(key, title) {
     if (x.dtp) cT++;
     const t = [who[d], stT(c) || "", P[d] ? "\u043F\u0443\u043B \u0442\u0443\u0448\u0434\u0438: " + num(P[d]) : "", x.ex.length ? "\u0445\u0430\u0440\u0430\u0436\u0430\u0442: " + x.ex.length : "", x.dtp ? "\u0414\u0422\u041F" : ""].filter(Boolean).join(", ");
     const cls = [c.split(" ")[0], /\bbon\b/.test(c) ? "bon" : "", x.dtp ? "dtp" : "", c.includes(" f") || c === "paid" && d > today ? "nr" : "", d === today ? "td" : "", sd === d ? "sel" : ""].filter(Boolean).join(" ");
-    const cell = { k, day: key + "|" + d, cls, title: fdt(d) + (t ? ": " + t : ""), sm: x.dtp ? "\u26A0\uFE0F\u0414\u0422\u041F" : c === "paid" ? "\u2713" : c === "due" ? "\u2717" : c === "part" ? "\xBD" : /\bbon\b/.test(c) ? "\u{1F381}" : c.startsWith("off") ? "\u0434\u0430\u043C" : "\xA0", cash: !!P[d], amt: P[d] ? kfmt(P[d]) : "", ex: !!x.ex.length };
+    const cell = { k, day: key + "|" + d, cls, title: fdt(d) + (t ? ": " + t : ""), sm: x.dtp ? "\u26A0\uFE0F\u0414\u0422\u041F" : c.startsWith("pause") ? /\brep\b/.test(c) ? "\u{1F527}" : "\u23F8" : c === "paid" ? "\u2713" : c === "due" ? "\u2717" : c === "part" ? "\xBD" : /\bbon\b/.test(c) ? "\u{1F381}" : c.startsWith("off") ? "\u0434\u0430\u043C" : "\xA0", cash: !!P[d], amt: P[d] ? kfmt(P[d]) : "", ex: !!x.ex.length };
     cells.push(cell);
-    h += '<button type="button" class="'.concat(cls, '" data-calday="').concat(esc(key), "|").concat(d, '" title="').concat(esc(fdt(d) + (t ? ": " + t : "")), '">').concat(k).concat(x.dtp ? "<small>\u26A0\uFE0F\u0414\u0422\u041F</small>" : c === "paid" ? "<small>\u2713</small>" : c === "due" ? "<small>\u2717</small>" : c === "part" ? "<small>\xBD</small>" : /\bbon\b/.test(c) ? "<small>\u{1F381}</small>" : c.startsWith("off") ? "<small>\u0434\u0430\u043C</small>" : "<small>&nbsp;</small>").concat(P[d] ? '<span class="cash amt">' + kfmt(P[d]) + "</span>" : "").concat(x.ex.length ? '<span class="exm">\u{1F9FE}</span>' : "", "</button>");
+    h += '<button type="button" class="'.concat(cls, '" data-calday="').concat(esc(key), "|").concat(d, '" title="').concat(esc(fdt(d) + (t ? ": " + t : "")), '">').concat(k).concat(x.dtp ? "<small>\u26A0\uFE0F\u0414\u0422\u041F</small>" : c.startsWith("pause") ? "<small>" + (/\brep\b/.test(c) ? "\u{1F527}" : "\u23F8") + "</small>" : c === "paid" ? "<small>\u2713</small>" : c === "due" ? "<small>\u2717</small>" : c === "part" ? "<small>\xBD</small>" : /\bbon\b/.test(c) ? "<small>\u{1F381}</small>" : c.startsWith("off") ? "<small>\u0434\u0430\u043C</small>" : "<small>&nbsp;</small>").concat(P[d] ? '<span class="cash amt">' + kfmt(P[d]) + "</span>" : "").concat(x.ex.length ? '<span class="exm">\u{1F9FE}</span>' : "", "</button>");
     if (sd === d) panel = dayPanel(key, R, d, c, x, { al: AL[d] || [], dl: DL[d] || 0, pd: PD });
   }
   const dl = ((_a = R.find((r) => ropen(r))) == null ? void 0 : _a.daily) || R[R.length - 1].daily;
-  return card(title || "\u{1F4C6} \u0422\u045E\u043B\u043E\u0432 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438", '<div class="calnav"><button type="button" data-calm="'.concat(esc(key), ":").concat(prev, '">\u2039</button><b>').concat(MN[mo - 1], " ").concat(y, '</b><button type="button" data-calm="').concat(esc(key), ":").concat(next, '">\u203A</button></div><div class="cal">').concat(calGridBox(w0, cells, h), '</div><div class="calleg"><span style="--c:#0ea5e9">\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D (').concat(cP, ')</span><span style="--c:#dc2626">\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D (').concat(cD, ')</span><span style="--c:#f97316">\u049B\u0438\u0441\u043C\u0430\u043D</span><span style="--c:#2563eb">\u0434\u0430\u043C (').concat(cO, ')</span><span style="--c:#9333ea">\u{1F381} \u0431\u043E\u043D\u0443\u0441 (').concat(cB, ')</span><span style="--c:#facc15">\u0414\u0422\u041F (').concat(cT, ")</span><span>\u{1F4B5} \u043F\u0443\u043B \xB7 \u{1F9FE} \u0445\u0430\u0440\u0430\u0436\u0430\u0442</span></div>").concat(cD ? '<p class="r"><b>\u0411\u0443 \u043E\u0439\u0434\u0430 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D: '.concat(cD, " \u043A\u0443\u043D \u2248 ").concat(num(cD * dl), " \u0441\u045E\u043C</b></p>") : "").concat(panel || '<p><small class="m">\u{1F446} \u041A\u0443\u043D\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433: \u0448\u0443 \u043A\u0443\u043D\u0434\u0430\u0433\u0438 \u0442\u045E\u043B\u043E\u0432, \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0432\u0430 \u0432\u043E\u049B\u0435\u0430\u043B\u0430\u0440 \u043E\u0447\u0438\u043B\u0430\u0434\u0438.</small></p>'));
+  return card(title || "\u{1F4C6} \u0422\u045E\u043B\u043E\u0432 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438", '<div class="calnav"><button type="button" data-calm="'.concat(esc(key), ":").concat(prev, '">\u2039</button><b>').concat(MN[mo - 1], " ").concat(y, '</b><button type="button" data-calm="').concat(esc(key), ":").concat(next, '">\u203A</button></div><div class="cal">').concat(calGridBox(w0, cells, h), '</div><div class="calleg"><span style="--c:#0ea5e9">\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D (').concat(cP, ')</span><span style="--c:#dc2626">\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D (').concat(cD, ')</span><span style="--c:#f97316">\u049B\u0438\u0441\u043C\u0430\u043D</span><span style="--c:#2563eb">\u0434\u0430\u043C (').concat(cO, ')</span><span style="--c:#9333ea">\u{1F381} \u0431\u043E\u043D\u0443\u0441 (').concat(cB, ')</span><span style="--c:#64748b">\u23F8 \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D</span><span style="--c:#facc15">\u0414\u0422\u041F (').concat(cT, ")</span><span>\u{1F4B5} \u043F\u0443\u043B \xB7 \u{1F9FE} \u0445\u0430\u0440\u0430\u0436\u0430\u0442</span></div>").concat(cD ? '<p class="r"><b>\u0411\u0443 \u043E\u0439\u0434\u0430 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D: '.concat(cD, " \u043A\u0443\u043D \u2248 ").concat(num(cD * dl), " \u0441\u045E\u043C</b></p>") : "").concat(panel || '<p><small class="m">\u{1F446} \u041A\u0443\u043D\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433: \u0448\u0443 \u043A\u0443\u043D\u0434\u0430\u0433\u0438 \u0442\u045E\u043B\u043E\u0432, \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0432\u0430 \u0432\u043E\u049B\u0435\u0430\u043B\u0430\u0440 \u043E\u0447\u0438\u043B\u0430\u0434\u0438.</small></p>'));
 }
 function payCal(vid) {
   return calView(vid);
@@ -3044,7 +3049,7 @@ function carView() {
     const nm = esc(c.tenant || (dr == null ? void 0 : dr.name) || "");
     const ph = c.phone || (dr == null ? void 0 : dr.phone);
     const info = "".concat(esc(fdt(rstart(c))), " \u0434\u0430\u043D").concat(c.daily ? " \xB7 " + num(rdaily(c)) + " \u0441\u045E\u043C/\u043A\u0443\u043D" : "");
-    return '<h2 class="cv-h">\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438</h2><section class="c nowr" id="cvrent">'.concat(window.RPR && RPR.has("renthead") ? '<div data-rpr="renthead" data-rid="' + esc(c.id) + '" style="display:contents"></div>' : cvRentHead(c, dr, nm, ph), '<div class="nowrow"><small>').concat(info, "</small>").concat(act("edit", "rentals:" + c.id, "\u270F\uFE0F \u0418\u0436\u0430\u0440\u0430 \u0432\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043D\u0438 \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"), "</div>").concat(ph ? "<small>".concat(tel(ph), "</small>") : "").concat((() => {
+    return '<h2 class="cv-h">\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438</h2><section class="c nowr" id="cvrent">'.concat(window.RPR && RPR.has("renthead") ? '<div data-rpr="renthead" data-rid="' + esc(c.id) + '" style="display:contents"></div>' : cvRentHead(c, dr, nm, ph), '<div class="nowrow"><small>').concat(info, "</small>").concat(act("edit", "rentals:" + c.id, "\u270F\uFE0F \u0418\u0436\u0430\u0440\u0430 \u0432\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043D\u0438 \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"), "</div>").concat(c.daily ? pauseBox(c) : "").concat(ph ? "<small>".concat(tel(ph), "</small>") : "").concat((() => {
       const A = actsOf(c.id), o2 = A.find((x) => x.type === "out"), i = A.find((x) => x.type === "in");
       return '<div class="carbtn">'.concat(o2 ? act("aopen", o2.id, "\u{1F4CB} \u0422\u043E\u043F\u0448\u0438\u0440\u0438\u0448 \u0430\u043A\u0442\u0438") : '<button type="button" data-actnew="out:'.concat(esc(c.id), '">\u{1F4CB} \u0422\u043E\u043F\u0448\u0438\u0440\u0438\u0448 \u0430\u043A\u0442\u0438 \u0442\u0443\u0437\u0438\u0448</button>'), '</div><div class="carbtn"><button type="button" data-rentsign="').concat(esc(c.id), '">').concat(c.sigAt ? "\u270F\uFE0F \u0418\u043C\u0437\u043E\u043D\u0438 \u0442\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448 \u2705" : "\u270D\uFE0F \u0418\u043C\u0437\u043E\u043B\u0430\u0448", "</button> ").concat(c.sigAt ? '<button type="button" data-rentunsign="'.concat(esc(c.id), '">\u{1F5D1} \u0418\u043C\u0437\u043E\u043D\u0438 \u045E\u0447\u0438\u0440\u0438\u0448</button> ') : "").concat(signTag(c), "</div>");
     })(), "</section>").concat(cvActsBox(c, v), '<div id="cvdep">').concat(((h) => h ? '<details class="c buyd dep-fold" data-keep="cvdepf" '.concat(OPEN.cvdepf ? "open" : "", "><summary><b>\u{1F4B5} \u0414\u0435\u043F\u043E\u0437\u0438\u0442 \u04B3\u0438\u0441\u043E\u0431\u0438</b><br><small>\u0434\u0435\u043F\u043E\u0437\u0438\u0442\u0434\u0430\u043D \u049B\u0430\u0440\u0437 \u0432\u0430 \u0448\u0442\u0440\u0430\u0444 \u0430\u0439\u0440\u0438\u043B\u0433\u0430\u043D\u0434\u0430\u0433\u0438 \u049B\u043E\u043B\u0434\u0438\u049B \xB7 \u043E\u0447\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat(h, "</details>") : "")(depBox(c)), "</div>");
@@ -4480,7 +4485,42 @@ const rdaily = (r, d = today) => {
   const s = d2From(r);
   return s && d >= s ? +r.daily2 : +r.daily || 0;
 };
+const pauseMap = (r, upto) => {
+  const M = /* @__PURE__ */ new Map();
+  for (const p of Array.isArray(r.pauses) ? r.pauses : []) {
+    if (!p || !p.from) continue;
+    const e = p.to || upto || today;
+    let d = p.from < r.from ? r.from : p.from;
+    for (let k = 0; d <= e && k < 3e3; k++, d = calAdd(d, 1)) if (!M.has(d)) M.set(d, p.why || "\u0411\u043E\u0448\u049B\u0430");
+  }
+  return M;
+};
+function pauseBox(c) {
+  const p = pauseOpen(c);
+  if (p) {
+    const n = Math.max(0, Math.round((Date.parse(today) - Date.parse(p.from)) / 864e5) + 1);
+    return '<div class="pause-box on"><b>'.concat(p.why === "\u0422\u0430\u044A\u043C\u0438\u0440" ? "\u{1F527} \u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430" : "\u23F8 \u0422\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D", ": ").concat(esc(fdt(p.from)), " \u0434\u0430\u043D \xB7 ").concat(n, ' \u043A\u0443\u043D</b><small>\u0411\u0443 \u043A\u0443\u043D\u043B\u0430\u0440 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438.</small><button type="button" class="p" data-pres="').concat(esc(c.id), '">').concat(armed === "pr" + c.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438? \u0411\u0443\u0433\u0443\u043D\u0434\u0430\u043D \u04B3\u0438\u0441\u043E\u0431 \u0431\u043E\u0448\u043B\u0430\u043D\u0430\u0434\u0438" : "\u25B6\uFE0F \u0414\u0430\u0432\u043E\u043C \u044D\u0442\u0442\u0438\u0440\u0438\u0448", "</button></div>");
+  }
+  return '<details class="add pause-box" data-keep="pz'.concat(esc(c.id), '" ').concat(OPEN["pz" + c.id] ? "open" : "", '><summary>\u23F8 \u0422\u045E\u0445\u0442\u0430\u0442\u0438\u0448 (\u0442\u0430\u044A\u043C\u0438\u0440 \u0451\u043A\u0438 \u0431\u043E\u0448\u049B\u0430 \u0441\u0430\u0431\u0430\u0431)</summary><label>\u049A\u0430\u0447\u043E\u043D\u0434\u0430\u043D<input type="date" data-pfrom="').concat(esc(c.id), '" value="').concat(esc(today), '" max="').concat(esc(today), '" min="').concat(esc(c.from), '"></label><div class="carbtn"><button type="button" data-pstart="').concat(esc(c.id), '|\u0422\u0430\u044A\u043C\u0438\u0440">\u{1F527} \u0422\u0430\u044A\u043C\u0438\u0440\u0433\u0430 \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u0448</button><button type="button" data-pstart="').concat(esc(c.id), '|\u0411\u043E\u0448\u049B\u0430">\u23F8 \u0411\u043E\u0448\u049B\u0430 \u0441\u0430\u0431\u0430\u0431</button></div><small>\xAB\u25B6\uFE0F \u0414\u0430\u0432\u043E\u043C \u044D\u0442\u0442\u0438\u0440\u0438\u0448\xBB \u0431\u043E\u0441\u0438\u043B\u0433\u0443\u043D\u0447\u0430 \u043A\u0443\u043D\u043B\u0430\u0440 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438.</small></details>');
+}
+const pauseOpen = (r) => (Array.isArray(r.pauses) ? r.pauses : []).find((p) => p && p.from && !p.to);
+const pauseCost = (r, last, L) => {
+  const M = pauseMap(r, last), s = d2From(r), oD = offD(r);
+  let c = 0;
+  for (const d of M.keys()) {
+    if (d < r.from || d > last) continue;
+    const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
+    if (L ? L.has(d) : oD && i % 30 >= 30 - oD) continue;
+    c += s && d >= s ? +r.daily2 : +r.daily;
+  }
+  return c;
+};
 const rtotal = (r) => {
+  const t = rtotal0(r);
+  if (!r.daily || r.from > today || !Array.isArray(r.pauses) || !r.pauses.length) return t;
+  return Math.max(0, t - pauseCost(r, r.end ? calAdd(r.end, -1) : today, offSet(r)));
+};
+const rtotal0 = (r) => {
   if (!r.daily) return r.total;
   if (r.from > today) return 0;
   const n = Math.round((new Date(r.end || today) - new Date(r.from)) / 864e5) + (r.end ? 0 : 1);
@@ -5831,6 +5871,40 @@ document.addEventListener("click", async (e) => {
     scrollTo(0, y);
     return;
   }
+  if (b.dataset.pstart) {
+    const [rid, why] = b.dataset.pstart.split("|"), r2 = D.rentals[rid];
+    if (!r2) return;
+    const inp = document.querySelector('[data-pfrom="'.concat(CSS.escape(rid), '"]')), from = inp && inp.value ? inp.value : today;
+    if (from > today || from < r2.from) return msg("\u0421\u0430\u043D\u0430\u043D\u0438 \u0438\u0436\u0430\u0440\u0430 \u0431\u043E\u0448\u043B\u0430\u043D\u0433\u0430\u043D\u0438\u0434\u0430\u043D \u0431\u0443\u0433\u0443\u043D\u0433\u0430\u0447\u0430 \u0442\u0430\u043D\u043B\u0430\u043D\u0433.");
+    if (pauseOpen(r2)) return msg("\u0411\u0443 \u0438\u0436\u0430\u0440\u0430 \u0430\u043B\u043B\u0430\u049B\u0430\u0447\u043E\u043D \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D.");
+    try {
+      await save("rentals", rid, { ...r2, pauses: [...Array.isArray(r2.pauses) ? r2.pauses : [], { from, to: "", why, ts: Date.now() }] });
+      OPEN["pz" + rid] = false;
+      msg((why === "\u0422\u0430\u044A\u043C\u0438\u0440" ? "\u{1F527} \u0422\u0430\u044A\u043C\u0438\u0440\u0433\u0430" : "\u23F8") + " \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0434\u0438, " + fdt(from) + " \u0434\u0430\u043D \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438", true);
+      render();
+    } catch (e2) {
+      msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.");
+    }
+    return;
+  }
+  if (b.dataset.pres) {
+    const rid = b.dataset.pres, r2 = D.rentals[rid], p = r2 && pauseOpen(r2);
+    if (!p) return;
+    if (armed !== "pr" + rid) {
+      armed = "pr" + rid;
+      return render();
+    }
+    armed = "";
+    const to = calAdd(today, -1), P = (r2.pauses || []).map((x) => x === p ? { ...x, to } : x).filter((x) => !(x.to && x.to < x.from));
+    try {
+      await save("rentals", rid, { ...r2, pauses: P });
+      msg("\u25B6\uFE0F \u0414\u0430\u0432\u043E\u043C \u044D\u0442\u0442\u0438\u0440\u0438\u043B\u0434\u0438, \u0431\u0443\u0433\u0443\u043D\u0434\u0430\u043D \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u0430\u0434\u0438", true);
+      render();
+    } catch (e2) {
+      msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.");
+    }
+    return;
+  }
   if (b.dataset.calday != null) {
     const z = b.dataset.calday, i = z.lastIndexOf("|"), k = z.slice(0, i), d = z.slice(i + 1);
     calD[k] = calD[k] === d ? "" : d;
@@ -6747,7 +6821,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v265"></script>
+<script src="r/rp-react.js?v266"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

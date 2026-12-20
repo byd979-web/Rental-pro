@@ -56,7 +56,35 @@ export function makeCalc(D: Data, today: string) {
   };
 
   // Ижара
+// v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
+  const pauseLess = (r: Doc, last: string): number => {
+  const P = Array.isArray(r.pauses) ? r.pauses : [];
+  if (!r.daily || !P.length) return 0;
+  const add = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const L = Array.isArray(r.offDates) && r.offDates.length ? new Set<string>(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
+  const mA = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
+  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
+  const seen = new Set<string>();
+  let c = 0;
+  for (const p of P) {
+    if (!p || !p.from) continue;
+    let d = p.from < r.from ? r.from : p.from;
+    const e = p.to && p.to < last ? p.to : last;
+    for (let k = 0; d <= e && k < 3000; k++, d = add(d, 1)) {
+      if (seen.has(d)) continue;
+      seen.add(d);
+      const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
+      if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
+      c += s && d >= s ? +r.daily2 : +r.daily;
+    }
+  }
+  return c;
+  };
   const rtotal = (r: Doc): number => {
+    const t = rtotal0(r);
+    return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? calAdd(r.end, -1) : today));
+  };
+  const rtotal0 = (r: Doc): number => {
     if (!r.daily) return r.total;
     if (r.from > today) return 0;
     const n = Math.round((+new Date(r.end || today) - +new Date(r.from)) / 864e5) + (r.end ? 0 : 1);

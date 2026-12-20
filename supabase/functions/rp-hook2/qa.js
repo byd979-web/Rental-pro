@@ -1,5 +1,29 @@
 // Ходимлар ботга оддий тилда савол беради (ўзбек кирилл/лотин, рус): «кеча 821 қанча пул берди», «260 бу ҳафта неча км юрди», «358 ни ким минаяпти», «ҳисобот».
 // AI ишлатилмайди: машина, давр ва нима сўралганини қоидалар билан аниқлайди. Тушунмаса null қайтаради (хабар одатдагидек ботга ўтади).
+// v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
+function pauseLess(r, last) {
+  const P = Array.isArray(r.pauses) ? r.pauses : [];
+  if (!r.daily || !P.length) return 0;
+  const add = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const L = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
+  const mA = (d) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
+  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
+  const seen = new Set();
+  let c = 0;
+  for (const p of P) {
+    if (!p || !p.from) continue;
+    let d = p.from < r.from ? r.from : p.from;
+    const e = p.to && p.to < last ? p.to : last;
+    for (let k = 0; d <= e && k < 3000; k++, d = add(d, 1)) {
+      if (seen.has(d)) continue;
+      seen.add(d);
+      const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
+      if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
+      c += s && d >= s ? +r.daily2 : +r.daily;
+    }
+  }
+  return c;
+}
 const lo = (s) => String(s || "").toLowerCase().replace(/[‘’ʻʼ`]/g, "'");
 const num = (n) => Math.round(+n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
 const dm = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : "—");
@@ -58,7 +82,8 @@ export function answer(text, D, today) {
   const P = period(t, today);
   const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void);
   const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
-  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
+  const rtotal = (r) => { const t = rtotal0(r); return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today)); };
+  const rtotal0 = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
   const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
   const opCar = (o) => o.vehicle || rv[o.rental] || "";
   const isIn = (o) => o.kind === "in" && o.type !== "Депозит";
@@ -138,7 +163,8 @@ function vname(v) {
 function report(D, V, p, today) {
   const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void), fines = (D.fines || []).filter((f) => !f.void && !f.paid);
   const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
-  const rtotal = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
+  const rtotal = (r) => { const t = rtotal0(r); return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today)); };
+  const rtotal0 = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
   const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
   const opCar = (o) => o.vehicle || rv[o.rental] || "";
   const inP = (o) => o.date >= p.from && o.date <= p.to;

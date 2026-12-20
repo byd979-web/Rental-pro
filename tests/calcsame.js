@@ -16,6 +16,7 @@ function gen(seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;r
   if(rnd()<0.4){r.daily2=daily-50000;if(rnd()<0.3)r.daily2From=day(from,20+Math.floor(rnd()*20))}
   const oc=rnd();if(oc<0.3)r.offDates=Array.from({length:Math.floor(rnd()*6)},()=>day(from,Math.floor(rnd()*60))).sort();else if(oc<0.5)r.offDays=pick(['',0,1,2,3,4]);
   if(rnd()<0.1){r.daily=0;r.total=pick([1000000,5000000]);r.to=day(from,30);delete r.end}
+  if(rnd()<0.25)r.pauses=[{from:day(from,8+Math.floor(rnd()*20)),to:rnd()<0.5?'':day(from,30+Math.floor(rnd()*10)),why:pick(['Таъмир','Бошқа'])}];
   if(rnd()<0.05)r.void=true;
   D.rentals[id]=r;
   for(let j=0;j<Math.floor(rnd()*8);j++)D.ops['to'+(k++)]={kind:'in',type:pick(['Автомобиль ижараси','Депозит']),rental:id,amount:pick([300000,350000,1000000]),date:day(from,j*7)};

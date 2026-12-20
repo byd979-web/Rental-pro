@@ -12,6 +12,31 @@ const COLLS = ["properties", "contracts", "ops", "settings", "vehicles", "rental
 const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
 // v5: иловадаги каби 2-ойдан нарх (янги ҳайдовчилар: daily2, бошланган кундан 1 ой ўтгач)
 const calAdd = (s: string, n: number) => new Date(Date.parse(s + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+// v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
+// deno-lint-ignore no-explicit-any
+function pauseLess(r: any, last: string): number {
+  const P = Array.isArray(r.pauses) ? r.pauses : [];
+  if (!r.daily || !P.length) return 0;
+  const add = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const L = Array.isArray(r.offDates) && r.offDates.length ? new Set<string>(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
+  const mA = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
+  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
+  const seen = new Set<string>();
+  let c = 0;
+  for (const p of P) {
+    if (!p || !p.from) continue;
+    let d = p.from < r.from ? r.from : p.from;
+    const e = p.to && p.to < last ? p.to : last;
+    for (let k = 0; d <= e && k < 3000; k++, d = add(d, 1)) {
+      if (seen.has(d)) continue;
+      seen.add(d);
+      const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
+      if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
+      c += s && d >= s ? +r.daily2 : +r.daily;
+    }
+  }
+  return c;
+}
 const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, last))).toISOString().slice(0, 10); };
 const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
 const PKF: Record<string, string> = { proxy: "proxyUntil", liab: "liabilityUntil" };
@@ -92,7 +117,8 @@ Deno.serve(async (req) => {
     const ropen = (r: Doc) => (r.daily ? !r.end : (r.to || "9") >= T);
     // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
     const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
-    const rtotal = (r: Doc) => {
+    const rtotal = (r: Doc) => { const t = rtotal0(r); return !r.daily || r.from > T ? t : Math.max(0, t - pauseLess(r, r.end ? calAdd(r.end, -1) : T)); };
+    const rtotal0 = (r: Doc) => {
       if (!r.daily) return +r.total || 0; if (r.from > T) return 0;
       const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
       const L: Set<string> | null = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates as string[]) : null;

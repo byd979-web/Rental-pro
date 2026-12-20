@@ -52,7 +52,32 @@ const offSet = (r) => Array.isArray(r.offDates) && r.offDates.length ? new Set(r
 const offD = (r) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
 const d2From = (r) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
 const norm = (s) => String(s || "").replace(/\s/g, "").toUpperCase();
-export function rtotal(r, T) {
+// v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
+function pauseLess(r, last) {
+  const P = Array.isArray(r.pauses) ? r.pauses : [];
+  if (!r.daily || !P.length) return 0;
+  const add = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const L = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
+  const mA = (d) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
+  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
+  const seen = new Set();
+  let c = 0;
+  for (const p of P) {
+    if (!p || !p.from) continue;
+    let d = p.from < r.from ? r.from : p.from;
+    const e = p.to && p.to < last ? p.to : last;
+    for (let k = 0; d <= e && k < 3000; k++, d = add(d, 1)) {
+      if (seen.has(d)) continue;
+      seen.add(d);
+      const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
+      if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
+      c += s && d >= s ? +r.daily2 : +r.daily;
+    }
+  }
+  return c;
+}
+export function rtotal(r, T) { const t = rtotal0(r, T); return !r.daily || r.from > T ? t : Math.max(0, t - pauseLess(r, r.end ? addDays(r.end, -1) : T)); }
+function rtotal0(r, T) {
   if (!r.daily) return +r.total || 0; if (r.from > T) return 0;
   const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
   const L = offSet(r), last = r.end ? addDays(r.end, -1) : T, off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
