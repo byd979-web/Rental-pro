@@ -230,6 +230,14 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const P2=D.rentals.tqP.pauses||[];r.resumed=P2.length===1&&P2[0].to===calAdd(today,-1)&&rtotal(R0())===7*300000;
     delete D.rentals.tqP;vsel='';page='home';render();return r});
    ok(q.skip||Object.values(q).every(Boolean),W+': v266: тўхтатиш ва давом эттириш, тўхтатилган кунлар ҳисобланмайди '+JSON.stringify(q));}
+  // v266б: календарда кунни босиб «🔧 Таъмирга кирди» ва «▶️ Таъмирдан чиқди»
+  {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,350));const V=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void&&!list('rentals').some(x=>x.vehicle===k&&ropen(x)));if(!V)return{skip:1};
+    D.rentals.tqQ={vehicle:V,tenant:'Тест Таъмир',from:calAdd(today,-9),daily:300000,offDays:0};const R0=()=>({...D.rentals.tqQ,id:'tqQ'});
+    const open=async d=>{calM[V]=d.slice(0,7);calD[V]=d;OPEN.cvcal=true;page='vehicles';vsel=V;dsel='';render();await w();const cf=document.querySelector('details.cal-fold');if(cf&&!cf.open){cf.open=true;await w()}};
+    await open(calAdd(today,-4));let b=document.querySelector(`#dayp [data-ptap="tqQ|${calAdd(today,-4)}|start"]`);r.startBtn=!!b;if(b){b.click();await w()}r.started=rtotal(R0())===5*300000&&rentDays(R0()).st[calAdd(today,-3)]==='pause rep';
+    await open(calAdd(today,-1));b=document.querySelector(`#dayp [data-ptap="tqQ|${calAdd(today,-1)}|end"]`);r.endBtn=!!b;if(b){b.click();await w()}const P=D.rentals.tqQ.pauses||[];r.ended=P.length===1&&P[0].to===calAdd(today,-2)&&rtotal(R0())===7*300000;
+    delete D.rentals.tqQ;calD[V]='';OPEN.cvcal=false;vsel='';page='home';render();return r});
+   ok(q.skip||Object.values(q).every(Boolean),W+': v266б: календарда таъмирга кирди ва чиқди '+JSON.stringify(q));}
   // v262: пастки меню бўлимга қараб алмашади, ҳар тугма ўз саҳифасини очади, «Яна»да йўқолган тугмалар («Тўловлар») бор, Умумийда эскисидек
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,300)),N=()=>[...document.querySelectorAll('#nav button')],keys=()=>N().map(b=>b.dataset.p).join(','),lab=()=>N().map(b=>b.textContent.trim()).join(',');let old='all';try{old=localStorage.getItem('rp-hmv')||'all'}catch(e){}
     page='home';vsel='';dsel='';sel='';const run=async v=>{localStorage.setItem('rp-hmv',v);page='home';render();await w();const o={k:keys(),l:lab(),open:[]};for(const b of N()){const k=b.dataset.p;document.querySelector(`#nav button[data-p="${k}"]`).click();await w();const on=document.querySelector(`#nav button[data-p="${k}"]`);o.open.push([k,page===k||(k==='objects'&&OBJP.includes(page)),!!on&&on.classList.contains('on'),!/Бу саҳифани кўрсатиб бўлмади/.test(document.querySelector('#app').innerText)])}
