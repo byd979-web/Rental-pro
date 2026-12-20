@@ -188,11 +188,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
      // 3, 9: формадан: бир вақтда икки марта босилса битта ёзилади; шу куни шу сумма яна киритилса сўрайди, яна босса ёзилади
      page='money';PAYF='all';vsel='';dsel='';render();await w();const F=()=>document.querySelector('.pay-forms form[data-k="carpay"]');let f=F();
      if(f&&[...f.elements.rental.options].some(o=>o.value==='tq1')){f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();f.requestSubmit();await w(600);
-      r.t9_bir_vaqtda=cnt('tq1','2026-12-19',300000)===1;
+      r.t9_bir_vaqtda=cnt('tq1','2026-12-19',300000)===1;console.log('DBG9 '+JSON.stringify({n:cnt('tq1','2026-12-19',300000),m:(document.getElementById('flt')||{}).textContent||'',all:ops().filter(o=>o.rental==='tq1').map(o=>[o.date,o.amount,o.type])}));
       f=F();f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();await w(600);const m1=(document.getElementById('flt')||{}).textContent||'';
       r.t3_bir_marta=cnt('tq1','2026-12-19',300000)===1&&/аллақачон ёзилган/.test(m1);
       f=F();f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();await w(600);r.t3_yana_bossa=cnt('tq1','2026-12-19',300000)===2;
-     }else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+     }else{console.log('DBG0 '+JSON.stringify({f:!!f,opts:f?[...f.elements.rental.options].map(o=>o.value).slice(0,30):[]}));r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
     }finally{for(const o of ops().filter(o=>/^tq/.test(o.rental||'')))delete D.ops[o.id];for(const[t,i]of ID)delete D[t][i];today=T0;dupOk='';page='home';render()}
     return r});
    console.log('MOLIYA '+JSON.stringify(q));for(const[k,v]of Object.entries(q))ok(v,W+': v263 молия тести '+k);}
