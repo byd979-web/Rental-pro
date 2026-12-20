@@ -1,5 +1,5 @@
 // v243: rp-remind матни: 2 кун қолганда, кечикканда, тўланганда йўқ.
-import { aptText, contractState, drvList, drvText, rtotal } from "../supabase/functions/rp-remind/apt.js";
+import { aptText, contractState, drvList, drvText, rtotal, fineText, fineNow } from "../supabase/functions/rp-remind/apt.js";
 let bad = 0; const ok = (c, m) => { console.log((c ? "ok " : "FAIL ") + m); if (!c) bad++; };
 const T = "2026-12-18";
 const D = { properties: { p1: { name: "Уй 1" }, p2: { name: "Уй 2" }, p3: { name: "Уй 3" } }, ops: {}, contracts: {
@@ -27,4 +27,9 @@ ok(L.length === 1 && L[0].name === "Ҳасан" && L[0].debt === 900000 && L[0].
 ok(!L.some((x) => x.name === "Ҳусан" || x.name === "Эски"), "1 кунлик қарз ва ёпилган ижара кирмайди");
 const dt = drvText(R, T); ok(/Ҳасан/.test(dt) && /01A111AA/.test(dt) && /3 кунлик қарз/.test(dt) && /900\s000/.test(dt), "хабар матни");
 ok(drvText({ ...R, ops: { ...R.ops, p3: { rental: "r1", amount: 900000 } } }, T) === "", "тўласа рўйхатдан чиқади");
+// v265: тўланмаган жарималар: ҳозирги фоиз ва қолган кун
+{const D={vehicles:{v1:{name:"Тест",plate:"01 T 100 TT"}},fines:{a:{vehicle:"v1",date:"2026-12-16",amount:440000,driverName:"Тест ҳайдовчи"},b:{vehicle:"v1",date:"2026-12-01",amount:100000,paid:true}}};
+ const t=fineText(D,"2026-12-20");ok(/220\s000/.test(t)&&/10 кун қолди/.test(t)&&!/100\s000/.test(t),"жарима: 4-кунда 50% (220 000), 10 кун қолди, тўланган кўринмайди");
+ ok(fineNow(D.fines.a,"2026-12-31").pay===308000&&fineNow(D.fines.a,"2027-01-20").pay===440000,"жарима: 16-кундан 70%, 31-кундан 100%");
+ ok(fineText({vehicles:{},fines:{}},"2026-12-20")==="","жарима йўқ бўлса бўлим чиқмайди");}
 if (bad) { console.log(bad + " та хато"); process.exit(1); } console.log("Ҳаммаси ўтди");

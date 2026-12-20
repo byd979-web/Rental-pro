@@ -137,6 +137,14 @@ export function makeCalc(D: Data, today: string) {
       days: since ? Math.round((+new Date(today) - +new Date(since)) / 864e5) : 0,
     };
   };
+  // v265: жариманинг ҳозир тўланадиган қисми (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, кейин 100%
+  const fineNow = (x: Doc) => {
+    const base = Math.round(+x.amount || 0),
+      r = Math.round((Date.parse(today) - Date.parse(x.date || today)) / 864e5),
+      day = (r > 0 ? r : 0) + 1,
+      pct = day <= 15 ? 50 : day <= 30 ? 70 : 100;
+    return { pay: Math.round((base * pct) / 100) };
+  };
   const active = (c: Doc) => c.start <= today && (!c.end || c.end >= today);
 
   // Депозит (залог) ҳисоби
@@ -148,7 +156,7 @@ export function makeCalc(D: Data, today: string) {
       Fi = list('fines').filter(
         (x) => !x.void && !x.paid && x.vehicle === r.vehicle && x.date >= st && x.date <= (r.end || today),
       ),
-      fu = Fi.reduce((a, x) => a + (+x.amount || 0), 0),
+      fu = Fi.reduce((a, x) => a + (+fineNow(x).pay || 0), 0),
       dmg = list('acts')
         .filter((a) => !a.void && a.rental === r.id && a.type === 'in')
         .reduce((a, x) => a + (+x.damageSum || 0), 0);
