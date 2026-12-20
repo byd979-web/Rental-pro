@@ -738,7 +738,7 @@ function btnsOf(p){const b=p&&p.buttons||{};return{nav:Array.isArray(b.nav)?[...
 const MAINF=()=>['home',...btnsOf(profMe()).nav,'menu'];
 // v262: пастки меню бўлимга қараб: 🚗 Машиналар бўлимида — машиналар, ҳайдовчилар, ҳисобот; 🏢 Квартиралар бўлимида — квартиралар, ижарачилар, ҳисобот; Умумийда — ҳозиргидек (Тугмаларим созламаси)
 const MAINS=()=>{const v=typeof hmv==='function'?hmv():'all';return v==='car'?['home','vehicles','drivers','reports','menu']:v==='apt'?['home','properties','contracts','reports','menu']:MAINF()};
-const NAVL=()=>{const v=typeof hmv==='function'?hmv():'all';return v==='all'?{}:{vehicles:'Машиналар',properties:'Квартира',contracts:'Ижарачи',drivers:'Ҳайдовчи',reports:'Ҳисобот'}};
+const NAVL=()=>{const v=typeof hmv==='function'?hmv():'all';return v==='all'?{}:{vehicles:'Машина',properties:'Квартира',contracts:'Ижарачи',drivers:'Ҳайдовчи',reports:'Ҳисобот'}};
 var btnTg=null,btnEd=null;
 function btnPage(){
  if(!PROF){if(!profBusy)profLoad();return `<h1>🧩 Тугмаларим</h1>`+empty('Юкланмоқда… Интернет борлигини текширинг.')}

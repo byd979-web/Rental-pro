@@ -163,7 +163,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
       page='menu';render();await w();o.menu=[...document.querySelectorAll('#app .grid .c[data-p]')].map(b=>b.dataset.p);return o};
     r.car=await run('car');r.apt=await run('apt');r.all=await run('all');
     localStorage.setItem('rp-hmv',old);page='home';render();
-    r.okCar=r.car.k==='home,vehicles,drivers,reports,menu'&&/Машиналар/.test(r.car.l)&&/Ҳайдовчи/.test(r.car.l)&&r.car.menu.includes('money')&&!r.car.menu.includes('drivers');
+    r.okCar=r.car.k==='home,vehicles,drivers,reports,menu'&&/Машина/.test(r.car.l)&&/Ҳайдовчи/.test(r.car.l)&&r.car.menu.includes('money')&&!r.car.menu.includes('drivers');
     r.okApt=r.apt.k==='home,properties,contracts,reports,menu'&&/Квартира/.test(r.apt.l)&&/Ижарачи/.test(r.apt.l)&&r.apt.menu.includes('money');
     r.okAll=r.all.k===MAINF().join(',');r.okOpen=[...r.car.open,...r.apt.open,...r.all.open].every(x=>x[1]&&x[2]&&x[3]);return r});
    ok(q.okCar&&q.okApt&&q.okAll&&q.okOpen,W+': v262: пастки меню бўлимга қараб алмашади (машиналар, квартиралар, умумий), ҳар тугма ўз саҳифасини очади, «Яна»да «Тўловлар» бор '+JSON.stringify({car:q.car&&q.car.k,apt:q.apt&&q.apt.k,all:q.all&&q.all.k,o:[q.okCar,q.okApt,q.okAll,q.okOpen],bad:[...(q.car?q.car.open:[]),...(q.apt?q.apt.open:[]),...(q.all?q.all.open:[])].filter(x=>!(x[1]&&x[2]&&x[3]))}));}
