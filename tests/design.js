@@ -185,14 +185,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
      pay('tq10a','tq1',200000,'2026-12-18');const d10=rdebt(R1);D.ops.tq10a.void=true;r.t10_qaytarish=d10===800000&&rdebt(R1)===1000000&&!!D.ops.tq10a;
      const R11=mk('tq11',{from:'2026-12-16'});pay('tq11a','tq11',600000,'2026-12-20');const x11=rentDays(R11);r.t11_eski_qarz=x11.st['2026-12-16']==='paid'&&x11.st['2026-12-17']==='paid'&&x11.st['2026-12-18']==='due'&&x11.al['2026-12-16'][0][0]==='2026-12-20';
      const RA=mk('tq12a',{from:'2026-12-10',end:'2026-12-15',driver:'tqA'}),RB=mk('tq12b',{from:'2026-12-15',driver:'tqB'});pay('tq12p','tq12b',600000,'2026-12-16');r.t12_boshqa_haydovchi=rdebt(RA)===1500000&&rdebt(RB)===1200000;
-     // 3, 9: формадан: бир вақтда икки марта босилса битта ёзилади; шу куни шу сумма яна киритилса сўрайди, яна босса ёзилади
-     page='money';PAYF='all';vsel='';dsel='';render();await w();const F=()=>document.querySelector('form[data-k="carpay"]');let f=F();
-     if(f&&[...f.elements.rental.options].some(o=>o.value==='tq1')){f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();f.requestSubmit();await w(600);
-      r.t9_bir_vaqtda=cnt('tq1','2026-12-19',300000)===1;window.__dbg9=({n:cnt('tq1','2026-12-19',300000),m:(document.getElementById('flt')||{}).textContent||'',all:ops().filter(o=>o.rental==='tq1').map(o=>[o.date,o.amount,o.type])});
-      f=F();f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();await w(600);const m1=(document.getElementById('flt')||{}).textContent||'';
-      r.t3_bir_marta=cnt('tq1','2026-12-19',300000)===1&&/аллақачон ёзилган/.test(m1);
-      f=F();f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();await w(600);r.t3_yana_bossa=cnt('tq1','2026-12-19',300000)===2;
-     }else{window.__dbg0=({f:!!f,opts:f?[...f.elements.rental.options].map(o=>o.value).slice(0,30):[]});r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+     // 3, 9: календардаги «Шу кунга тўлади» формасидан: бир вақтда икки марта босилса битта ёзилади; шу куни шу сумма яна киритилса сўрайди, яна босса ёзилади
+     today=T0;const RR=list('rentals').find(x=>!x.void&&x.daily&&ropen(x)&&x.from<today&&D.vehicles[x.vehicle]);
+     if(RR){const k=RR.vehicle,d=calAdd(T0,-2),A=123456,c2=()=>ops().filter(o=>o.rental===RR.id&&o.date===d&&+o.amount===A).length;calM[k]=d.slice(0,7);calD[k]=d;OPEN.cvcal=true;page='vehicles';vsel=k;dsel='';render();await w();
+      const cf=document.querySelector('details.cal-fold');if(cf&&!cf.open){cf.open=true;await w()}
+      const F=()=>document.querySelector('#dayp form[data-k="carpay"]'),fill=()=>{const f=F();if(!f)return null;f.elements.amount.value=String(A);f.elements.note.value='tq-test';return f};
+      let f=fill();window.__dbg0={f:!!f};
+      if(f){f.requestSubmit();f.requestSubmit();await w(700);r.t9_bir_vaqtda=c2()===1;
+       f=fill();if(f){f.requestSubmit();await w(700)}const m1=(document.getElementById('flt')||{}).textContent||'';r.t3_bir_marta=c2()===1&&/аллақачон ёзилган/.test(m1);window.__dbg9={n:c2(),m:m1};
+       f=fill();if(f){f.requestSubmit();await w(700)}r.t3_yana_bossa=c2()===2}else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+      for(const o of ops().filter(o=>o.note==='tq-test'))delete D.ops[o.id];calD[k]='';OPEN.cvcal=false;vsel=''}
+     else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
     }finally{for(const o of ops().filter(o=>/^tq/.test(o.rental||'')))delete D.ops[o.id];for(const[t,i]of ID)delete D[t][i];today=T0;dupOk='';page='home';render()}
     return r});
    console.log('MOLIYA '+JSON.stringify(q)+' DBG '+JSON.stringify(await p.evaluate(()=>[window.__dbg0||null,window.__dbg9||null])));for(const[k,v]of Object.entries(q))ok(v,W+': v263 молия тести '+k);}
@@ -201,7 +204,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const d=calAdd(today,-1),k=R.vehicle;D.ops.tq263={kind:'in',type:'Автомобиль ижараси',rental:R.id,vehicle:R.vehicle,amount:300000,date:d,method:'Нақд'};calM[k]=d.slice(0,7);calD[k]=d;OPEN.cvcal=true;page='vehicles';vsel=k;dsel='';render();await w();
     const cf=document.querySelector('details.cal-fold');if(cf&&!cf.open){cf.open=true;await w()}
     const cell=document.querySelector(`[data-calday="${k}|${d}"]`);r.amt=!!cell&&/300к/.test(cell.textContent);
-    const pn=document.getElementById('dayp');r.paid=!!pn&&/Шу куни тўлади/.test(pn.textContent)&&/300 000/.test(pn.textContent);
+    const pn=document.getElementById('dayp');r.paid=!!pn&&/Шу куни тўлади/.test(pn.textContent)&&/300\s000/.test(pn.textContent);
     const f=pn&&pn.querySelector('form[data-k="carpay"]');r.form=!!f&&f.elements.rental.value===R.id&&f.elements.date.value===d&&+f.elements.amount.value===rdaily(R,d)&&!!pn.querySelector('.daypay summary');
     delete D.ops.tq263;calD[k]='';OPEN.cvcal=false;vsel='';page='home';render();return r});
    ok(q.skip||(q.amt&&q.paid&&q.form),W+': v263б: календарда тўланган сумма кўринади, кунни босса «Шу кунга тўлади» формаси бор '+JSON.stringify(q));}
