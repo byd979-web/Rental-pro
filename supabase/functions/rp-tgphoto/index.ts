@@ -2,6 +2,7 @@
 // Иловадан чақирилади (кирган одамнинг сессияси билан). Эга ҳамма ходимникини, ходим фақат ўзиникини янгилайди.
 // Расм rp-files/<эга uid>/tgp-<tg_id>-<file_unique_id> га сақланади ва rp_profiles.photo га ёзилади.
 // Қўлда қўйилган расм (tgp- билан бошланмайдиган) refresh=true бўлмаса ўзгармайди. Токен ҳеч қаерга чиқмайди.
+import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const cors = {

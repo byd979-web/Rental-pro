@@ -9,6 +9,7 @@
 //      ҳайдовчи аниқ топилмаса (шу санада ижара йўқ ёки бир нечта) штраф needsCheck:true билан сақланади, ҳайдовчини иловада эгаси танлайди.
 // v20: рухсат берилган ходимлар (can_approve) юборган ҳужжат ҳам худди бош админникидек ишланади ва бош ҳисобга ёзилади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади.
+import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { AsyncLocalStorage } from "node:async_hooks";
 

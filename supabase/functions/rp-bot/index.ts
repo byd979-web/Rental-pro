@@ -1,5 +1,6 @@
 // Rental Pro: Telegram бот (webhook) + кундалик хабар, қарздорга эслатма ва ҳар кунги захира.
 // Чақирувлар: Telegram webhook (X-Telegram-Bot-Api-Secret-Token) ёки pg_cron (x-cron-secret).
+import { hideTok } from "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
@@ -374,7 +375,7 @@ async function ocrText(bytes: Uint8Array, name: string, type: string): Promise<{
     const j = await r.json().catch(() => ({}));
     if (j.IsErroredOnProcessing || !j.ParsedResults) return { text: "", err: String(Array.isArray(j.ErrorMessage) ? j.ErrorMessage.join("; ") : j.ErrorMessage || j.error || `OCR хатоси (${r.status})`) };
     return { text: (j.ParsedResults as { ParsedText: string }[]).map((x) => x.ParsedText).join("\n"), err: "" };
-  } catch (e) { return { text: "", err: String(e) }; } finally { clearTimeout(to); }
+  } catch (e) { return { text: "", err: hideTok(String(e)) }; } finally { clearTimeout(to); }
 }
 
 
@@ -896,7 +897,7 @@ async function onMessage(m: any) {
     } catch (e) {
       console.error("receipt", e);
       await tg("sendMessage", { chat_id: chat, text: "Хато юз берди. Бироздан кейин чекни қайта юборинг." });
-      await notifyOwners(`⚠️ <b>Бот чекни қайта ишлашда хато қилди.</b>\n${esc(String(e).slice(0, 300))}`);
+      await notifyOwners(`⚠️ <b>Бот чекни қайта ишлашда хато қилди.</b>\n${esc(hideTok(String(e)).slice(0, 300))}`);
       return;
     }
   }
@@ -1037,7 +1038,7 @@ Deno.serve(async (req) => {
     return new Response("ok");
   } catch (e) {
     console.error(e);
-    try { await notifyOwners(`⚠️ <b>Бот хато қилди.</b>\n${esc(String(e).slice(0, 300))}`); } catch { /* */ }
+    try { await notifyOwners(`⚠️ <b>Бот хато қилди.</b>\n${esc(hideTok(String(e)).slice(0, 300))}`); } catch { /* */ }
     return new Response("ok"); // Telegram қайта-қайта юбормаслиги учун
   }
 });

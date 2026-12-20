@@ -2,6 +2,7 @@
 // 1) ботдаги қарз (rtotal) иловадаги rtotal билан бир хил; 2) «ОСАГО» йўқ, «Жавобгарлик» бор;
 // 3) топширилган машинада ишончнома/жавобгарлик чиқмайди, ижарадаги ҳайдовчиники чиқади.
 import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } from 'url';
+globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) }; const SAFE_RE = /^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m; const SAFE_FN = (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(ROOT, 'web', 'package.json'));
 const ts = require('typescript');
@@ -12,7 +13,7 @@ ok(/"Жавобгарлик", light\(v\.lia\)/.test(fs.readFileSync(path.join(FN
 
 // Ботни ишга тушириш (Supabase, Telegram ва PDF ўрнига сохта функциялар)
 let src = fs.readFileSync(path.join(FN, 'index.ts'), 'utf8')
-  .replace(/^import \{ createClient \}.*$/m, 'const { createClient } = globalThis.__stub;')
+  .replace(/^import \{ createClient \}.*$/m, 'const { createClient } = globalThis.__stub;').replace(SAFE_RE, SAFE_FN)
   .replace(/^import \{ buildPdf, fetchFonts \}.*$/m, 'const { buildPdf, fetchFonts } = globalThis.__stub;');
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }, reportDiagnostics: true });
 const tmp = path.join(fs.mkdtempSync('/tmp/pdfr-'), 'index.mjs'); fs.writeFileSync(tmp, js.outputText);

@@ -3,13 +3,14 @@
 // эски калитлар, ўчирилган калит дарҳол тўхташи ва пул ҳисоби v3 билан бир хил чиқиши.
 // Ишга тушириш: node tests/mcp.mjs. Ҳамма исм, рақам ва ID ўйлаб топилган.
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
+globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) }; const SAFE_RE = /^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m; const SAFE_FN = (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '');
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 const BASE = 'https://test.supabase.co/functions/v1/rp-mcp';
 
 async function loadServer(file, tag) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpmcp-' + tag + '-'));
-  const src = fs.readFileSync(file, 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;');
+  const src = fs.readFileSync(file, 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN);
   fs.writeFileSync(path.join(tmp, 'srv.ts'), src);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'srv.ts')]);
   let h; globalThis.Deno = { env: { get: (k) => (k === 'SUPABASE_URL' ? 'https://test.supabase.co' : k === 'SUPABASE_SERVICE_ROLE_KEY' ? 'test-service-key-123' : '') }, serve: (fn) => { h = fn; } };

@@ -2,6 +2,7 @@
 // Ботнинг ҳақиқий коди (rp-hook2) сохта база ва сохта Telegram билан ишга туширилади. Ишга тушириш: node tests/docbot.mjs
 // Ҳақиқий мижоз маълумоти ишлатилмайди: ҳамма исм, рақам ва ID ўйлаб топилган.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
+globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) }; const SAFE_RE = /^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m; const SAFE_FN = (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '');
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 
@@ -9,7 +10,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
 const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
 let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
-  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN)
   .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
   .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
@@ -195,7 +196,7 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
 
 // 7) Олдин ташланган техпаспортлардан (rp-hook): VIN, двигател; хато VIN рухсатсиз алмашмайди
 {
-  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;');
+  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN);
   fs.writeFileSync(path.join(tmp, 'hook.ts'), hsrc);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'hook.ts')]);
   const prev = handler;

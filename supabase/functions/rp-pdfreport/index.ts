@@ -1,5 +1,6 @@
 // v5 (17.12): 2-ойдан нарх, ОСАГО→Жавобгарлик, топширилган машинада ишончнома/жавобгарлик кўринмайди.
 // PDF ҳисобот: кунига 2 марта (11:00 ва 23:00 Тошкент, охирги 7 кун) ва ҳар ойнинг 1-куни ўтган ой учун ({period:"month"}). Фақат rp_allowed.report=true бўлганларга.
+import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { buildPdf, fetchFonts } from "./pdfs.ts";
 

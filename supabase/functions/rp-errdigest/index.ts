@@ -1,5 +1,6 @@
 // Ҳар куни эрталаб: иловада (ходимлар телефонида) охирги 24 соатда қайд қилинган хатолар рўйхатини Админга юборади.
 // Хатоларни илова rp_docs coll "errlog" га ёзади (index.html: rpLogErr). Cron: x-cron-secret = rp_config.cron_secret.
+import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));

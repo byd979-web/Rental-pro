@@ -2,6 +2,7 @@
 // 1-босқич: квартиралар — тўлов кунига 2 кун қолганда ва кечикканлар. 2-босқич: 2 кун ва ундан кўп тўламаган ҳайдовчилар.
 // Ҳайдовчиларнинг ўзига ҳеч нарса юборилмайди.
 // Кунига бир марта: rp_remind_log (kind='apt-day', contract_id='YYYY-MM-DD'). body {"dry":true} — юбормасдан матнни қайтаради.
+import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { aptText, drvText, fineText } from "./apt.js";
 

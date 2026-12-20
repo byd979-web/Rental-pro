@@ -1,6 +1,7 @@
 // Rental Pro: Telegram орқали кириш.
 // Telegram Mini App (initData) ёки Telegram Login Widget маълумотини текширади ва Supabase сессиясини беради.
 // Секретлар: RP_BOT_TOKEN (BotFather токени), RP_ALLOWED_TG_IDS (рухсат этилган Telegram ID'лар, вергул билан; бўш бўлса ҳамма).
+import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const cors = {
