@@ -392,7 +392,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // 4) Тўловлар ва касса
   await go('money');
   const pm=await p.evaluate(()=>({h:(document.querySelector('.pay-h1')||{}).textContent||'',tiles:document.querySelectorAll('.pay-head .hm-t').length,chips:[...document.querySelectorAll('.pay-chip')].map(x=>x.dataset.payf),rows:document.querySelectorAll('.pay-list .pay-row').length,fin:!!document.querySelector('form[data-k="in"]'),fout:!!document.querySelector('form[data-k="out"]'),voids:document.querySelectorAll('.pay-list [data-void]').length,docs:document.querySelectorAll('.pay-list [data-doc]').length,ops:Object.values(D.ops).filter(o=>!o.void).length}));
-  ok(/Тўловлар ва касса/.test(pm.h)&&pm.tiles===4&&pm.chips.join()==='all,in,out,dep,debt'&&pm.fin&&pm.fout,W+': «Тўловлар ва касса»: 4 та тугма, 5 та фильтр, кирим ва чиқим формаси');
+  ok(/Тўловлар ва касса/.test(pm.h)&&pm.tiles===4&&pm.chips.join()==='all,today,in,out,dep,debt'&&pm.fin&&pm.fout,W+': «Тўловлар ва касса»: 4 та тугма, 6 та фильтр (v260: «Бугун» қўшилди), кирим ва чиқим формаси');
   ok(pm.rows===Math.min(pm.ops,60)&&pm.voids===pm.rows,W+': тарихда '+pm.rows+' та тўлов, ҳар бирида «Таҳрирлаш» ва «Бекор қилиш» бор');
   for(const k of ['in','out']){await go('money');await p.click(`.pay-acts [data-openf="${k}"]`);await p.waitForTimeout(700);
    ok(await p.evaluate(k=>{const f=document.querySelector(`form[data-k="${k}"]`);if(!f)return false;const q=f.getBoundingClientRect();return f.closest('details').open&&q.top<innerHeight&&q.bottom>0},k),W+': «'+(k==='in'?'Тўлов қабул қилиш':'Чиқим қўшиш')+'» формани очади');}
