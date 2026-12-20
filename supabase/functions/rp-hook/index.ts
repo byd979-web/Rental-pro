@@ -117,7 +117,10 @@ function parseFine(raw: string) {
   const ref = (t.match(/\b\d{14}\b/) || [""])[0];
   const art = (t.match(/(\d{3,4}, часть \d+)/) || ["", ""])[1];
   const desc = ((t.match(/Описание нарушения (.*?)(?: Подробнее|$)/i) || [])[1] || "").slice(0, 90);
-  return { plate, amount: Math.max(...am), date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
+  // v265: чекда «50%» бўлса, ундаги сумма — чегирмали (ҳозир тўланадиган) сумма. Тўлиқ жарима = 2 баравари (эгасининг қоидаси, 20.12).
+  // Чекда тўлиқ сумма ҳам бўлса (иккаласи), каттаси тўлиқ жарима деб олинади.
+  const mx = Math.max(...am), half = /(?<!\d)50 ?(%|foiz|фоиз)/i.test(t) && !am.some((a) => a * 2 === mx);
+  return { plate, amount: half ? mx * 2 : mx, shown: half ? mx : 0, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
 }
 
 // Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
@@ -394,7 +397,7 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
   const T = today();
   const date = f.date && f.date <= T ? f.date : T;
   const v = live("vehicles").find((x) => normPlate(x.plate) === normPlate(f.plate));
-  const head = `🚨 <b>Штраф</b> · ${esc(f.plate)}\nСумма: <b>${money(f.amount)} сўм</b>\nСана: ${dmy(date)}${f.paid ? "\nҲолати: тўланган" : ""}${f.ref ? "\nРақам: <code>" + esc(f.ref) + "</code>" : ""}`;
+  const head = `🚨 <b>Штраф</b> · ${esc(f.plate)}\nСумма: <b>${money(f.amount)} сўм</b>${f.shown ? " (чекда 50%: " + money(f.shown) + " сўм)" : ""}\nСана: ${dmy(date)}${f.paid ? "\nҲолати: тўланган" : ""}${f.ref ? "\nРақам: <code>" + esc(f.ref) + "</code>" : ""}`;
   if (!v) return say(head + "\n\n⚠️ Бу давлат рақами автоларингиз рўйхатида йўқ, шунинг учун иловага ёзилмади.");
   const dup = live("fines").find((r) => (f.ref && r.ref === f.ref) || (r.vehicle === v.id && r.date === date && +r.amount === f.amount));
   if (dup) return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
