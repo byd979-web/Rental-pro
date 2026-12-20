@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v260"></script>
+<script src="legacy/backend.js?v261"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -3844,6 +3844,53 @@ function repHero() {
   const bar = (t, v, c, sub2) => '<div class="rep-obj"><div class="rep-ot"><b>'.concat(t, "</b><b>").concat(num(v), " \u0441\u045E\u043C <small>(").concat(Math.round(v / tot * 100), '%)</small></b></div><div class="track"><i style="width:').concat(Math.round(v / tot * 100), "%;background:").concat(c, '"></i></div><small>').concat(sub2, "</small></div>");
   return '<section class="hm-head pay-head"><div class="hm-row"><div class="hm-logo">'.concat(HM_EMB, '<div class="hm-lt"><h1 class="pay-h1">\u041C\u043E\u043B\u0438\u044F\u0432\u0438\u0439 \u04B3\u0438\u0441\u043E\u0431\u043E\u0442\u043B\u0430\u0440</h1><small class="rep-sub">\u0422\u0430\u04B3\u043B\u0438\u043B \u0432\u0430 \u0441\u0430\u043C\u0430\u0440\u0430\u0434\u043E\u0440\u043B\u0438\u043A</small></div></div></div>\n <div class="pay-chips rep-chips">').concat(chip("0", "\u0411\u0443\u0433\u0443\u043D")).concat(chip("6", "\u0411\u0443 \u04B3\u0430\u0444\u0442\u0430")).concat(chip("m", "\u0428\u0443 \u043E\u0439")).concat(chip("q", "\u0427\u043E\u0440\u0430\u043A")).concat(chip("y", "\u0419\u0438\u043B\u043B\u0438\u043A")).concat(chip("a", "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438"), '<button type="button" class="pay-chip').concat(key === "c" ? " on" : "", '" data-scroll="repcal">\u{1F4C5} \u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C</button></div>\n <div class="rep-profit"><small>').concat(NM[key], ' \u0441\u043E\u0444 \u0444\u043E\u0439\u0434\u0430</small><b class="').concat(pr < 0 ? "r" : "", '">').concat(pr < 0 ? "\u2212" : "").concat(num(Math.abs(pr)), " \u0441\u045E\u043C</b>").concat(pct === null ? "" : '<i class="'.concat(pct < 0 ? "r" : "g", '">').concat(pct > 0 ? "+" : "").concat(pct, "% \u045E\u0442\u0433\u0430\u043D \u0434\u0430\u0432\u0440\u0433\u0430 \u043D\u0438\u0441\u0431\u0430\u0442\u0430\u043D</i>"), '<div class="track"><i style="width:').concat(marg, '%"></i></div><small>\u0422\u0443\u0448\u0443\u043C\u043D\u0438\u043D\u0433 ').concat(marg, '% \u0438 \u0444\u043E\u0439\u0434\u0430</small></div>\n <div class="rep-two"><button type="button" class="rep-k" data-payf="in" data-p="money"><small>\u0416\u0430\u043C\u0438 \u0442\u0443\u0448\u0443\u043C</small><b class="g">').concat(num(inc), " \u0441\u045E\u043C</b><i>").concat(nV, " \u0430\u0432\u0442\u043E \u0432\u0430 ").concat(nP, ' \u0443\u0439</i></button><button type="button" class="rep-k" data-payf="out" data-p="money"><small>\u0416\u0430\u043C\u0438 \u0445\u0430\u0440\u0430\u0436\u0430\u0442</small><b class="r">').concat(num(out), ' \u0441\u045E\u043C</b><i>\u0421\u0435\u0440\u0432\u0438\u0441, \u0441\u0443\u0493\u0443\u0440\u0442\u0430 \u0432\u0430 \u0431\u043E\u0448\u049B\u0430</i></button></div></section>\n <section class="c"><h2>\u{1F4C8} \u0414\u0430\u0440\u043E\u043C\u0430\u0434 \u0432\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0434\u0438\u043D\u0430\u043C\u0438\u043A\u0430\u0441\u0438</h2>').concat(O.length ? svg + '<div class="rep-lg"><span><i style="background:#3b82f6"></i>\u041A\u0438\u0440\u0438\u043C ('.concat(fmt(inc), ')</span><span><i style="background:#ef4444"></i>\u0425\u0430\u0440\u0430\u0436\u0430\u0442 (').concat(fmt(out), ")</span></div>") : empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0439\u045E\u049B."), '</section>\n <section class="c"><h2>\u{1F3E2} \u041E\u0431\u044A\u0435\u043A\u0442\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430 \u0434\u0430\u0440\u043E\u043C\u0430\u0434</h2>').concat(bar("\u{1F697} \u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440 \u0438\u0436\u0430\u0440\u0430\u0441\u0438 (".concat(nV, " \u0442\u0430)"), cs, "#3b82f6", tc ? "\u042D\u043D\u0433 \u0441\u0435\u0440\u0434\u0430\u0440\u043E\u043C\u0430\u0434: " + esc(vname(tc[0])) + " (" + num(tc[1]) + " \u0441\u045E\u043C)" : "\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u0442\u0443\u0448\u0443\u043C \u0439\u045E\u049B")).concat(bar("\u{1F3E0} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440 \u0438\u0436\u0430\u0440\u0430\u0441\u0438 (".concat(nP, " \u0442\u0430)"), as, "#8b5cf6", ta ? "\u042D\u043D\u0433 \u0441\u0435\u0440\u0434\u0430\u0440\u043E\u043C\u0430\u0434: " + esc(pname(ta[0])) + " (" + num(ta[1]) + " \u0441\u045E\u043C)" : "\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u0442\u0443\u0448\u0443\u043C \u0439\u045E\u049B"), '</section>\n <section class="c"><h2>\u{1F4CA} \u0418\u0436\u0430\u0440\u0430 \u0444\u0430\u043E\u043B\u043B\u0438\u0433\u0438</h2><div class="rep-two"><button type="button" class="rep-k" data-p="calendar"><small>\u0411\u0430\u043D\u0434\u043B\u0438\u043A \u0434\u0430\u0440\u0430\u0436\u0430\u0441\u0438</small><b>').concat(h.occ, "%</b><i>").concat(h.tot, " \u0442\u0430 \u043E\u0431\u044A\u0435\u043A\u0442\u0434\u0430\u043D ").concat(h.oR.length + h.busy, ' \u0442\u0430\u0441\u0438 \u0431\u0430\u043D\u0434</i></button><button type="button" class="rep-k" data-p="vehicles"><small>\u040E\u0440\u0442\u0430\u0447\u0430 \u043D\u0430\u0440\u0445</small><b>').concat(num(avgD), " \u0441\u045E\u043C/\u043A\u0443\u043D</b><i>\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430: ").concat(num(avgM), ' \u0441\u045E\u043C/\u043E\u0439</i></button></div></section>\n <div class="pay-acts rep-ex"><button type="button" class="pay-in" data-x="xlsx">\u{1F4CA} Excel (.xlsx) \u044E\u043A\u043B\u0430\u0431 \u043E\u043B\u0438\u0448</button><button type="button" class="rep-pdf" data-pdf="1">\u{1F4C4} PDF \u04B3\u0438\u0441\u043E\u0431\u043E\u0442 \u0447\u0438\u049B\u0430\u0440\u0438\u0448</button></div>\n <h2 class="cv-h">\u{1F4CB} \u0411\u0430\u0442\u0430\u0444\u0441\u0438\u043B \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</h2>');
 }
+const REP_EXG = [["\u26FD \u0401\u049B\u0438\u043B\u0493\u0438", /ёқилғи|бензин|газ|заряд|метан|пропан/i], ["\u{1F527} \u0422\u0430\u044A\u043C\u0438\u0440", /таъмир|уста|эҳтиёт|шина|балон|кузов|ремонт/i], ["\u{1F6E2} \u0425\u0438\u0437\u043C\u0430\u0442 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0448", /мой|техкўрик|техосмотр|фильтр|хизмат/i], ["\u{1F6E1} \u0421\u0443\u0493\u0443\u0440\u0442\u0430", /суғурта|осаго|каско/i], ["\u{1F4D1} \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", /нотариус|ишончнома|рўйхатдан|расмийлаштир|рухсатнома|тонировка/i]];
+function repExGroups(O) {
+  const G = {};
+  for (const o of O.filter((o2) => o2.kind === "out")) {
+    const g = (REP_EXG.find(([, re]) => re.test(String(o.type || "") + " " + String(o.note || ""))) || ["\u{1F4E6} \u0411\u043E\u0448\u049B\u0430"])[0];
+    G[g] = (G[g] || 0) + (+o.amount || 0);
+  }
+  return Object.entries(G).sort((a, b) => b[1] - a[1]);
+}
+function repCarProfit(O) {
+  const M = {}, vOf = (o) => o.vehicle || (o.rental && D.rentals[o.rental] ? D.rentals[o.rental].vehicle : "");
+  for (const o of O) {
+    const v = vOf(o);
+    if (!v || !D.vehicles[v]) continue;
+    const x = M[v] = M[v] || { i: 0, o: 0 };
+    if (isIn(o)) x.i += +o.amount || 0;
+    else if (o.kind === "out") x.o += +o.amount || 0;
+  }
+  return Object.entries(M).map(([v, x]) => ({ v, ...x, p: x.i - x.o })).sort((a, b) => b.p - a.p);
+}
+function repDrvPay(O) {
+  const M = {};
+  for (const o of O) {
+    if (!isIn(o) || !o.rental) continue;
+    const r = D.rentals[o.rental];
+    if (!r) continue;
+    const k = r.driver && D.drivers[r.driver] ? "d:" + r.driver : "t:" + (r.tenant || "\u2014");
+    const x = M[k] = M[k] || { k, n: 0, s: 0, name: r.driver && D.drivers[r.driver] ? D.drivers[r.driver].name : r.tenant || "\u2014" };
+    x.n++;
+    x.s += +o.amount || 0;
+  }
+  return Object.values(M).map((x) => {
+    let debt = 0;
+    if (x.k.startsWith("d:")) {
+      const d = D.drivers[x.k.slice(2)];
+      if (d) {
+        const b = drvBal({ ...d, id: x.k.slice(2) });
+        debt = b.bal < 0 ? -b.bal : 0;
+      }
+    }
+    return { ...x, debt };
+  }).sort((a, b) => b.s - a.s);
+}
+function repPeriodBar() {
+  const k = repKey(), b = (v, t, on) => '<button type="button" class="pay-chip'.concat(on ? " on" : "", '" data-repp="').concat(v, '">').concat(t, "</button>");
+  return '<div class="pay-chips lf-bar rep-per np">'.concat(b("d", "\u0411\u0443\u0433\u0443\u043D", k === "0")).concat(b("w", "\u04B2\u0430\u0444\u0442\u0430", k === "6")).concat(b("m", "\u041E\u0439", k === "m")).concat(b("y", "\u0419\u0438\u043B", k === "y")).concat(b("a", "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438", k === "a"), "</div>");
+}
 function reports() {
   const O = repOps(), i = sum(O.filter(isIn)), x = sum(O.filter((o) => o.kind === "out")), by = {};
   O.forEach((o) => {
@@ -3851,10 +3898,11 @@ function reports() {
     by[k] = (by[k] || 0) + o.amount;
   });
   const opts = [["", "\u04B2\u0430\u043C\u043C\u0430\u0441\u0438"], ...list("properties").map((p) => ["p:" + p.id, "\u041E\u0431\u044A\u0435\u043A\u0442: " + p.name]), ...list("contracts").map((c) => ["c:" + c.id, "\u0418\u0436\u0430\u0440\u0430\u0447\u0438: " + c.tenant]), ...list("vehicles").map((v) => ["v:" + v.id, "\u0410\u0432\u0442\u043E: " + vname(v.id)])];
-  return "".concat(repHero(), '<div class="np rep-quick"><button type="button" class="p" data-rep="d">\u{1F9FE} \u041A\u0443\u043D\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button><button type="button" class="p" data-rep="w">\u{1F9FE} \u04B2\u0430\u0444\u0442\u0430\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button><button type="button" class="p" data-rep="m">\u{1F9FE} 1 \u043E\u0439\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button><button type="button" data-rep="c">\u0422\u0430\u043D\u043B\u0430\u043D\u0433\u0430\u043D \u0434\u0430\u0432\u0440</button><button type="button" class="p" data-pdf="1">\u{1F4C4} PDF \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button></div>').concat(card("\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0441\u0430\u043C\u0430\u0440\u0430\u0434\u043E\u0440\u043B\u0438\u0433\u0438", list("vehicles").filter((v) => !v.void).map((v) => {
+  const EG = repExGroups(O), exT = EG.reduce((a, [, v]) => a + v, 0), CP = repCarProfit(O), DP = repDrvPay(O), hd = homeData();
+  return "".concat(repHero()).concat(repPeriodBar(), '<div class="np rep-quick"><button type="button" class="p" data-rep="d">\u{1F9FE} \u041A\u0443\u043D\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button><button type="button" class="p" data-rep="w">\u{1F9FE} \u04B2\u0430\u0444\u0442\u0430\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button><button type="button" class="p" data-rep="m">\u{1F9FE} 1 \u043E\u0439\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button><button type="button" data-rep="c">\u0422\u0430\u043D\u043B\u0430\u043D\u0433\u0430\u043D \u0434\u0430\u0432\u0440</button><button type="button" class="p" data-pdf="1">\u{1F4C4} PDF \u04B3\u0438\u0441\u043E\u0431\u043E\u0442</button></div>').concat(card("\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0441\u0430\u043C\u0430\u0440\u0430\u0434\u043E\u0440\u043B\u0438\u0433\u0438", list("vehicles").filter((v) => !v.void).map((v) => {
     const e = carEcon(v);
     return row("<b>".concat(esc(vname(v.id)), "</b>"), "\u0431\u0430\u043D\u0434\u043B\u0438\u043A " + e.occ + "% \xB7 \u0431\u045E\u0448 " + e.idle + " \u043A\u0443\u043D" + (e.debt ? " \xB7 \u049B\u0430\u0440\u0437 " + num(e.debt) : ""), e.cost ? e.left <= 0 ? '<b class="g">\u2705 \u043E\u049B\u043B\u0430\u0434\u0438</b>' : "<b>".concat(e.pct, "%</b><br><small>").concat(e.eta ? "~" + e.eta + " \u043A\u0443\u043D" : "\u2014", "</small>") : "<small>\u043D\u0430\u0440\u0445 \u0439\u045E\u049B</small>");
-  }).join("") || empty("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u0439\u045E\u049B.")), "<small>\u0422\u0443\u0433\u043C\u0430\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433: \u0442\u045E\u043B\u0438\u049B \u044D\u043A\u0440\u0430\u043D\u0434\u0430 \u0447\u0435\u043A (\u043F\u0435\u0447\u0430\u0442 \u0431\u0438\u043B\u0430\u043D) \u043E\u0447\u0438\u043B\u0430\u0434\u0438, \u0443 \u0435\u0440\u0434\u0430\u043D \u0447\u043E\u043F \u044D\u0442\u0430\u0441\u0438\u0437. \u0414\u0430\u0432\u0440: ").concat(esc(rf || "\u0431\u043E\u0448\u0438\u0434\u0430\u043D"), " / ").concat(esc(rt || today), '.</small><div class="grid np" id="repcal"><label>\u0414\u0430\u043D<input type="date" data-f="rf" value="').concat(esc(rf), '"></label><label>\u0413\u0430\u0447\u0430<input type="date" data-f="rt" value="').concat(esc(rt), '"></label><label>\u0424\u0438\u043B\u044C\u0442\u0440<select data-f="scope">').concat(opts.map(([v, n]) => '<option value="'.concat(esc(v), '" ').concat(v === scope ? "selected" : "", ">").concat(esc(n), "</option>")).join(""), '</select></label></div><div class="two">').concat(card("\u041D\u0430\u0442\u0438\u0436\u0430", row("\u0414\u0430\u0440\u043E\u043C\u0430\u0434", "", money(i)) + row("\u0425\u0430\u0440\u0430\u0436\u0430\u0442", "", money(x)) + row("\u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430", "", money(i - x)))).concat(card("\u0422\u0443\u0440\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", Object.entries(by).map(([k, v]) => row(esc(k), "", money(v))).join("") || empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0439\u045E\u049B."))).concat(repCharts(), "</div><p>").concat(act("x", "csv", "CSV \u044E\u043A\u043B\u0430\u0431 \u043E\u043B\u0438\u0448"), " ").concat(act("x", "json", "\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430 (JSON)"), '</p><label class="np">\u0417\u0430\u0445\u0438\u0440\u0430\u0434\u0430\u043D \u0442\u0438\u043A\u043B\u0430\u0448<input type="file" accept=".json" data-f="file"></label>').concat(pending ? "<p>".concat(pending.length, " \u0442\u0430 \u0439\u045E\u049B \u0451\u0437\u0443\u0432 \u049B\u045E\u0448\u0438\u043B\u0430\u0434\u0438, \u043C\u0430\u0432\u0436\u0443\u0434\u043B\u0430\u0440\u0438 \u045E\u0437\u0433\u0430\u0440\u043C\u0430\u0439\u0434\u0438. ").concat(act("restore", "1", "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448"), "</p>") : "");
+  }).join("") || empty("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u0439\u045E\u049B.")), "<small>\u0422\u0443\u0433\u043C\u0430\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433: \u0442\u045E\u043B\u0438\u049B \u044D\u043A\u0440\u0430\u043D\u0434\u0430 \u0447\u0435\u043A (\u043F\u0435\u0447\u0430\u0442 \u0431\u0438\u043B\u0430\u043D) \u043E\u0447\u0438\u043B\u0430\u0434\u0438, \u0443 \u0435\u0440\u0434\u0430\u043D \u0447\u043E\u043F \u044D\u0442\u0430\u0441\u0438\u0437. \u0414\u0430\u0432\u0440: ").concat(esc(rf || "\u0431\u043E\u0448\u0438\u0434\u0430\u043D"), " / ").concat(esc(rt || today), '.</small><div class="grid np" id="repcal"><label>\u0414\u0430\u043D<input type="date" data-f="rf" value="').concat(esc(rf), '"></label><label>\u0413\u0430\u0447\u0430<input type="date" data-f="rt" value="').concat(esc(rt), '"></label><label>\u0424\u0438\u043B\u044C\u0442\u0440<select data-f="scope">').concat(opts.map(([v, n]) => '<option value="'.concat(esc(v), '" ').concat(v === scope ? "selected" : "", ">").concat(esc(n), "</option>")).join(""), '</select></label></div><div class="two">').concat(card("\u{1F4CA} \u041D\u0430\u0442\u0438\u0436\u0430", row("\u0422\u0443\u0448\u0443\u043C", "", money(i)) + row("\u0425\u0430\u0440\u0430\u0436\u0430\u0442", "", money(x)) + row("\u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430", "", '<b class="'.concat(i - x < 0 ? "r" : "g", '">').concat(money(i - x), "</b>")) + row("\u0423\u043C\u0443\u043C\u0438\u0439 \u049B\u0430\u0440\u0437", "\u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u04B3\u043E\u043B\u0430\u0442, \u0434\u0430\u0432\u0440\u0433\u0430 \u0431\u043E\u0493\u043B\u0438\u049B \u044D\u043C\u0430\u0441", '<b class="r">'.concat(money(hd.debt), "</b>")))).concat(card("\u{1F9FE} \u0425\u0430\u0440\u0430\u0436\u0430\u0442 \u0442\u0443\u0440\u043B\u0430\u0440\u0438", EG.map(([g, v]) => row(esc(g), exT ? Math.round(v / exT * 100) + "%" : "", money(v))).join("") || empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0439\u045E\u049B."))).concat(card("\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0444\u043E\u0439\u0434\u0430\u0441\u0438 (\u0448\u0443 \u0434\u0430\u0432\u0440)", CP.map((x2) => row("<b>".concat(esc(vname(x2.v)), "</b>"), "\u0442\u0443\u0448\u0443\u043C " + num(x2.i) + " \xB7 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 " + num(x2.o), '<b class="'.concat(x2.p < 0 ? "r" : "g", '">').concat(num(x2.p), "</b>"))).join("") || empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \u0431\u045E\u0439\u0438\u0447\u0430 \u0451\u0437\u0443\u0432 \u0439\u045E\u049B."))).concat(card("\u{1F465} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0442\u045E\u043B\u043E\u0432\u0438 (\u0448\u0443 \u0434\u0430\u0432\u0440)", DP.map((x2) => row(esc(x2.name), x2.n + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432" + (x2.debt ? " \xB7 \u049B\u0430\u0440\u0437\u0438 " + num(x2.debt) : ""), money(x2.s))).join("") || empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u045E\u043B\u043E\u0432\u0438 \u0439\u045E\u049B."))).concat(card("\u0422\u0443\u0440\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", Object.entries(by).map(([k, v]) => row(esc(k), "", money(v))).join("") || empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0439\u045E\u049B."))).concat(repCharts(), "</div><p>").concat(act("x", "csv", "CSV \u044E\u043A\u043B\u0430\u0431 \u043E\u043B\u0438\u0448"), " ").concat(act("x", "json", "\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430 (JSON)"), '</p><label class="np">\u0417\u0430\u0445\u0438\u0440\u0430\u0434\u0430\u043D \u0442\u0438\u043A\u043B\u0430\u0448<input type="file" accept=".json" data-f="file"></label>').concat(pending ? "<p>".concat(pending.length, " \u0442\u0430 \u0439\u045E\u049B \u0451\u0437\u0443\u0432 \u049B\u045E\u0448\u0438\u043B\u0430\u0434\u0438, \u043C\u0430\u0432\u0436\u0443\u0434\u043B\u0430\u0440\u0438 \u045E\u0437\u0433\u0430\u0440\u043C\u0430\u0439\u0434\u0438. ").concat(act("restore", "1", "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448"), "</p>") : "");
 }
 async function exportFile(kind) {
   var _a;
@@ -5489,6 +5537,29 @@ document.addEventListener("click", async (e) => {
     render();
     return;
   }
+  if (b.dataset.repp) {
+    const k = b.dataset.repp;
+    if (k === "d") {
+      rf = today;
+      rt = today;
+    } else if (k === "w") {
+      rf = day(-6);
+      rt = today;
+    } else if (k === "m") {
+      rf = ym + "-01";
+      rt = today;
+    } else if (k === "y") {
+      rf = today.slice(0, 4) + "-01-01";
+      rt = today;
+    } else {
+      rf = "";
+      rt = "";
+    }
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    return;
+  }
   if (b.dataset.debtf) {
     DEBTF = b.dataset.debtf;
     const y = scrollY;
@@ -6640,7 +6711,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v260"></script>
+<script src="r/rp-react.js?v261"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
