@@ -248,7 +248,7 @@ html.authed .c{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--car
 html.authed body{background:var(--bg)}
 html.tg .hero,html.tg .grid>.c,html.tg .cars>.c{transform:perspective(900px) rotateY(calc(var(--gx,0)*7deg)) rotateX(calc(var(--gy,0)*-7deg));transition:transform .12s linear}
 html.authed .hero{background:linear-gradient(120deg,var(--navy),#2f6fd0,#7a5cf0,#1f9d8a,var(--navy));background-size:300% 300%;animation:heroflow 14s ease-in-out infinite}
-@keyframes heroflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes pgR{from{transform:translateX(34px);opacity:.55}to{transform:none;opacity:1}}@keyframes pgL{from{transform:translateX(-34px);opacity:.55}to{transform:none;opacity:1}}#app.pg-r{animation:pgR .22s cubic-bezier(.22,1,.36,1)}#app.pg-l{animation:pgL .22s cubic-bezier(.22,1,.36,1)}:where(button){transition:transform .12s ease}:where(button):active{transform:scale(.96)}body{overflow-x:clip}@keyframes heroflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 /* ---- Очилиш ва кириш анимациялари (3D) ---- */
 @keyframes rise{from{opacity:0;translate:0 22px;filter:blur(5px)}to{opacity:1;translate:0 0;filter:none}}
 @keyframes flipin{from{opacity:0;transform:perspective(1100px) rotateX(-14deg) translateY(26px) scale(.97)}to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) scale(1)}}
@@ -2147,6 +2147,11 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matche
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')setTimeout(pickDone,0)},true);
 document.addEventListener('cancel',e=>{const t=e.target;if(t&&t.type==='file')pickDone()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)setTimeout(()=>{if(pickAt&&Date.now()-pickAt>4000)pickDone()},4000)});
+// v263: саҳифа алмашганда ёндан сурилиб очилади (ичкарига — ўнгдан, орқага — чапдан). Тугма кечикмайди, анимация босишга халақит бермайди.
+let pgLast='',pgDepth=0;
+function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(k===pgLast)return;const dep=(doc||actNew||asel?2:0)+(sel||dsel||vsel?1:0),M=MAINS(),i0=M.indexOf(pgLast.split('|')[0]),i1=M.indexOf(page);
+ const fwd=pgLast===''?null:dep!==pgDepth?dep>pgDepth:(i0>=0&&i1>=0?i1>=i0:true);pgLast=k;pgDepth=dep;if(fwd===null)return;
+ const a=document.getElementById('app');if(!a||matchMedia('(prefers-reduced-motion: reduce)').matches)return;a.classList.remove('pg-r','pg-l');void a.offsetWidth;a.classList.add(fwd?'pg-r':'pg-l')}
 function render(){
  if(picking()){pickWait=true;return}
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
@@ -2155,7 +2160,7 @@ function render(){
  sig=s;
  const MAINN=MAINS(),NL=NAVL();$('#nav').classList.toggle('nav-sec',Object.keys(NL).length>0);$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${NL[k]||SHORT[k]||v[0]}</span></button>`).join('');
  rprOut();
- try{$('#app').innerHTML=ready?(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]()):''}
+ try{$('#app').innerHTML=ready?(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]()):'';pgAnim()}
  catch(err){console.error(err);$('#app').innerHTML=card('Бу саҳифани кўрсатиб бўлмади','<p class="m">Баъзи ёзувларда маълумот етишмаяпти. Бошқа бўлимни очиб кўринг.</p>'+act('p','home','Бош саҳифа'))}
  try{rprIn()}catch(e){console.error(e)}try{e3dDom($('#app'))}catch(e){console.error(e)}
  translate();
