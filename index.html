@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v262"></script>
+<script src="backend.js?v263"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -150,7 +150,7 @@ details.dfull.sec-flat{border:0;background:none;padding:0}details.dfull.sec-flat
 .cv-free{background:#ffffff1f;color:#cbd5e1}
 .cv-hero .rm-chips{justify-content:center}
 .dhero{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:12px;margin:6px 0 8px}
-.dhero-l{flex:1.2 1 0;min-width:0}.dhero-l h1.dh-n{font-size:18px;margin:8px 0 2px;line-height:1.25;overflow-wrap:anywhere}.dhero-l .dh-t{display:block;margin-top:2px}.dhero .dh-docs{flex:1 1 100%;margin:0}.dph-up{margin:0 0 10px}.dph-up>b{display:block;font-size:13px;margin-bottom:4px}.rblack{margin:.2em 0 .7em;padding:.55em .75em;border-radius:12px;background:#fee2e2;color:#b91c1c;font-size:.92em;line-height:1.4}.dblack[open]{border-color:#dc2626}.dday{font-size:13px;font-weight:700;margin:-2px 0 4px}.dhero-l .dph{margin:0}
+.dhero-l{flex:1.2 1 0;min-width:0}.dhero-l h1.dh-n{font-size:18px;margin:8px 0 2px;line-height:1.25;overflow-wrap:anywhere}.dhero-l .dh-t{display:block;margin-top:2px}.dhero .dh-docs{flex:1 1 100%;margin:0;min-width:0}.dh-docs .rm-chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box;text-align:center}.dph-up{margin:0 0 10px}.dph-up>b{display:block;font-size:13px;margin-bottom:4px}.rblack{margin:.2em 0 .7em;padding:.55em .75em;border-radius:12px;background:#fee2e2;color:#b91c1c;font-size:.92em;line-height:1.4}.dblack[open]{border-color:#dc2626}.dday{font-size:13px;font-weight:700;margin:-2px 0 4px}.dhero-l .dph{margin:0}
 .dhero-r{flex:1.2 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:inherit;text-align:center;font-size:13px}
 .dhero-r small{color:var(--mut)}
 .dhero .dpic-v{width:min(100%,180px);height:120px}
@@ -1082,7 +1082,7 @@ const pay=()=>F('Сумма (сўм)','amount','number')+F('Сана','date','da
 const vpic=id=>list('documents').filter(d=>!d.void&&d.link==='v:'+id&&(!d.kind||d.kind==='Расм')&&/\.(jpe?g|png|webp)$/i.test(d.name)&&/^[\w-]+$/.test(d.asset)).sort((a,b)=>(a.ts||0)-(b.ts||0)).pop();
 const VD=[['insuranceUntil','Суғурта'],['liabilityUntil','Жавобгарлик'],['proxyUntil','Ишончнома'],['inspectionUntil','Техкўрик'],['tintUntil','Тонировка'],['licenseUntil','Лицензия'],['oilDate','Мой алмаштириш']];
 // v186: ишончнома ва жарима жавобгарлиги (my.gov.uz) ҳар бир ҳайдовчи + машина учун алоҳида, иккала карточкада кўринади
-const PK=[['proxy','Ишончнома'],['liab','Жарима жавобгарлиги (my.gov.uz)']],PKF={proxy:'proxyUntil',liab:'liabilityUntil'};
+const PK=[['proxy','Ишончнома'],['liab','Жавобгарлик (my.gov.uz)']],PKF={proxy:'proxyUntil',liab:'liabilityUntil'};
 const pkL=k=>(PK.find(x=>x[0]===k)||[k,k])[1].replace(/ \(my\.gov\.uz\)$/,'');
 // v188: машина қайтарилган бўлса, ўша ҳайдовчининг ишончнома/жавобгарлиги машина карточкасида кўринмайди (ҳайдовчида тарих қолади)
 // v189: машинадаги ишончнома/жавобгарлик санаси фақат машина ижарада бўлса кўринади (бот орқали топширилганда ҳам)
@@ -2646,10 +2646,16 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   if(k==='carex')v.capex=v.capex==='1';
   if(k==='carpay'){v.type='Автомобиль ижараси';v.vehicle=D.rentals[v.rental].vehicle}
   if(v.type==='Ижара'&&k==='in'&&!v.contract)return say('Ижара тўлови учун шартномани танланг.');
-  if(ops().some(o=>['kind','type','contract','property','vehicle','rental','amount','date','note'].every(n=>o[n]===v[n])))return say('Бундай операция ёзилган. Алоҳида тўлов бўлса, изоҳ қўшинг.');
+  // v263: шу ҳайдовчи/ижарачидан шу куни шу сумма аллақачон ёзилган бўлса, сўрайди; «Сақлаш»ни яна босса ёзилади
+  let dupYes=false;
+  if(v.kind==='in'&&v.type!=='Депозит'&&(v.rental||v.contract)){const dk=[v.rental||'',v.contract||'',v.date,+v.amount].join('|');
+   const same=ops().find(o=>o.id!==id&&o.kind==='in'&&o.type!=='Депозит'&&o.date===v.date&&+o.amount===+v.amount&&((v.rental&&o.rental===v.rental)||(v.contract&&o.contract===v.contract)));
+   if(same){if(dupOk!==dk){dupOk=dk;return say('Бу тўлов аллақачон ёзилган: '+fdt(v.date)+', '+num(+v.amount)+' сўм. Яна ёзайми? Ҳа бўлса, «Сақлаш»ни яна босинг.')}dupYes=true}
+   dupOk=''}
+  if(!dupYes&&ops().some(o=>['kind','type','contract','property','vehicle','rental','amount','date','note'].every(n=>o[n]===v[n])))return say('Бундай операция ёзилган. Алоҳида тўлов бўлса, изоҳ қўшинг.');
   v.ts=Date.now();
   {const F2=['kind','type','contract','property','vehicle','rental','amount','note'],sg=F2.map(n=>v[n]).join('|');
-   if(ops().some(o=>recentDup(o)&&F2.every(n=>o[n]===v[n]))){return say('Бундай ёзув яқинда (30 дақиқа ичида) киритилган, такрор ёзилмайди. Бу бошқа харажат бўлса, изоҳни ўзгартиринг.')}}
+   if(!dupYes&&ops().some(o=>recentDup(o)&&F2.every(n=>o[n]===v[n]))){return say('Бундай ёзув яқинда (30 дақиқа ичида) киритилган, такрор ёзилмайди. Бу бошқа харажат бўлса, изоҳни ўзгартиринг.')}}
  }
  if(k==='investors'){v.share=+v.share;if(!(v.share>0&&v.share<=100))return say('Улуш 1 дан 100 гача фоиз бўлсин.');if(v.basis!=='gross')v.basis='net';if(!v.since)v.since=today;if(!v.name)return say('Инвестор исмини ёзинг.')}
  if(k==='payouts'){
@@ -2731,7 +2737,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v250"></script>
-<script src="r/rp-react.js?v262"></script>
+<script src="r/rp-react.js?v263"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

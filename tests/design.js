@@ -169,6 +169,33 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     page='reports';render();await w();r.r12=!/Турлар бўйича/.test(A.innerText);
     localStorage.setItem('rp-hmv',old);page='home';render();return r});
    ok(Object.values(q).every(Boolean),W+': v262б: 12 та такрор олинди, ҳамма нарса ўз тугмаси билан очилади '+JSON.stringify(q));}
+  // v263: эганинг 12 та молия тести (ўйлаб топилган маълумотда, ҳақиқий ёзувларга тегмайди)
+  {const q=await p.evaluate(async()=>{const r={},w=t=>new Promise(x=>setTimeout(x,t||350)),T0=today,V=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void),ID=[];D.ops=D.ops||{};
+    const mk=(id,o)=>{ID.push(['rentals',id]);D.rentals[id]={tenant:'Тест '+id,vehicle:V,daily:300000,offDays:0,...o};return{...D.rentals[id],id}};
+    const pay=(id,rid,a,d)=>{ID.push(['ops',id]);D.ops[id]={kind:'in',type:'Автомобиль ижараси',rental:rid,vehicle:V,amount:a,date:d,method:'Нақд'}};
+    const cnt=(rid,d,a)=>ops().filter(o=>o.rental===rid&&o.date===d&&+o.amount===a).length;
+    try{today='2026-12-20';
+     const R1=mk('tq1',{from:'2026-12-16'});r.t1_300x5=rtotal(R1)===1500000;
+     pay('tq1a','tq1',500000,'2026-12-17');r.t2_qarz1mln=rdebt(R1)===1000000;
+     const R8=mk('tq8',{from:'2026-12-16'});const a8=rtotal(R8),b8=rtotal(R8);r.t4_ikki_marta=a8===b8&&a8===1500000;
+     const R5=mk('tq5',{from:'2026-12-20'});pay('tq5a','tq5',100000,'2026-12-20');r.t5_qisman=rdebt(R5)===200000&&rentDays(R5).st['2026-12-20']==='part';
+     const R6=mk('tq6',{from:'2026-12-01',end:'2026-12-06'});const a6=rtotal(R6);today='2026-12-31';r.t6_tugagan=a6===1500000&&rtotal(R6)===1500000&&!Object.keys(rentDays(R6).st).some(d=>d>='2026-12-06');today='2026-12-20';
+     const R7=mk('tq7',{from:'2026-12-16',offDates:['2026-12-17','2026-12-18']});r.t7_dam_kun=rtotal(R7)===900000&&rentDays(R7).st['2026-12-17']==='off';
+     today='2026-12-20';const n20=Object.keys(rentDays(R8).st).length,s20=rtotal(R8);today='2026-12-21';const n21=Object.keys(rentDays(R8).st).length,s21=rtotal(R8);today='2026-12-20';r.t8_yarim_tun=n20===5&&n21===6&&s21-s20===300000;
+     pay('tq10a','tq1',200000,'2026-12-18');const d10=rdebt(R1);D.ops.tq10a.void=true;r.t10_qaytarish=d10===800000&&rdebt(R1)===1000000&&!!D.ops.tq10a;
+     const R11=mk('tq11',{from:'2026-12-16'});pay('tq11a','tq11',600000,'2026-12-20');const x11=rentDays(R11);r.t11_eski_qarz=x11.st['2026-12-16']==='paid'&&x11.st['2026-12-17']==='paid'&&x11.st['2026-12-18']==='due'&&x11.al['2026-12-16'][0][0]==='2026-12-20';
+     const RA=mk('tq12a',{from:'2026-12-10',end:'2026-12-15',driver:'tqA'}),RB=mk('tq12b',{from:'2026-12-15',driver:'tqB'});pay('tq12p','tq12b',600000,'2026-12-16');r.t12_boshqa_haydovchi=rdebt(RA)===1500000&&rdebt(RB)===1200000;
+     // 3, 9: формадан: бир вақтда икки марта босилса битта ёзилади; шу куни шу сумма яна киритилса сўрайди, яна босса ёзилади
+     page='money';PAYF='all';vsel='';dsel='';render();await w();const F=()=>document.querySelector('.pay-forms form[data-k="carpay"]');let f=F();
+     if(f&&[...f.elements.rental.options].some(o=>o.value==='tq1')){f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();f.requestSubmit();await w(600);
+      r.t9_bir_vaqtda=cnt('tq1','2026-12-19',300000)===1;
+      f=F();f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();await w(600);const m1=(document.getElementById('flt')||{}).textContent||'';
+      r.t3_bir_marta=cnt('tq1','2026-12-19',300000)===1&&/аллақачон ёзилган/.test(m1);
+      f=F();f.elements.rental.value='tq1';f.elements.amount.value='300000';f.elements.date.value='2026-12-19';f.requestSubmit();await w(600);r.t3_yana_bossa=cnt('tq1','2026-12-19',300000)===2;
+     }else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+    }finally{for(const o of ops().filter(o=>/^tq/.test(o.rental||'')))delete D.ops[o.id];for(const[t,i]of ID)delete D[t][i];today=T0;dupOk='';page='home';render()}
+    return r});
+   console.log('MOLIYA '+JSON.stringify(q));for(const[k,v]of Object.entries(q))ok(v,W+': v263 молия тести '+k);}
   // v262: пастки меню бўлимга қараб алмашади, ҳар тугма ўз саҳифасини очади, «Яна»да йўқолган тугмалар («Тўловлар») бор, Умумийда эскисидек
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,300)),N=()=>[...document.querySelectorAll('#nav button')],keys=()=>N().map(b=>b.dataset.p).join(','),lab=()=>N().map(b=>b.textContent.trim()).join(',');let old='all';try{old=localStorage.getItem('rp-hmv')||'all'}catch(e){}
     page='home';vsel='';dsel='';sel='';const run=async v=>{localStorage.setItem('rp-hmv',v);page='home';render();await w();const o={k:keys(),l:lab(),open:[]};for(const b of N()){const k=b.dataset.p;document.querySelector(`#nav button[data-p="${k}"]`).click();await w();const on=document.querySelector(`#nav button[data-p="${k}"]`);o.open.push([k,page===k||(k==='objects'&&OBJP.includes(page)),!!on&&on.classList.contains('on'),!/Бу саҳифани кўрсатиб бўлмади/.test(document.querySelector('#app').innerText)])}

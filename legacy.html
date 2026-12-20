@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v262"></script>
+<script src="legacy/backend.js?v263"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -269,7 +269,7 @@ details.dfull.sec-flat{border:0;background:none;padding:0}details.dfull.sec-flat
 .cv-free{background:#ffffff1f;color:#cbd5e1}
 .cv-hero .rm-chips{justify-content:center}
 .dhero{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:12px;margin:6px 0 8px}
-.dhero-l{flex:1.2 1 0;min-width:0}.dhero-l h1.dh-n{font-size:18px;margin:8px 0 2px;line-height:1.25;overflow-wrap:anywhere}.dhero-l .dh-t{display:block;margin-top:2px}.dhero .dh-docs{flex:1 1 100%;margin:0}.dph-up{margin:0 0 10px}.dph-up>b{display:block;font-size:13px;margin-bottom:4px}.rblack{margin:.2em 0 .7em;padding:.55em .75em;border-radius:12px;background:#fee2e2;color:#b91c1c;font-size:.92em;line-height:1.4}.dblack[open]{border-color:#dc2626}.dday{font-size:13px;font-weight:700;margin:-2px 0 4px}.dhero-l .dph{margin:0}
+.dhero-l{flex:1.2 1 0;min-width:0}.dhero-l h1.dh-n{font-size:18px;margin:8px 0 2px;line-height:1.25;overflow-wrap:anywhere}.dhero-l .dh-t{display:block;margin-top:2px}.dhero .dh-docs{flex:1 1 100%;margin:0;min-width:0}.dh-docs .rm-chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box;text-align:center}.dph-up{margin:0 0 10px}.dph-up>b{display:block;font-size:13px;margin-bottom:4px}.rblack{margin:.2em 0 .7em;padding:.55em .75em;border-radius:12px;background:#fee2e2;color:#b91c1c;font-size:.92em;line-height:1.4}.dblack[open]{border-color:#dc2626}.dday{font-size:13px;font-weight:700;margin:-2px 0 4px}.dhero-l .dph{margin:0}
 .dhero-r{flex:1.2 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:inherit;text-align:center;font-size:13px}
 .dhero-r small{color:var(--mut)}
 .dhero .dpic-v{width:min(100%,180px);height:120px}
@@ -2102,7 +2102,7 @@ const evRows = (a) => a.map(([d, n, t, id]) => row(esc(n), esc(t), '<span class=
 const pay = () => F("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number") + F("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(today, '"')) + S_("\u0423\u0441\u0443\u043B\u0438", "method", methods) + F("\u0418\u0437\u043E\u04B3", "note", "text", "");
 const vpic = (id) => list("documents").filter((d) => !d.void && d.link === "v:" + id && (!d.kind || d.kind === "\u0420\u0430\u0441\u043C") && /\.(jpe?g|png|webp)$/i.test(d.name) && /^[\w-]+$/.test(d.asset)).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop();
 const VD = [["insuranceUntil", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["liabilityUntil", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A"], ["proxyUntil", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"], ["inspectionUntil", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A"], ["tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"], ["licenseUntil", "\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F"], ["oilDate", "\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448"]];
-const PK = [["proxy", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"], ["liab", "\u0416\u0430\u0440\u0438\u043C\u0430 \u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u0433\u0438 (my.gov.uz)"]], PKF = { proxy: "proxyUntil", liab: "liabilityUntil" };
+const PK = [["proxy", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"], ["liab", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A (my.gov.uz)"]], PKF = { proxy: "proxyUntil", liab: "liabilityUntil" };
 const pkL = (k) => (PK.find((x) => x[0] === k) || [k, k])[1].replace(/ \(my\.gov\.uz\)$/, "");
 const PKV = ["proxyUntil", "liabilityUntil"];
 const vdv = (v, k, id) => {
@@ -6444,11 +6444,24 @@ document.addEventListener("submit", async (e) => {
       v.vehicle = D.rentals[v.rental].vehicle;
     }
     if (v.type === "\u0418\u0436\u0430\u0440\u0430" && k === "in" && !v.contract) return say("\u0418\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u0438 \u0443\u0447\u0443\u043D \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043D\u0438 \u0442\u0430\u043D\u043B\u0430\u043D\u0433.");
-    if (ops().some((o) => ["kind", "type", "contract", "property", "vehicle", "rental", "amount", "date", "note"].every((n) => o[n] === v[n]))) return say("\u0411\u0443\u043D\u0434\u0430\u0439 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0451\u0437\u0438\u043B\u0433\u0430\u043D. \u0410\u043B\u043E\u04B3\u0438\u0434\u0430 \u0442\u045E\u043B\u043E\u0432 \u0431\u045E\u043B\u0441\u0430, \u0438\u0437\u043E\u04B3 \u049B\u045E\u0448\u0438\u043D\u0433.");
+    let dupYes = false;
+    if (v.kind === "in" && v.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && (v.rental || v.contract)) {
+      const dk = [v.rental || "", v.contract || "", v.date, +v.amount].join("|");
+      const same = ops().find((o) => o.id !== id && o.kind === "in" && o.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && o.date === v.date && +o.amount === +v.amount && (v.rental && o.rental === v.rental || v.contract && o.contract === v.contract));
+      if (same) {
+        if (dupOk !== dk) {
+          dupOk = dk;
+          return say("\u0411\u0443 \u0442\u045E\u043B\u043E\u0432 \u0430\u043B\u043B\u0430\u049B\u0430\u0447\u043E\u043D \u0451\u0437\u0438\u043B\u0433\u0430\u043D: " + fdt(v.date) + ", " + num(+v.amount) + " \u0441\u045E\u043C. \u042F\u043D\u0430 \u0451\u0437\u0430\u0439\u043C\u0438? \u04B2\u0430 \u0431\u045E\u043B\u0441\u0430, \xAB\u0421\u0430\u049B\u043B\u0430\u0448\xBB\u043D\u0438 \u044F\u043D\u0430 \u0431\u043E\u0441\u0438\u043D\u0433.");
+        }
+        dupYes = true;
+      }
+      dupOk = "";
+    }
+    if (!dupYes && ops().some((o) => ["kind", "type", "contract", "property", "vehicle", "rental", "amount", "date", "note"].every((n) => o[n] === v[n]))) return say("\u0411\u0443\u043D\u0434\u0430\u0439 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0451\u0437\u0438\u043B\u0433\u0430\u043D. \u0410\u043B\u043E\u04B3\u0438\u0434\u0430 \u0442\u045E\u043B\u043E\u0432 \u0431\u045E\u043B\u0441\u0430, \u0438\u0437\u043E\u04B3 \u049B\u045E\u0448\u0438\u043D\u0433.");
     v.ts = Date.now();
     {
       const F2 = ["kind", "type", "contract", "property", "vehicle", "rental", "amount", "note"], sg = F2.map((n) => v[n]).join("|");
-      if (ops().some((o) => recentDup(o) && F2.every((n) => o[n] === v[n]))) {
+      if (!dupYes && ops().some((o) => recentDup(o) && F2.every((n) => o[n] === v[n]))) {
         return say("\u0411\u0443\u043D\u0434\u0430\u0439 \u0451\u0437\u0443\u0432 \u044F\u049B\u0438\u043D\u0434\u0430 (30 \u0434\u0430\u049B\u0438\u049B\u0430 \u0438\u0447\u0438\u0434\u0430) \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u0433\u0430\u043D, \u0442\u0430\u043A\u0440\u043E\u0440 \u0451\u0437\u0438\u043B\u043C\u0430\u0439\u0434\u0438. \u0411\u0443 \u0431\u043E\u0448\u049B\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0431\u045E\u043B\u0441\u0430, \u0438\u0437\u043E\u04B3\u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u043D\u0433.");
       }
     }
@@ -6697,7 +6710,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v262"></script>
+<script src="r/rp-react.js?v263"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
