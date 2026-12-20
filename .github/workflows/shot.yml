@@ -47,7 +47,7 @@ jobs:
           CARV: ${{ vars.CARV || 'vehicles:a' }}
       - run: TH=light W=1280 node tests/shot.js home vehicles:a calendar
         if: startsWith(github.ref_name, 'design')
-      - run: for w in 360 393; do for f in 1 1.3; do W=$w FZ=$f TH=light,dark P497=a node tests/shot.js home@all home@apt home@car vehicles:a drivers#d1 carlist money reports menu objects vehicles drivers money@debt money@today; done; done
+      - run: for w in 360 393; do for f in 1 1.3; do W=$w FZ=$f TH=light,dark P497=a node tests/shot.js home@all home@apt home@car vehicles:a drivers#d1 carlist money reports menu objects vehicles drivers money@debt money@today vehicles@cal:a; done; done
         if: startsWith(github.ref_name, 'tiles') && !startsWith(github.ref_name, 'tiles-stk')
       - run: W=393 TH=light,dark P497=a node tests/shot.js home@car vehicles:a home@all
         if: startsWith(github.ref_name, 'tiles-stk')
