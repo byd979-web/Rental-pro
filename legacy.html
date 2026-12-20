@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v263"></script>
+<script src="legacy/backend.js?v264"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -367,7 +367,7 @@ html.authed .c{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--car
 html.authed body{background:var(--bg)}
 html.tg .hero,html.tg .grid>.c,html.tg .cars>.c{transform:perspective(900px) rotateY(calc(var(--gx,0)*7deg)) rotateX(calc(var(--gy,0)*-7deg));transition:transform .12s linear}
 html.authed .hero{background:linear-gradient(120deg,var(--navy),#2f6fd0,#7a5cf0,#1f9d8a,var(--navy));background-size:300% 300%;animation:heroflow 14s ease-in-out infinite}
-@keyframes heroflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes pgR{from{transform:translateX(34px);opacity:.55}to{transform:none;opacity:1}}@keyframes pgL{from{transform:translateX(-34px);opacity:.55}to{transform:none;opacity:1}}#app.pg-r{animation:pgR .22s cubic-bezier(.22,1,.36,1)}#app.pg-l{animation:pgL .22s cubic-bezier(.22,1,.36,1)}:where(button){transition:transform .12s ease}:where(button):active{transform:scale(.96)}body{overflow-x:clip}@keyframes heroflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 /* ---- Очилиш ва кириш анимациялари (3D) ---- */
 @keyframes rise{from{opacity:0;translate:0 22px;filter:blur(5px)}to{opacity:1;translate:0 0;filter:none}}
 @keyframes flipin{from{opacity:0;transform:perspective(1100px) rotateX(-14deg) translateY(26px) scale(.97)}to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) scale(1)}}
@@ -4736,6 +4736,21 @@ document.addEventListener("visibilitychange", () => {
     if (pickAt && Date.now() - pickAt > 4e3) pickDone();
   }, 4e3);
 });
+let pgLast = "", pgDepth = 0;
+function pgAnim() {
+  const k = [page, sel, dsel, vsel, doc, asel, actNew ? 1 : 0].join("|");
+  if (k === pgLast) return;
+  const dep = (doc || actNew || asel ? 2 : 0) + (sel || dsel || vsel ? 1 : 0), M = MAINS(), i0 = M.indexOf(pgLast.split("|")[0]), i1 = M.indexOf(page);
+  const fwd = pgLast === "" ? null : dep !== pgDepth ? dep > pgDepth : i0 >= 0 && i1 >= 0 ? i1 >= i0 : true;
+  pgLast = k;
+  pgDepth = dep;
+  if (fwd === null) return;
+  const a = document.getElementById("app");
+  if (!a || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  a.classList.remove("pg-r", "pg-l");
+  void a.offsetWidth;
+  a.classList.add(fwd ? "pg-r" : "pg-l");
+}
 function render() {
   var _a, _b;
   if (picking()) {
@@ -4758,6 +4773,7 @@ function render() {
   rprOut();
   try {
     $("#app").innerHTML = ready ? doc ? docView() : actNew ? actForm() : asel && D.acts[asel] && !D.acts[asel].void ? actView() : vsel && D.vehicles[vsel] ? carView() : dsel && D.drivers[dsel] ? driver() : sel ? tenant() : (pages[page] || pages.home)[1]() : "";
+    pgAnim();
   } catch (err) {
     console.error(err);
     $("#app").innerHTML = card("\u0411\u0443 \u0441\u0430\u04B3\u0438\u0444\u0430\u043D\u0438 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438", '<p class="m">\u0411\u0430\u044A\u0437\u0438 \u0451\u0437\u0443\u0432\u043B\u0430\u0440\u0434\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u0435\u0442\u0438\u0448\u043C\u0430\u044F\u043F\u0442\u0438. \u0411\u043E\u0448\u049B\u0430 \u0431\u045E\u043B\u0438\u043C\u043D\u0438 \u043E\u0447\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433.</p>' + act("p", "home", "\u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430"));
@@ -6719,7 +6735,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v263"></script>
+<script src="r/rp-react.js?v264"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
