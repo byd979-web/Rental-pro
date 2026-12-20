@@ -157,6 +157,19 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     D.ops.t258.amount=r0.debt;const T2=nhTodayRows(nhCarData()),r2=T2.find(x=>x.r.id===r0.r.id);const ok2=r2.debt<=0&&/Тўланган/.test(r2.st[1]);
     delete D.ops.t258;const T3=nhTodayRows(nhCarData()),r3=T3.find(x=>x.r.id===r0.r.id);return{ok1,ok2,back:r3.debt===r0.debt&&r3.paid===r0.paid,st0:r0.st[1]}});
    ok(q.skip||(q.ok1&&q.ok2&&q.back),W+': v258: бугунги тўлов қаторга тушади (қисман → тўланган), жами бир марта қўшилади '+JSON.stringify(q));}
+  // v260: «Тўловлар»: «Бугун» тугмаси, сана оралиғи, қарздорлар фильтри ва тартиби; ҳисоблар ўзгармайди
+  {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app'),w=()=>new Promise(x=>setTimeout(x,350)),num=t=>+String(t).replace(/\D/g,'')||0,rows=()=>A.querySelectorAll('.pay-list details.pay-row').length;
+    PAYF='all';PAYQ='';PAYD1='';PAYD2='';DEBTF='all';DEBTS='sum';PAYN=100000;page='money';vsel='';dsel='';render();await w();
+    const tb=A.querySelector('[data-payf="today"]');r.tchip=!!tb;r.tn=tb?num(tb.textContent):-1;r.topsN=ops().filter(o=>o.date===today).length;
+    const all=rows();tb.click();await w();r.trow=rows();r.th=/Бугунги тўловлар/.test(A.querySelector('.pay-list h2').textContent);
+    A.querySelector('[data-payf="all"]').click();await w();const ds=[...new Set(ops().map(o=>o.date))].sort();const mid=ds[Math.floor(ds.length/2)]||today;
+    PAYD1=mid;PAYD2=mid;render();await w();r.drow=rows();r.dexp=ops().filter(o=>o.date===mid).length;r.dx=!!A.querySelector('[data-paydr]');A.querySelector('[data-paydr]').click();await w();r.dback=rows()===all&&!PAYD1&&!PAYD2;
+    A.querySelector('[data-payf="debt"]').click();await w();const cb=[...A.querySelectorAll('[data-debtf]')];r.dn=cb.length;const cc=cb.map(b=>num(b.querySelector('b').textContent));r.dsum=cc.slice(1).reduce((a,x)=>a+x,0)===cc[0];r.tot=!!A.querySelector('.debt-tot');const dall=rows();r.dall=dall===cc[0];
+    r.df=[];for(const b of cb.slice(1)){const k=b.dataset.debtf;A.querySelector(`[data-debtf="${k}"]`).click();await w();r.df.push([k,num(A.querySelector(`[data-debtf="${k}"] b`).textContent),rows()])}
+    r.dok=r.df.every(x=>x[1]===x[2]);A.querySelector('[data-debtf="all"]').click();await w();
+    A.querySelector('[data-debts="days"]').click();await w();r.sdays=DEBTS==='days'&&rows()===dall;A.querySelector('[data-debts="sum"]').click();await w();
+    PAYF='all';PAYN=60;DEBTF='all';page='home';render();return r});
+   ok(q.tchip&&q.tn===q.topsN&&q.trow===q.topsN&&q.th&&q.drow===q.dexp&&q.dx&&q.dback&&q.dn===6&&q.dsum&&q.tot&&q.dall&&q.dok&&q.sdays,W+': v260: «Тўловлар»да «Бугун», сана оралиғи, қарздорлар фильтри (6 та) ва тартиби тўғри ишлайди '+JSON.stringify(q));}
   // v259: машиналар ва ҳайдовчилар рўйхатида фильтр тугмалари: сонлар жамига тенг, босилганда рўйхат шу бўлимга тушади, «Барчаси» ҳаммасини қайтаради, ҳисоблар ўзгармайди
   {const q=await p.evaluate(async()=>{const r={},A=document.querySelector('#app'),w=()=>new Promise(x=>setTimeout(x,350)),num=t=>+String(t).replace(/\D/g,'')||0,ttl=()=>{const h=[...A.querySelectorAll('h2,h3,.c > b,summary')].map(x=>x.textContent).find(x=>/Автопарк|Рўйхат \(/.test(x));return h?num(h.match(/\((\d+)\)/)?.[1]):-1};
     page='vehicles';vsel='';dsel='';LF.car='all';render();await w();const cb=[...A.querySelectorAll('[data-lf^="car:"]')];r.cn=cb.length;const cc=cb.map(b=>num(b.querySelector('b').textContent));r.csum=cc.slice(1).reduce((a,x)=>a+x,0)===cc[0];r.call=ttl()===cc[0];

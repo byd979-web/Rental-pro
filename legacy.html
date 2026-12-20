@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v259"></script>
+<script src="legacy/backend.js?v260"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -533,7 +533,7 @@ nav button.mm{display:flex!important}
 .pay-q{width:100%;margin:14px 0 8px;min-height:44px;border-radius:14px}
 .pay-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
 .pay-chip{flex:none;border-radius:999px;padding:7px 13px;min-height:36px;white-space:nowrap}
-.pay-chip.on{background:#2563EB!important;color:#fff!important;border-color:#2563EB!important}.lf-bar{margin:6px 0 10px}.lf-bar .pay-chip{min-height:44px;font-size:15px;font-weight:700}.lf-bar .pay-chip b{opacity:.85;margin-left:2px}
+.pay-chip.on{background:#2563EB!important;color:#fff!important;border-color:#2563EB!important}.lf-bar{margin:6px 0 10px}.debt-tot{margin:4px 0 6px;font-size:16px}.debt-sort .m{align-self:center;font-size:14px;margin-right:2px}.pay-dr{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:4px 0 10px}.pay-dr label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);flex:1 1 140px;min-width:0}.pay-dr input{min-height:44px;font-size:16px;width:100%;box-sizing:border-box}.pay-drx{min-height:44px}.lf-bar .pay-chip{min-height:44px;font-size:15px;font-weight:700}.lf-bar .pay-chip b{opacity:.85;margin-left:2px}
 .pay-chip[data-payf="in"],.pay-chip[data-payf="out"]{font-weight:800;padding:8px 16px}.pay-chip[data-payf="in"].on{background:#16a34a!important;border-color:#16a34a!important}.pay-chip[data-payf="out"].on{background:#dc2626!important;border-color:#dc2626!important}
 .pay-chip .dot,.pay-bd{font-style:normal}
 .pay-chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
@@ -894,6 +894,18 @@ function home() {
 }
 const hsBack = (t) => "<h1>".concat(t, "</h1>");
 let PAYF = "all", PAYQ = "", PAYN = 60;
+let PAYD1 = "", PAYD2 = "", DEBTF = "all", DEBTS = "sum";
+function debtCarRows(dR) {
+  let TM = {};
+  try {
+    for (const c of nhTodayRows(nhCarData())) TM[c.r.id] = c.st[0];
+  } catch (e) {
+  }
+  return dR.map((r) => {
+    const debt = rdebt(r), daily2 = +r.daily || 0, days = daily2 ? Math.round(debt / daily2 * 10) / 10 : 0, last = ops().filter((o) => o.rental === r.id && isIn(o)).map((o) => o.date).sort().pop() || "", st = !ropen(r) ? "left" : TM[r.id] === "y" ? "y" : TM[r.id] === "r" ? "r" : "o";
+    return { r, debt, daily: daily2, days, last, st };
+  });
+}
 const payIni = (t) => esc(String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?"), payDd = (d) => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "";
 const payIniT = (t) => String(t || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?";
 const payDrv = (o) => {
@@ -928,7 +940,7 @@ function payPage() {
   const nIn = O.filter((o) => o.kind === "in").length, nOut = O.filter((o) => o.kind === "out").length, nDep = h.dR.length + dOps.length, nDebt = dC.length + dR.length;
   const chip = (k, t) => '<button type="button" class="pay-chip'.concat(PAYF === k ? " on" : "", '" data-payf="').concat(k, '">').concat(t, "</button>");
   const drv = payDrv, who = payWho, obj = payObj, badge = payBadge, pr = payPr, opR = payOpR;
-  let rows = "", more = 0;
+  let rows = "", more = 0, dbar = "";
   if (PAYF === "dep") {
     rows = h.dR.map((r) => pr(ini(r.tenant), "\u{1F512}", esc(r.tenant || "\u2014") + " \u2022 " + esc(vname(r.vehicle)), "\u0417\u0430\u043B\u043E\u0433 \xB7 \u043A\u0430\u0441\u0441\u0430\u0434\u0430\u043D \u0430\u043B\u043E\u04B3\u0438\u0434\u0430, \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u043B\u0430\u0434\u0438\u0433\u0430\u043D", "<b>" + esc(depLbl(r)) + "</b>", "", '<em class="pay-bd go">\u0417\u0430\u043B\u043E\u0433 \u04B3\u0438\u0441\u043E\u0431\u0438</em>', "", [r.tenant, vname(r.vehicle)].join(" "))).join("") + dOps.map(opR).join("");
     if (rows && window.RPR && RPR.has("paygen")) {
@@ -937,24 +949,32 @@ function payPage() {
       rows = '<div data-rpr="paygen" data-k="'.concat(k, '" style="display:contents"></div>');
     }
   } else if (PAYF === "debt") {
-    rows = dC.sort((a, b) => b.days - a.days).map((x) => pr(ini(x.c.tenant), "!", esc(x.c.tenant) + " \u2022 " + esc(pname(x.c.property)), esc("".concat(x.days, " \u043A\u0443\u043D \xB7 \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since || "")), money(x.debt), "r", '<em class="pay-bd re">\u049A\u0430\u0440\u0437\u0434\u043E\u0440</em>', act("open", x.c.id, "\u041E\u0447\u0438\u0448"), [x.c.tenant, pname(x.c.property)].join(" "))).join("") + dR.map((r) => {
+    const DX = debtCarRows(dR).filter((x) => DEBTF === "all" || x.st === DEBTF).sort((a, b) => DEBTS === "days" ? b.days - a.days : DEBTS === "last" ? String(a.last).localeCompare(String(b.last)) : b.debt - a.debt), dCx = DEBTF === "all" || DEBTF === "apt" ? dC : [], dRx = DX.map((x) => x.r), XI = Object.fromEntries(DX.map((x) => [x.r.id, x])), dsub = (r) => {
+      const x = XI[r.id];
+      return dd(r.from) + " \u0434\u0430\u043D \xB7 \u043A\u0443\u043D\u043B\u0438\u043A " + num(x.daily) + " \xB7 " + x.days + " \u043A\u0443\u043D\u043B\u0438\u043A \xB7 \u043E\u0445\u0438\u0440\u0433\u0438 \u0442\u045E\u043B\u043E\u0432 " + (x.last ? dd(x.last) : "\u0439\u045E\u049B");
+    };
+    dbar = (() => {
+      const A = debtCarRows(dR), c = (k) => A.filter((x) => x.st === k).length, tot = A.reduce((a, x) => a + x.debt, 0) + dC.reduce((a, x) => a + x.debt, 0), ch = (k, t, n) => '<button type="button" class="pay-chip'.concat(DEBTF === k ? " on" : "", '" data-debtf="').concat(k, '">').concat(t, " <b>").concat(n, "</b></button>"), so = (k, t) => '<button type="button" class="pay-chip'.concat(DEBTS === k ? " on" : "", '" data-debts="').concat(k, '">').concat(t, "</button>");
+      return '<p class="debt-tot">\u0416\u0430\u043C\u0438 \u049B\u0430\u0440\u0437: <b class="r">'.concat(num(tot), " \u0441\u045E\u043C</b> \xB7 ").concat(A.length + dC.length, ' \u0442\u0430 \u049B\u0430\u0440\u0437\u0434\u043E\u0440</p><div class="pay-chips lf-bar">').concat(ch("all", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438", A.length + dC.length)).concat(ch("r", "\u23F0 \u041A\u0435\u0447\u0438\u043A\u043A\u0430\u043D", c("r"))).concat(ch("y", "\u25D0 \u049A\u0438\u0441\u043C\u0430\u043D", c("y"))).concat(ch("o", "\u25CB \u0411\u0443\u0433\u0443\u043D \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D", c("o"))).concat(ch("left", "\u{1F6AA} \u041C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0433\u0430\u043D", c("left"))).concat(ch("apt", "\u{1F3E2} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430", dC.length), '</div><div class="pay-chips lf-bar debt-sort"><span class="m">\u0422\u0430\u0440\u0442\u0438\u0431:</span>').concat(so("sum", "\u0421\u0443\u043C\u043C\u0430\u0441\u0438")).concat(so("days", "\u041A\u0443\u043D\u043B\u0430\u0440\u0438")).concat(so("last", "\u041E\u0445\u0438\u0440\u0433\u0438 \u0442\u045E\u043B\u043E\u0432"), "</div>");
+    })();
+    rows = dCx.sort((a, b) => b.days - a.days).map((x) => pr(ini(x.c.tenant), "!", esc(x.c.tenant) + " \u2022 " + esc(pname(x.c.property)), esc("".concat(x.days, " \u043A\u0443\u043D \xB7 \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since || "")), money(x.debt), "r", '<em class="pay-bd re">\u049A\u0430\u0440\u0437\u0434\u043E\u0440</em>', act("open", x.c.id, "\u041E\u0447\u0438\u0448"), [x.c.tenant, pname(x.c.property)].join(" "))).join("") + dRx.map((r) => {
       const dv = r.driver && D.drivers[r.driver] ? { ...D.drivers[r.driver], id: r.driver } : null;
-      return pr(dv ? '<button type="button" class="av-go" data-dopen="'.concat(esc(dv.id), '">').concat(dImg(dv, "pay-dimg"), "</button>") : ini(r.tenant), "!", esc(r.tenant) + " \u2022 " + esc(vname(r.vehicle)), esc(dd(r.from) + " \u0434\u0430\u043D"), money(rdebt(r)), "r", '<em class="pay-bd re">\u049A\u0430\u0440\u0437</em>', (dv ? '<button type="button" data-dopen="'.concat(esc(dv.id), '">\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438</button>') : "") + '<button type="button" data-vopen="'.concat(esc(r.vehicle), '">\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430</button><button type="button" data-goform="vehicles:carpay:').concat(esc(r.id), '">\u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button>'), [r.tenant, vname(r.vehicle)].join(" "));
+      return pr(dv ? '<button type="button" class="av-go" data-dopen="'.concat(esc(dv.id), '">').concat(dImg(dv, "pay-dimg"), "</button>") : ini(r.tenant), "!", esc(r.tenant) + " \u2022 " + esc(vname(r.vehicle)), esc(dsub(r)), money(rdebt(r)), "r", '<em class="pay-bd re">\u049A\u0430\u0440\u0437</em>', (dv ? '<button type="button" data-dopen="'.concat(esc(dv.id), '">\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438</button>') : "") + '<button type="button" data-vopen="'.concat(esc(r.vehicle), '">\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430</button><button type="button" data-goform="vehicles:carpay:').concat(esc(r.id), '">\u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button>'), [r.tenant, vname(r.vehicle)].join(" "));
     }).join("");
     if (rows && window.RPR && RPR.has("paygen")) {
       const k = "q" + ++chnN, bt = (pre, a, t) => ({ pre, a, t });
-      CHN[k] = { d: [...dC.map((x) => ({ g: { av: { ini: payIniT(x.c.tenant) }, sg: "!", t: x.c.tenant + " \u2022 " + pname(x.c.property), sub: "".concat(x.days, " \u043A\u0443\u043D \xB7 \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since || ""), amt: mny(x.debt), amtB: "", cls: "r", bd: { c: "re", t: "\u049A\u0430\u0440\u0437\u0434\u043E\u0440" }, btns: [bt("", { type: "button", "data-open": String(x.c.id) }, "\u041E\u0447\u0438\u0448")], txt: String([x.c.tenant, pname(x.c.property)].join(" ")).toLowerCase() } })), ...dR.map((r) => {
+      CHN[k] = { d: [...dCx.map((x) => ({ g: { av: { ini: payIniT(x.c.tenant) }, sg: "!", t: x.c.tenant + " \u2022 " + pname(x.c.property), sub: "".concat(x.days, " \u043A\u0443\u043D \xB7 \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since || ""), amt: mny(x.debt), amtB: "", cls: "r", bd: { c: "re", t: "\u049A\u0430\u0440\u0437\u0434\u043E\u0440" }, btns: [bt("", { type: "button", "data-open": String(x.c.id) }, "\u041E\u0447\u0438\u0448")], txt: String([x.c.tenant, pname(x.c.property)].join(" ")).toLowerCase() } })), ...dRx.map((r) => {
         const dv = r.driver && D.drivers[r.driver] ? { ...D.drivers[r.driver], id: r.driver } : null, i = dv ? dPicI(dv) : null;
-        return { g: { av: dv ? { go: dv.id, m: i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } } : { ini: payIniT(r.tenant) }, sg: "!", t: r.tenant + " \u2022 " + vname(r.vehicle), sub: dd(r.from) + " \u0434\u0430\u043D", amt: mny(rdebt(r)), amtB: "", cls: "r", bd: { c: "re", t: "\u049A\u0430\u0440\u0437" }, btns: [...dv ? [bt("", { type: "button", "data-dopen": dv.id }, "\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438")] : [], bt("", { type: "button", "data-vopen": String(r.vehicle) }, "\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430"), bt("", { type: "button", "data-goform": "vehicles:carpay:" + r.id }, "\u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448")], txt: String([r.tenant, vname(r.vehicle)].join(" ")).toLowerCase() } };
+        return { g: { av: dv ? { go: dv.id, m: i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } } : { ini: payIniT(r.tenant) }, sg: "!", t: r.tenant + " \u2022 " + vname(r.vehicle), sub: dsub(r), amt: mny(rdebt(r)), amtB: "", cls: "r", bd: { c: "re", t: "\u049A\u0430\u0440\u0437" }, btns: [...dv ? [bt("", { type: "button", "data-dopen": dv.id }, "\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438")] : [], bt("", { type: "button", "data-vopen": String(r.vehicle) }, "\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430"), bt("", { type: "button", "data-goform": "vehicles:carpay:" + r.id }, "\u041F\u0443\u043B \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448")], txt: String([r.tenant, vname(r.vehicle)].join(" ")).toLowerCase() } };
       })], h: rows };
       rows = '<div data-rpr="paygen" data-k="'.concat(k, '" style="display:contents"></div>');
     }
   } else {
-    const L = O.filter((o) => PAYF === "in" ? o.kind === "in" : PAYF === "out" ? o.kind === "out" : true).filter((o) => !PAYQ || [who(o), obj(o), o.type, o.method, o.note, o.date, o.amount].join(" ").toLowerCase().includes(PAYQ.toLowerCase()));
+    const L = O.filter((o) => PAYF === "in" ? o.kind === "in" : PAYF === "out" ? o.kind === "out" : PAYF === "today" ? o.date === today : true).filter((o) => (!PAYD1 || o.date >= PAYD1) && (!PAYD2 || o.date <= PAYD2)).filter((o) => !PAYQ || [who(o), obj(o), o.type, o.method, o.note, o.date, o.amount].join(" ").toLowerCase().includes(PAYQ.toLowerCase()));
     more = Math.max(0, L.length - PAYN);
     rows = payRowsBox(L.slice(0, PAYN));
   }
-  return '<section class="hm-head pay-head"><div class="hm-row"><div class="hm-logo">'.concat(HM_EMB, '<div class="hm-lt"><h1 class="pay-h1">\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440 \u0432\u0430 \u043A\u0430\u0441\u0441\u0430</h1><span class="pay-today">\u0411\u0443\u0433\u0443\u043D: <b class="').concat(net < 0 ? "r" : "g", '">').concat(net < 0 ? "\u2212" : "+").concat(num(Math.abs(net)), " \u0441\u045E\u043C</b></span></div></div></div>\n ").concat(hmTiles(null, payTilesData(tin, tout, h)), '\n <div class="pay-acts"><button type="button" class="pay-in" data-openf="in">\uFF0B \u0422\u045E\u043B\u043E\u0432 \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button><button type="button" class="pay-out" data-openf="out">\u2212 \u0427\u0438\u049B\u0438\u043C \u049B\u045E\u0448\u0438\u0448</button></div></section>\n <input id="paysearch" class="pay-q" placeholder="\u0422\u045E\u043B\u043E\u0432\u0447\u0438, \u043C\u0430\u0448\u0438\u043D\u0430 \u0451\u043A\u0438 \u0438\u0437\u043E\u04B3 \u0431\u045E\u0439\u0438\u0447\u0430 \u049B\u0438\u0434\u0438\u0440\u0438\u0448..." value="').concat(esc(PAYQ), '">\n ').concat(payChips([["all", "", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438 (".concat(O.length, ")")], ["in", "gr", "\u041A\u0438\u0440\u0438\u043C (".concat(nIn, ")")], ["out", "re", "\u0427\u0438\u049B\u0438\u043C (".concat(nOut, ")")], ["dep", "go", "\u0417\u0430\u043B\u043E\u0433\u043B\u0430\u0440 (".concat(nDep, ")")], ["debt", "go", "\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440 (".concat(nDebt, ")")]]), '\n <section class="c pay-list"><h2>').concat(PAYF === "dep" ? "\u{1F512} \u0417\u0430\u043B\u043E\u0433\u043B\u0430\u0440" : PAYF === "debt" ? "\u26A0\uFE0F \u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440" : "\u{1F9FE} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440 \u0442\u0430\u0440\u0438\u0445\u0438", "</h2>").concat(rows || empty(PAYF === "debt" ? "\u049A\u0430\u0440\u0437\u0434\u043E\u0440 \u0439\u045E\u049B." : PAYF === "dep" ? "\u0417\u0430\u043B\u043E\u0433 \u0439\u045E\u049B." : PAYQ ? "\u04B2\u0435\u0447 \u043D\u0430\u0440\u0441\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438." : "\u04B2\u0430\u043B\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0439\u045E\u049B.")).concat(more ? '<button type="button" class="pay-more" data-paymore="1">\u042F\u043D\u0430 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0448 ('.concat(more, " \u0442\u0430)</button>") : "", '</section>\n <div class="two pay-forms">').concat(fix ? fixForm() : "").concat(formR("in", "\u041A\u0438\u0440\u0438\u043C", [SX("\u0422\u0443\u0440\u0438", "type", ["\u0418\u0436\u0430\u0440\u0430", "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", "\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u045E\u043B\u043E\u0432", "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432", "\u041A\u0435\u0447\u0438\u043A\u0438\u0448 \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438", "\u0411\u043E\u0448\u049B\u0430 \u043A\u0438\u0440\u0438\u043C", ...cats("in")]), SX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430", "contract", [["", "\u2014"], ...list("contracts").map((c) => [c.id, c.tenant + ", " + pname(c.property)])]), FX("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number"), FX("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(today, '"')), SX("\u0423\u0441\u0443\u043B\u0438", "method", methods), FX("\u0418\u0437\u043E\u04B3", "note", "text", "")])).concat(formR("out", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442", [SX("\u0422\u0443\u0440\u0438", "type", ["\u0422\u0430\u044A\u043C\u0438\u0440\u043B\u0430\u0448", "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B", "\u0421\u043E\u043B\u0438\u049B", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", "\u0411\u043E\u0448\u049B\u0430", ...cats("out")]), SX("\u041E\u0431\u044A\u0435\u043A\u0442", "property", [["", "\u2014"], ...list("properties").map((p) => [p.id, p.name])]), FX("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number"), FX("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(today, '"')), SX("\u0423\u0441\u0443\u043B\u0438", "method", methods), FX("\u0418\u0437\u043E\u04B3", "note", "text", "")]), "</div>");
+  return '<section class="hm-head pay-head"><div class="hm-row"><div class="hm-logo">'.concat(HM_EMB, '<div class="hm-lt"><h1 class="pay-h1">\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440 \u0432\u0430 \u043A\u0430\u0441\u0441\u0430</h1><span class="pay-today">\u0411\u0443\u0433\u0443\u043D: <b class="').concat(net < 0 ? "r" : "g", '">').concat(net < 0 ? "\u2212" : "+").concat(num(Math.abs(net)), " \u0441\u045E\u043C</b></span></div></div></div>\n ").concat(hmTiles(null, payTilesData(tin, tout, h)), '\n <div class="pay-acts"><button type="button" class="pay-in" data-openf="in">\uFF0B \u0422\u045E\u043B\u043E\u0432 \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button><button type="button" class="pay-out" data-openf="out">\u2212 \u0427\u0438\u049B\u0438\u043C \u049B\u045E\u0448\u0438\u0448</button></div></section>\n <input id="paysearch" class="pay-q" placeholder="\u0422\u045E\u043B\u043E\u0432\u0447\u0438, \u043C\u0430\u0448\u0438\u043D\u0430 \u0451\u043A\u0438 \u0438\u0437\u043E\u04B3 \u0431\u045E\u0439\u0438\u0447\u0430 \u049B\u0438\u0434\u0438\u0440\u0438\u0448..." value="').concat(esc(PAYQ), '">\n ').concat(payChips([["all", "", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438 (".concat(O.length, ")")], ["today", "", "\u{1F4C5} \u0411\u0443\u0433\u0443\u043D (".concat(T.length, ")")], ["in", "gr", "\u041A\u0438\u0440\u0438\u043C (".concat(nIn, ")")], ["out", "re", "\u0427\u0438\u049B\u0438\u043C (".concat(nOut, ")")], ["dep", "go", "\u0417\u0430\u043B\u043E\u0433\u043B\u0430\u0440 (".concat(nDep, ")")], ["debt", "go", "\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440 (".concat(nDebt, ")")]]), '\n <section class="c pay-list"><h2>').concat(PAYF === "dep" ? "\u{1F512} \u0417\u0430\u043B\u043E\u0433\u043B\u0430\u0440" : PAYF === "debt" ? "\u26A0\uFE0F \u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440" : PAYF === "today" ? "\u{1F4C5} \u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440" : "\u{1F9FE} \u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440 \u0442\u0430\u0440\u0438\u0445\u0438", "</h2>").concat(PAYF === "debt" ? dbar : PAYF === "dep" ? "" : '<div class="pay-dr"><label>\u0421\u0430\u043D\u0430\u0434\u0430\u043D<input type="date" data-f="pf" value="'.concat(esc(PAYD1), '"></label><label>\u0421\u0430\u043D\u0430\u0433\u0430\u0447\u0430<input type="date" data-f="pt" value="').concat(esc(PAYD2), '"></label>').concat(PAYD1 || PAYD2 ? '<button type="button" class="pay-drx" data-paydr="1">\u2715 \u0422\u043E\u0437\u0430\u043B\u0430\u0448</button>' : "", "</div>")).concat(rows || empty(PAYF === "debt" ? "\u049A\u0430\u0440\u0437\u0434\u043E\u0440 \u0439\u045E\u049B." : PAYF === "dep" ? "\u0417\u0430\u043B\u043E\u0433 \u0439\u045E\u049B." : PAYQ ? "\u04B2\u0435\u0447 \u043D\u0430\u0440\u0441\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438." : "\u04B2\u0430\u043B\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0439\u045E\u049B.")).concat(more ? '<button type="button" class="pay-more" data-paymore="1">\u042F\u043D\u0430 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0448 ('.concat(more, " \u0442\u0430)</button>") : "", '</section>\n <div class="two pay-forms">').concat(fix ? fixForm() : "").concat(formR("in", "\u041A\u0438\u0440\u0438\u043C", [SX("\u0422\u0443\u0440\u0438", "type", ["\u0418\u0436\u0430\u0440\u0430", "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", "\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u045E\u043B\u043E\u0432", "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432", "\u041A\u0435\u0447\u0438\u043A\u0438\u0448 \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438", "\u0411\u043E\u0448\u049B\u0430 \u043A\u0438\u0440\u0438\u043C", ...cats("in")]), SX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430", "contract", [["", "\u2014"], ...list("contracts").map((c) => [c.id, c.tenant + ", " + pname(c.property)])]), FX("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number"), FX("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(today, '"')), SX("\u0423\u0441\u0443\u043B\u0438", "method", methods), FX("\u0418\u0437\u043E\u04B3", "note", "text", "")])).concat(formR("out", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442", [SX("\u0422\u0443\u0440\u0438", "type", ["\u0422\u0430\u044A\u043C\u0438\u0440\u043B\u0430\u0448", "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B", "\u0421\u043E\u043B\u0438\u049B", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", "\u0411\u043E\u0448\u049B\u0430", ...cats("out")]), SX("\u041E\u0431\u044A\u0435\u043A\u0442", "property", [["", "\u2014"], ...list("properties").map((p) => [p.id, p.name])]), FX("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number"), FX("\u0421\u0430\u043D\u0430", "date", "date", 'required value="'.concat(today, '"')), SX("\u0423\u0441\u0443\u043B\u0438", "method", methods), FX("\u0418\u0437\u043E\u04B3", "note", "text", "")]), "</div>");
 }
 function zalogPage() {
   const h = homeData(), R = h.dR.slice().sort((a, b) => depU(b) - depU(a));
@@ -5462,6 +5482,26 @@ document.addEventListener("click", async (e) => {
     render();
     return;
   }
+  if (b.dataset.paydr) {
+    PAYD1 = "";
+    PAYD2 = "";
+    render();
+    return;
+  }
+  if (b.dataset.debtf) {
+    DEBTF = b.dataset.debtf;
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    return;
+  }
+  if (b.dataset.debts) {
+    DEBTS = b.dataset.debts;
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    return;
+  }
   if (b.dataset.openf) {
     const f = $('form[data-k="'.concat(b.dataset.openf, '"]'));
     let d = f && f.closest("details");
@@ -6032,6 +6072,8 @@ document.addEventListener("change", (e) => {
   if (f === "rf") rf = v;
   else if (f === "rt") rt = v;
   else if (f === "invday") invDay = v;
+  else if (f === "pf") PAYD1 = v;
+  else if (f === "pt") PAYD2 = v;
   else scope = v;
   render();
 });
@@ -6597,7 +6639,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v259"></script>
+<script src="r/rp-react.js?v260"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
