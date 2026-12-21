@@ -728,7 +728,7 @@ html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) 
 html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .fleet .k1sh b{font-size:clamp(19px,6vw,28px);font-weight:800}
 html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .fleet .k1si{aspect-ratio:2.05;filter:drop-shadow(0 10px 10px #00160f66)}
 html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .fleet .rp-foot{font-size:clamp(15px,4.6vw,21px);font-weight:800}
-html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .fleet .rp-foot b{border-left:1px solid #ffffffaa;padding-left:8px}
+html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .fleet .rp-foot .rp-rate{border-left:1px solid #ffffffaa;padding-left:8px}
 html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .fleet .rent{background:linear-gradient(#d2ffdf,#8dfcb6)!important;color:#002c19!important}
 html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .k1tiles .k1tl{border-radius:14px!important;min-height:74px}
 html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) .k1tl svg{display:block;width:27px;height:27px;color:var(--sky);stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
@@ -740,6 +740,37 @@ html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) 
 .rp-title button{background:#027943!important;color:#fff!important}
 .rp-title h1{font-size:clamp(24px,7.4vw,32px);margin:0!important;color:var(--ink)!important}
 @media(max-width:859px){html.authed:is([data-pg^="vehicles"],[data-pg^="drivers"],[data-pg^="carlist"]) #nav{left:0!important;right:0!important;bottom:0!important;border-radius:20px 20px 0 0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))!important}}
+/* Full-width photo and independent vehicle / driver controls */
+html.authed .fleet .k1s{container-type:inline-size;min-inline-size:0;justify-content:flex-start}
+html.authed .fleet button.rp-open{width:100%!important;white-space:normal;text-align:center}
+html.authed .fleet .rp-open .k1si{width:100%;height:clamp(172px,60vw,300px);height:clamp(172px,72cqi,300px);object-fit:contain!important;aspect-ratio:auto;margin:6px auto 12px}
+html.authed .fleet img.k1si:not(.stk){background:#002b2144}
+html.authed .fleet .rp-open .rp-foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
+html.authed .fleet .rp-foot .plate,#app .rp-listing .plate{zoom:1;font-size:clamp(13px,4.8cqi,19px);padding:5px 7px;margin:0;border:1px solid #c8d9d1;letter-spacing:0;border-radius:8px;box-shadow:none}
+html.authed .fleet .rp-foot .plate .preg,#app .rp-listing .plate .preg{padding:0;margin-right:4px;border:0}
+html.authed .fleet .rp-foot .plate .pflag,#app .rp-listing .plate .pflag{display:none}
+html.authed .fleet .rp-open .rp-rate{padding:0 0 0 6px;white-space:nowrap;font-size:clamp(14px,5.1cqi,21px);line-height:1.35}
+html.authed .fleet .rp-rate:empty{display:none}
+html.authed .fleet .k1sd{font-weight:600;line-height:1.4;margin-top:9px}
+#app .c:has(>.rp-listing){padding:0;background:transparent!important;box-shadow:none;border:0}
+#app .rp-listing{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px 8px;background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 4px 13px #052d2210;padding:12px;margin-bottom:12px;overflow-wrap:anywhere}
+#app .rp-listing .rp-vehicle{display:grid;grid-column:1/-1;grid-template-columns:27% minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 0 9px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);box-shadow:none}
+#app .rp-thumb{display:block;width:100%;height:68px;object-fit:contain;border-radius:10px}
+#app .rp-no-pic{display:grid;place-items:center;font-size:13px;text-align:center;background:var(--card2);color:var(--mut)}
+#app .rp-model{min-width:0;text-align:left}
+#app .rp-model strong{display:block;font-size:clamp(16px,5.2cqi,21px);line-height:1.2;margin-bottom:6px}
+#app .rp-listing .k1sst{font-size:13px;padding:5px 9px}
+#app .rp-listing .rent{background:#c6ffda;color:#004f2a}
+#app .rp-listing .rp-person,#app .rp-listing .rp-edit{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;white-space:normal;padding:0;text-align:left;background:transparent;color:var(--ink);border:0;box-shadow:none}
+#app .rp-listing .cl-dav{width:34px;height:34px;margin:0;flex:none;border-radius:50%;object-fit:cover}
+#app .rp-listing .rp-edit{font-size:23px;justify-content:center;color:var(--sky);background:var(--card2)}
+#app .rp-listing .rp-info,#app .rp-listing .rp-alerts{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:1.45;text-align:left}
+#app .rp-listing .rp-alerts{font-weight:700}
+@container (max-width:300px){
+ #app .rp-listing .rp-vehicle{grid-template-columns:32% minmax(0,1fr)}
+ #app .rp-listing .rp-thumb{grid-row:1/3}
+ #app .rp-listing .k1sst{justify-self:start}
+}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -1738,10 +1769,22 @@ function carLine(v,R){
  if(ex&&ex[1]<=30)chips.push(`<span class="${ex[1]<0?'r':ex[1]<=14?'y':'g'}">${esc(ex[0])}: ${ex[1]<0?'ўтган':ex[1]+' кун'}</span>`);
  if(+v.oilKm>0&&+v.mileage>0){const d=v.oilKm-v.mileage;if(d<=500)chips.push(`<span class="${d<=0?'r':'y'}">Мой: ${d<=0?num(-d)+' км ошди':num(d)+' км қолди'}</span>`)}
  {const bp=partsOf(v).filter(x=>x.lvl!=='g');if(bp.length)chips.push(`<span class="${bp[0].lvl}">🔧 ${esc(bp[0].name)}${bp.length>1?' +'+(bp.length-1):''}</span>`)}
- const st=rn?`<b class="y">Ижарада</b>${dr?` · ${rd?dImg(rd,'cl-dav'):''}<b class="cl-dn">${esc(dr)}</b>`:''}${rn.from?' · <b>'+esc(rn.from.slice(8,10)+'.'+rn.from.slice(5,7)+'.'+rn.from.slice(0,4))+' дан</b>':''}`:`<b class="g">${esc(v.status||'Бўш')}</b>`;
  const yd=new Date(Date.now()+5*36e5-864e5).toISOString().slice(0,10),yk=v.kmLog&&v.kmLog[yd];
- const ph=vpic(v.id),vd=vDisp(v.id),im=ph||vd?`<img src="${vd||B(ph.asset)}" alt="" loading="lazy" style="width:76px;height:56px;object-fit:cover;border-radius:10px;flex:none">`:`<span style="width:76px;height:56px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.18);font-size:24px">🚗</span>`;
- return `<div class="row cline" style="align-items:center;gap:10px">${im}<button type="button" class="rowb" data-vopen="${esc(v.id)}" style="flex:1;text-align:left"><b>${swatch(v)}${esc(v.name||'')} ${esc(v.plate||'')}</b><br><small>${st}${ownerShort(v)?' · 👤 '+esc(ownerShort(v)):''}</small><br><small>${+v.mileage>0?'🛣 '+num(v.mileage)+' км':''}${yk!=null?' · <b>Кеча '+num(Math.round(+yk))+' км</b>':''}${chips.length?' · ':''}${chips.join(' · ')}</small></button><span>${act('edit','vehicles:'+v.id,'✏️')}</span></div>`;
+ const photo=vPicI(v.id),k=carKind(v,R),owner=ownerShort(v);
+ const status=rn?'Ижарада':v.status||'Бўш';
+ const details=[rn?.from?esc(fdt(rn.from))+' дан':'',owner?'Эгаси: '+esc(owner):'',+v.mileage>0?num(v.mileage)+' км':'',yk!=null?'Кеча '+num(Math.round(+yk))+' км':''].filter(Boolean);
+ const avatar=rd&&dPicI(rd);
+ return `<article class="row cline rp-listing">
+  <button type="button" class="rowb rp-vehicle" data-vopen="${esc(v.id)}">
+   ${photo?`<img class="rp-thumb" src="${esc(photo.src)}" alt="" loading="lazy">`:'<span class="rp-thumb rp-no-pic">Расм йўқ</span>'}
+   <span class="rp-model"><strong>${swatch(v)}${esc(v.name||'Машина')}</strong>${plateH(v.plate)}</span>
+   <span class="k1sst ${k}">${esc(status)}</span>
+  </button>
+  ${rd?`<button type="button" class="rp-person" data-dopen="${esc(rd.id)}">${avatar?`<img class="cl-dav" alt="" loading="lazy" src="${esc(avatar.src)}">`:`<span class="cl-dav drv-ini">${esc(dIni(rd))}</span>`}<b>${esc(rd.name||dr||'Ҳайдовчи')}</b> ›</button>`:`<span class="rp-person">${esc(dr||'Ҳайдовчи йўқ')}</span>`}
+  <button type="button" class="rp-edit" aria-label="${esc(v.name)} · таҳрирлаш" data-edit="vehicles:${esc(v.id)}">✎</button>
+  ${details.length?`<small class="rp-info">${details.join(' · ')}</small>`:''}
+  ${chips.length?`<div class="rp-alerts">${chips.join(' · ')}</div>`:''}
+ </article>`;
 }
 function carCard(v,R){
  const o=ops().filter(o=>o.vehicle===v.id),i=sum(o.filter(isIn)),x=sum(o.filter(o=>o.kind==='out'&&!o.capex)),cx=sum(o.filter(o=>o.kind==='out'&&o.capex)),busy=R.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),ph=vpic(v.id);
@@ -1982,7 +2025,7 @@ function carSwipe(F,R0){if(!F.length)return'';const L=F.slice(0,15);
   const photo=cd&&dPicI(cd);
   const avatar=cd?`<button type="button" class="rp-avatar" data-dopen="${esc(cd.id)}" aria-label="Ҳайдовчи профили · ${esc(cd.name)}">${photo?`<img class="k1sav" src="${esc(photo.src)}" alt="">`:`<span class="k1sav">${esc(dIni(cd))}</span>`}</button>`:'';
   return `<article class="k1s"><div class="k1sh">${avatar}<span><b>${esc(v.name||vname(v.id))}</b><span class="k1sst ${k}">● ${st}</span></span></div>
-  <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi?`<span class="k1sf">🚓 ${esc(fi.l.replace(/^🚓\s*/,''))}</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b>${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${[c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button></article>`};
+  <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi?`<span class="k1sf">🚓 ${esc(fi.l.replace(/^🚓\s*/,''))}</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b class="rp-rate">${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${[c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button></article>`};
  return `<div class="k1sw fleet" data-k1sw>${L.map(sl).join('')}</div>${L.length>1?`<div class="k1dots">${L.map((v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
 function carTiles(n){
  const icons={'t-gr':'M14 3a6 6 0 0 0-5.6 8L2 17.4V22h5v-3h3v-3l2-2a6 6 0 1 0 2-11 M16 7h.5','t-bl':'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0','t-te':'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3z M9 3v15m6-12v15','t-am':'M5 2h10l5 5v15H5z M15 2v6h5 M8 12h9m-9 4h6'};
