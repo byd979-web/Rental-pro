@@ -57,9 +57,9 @@ body.dark .gps .map{background-color:#14295A;background-image:linear-gradient(90
 .gt .now{position:absolute;top:34px;bottom:10px;width:2px;background:var(--p);opacity:.8}
 .lg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 14px 10px;font-size:12px;color:var(--mut);font-weight:600}
 .lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
-.gsx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 10px}
-.gsx div{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:10px}
-.gsx b{display:block;font-size:18px}
+.gsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 10px}
+.gsum div{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:10px}
+.gsum b{display:block;font-size:18px}
 .tiles div{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px 4px 10px;text-align:center;font-size:12.5px;font-weight:600;line-height:1.2}
 .tiles img{width:34px;height:34px;display:block;margin:0 auto 6px}
 .rings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -116,10 +116,10 @@ body.dark .tt h1{color:#fff}
 .drow{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px;font-size:14px;color:var(--mut)}
 .drow .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;background:linear-gradient(135deg,#6366F1,#0EA5E9)}
 .drow b{color:var(--ink)}
-.gsx{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px;margin-bottom:10px}
-.gsx .gxh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.gsx .gxh b{font-size:16px;display:flex;align-items:center;gap:6px}.gsx .gxh b img{width:24px}
-.gsx .gxh span{font-size:13px;font-weight:700;color:var(--p2);background:var(--pL);border-radius:99px;padding:5px 10px}
-body.dark .gsx .gxh span{color:#4ADE80}
+.gpsb{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px;margin-bottom:10px}
+.gpsb .gxh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.gpsb .gxh b{font-size:16px;display:flex;align-items:center;gap:6px}.gpsb .gxh b img{width:24px}
+.gpsb .gxh span{font-size:13px;font-weight:700;color:var(--p2);background:var(--pL);border-radius:99px;padding:5px 10px}
+body.dark .gpsb .gxh span{color:#4ADE80}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .g4 div{border-radius:14px;padding:8px 4px;text-align:center;background:var(--bg)}
 .g4 div b{display:block;font-size:20px}.g4 div small{display:block;font-size:11.5px;color:var(--mut);line-height:1.2}
@@ -161,7 +161,7 @@ if(S==='cars'){
  h=`<div class="top"><div class="tt"><h1>Машиналар</h1><span class="bell"><img src="${I('1f514')}"><b>3</b></span></div>
  <div style="position:relative"><div class="hero"><div class="h"><h2>BYD SEAGULL</h2>${plate}</div><img class="car" src="../cars/01B497GD-stk.webp"><div class="fine"><b>⚠️ Жарималар бор · 154 000</b></div><div class="drow"><span class="av">БА</span><span><b>Бобур Алиев</b> · ижарада · 350 000/кун</span></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div><span class="peek">›</span></div></div>
  <div class="wrap">
- <div class="gsx"><div class="gxh"><b><img src="${I('1f6f0')}">GPS · 12 машина</b><span>🗺 Харитада</span></div>${g4([['g','4','йўлда'],['b','7','турибди'],['r','1','сигнал йўқ'],['b','846','км бугун']])}</div>
+ <div class="gpsb"><div class="gxh"><b><img src="${I('1f6f0')}">GPS · 12 машина</b><span>🗺 Харитада</span></div>${g4([['g','4','йўлда'],['b','7','турибди'],['r','1','сигнал йўқ'],['b','846','км бугун']])}</div>
  <div class="gant"><img src="${I('1f4c5')}"><div><b>Гантт календари</b><small>ҳамма машина: ким қачон минди, тўлов</small></div><i>›</i></div>
  <div class="chips"><span class="on">Ҳаммаси 12</span><span>Ижарада 8</span><span>Бўш 2</span><span>Таъмирда 1</span><span>Қарзда 2</span></div>
  <div class="lh"><b>Рўйхат</b><small>босса карточкаси очилади</small></div>
@@ -172,7 +172,7 @@ if(S==='cars'){
  h=`<div class="top"><div class="tt"><h1>Ҳайдовчилар</h1><span class="bell"><img src="${I('1f514')}"><b>2</b></span></div>
  <div style="position:relative"><div class="hero dh"><span class="st" style="align-self:flex-start">ФАОЛ</span><div class="big">БА</div><h2>БОБУР АЛИЕВ</h2><small>📞 +998 90 000 00 00 · 03.11 дан</small><div class="dcar"><img src="../cars/01B497GD-stk.webp"><div style="text-align:left"><b>BYD Seagull</b><br>${pl('01','B 497 GD')}</div></div><div class="fine" style="margin-top:10px"><b>⚠️ Қарз 1 050 000 · 3 кун</b></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div><span class="peek">›</span></div></div>
  <div class="wrap">
- <div class="gsx"><div class="gxh"><b><img src="${I('1f465')}">15 ҳайдовчи</b><span>💵 Бугун 6 300 000</span></div>${g4([['g','9','бугун тўлади'],['r','3','қарздор'],['r','2','жарима'],['b','12','ижарада']])}</div>
+ <div class="gpsb"><div class="gxh"><b><img src="${I('1f465')}">15 ҳайдовчи</b><span>💵 Бугун 6 300 000</span></div>${g4([['g','9','бугун тўлади'],['r','3','қарздор'],['r','2','жарима'],['b','12','ижарада']])}</div>
  <div class="chips"><span class="on">Ҳаммаси 15</span><span>Фаол 12</span><span>Қарздор 3</span><span>Машинасиз 3</span></div>
  <div class="lh"><b>Рўйхат</b><small>босса карточкаси очилади</small></div>
  ${D.map(([n,i,c,car,p,k,t,s])=>`<div class="li"><span class="av2" style="background:${c}">${i}</span><div class="md"><b>${n}</b>${p?pl('01',p):''}<small>🚗 ${car}</small></div><div class="bd"><em class="${k}">${t}</em><small>${s}</small></div></div>`).join('')}
