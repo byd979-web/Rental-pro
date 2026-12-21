@@ -1,0 +1,12 @@
+import {workbook,restoreSnapshot} from '../supabase/functions/_shared/financial.mjs';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const Zip=createRequire(import.meta.url)('jszip');
+const docs=[{coll:'ops',id:'a',data:{amount:123456,kind:'in',note:'=2+3'}},{coll:'ops',id:'b',data:{void:true,amount:67890}}];
+const book=await workbook(restoreSnapshot(JSON.stringify({app:'rental-pro',version:1,docs})),Zip);
+const zip=await Zip.loadAsync(book,{checkCRC32:true});
+const sheet=await zip.file('xl/worksheets/sheet1.xml').async('string');
+assert(sheet.includes('<v>123456</v>')&&!sheet.includes('<v>67890</v>'));
+assert(!sheet.includes('<f>')&&sheet.includes('>=2+3</t>'));
+assert((await zip.file('xl/worksheets/sheet2.xml').async('string')).includes('<v>67890</v>'));
+console.log('Excel ZIP and financial worksheet checks passed');
