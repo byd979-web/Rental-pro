@@ -2,6 +2,8 @@ name: Дизайн таклифи расмлари
 on:
   push:
     branches: ['mock*']
+permissions:
+  contents: write
 jobs:
   mock:
     runs-on: ubuntu-latest
@@ -13,7 +15,6 @@ jobs:
           node-version: 20
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/mockshot.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mshots
-          path: mshots
+      - run: |
+          cd mshots && git init -q && git checkout -q -b mshots && git add . && git -c user.name=ci -c user.email=ci@x commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mshots:mshots
