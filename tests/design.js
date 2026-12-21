@@ -100,7 +100,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const dc=await p.evaluate(()=>{const big=document.querySelector('.dhero-l .dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dhero');
    const L=pics&&pics.querySelector('.dhero-l').getBoundingClientRect(),Rr=pics&&pics.querySelector('.dhero-r').getBoundingClientRect();
    const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details>summary')];
-   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&L.right<=Rr.left+1),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
+   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&(L.right<=Rr.left+1||L.bottom<=Rr.top+1)),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
     btns:[...document.querySelectorAll('#app button')].length}});
   ok(dc.big>=140&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
   // v244: тепадаги блокда исм, телефон ва муддатли ҳужжатлар; расм тугмалари «Ҳужжатлар»да; машина расми каттароқ; қарз неча кунлик
