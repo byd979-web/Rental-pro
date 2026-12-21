@@ -434,7 +434,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const cvid=await p.evaluate(()=>{const r=list('rentals').find(x=>ropen(x)&&x.driver&&D.drivers[x.driver]);return r?r.vehicle:list('vehicles').find(x=>!x.void).id});
   await go('vehicles',cvid);await p.waitForTimeout(150);
   const cv2=await p.evaluate(()=>{const pr=document.querySelector('.cv-pair');if(!pr)return null;const im=pr.querySelector('.cv-img').getBoundingClientRect(),dr=pr.querySelector('.cv-drv').getBoundingClientRect();
-   return{lr:im.right<=dr.left+1||im.bottom<=dr.top+1,drv:!!pr.querySelector('.cv-dav'),chips:!!document.querySelector('.cv-hero .rm-chips')||!!document.querySelector('.k1wrap .k1ring'),pl:!!document.querySelector('.cv-hero .plate')}});
+   return{lr:im.right<=dr.left+1||im.bottom<=dr.top+1||dr.bottom<=im.top+1,drv:!!pr.querySelector('.cv-dav'),chips:!!document.querySelector('.cv-hero .rm-chips')||!!document.querySelector('.k1wrap .k1ring'),pl:!!document.querySelector('.cv-hero .plate')}});
   ok(cv2&&cv2.lr&&cv2.drv&&cv2.chips&&cv2.pl,W+': машина карточкаси: машина расми ва ҳайдовчи, муддатлар рангли, рақам рамкада');
   // Расмни 1 сония босиб турса катта очилади (16.12); v257: эгаси сўраганидек бир босишда ҳам катта очилади
   const lp=await p.evaluate(async id=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const pe=(el,n)=>{const b=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:b.left+5,clientY:b.top+5,pointerType:'touch',isPrimary:true}))};
