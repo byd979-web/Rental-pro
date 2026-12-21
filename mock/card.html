@@ -44,17 +44,17 @@ body.dark .gps .map{background-color:#14295A;background-image:linear-gradient(90
 .gps .go{background:var(--p);color:#fff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 .gps .ch{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.gps .ch span{background:var(--pL);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600}
 /* Гантт */
-.gt{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px 10px;margin:0 14px 10px}
+.gt{position:relative;background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px 10px;margin:0 14px 10px}
 .gt .hd,.gt .rw{display:grid;grid-template-columns:96px repeat(14,1fr);align-items:center}
 .gt .hd span{font-size:10.5px;color:var(--mut);text-align:center;font-weight:600}
 .gt .hd span.td{color:#fff;background:var(--p);border-radius:6px}
 .gt .rw{height:46px;border-top:1px solid var(--line);position:relative}
 .gt .cr{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700;line-height:1.1}
 .gt .cr small{font-size:10.5px;color:var(--mut);font-weight:600}
-.gt .bar{position:absolute;top:9px;height:28px;border-radius:9px;display:flex;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-.gt .bar i{flex:1;border-right:1px solid rgba(255,255,255,.35)}
-.gt .bar b{position:absolute;left:8px;top:6px;font-size:11.5px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.gt .now{position:absolute;top:30px;bottom:10px;width:2px;background:var(--p);opacity:.8}
+.gt .gb{position:absolute;top:9px;height:28px;border-radius:9px;display:flex;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.gt .gb i{flex:1;border-right:1px solid rgba(255,255,255,.35)}
+.gt .gb b{position:absolute;left:8px;top:6px;font-size:11.5px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.gt .now{position:absolute;top:34px;bottom:10px;width:2px;background:var(--p);opacity:.8}
 .lg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 14px 10px;font-size:12px;color:var(--mut);font-weight:600}
 .lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
 .gsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 10px}
@@ -140,8 +140,8 @@ if(S==='car'||S==='gps'){
  <div class="gsum"><div><small>Ижарада</small><b>4 та</b></div><div><small>Бўш</small><b>1 та</b></div><div><small>Таъмирда</small><b>1 та</b></div></div>
  <div class="lg"><span style="--c:${G}">тўланган</span><span style="--c:${Rr}">тўланмаган</span><span style="--c:${Bl}">дам олиш</span><span style="--c:${Or}">таъмир</span><span style="--c:${Gy}">бўш</span></div>
  <div class="gt"><div class="hd"><span style="text-align:left">Машина</span>${Array.from({length:N},(_,i)=>`<span class="${D0+i===td?'td':''}">${D0+i}</span>`).join('')}</div>
- ${rows.map(([n,pl,dr,B])=>`<div class="rw"><div class="cr">${n}<small>${pl}</small></div>${B.map(([a,b,sp])=>{const L=96+(a-D0)*W,w=(b-a+1)*W-2;return `<div class="bar" style="left:${L}px;width:${w}px">${Array.from({length:b-a+1},(_,k)=>`<i style="background:${dayC(sp,a+k)}"></i>`).join('')}<b>${dr||'🔧 таъмир'}</b></div>`}).join('')}</div>`).join('')}
- <div class="now" style="left:${10+96+(td-D0+.5)*W}px"></div></div>
+ ${rows.map(([n,pl,dr,B])=>`<div class="rw"><div class="cr">${n}<small>${pl}</small></div>${B.map(([a,b,sp])=>{const L=96+(a-D0)*W,w=(b-a+1)*W-2;return `<div class="gb" style="left:${L}px;width:${w}px">${Array.from({length:b-a+1},(_,k)=>`<i style="background:${dayC(sp,a+k)}"></i>`).join('')}<b>${dr||'🔧 таъмир'}</b></div>`}).join('')}</div>`).join('')}
+ <div class="now" style="left:${10+96+(td-D0+.5)*W-1}px"></div></div>
  <div class="wrap"><div class="dep"><img src="${I('1f4a1')}"><div><b>Катакни боссангиз</b><small>шу кун: ким минган, қанча тўлаган, қарзи</small></div><i>›</i></div>
  <div class="tag">Намуна: исм, рақам ва суммалар ўйлаб топилган</div></div>${nav(1)}`;
 }else{
