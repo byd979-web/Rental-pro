@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 (async () => {
   const out = path.join(__dirname, '..', 'mshots'); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 });
-  for (const v of [1, 2, 3, 4, 5, 6]) for (const s of ['car', 'drv']) for (const th of ['light', 'dark']) {
+  for (const v of [1]) for (const s of ['car', 'gps', 'drv', 'gantt']) for (const th of ['light', 'dark']) {
     await p.goto('file://' + path.join(__dirname, '..', 'mock', 'card.html') + `?v=${v}&s=${s}&th=${th}`);
     await p.waitForTimeout(700);
     const H = await p.evaluate(() => document.documentElement.scrollHeight);

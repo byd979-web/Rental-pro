@@ -33,7 +33,33 @@ body{font-family:G,system-ui,sans-serif;background:var(--bg);color:var(--ink);wi
 .fine b{background:var(--r);color:#fff;border-radius:99px;padding:8px 18px;font-size:15px;box-shadow:0 6px 16px rgba(229,72,77,.4)}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i:first-child{background:var(--p);width:18px;border-radius:9px}
 .wrap{padding:12px 14px 0}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.tiles.t5{grid-template-columns:repeat(5,1fr);gap:6px}.tiles.t5 div{font-size:11.5px;padding:10px 2px 8px}.tiles.t5 img{width:30px;height:30px}.tiles div.on{outline:2.5px solid var(--p)}
+.gps{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px;margin-bottom:10px}
+.gps .map{height:92px;border-radius:14px;position:relative;overflow:hidden;background:#E8F0E8;background-image:linear-gradient(90deg,transparent 46%,#fff 46% 50%,transparent 50%),linear-gradient(0deg,transparent 40%,#fff 40% 45%,transparent 45%),linear-gradient(60deg,transparent 60%,#fff 60% 63%,transparent 63%),linear-gradient(#D6E8D2,#E9F2E4)}
+body.dark .gps .map{background-color:#14295A;background-image:linear-gradient(90deg,transparent 46%,#2A4580 46% 50%,transparent 50%),linear-gradient(0deg,transparent 40%,#2A4580 40% 45%,transparent 45%),linear-gradient(60deg,transparent 60%,#2A4580 60% 63%,transparent 63%),linear-gradient(#11264F,#0F2248)}
+.gps .pin{position:absolute;left:52%;top:30%;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--r);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.gps .pin:after{content:"";position:absolute;left:9px;top:9px;width:12px;height:12px;border-radius:50%;background:#fff}
+.gps .rw{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
+.gps .rw b{font-size:15px}.gps .rw small{display:block}
+.gps .go{background:var(--p);color:#fff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.gps .ch{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.gps .ch span{background:var(--pL);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600}
+/* Гантт */
+.gt{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px 10px;margin:0 14px 10px}
+.gt .hd,.gt .rw{display:grid;grid-template-columns:96px repeat(14,1fr);align-items:center}
+.gt .hd span{font-size:10.5px;color:var(--mut);text-align:center;font-weight:600}
+.gt .hd span.td{color:#fff;background:var(--p);border-radius:6px}
+.gt .rw{height:46px;border-top:1px solid var(--line);position:relative}
+.gt .cr{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700;line-height:1.1}
+.gt .cr small{font-size:10.5px;color:var(--mut);font-weight:600}
+.gt .bar{position:absolute;top:9px;height:28px;border-radius:9px;display:flex;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.gt .bar i{flex:1;border-right:1px solid rgba(255,255,255,.35)}
+.gt .bar b{position:absolute;left:8px;top:6px;font-size:11.5px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.gt .now{position:absolute;top:30px;bottom:10px;width:2px;background:var(--p);opacity:.8}
+.lg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 14px 10px;font-size:12px;color:var(--mut);font-weight:600}
+.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.gsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 10px}
+.gsum div{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:10px}
+.gsum b{display:block;font-size:18px}
 .tiles div{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px 4px 10px;text-align:center;font-size:12.5px;font-weight:600;line-height:1.2}
 .tiles img{width:34px;height:34px;display:block;margin:0 auto 6px}
 .rings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -93,16 +119,30 @@ const gauge=(f,c)=>{const R=44,L=Math.PI*R;return `<svg viewBox="0 0 110 62"><pa
 const plate=`<span class="plate"><i>01</i><span>B 497 GD</span><em>UZ</em></span>`;
 const nav=on=>`<div class="nav">${[['1f3e0','Бош саҳифа'],['1f697','Машина'],['1f464','Ҳайдовчи'],['1f4ca','Ҳисобот'],['1f4cb','Яна']].map(([i,t],k)=>`<span class="${k===on?'on':''}"><img src="${I(i)}">${t}</span>`).join('')}</div>`;
 let h='';
-if(S==='car'){
+if(S==='car'||S==='gps'){
  h=`<div class="top"><div class="bar"><span class="ava">БА</span><span class="st">ИЖАРАДА</span><span class="bell"><img src="${I('1f514')}"><b>3</b></span></div>
  <div class="hero"><div class="h"><h2>BYD SEAGULL</h2>${plate}</div><img class="car" src="../cars/01B497GD-stk.webp"><div class="fine"><b>⚠️ Жарималар бор · 220 000</b></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></div>
  <div class="wrap">
- <div class="tiles"><div><img src="${I('1f4b5')}">Пул олиш</div><div><img src="${I('1f4c5')}">Тўловлар</div><div><img src="${I('1f527')}">Харажат</div><div><img src="${I('1f511')}">Қайтариш</div></div>
+ <div class="tiles t5"><div><img src="${I('1f4b5')}">Пул олиш</div><div><img src="${I('1f4c5')}">Тўловлар</div><div class="${S==='gps'?'on':''}"><img src="${I('1f4cd')}">GPS</div><div><img src="${I('1f527')}">Харажат</div><div><img src="${I('1f511')}">Қайтариш</div></div>
+ ${S==='gps'?`<div class="gps"><div class="map"><span class="pin"></span></div><div class="rw"><div><b>📍 Чилонзор, 9-мавзе</b><small>🕑 5 дақиқа олдин янгиланди</small></div><span class="go">🗺 Харита</span></div><div class="ch"><span>🚗 42 км/соат</span><span>🛣 Бугун 86 км</span><span>🔋 78%</span></div></div>`:''}
  <div class="rings"><div class="ring">${ring(24,365,'1f6de')}<div><b style="color:${col(24)}">24 кун</b><small>қолди · Суғурта</small></div></div><div class="ring">${ring(45,365,'1f6a8')}<div><b style="color:${col(45)}">45 кун</b><small>қолди · Жавобгарлик</small></div></div></div>
  <div class="gauges"><div class="gauge">${gauge(.8,'#16A34A')}<div class="v">$200<small>80%</small></div><div class="l">Депозит</div></div><div class="gauge">${gauge(120/365,col(120))}<div class="v">120<small>кун</small></div><div class="l">Техкўрик</div></div><div class="gauge">${gauge(5/30,col(5))}<div class="v" style="color:${col(5)}">5<small>кун</small></div><div class="l">Тонировка</div></div></div>
  <div class="doc"><div class="r"><img src="${I('1f4c4')}"><div><b>Техпаспорт</b><small>2023 · Жасмин ранг · 05.12.2026 да берилган</small></div></div><div class="btn">Кўриш</div></div>
  <div class="two"><div class="doc"><div class="r"><img src="${I('1f4dc')}"><div><b>Ишончнома</b></div></div><span class="pill ${cls(9)}">9 кун қолди</span></div><div class="doc"><div class="r"><img src="${I('26fd')}"><div><b>Мой</b></div></div><span class="pill ${cls(3)}">400 км қолди</span></div></div>
  <div class="dep"><img src="${I('1f381')}"><div><b>Депозит ҳисоби</b><small>қарз ва штраф айрилгандаги қолдиқ</small></div><i>›</i></div>
+ <div class="tag">Намуна: исм, рақам ва суммалар ўйлаб топилган</div></div>${nav(1)}`;
+}else if(S==='gantt'){
+ const D0=8,N=14,td=21,G='#16A34A',Rr='#E5484D',Bl='#3B82F6',Or='#F59E0B',Gy='#CBD5E1';
+ const rows=[['BYD Seagull','01 B 497 GD','Бобур А.',[[8,21,'p:8-17,u:18-21,o:12']]],['BYD Song Plus','01 A 211 AA','Нодир У.',[[8,21,'p:8-21,o:14']]],['BYD E2','01 A 322 AA','Дилшод С.',[[8,21,'p:8-20,u:21']]],['Hongqi EQM5','01 A 433 AA','',[[8,13,'p:8-13'],[14,21,'r:14-21']]],['Chery Arrizo 8','01 A 655 AA','Али В.',[[8,11,'p:8-11']]],['BYD Han','01 A 777 AA','Жасур Т.',[[15,21,'p:15-21']]]];
+ const W=(393-28-20-96)/N;
+ const dayC=(spec,d)=>{let c=G;for(const part of spec.split(',')){const[k,r]=part.split(':');const[a,b]=r.split('-').map(Number);if(d>=a&&d<=(b||a))c=k==='p'?G:k==='u'?Rr:k==='o'?Bl:k==='r'?Or:c}return c};
+ h=`<div class="top" style="padding-bottom:12px"><div class="bar"><span class="st">📊 ГАНТТ КАЛЕНДАРИ</span><span class="bell"><img src="${I('1f4c6')}"></span></div><h2 style="font-size:22px;margin:4px 2px 2px">Декабр 2026 · 8–21</h2><small style="color:var(--mut)">ҳар машина бир қатор, ҳар кун бир катак</small></div>
+ <div class="gsum"><div><small>Ижарада</small><b>4 та</b></div><div><small>Бўш</small><b>1 та</b></div><div><small>Таъмирда</small><b>1 та</b></div></div>
+ <div class="lg"><span style="--c:${G}">тўланган</span><span style="--c:${Rr}">тўланмаган</span><span style="--c:${Bl}">дам олиш</span><span style="--c:${Or}">таъмир</span><span style="--c:${Gy}">бўш</span></div>
+ <div class="gt"><div class="hd"><span style="text-align:left">Машина</span>${Array.from({length:N},(_,i)=>`<span class="${D0+i===td?'td':''}">${D0+i}</span>`).join('')}</div>
+ ${rows.map(([n,pl,dr,B])=>`<div class="rw"><div class="cr">${n}<small>${pl}</small></div>${B.map(([a,b,sp])=>{const L=96+(a-D0)*W,w=(b-a+1)*W-2;return `<div class="bar" style="left:${L}px;width:${w}px">${Array.from({length:b-a+1},(_,k)=>`<i style="background:${dayC(sp,a+k)}"></i>`).join('')}<b>${dr||'🔧 таъмир'}</b></div>`}).join('')}</div>`).join('')}
+ <div class="now" style="left:${10+96+(td-D0+.5)*W}px"></div></div>
+ <div class="wrap"><div class="dep"><img src="${I('1f4a1')}"><div><b>Катакни боссангиз</b><small>шу кун: ким минган, қанча тўлаган, қарзи</small></div><i>›</i></div>
  <div class="tag">Намуна: исм, рақам ва суммалар ўйлаб топилган</div></div>${nav(1)}`;
 }else{
  h=`<div class="top"><div class="bar"><span class="st">ФАОЛ ҲАЙДОВЧИ</span><span class="bell"><img src="${I('1f514')}"><b>1</b></span></div>
