@@ -571,6 +571,37 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .k1gbtn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:14px;background:#DCFCE7;color:#0E7A37!important;font-weight:700;border:0;text-decoration:none;font-size:14px}
 [data-theme=dark] .k1see,[data-theme=dark] .k1gbtn{background:#0F3B2A!important;color:#4ADE80!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .k1see,:root:not([data-theme=light]) .k1gbtn{background:#0F3B2A!important;color:#4ADE80!important}}
+
+/* v269: тепа қисми 1-вариант расмидагидек: машина — ном ва рақам бир қаторда, катта расм, жарима белгиси расм остида */
+.cv-hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;text-align:left!important;padding:14px 14px 12px!important}
+.cv-hero>*{grid-column:1/-1}
+.cv-hero>.cv-st{position:static!important;grid-row:1;justify-self:start;margin:0 0 8px;font-size:13px;padding:5px 12px}
+.cv-hero>h1{grid-row:2;grid-column:1;margin:0!important;text-align:left;font-size:clamp(18px,5.4vw,23px)!important;text-transform:uppercase;letter-spacing:.2px;line-height:1.15;overflow-wrap:anywhere}
+.cv-hero>.plate{grid-row:2;grid-column:2;justify-self:end;zoom:.78;margin:0}
+.cv-hero .cv-pair{display:contents!important}
+.cv-hero .cv-img{grid-row:3;grid-column:1/-1;width:100%!important;max-width:none!important;aspect-ratio:16/10!important;margin:6px 0 0!important;border-radius:16px}
+.cv-hero .cv-img.cv-ph{display:grid;place-items:center;font-size:64px;background:var(--card2)!important}
+.cv-hero>.rm-chips{grid-row:4;justify-content:center;margin:-16px 0 6px;position:relative;z-index:3}
+.cv-hero>.rm-chips .rm-chip{font-size:14px;padding:7px 14px;border-radius:99px}
+.cv-hero .cv-drv{grid-row:5;grid-column:1/-1;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;margin:6px 0 2px;text-align:left}
+.cv-hero .cv-drv .cv-dav,.cv-hero .cv-drv .cv-dbtn>.cv-dav{width:40px!important;height:40px!important;font-size:15px!important;border-width:2px!important}
+.cv-hero .cv-drv small{flex-basis:100%;text-align:center}
+.cv-hero>.cv-meta{text-align:center}.cv-hero>.lastby{text-align:center}
+/* ҳайдовчи: исм ва рақам бир қаторда, катта юмалоқ расм ўртада, остида машина */
+.dhero{flex-direction:column!important;align-items:stretch!important;border-radius:26px!important;box-shadow:0 8px 24px #10283018;padding:14px!important}
+.dhero>.k1dst{position:static!important;align-self:flex-start;font-size:13px;padding:5px 12px}
+.dhero .dhero-l{display:flex;flex-direction:column;align-items:center;text-align:center;flex:none!important}
+.k1dhh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.k1dhh h1.dh-n{margin:0!important;text-align:left;font-size:clamp(18px,5.4vw,22px)!important;text-transform:uppercase;min-width:0;flex:1}
+.k1dhh .plate{zoom:.72;flex:none}
+.dhero .dhero-l .dph{margin:10px 0 4px!important}
+.dhero .dhero-l .dphoto{width:150px!important;height:150px!important;border-radius:50%}
+.dhero .dh-t{font-size:14px;color:var(--mut)}
+.dhero .dhero-r{flex:none!important;flex-direction:row!important;align-items:center;justify-content:center;gap:10px;background:var(--card2)!important;border-radius:16px;padding:6px 12px;margin-top:4px;text-align:left}
+.dhero .dhero-r .dpic-v{width:140px!important;height:80px!important}
+.k1dcar{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.k1dcar b{font-size:15px}.k1dcar .plate{zoom:.7}
+.dhero .dh-docs{justify-content:center}
+.dhero .dh-docs .rm-chip{font-size:14px;padding:7px 14px;border-radius:99px}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -1709,7 +1740,7 @@ function driver(){
  const topOld=`<section class="c dtop"><div class="balbig ${b.bal<0?'r':'g'}">${b.bal<0?'Қарзи ':'Ортиқча '}${num(Math.abs(b.bal))} сўм</div>${dDays(b)?'<div class="dday r">'+dDays(b)+' кунлик қарз</div>':''}<small>Ижара ${num(b.acc)} · Тўлади ${num(b.paid)}${b.fu?' · Штраф <b class="r">'+num(b.fu)+'</b>':''}</small><p>${cur?`🚗 Ҳозир: <b>${esc(vname(cur.vehicle))}</b> · ${esc(fdt(rstart(cur)))} дан${cur.daily?' · кунига '+num(rdaily(cur)):''}`:last?`🚗 Ҳозир машина минмаяпти · охирги: ${esc(vname(last.vehicle))}, ${esc(fdt(last.from))} → ${esc(fdt(last.end||last.to||''))}`:'🚗 Ҳали ижара олмаган'}</p></section>`;
  const top=window.RPR&&RPR.has('drvtop')?'<div data-rpr="drvtop" style="display:contents"></div>':topOld;
  const ddue=`<section class="c"><small>📅 Ҳужжат муддатлари</small>${window.RPR&&RPR.has('drvdue')?'<div data-rpr="drvdue" style="display:contents"></div>':drvDueH(d)}</section>`;
- const _h=`<section class="dhero"><div class="dhero-l">${dphoto(dsel)}<h1 class="dh-n">${esc(d.name)}</h1>${lastLine(D.drivers[dsel])}<small class="dh-t">${tel(d.phone)}</small></div>${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}${dhDocs(d.id)}</section>${top}${drvDash(d)}${permitBox('driver',d.id)}${dnotes(d)}${dblackBox(d)}${(()=>{const C=rchains(R);return C.length?card('🚗 Қайси машинани минган ('+C.length+')',chainsBox(C,true,true,'')+`<small>Жами ${C.reduce((a,c)=>a+c.days,0)} кун</small>`):''})()}${(h=>h?`<details class="c buyd cal-fold" id="dcal" data-keep="dcal" ${OPEN.dcal?'open':''}><summary><b>📆 Календар</b><br><small>қайси кун тўланган, қайси кун йўқ · очиш учун босинг</small></summary>${h}</details>`:'')(calView('d:'+dsel,'📆 Календар'))}<details class="c buyd dfull" data-keep="dfull" ${OPEN.dfull?'open':''}><summary><b>📂 Тўлиқ маълумот</b><br><small>Баланс, берган кунлари (${pays.length}), харажатлар (${exs.length}), ҳужжатлар, ижара тарихи · очиш учун босинг</small></summary><div class="two">${drvBox('drvbal',d,balCard)}${drvBox('drvscore',d,scoreCard)}${R.filter(ropen).map(r=>depBox(r,dsel)).join('')}${drvOpsBox('p',d)}${drvOpsBox('x',d)}${whoBox(d)}${docsCard('d:'+dsel,DKINDS,0,dphUp(dsel))}${rhistBox(d)}</div></details>`;
+ const _h=`<section class="dhero"><span class="cv-st k1dst ${cur?'on':''}">● ${cur?'ФАОЛ ҲАЙДОВЧИ':'МАШИНАСИЗ'}</span><div class="dhero-l"><div class="k1dhh"><h1 class="dh-n">${esc(d.name)}</h1>${dcar?plateH(D.vehicles[dcar.vehicle]?.plate):''}</div>${dphoto(dsel)}${lastLine(D.drivers[dsel])}<small class="dh-t">${tel(d.phone)}${cur?' · '+esc(fdt(rstart(cur)))+' дан':''}</small></div>${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<span class="k1dcar"><b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></span></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}${dhDocs(d.id)}</section>${top}${drvDash(d)}${permitBox('driver',d.id)}${dnotes(d)}${dblackBox(d)}${(()=>{const C=rchains(R);return C.length?card('🚗 Қайси машинани минган ('+C.length+')',chainsBox(C,true,true,'')+`<small>Жами ${C.reduce((a,c)=>a+c.days,0)} кун</small>`):''})()}${(h=>h?`<details class="c buyd cal-fold" id="dcal" data-keep="dcal" ${OPEN.dcal?'open':''}><summary><b>📆 Календар</b><br><small>қайси кун тўланган, қайси кун йўқ · очиш учун босинг</small></summary>${h}</details>`:'')(calView('d:'+dsel,'📆 Календар'))}<details class="c buyd dfull" data-keep="dfull" ${OPEN.dfull?'open':''}><summary><b>📂 Тўлиқ маълумот</b><br><small>Баланс, берган кунлари (${pays.length}), харажатлар (${exs.length}), ҳужжатлар, ижара тарихи · очиш учун босинг</small></summary><div class="two">${drvBox('drvbal',d,balCard)}${drvBox('drvscore',d,scoreCard)}${R.filter(ropen).map(r=>depBox(r,dsel)).join('')}${drvOpsBox('p',d)}${drvOpsBox('x',d)}${whoBox(d)}${docsCard('d:'+dsel,DKINDS,0,dphUp(dsel))}${rhistBox(d)}</div></details>`;
  const _m=dImg(d,'drv-mini');
  return _h.replace(/<h2>/g,'<h2>'+_m).replace(/<summary><b>/g,'<summary>'+_m+'<b>');
 }
