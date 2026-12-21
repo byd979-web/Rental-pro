@@ -515,11 +515,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(await p.evaluate(()=>{const q=document.getElementById('repcal').getBoundingClientRect();return q.top<innerHeight&&q.bottom>0}),W+': «Календарь» сана танлашга олиб боради');
   for(const [k,pg] of [['in','money'],['out','money']]){await go('reports');await p.click(`.rep-two [data-payf="${k}"]`);await p.waitForTimeout(150);const r=await p.evaluate(()=>({page,PAYF}));ok(r.page===pg&&r.PAYF===k,W+': «'+(k==='in'?'Жами тушум':'Жами харажат')+'» тўловлар рўйхатини очади');}
   for(const pg of ['calendar','vehicles']){await go('reports');await p.click(`.rep-two [data-p="${pg}"]:not([data-payf])`);await p.waitForTimeout(150);ok(await p.evaluate(()=>page)===pg,W+': ҳисоботдаги «'+pg+'» тугмаси ўз саҳифасини очади');}
-  // 6) Брон ва бандлик календари
+  // 6) Ижара календари
   const cg=async()=>{await p.evaluate(()=>{CALM='';CALV='m';CALO='';CALD=''});await go('calendar')};
   await cg();
   const cl=await p.evaluate(()=>({h:(document.querySelector('.cal-head .pay-h1')||{}).textContent||'',tabs:[...document.querySelectorAll('.cal-tab')].map(x=>x.dataset.calv),chips:document.querySelectorAll('.cal-chips .pay-chip').length,objs:calObjs().length,days:document.querySelectorAll('.cal-d').length,bars:document.querySelectorAll('.cal-bar').length,items:calItems().filter(x=>x.from<=today.slice(0,7)+'-31'&&(!x.to||x.to>=today.slice(0,7)+'-01')).length,lg:document.querySelectorAll('.cal-lg span').length,tod:!!document.querySelector('.cal-d.tod'),old:!!document.querySelector('form[data-k="tasks"]'),newb:document.querySelectorAll('.cal-new [data-goform]').length}));
-  ok(/Брон ва бандлик календари/.test(cl.h)&&cl.tabs.join()==='m,d,b'&&cl.chips===cl.objs+1&&cl.days>=28&&cl.lg===4&&cl.tod&&cl.old&&cl.newb===2,W+': «Брон ва бандлик календари»: 3 та кўриниш, '+cl.chips+' та фильтр, '+cl.days+' кун, белгилар, эски эслатмалар жойида');
+  ok(/Ижара календари/.test(cl.h)&&cl.tabs.join()==='m,w,g,d,b'&&cl.chips===cl.objs+1&&cl.days>=28&&cl.lg===4&&cl.tod&&cl.old&&cl.newb===2,W+': «Ижара календари»: 5 та кўриниш, '+cl.chips+' та фильтр, '+cl.days+' кун, белгилар, эски эслатмалар жойида');
   ok(cl.items===0||cl.bars>=cl.items,W+': бу ойдаги '+cl.items+' та ижара календарда чизилди ('+cl.bars+' та чизиқ)');
   for(const [i,want] of [[0,-1],[2,1]]){await cg();await p.click(`.cal-nav button:nth-child(${i+1})`);await p.waitForTimeout(150);const r=await p.evaluate(w=>({m:CALM,exp:calMon(today.slice(0,7),w)}),want);ok(r.m===r.exp,W+': ой тугмаси '+r.exp+' ойини очади');}
   await cg();await p.click('.cal-nav button:nth-child(3)');await p.click('.cal-now');await p.waitForTimeout(150);ok(await p.evaluate(()=>CALM===today.slice(0,7)),W+': ўрта тугма жорий ойга қайтаради');

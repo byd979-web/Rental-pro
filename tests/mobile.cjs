@@ -18,6 +18,8 @@ const root=path.resolve(__dirname,'..');
   for(const k of Object.keys(D))D[k]=data[k]||{};
   document.documentElement.classList.add('authed');document.documentElement.dataset.theme=theme;
   PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}}]};
+  document.querySelector('#msg').textContent='';
+  VDISP['01A211AA']='car979.jpg';
   ready=true;pickAt=0;actNew=null;asel=doc=vsel=dsel=sel=q='';page=pg;edit=null;render();scrollTo(0,0);
  },[pg,theme,data]);
  fs.mkdirSync('mobile-previews',{recursive:true});
@@ -28,6 +30,7 @@ const root=path.resolve(__dirname,'..');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
    if(pg==='vehicles')assert(await p.locator('.fleet .rp-open').count());
    if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);
+   if(width===390)await p.evaluate(()=>Promise.all([...document.images].filter(i=>i.closest(".fleet")&&i.getBoundingClientRect().left<innerWidth).map(i=>i.decode())));
    if(width===390)await p.screenshot({path:'mobile-previews/'+pg+'-'+theme+'.png'});
   }
  }

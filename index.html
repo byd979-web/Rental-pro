@@ -804,6 +804,22 @@ html.authed[data-pg] #app .rp-links button{display:flex;align-items:center;justi
 html.authed #app .fleet .rp-vacant{background:var(--fog)!important;color:var(--graphite)!important}
 html.authed #app .rp-vacant .rp-open,html.authed #app .rp-vacant .k1sd{color:var(--graphite)!important}
 html.authed #app .rp-vacant .rp-offer{width:100%;background:#252a2e;color:var(--cream);font-weight:700}
+html.authed[data-pg] #app .cal-head{background:linear-gradient(120deg,#191D20,#38352C)!important;color:#fff!important}
+html.authed[data-pg] #app .cal-head .cal-tab,html.authed[data-pg] #app .cal-head .cal-nb{font-size:15px;color:#F2F3F5!important;min-height:44px}
+html.authed[data-pg] #app .cal-head .cal-tab.on{background:var(--gold)!important;color:#191D20!important}
+#app .cal-wk .cal-bar{height:44px!important;min-height:44px!important;font-size:15px;line-height:20px}
+html.authed[data-pg] #app :is(.cal-bar,.cal-lg i,.cal-t td).car:not(.bron){background:#32393F!important;color:white!important}
+html.authed[data-pg] #app :is(.cal-bar,.cal-lg i,.cal-t td).apt:not(.bron){background:#DCE4EF!important;color:#191D20!important}
+#app .cal-dn,#app .cal-d{font-size:15px;color:var(--ink)}
+#app .cal-dn .sun,#app .cal-d:is(.sun,.tod) span{color:var(--sky)}
+#app .cal-d.sel{background:#D4AA4833!important}
+#app .fleet .k1sav:not(img){background:#F5E6C9!important;color:#191D20!important}
+#app .fleet .rp-unlinked{flex:none}
+html.authed[data-theme=light] #app .pay-bd.gr{color:#10592d!important}
+html.authed[data-theme=light] #app .pay-bd.re{color:#962123!important}
+html.authed[data-theme=light] #app .pay-bd.go{color:#714706!important}
+html.authed[data-theme=light] #app .rep-svg,html.authed[data-theme=light] #app .rep-svg text{color:#191d20!important;fill:#191d20!important}
+html.authed:root[data-theme][data-pg] #app .plate .pflag small{color:#134e79!important}
 .rp-summary{margin:0 0 16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .rp-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px;gap:8px;flex-wrap:wrap}
 .rp-heading strong{font-size:23px;letter-spacing:-.6px}.rp-heading strong:before{content:'//';color:var(--sky);margin-right:7px}
@@ -939,7 +955,7 @@ function rpExpected(){
 }
 function rpInGroup(o,k){return k==='idle'?o.passive:k==='live'?!o.passive:k==='rent'?!!o.r:o.free}
 function rpOverview(inc,out,debt){
- const F=rpFleet(),due=rpDates(F),pending=rpExpected().reduce((n,c)=>n+c.left,0);
+ const F=rpFleet(),due=rpDates(F).filter(x=>hmv()!=='car'||!x.attr.startsWith('data-hopen')),pending=rpExpected().reduce((n,c)=>n+c.left,0);
  const tile=(k,n,label=rpSections[k],unit='')=>`<button type="button" ${k==='debt'?'data-p="debts"':'data-rp-view="'+k+'"'}><span>${label}</span><b data-rp-number>${num(n)}${unit}</b></button>`;
  const symbols={drivers:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0',calendar:'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',reports:'M4 20h16M6 16v-4m6 4V4m6 12V8'};
  const links=[['vehicles','Машиналар'],['drivers','Ҳайдовчилар'],['money','Тўловлар'],['calendar','Календарь'],['reports','Ҳисобот'],['menu','Созламалар']];
@@ -2237,8 +2253,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 function carSwipe(F,R0){if(!F.length)return'';const L=F.slice(0,15);
  const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id)[0],d=c?rdebt(c):0;
   const photo=cd&&dPicI(cd);
-  const avatar=cd?`<button type="button" class="rp-avatar" data-dopen="${esc(cd.id)}" aria-label="Ҳайдовчи профили · ${esc(cd.name)}">${photo?`<img class="k1sav" src="${esc(photo.src)}" alt="">`:`<span class="k1sav">${esc(dIni(cd))}</span>`}</button>`:'';
-  return `<article class="k1s ${k==='free'?'rp-vacant':''}"><div class="k1sh">${avatar}<span><b>${esc(v.name||vname(v.id))}</b><span class="k1sst ${k}">● ${st}</span></span></div>
+  const avatar=cd?`<button type="button" class="rp-avatar" data-dopen="${esc(cd.id)}" aria-label="Ҳайдовчи профили · ${esc(cd.name)}">${photo?`<img class="k1sav" src="${esc(photo.src)}" alt="">`:`<span class="k1sav">${esc(dIni(cd))}</span>`}</button>`:c?.tenant?`<span class="k1sav rp-unlinked" title="Ҳайдовчи профили боғланмаган">${esc(dIni({name:c.tenant}))}</span>`:  '';
+  return `<article class="k1s ${k==='free'?'rp-vacant':''}"><div class="k1sh">${avatar}<span><b>${esc(String(v.name||vname(v.id)).replace(/^byd\s+byd\s+/i,"BYD "))}</b><span class="k1sst ${k}">● ${st}</span></span></div>
   <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi?`<span class="k1sf">🚓 ${esc(fi.l.replace(/^🚓\s*/,''))}</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b class="rp-rate">${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${[rpTerm(c),c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button>${k==='free'?`<button type="button" class="rp-offer" data-goform="vehicles:rentals:${esc(v.id)}">Ижарага бериш ›</button>`:''}</article>`};
  return `<div class="k1sw fleet" data-k1sw>${L.map(sl).join('')}</div>${L.length>1?`<div class="k1dots">${L.map((v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
 function carTiles(n){
@@ -2475,9 +2491,9 @@ function calendarPage(){
  const cls=x=>x.bron?'bron':x.kind;
  const B=A.filter(x=>x.bron).sort((a,b)=>a.from.localeCompare(b.from));
  const tab=(k,t)=>`<button type="button" class="cal-tab${CALV===k?' on':''}" data-calv="${k}">${t}</button>`;
- const head=`<section class="hm-head pay-head cal-head"><div class="hm-row"><div class="hm-logo">${HM_EMB}<div class="hm-lt"><h1 class="pay-h1">Брон ва бандлик календари</h1><span class="rep-sub">Машина ва квартиралар бандлиги</span></div></div></div>
+ const head=`<section class="hm-head pay-head cal-head"><div class="hm-row"><div class="hm-logo">${HM_EMB}<div class="hm-lt"><h1 class="pay-h1">Ижара календари</h1><span class="rep-sub">Машина ва квартиралар бандлиги</span></div></div></div>
  <div class="cal-nav"><button type="button" class="cal-nb" data-calmo="${calMon(m,-1)}">← ${CAL_MN[+calMon(m,-1).slice(5,7)-1]}</button><button type="button" class="cal-now" data-calmo="${today.slice(0,7)}">📅 ${calMname(m)}</button><button type="button" class="cal-nb" data-calmo="${nextM}">${calMname(nextM)} →</button></div>
- <div class="cal-tabs">${tab('m','Календарь (Ой)')}${tab('w','Ҳафта')}${tab('g','Гант')}${tab('d','Жадвал (Кунлик)')}${tab('b',`Бронлар рўйхати (${B.length})`)}</div></section>`;
+ <div class="cal-tabs">${tab('m','Ой')}${tab('w','Ҳафта')}${tab('g','Гант')}${tab('d','Кун')}${tab('b',`Бронлар рўйхати (${B.length})`)}</div></section>`;
  let body='';
  if(CALV==='w'||CALV==='g'){
   const weekly=CALV==='w',baseDate=CALD&&CALD.startsWith(m)?CALD:today.startsWith(m)?today:first;
@@ -2491,7 +2507,7 @@ function calendarPage(){
    const N=lanes.length+1;let cells='';
    for(let i=0;i<7;i++){const d=calAdd(ws,i),inM=d.slice(0,7)===m,busy=I.some(x=>cover(x,d,d));cells+=`<button type="button" class="cal-d${inM?'':' out'}${d===today?' tod':''}${d===CALD?' sel':''}${i===6?' sun':''}${inM&&!busy?' free':''}" style="grid-column:${i+1};grid-row:1/span ${N}" data-cald="${d}"><span>${+d.slice(8,10)}</span></button>`}
    for(const b of bars)cells+=`<button type="button" class="cal-bar ${cls(b.x)}" style="grid-column:${b.c1}/${b.c2};grid-row:${b.l+2}" data-${b.x.open}="${esc(b.x.oid)}">${esc(b.x.name)} (${esc(b.x.who)})</button>`;
-   wk+=`<div class="cal-wk" style="grid-template-rows:30px repeat(${N-1},20px) 4px">${cells}</div>`}
+   wk+=`<div class="cal-wk" style="grid-template-rows:44px repeat(${N-1},46px) 4px">${cells}</div>`}
   body=`<section class="c cal-box"><div class="cal-dn">${['Дш','Сш','Чш','Пш','Жм','Шн','Як'].map((x,i)=>`<b${i===6?' class="sun"':''}>${x}</b>`).join('')}</div>${wk}
   <div class="cal-lg"><span><i class="car"></i>Ижарада (Авто)</span><span><i class="apt"></i>Ижарада (Квартира)</span><span><i class="bron"></i>Брон қилинган</span><span><i class="free"></i>Бўш кунлар</span></div></section>`;
  }else if(CALV==='d'){
@@ -2668,7 +2684,7 @@ const objSw=k=>`<div class="obj-sw"><button type="button" data-p="vehicles" clas
 const fold=(k,t,body)=>`<details class="c add" ${edit?.k===k||k==='fix'?'open':''}><summary>${t}</summary>${body}</details>`;
 const pages={
  rpDetail:['Тафсилотлар',rpDetail],
- menu:['Яна',()=>hxH(`<h1>Яна</h1>${rpModes()}<div class="grid"><button type="button" class="c" data-thm="1"><b>${RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'}</b></button>${(()=>{const M=MAINS(),BH=btnsOf(profMe()),H=[...BH.home,...BH.row];const DUP=['zalog','invest','objects','carlist','debts',...(M.includes('objects')?['vehicles','properties']:[]),...(H.includes('hs_docs')?['remind']:[])];return Object.entries(pages).filter(([k])=>!M.includes(k)&&!DUP.includes(k)&&(!k.startsWith('hs_')||!H.includes(k)))})().map(([k,v])=>`<button class="c" data-p="${k}"><b>${v[0]}</b></button>`).join('')}</div>`)],
+ menu:['Яна',()=>hxH(`<h1>Яна</h1>${rpModes()}<div class="grid"><button type="button" class="c" data-thm="1"><b>${RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'}</b></button>${(()=>{const M=MAINS(),BH=btnsOf(profMe()),H=[...BH.home,...BH.row];const DUP=['rpDetail','zalog','invest','objects','carlist','debts',...(M.includes('objects')?['vehicles','properties']:[]),...(H.includes('hs_docs')?['remind']:[])];return Object.entries(pages).filter(([k])=>!M.includes(k)&&!DUP.includes(k)&&(!k.startsWith('hs_')||!H.includes(k)))})().map(([k,v])=>`<button class="c" data-p="${k}"><b>${v[0]}</b></button>`).join('')}</div>`)],
  home:['Бош саҳифа',home],
  hs_drv:['Ҳайдовчилар ва машиналар',()=>hsPage('drv')],hs_obj:['Ижарадаги объектлар',()=>hsPage('obj')],hs_today:['Бугунги тўловлар',()=>hsPage('today')],hs_late:['Кечиккан тўловлар',()=>hsPage('late')],hs_soon:['Яқин тўловлар',()=>hsPage('soon')],hs_ops:['Охирги операциялар',()=>hsPage('ops')],hs_rem:['Эслатмалар',()=>hsPage('rem')],hs_exp:['Харажатлар ва графиклар',()=>hsPage('exp')],
  properties:['Квартиралар',()=>`${objSw('properties')}<h1>Квартиралар</h1>${list('properties').length?'<p><button type="button" class="p bigrent" data-goform="contracts:contracts">🏠 Квартирани ижарага бериш</button></p>':''}${search()}<div class="two">${card('Рўйхат',list('properties').filter(p=>hit([p.name,p.address,p.type].join(' '))).map(p=>{const c=list('contracts').find(c=>c.property===p.id&&active(c));return row(pic('p:'+p.id)+esc(p.name),esc(p.type+', '+p.address),c?esc(c.tenant):esc(p.status),(c?money(c.rent)+' ':'')+act('edit','properties:'+p.id,'Таҳрирлаш'))}).join('')||empty('Объект топилмади.'))}${formR('properties','Янги объект',[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд'])])}</div>`],
