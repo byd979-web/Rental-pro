@@ -846,6 +846,9 @@ html.authed #app.pg-r,html.authed #app.pg-l{animation-duration:.3s}
 @keyframes rpLoad{to{background-position:-200% 0}}
 @media(max-width:365px){.rp-links,.rp-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html *,html *:after,html *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}html.authed button:active{scale:1}}
+dialog.rp-contract{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;width:min(92vw,830px);max-height:90dvh}
+dialog.rp-contract::backdrop{background:#101315bb}
+.rp-contract iframe{display:block;width:100%;height:60dvh;background:white;border:none}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -1061,7 +1064,7 @@ function homeData(){
  const busy=P.filter(p=>C.some(c=>c.property===p.id&&active(c))).length;
  const S=C.map(c=>({c,...state(c)})),debt=S.reduce((s,x)=>s+x.debt,0)+list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
  const plan=C.filter(active).reduce((s,c)=>s+c.rent,0),got=sum(M.filter(o=>o.type==='Ижара'));
- const months=[5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7),a=O.filter(o=>o.date.startsWith(k));return{k,i:sum(a.filter(isIn)),o:sum(a.filter(o=>o.kind==='out'))}});
+ const months=[5,4,3,2,1,0].map(i=>{const k=calMon(ym,-i),a=O.filter(o=>o.date.startsWith(k));return{k,i:sum(a.filter(isIn)),o:sum(a.filter(o=>o.kind==='out'))}});
  const max=Math.max(1,...months.flatMap(x=>[x.i,x.o]));
  const late=S.filter(x=>x.debt).sort((a,b)=>b.days-a.days),soon=S.filter(x=>x.next).sort((a,b)=>a.next.localeCompare(b.next)).slice(0,5);
  const ending=C.filter(c=>c.end&&c.end>=today&&(new Date(c.end)-new Date(today))/864e5<=30);
@@ -1271,8 +1274,6 @@ const HELP={
  'nav:drivers':['Ҳайдовчилар','Ҳамма ҳайдовчилар: карточкаси, қарзи, ҳужжатлари.'],
  'nav:money':['Тўловлар','Ҳамма кирим ва чиқимлар, қарзлар ва залоглар.'],
  'nav:reports':['Ҳисобот','Ой бўйича даромад, харажат ва фойда.'],
- 'nav:properties':['Квартиралар','Ҳамма квартиралар.'],
- 'nav:contracts':['Шартномалар','Квартира ижарачилари ва шартномалари.'],
  'nav:debts':['Қарзлар','Кимда қанча қарз борлиги.'],
  'nav:calendar':['Календарь','Кунлар бўйича тўловлар ва воқеалар.'],
  'nav:fines':['Жарималар','Машиналарга келган жарималар ва кимга тегишлилиги.'],
@@ -1749,11 +1750,11 @@ function contractPages(r,pass){const v=D.vehicles[r.vehicle]||{},dr=(r.driver&&D
  'Мой алмаштириш ва режали техник хизмат Ижарага берувчи ҳисобидан. Ижарачи ҳар қандай носозлик ҳақида дарҳол хабар беради ва автомобилни белгиланган вақтда хизматга олиб келади.',
  'Автомобиль бериш ва қайтариб олишда расмли акт тузилади. Қайтаришда автомобиль топширилгандаги ҳолатда бўлиши керак (табиий эскиришдан ташқари).'];
  const sign='';
- const p2=`<h3>Шартнома шартлари</h3><ol>${T.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${sign}<div class="sig"><div>Ижарага берувчи: «Rent Manzul»<br>${r.sigOwner?`<img src="${r.sigOwner}" style="height:52px;display:block">`:'<br>имзо ________________'}</div><div>Ижарачи: ${e(r.tenant||dr.name)}<br>${r.sigTenant?`<img src="${r.sigTenant}" style="height:52px;display:block">`:'<br>имзо ________________'}</div></div>${r.sigAt?`<p style="font-size:11px;color:#64748b">Имзоланган: ${esc(fdt(r.sigAt.slice(0,10)))} ${esc(r.sigAt.slice(11,16))}</p>`:''}</div>`;
+ const p2=`<h3>Шартнома шартлари</h3><ol>${T.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>${sign}<div class="sig"><div>Ижарага берувчи: «Rent Manzul»<br>${r.sigOwner?`<img src="${esc(r.sigOwner)}" style="height:52px;display:block">`:'<br>имзо ________________'}</div><div>Ижарачи: ${e(r.tenant||dr.name)}<br>${r.sigTenant?`<img src="${esc(r.sigTenant)}" style="height:52px;display:block">`:'<br>имзо ________________'}</div></div>${r.sigAt?`<p style="font-size:11px;color:#64748b">Имзоланган: ${esc(fdt(r.sigAt.slice(0,10)))} ${esc(r.sigAt.slice(11,16))}</p>`:''}</div>`;
  const sub=(v.plate||'')+' · '+(r.tenant||dr.name||'');
  // орқа бет: ижарачи паспортининг нусхаси (битта варақнинг орқасига чоп этиш учун)
  const ps=(pass&&pass.imgs)||[],nm=e(r.tenant||dr.name);
- const p3=ps.length?`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · паспорт / ID нусхаси · шартнома ${fdt(r.from)}</p>${ps.map(x=>`<div class="cpyi${ps.length>1?' two2':''}"><img src="${x.src}" data-hi="1" alt=""></div>`).join('')}</div>`
+ const p3=ps.length?`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · паспорт / ID нусхаси · шартнома ${fdt(r.from)}</p>${ps.map(x=>`<div class="cpyi${ps.length>1?' two2':''}"><img src="${esc(x.src)}" data-hi="1" alt=""></div>`).join('')}</div>`
   :`<div class="cpy"><p class="cpyh">Ижарачи: <b>${nm}</b> · шартнома ${fdt(r.from)}</p><div class="cpyn">${esc((pass&&pass.note)||'Ҳайдовчининг паспорти иловага юкланмаган.')}<br><small>Паспорт нусхасини шу бетга қўлда илова қилинг ёки ҳайдовчи карточкасига паспорт расмини юклаб, PDF ни қайта олинг.</small></div></div>`;
  return[{title:'Автомобиль ижара шартномаси',sub,body:p1+p2},{title:'Ижарачи паспорти нусхаси',sub,body:p3}]}
 function sigPad(rid){const r=D.rentals[rid];if(!r)return;const ov=document.createElement('div');
@@ -1787,8 +1788,22 @@ const sharpImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{con
 async function passPack(r){const P=passDocs(r),imgs=[];
  for(const d of P.imgs){const raw=window.assetData?await window.assetData(d.asset):'';const g=raw?await sharpImg(raw):null;if(g)imgs.push(g)}
  return{imgs,note:imgs.length?'':P.pdf?'Ҳайдовчининг паспорти иловага PDF файл бўлиб юкланган, уни бу бетга расм қилиб қўйиб бўлмади.':P.imgs.length?'Паспорт расмини очиб бўлмади.':'Ҳайдовчининг паспорти иловага юкланмаган.'}}
+function rpContractPreview(pages){
+ const dialog=document.createElement('dialog');dialog.className='rp-contract';
+ dialog.setAttribute('aria-label','Шартномани кўриш');
+ dialog.innerHTML='<div><button type="button">Ёпиш</button> <button type="button">Чоп этиш / PDF</button></div><p>PDF кутубхонаси юкланмади. Шартнома экранда очилди. Ҳеч кимга юборилмади.</p>';
+ const frame=document.createElement('iframe');
+ frame.title='Шартнома';frame.setAttribute('sandbox','allow-same-origin allow-modals');
+ frame.srcdoc=`<!doctype html><html lang="uz-Cyrl"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'"><style>body{font:16px/1.45 system-ui;overflow-wrap:anywhere;margin:12px}h1{font-size:21px}img{max-width:100%}table{width:100%;border-collapse:collapse}td{padding:4px;border:1px solid #ddd}section+section{break-before:page}@media print{body{font-size:10pt}}</style><body>${pages.map(p=>'<section><h1>'+esc(p.title)+'</h1><p>'+esc(p.sub)+'</p>'+p.body+'</section>').join('')}</body></html>`;
+ dialog.append(frame);document.body.append(dialog);
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.querySelectorAll('button')[1].onclick=()=>frame.contentWindow?.print();
+ dialog.onclose=()=>dialog.remove();dialog.showModal();msg('');
+}
 async function rentPdf(rid,send){const r={...D.rentals[rid],id:rid};if(!r.vehicle)return;
- try{msg('Шартнома PDF тайёрланмоқда…',true);const{htmlPdf}=await import('./pdf.js?v233');const bytes=await htmlPdf(contractPages(r,await passPack(r)),today);
+ try{msg('Шартнома PDF тайёрланмоқда…',true);const pages=contractPages(r,await passPack(r));let bytes;
+  try{const{htmlPdf}=await import('./pdf.js?v233');bytes=await htmlPdf(pages,today)}
+  catch(err){if(send){msg('PDF тайёрланмади. Шартнома юборилмади.');return}return rpContractPreview(pages)}
   if(!send){const dl=await window.claude?.use('downloads');const sv=await dl.save({filename:`shartnoma-${String(D.vehicles[r.vehicle]?.plate||'').replace(/\s/g,'')}.pdf`,data:bytes});return msg(sv&&sv.bot?'✅ Шартнома PDF Telegram ботга (сизга) юборилди.':'Тайёр.',true)}
   const assets=await window.claude?.use('assets');const a=await assets.upload(new File([bytes],'shartnoma.pdf',{type:'application/pdf'}));
   await save('documents',a.id,{link:'r:'+rid,kind:'Шартнома',name:'shartnoma_'+today+'.pdf',asset:a.id,date:today});

@@ -1,0 +1,49 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const data=require('./fixture.js');
+const root=path.resolve(__dirname,'..');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/*',r=>{
+  const u=new URL(r.request().url()),file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+  if(u.origin!=='http://rental.test'||!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.abort();
+  return r.fulfill({path:file});
+ });
+ await p.goto('http://rental.test/index.html');
+ const view=(pg,theme)=>p.evaluate(([pg,theme,data])=>{
+  for(const k of Object.keys(D))D[k]=data[k]||{};
+  document.documentElement.classList.add('authed');document.documentElement.dataset.theme=theme;
+  PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}}]};
+  ready=true;pickAt=0;actNew=null;asel=doc=vsel=dsel=sel=q='';page=pg;edit=null;render();scrollTo(0,0);
+ },[pg,theme,data]);
+ fs.mkdirSync('mobile-previews',{recursive:true});
+ for(const width of [320,360,390,430]){
+  await p.setViewportSize({width,height:844});
+  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar']){
+   await view(pg,theme);
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
+   if(pg==='vehicles')assert(await p.locator('.fleet .rp-open').count());
+   if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);
+   if(width===390)await p.screenshot({path:'mobile-previews/'+pg+'-'+theme+'.png'});
+  }
+ }
+ await view('vehicles','light');
+ await p.locator('.fleet .rp-avatar').first().click({timeout:4000});
+ assert(await p.locator('.dhero').count());
+ await view('vehicles','light');
+ await p.locator('.fleet .rp-open').first().click({timeout:4000});
+ assert(await p.locator('.cv-hero').count());
+ await p.evaluate(()=>rentPdf(Object.keys(D.rentals)[0],false));
+ assert(await p.locator('dialog.rp-contract[open]').count());
+ await p.locator('dialog.rp-contract button').first().click();
+ await p.emulateMedia({reducedMotion:'no-preference'});
+ await view('home','dark');
+ assert(await p.evaluate(()=>getComputedStyle(document.querySelector('.rp-grid button')).transitionDuration.includes('0.14s')));
+ assert.deepEqual(errors,[]);
+ console.log('Mobile: 32 page/theme/width combinations, profile navigation, motion and offline contract passed');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
