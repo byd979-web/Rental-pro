@@ -238,6 +238,20 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     await open(calAdd(today,-1));b=document.querySelector(`#dayp [data-ptap="tqQ|${calAdd(today,-1)}|end"]`);r.endBtn=!!b;if(b){b.click();await w()}const P=D.rentals.tqQ.pauses||[];r.ended=P.length===1&&P[0].to===calAdd(today,-2)&&rtotal(R0())===7*300000;
     delete D.rentals.tqQ;calD[V]='';OPEN.cvcal=false;vsel='';page='home';render();return r});
    ok(q.skip||Object.values(q).every(Boolean),W+': v266б: календарда таъмирга кирди ва чиқди '+JSON.stringify(q));}
+  // v268: ҳар тўловда «📅 Ёпди: …» (қайси кунларни ёпгани); 2-ойдан арзон нархли ҳайдовчида календарь кунлик нархи тўғри
+  {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,350));const V=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void&&!list('rentals').some(x=>x.vehicle===k&&ropen(x)));if(!V)return{skip:1};
+    const a=n=>calAdd(today,-n),dm=x=>+x.slice(8,10);D.rentals.tqC={vehicle:V,tenant:'Тест Кунлар',from:a(5),daily:300000,offDays:0};
+    D.ops.tqc1={kind:'in',type:'Автомобиль ижараси',rental:'tqC',vehicle:V,amount:600000,date:a(5),method:'Нақд'};D.ops.tqc2={kind:'in',type:'Автомобиль ижараси',rental:'tqC',vehicle:V,amount:100000,date:a(3),method:'Нақд'};
+    covC=null;const t1=payCover({...D.ops.tqc1,id:'tqc1'}),t2=payCover({...D.ops.tqc2,id:'tqc2'});r.t1=t1;r.c1=t1.includes(dm(a(5))+' ва '+dm(a(4)))||a(5).slice(5,7)!==a(4).slice(5,7);r.c2=/қисман 100\s000/.test(t2)&&t2.includes(String(dm(a(3))));
+    const tot0=rtotal({...D.rentals.tqC,id:'tqC'});
+    r.page=/📅 Ёпди:/.test(payOpData({...D.ops.tqc1,id:'tqc1'}).sub)&&/📅 Ёпди:/.test(payOpR({...D.ops.tqc1,id:'tqc1'}));
+    delete D.ops.tqc1;delete D.ops.tqc2;delete D.rentals.tqC;
+    // 2-ойдан арзон нарх: ҳамма кун тўланса, бугун «paid»
+    const from=calAdd(today,-45);D.rentals.tqD={vehicle:V,tenant:'Тест Арзон',from,daily:350000,daily2:300000,offDays:0};const R0={...D.rentals.tqD,id:'tqD'};
+    const need=rtotal(R0);D.ops.tqd1={kind:'in',type:'Автомобиль ижараси',rental:'tqD',vehicle:V,amount:need,date:today,method:'Нақд'};covC=null;
+    const z=rentDays(R0);r.d2paid=z.st[today]==='paid'&&z.st[from]==='paid'&&rdaily(R0,today)===300000;r.tot=tot0===6*300000;
+    delete D.ops.tqd1;delete D.rentals.tqD;covC=null;page='home';render();return r});
+   ok(q.skip||(q.c1&&q.c2&&q.page&&q.d2paid&&q.tot),W+': v268: тўлов қайси кунларни ёпгани кўринади, арзон нархли ҳайдовчи календари тўғри '+JSON.stringify(q));}
   // v262: пастки меню бўлимга қараб алмашади, ҳар тугма ўз саҳифасини очади, «Яна»да йўқолган тугмалар («Тўловлар») бор, Умумийда эскисидек
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,300)),N=()=>[...document.querySelectorAll('#nav button')],keys=()=>N().map(b=>b.dataset.p).join(','),lab=()=>N().map(b=>b.textContent.trim()).join(',');let old='all';try{old=localStorage.getItem('rp-hmv')||'all'}catch(e){}
     page='home';vsel='';dsel='';sel='';const run=async v=>{localStorage.setItem('rp-hmv',v);page='home';render();await w();const o={k:keys(),l:lab(),open:[]};for(const b of N()){const k=b.dataset.p;document.querySelector(`#nav button[data-p="${k}"]`).click();await w();const on=document.querySelector(`#nav button[data-p="${k}"]`);o.open.push([k,page===k||(k==='objects'&&OBJP.includes(page)),!!on&&on.classList.contains('on'),!/Бу саҳифани кўрсатиб бўлмади/.test(document.querySelector('#app').innerText)])}

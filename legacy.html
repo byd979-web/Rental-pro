@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v266"></script>
+<script src="legacy/backend.js?v268"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -919,11 +919,11 @@ const payBadge = (o) => o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" 
 const payPr = (av, sgn, t, sub2, amt, cls, bd, btns, txt, sh) => '<details class="pay-row" data-txt="'.concat(esc(String(txt || "").toLowerCase()), '"><summary class="pay-sum"><span class="pay-av">').concat(av, '<i class="').concat(sgn === "+" ? "gr" : sgn === "\u2212" ? "re" : "go", '">').concat(sgn, '</i></span><span class="pay-m"><b>').concat(t, "</b><small>").concat(sh || sub2, '</small></span><span class="pay-r"><b class="').concat(cls, '">').concat(amt, '</b><i class="pay-ch">\u203A</i></span></summary><div class="pay-det">').concat(bd || "", "<small>").concat(sub2, "</small>").concat(btns ? '<span class="pay-btns">'.concat(btns, "</span>") : "", "</div></details>");
 const payOpR = (o) => {
   const w = payWho(o), ob = payObj(o), dv = payDrv(o), t = [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type);
-  return payPr(dv ? dImg(dv, "pay-dimg") : w ? payIni(w) : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", o.kind === "in" ? "+" : "\u2212", esc(t), esc([o.type, o.method, payDd(o.date), o.note].filter(Boolean).join(" \u2022 ")), "".concat(o.kind === "in" ? "+" : "\u2212").concat(money(o.amount, +o.usdRate || rate(o.date))), o.kind === "in" ? "g" : "r", payBadge(o), (o.kind === "in" ? act("doc", "r:" + o.id, "\u0427\u0435\u043A") + " " : "") + act("fix", o.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + '<button data-void="'.concat(esc(o.id), '">').concat(armed === o.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448", "</button>"), [w, ob, o.type, o.method, o.note, o.date, o.amount].join(" "), esc([payDd(o.date), o.type].filter(Boolean).join(" \u2022 ")));
+  return payPr(dv ? dImg(dv, "pay-dimg") : w ? payIni(w) : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", o.kind === "in" ? "+" : "\u2212", esc(t), esc([o.type, o.method, payDd(o.date), o.note, payCover(o)].filter(Boolean).join(" \u2022 ")), "".concat(o.kind === "in" ? "+" : "\u2212").concat(money(o.amount, +o.usdRate || rate(o.date))), o.kind === "in" ? "g" : "r", payBadge(o), (o.kind === "in" ? act("doc", "r:" + o.id, "\u0427\u0435\u043A") + " " : "") + act("fix", o.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + '<button data-void="'.concat(esc(o.id), '">').concat(armed === o.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448", "</button>"), [w, ob, o.type, o.method, o.note, o.date, o.amount].join(" "), esc([payDd(o.date), o.type].filter(Boolean).join(" \u2022 ")));
 };
 const payOpData = (o) => {
   const w = payWho(o), ob = payObj(o), dv = payDrv(o), pd = (x) => x ? x.slice(8, 10) + "." + x.slice(5, 7) + "." + x.slice(0, 4) : "", m = mny(o.amount, +o.usdRate || rate(o.date)), i = dv ? dPicI(dv) : null;
-  return { id: String(o.id), txt: String([w, ob, o.type, o.method, o.note, o.date, o.amount].join(" ")).toLowerCase(), av: dv ? i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } : null, ini: dv ? "" : w ? String(w || "?").trim().split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase() || "?" : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", in: o.kind === "in", t: [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type), sub: [o.type, o.method, pd(o.date), o.note].filter(Boolean).join(" \u2022 "), sh: [pd(o.date), o.type].filter(Boolean).join(" \u2022 "), amt: m, dep: o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", armed: armed === o.id };
+  return { id: String(o.id), txt: String([w, ob, o.type, o.method, o.note, o.date, o.amount].join(" ")).toLowerCase(), av: dv ? i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } : null, ini: dv ? "" : w ? String(w || "?").trim().split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase() || "?" : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", in: o.kind === "in", t: [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type), sub: [o.type, o.method, pd(o.date), o.note, payCover(o)].filter(Boolean).join(" \u2022 "), sh: [pd(o.date), o.type].filter(Boolean).join(" \u2022 "), amt: m, dep: o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", armed: armed === o.id };
 };
 const payRowsBox = (L) => {
   const h = L.map(payOpR).join("");
@@ -2402,8 +2402,46 @@ const kfmt = (n) => {
 };
 const calAdd = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 let calM = {}, calD = {};
+let covC = null;
+const MNg = ["\u044F\u043D\u0432\u0430\u0440", "\u0444\u0435\u0432\u0440\u0430\u043B", "\u043C\u0430\u0440\u0442", "\u0430\u043F\u0440\u0435\u043B", "\u043C\u0430\u0439", "\u0438\u044E\u043D", "\u0438\u044E\u043B", "\u0430\u0432\u0433\u0443\u0441\u0442", "\u0441\u0435\u043D\u0442\u044F\u0431\u0440", "\u043E\u043A\u0442\u044F\u0431\u0440", "\u043D\u043E\u044F\u0431\u0440", "\u0434\u0435\u043A\u0430\u0431\u0440"];
+function covRent(r) {
+  covC = covC || {};
+  if (covC[r.id]) return covC[r.id];
+  const z = rentDays(r), M = {};
+  for (const [d, A] of Object.entries(z.al)) for (const [pd, a] of A) (M[pd] = M[pd] || []).push([d, a, rdaily(r, d) || z.dl]);
+  for (const k in M) M[k].sort((x, y) => x[0].localeCompare(y[0]));
+  return covC[r.id] = { M, pays: z.pays };
+}
+function covTxt(L) {
+  const g = [];
+  for (const [d, a, p] of L) {
+    const k = +d.slice(8, 10), m = +d.slice(5, 7) - 1, y = d.slice(0, 4), part = a < p;
+    const last = g[g.length - 1];
+    if (last && last.m === m && last.y === y && !part && !last.part && k === last.b + 1 && calAdd(last.bd, 1) === d) {
+      last.b = k;
+      last.bd = d;
+    } else g.push({ a: k, b: k, bd: d, m, y, part, amt: a });
+  }
+  const byM = [];
+  for (const x of g) {
+    const t = x.a === x.b ? String(x.a) + (x.part ? " (\u049B\u0438\u0441\u043C\u0430\u043D " + num(x.amt) + ")" : "") : x.b === x.a + 1 ? x.a + " \u0432\u0430 " + x.b : x.a + "\u2013" + x.b;
+    const last = byM[byM.length - 1];
+    if (last && last.m === x.m && last.y === x.y) last.t.push(t);
+    else byM.push({ m: x.m, y: x.y, t: [t] });
+  }
+  return byM.map((x) => x.t.join(", ") + " " + MNg[x.m]).join(", ");
+}
+function payCover(o) {
+  if (!o || o.kind === "out" || o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" || !o.rental) return "";
+  const r = D.rentals[o.rental];
+  if (!r || r.void || !r.daily || !r.from) return "";
+  const c = covRent({ ...r, id: o.rental }), L = c.M[o.date] || [], tot = c.pays[o.date] || 0, n = ops().filter((x) => x.rental === o.rental && x.date === o.date && x.kind !== "out" && x.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442").length;
+  const got2 = L.reduce((a, x) => a + x[1], 0), rest = Math.max(0, tot - got2);
+  if (!L.length) return rest > 0 ? "\u{1F4C5} \u04B2\u0430\u043B\u0438 \u0431\u0438\u0440\u043E\u0440 \u043A\u0443\u043D\u0433\u0430 \u045E\u0442\u043C\u0430\u0434\u0438" : "";
+  return "\u{1F4C5} \u0401\u043F\u0434\u0438: " + covTxt(L) + (n > 1 ? " (" + fdt(o.date) + " \u0434\u0430\u0433\u0438 " + n + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432 \u0431\u0438\u0440\u0433\u0430)" : "") + (rest > 0 ? " \xB7 " + num(rest) + " \u0441\u045E\u043C \u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u043A\u0443\u043D\u043B\u0430\u0440\u0433\u0430" : "");
+}
 function rentDays(r) {
-  const st = {}, pays = {}, al = {}, off = offD(r), OS = offSet(r), BS = bonSet(r), PM = pauseMap(r, "9999-12-31"), dl = +r.daily || 0;
+  const st = {}, pays = {}, al = {}, off = offD(r), OS = offSet(r), BS = bonSet(r), PM = pauseMap(r, "9999-12-31"), dl = +r.daily || 0, pr = (d) => rdaily(r, d) || dl;
   if (!dl || !r.from) return { st, pays, al, dl };
   for (const o of ops().filter((o2) => o2.rental === r.id && o2.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && o2.kind !== "out")) pays[o.date] = (pays[o.date] || 0) + (+o.amount || 0);
   const Q = Object.keys(pays).sort().map((d) => ({ d, a: pays[d] })).filter((x) => x.a > 0);
@@ -2413,7 +2451,7 @@ function rentDays(r) {
   for (let i = 0; i < 1500; i++) {
     const d = calAdd(r.from, i);
     if (end && d >= end) break;
-    if (d > today && left() < dl) break;
+    if (d > today && left() < pr(d)) break;
     if (OS ? OS.has(d) : off && i % 30 >= 30 - off) {
       st[d] = (d > today ? "off f" : "off") + (OS && BS.has(d) ? " bon" : "");
       continue;
@@ -2422,7 +2460,8 @@ function rentDays(r) {
       st[d] = "pause" + (PM.get(d) === "\u0422\u0430\u044A\u043C\u0438\u0440" ? " rep" : "") + (d > today ? " f" : "");
       continue;
     }
-    let need = dl;
+    const dp = pr(d);
+    let need = dp;
     const A = [];
     while (need > 0 && qi < Q.length) {
       const t = Math.min(need, Q[qi].a);
@@ -2432,7 +2471,7 @@ function rentDays(r) {
       if (Q[qi].a <= 0) qi++;
     }
     if (A.length) al[d] = A;
-    st[d] = need <= 0 ? "paid" : need < dl ? "part" : "due";
+    st[d] = need <= 0 ? "paid" : need < dp ? "part" : "due";
   }
   return { st, pays, al, dl };
 }
@@ -2461,7 +2500,7 @@ const payWhy = (d, c, z) => {
 };
 const ST_T = { paid: "\u{1F537} \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", part: "\u{1F7E0} \u049B\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", due: "\u274C \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D", off: "\u{1F535} \u0434\u0430\u043C \u043E\u043B\u0438\u0448 \u043A\u0443\u043D\u0438", pause: "\u23F8 \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D (\u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438)" };
 const stT = (c) => /\brep\b/.test(c || "") ? "\u{1F527} \u0442\u0430\u044A\u043C\u0438\u0440\u0434\u0430 (\u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438)" : /\bbon\b/.test(c || "") ? "\u{1F381} \u0431\u043E\u043D\u0443\u0441\u043B\u0438 \u043A\u0443\u043D" : ST_T[(c || "").split(" ")[0]];
-const dayRowsData = (x) => ({ pays: x.pay.map((o) => ({ a: String(o.method || "\u0422\u045E\u043B\u043E\u0432"), b: String(o.note || ""), amt: num(o.amount) })), exs: x.ex.map((o) => ({ a: String(o.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442"), b: String(o.note || ""), amt: num(o.amount) })), fis: x.Fi.map((f) => ({ b: String(f.place || f.note || ""), paid: !!f.paid, amt: num(f.amount) })) });
+const dayRowsData = (x) => ({ pays: x.pay.map((o) => ({ a: String(o.method || "\u0422\u045E\u043B\u043E\u0432"), b: [o.note, payCover(o)].filter(Boolean).join(" \xB7 "), amt: num(o.amount) })), exs: x.ex.map((o) => ({ a: String(o.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442"), b: String(o.note || ""), amt: num(o.amount) })), fis: x.Fi.map((f) => ({ b: String(f.place || f.note || ""), paid: !!f.paid, amt: num(f.amount) })) });
 const dayRowsBox = (x, old) => {
   if (!(window.RPR && RPR.has("dayrows"))) return old();
   const h = old(), k = "p" + ++chnN;
@@ -2471,7 +2510,7 @@ const dayRowsBox = (x, old) => {
 function dayPanel(key, R, d, c, x, z = { al: [], dl: 0, pd: {} }) {
   const cv = x.act[0], vid = key.startsWith("d:") ? cv == null ? void 0 : cv.vehicle : key, dr = cv && cv.driver;
   const rw = (a, b, cc) => row(a, b, cc);
-  const pays = x.pay.map((o) => rw(esc(o.method || "\u0422\u045E\u043B\u043E\u0432"), esc(o.note || ""), '<b class="g">+'.concat(num(o.amount), "</b>"))).join("");
+  const pays = x.pay.map((o) => rw(esc(o.method || "\u0422\u045E\u043B\u043E\u0432"), esc([o.note, payCover(o)].filter(Boolean).join(" \xB7 ")), '<b class="g">+'.concat(num(o.amount), "</b>"))).join("");
   const exs = x.ex.map((o) => rw("<b>".concat(esc(o.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442"), "</b>"), esc(o.note || ""), '<b class="r">\u2212'.concat(num(o.amount), "</b>"))).join("");
   const fis = x.Fi.map((f) => rw("\u{1F693} \u0428\u0442\u0440\u0430\u0444", esc(f.place || f.note || ""), '<b class="'.concat(f.paid ? "g" : "r", '">').concat(num(f.amount), "</b>"))).join("");
   const sel2 = HT.map((t) => "<option ".concat(t === "\u0414\u0422\u041F" ? "selected" : "", ">").concat(t, "</option>")).join("");
@@ -2503,10 +2542,10 @@ function calView(key, title) {
     Object.assign(S, x.st);
     for (const [d, A] of Object.entries(x.al)) {
       AL[d] = A;
-      DL[d] = x.dl;
+      DL[d] = rdaily(r, d) || x.dl;
       for (const [pd] of A) PD[pd] = (PD[pd] || 0) + 1;
     }
-    for (const d in x.st) if (!DL[d]) DL[d] = x.dl;
+    for (const d in x.st) if (!DL[d]) DL[d] = rdaily(r, d) || x.dl;
     for (const [d, a] of Object.entries(x.pays)) P[d] = (P[d] || 0) + a;
     for (const d in x.st) who[d] = r.tenant;
   }
@@ -3529,14 +3568,14 @@ const drvOpsH = (k, d) => {
   const { pays, exs } = drvOps(drvR(d));
   return k === "p" ? card("\u{1F4B5} \u0411\u0435\u0440\u0433\u0430\u043D \u043A\u0443\u043D\u043B\u0430\u0440\u0438 (" + pays.length + ")", pays.map((o) => {
     var _a;
-    return row(esc(fdt(o.date)), esc([vname(((_a = D.rentals[o.rental]) == null ? void 0 : _a.vehicle) || o.vehicle), o.method, o.note].filter(Boolean).join(" \xB7 ")), '<b class="g">+'.concat(num(o.amount), "</b>"));
+    return row(esc(fdt(o.date)), esc([vname(((_a = D.rentals[o.rental]) == null ? void 0 : _a.vehicle) || o.vehicle), o.method, o.note, payCover(o)].filter(Boolean).join(" \xB7 ")), '<b class="g">+'.concat(num(o.amount), "</b>"));
   }).join("") || empty("\u0422\u045E\u043B\u043E\u0432 \u0439\u045E\u049B.")) : card("\u{1F9FE} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 (\u043C\u0438\u043D\u0433\u0430\u043D \u0434\u0430\u0432\u0440\u0438\u0434\u0430, " + exs.length + ")", exs.map((o) => row("<b>".concat(esc(o.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442"), "</b> \xB7 ").concat(esc(fdt(o.date))), esc([vname(o.vehicle), o.note].filter(Boolean).join(" \xB7 ")), '<b class="r">\u2212'.concat(num(o.amount), "</b>"))).join("") || empty("\u0425\u0430\u0440\u0430\u0436\u0430\u0442 \u0439\u045E\u049B."));
 };
 const drvOpsData = (k, d) => {
   const { pays, exs } = drvOps(drvR(d));
   return k === "p" ? { kind: "p", title: "\u{1F4B5} \u0411\u0435\u0440\u0433\u0430\u043D \u043A\u0443\u043D\u043B\u0430\u0440\u0438 (" + pays.length + ")", rows: pays.map((o) => {
     var _a;
-    return { a: fdt(o.date), b: [vname(((_a = D.rentals[o.rental]) == null ? void 0 : _a.vehicle) || o.vehicle), o.method, o.note].filter(Boolean).join(" \xB7 "), amt: num(o.amount) };
+    return { a: fdt(o.date), b: [vname(((_a = D.rentals[o.rental]) == null ? void 0 : _a.vehicle) || o.vehicle), o.method, o.note, payCover(o)].filter(Boolean).join(" \xB7 "), amt: num(o.amount) };
   }) } : { kind: "x", title: "\u{1F9FE} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 (\u043C\u0438\u043D\u0433\u0430\u043D \u0434\u0430\u0432\u0440\u0438\u0434\u0430, " + exs.length + ")", rows: exs.map((o) => ({ t: String(o.type || "\u0425\u0430\u0440\u0430\u0436\u0430\u0442"), a: fdt(o.date), b: [vname(o.vehicle), o.note].filter(Boolean).join(" \xB7 "), amt: num(o.amount) })) };
 };
 const drvOpsBox = (k, d) => window.RPR && RPR.has("drvops") ? '<div data-rpr="drvops" data-k="'.concat(k, '" data-did="').concat(esc(d.id), '" data-mini="').concat(esc(d.id), '" style="display:contents"></div>') : drvOpsH(k, d);
@@ -4813,6 +4852,7 @@ function pgAnim() {
 }
 function render() {
   var _a, _b;
+  covC = null;
   if (picking()) {
     pickWait = true;
     return;
@@ -6851,7 +6891,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v266"></script>
+<script src="r/rp-react.js?v268"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
