@@ -733,6 +733,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .dhero .k1top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .dhero .k1top .cv-st{margin:0;position:static!important;white-space:nowrap;font-size:13px;padding:5px 12px}
 .cv-hero>.cv-st{white-space:nowrap;display:inline-flex!important;align-items:center;gap:4px;align-self:center}
+.cv-hero>.cv-st.on{cursor:pointer}
 .dhero .k1top .dhero-r{width:50px;height:50px;flex:none!important;border-radius:50%!important;padding:0!important;margin:0!important;background:var(--card2)!important;display:grid!important;place-items:center;overflow:hidden;border:3px solid var(--card)!important;box-shadow:0 4px 12px #0000002e}
 .dhero .k1top .dhero-r .dpic-v{width:46px!important;height:46px!important;object-fit:contain;font-size:22px}
 .dhero .k1top .dhero-r .k1dcar,.dhero .k1top .dhero-r>small{display:none!important}
@@ -3971,6 +3972,12 @@ function carTiles(n) {
   const t = (cl, ic, l, a) => '<button type="button" class="k1tl '.concat(cl, '" ').concat(a, "><span>").concat(ic, "</span><b>").concat(l, "</b></button>");
   return '<div class="k1tiles">'.concat(n ? t("t-gr", "\u{1F511}", "\u0418\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0438\u0448", 'data-goform="vehicles:rentals"') : "").concat(t("t-bl", "\u{1F6F0}", "GPS \u044F\u043D\u0433\u0438\u043B\u0430\u0448", 'data-gps="1"')).concat(t("t-te", "\u{1F5FA}", "\u0425\u0430\u0440\u0438\u0442\u0430", 'data-gpsmap="1"')).concat(t("t-am", "\u{1F4C4}", "PDF \u04B3\u0438\u0441\u043E\u0431\u043E\u0442", 'data-pdf="1"')).concat(t("t-pu", "\u{1F4CA}", "7 \u043A\u0443\u043D\u043B\u0438\u043A \u043F\u0440\u043E\u0431\u0435\u0433", 'data-gpsweek="1"')).concat(t("t-gy", "\u{1F511}", "GoGPS \u043B\u043E\u0433\u0438\u043D\u0438", 'data-gpscred="1"'), '<label class="k1tl t-or"><span>\u{1F4E5}</span><b>\u041F\u0440\u043E\u0431\u0435\u0433 Excel\'\u0434\u0430\u043D</b><input type="file" accept=".xlsx,.xls,.csv" data-mileage hidden></label>').concat(t("t-re", "\u2795", "\u042F\u043D\u0433\u0438 \u043C\u0430\u0448\u0438\u043D\u0430", 'data-openf="vehicles"'), "</div>");
 }
+document.addEventListener("click", (e) => {
+  const st = e.target.closest && e.target.closest(".cv-hero .cv-st.on");
+  if (!st) return;
+  const b = st.closest(".cv-hero").querySelector("[data-dopen]");
+  if (b) b.click();
+});
 document.addEventListener("scroll", (e) => {
   const w = e.target;
   if (!w || !w.matches || !w.matches("[data-k1sw]")) return;

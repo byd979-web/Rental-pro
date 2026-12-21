@@ -779,10 +779,12 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const look=id=>{const out=[];for(const x in OPEN)delete OPEN[x];SECT={v:'all',d:'all'};page='vehicles';vsel=id;dsel='';sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('[data-rpr="cartop"] .cv-hero')}};
     let same=true,react=true,diff='';for(const id of ['tcv1','tcv2','tcv3','tcv4']){const on=look(id);RPR.off=true;const off=look(id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=id+' '+(()=>{const i=on.out.findIndex((x,j)=>x!==off.out[j]);if(i<0)return'кетма-кетлик';const a=on.out[i],b=off.out[i]||'';let k=0;while(k<a.length&&a[k]===b[k])k++;return a.slice(0,30)+' … '+a.slice(Math.max(0,k-100),k+140)+' ≠ '+b.slice(Math.max(0,k-100),k+140)})()}}
     look('tcv1');const db=app.querySelector('[data-rpr="cartop"] .cv-dname');let dOpen=false;if(db){db.click();dOpen=dsel==='tca'}
+    look('tcv1');const stb=app.querySelector('.cv-hero .cv-st.on');let sOpen=false;if(stb){stb.click();sOpen=dsel==='tca'}
     look('tcv1');const tl=app.querySelector('[data-rpr="cartop"] .cv-t.cv-or');let ed=false;if(tl){tl.click();ed=!!edit&&edit.k==='vehicles'&&edit.id==='tcv1';edit=null}
-    const k=JSON.parse(keep);D.vehicles=k.v;D.rentals=k.r;D.drivers=k.d;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,dOpen,ed,db:!!db,tl:!!tl}});
+    const k=JSON.parse(keep);D.vehicles=k.v;D.rentals=k.r;D.drivers=k.d;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,dOpen,ed,db:!!db,tl:!!tl,sOpen}});
    ok(!ct.bad.length&&ct.n>=4,W+': машина карточкаси юқори қисми React ва эскисида бир хил ('+ct.n+' машина: ижарада, бўш, ҳайдовчисиз ижарачи, пробегсиз, ранг, эгаси, GPS, залог $) '+ct.bad.join(' | '));
    ok(ct.react&&ct.same,W+': машина карточкаси юқори қисми React билан очилди, ҳар бир бўлим тугмасида эскиси билан бир хил '+ct.diff);
+   ok(ct.sOpen,W+': машина карточкасида яшил «ИЖАРАДА» белгиси ҳайдовчи карточкасини очади');
    ok(ct.db&&ct.dOpen&&ct.tl&&ct.ed,W+': юқори қисмдаги ҳайдовчи исми профилни очади, «Ёқилғи» плиткаси таҳрирлашни очади '+JSON.stringify({db:ct.db,dOpen:ct.dOpen,tl:ct.tl,ed:ct.ed}));}
   // React 4-босқич, 7-қисм: машина карточкасидаги тугмалар (пул, қайтариш, харажат, шартнома) React'да эскиси билан бир хил ва бир хил ишлайди
   {await go('vehicles');const ca=await p.evaluate(()=>{

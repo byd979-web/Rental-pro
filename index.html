@@ -614,6 +614,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .dhero .k1top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .dhero .k1top .cv-st{margin:0;position:static!important;white-space:nowrap;font-size:13px;padding:5px 12px}
 .cv-hero>.cv-st{white-space:nowrap;display:inline-flex!important;align-items:center;gap:4px;align-self:center}
+.cv-hero>.cv-st.on{cursor:pointer}
 .dhero .k1top .dhero-r{width:50px;height:50px;flex:none!important;border-radius:50%!important;padding:0!important;margin:0!important;background:var(--card2)!important;display:grid!important;place-items:center;overflow:hidden;border:3px solid var(--card)!important;box-shadow:0 4px 12px #0000002e}
 .dhero .k1top .dhero-r .dpic-v{width:46px!important;height:46px!important;object-fit:contain;font-size:22px}
 .dhero .k1top .dhero-r .k1dcar,.dhero .k1top .dhero-r>small{display:none!important}
@@ -1869,6 +1870,8 @@ function carSwipe(F,R0){if(!F.length)return'';const L=F.slice(0,15);
  return `<div class="k1sw" data-k1sw>${L.map(sl).join('')}</div>${L.length>1?`<div class="k1dots">${L.map((v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
 function carTiles(n){const t=(cl,ic,l,a)=>`<button type="button" class="k1tl ${cl}" ${a}><span>${ic}</span><b>${l}</b></button>`;
  return `<div class="k1tiles">${n?t('t-gr','🔑','Ижарага бериш','data-goform="vehicles:rentals"'):''}${t('t-bl','🛰','GPS янгилаш','data-gps="1"')}${t('t-te','🗺','Харита','data-gpsmap="1"')}${t('t-am','📄','PDF ҳисобот','data-pdf="1"')}${t('t-pu','📊','7 кунлик пробег','data-gpsweek="1"')}${t('t-gy','🔑','GoGPS логини','data-gpscred="1"')}<label class="k1tl t-or"><span>📥</span><b>Пробег Excel'дан</b><input type="file" accept=".xlsx,.xls,.csv" data-mileage hidden></label>${t('t-re','➕','Янги машина','data-openf="vehicles"')}</div>`}
+// v270: машина карточкасида яшил «ИЖАРАДА» белгиси босилса ҳайдовчи карточкаси очилади
+document.addEventListener('click',e=>{const st=e.target.closest&&e.target.closest('.cv-hero .cv-st.on');if(!st)return;const b=st.closest('.cv-hero').querySelector('[data-dopen]');if(b)b.click()});
 document.addEventListener('scroll',e=>{const w=e.target;if(!w||!w.matches||!w.matches('[data-k1sw]'))return;const n=w.children.length,i=Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(n-1)),d=w.nextElementSibling;if(d&&d.classList.contains('k1dots'))[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))},true);
 function cars(){
  const created=x=>+x.created||parseInt(String(x.id).slice(0,8),36)||0,R0=list('rentals'),rentedNow=v=>R0.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),d30=calAdd(today,-30),inc30={};for(const o of ops())if(isIn(o)&&o.vehicle&&o.date>=d30)inc30[o.vehicle]=(inc30[o.vehicle]||0)+(+o.amount||0);const V=list('vehicles').sort((a,b)=>(rentedNow(b)-rentedNow(a))||((inc30[b.id]||0)-(inc30[a.id]||0))||String(a.plate||'').replace(/\s/g,'').localeCompare(String(b.plate||'').replace(/\s/g,''))),R=list('rentals').sort((a,b)=>b.from.localeCompare(a.from)),pick=V.map(v=>[v.id,vname(v.id)]);
