@@ -6,7 +6,11 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   for (const v of [1, 2, 3, 4, 5, 6]) for (const s of ['car', 'drv']) for (const th of ['light', 'dark']) {
     await p.goto('file://' + path.join(__dirname, '..', 'mock', 'card.html') + `?v=${v}&s=${s}&th=${th}`);
     await p.waitForTimeout(700);
-    await p.screenshot({ path: path.join(out, `k${v}-${s}-${th}.png`), fullPage: true });
+    const H = await p.evaluate(() => document.documentElement.scrollHeight);
+    await p.setViewportSize({ width: 393, height: H });
+    await p.waitForTimeout(200);
+    await p.screenshot({ path: path.join(out, `k${v}-${s}-${th}.png`) });
+    await p.setViewportSize({ width: 393, height: 852 });
     const ov = await p.evaluate(() => [...document.querySelectorAll('#app *')].filter(e => e.getBoundingClientRect().right > 393.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible')).map(e => e.className || e.tagName).slice(0, 5));
     console.log(v, s, th, 'overflow', JSON.stringify(ov));
   }

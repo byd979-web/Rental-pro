@@ -39,11 +39,11 @@ body{font-family:G,system-ui,sans-serif;background:var(--bg);color:var(--ink);wi
 .rings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .ring{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:10px 12px;display:flex;align-items:center;gap:10px}
 .ring svg{width:50px;height:50px;flex:none}
-.ring b{font-size:18px;display:block}.ring small{color:var(--mut);font-size:13px}
+.ring b{font-size:17px;display:block;white-space:nowrap}.ring small{color:var(--mut);font-size:13px}
 .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .gauge{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:10px 6px 10px;text-align:center;position:relative}
-.gauge svg{width:100%;height:62px}
-.gauge .v{position:absolute;left:0;right:0;top:30px;font-weight:700;font-size:18px;line-height:1.05}
+.gauge svg{width:86%;height:58px}
+.gauge .v{position:absolute;left:0;right:0;top:34px;font-weight:700;font-size:18px;line-height:1.05}
 .gauge .v small{display:block;font-size:11.5px;color:var(--mut);font-weight:600}
 .gauge .l{font-weight:700;font-size:13.5px;margin-top:4px}
 .doc{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:12px 14px;margin-bottom:10px}
@@ -98,8 +98,8 @@ if(S==='car'){
  <div class="hero"><div class="h"><h2>BYD SEAGULL</h2>${plate}</div><img class="car" src="../cars/01B497GD-stk.webp"><div class="fine"><b>⚠️ Жарималар бор · 220 000</b></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></div>
  <div class="wrap">
  <div class="tiles"><div><img src="${I('1f4b5')}">Пул олиш</div><div><img src="${I('1f4c5')}">Тўловлар</div><div><img src="${I('1f527')}">Харажат</div><div><img src="${I('1f511')}">Қайтариш</div></div>
- <div class="rings"><div class="ring">${ring(24,365,'1f6de')}<div><b style="color:${col(24)}">24 кун қолди</b><small>Суғурта</small></div></div><div class="ring">${ring(45,365,'1f6a8')}<div><b style="color:${col(45)}">45 кун қолди</b><small>Жавобгарлик</small></div></div></div>
- <div class="gauges"><div class="gauge">${gauge(.8,'#16A34A')}<div class="v">$200<small>80% қолди</small></div><div class="l">Депозит</div></div><div class="gauge">${gauge(120/365,col(120))}<div class="v">120<small>кун</small></div><div class="l">Техкўрик</div></div><div class="gauge">${gauge(5/30,col(5))}<div class="v" style="color:${col(5)}">5<small>кун</small></div><div class="l">Тонировка</div></div></div>
+ <div class="rings"><div class="ring">${ring(24,365,'1f6de')}<div><b style="color:${col(24)}">24 кун</b><small>қолди · Суғурта</small></div></div><div class="ring">${ring(45,365,'1f6a8')}<div><b style="color:${col(45)}">45 кун</b><small>қолди · Жавобгарлик</small></div></div></div>
+ <div class="gauges"><div class="gauge">${gauge(.8,'#16A34A')}<div class="v">$200<small>80%</small></div><div class="l">Депозит</div></div><div class="gauge">${gauge(120/365,col(120))}<div class="v">120<small>кун</small></div><div class="l">Техкўрик</div></div><div class="gauge">${gauge(5/30,col(5))}<div class="v" style="color:${col(5)}">5<small>кун</small></div><div class="l">Тонировка</div></div></div>
  <div class="doc"><div class="r"><img src="${I('1f4c4')}"><div><b>Техпаспорт</b><small>2023 · Жасмин ранг · 05.12.2026 да берилган</small></div></div><div class="btn">Кўриш</div></div>
  <div class="two"><div class="doc"><div class="r"><img src="${I('1f4dc')}"><div><b>Ишончнома</b></div></div><span class="pill ${cls(9)}">9 кун қолди</span></div><div class="doc"><div class="r"><img src="${I('26fd')}"><div><b>Мой</b></div></div><span class="pill ${cls(3)}">400 км қолди</span></div></div>
  <div class="dep"><img src="${I('1f381')}"><div><b>Депозит ҳисоби</b><small>қарз ва штраф айрилгандаги қолдиқ</small></div><i>›</i></div>
@@ -110,7 +110,7 @@ if(S==='car'){
  <div class="wrap" style="margin-top:12px">
  <div class="tiles"><div><img src="${I('1f4b5')}">Пул олиш</div><div><img src="${I('1f4c5')}">Календар</div><div><img src="${I('1f4c1')}">Ҳужжатлар</div><div><img src="${I('1f4de')}">Қўнғироқ</div></div>
  <div class="bal"><div style="background:linear-gradient(135deg,#E5484D,#9F1D24)"><small>Қарз</small><b>1 050 000</b></div><div style="background:linear-gradient(135deg,#16A34A,#0E6B34)"><small>Бу ой тўлади</small><b>6 300 000</b></div></div>
- <div class="rings"><div class="ring">${ring(212,365,'1f4bc')}<div><b style="color:${col(212)}">212 кун қолди</b><small>Гувоҳнома</small></div></div><div class="ring">${ring(18,365,'1f4d1')}<div><b style="color:${col(18)}">18 кун қолди</b><small>Паспорт</small></div></div></div>
+ <div class="rings"><div class="ring">${ring(212,365,'1f4bc')}<div><b style="color:${col(212)}">212 кун</b><small>қолди · Гувоҳнома</small></div></div><div class="ring">${ring(18,365,'1f4d1')}<div><b style="color:${col(18)}">18 кун</b><small>қолди · Паспорт</small></div></div></div>
  <div class="gauges"><div class="gauge">${gauge(.62,'#16A34A')}<div class="v">62%<small>тўлади</small></div><div class="l">Бу ой</div></div><div class="gauge">${gauge(3/10,col(5))}<div class="v" style="color:${col(5)}">3<small>кун</small></div><div class="l">Қарз кунлари</div></div><div class="gauge">${gauge(.5,'#E5484D')}<div class="v" style="color:#E5484D">1<small>та</small></div><div class="l">Жарима</div></div></div>
  <div class="two"><div class="doc"><div class="r"><img src="${I('1f4dc')}"><div><b>Ишончнома</b></div></div><span class="pill ${cls(9)}">9 кун қолди</span></div><div class="doc"><div class="r"><img src="${I('1f6a8')}"><div><b>Жавобгарлик</b></div></div><span class="pill ${cls(45)}">45 кун қолди</span></div></div>
  <div class="dep"><img src="${I('1f4dd')}"><div><b>Изоҳлар ва тўлиқ маълумот</b><small>паспорт, манзил, қора рўйхат</small></div><i>›</i></div>
