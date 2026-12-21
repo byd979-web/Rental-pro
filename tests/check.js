@@ -6,12 +6,13 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 const IGN=/elegram|ResizeObserver|net::ERR|Failed to load resource|fetch|NetworkError|aborted|supabase|Load failed|404/i;
 let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
+require('node:child_process').execFileSync(process.execPath,['tests/graphite.mjs'],{stdio:'inherit'});
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});let errs=[];
  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('dialog',d=>d.dismiss());
  await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
  await p.goto(URL);await p.waitForTimeout(1500);
- const load=async v=>p.evaluate(([DATA,v])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');ready=true;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';Object.assign(window,{open:()=>null,print:()=>{}});page=v.page;if(v.vsel)vsel=v.vsel;if(v.dsel)dsel=v.dsel;if(v.sel)sel=v.sel;if(v.edit)edit=v.edit;sig='';render();
+ const load=async v=>p.evaluate(([DATA,v])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');ready=true;pickAt=0;pickWait=false;asel='';actNew=null;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';Object.assign(window,{open:()=>null,print:()=>{}});page=v.page;if(v.vsel)vsel=v.vsel;if(v.dsel)dsel=v.dsel;if(v.sel)sel=v.sel;if(v.edit)edit=v.edit;sig='';render();
   const h=document.querySelector('#app').innerHTML,w=[];for(const s of['undefined','NaN','[object Object]','>null<','Infinity'])if(h.includes(s)){const i=h.indexOf(s);w.push(s+' …'+h.slice(Math.max(0,i-80),i+30).replace(/\s+/g,' '))}return{len:h.length,w}},[DATA,v]);
  const pages=await p.evaluate(()=>Object.keys(pages));
  const views=[...pages.map(page=>({page})),...Object.keys(DATA.vehicles).map(vsel=>({page:'vehicles',vsel})),...Object.keys(DATA.drivers).map(dsel=>({page:'drivers',dsel})),...Object.keys(DATA.contracts).map(sel=>({page:'contracts',sel}))];
@@ -46,22 +47,24 @@ let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
   eq('шартнома 2 бет',contractPages({...D.rentals.r1,id:'r1'}).length,2);
   return out},DATA);
  for(const [n,a,b2,ok] of calc)ok?0:bad('ҳисоб',n,'кутилган',b2,'чиқди',a);
+ await p.reload();await p.waitForFunction(()=>typeof render==="function");
  for(const width of [320,360,390,430]){
   await p.setViewportSize({width,height:800});
   await p.emulateMedia({reducedMotion:'reduce'});
   for(const name of ['home','vehicles','drivers','calendar']){
    await load({page:name});
    const result=await p.evaluate(()=>{
-    const tests=[rpTashkentDate(new Date('2024-02-28T19:00:00Z'))==='2024-02-29',calAdd('2024-02-29',1)==='2024-03-01',calAdd('2025-12-31',1)==='2026-01-01',rpReduce(),document.documentElement.scrollWidth<=innerWidth+1];
+    const tests=[!!document.querySelector('#app > *')&&!document.querySelector('#app .rp-skeleton'),rpTashkentDate(new Date('2024-02-28T19:00:00Z'))==='2024-02-29',calAdd('2024-02-29',1)==='2024-03-01',calAdd('2025-12-31',1)==='2026-01-01',rpReduce(),document.documentElement.scrollWidth<=innerWidth+1];
     if(page==='home')tests.push(!!document.querySelector('.rp-summary'),document.querySelectorAll('.rp-grid button').length===4);
     if(page==='calendar')for(const [mode,n] of [['w',7],['g',29]]){
       CALM='2024-02';CALV=mode;render();tests.push(document.querySelectorAll('.rp-timeline thead th').length===n+1);
     }
     CALV='m';CALM='';return tests;
    });
-   if(!result.every(Boolean))bad('Responsive / calendar',name,width,result);
+   if(!result.every(Boolean))bad('Responsive / calendar',name,width,result,await p.evaluate(()=>[page,picking(),document.getElementById('app')?.innerText.slice(0,140)]));
   }
  }
  await b.close();srv.close();
  console.log(fails?`\n❌ ${fails} та хато топилди (${views.length} кўриниш, ${nb} тугма)`:`\n✅ Ҳаммаси жойида: ${views.length} кўриниш, ${nb} тугма, ${calc.length} ҳисоб текширилди`);
  process.exit(fails?1:0)})();
+
