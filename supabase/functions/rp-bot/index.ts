@@ -88,7 +88,7 @@ function contractState(c: Doc, paid: number, today: string) {
 async function loadUser(uid: string) {
   const all: { coll: string; id: string; data: Doc }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).range(from, from + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).order("coll").order("id").range(from, from + 999);
     if (error) throw error;
     all.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -275,21 +275,51 @@ async function listBackupFiles(prefix: string, depth = 0): Promise<{ path: strin
 }
 async function runBackup() {
   const today = tashkentToday();
-  let n = 0, files = 0;
+  const { restoreSnapshot, workbook, retry } = await import("../_shared/financial.mjs");
+  const bucket = admin.storage.from("rp-backups");
+  let n = 0, files = 0, excel = 0, failed = 0;
   for (const uid of await activeUserIds()) {
-    const u = await loadUser(uid);
-    const body = JSON.stringify({ app: "rental-pro", version: 1, exported: new Date().toISOString(), docs: u.all });
-    const { error } = await admin.storage.from("rp-backups").upload(`${uid}/${today}.json`, new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json" });
-    if (error) { console.error("backup", error); continue; }
-    n++;
-    try { files += await backupFiles(uid); } catch (e) { console.error("backupFiles", e); }
-    const { data: fl } = await admin.storage.from("rp-backups").list(uid, { limit: 200 });
-    const old = (fl || []).map((f) => f.name).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0, -30);
-    if (old.length) await admin.storage.from("rp-backups").remove(old.map((f) => `${uid}/${f}`));
+    const time = new Date().toISOString();
+    const state = { time, json: false, excel: false, files: false, rows: 0, retries: 0 };
+    const put = async (key: string, blob: Blob) => retry(async (attempt: number) => {
+      if (attempt > 1) state.retries++;
+      const { error } = await bucket.upload(uid + "/" + key, blob, { upsert: true, contentType: blob.type });
+      if (error) throw error;
+    });
+    try {
+      const u = await retry(() => loadUser(uid));
+      const body = JSON.stringify({ app: "rental-pro", version: 1, exported: time, docs: u.all });
+      const groups = restoreSnapshot(body);
+      state.rows = u.all.length;
+      await put(today + ".json", new Blob([body], {type:"application/json"}));
+      state.json = true;
+      n++;
+      try {
+        files += await retry(() => backupFiles(uid));
+        state.files = true;
+      } catch { console.error("backup: file sync incomplete"); }
+      const {default: Zip} = await import("npm:jszip@3.10.1");
+      const bytes = await workbook(groups, Zip);
+      await put("excel/" + today + ".xlsx", new Blob([new Uint8Array(bytes)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+      state.excel = true;
+      excel++;
+      // Keep the existing 30 daily snapshots. Do not prune on a partial backup.
+      if (state.files) {
+        const {data: fl, error} = await bucket.list(uid, {limit:1000});
+        if (error) throw error;
+        const old = (fl || []).map(f=>f.name).filter(f=>/^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0,-30);
+        if (old.length) {
+          const {error: removal} = await bucket.remove(old.flatMap(f=>[uid+"/"+f,uid+"/excel/"+f.slice(0,10)+".xlsx"]));
+          if (removal) throw removal;
+        }
+      }
+      if (!state.files) failed++;
+    } catch { failed++; console.error("backup incomplete", state.json, state.excel); }
+    try { await put("sync/"+time.replace(/:/g,"-")+".json",new Blob([JSON.stringify(state)],{type:"application/json"})); }
+    catch { console.error("backup: history unavailable"); failed++; }
   }
-  return { backed_up: n, files };
+  return { backed_up: n, files, excel, failed };
 }
-
 
 // ---------- чек расмини ўқиш ва таҳлил ----------
 //PARSE_START
@@ -1033,7 +1063,8 @@ Deno.serve(async (req) => {
       }
       return Response.json({ error: "job" }, { status: 400 });
     }
-    if (req.headers.get("x-telegram-bot-api-secret-token") !== (await cfg("webhook_secret"))) return new Response("forbidden", { status: 403 });
+    const expectedWebhook = await cfg("webhook_secret");
+    if (!expectedWebhook || req.headers.get("x-telegram-bot-api-secret-token") !== expectedWebhook) return new Response("forbidden", { status: 403 });
     const upd = await req.json();
     if (upd.message) await onMessage(upd.message);
     else if (upd.callback_query) await onCallback(upd.callback_query);
