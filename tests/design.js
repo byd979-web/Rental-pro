@@ -105,7 +105,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(dc.big>=140&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
   // v244: тепадаги блокда исм, телефон ва муддатли ҳужжатлар; расм тугмалари «Ҳужжатлар»да; машина расми каттароқ; қарз неча кунлик
   {const h=await p.evaluate(id=>{const d=D.drivers[id],hero=document.querySelector('.dhero'),n=hero&&hero.querySelector('.dhero-l h1.dh-n'),car=hero&&hero.querySelector('.dhero-r .dpic-v');
-    const want=remOf('d',id).length,docs=hero?hero.querySelectorAll('.dh-docs .rm-chip').length:-1;
+    const want=fineChips('d',id).length,docs=hero?hero.querySelectorAll('.dh-docs .rm-chip').length:-1;
     return{name:!!n&&n.textContent===String(d.name),fit:!!n&&n.scrollWidth<=n.clientWidth+1&&n.getBoundingClientRect().right<=hero.getBoundingClientRect().right+1,
      up:hero?hero.querySelectorAll('input[type=file]').length:-1,up2:document.querySelectorAll('#app .dph-up input[data-up="d:'+id+'"]').length,carW:car?car.getBoundingClientRect().width:0,
      docs,want,days:docs===want,h1:document.querySelectorAll('#app h1').length,
