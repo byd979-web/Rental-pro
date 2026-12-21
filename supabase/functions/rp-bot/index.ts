@@ -547,13 +547,13 @@ async function handleReceipt(m: any) {
   await admin.storage.from("rp-files").upload(`${uid}/receipts/${rec.id}.${/pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg"}`, bytes, { contentType: mime, upsert: true });
   const head = `💸 <b>Янги тўлов чеки</b>${P.provider ? " · " + P.provider : ""}\n👤 ${esc(row.tenant)} · ${esc(row.place)}\n${row.debt > 0 ? `Қарзи: ${money(row.debt)} сўм` : `Кейинги тўлов: ${row.next ? niceDate(row.next) : "—"}`}\n\n`;
   const cap = (head + L.join("\n") + "\n\nПулнинг картангизга тушганини текширинг:").slice(0, 1020);
-  const kb = { inline_keyboard: [ready ? [{ text: "✅ Тасдиқлаш", callback_data: `rc:ok:${rec.id}` }, { text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }] : [{ text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }]] };
+  const kb = { inline_keyboard: [ready ? [{ text: "✅ Қабул қилинди", callback_data: `rc:ok:${rec.id}` }, { text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }] : [{ text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }]] };
   if (!ready) kb.inline_keyboard.push([{ text: "📱 Иловада қўлда киритиш", web_app: { url: APP_URL } }]);
   const sent = /pdf/.test(mime)
     ? await tg("sendDocument", { chat_id: owner, document: fid, caption: cap, parse_mode: "HTML", reply_markup: kb })
     : await tg("sendPhoto", { chat_id: owner, photo: fid, caption: cap, parse_mode: "HTML", reply_markup: kb });
   if (!sent.ok) return say(`${FIRM}га юбориб бўлмади. Кейинроқ қайта уриниб кўринг.`);
-  const done = await tg("sendMessage", { chat_id: chat, text: `✅ Чек ${FIRM}га юборилди. Текширилгач, «💰 Баланс» тугмаси орқали янги балансингизни кўрасиз.`, reply_markup: DKB });
+  const done = await tg("sendMessage", { chat_id: chat, text: `✅ Чек юборилди.`, reply_markup: DKB });
   await tidyAdd(chat, [done?.result?.message_id]);
   return done;
 }
@@ -567,13 +567,15 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   if (uid !== r.user_id || !(await canApprove(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Фақат тасдиқлаш ҳуқуқи борлар" });
   if (r.status !== "pending") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   if (String(r.contract_id).startsWith("payout:")) return decidePayout(q, act, r, uid);
+  // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади ёки рад этади
+  if ((await allowedRow(from))?.role !== "owner") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чекни фақат эгаси қабул қилади" });
   if (act === "ok" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
   const upd = await admin.from("rp_receipts").update({ status: act === "ok" ? "approved" : "rejected", decided_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
   if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   const today = tashkentToday();
   const u0 = await loadUser(uid);
   const tg0 = targetsFor(u0, tashkentToday(), null).find((x) => x.key === r.contract_id);
-  const mark = act === "ok" ? "✅ ТАСДИҚЛАНДИ" : "❌ РАД ЭТИЛДИ";
+  const mark = act === "ok" ? "✅ ҚАБУЛ ҚИЛИНДИ" : "❌ РАД ЭТИЛДИ";
   const edit = (extra: string) => tg("editMessageCaption", { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: ((q.message.caption || "").replace(/\n\nПулнинг.*$/s, "") + `\n\n${mark}${extra}`).slice(0, 1020), reply_markup: { inline_keyboard: [] } });
   if (!tg0) { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шартнома топилмади" }); return edit(""); }
   const brand = brandOf(u0);

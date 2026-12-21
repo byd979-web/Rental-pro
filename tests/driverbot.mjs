@@ -144,7 +144,7 @@ const dels = s.filter((x) => x.m === 'deleteMessage' && String(x.chat_id) === DR
 ok(before.length >= 2 && before.every((i) => dels.includes(i)), 'баланс хабари ва сўрови ўчирилди (' + dels.length + ' та)');
 ok(T.rp_docs.some((r) => r.coll === 'ops' && r.data.rental === 'r1' && r.data.amount === 300000), 'тўлов иловага ёзилди (300 000 сўм)');
 ok(JSON.parse(cfgv('tidy:' + DRV)).length === 0, 'ўчириш рўйхати тозаланди');
-ok(s.some((x) => x.m === 'editMessageCaption' && /ТАСДИҚЛАНДИ/.test(x.caption) && /қарз/i.test(x.caption)), 'эгага «ТАСДИҚЛАНДИ» ва қолган қарз кўринади');
+ok(s.some((x) => x.m === 'editMessageCaption' && /ҚАБУЛ ҚИЛИНДИ/.test(x.caption) && /қарз/i.test(x.caption)), 'эгага «ҚАБУЛ ҚИЛИНДИ» ва қолган қарз кўринади');
 
 // чек рад этилади: ҳайдовчига хабар бормайди
 T.rp_receipts.push({ id: 'rc000002-y', user_id: OUID, contract_id: 'r:r1', chat_id: DRV, amount: 50000, paid_date: '2026-12-15', status: 'pending' });
