@@ -46,6 +46,22 @@ let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
   eq('шартнома 2 бет',contractPages({...D.rentals.r1,id:'r1'}).length,2);
   return out},DATA);
  for(const [n,a,b2,ok] of calc)ok?0:bad('ҳисоб',n,'кутилган',b2,'чиқди',a);
+ for(const width of [320,360,390,430]){
+  await p.setViewportSize({width,height:800});
+  await p.emulateMedia({reducedMotion:'reduce'});
+  for(const name of ['home','vehicles','drivers','calendar']){
+   await load({page:name});
+   const result=await p.evaluate(()=>{
+    const tests=[rpTashkentDate(new Date('2024-02-28T19:00:00Z'))==='2024-02-29',calAdd('2024-02-29',1)==='2024-03-01',calAdd('2025-12-31',1)==='2026-01-01',rpReduce(),document.documentElement.scrollWidth<=innerWidth+1];
+    if(page==='home')tests.push(!!document.querySelector('.rp-summary'),document.querySelectorAll('.rp-grid button').length===4);
+    if(page==='calendar')for(const [mode,n] of [['w',7],['g',29]]){
+      CALM='2024-02';CALV=mode;render();tests.push(document.querySelectorAll('.rp-timeline thead th').length===n+1);
+    }
+    CALV='m';CALM='';return tests;
+   });
+   if(!result.every(Boolean))bad('Responsive / calendar',name,width,result);
+  }
+ }
  await b.close();srv.close();
  console.log(fails?`\n❌ ${fails} та хато топилди (${views.length} кўриниш, ${nb} тугма)`:`\n✅ Ҳаммаси жойида: ${views.length} кўриниш, ${nb} тугма, ${calc.length} ҳисоб текширилди`);
  process.exit(fails?1:0)})();
