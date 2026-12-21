@@ -583,7 +583,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const r=await p.evaluate(g=>{const [pg,f]=g.split(':');const x=document.querySelector(`form[data-k="${f}"]`);return page===(pg==='money'?'money':pg)&&!!x&&(!x.closest('details')||x.closest('details').open)},g);if(!r)t3ok=false}
   ok(t3ok,W+': бош саҳифадаги 3 та асосий тугма ўз формасини очади ('+t3.join(', ')+')');
   await go('vehicles');
-  const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);return !!b&&!!b.querySelector('.cl-dav')&&b.textContent.includes(D.drivers[r.driver].name)}));
+  const cld=await p.evaluate(()=>list('rentals').filter(r=>ropen(r)&&r.from<=today&&r.driver&&D.drivers[r.driver]&&!D.vehicles[r.vehicle]?.void).map(r=>{const b=document.querySelector(`.cline [data-vopen="${r.vehicle}"]`);const driver=b?.closest('.cline')?.querySelector(`button[data-dopen="${r.driver}"]`);return !!driver&&!!driver.querySelector('.cl-dav')&&driver.textContent.includes(D.drivers[r.driver].name)&&!b.contains(driver)}));
   ok(cld.length>0&&cld.every(Boolean),W+': «Объектлар»да ижарадаги ҳар бир машинада ҳайдовчи исми ва расми бор ('+cld.length+' та)');
   // v173: стикер расм ва рўйхатлардаги ҳайдовчи расми
   await go('hs_drv');
