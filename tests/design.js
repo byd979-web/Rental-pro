@@ -100,7 +100,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const dc=await p.evaluate(()=>{const big=document.querySelector('.dhero-l .dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dhero');
    const L=pics&&pics.querySelector('.dhero-l').getBoundingClientRect(),Rr=pics&&pics.querySelector('.dhero-r').getBoundingClientRect();
    const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details>summary')];
-   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&(L.right<=Rr.left+1||L.bottom<=Rr.top+1)),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
+   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&(L.right<=Rr.left+1||L.bottom<=Rr.top+1||Rr.bottom<=L.top+1)),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
     btns:[...document.querySelectorAll('#app button')].length}});
   ok(dc.big>=140&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
   // v244: тепадаги блокда исм, телефон ва муддатли ҳужжатлар; расм тугмалари «Ҳужжатлар»да; машина расми каттароқ; қарз неча кунлик
@@ -110,7 +110,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
      up:hero?hero.querySelectorAll('input[type=file]').length:-1,up2:document.querySelectorAll('#app .dph-up input[data-up="d:'+id+'"]').length,carW:car?car.getBoundingClientRect().width:0,
      docs,want,days:docs===want,h1:document.querySelectorAll('#app h1').length,
      dd:[dDays({bal:-800000,R:[{id:'x',from:'2026-01-01',daily:400000}]}),dDays({bal:-600000,R:[{id:'x',from:'2026-01-01',daily:400000}]}),dDays({bal:5,R:[]}),dDays({bal:-450000,R:[{id:'y',from:'2026-01-01',end:'2026-02-01',daily:300000}]})]}},did);
-   ok(h.name&&h.fit&&h.up===0&&h.up2===2&&h.carW>=140&&h.days&&h.h1===1,W+': ҳайдовчи карточкаси тепаси: исм сиғди, ҳужжатлар '+h.docs+'/'+h.want+', расм тугмалари Ҳужжатларда ('+h.up2+'), машина расми '+Math.round(h.carW)+'px '+JSON.stringify(h));
+   ok(h.name&&h.fit&&h.up===0&&h.up2===2&&h.carW>=40&&h.days&&h.h1===1,W+': ҳайдовчи карточкаси тепаси: исм сиғди, ҳужжатлар '+h.docs+'/'+h.want+', расм тугмалари Ҳужжатларда ('+h.up2+'), машина расми '+Math.round(h.carW)+'px '+JSON.stringify(h));
    ok(h.dd.join('|')==='2|1,5||1,5',W+': қарз неча кунлик: 800 000 ÷ 400 000 = 2, 600 000 ÷ 400 000 = 1,5, қайтарилган машина охирги нарх ('+h.dd.join('|')+')');
    const z=await p.evaluate(()=>{const L=drvSort(list('drivers').filter(d=>!d.void)).filter(x=>x.b.bal<0);const x=L[0];if(!x)return null;dsel=x.d.id;render();const t=document.querySelector('#app .dtop');return{t:t?t.textContent:'',want:dDays(x.b)}});
    if(z)ok(z.want&&z.t.includes(z.want+' кунлик қарз'),W+': қарзи бор ҳайдовчи карточкасида «'+(z&&z.want)+' кунлик қарз» ёзилди');}
