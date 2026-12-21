@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v269"></script>
+<script src="backend.js?v270"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -617,6 +617,11 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .dhero .k1top .dhero-r{width:50px;height:50px;flex:none!important;border-radius:50%!important;padding:0!important;margin:0!important;background:var(--card2)!important;display:grid!important;place-items:center;overflow:hidden;border:3px solid var(--card)!important;box-shadow:0 4px 12px #0000002e}
 .dhero .k1top .dhero-r .dpic-v{width:46px!important;height:46px!important;object-fit:contain;font-size:22px}
 .dhero .k1top .dhero-r .k1dcar,.dhero .k1top .dhero-r>small{display:none!important}
+
+/* v270: машиналар рўйхатида фильтр тугмалари ёнга сурилмайди, қаторга тушади; саҳифа ёнга сурилмайди; рўйхатда қўнғироқча йўқ */
+.lf-bar{flex-wrap:wrap!important;overflow-x:visible!important}
+#app{overflow-x:clip}
+html[data-pg="vehicles"] #bell{display:none!important}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -2289,7 +2294,7 @@ let pgLast='',pgDepth=0;
 function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(k===pgLast)return;const dep=(doc||actNew||asel?2:0)+(sel||dsel||vsel?1:0),M=MAINS(),i0=M.indexOf(pgLast.split('|')[0]),i1=M.indexOf(page);
  const fwd=pgLast===''?null:dep!==pgDepth?dep>pgDepth:(i0>=0&&i1>=0?i1>=i0:true);pgLast=k;pgDepth=dep;if(fwd===null)return;
  const a=document.getElementById('app');if(!a||matchMedia('(prefers-reduced-motion: reduce)').matches)return;a.classList.remove('pg-r','pg-l');void a.offsetWidth;a.classList.add(fwd?'pg-r':'pg-l')}
-function render(){
+function render(){try{document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
  if(picking()){pickWait=true;return}
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
@@ -2888,7 +2893,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v250"></script>
-<script src="r/rp-react.js?v269"></script>
+<script src="r/rp-react.js?v270"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

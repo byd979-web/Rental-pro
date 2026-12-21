@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v269"></script>
+<script src="legacy/backend.js?v270"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -736,6 +736,11 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .dhero .k1top .dhero-r{width:50px;height:50px;flex:none!important;border-radius:50%!important;padding:0!important;margin:0!important;background:var(--card2)!important;display:grid!important;place-items:center;overflow:hidden;border:3px solid var(--card)!important;box-shadow:0 4px 12px #0000002e}
 .dhero .k1top .dhero-r .dpic-v{width:46px!important;height:46px!important;object-fit:contain;font-size:22px}
 .dhero .k1top .dhero-r .k1dcar,.dhero .k1top .dhero-r>small{display:none!important}
+
+/* v270: машиналар рўйхатида фильтр тугмалари ёнга сурилмайди, қаторга тушади; саҳифа ёнга сурилмайди; рўйхатда қўнғироқча йўқ */
+.lf-bar{flex-wrap:wrap!important;overflow-x:visible!important}
+#app{overflow-x:clip}
+html[data-pg="vehicles"] #bell{display:none!important}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -4965,6 +4970,10 @@ function pgAnim() {
 }
 function render() {
   var _a, _b;
+  try {
+    document.documentElement.dataset.pg = page + (vsel || dsel || sel ? "-one" : "");
+  } catch (e) {
+  }
   if (picking()) {
     pickWait = true;
     return;
@@ -7015,7 +7024,7 @@ render();
 <script src="legacy/notif.js?v138"></script>
 <script src="legacy/camera.js?v138"></script>
 <script src="legacy/nav.js?v250"></script>
-<script src="r/rp-react.js?v269"></script>
+<script src="r/rp-react.js?v270"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
