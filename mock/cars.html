@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Машиналар — дизайн таклифи</title>
+<style>
+@font-face{font-family:G;font-weight:400;src:url(../fonts/golos-text-cyrillic-400-normal.woff2)}
+@font-face{font-family:G;font-weight:600;src:url(../fonts/golos-text-cyrillic-600-normal.woff2)}
+@font-face{font-family:G;font-weight:700;src:url(../fonts/golos-text-cyrillic-700-normal.woff2)}
+:root{--bg:#F4F8FD;--card:#FFFFFF;--card2:#EEF4FE;--ink:#14213D;--mut:#6B7A99;--line:#E3EAF5;--acc:#0B5FFF;--acc2:#0048F0;--g:#12A15F;--gL:#DDF6EA;--r:#E5484D;--rL:#FDE3E4;--y:#E8A019;--yL:#FEF1D6;--sh:0 6px 20px rgba(20,40,90,.08)}
+[data-th=dark]{--bg:#081838;--card:#0F2248;--card2:#14295A;--ink:#FFFFFF;--mut:#A9B7D6;--line:#22386B;--gL:#0E3B2C;--rL:#4A1820;--yL:#4A3510;--sh:0 6px 20px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:G,system-ui,sans-serif;background:var(--bg);color:var(--ink);width:393px;padding:14px 14px 100px;-webkit-font-smoothing:antialiased}
+h1{font-size:26px;font-weight:700;margin:4px 2px 12px}
+small{color:var(--mut);font-size:13px}
+.plate{display:inline-flex;align-items:center;gap:5px;border:2px solid #111;border-radius:6px;padding:1px 6px;background:#fff;color:#111;font-weight:700;font-size:13px;letter-spacing:.3px;white-space:nowrap}
+.plate i{font-style:normal;border-right:2px solid #111;padding-right:5px}
+.plate em{font-style:normal;font-size:8px;line-height:1;display:flex;flex-direction:column;align-items:center}
+.plate em:before{content:"";width:12px;height:7px;background:linear-gradient(#1EB4E6 33%,#fff 33% 66%,#1EB53A 66%);border:1px solid #ccc}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.g{background:var(--gL);color:var(--g)}.chip.r{background:var(--rL);color:var(--r)}.chip.y{background:var(--yL);color:var(--y)}.chip.b{background:var(--card2);color:var(--acc)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.seg{display:flex;gap:8px;overflow:hidden;margin:0 0 14px}
+.seg b{padding:9px 14px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-size:14px;white-space:nowrap}
+.seg b.on{background:var(--acc);color:#fff}
+.seg b span{opacity:.7;margin-left:4px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum div{background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--sh)}
+.sum b{display:block;font-size:20px}
+.ic{width:22px;height:22px;vertical-align:-5px}
+.nav{position:fixed;left:12px;right:12px;bottom:12px;width:369px;background:var(--card);border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;justify-content:space-around;padding:9px 4px}
+.nav span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);gap:2px}
+.nav span.on{color:var(--acc);font-weight:700}
+.nav span:before{content:"";width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.25}
+.tag{font-size:11px;color:var(--mut);text-align:center;margin-top:10px}
+
+/* ===== A: катта карточкалар ===== */
+.A .car{background:var(--card);border-radius:24px;box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+.A .ph{position:relative;height:150px;background:radial-gradient(120% 90% at 70% 100%,#3D7BFF 0%,#0B3FB8 55%,#071E5E 100%);display:flex;align-items:flex-end;justify-content:center}
+.A .ph.free{background:radial-gradient(120% 90% at 70% 100%,#4FC98C 0%,#16834F 60%,#0B4A2D 100%)}
+.A .ph.rep{background:radial-gradient(120% 90% at 70% 100%,#9AA6BD 0%,#56627A 60%,#2C3446 100%)}
+.A .ph img{height:132px;filter:drop-shadow(0 12px 10px rgba(0,0,0,.45));margin-bottom:-4px}
+.A .ph .st{position:absolute;left:12px;top:12px}
+.A .ph .pl{position:absolute;right:12px;top:12px}
+.A .bd{padding:12px 14px 14px}
+.A .nm{display:flex;justify-content:space-between;align-items:baseline}
+.A .nm b{font-size:19px}
+.A .dr{display:flex;align-items:center;gap:8px;margin:10px 0}
+.A .dr b{font-size:14.5px}
+.A .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.A .row3 div{background:var(--card2);border-radius:14px;padding:8px 10px}
+.A .row3 b{display:block;font-size:15px}
+.A .bar{height:6px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden}
+.A .bar i{display:block;height:100%;background:var(--g)}
+.A .hero{background:radial-gradient(120% 90% at 70% 100%,#3D7BFF 0%,#0B3FB8 55%,#071E5E 100%);border-radius:28px;padding:16px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.A .hero img{width:100%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.5));margin:4px 0 -6px}
+.A .hero h2{font-size:24px;text-align:center;margin-top:8px}
+.A .hero .c{text-align:center;margin-top:6px}
+.A .hero .top{display:flex;justify-content:space-between;align-items:center}
+.A .drv{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--sh);margin-bottom:12px}
+.A .drv .av{width:44px;height:44px;font-size:15px}
+.A .drv b{font-size:16px}
+.A .drv .r{margin-left:auto;text-align:right}
+.A .st4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.A .st4 div{border-radius:18px;padding:12px;color:#fff}
+.A .st4 b{display:block;font-size:19px;margin-top:2px}
+.A .st4 small{color:rgba(255,255,255,.85)}
+.A .tabs{display:flex;background:var(--card);border-radius:16px;padding:4px;box-shadow:var(--sh);margin-bottom:12px}
+.A .tabs b{flex:1;text-align:center;padding:9px 0;border-radius:12px;font-size:13.5px;color:var(--mut)}
+.A .tabs b.on{background:var(--acc);color:#fff}
+.A .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.A .acts div{background:var(--card);border-radius:16px;padding:10px 4px;text-align:center;font-size:12px;font-weight:600;box-shadow:var(--sh)}
+.A .acts img{width:30px;height:30px;display:block;margin:0 auto 4px}
+.A .list{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:4px 14px}
+.A .list p{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.A .list p:last-child{border:0}
+
+/* ===== B: ихчам банк услуби ===== */
+.B .box{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:4px 12px;margin-bottom:14px}
+.B .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.B .it:last-child{border:0}
+.B .th{width:64px;height:64px;border-radius:18px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.B .th img{width:72px}
+.B .th i{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--card)}
+.B .mid{flex:1;min-width:0}
+.B .mid b{font-size:15.5px;display:block;margin-bottom:3px}
+.B .mid small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.B .rt{text-align:right}
+.B .rt b{display:block;font-size:15px}
+.B .search{background:var(--card);border-radius:16px;padding:12px 14px;color:var(--mut);box-shadow:var(--sh);margin-bottom:12px;font-size:14.5px}
+.B .head{border-radius:26px;overflow:hidden;background:var(--card);box-shadow:var(--sh);margin-bottom:12px}
+.B .head .ph{height:190px;background:linear-gradient(180deg,#DCE8FF,#F4F8FD);display:flex;align-items:center;justify-content:center}
+[data-th=dark] .B .head .ph{background:linear-gradient(180deg,#17306A,#0F2248)}
+.B .head .ph img{width:300px;filter:drop-shadow(0 14px 12px rgba(0,0,0,.3))}
+.B .head .in{padding:12px 16px 16px}
+.B .head h2{font-size:22px;display:flex;justify-content:space-between;align-items:center}
+.B .round{display:flex;justify-content:space-between;margin:14px 2px}
+.B .round div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;width:76px;text-align:center}
+.B .round span{width:56px;height:56px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center}
+.B .round img{width:30px}
+.B .kv{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:4px 16px;margin-bottom:12px}
+.B .kv p{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.B .kv p:last-child{border:0}
+.B .kv h3{font-size:15px;padding:12px 0 2px}
+.B .debt{border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,#E5484D,#B4232A);color:#fff;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.B .debt b{font-size:22px;display:block}
+.B .debt small{color:rgba(255,255,255,.85)}
+.B .debt span{background:#fff;color:#B4232A;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px}
+
+/* ===== C: тўр (2 устун) ва тўқ премиум карточка ===== */
+.C .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.C .t{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden;position:relative}
+.C .t .tp{height:6px}
+.C .t .ph{height:96px;display:flex;align-items:center;justify-content:center;background:var(--card2);margin:8px;border-radius:14px}
+.C .t .ph img{width:150px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
+.C .t .bd{padding:0 10px 10px}
+.C .t .bd b{display:block;font-size:14.5px;margin-bottom:4px}
+.C .t .ln{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:600}
+.C .t .av{width:22px;height:22px;font-size:10px}
+.C .t .mn{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px}
+.C .full{background:#071431;color:#fff;border-radius:28px;overflow:hidden;margin:-14px -14px 12px;padding:16px 16px 18px;border-radius:0 0 28px 28px}
+.C .full .ph{height:200px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(90% 70% at 50% 90%,rgba(59,123,255,.55),transparent 70%)}
+.C .full .ph img{width:330px;filter:drop-shadow(0 18px 14px rgba(0,0,0,.6))}
+.C .full h2{font-size:26px;margin-top:6px}
+.C .full .rw{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.C .full small{color:#A9B7D6}
+.C .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.C .kp div{background:rgba(255,255,255,.08);border-radius:14px;padding:9px 10px}
+.C .kp b{display:block;font-size:15.5px}
+.C .tl{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:12px}
+.C .tl h3{font-size:16px;margin-bottom:6px}
+.C .tl p{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px}
+.C .tl p i{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.C .tl p span{flex:1}
+.C .tl p b{white-space:nowrap}
+.C .btn{display:flex;gap:10px;margin-bottom:12px}
+.C .btn div{flex:1;border-radius:16px;padding:13px;text-align:center;font-weight:700;font-size:14px;color:#fff}
+</style></head><body>
+<div id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search),V=Q.get('v')||'a',S=Q.get('s')||'list',TH=Q.get('th')||'light';
+document.documentElement.dataset.th=TH;
+const I=n=>`../e3d/${n}.webp`,P1='../cars/01B497GD-stk.webp',P2='../cars/car979-stk.webp';
+const C=[
+ {n:'BYD Seagull',p:['01','B 497 GD'],img:P1,st:'r',d:'Бобур Алиев',ini:'БА',ac:'#3D6BFF',day:'350 000',debt:'1 050 000',dd:3,pay:62,km:'132 637'},
+ {n:'BYD Song Plus',p:['01','A 211 AA'],img:P2,st:'r',d:'Нодир Усмонов',ini:'НУ',ac:'#8B5CF6',day:'400 000',debt:'0',dd:0,pay:100,km:'198 608'},
+ {n:'BYD E2',p:['01','A 322 AA'],img:P2,st:'r',d:'Дилшод Собиров',ini:'ДС',ac:'#0EA5A0',day:'300 000',debt:'300 000',dd:1,pay:85,km:'87 410'},
+ {n:'Hongqi EQM5',p:['01','A 433 AA'],img:P2,st:'rep',d:'',ini:'',ac:'',day:'—',debt:'0',dd:0,pay:0,km:'137 452'},
+ {n:'Chery Arrizo 8',p:['01','A 655 AA'],img:P2,st:'free',d:'',ini:'',ac:'',day:'—',debt:'0',dd:0,pay:0,km:'21 040'}];
+const plate=p=>`<span class="plate"><i>${p[0]}</i>${p[1]}<em>UZ</em></span>`;
+const stc=c=>c.st==='free'?'<span class="chip g">● Бўш</span>':c.st==='rep'?'<span class="chip y">🔧 Таъмирда</span>':c.debt!=='0'?`<span class="chip r">● Қарз ${c.dd} кун</span>`:'<span class="chip g">● Тўланган</span>';
+const av=c=>`<span class="av" style="background:${c.ac}">${c.ini}</span>`;
+const nav=`<div class="nav"><span>Бош саҳифа</span><span class="on">Машина</span><span>Ҳайдовчи</span><span>Ҳисобот</span><span>Яна</span></div>`;
+const seg=`<div class="seg"><b class="on">Барчаси<span>5</span></b><b>Ижарада<span>3</span></b><b>Бўш<span>1</span></b><b>Таъмирда<span>1</span></b></div>`;
+let h='';
+if(V==='a'&&S==='list'){h=`<h1>🚗 Машиналар</h1>${seg}`+C.map(c=>`<div class="car"><div class="ph ${c.st==='free'?'free':c.st==='rep'?'rep':''}"><span class="st">${stc(c)}</span><span class="pl">${plate(c.p)}</span><img src="${c.img}"></div><div class="bd"><div class="nm"><b>${c.n}</b><small>🛣 ${c.km} км</small></div>${c.d?`<div class="dr">${av(c)}<b>${c.d}</b><small>· ҳайдовчи</small></div><div class="row3"><div><small>Кунлик</small><b>${c.day}</b></div><div><small>Қарз</small><b style="color:${c.debt==='0'?'var(--g)':'var(--r)'}">${c.debt}</b></div><div><small>Бу ой</small><b>${c.pay}%</b></div></div><div class="bar"><i style="width:${c.pay}%"></i></div>`:`<div class="dr"><small>${c.st==='free'?'Ижарага беришга тайёр':'Устада, ҳайдовчига ҳисобланмайди'}</small></div>`}</div></div>`).join('')}
+if(V==='a'&&S==='card'){const c=C[0];h=`<div class="hero"><div class="top">${stc(c)}${plate(c.p)}</div><img src="${c.img}"><h2>${c.n}</h2><div class="c"><small style="color:#C9D6FF">2023 · Жасмин ранг · 🛣 ${c.km} км</small></div></div>
+<div class="drv"><span class="av" style="background:${c.ac};width:44px;height:44px">${c.ini}</span><div><b>${c.d}</b><br><small>03.11.2026 дан · кунига ${c.day}</small></div><div class="r"><span class="chip r">Қарз ${c.debt}</span></div></div>
+<div class="st4"><div style="background:linear-gradient(135deg,#3D7BFF,#0B3FB8)"><small>Кунлик</small><b>${c.day}</b></div><div style="background:linear-gradient(135deg,#F59E0B,#C2410C)"><small>Залог</small><b>$200</b></div><div style="background:linear-gradient(135deg,#12A15F,#0B6B3F)"><small>Бу ой тушди</small><b>6 300 000</b></div><div style="background:linear-gradient(135deg,#E5484D,#9F1D24)"><small>Жарима</small><b>220 000</b></div></div>
+<div class="acts"><div><img src="${I('1f4b5')}">Пул олиш</div><div><img src="${I('1f511')}">Қайтариш</div><div><img src="${I('1f527')}">Харажат</div><div><img src="${I('1f4c4')}">Шартнома</div></div>
+<div class="tabs"><b class="on">Ижара</b><b>Тўловлар</b><b>Ҳужжатлар</b><b>Календар</b></div>
+<div class="list"><p><span>Ижара муддати</span><b>03.11 — муддатсиз</b></p><p><span>Дам олиш</span><b>ойига 2 кун</b></p><p><span>Суғурта</span><span class="chip g">321 кун</span></p><p><span>Ишончнома</span><span class="chip y">9 кун қолди</span></p></div>`}
+if(V==='b'&&S==='list'){h=`<h1>Машиналар</h1><div class="search">🔍  Машина, рақам ёки ҳайдовчи</div>${seg}<div class="box">`+C.map(c=>`<div class="it"><div class="th"><img src="${c.img}"><i style="background:${c.st==='free'?'var(--g)':c.st==='rep'?'var(--y)':c.debt!=='0'?'var(--r)':'var(--g)'}"></i></div><div class="mid"><b>${c.n}</b>${plate(c.p)}<small>${c.d?'👤 '+c.d+' · '+c.day+'/кун':c.st==='free'?'Бўш · ижарага тайёр':'Таъмирда'}</small></div><div class="rt">${c.d?(c.debt!=='0'?`<b style="color:var(--r)">−${c.debt}</b><small>${c.dd} кун</small>`:`<b style="color:var(--g)">✓</b><small>тўланган</small>`):''}</div></div>`).join('')+`</div>`}
+if(V==='b'&&S==='card'){const c=C[0];h=`<div class="head"><div class="ph"><img src="${c.img}"></div><div class="in"><h2>${c.n} ${stc(c)}</h2><div style="margin-top:8px">${plate(c.p)}</div><small style="display:block;margin-top:8px">${av(c).replace('<span','<span style="width:22px;height:22px;font-size:9px;vertical-align:-6px;background:'+c.ac+'"')} ${c.d} · 03.11.2026 дан</small></div></div>
+<div class="debt"><div><small>Қарз (3 кун)</small><b>${c.debt} сўм</b></div><span>Пул олиш</span></div>
+<div class="round"><div><span><img src="${I('1f4b5')}"></span>Пул олиш</div><div><span><img src="${I('1f4c5')}"></span>Календар</div><div><span><img src="${I('1f527')}"></span>Харажат</div><div><span><img src="${I('1f511')}"></span>Қайтариш</div></div>
+<div class="kv"><h3>Ижара</h3><p><span>Кунлик</span><b>${c.day} сўм</b></p><p><span>Залог</span><b>$200</b></p><p><span>Бу ой тушди</span><b style="color:var(--g)">6 300 000</b></p></div>
+<div class="kv"><h3>Ҳужжатлар</h3><p><span>Суғурта</span><span class="chip g">321 кун</span></p><p><span>Ишончнома</span><span class="chip y">9 кун</span></p><p><span>Жарима</span><span class="chip r">220 000 · 9 кун</span></p></div>`}
+if(V==='c'&&S==='list'){h=`<h1>🚗 Машиналар</h1>${seg}<div class="grid">`+C.map(c=>`<div class="t"><div class="tp" style="background:${c.st==='free'?'var(--g)':c.st==='rep'?'var(--y)':c.debt!=='0'?'var(--r)':'var(--g)'}"></div><div class="ph"><img src="${c.img}"></div><div class="bd"><b>${c.n}</b>${plate(c.p)}${c.d?`<div class="ln">${av(c)}${c.d.split(' ')[0]}</div><div class="mn"><small>Кунлик</small><b>${c.day}</b></div><div class="mn"><small>Қарз</small><b style="color:${c.debt==='0'?'var(--g)':'var(--r)'}">${c.debt==='0'?'йўқ':c.debt}</b></div>`:`<div class="ln">${stc(c)}</div>`}</div></div>`).join('')+`</div>`}
+if(V==='c'&&S==='card'){const c=C[0];h=`<div class="full"><div class="rw">${stc(c)}${plate(c.p)}</div><div class="ph"><img src="${c.img}"></div><h2>${c.n}</h2><div class="rw"><small>👤 ${c.d} · 03.11.2026 дан</small></div><div class="kp"><div><small>Кунлик</small><b>${c.day}</b></div><div><small>Қарз</small><b style="color:#FF8A8E">${c.debt}</b></div><div><small>Пробег</small><b>${c.km}</b></div></div></div>
+<div class="btn"><div style="background:linear-gradient(135deg,#12A15F,#0B6B3F)">💵 Пул олиш</div><div style="background:linear-gradient(135deg,#3D7BFF,#0B3FB8)">🔑 Қайтариш</div></div>
+<div class="tl"><h3>Охирги тўловлар</h3><p><i style="background:var(--g)"></i><span>20.12 · Нақд<br><small>📅 Ёпди: 18 ва 19 декабр</small></span><b style="color:var(--g)">+700 000</b></p><p><i style="background:var(--g)"></i><span>17.12 · Карта<br><small>📅 Ёпди: 17 декабр</small></span><b style="color:var(--g)">+350 000</b></p><p><i style="background:var(--r)"></i><span>14–16 декабр<br><small>тўланмаган кунлар</small></span><b style="color:var(--r)">−1 050 000</b></p></div>
+<div class="tl"><h3>Огоҳлантиришлар</h3><p><i style="background:var(--y)"></i><span>Ишончнома тугайди</span><b>9 кун</b></p><p><i style="background:var(--r)"></i><span>Жарима, 50% билан</span><b>220 000</b></p></div>`}
+document.getElementById('app').className=V.toUpperCase();document.getElementById('app').innerHTML=h+nav+'<div class="tag">Намуна: исм ва суммалар ўйлаб топилган, машина расмлари намуна</div>';
+</script></body></html>
