@@ -672,7 +672,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .k1g .k1v{stroke:#16A34A}.k1y .k1v{stroke:#E5A00D}.k1r .k1v{stroke:#E5484D}
 .k1g.k1ring b,.k1g.k1ga b{color:#16A34A}.k1y.k1ring b,.k1y.k1ga b{color:#C98500}.k1r.k1ring b,.k1r.k1ga b{color:#E5484D}
 .k1ga{text-align:center;padding:8px 4px 10px}.k1ga svg{display:block;width:100%;max-width:84px;margin:0 auto -24px}
-.k1ga b{display:block;font-size:19px;line-height:1.1;position:relative}.k1ga small{display:block;color:var(--mut);font-size:11.5px}.k1ga span{display:block;font-weight:700;font-size:13.5px;margin-top:4px;color:var(--ink)}
+.k1ga b{display:block;font-size:19px;line-height:1.1;position:relative}.k1ga small{display:block;color:var(--mut);font-size:11.5px;overflow-wrap:anywhere}.k1ga span{display:block;font-weight:700;font-size:13.5px;margin-top:4px;color:var(--ink)}
 .k1doc{display:flex;align-items:center;gap:10px;margin:0 0 8px;cursor:default}.k1di{font-size:26px}.k1di .e3d{width:32px;height:32px}.k1dt{flex:1;min-width:0}.k1dt b{display:block;font-size:16px}.k1dt small{color:var(--mut);font-size:13px}
 .k1see{background:#DCFCE7!important;color:#0E7A37!important;border:0!important;border-radius:14px!important;padding:10px 18px!important;font-weight:700;min-height:44px}
 .k1dc{display:flex;flex-direction:column;gap:6px}.k1h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
@@ -3035,7 +3035,7 @@ function cvDash(v, R) {
   } else dep = k1gauge("\u2014", c ? "\u043E\u043B\u0438\u043D\u043C\u0430\u0433\u0430\u043D" : "\u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B", "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", 0, "k1n", c ? 'data-scroll="cvdep"' : 'data-p="zalog"');
   const g = (k, l) => {
     const n = k1n(v, k);
-    return k1gauge(n == null ? "\u2014" : n < 0 ? "\u045E\u0442\u0434\u0438" : String(n), n == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : n < 0 ? -n + " \u043A\u0443\u043D \u043E\u043B\u0434\u0438\u043D" : "\u043A\u0443\u043D", l, n == null ? 0 : n / 365, k1c(n), ed);
+    return k1gauge(n == null ? "\u2014" : n < 0 ? "\u045E\u0442\u0434\u0438" : String(n), n == null ? "\u0439\u045E\u049B" : n < 0 ? -n + " \u043A\u0443\u043D \u043E\u043B\u0434\u0438\u043D" : "\u043A\u0443\u043D", l, n == null ? 0 : n / 365, k1c(n), ed);
   };
   const last = +v.oilLastKm || 0, oil = +v.oilKm > 0 ? +v.oilKm : last > 0 ? last + OIL_STEP : 0, km = +v.mileage > 0 ? vkm(v) : 0, ol = oil && km ? Math.round(oil - km) : null, on = ol == null ? null : ol <= 0 ? "k1r" : ol <= REM_KM ? "k1y" : "k1g";
   const pn = k1n(v, "proxyUntil"), ln = k1n(v, "licenseUntil");
