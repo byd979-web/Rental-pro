@@ -469,9 +469,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await p.click('#nav [data-p="objects"]');await p.waitForTimeout(150);
   let st=await p.evaluate(()=>({page,on:document.querySelector('#nav [data-p="objects"]').classList.contains('on')}));
   ok(st.page==='vehicles'&&st.on,W+': «Объектлар» Авто рўйхатини очади');
-  await p.click('#app .obj-sw [data-p="properties"]');await p.waitForTimeout(150);
+  // v286: «Машиналар» ичидаги Авто/Квартиралар алмаштиргичи олиб ташланди (бош саҳифадагиси қолди)
+  ok(!(await p.$('#app .obj-sw')),W+': «Машиналар» ичида такрор Авто/Квартиралар алмаштиргичи йўқ');
+  await go('properties');
   st=await p.evaluate(()=>({page,on:document.querySelector('#nav [data-p="objects"]').classList.contains('on')}));
-  ok(st.page==='properties'&&st.on,W+': «Квартиралар» тугмаси квартиралар рўйхатини очади');
+  ok(st.page==='properties'&&st.on,W+': квартиралар рўйхати очилади, пастда «Объектлар» белгиланган');
   // 3) Машина карточкаси
   const vid=await p.evaluate(DATA=>{const R=Object.entries(DATA.rentals||{}).find(([,r])=>!r.void&&!r.end&&!r.closed&&DATA.vehicles[r.vehicle]);return R?R[1].vehicle:Object.keys(DATA.vehicles)[0]},DATA);
   await go('vehicles',vid);
