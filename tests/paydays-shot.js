@@ -11,10 +11,10 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   await p.goto(URL);await p.waitForTimeout(1500);
   n=await p.evaluate(([DATA,theme])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));
    document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;
-   const R=Object.entries(D.rentals).find(([,r])=>!r.void&&+r.daily>0&&r.from&&!r.end);
-   if(R){const[rid,r]=R,dl=+r.daily;const d0=calAdd(today,-3),d1=calAdd(today,-1);
-    D.ops.pd1={kind:'in',type:'Ижара',method:'Нақд',rental:rid,vehicle:r.vehicle,date:d0,amount:dl*2,note:''};
-    D.ops.pd2={kind:'in',type:'Ижара',method:'Карта',rental:rid,vehicle:r.vehicle,date:d1,amount:Math.round(dl*1.5),note:''}}
+   const V=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void&&!list('rentals').some(x=>x.vehicle===k&&ropen(x)));const dv=Object.keys(D.drivers).find(k=>!D.drivers[k].void);
+   if(V){D.rentals.pdR={vehicle:V,driver:dv,tenant:(D.drivers[dv]||{}).name||'Ali Valiyev',from:calAdd(today,-5),daily:300000,offDays:0};
+    D.ops.pd1={kind:'in',type:'Ижара',method:'Нақд',rental:'pdR',vehicle:V,date:calAdd(today,-5),amount:600000,note:''};
+    D.ops.pd2={kind:'in',type:'Ижара',method:'Карта',rental:'pdR',vehicle:V,date:calAdd(today,-2),amount:450000,note:''}}
    page='money';ledger=true;render();window.scrollTo(0,0);return [...document.querySelectorAll('#app *')].filter(e=>e.children.length===0&&/📅 Ёпди/.test(e.textContent)).length},[DATA,theme]);
   await p.waitForTimeout(1200);n=await p.evaluate(()=>[...document.querySelectorAll('#app *')].filter(e=>e.children.length===0&&/📅 Ёпди/.test(e.textContent)).length);
   const el=await p.$('text=/📅 Ёпди/');if(el){await el.scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollBy(0,-120));const d=await p.$('details.pay-row:has-text("📅 Ёпди")');if(d)await d.evaluate(x=>x.open=true)}
