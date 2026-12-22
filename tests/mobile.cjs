@@ -23,9 +23,24 @@ const root=path.resolve(__dirname,'..');
   ready=true;pickAt=0;actNew=null;asel=doc=vsel=dsel=sel=q='';page=pg;edit=null;render();scrollTo(0,0);
  },[pg,theme,data]);
  fs.mkdirSync('mobile-previews',{recursive:true});
+ await view('home','light');
+ assert.equal(await p.locator('#nav [data-p="control"]').count(),1);
+ assert(await p.evaluate(()=>+document.querySelector('#bell b').textContent===[...document.querySelectorAll('.nc-summary b')].reduce((a,b)=>a+Number(b.textContent),0)));
+ await p.locator('.nc-summary [data-nc-period="now"]').click({timeout:4000});
+ assert(await p.evaluate(()=>page==='control'&&ncPeriod==='now'));
+ await p.locator('[data-nc-scope="driver"]').click({timeout:4000});
+ assert(await p.evaluate(()=>ncScope==='driver'&&ncPeriod==='all'));
+ await p.locator('#bell').click({timeout:4000});
+ assert(await p.evaluate(()=>page==='control'&&ncScope==='all'));
+ await p.locator('[data-nc-receipts]').click({timeout:4000});
+ assert(await p.locator('#rcp.on').count());
+ await p.locator('#rcx').click({timeout:4000});
+ await p.waitForFunction(()=>!history.state?.ov);
+ await p.locator('[data-goform="calendar:tasks"]').click({timeout:4000});
+ assert(await p.locator('form[data-k="tasks"]').isVisible());
  for(const width of [320,360,390,430]){
   await p.setViewportSize({width,height:844});
-  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar','money','menu']){
+  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar','money','menu','control']){
    await view(pg,theme);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
    const palette=await p.evaluate(()=>{
@@ -40,6 +55,7 @@ const root=path.resolve(__dirname,'..');
    if(pg==='calendar')assert(await p.evaluate(()=>document.querySelector('.cal-box').offsetHeight<650&&document.querySelectorAll('.cal-wk .cal-bar').length===0&&document.querySelectorAll('.cal-d small').length>=28));
    if(pg==='vehicles')assert(await p.locator('.fleet .rp-open').count());
    if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);
+   if(pg==='control')assert(await p.evaluate(()=>[...document.querySelectorAll('.nc-hero button')].length===3&&[...document.querySelectorAll('.nc-hero button')].every(b=>getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(b.querySelector('b')).color==='rgb(255, 255, 255)')),'visible alert counters');
    if(width===390)await p.evaluate(()=>Promise.all([...document.images].filter(i=>i.closest(".fleet")&&i.getBoundingClientRect().left<innerWidth).map(i=>i.decode())));
    if(width===390)await p.screenshot({path:'mobile-previews/'+pg+'-'+theme+'.png'});
   }
@@ -120,6 +136,6 @@ const root=path.resolve(__dirname,'..');
  await p.emulateMedia({reducedMotion:'reduce'});
  assert(await p.evaluate(()=>rpReduce()));
  assert.deepEqual(errors,[]);
- console.log('Mobile: 48 page/theme/width combinations, profile navigation, motion and offline contract passed');
+ console.log('Mobile: 56 page/theme/width combinations, profile navigation, motion and offline contract passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

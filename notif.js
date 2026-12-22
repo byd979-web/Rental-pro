@@ -19,19 +19,42 @@ const money=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const e=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function paint(){
  const p=rows.filter(r=>r.status==='pending');
- bell.classList.toggle('has',p.length>0);bell.querySelector('b').textContent=p.length;
+ if(classic){bell.classList.toggle('has',p.length>0);bell.querySelector('b').textContent=p.length}
+ else if(ready)rpBuild(ncSync);
  $('#rcl').innerHTML=(rows.length?rows.map(r=>`<div class="it ${r.status==='pending'?'p':''}"><b>${e(who(r))}</b> · ${r.amount!=null?money(r.amount)+' сўм':'сумма ўқилмаган'} <span style="float:right">${stt[r.status]||''}</span><small>${e(r.provider||'Чек')} · ${r.paid_date?r.paid_date.split('-').reverse().join('.'):''} ${e(r.paid_time||'')} · юборилди: ${new Date(r.created_at).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.txn?'<br>Тўлов №: '+e(r.txn):''}${r.status==='pending'?'<br>Пулнинг тушганини текшириб, Telegram ботда «Тасдиқлаш» ёки «Рад этиш» тугмасини босинг.':''}</small></div>`).join(''):'<p style="color:var(--mut)">Ҳозирча чек келмаган.</p>')+'<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">Ботни очиш</a></p>';
 }
+let loading=false;
 async function load(){
- const db=window.RPDB;if(!db||!db.sb||!db.uid)return;
- const {data,error}=await db.sb.from('rp_receipts').select('id,contract_id,status,amount,paid_date,paid_time,provider,txn,created_at').order('created_at',{ascending:false}).limit(25);
- if(error||!data)return;
- const had=rows.filter(r=>r.status==='pending').length;rows=data;paint();
+ const db=window.RPDB;if(!db||!db.sb||!db.uid||loading)return;
+ loading=true;
+ const before=JSON.stringify(ncReceipts),status=ncReceiptState;
+ try{
+ const fields='id,contract_id,status,amount,paid_date,paid_time,provider,txn,created_at';
+ const recent=await db.sb.from('rp_receipts').select(fields).order('created_at',{ascending:false}).limit(25);
+ if(recent.error||!recent.data)throw Error('receipts');
+ const pending=[];
+ for(let i=0;;i+=250){
+  const {data,error}=await db.sb.from('rp_receipts').select(fields).eq('status','pending').order('created_at',{ascending:false}).order('id').range(i,i+249);
+  if(error||!data)throw Error('pending');
+  pending.push(...data);
+  if(data.length<250)break
+ }
+ const had=rows.filter(r=>r.status==='pending').length;
+ const unique=new Map(pending.map(r=>[r.id,r]));
+ ncReceipts=[...unique.values()];ncReceiptState='ok';
+ rows=ncReceipts.concat(recent.data.filter(r=>r.status!=='pending'&&!unique.has(r.id)));
+ paint();
  const now=rows.filter(r=>r.status==='pending').length;
  if(now>had&&seen){if(typeof msg==='function')msg('🔔 Янги тўлов чеки келди',true)}
  seen=1;
+ }catch{ncReceiptState='error'}
+ finally{
+  loading=false;
+  if(ready&&!classic&&(status!==ncReceiptState||before!==JSON.stringify(ncReceipts))&&(page==='control'||page==='home'&&!vsel&&!dsel&&!sel)&&!document.activeElement?.closest('form'))render()
+ }
 }
-bell.onclick=()=>{paint();
+bell.onclick=()=>{if(classic)window.ncShowReceipts();else ncOpen()};
+window.ncShowReceipts=()=>{paint();
  const alerts=$('#owner-alerts');alerts.textContent='';
  try{
   const a=ownerDay(),dates=rpDates(rpFleet()).filter(d=>d.n<=30);
