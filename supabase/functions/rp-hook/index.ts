@@ -456,7 +456,7 @@ async function grayParts(g: Gray): Promise<Uint8Array[]> {
   return out;
 }
 // Узун скриншотни бўлакларга бўлиб, ҳар бирини катталаштириб ўқийди. Ишончли ўқилмаса null.
-async function fineTiles(bytes: Uint8Array, gray?: Gray): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
+async function fineTiles(bytes: Uint8Array, gray?: Gray, log?: unknown[]): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
   try {
     const parts: Uint8Array[] = gray ? await grayParts(gray) : [];
     if (!gray) {
@@ -472,11 +472,12 @@ async function fineTiles(bytes: Uint8Array, gray?: Gray): Promise<{ fine: NonNul
       }
     }
     const eng = await Promise.all(["2", "1"].map((e) => Promise.all(parts.map((p) => ocrText(p, gray ? "image/png" : "image/jpeg", e)))));
+    log?.push(parts.map((p) => p.length), eng);
     for (const text of [eng[0].join("\n"), eng[1].join("\n"), eng.flat().join("\n")]) {
       const fine = parseFine(text);
       if (fine && fineSure(fine, today())) return { fine, text };
     }
-  } catch (e) { console.error("fineTiles", e); }
+  } catch (e) { console.error("fineTiles", e); log?.push(String(e)); }
   return null;
 }
 async function enhanceVariants(bytes: Uint8Array): Promise<{ bytes: Uint8Array; mime: string }[]> {
@@ -818,8 +819,8 @@ async function handle(req: Request): Promise<Response> {
         const { data } = await admin.storage.from("rp-files").download(String(b.path || ""));
         if (!data) return Response.json({ error: "file" }, { status: 404 });
         const by = new Uint8Array(await data.arrayBuffer()), pr = await prepForOcr(by, by[0] === 0x89 ? "image/png" : "image/jpeg"), t = await ocrText(pr.bytes, pr.mime, "2"), f = parseFine(t);
-        const r2 = await fineTiles(by, pr.gray);
-        return Response.json({ size: [by.length, pr.bytes.length], looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text } : undefined });
+        const raw: unknown[] = [], r2 = await fineTiles(by, pr.gray, raw);
+        return Response.json({ size: [by.length, pr.bytes.length], looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text, raw } : undefined });
       }
       if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
       return Response.json({ error: "job" }, { status: 400 });
