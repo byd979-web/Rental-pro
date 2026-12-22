@@ -61,6 +61,14 @@ const root=path.resolve(__dirname,'..');
    if(width===390)await p.screenshot({path:'mobile-previews/profile-'+theme+'.png'});
   }
  }
+ await view('vehicles','light');
+ await p.locator('[data-vehicle-tool="more"]').click({timeout:3000});
+ assert(await p.locator('#ow-more').isVisible());
+ await p.locator('[data-vehicle-tool="more"]').click({timeout:3000});
+ assert(!await p.locator('#ow-more').isVisible());
+ const vid=await p.locator('.fleet .rp-open').first().getAttribute('data-vopen');
+ await p.locator('[data-vehicle-tool="cost"]').click({timeout:3000});
+ assert.equal(await p.evaluate(()=>document.querySelector('form[data-k="carex"]').elements.vehicle.value),vid);
  await view('home','light');
  assert.equal(await p.locator('#nav button').count(),5);
  await p.locator('#nav [data-p="money"]').click({timeout:3000});

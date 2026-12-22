@@ -88,7 +88,7 @@ function contractState(c: Doc, paid: number, today: string) {
 async function loadUser(uid: string) {
   const all: { coll: string; id: string; data: Doc }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).range(from, from + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).order("coll").order("id").range(from, from + 999);
     if (error) throw error;
     all.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -240,57 +240,133 @@ async function runDigest() {
   return { sent };
 }
 
-// Сурат ва ҳужжатларни (rp-files) захирага нусхалаш: бир боришда 40 тагача, фақат янгилари.
-async function listFiles(prefix: string, depth = 0): Promise<{ path: string; size: number }[]> {
-  const { data } = await admin.storage.from("rp-files").list(prefix, { limit: 1000 });
-  const out: { path: string; size: number }[] = [];
-  for (const f of data || []) {
-    if (f.id) out.push({ path: `${prefix}/${f.name}`, size: Number(f.metadata?.size || 0) });
-    else if (depth < 3) out.push(...(await listFiles(`${prefix}/${f.name}`, depth + 1)));
+// BACKUP_START — keep the JSON restore format, and a separate financial workbook.
+async function retryBackup<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= 2) throw e;
+      await new Promise(resolve => setTimeout(resolve, 200 * 2 ** i));
+    }
   }
-  return out;
+}
+type StoredFile = { path: string; size: number };
+async function storageFiles(bucket: string, prefix: string, recursive = true, depth = 0): Promise<StoredFile[]> {
+  if (depth > 16) throw Error("storage depth");
+  const out: StoredFile[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const rows = await retryBackup(async () => {
+      const { data, error } = await admin.storage.from(bucket).list(prefix, { limit: 500, offset, sortBy: { column: "name", order: "asc" } });
+      if (error || !data) throw error || Error("list");
+      return data;
+    });
+    for (const f of rows) {
+      const path = prefix + "/" + f.name;
+      if (f.id) out.push({ path, size: Number(f.metadata?.size || 0) });
+      else if (recursive) out.push(...await storageFiles(bucket, path, true, depth + 1));
+    }
+    if (rows.length < 500) return out;
+  }
+}
+async function putBackup(path: string, blob: Blob, verify = true) {
+  const target = admin.storage.from("rp-backups");
+  await retryBackup(async () => {
+    const { error } = await target.upload(path, blob, { upsert: true, contentType: blob.type || "application/octet-stream" });
+    if (error) throw error;
+    if (!verify) return;
+    const { data, error: readError } = await target.download(path);
+    if (readError || !data || data.size !== blob.size) throw Error("size mismatch");
+    const a = new Uint8Array(await data.arrayBuffer()), b = new Uint8Array(await blob.arrayBuffer());
+    if (a.some((x, i) => x !== b[i])) throw Error("readback mismatch");
+  });
 }
 async function backupFiles(uid: string) {
-  const have = new Set((await listBackupFiles(`${uid}/files`)).map((x) => x.path));
-  let n = 0;
-  for (const f of await listFiles(uid)) {
-    if (n >= 40) break;
-    const dest = `${uid}/files/${f.path.slice(uid.length + 1)}`;
-    if (have.has(dest) || f.size > 6e6) continue;
-    const { data: blob } = await admin.storage.from("rp-files").download(f.path);
-    if (!blob) continue;
-    const { error } = await admin.storage.from("rp-backups").upload(dest, blob, { upsert: true });
-    if (!error) n++;
+  const have = new Map((await storageFiles("rp-backups", uid + "/files")).map(x => [x.path, x.size]));
+  const missing = (await storageFiles("rp-files", uid)).map(f => ({
+    ...f, dest: uid + "/files/" + f.path.slice(uid.length + 1)
+  })).filter(f => !f.size || have.get(f.dest) !== f.size);
+  let copied = 0, failed = 0;
+  // Attachments have immutable upload IDs. Bound work per run and report outstanding files.
+  for (const f of missing.slice(0, 40)) {
+    try {
+      const blob = await retryBackup(async () => {
+        const { data, error } = await admin.storage.from("rp-files").download(f.path);
+        if (error || !data || (f.size && f.size !== data.size)) throw Error("file read");
+        return data;
+      });
+      await putBackup(f.dest, blob);
+      copied++;
+    } catch { failed++; }
   }
-  return n;
+  return { copied, failed, pending: missing.length - copied };
 }
-async function listBackupFiles(prefix: string, depth = 0): Promise<{ path: string }[]> {
-  const { data } = await admin.storage.from("rp-backups").list(prefix, { limit: 1000 });
-  const out: { path: string }[] = [];
-  for (const f of data || []) {
-    if (f.id) out.push({ path: `${prefix}/${f.name}` });
-    else if (depth < 3) out.push(...(await listBackupFiles(`${prefix}/${f.name}`, depth + 1)));
+type Snapshot = Awaited<ReturnType<typeof loadUser>>["all"];
+async function financeWorkbook(docs: Snapshot) {
+  const Excel = (await import("npm:exceljs@4.4.0")).default;
+  const book = new Excel.Workbook();
+  const summary = book.addWorksheet("UZS");
+  summary.addRow(["Жадвал", "Ёзувлар (бекор қилинганлар билан)"]);
+  // Explicit fields: never copy auth settings, identity documents, photos or arbitrary metadata to Excel.
+  const fields = "kind type date amount usd usdRate capex void method rental contract property vehicle driver investor from to end daily daily2 daily2From total deposit depositUsd offDays offDates pauses rent monthly price cost sum currency buyPrice buyUsd buyRate buyDate rate meter value reading paid due balance".split(" ");
+  for (const coll of ["ops","contracts","rentals","vehicles","properties","investors","payouts","fines","history","meters","readings","acts"]) {
+    const records = docs.filter(d => d.coll === coll);
+    if (!records.length) continue;
+    const keys = fields.filter(k => records.some(d => d.data?.[k] != null));
+    const sheet = book.addWorksheet("report_" + coll);
+    sheet.addRow(["id", ...keys]);
+    for (const d of records) sheet.addRow([d.id, ...keys.map(k => {
+      const v = d.data?.[k];
+      if (v == null) return null;
+      if (typeof v === "object") return JSON.stringify(v);
+      return typeof v === "number" && Math.abs(v) >= 1e15 ? String(v) : v;
+    })]);
+    summary.addRow([coll, records.length]);
   }
-  return out;
+  const bytes = await book.xlsx.writeBuffer();
+  return new Blob([new Uint8Array(bytes)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 async function runBackup() {
   const today = tashkentToday();
-  let n = 0, files = 0;
-  for (const uid of await activeUserIds()) {
-    const u = await loadUser(uid);
-    const body = JSON.stringify({ app: "rental-pro", version: 1, exported: new Date().toISOString(), docs: u.all });
-    const { error } = await admin.storage.from("rp-backups").upload(`${uid}/${today}.json`, new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json" });
-    if (error) { console.error("backup", error); continue; }
-    n++;
-    try { files += await backupFiles(uid); } catch (e) { console.error("backupFiles", e); }
-    const { data: fl } = await admin.storage.from("rp-backups").list(uid, { limit: 200 });
-    const old = (fl || []).map((f) => f.name).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0, -30);
-    if (old.length) await admin.storage.from("rp-backups").remove(old.map((f) => `${uid}/${f}`));
+  let backed_up = 0, files = 0, incomplete = 0, excel = 0;
+  const ids = await retryBackup(async () => {
+    const { data, error } = await admin.rpc("rp_user_ids");
+    if (error || !Array.isArray(data)) throw Error("backup users");
+    return data as string[];
+  });
+  for (const uid of ids) {
+    const status = { at: new Date().toISOString(), docs: 0, json: false, excel: false, copied: 0, failed: 0, pending: -1 };
+    try {
+      const { all } = await retryBackup(() => loadUser(uid));
+      status.docs = all.length;
+      const body = JSON.stringify({ app: "rental-pro", version: 1, exported: status.at, docs: all });
+      await putBackup(uid + "/" + today + ".json", new Blob([body], { type: "application/json" }));
+      status.json = true;
+      backed_up++;
+      try {
+        await putBackup(uid + "/excel/" + today + ".xlsx", await financeWorkbook(all));
+        status.excel = true;
+        excel++;
+      } catch { console.error("backup workbook failed"); }
+      Object.assign(status, await backupFiles(uid));
+      files += status.copied;
+      if (!status.pending && status.excel && status.docs) {
+        for (const [folder, ext] of [[uid, ".json"], [uid + "/excel", ".xlsx"]]) {
+          const old = (await storageFiles("rp-backups", folder, false)).map(f => f.path)
+            .filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.slice(folder.length + 1, -ext.length)) && p.endsWith(ext)).sort().slice(0, -30);
+          if (old.length) {
+            const { error } = await admin.storage.from("rp-backups").remove(old);
+            if (error) throw error;
+          }
+        }
+      }
+    } catch { status.failed++; console.error("backup incomplete"); }
+    try {
+      await putBackup(uid + "/status/" + status.at.replace(/:/g, "-") + ".json", new Blob([JSON.stringify(status)], { type: "application/json" }));
+    } catch { status.failed++; console.error("backup status unavailable"); }
+    if (!status.json || !status.excel || status.pending || status.failed) incomplete++;
   }
-  return { backed_up: n, files };
+  return { backed_up, files, excel, incomplete };
 }
-
-
+// BACKUP_END
 // ---------- чек расмини ўқиш ва таҳлил ----------
 //PARSE_START
 const MON: Record<string, number> = { "янв": 1, "фев": 2, "мар": 3, "апр": 4, "май": 5, "мая": 5, "июн": 6, "июл": 7, "авг": 8, "сен": 9, "окт": 10, "ноя": 11, "дек": 12, "yan": 1, "fev": 2, "mar": 3, "apr": 4, "may": 5, "avg": 8, "sen": 9, "okt": 10, "noy": 11, "dek": 12 };

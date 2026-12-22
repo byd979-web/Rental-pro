@@ -1040,7 +1040,7 @@ html.ow-on #app .ow .rp-grid button strong{display:block;overflow-wrap:anywhere}
 .ow-item.risk-medium{border-inline-start:4px solid #F59E0B}
 .ow-item.risk-high{border-inline-start:4px solid #EF4444}
 .ow-item.risk-critical{border-inline-start:6px solid #BE123C}
-html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-tool="cost"],#ow-more[hidden]{display:none!important}
+html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-tool="cost"],#ow-more[hidden]{display:none!important}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1148,7 +1148,7 @@ function ownerPayments(){
   const rate=rdaily(x.r),days=rate>0?x.old/rate:0;
   const tier=days>10?'critical':days>5?'high':days>2?'medium':'low';
   const r=x.r,v=D.vehicles[r.vehicle],name=D.drivers[r.driver]?.name||r.tenant||'—';
-  return oBtn('data-goform="vehicles:carpay:'+esc(r.id)+'"', '<span class="ow-row">'+vImg(r.vehicle,'nh-car')+'<span><strong>'+esc(v.name||'Авто')+'</strong>'+esc(v.plate||'')+'<br>'+esc(name)+'</span><b class="ow-'+x.state+'">'+x.label+'</b></span><span class="ow-cash">Тушди '+num(x.paid)+'<b>Қолдиқ '+num(x.left)+'</b></span>'+(x.old?'<span class="ow-old">Аввалги қарз '+num(x.old)+' сўм'+(days?' · ≈ '+(days<0.1?'&lt;0,1':days.toFixed(1).replace('.',','))+' кунлик':'')+'</span>':''),'ow-item'+(x.old?' risk-'+tier:''))
+  return oBtn(document.documentElement.classList.contains('ro')?'data-vopen="'+esc(r.vehicle)+'"':'data-goform="vehicles:carpay:'+esc(r.id)+'"', '<span class="ow-row">'+vImg(r.vehicle,'nh-car')+'<span><strong>'+esc(v.name||'Авто')+'</strong>'+esc(v.plate||'')+'<br>'+esc(name)+'</span><b class="ow-'+x.state+'">'+x.label+'</b></span><span class="ow-cash">Тушди '+num(x.paid)+'<b>Қолдиқ '+num(x.left)+'</b></span>'+(x.old?'<span class="ow-old">Аввалги қарз '+num(x.old)+' сўм'+(days?' · ≈ '+(days<0.1?'&lt;0,1':days.toFixed(1).replace('.',','))+' кунлик':'')+'</span>':''),'ow-item'+(x.old?' risk-'+tier:''))
  };
  return '<div class="ow">'+oHead('Тўловлар')+ownerTotal(a)+'<div class="ow-actions">'+oBtn('data-ledger="1"','Барча операциялар ›')+oBtn('data-goform="money:in"','＋ Кирим','ow-main')+'</div><div class="ow-tabs">'+Object.entries(filters).map(([k,t])=>oBtn('data-owner-day="'+k+'" aria-pressed="'+(k===ownerFilter)+'"',t)).join('')+'</div><h2>Кунлик ижара · '+rows.length+'</h2>'+ (rows.map(item).join('')||empty('Бу гуруҳда ижара йўқ.'))+'</div>'
 }
@@ -2857,8 +2857,23 @@ function find(){
 }
 async function readBackup(file,over){
  let j=JSON.parse(await file.text()),a=[];
- if(Array.isArray(j.docs)){const m={};for(const r of j.docs){if(!r||!r.coll)continue;(m[r.coll]=m[r.coll]||{})[r.id]=r.data}j=m}
- for(const t in D)for(const[id,v]of Object.entries(j[t]||{}))if(/^[\w-]{1,200}$/.test(id)&&v&&typeof v==='object'&&(over?JSON.stringify(D[t][id])!==JSON.stringify(v):!D[t][id]))a.push([t,id,v]);
+ if(!j||typeof j!=='object'||Array.isArray(j))throw Error('Захира формати нотўғри');
+ const safe=id=>typeof id==='string'&&/^[\w-]{1,200}$/.test(id)&&!Object.hasOwn(Object.prototype,id);
+ if(Array.isArray(j.docs)){
+  const m=Object.create(null);
+  for(const r of j.docs){
+   if(!r||!Object.hasOwn(D,r.coll))continue;
+   if(!safe(r.id))throw Error('Ёзув рақами нотўғри');
+   const rows=m[r.coll]??=Object.create(null);
+   if(Object.hasOwn(rows,r.id))throw Error('Захирада такрорий ёзув бор');
+   rows[r.id]=r.data
+  }
+  j=m
+ }
+ for(const t of Object.keys(D))for(const[id,v]of Object.entries(j[t]||{})){
+  if(!safe(id)||!v||typeof v!=='object'||Array.isArray(v))throw Error('Захира ёзуви нотўғри');
+  if(over?JSON.stringify(D[t][id])!==JSON.stringify(v):!Object.hasOwn(D[t],id))a.push([t,id,v])
+ }
  return a;
 }
 
@@ -2899,9 +2914,9 @@ async function exportXlsxPlain(){
 }
 async function readXlsx(file,over){
  const X=await import(XURL),wb=X.read(await file.arrayBuffer()),a=[];
- for(const n of wb.SheetNames){if(!n.startsWith('data_'))continue;const t=n.slice(5);if(!D[t])continue;
+ for(const n of wb.SheetNames){if(!n.startsWith('data_'))continue;const t=n.slice(5);if(!Object.hasOwn(D,t))continue;
   for(const r of X.utils.sheet_to_json(wb.Sheets[n],{defval:undefined})){const id=String(r.id??'');if(!/^[\w-]{1,200}$/.test(id))continue;const v={};
-   for(const k in r){if(k==='id'||r[k]===undefined||r[k]==='')continue;let x=r[k];if(typeof x==='string'&&/^[\[{]/.test(x)){try{x=JSON.parse(x)}catch{}}v[k]=x}
+   for(const k in r){if(Object.hasOwn(Object.prototype,k)||k==='id'||r[k]===undefined||r[k]==='')continue;let x=r[k];if(typeof x==='string'&&/^[\[{]/.test(x)){try{x=JSON.parse(x)}catch{}}v[k]=x}
    if(over?JSON.stringify(D[t][id])!==JSON.stringify(v):!D[t][id])a.push([t,id,v])}}
  return a;
 }
