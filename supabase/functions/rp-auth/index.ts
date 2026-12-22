@@ -25,6 +25,11 @@ function safeEq(a: string, b: string) {
   return r === 0;
 }
 const MAX_AGE = 24 * 3600;
+function checkLoginTime(raw: unknown) {
+  const t = Number(raw);
+  const now = Math.floor(Date.now()/1000);
+  if (!Number.isSafeInteger(t) || t <= 0 || t > now+60 || now-t > MAX_AGE) throw new Error("expired");
+}
 const BOT_USERNAME = "manzul_rentbot";
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 let cachedBot = "";
@@ -45,8 +50,9 @@ async function fromInitData(initData: string, bot: string) {
   const check = [...p.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
   const secret = await hmac(enc.encode("WebAppData"), bot);
   if (!safeEq(hex((await hmac(secret, check)).buffer), hash)) throw new Error("bad_signature");
-  if (Date.now() / 1000 - Number(p.get("auth_date")) > MAX_AGE) throw new Error("expired");
+  checkLoginTime(p.get("auth_date"));
   const u = JSON.parse(p.get("user") || "{}");
+  if (!Number.isSafeInteger(u.id) || u.id <= 0) throw new Error("invalid_user");
   return { id: String(u.id), name: [u.first_name, u.last_name].filter(Boolean).join(" "), username: u.username || "" };
 }
 
@@ -55,7 +61,8 @@ async function fromWidget(w: Record<string, unknown>, bot: string) {
   const check = Object.keys(rest).filter((k) => rest[k] !== undefined && rest[k] !== null).sort().map((k) => `${k}=${rest[k]}`).join("\n");
   const secret = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(bot)));
   if (!safeEq(hex((await hmac(secret, check)).buffer), String(hash || ""))) throw new Error("bad_signature");
-  if (Date.now() / 1000 - Number(rest.auth_date) > MAX_AGE) throw new Error("expired");
+  checkLoginTime(rest.auth_date);
+  if (!Number.isSafeInteger(Number(rest.id)) || Number(rest.id) <= 0) throw new Error("invalid_user");
   return { id: String(rest.id), name: [rest.first_name, rest.last_name].filter(Boolean).join(" "), username: String(rest.username || "") };
 }
 
@@ -106,3 +113,4 @@ Deno.serve(async (req) => {
     return json({ error: known ? m : "server_error" }, known ? 401 : 500);
   }
 });
+

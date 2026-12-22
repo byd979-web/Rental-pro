@@ -88,7 +88,7 @@ function contractState(c: Doc, paid: number, today: string) {
 async function loadUser(uid: string) {
   const all: { coll: string; id: string; data: Doc }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).range(from, from + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).order("coll").order("id").range(from, from + 999);
     if (error) throw error;
     all.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -207,7 +207,8 @@ async function ownerChat(uid: string): Promise<string | null> {
   return v;
 }
 async function activeUserIds(): Promise<string[]> {
-  const { data } = await admin.rpc("rp_user_ids");
+  const { data, error } = await admin.rpc("rp_user_ids");
+  if (error || !Array.isArray(data)) throw new Error("Owner listing unavailable");
   return (data || []) as string[];
 }
 async function runDigest() {
@@ -241,55 +242,23 @@ async function runDigest() {
 }
 
 // Сурат ва ҳужжатларни (rp-files) захирага нусхалаш: бир боришда 40 тагача, фақат янгилари.
-async function listFiles(prefix: string, depth = 0): Promise<{ path: string; size: number }[]> {
-  const { data } = await admin.storage.from("rp-files").list(prefix, { limit: 1000 });
-  const out: { path: string; size: number }[] = [];
-  for (const f of data || []) {
-    if (f.id) out.push({ path: `${prefix}/${f.name}`, size: Number(f.metadata?.size || 0) });
-    else if (depth < 3) out.push(...(await listFiles(`${prefix}/${f.name}`, depth + 1)));
-  }
-  return out;
-}
-async function backupFiles(uid: string) {
-  const have = new Set((await listBackupFiles(`${uid}/files`)).map((x) => x.path));
-  let n = 0;
-  for (const f of await listFiles(uid)) {
-    if (n >= 40) break;
-    const dest = `${uid}/files/${f.path.slice(uid.length + 1)}`;
-    if (have.has(dest) || f.size > 6e6) continue;
-    const { data: blob } = await admin.storage.from("rp-files").download(f.path);
-    if (!blob) continue;
-    const { error } = await admin.storage.from("rp-backups").upload(dest, blob, { upsert: true });
-    if (!error) n++;
-  }
-  return n;
-}
-async function listBackupFiles(prefix: string, depth = 0): Promise<{ path: string }[]> {
-  const { data } = await admin.storage.from("rp-backups").list(prefix, { limit: 1000 });
-  const out: { path: string }[] = [];
-  for (const f of data || []) {
-    if (f.id) out.push({ path: `${prefix}/${f.name}` });
-    else if (depth < 3) out.push(...(await listBackupFiles(`${prefix}/${f.name}`, depth + 1)));
-  }
-  return out;
-}
 async function runBackup() {
+  const { syncOwner } = await import("../_shared/sync.mjs");
   const today = tashkentToday();
-  let n = 0, files = 0;
+  const result = { backed_up: 0, excel: 0, files: 0, failed: 0 };
   for (const uid of await activeUserIds()) {
-    const u = await loadUser(uid);
-    const body = JSON.stringify({ app: "rental-pro", version: 1, exported: new Date().toISOString(), docs: u.all });
-    const { error } = await admin.storage.from("rp-backups").upload(`${uid}/${today}.json`, new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json" });
-    if (error) { console.error("backup", error); continue; }
-    n++;
-    try { files += await backupFiles(uid); } catch (e) { console.error("backupFiles", e); }
-    const { data: fl } = await admin.storage.from("rp-backups").list(uid, { limit: 200 });
-    const old = (fl || []).map((f) => f.name).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0, -30);
-    if (old.length) await admin.storage.from("rp-backups").remove(old.map((f) => `${uid}/${f}`));
+    try {
+      const state = await syncOwner({ uid, today, storage: admin.storage,
+        load: async () => (await loadUser(uid)).all,
+        zip: async () => (await import("npm:jszip@3.10.1")).default });
+      if (state.json) result.backed_up++;
+      if (state.excel) result.excel++;
+      result.files += state.copied;
+      if (!state.json || !state.excel || !state.files || !state.history || state.cleanupError) result.failed++;
+    } catch { result.failed++; }
   }
-  return { backed_up: n, files };
+  return result;
 }
-
 
 // ---------- чек расмини ўқиш ва таҳлил ----------
 //PARSE_START
@@ -1022,7 +991,10 @@ Deno.serve(async (req) => {
       if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
       const { job } = await req.json().catch(() => ({ job: "" }));
       if (job === "digest") return Response.json(await runDigest());
-      if (job === "backup") return Response.json(await runBackup());
+      if (job === "backup") {
+        const result = await runBackup();
+        return Response.json(result, { status: result.failed ? 503 : 200 });
+      }
       if (job === "setup") {
         const secret = await cfg("webhook_secret");
         const a = await tg("setWebhook", { url: FN_URL, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
@@ -1033,7 +1005,8 @@ Deno.serve(async (req) => {
       }
       return Response.json({ error: "job" }, { status: 400 });
     }
-    if (req.headers.get("x-telegram-bot-api-secret-token") !== (await cfg("webhook_secret"))) return new Response("forbidden", { status: 403 });
+    const webhook = await cfg("webhook_secret");
+    if (!webhook || req.headers.get("x-telegram-bot-api-secret-token") !== webhook) return new Response("forbidden", { status: 403 });
     const upd = await req.json();
     if (upd.message) await onMessage(upd.message);
     else if (upd.callback_query) await onCallback(upd.callback_query);

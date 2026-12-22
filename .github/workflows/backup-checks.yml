@@ -1,0 +1,31 @@
+name: Backup isolation
+on:
+  pull_request:
+    paths:
+      - 'supabase/review/backup-readiness.sql'
+      - 'supabase/functions/rp-auth/**'
+      - 'tests/catalog-sandbox.mjs'
+      - 'tests/graphite.mjs'
+      - 'supabase/functions/_shared/*.mjs'
+      - 'supabase/functions/rp-bot/**'
+      - 'tests/sync-owner.mjs'
+      - 'tests/workbook-roundtrip.mjs'
+      - '.github/workflows/backup-checks.yml'
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/catalog-sandbox.mjs
+      - run: node tests/graphite.mjs
+      - run: node tests/sync-owner.mjs
+      - run: npm install --ignore-scripts --no-save --no-audit --no-fund jszip@3.10.1
+      - run: node tests/workbook-roundtrip.mjs
