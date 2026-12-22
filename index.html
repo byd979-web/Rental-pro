@@ -943,6 +943,9 @@ html.authed #app .gx-no,.gx-leg .gx-no{background:var(--card2)!important}html.au
 .gx-p{border-radius:18px!important}.gx-p p{margin:6px 0}.gx-p .plate{zoom:.7;margin-left:6px}
 .gx-tip{color:var(--mut);font-size:14px;text-align:center;margin:4px 0 12px}
 html[data-pg="gantt"] #bell{display:none!important}
+
+/* v280: ранг квадрати кўринмайди */
+.sw{display:none!important}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -2165,7 +2168,8 @@ function carView(){
 }
 const COLORS=[[/қора|qora|черн|chorn|black/i,'#141414'],[/кумуш|kumush|серебр|silver/i,'#c4c8d0'],[/кул|kul|сер|seriy|gr[ae]y/i,'#868b94'],[/(^|[\s(])(оқ|oq)|бел|belyy|white/i,'#f6f6f6'],[/қизил|qizil|красн|krasn|red/i,'#d32f2f'],[/кўк|ko.?k|син|siniy|blue|ҳаворанг|havorang|голуб/i,'#1e63d6'],[/яшил|yashil|зел|zelen|green/i,'#2e8b3d'],[/сариқ|sariq|жёлт|zhelt|yellow/i,'#f2c200'],[/жигар|jigar|коричн|brown/i,'#6d4c41'],[/тўқ сариқ|zarg|оранж|orange/i,'#f57c00'],[/бинафша|binafsha|фиолет/i,'#7b1fa2'],[/пушти|pushti|розов|pink/i,'#ec6fa0']];
 const carColor=c=>{const t=String(c||'');for(const[r,h]of COLORS)if(r.test(t))return h;return''};
-const swatch=v=>{const h=carColor(v.color);return h?`<span class="sw" title="${esc(v.color)}" style="background:${h}"></span>`:''};
+// v280: эгаси сўраганидек номи олдидаги ранг квадрати олиб ташланди (ранги «Ранги:» қаторида ёзилиб туради)
+const swatch=v=>'';
 const ownerShort=v=>String(v.owner||'').trim().split(/\s+/).slice(0,3).join(' ');
 const fdt=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):(d||'');
 const carMeta=v=>(ownerShort(v)?`<p class="own">👤 Эгаси: <b>${esc(ownerShort(v))}</b></p>`:'')+odoLine(v);
