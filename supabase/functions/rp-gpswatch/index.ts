@@ -53,7 +53,17 @@ Deno.serve(async (req) => {
       await setCfg("gps_watch_warned", "1");
       return J({ warned: sent });
     }
-    const me = await owner(req);
+    let me = await owner(req);
+    // синов: cron калити билан фақат dry (ҳеч нарса юборилмайди) — эга номидан хабар матнини кўриш учун
+    if (!me && b?.dry && b?.speed) {
+      const sec = await cfg("cron_secret");
+      if (sec && req.headers.get("x-cron-secret") === sec) {
+        const { data: o } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+        const { data: us } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        const u = (us?.users || []).find((x) => x.email === `tg${o?.tg_id}@users.rentalpro.app`);
+        if (o && u) me = { tg: String(o.tg_id), uid: u.id };
+      }
+    }
     if (!me) return J({ error: "owner_only" }, 403);
     if (b?.beat) {
       const was = (await cfg("gps_watch_warned")) === "1" && (await cfg("gps_watch_on")) === "1";
