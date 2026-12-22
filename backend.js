@@ -59,27 +59,35 @@
   // ---- db: Firestore'га ўхшаш кичик интерфейс, rp_docs жадвали устида ----
   const collOf=p=>String(p).split('/').pop();
   function emit(c){const docs=Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}));(subs[c]||[]).forEach(f=>{try{f({docs})}catch(e){console.error(e)}})}
-  async function loadCollNet(c){let all=[],from=0;
+  async function loadCollNet(c,delta){let all=[],from=0;
     for(;;){const{data,error}=await sb.from('rp_docs').select('id,data').eq('coll',c).order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
-    cache[c]=Object.fromEntries(all.map(r=>[r.id,r.data]))}
+    cache[c]=Object.fromEntries(all.map(r=>[r.id,r.data]));Object.assign(cache[c],delta)}
   // Интернетсиз режим: охирги юкланган маълумот қурилмада сақланади ва фақат кўриш учун очилади
   const snapKey=c=>'rp-snap-'+uid+'-'+c,H=document.documentElement;
-  async function loadColl(c){
-    try{await loadCollNet(c);try{localStorage.setItem(snapKey(c),JSON.stringify(cache[c]))}catch{};H.classList.remove('offline')}
-    catch(e){let s=null;try{s=localStorage.getItem(snapKey(c))}catch{}
+  const loading=new Map(),stale=new Set();
+  function loadColl(c){
+    if(loading.has(c))return loading.get(c).promise;
+    const job={delta:Object.create(null)};
+    loading.set(c,job);
+    job.promise=refresh(c,job.delta).finally(()=>loading.delete(c));
+    return job.promise
+  }
+  async function refresh(c,delta){
+    try{await loadCollNet(c,delta);stale.delete(c);try{localStorage.setItem(snapKey(c),JSON.stringify(cache[c]))}catch{};if(!stale.size)H.classList.remove('offline')}
+    catch(e){stale.add(c);H.classList.add('offline');if(cache[c])return;let s=null;try{s=localStorage.getItem(snapKey(c))}catch{}
       if(s){cache[c]=JSON.parse(s);H.classList.add('offline');return}
       throw e}}
-  addEventListener('online',()=>{H.classList.remove('offline');if(uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
+  addEventListener('online',()=>{if(uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
   addEventListener('offline',()=>H.classList.add('offline'));
   function live(){if(chan)return;
     chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
-      const r=p.new&&p.new.coll?p.new:null;if(!r||!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe()}
+      const r=p.new&&p.new.coll?p.new:null;if(!r)return;if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;if(!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe()}
   addEventListener('visibilitychange',()=>{if(!document.hidden&&uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
   const db={collection:p=>{const c=collOf(p);return{
     doc:id=>({set:async v=>{
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
       const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
-      if(error)throw error;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
+      if(error)throw error;if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
     onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);if(!cache[c]){try{const s=localStorage.getItem(snapKey(c));if(s){cache[c]=JSON.parse(s);emit(c)}}catch{}}loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
   }}};
 

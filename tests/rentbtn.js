@@ -9,8 +9,8 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
   await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');ready=true;page='vehicles';render()},DATA);
-  const top=await p.evaluate(()=>{const t=document.querySelector('#app .k1tiles'),btn=document.querySelector('#app [data-goform="vehicles:rentals"]');return {txt:btn&&btn.textContent.replace(/\s+/g,' ').trim(),first:!!(t&&btn&&t.firstElementChild===btn),vis:!!(btn&&btn.getClientRects().length)}});
-  ok(/Ижарага бериш/.test(top.txt||'')&&top.first&&top.vis,W+': Авто тепасида 🔑 «Ижарага бериш» плиткаси биринчи '+JSON.stringify(top));
+  const top=await p.evaluate(()=>{const t=document.querySelector('#app .ow-tools'),btn=document.querySelector('#app [data-goform="vehicles:rentals"]');return {txt:btn&&btn.textContent.replace(/\s+/g,' ').trim(),first:!!(t&&btn&&t.children.length===6&&t.contains(btn)),vis:!!(btn&&btn.getClientRects().length)}});
+  ok(/Ижарага бериш/.test(top.txt||'')&&top.first&&top.vis,W+': Авто тепасида 🔑 «Ижарага бериш» плиткаси асосий олтита ичида '+JSON.stringify(top));
   await p.click('#app [data-goform="vehicles:rentals"]');await p.waitForTimeout(300);
   const a=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');return {page,open:!!(f&&f.closest('details').open),inView:!!f&&f.getBoundingClientRect().top<innerHeight}});
   ok(a.page==='vehicles'&&a.open&&a.inView,W+': 🔑 босилса «Автомобилни ижарага бериш» формаси очилади');

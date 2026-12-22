@@ -11,6 +11,10 @@ const lease={id:'a',vehicle:'car',driver:'driver',from:'2024-02-28',daily:100000
 D.rentals.a=lease;D.vehicles.car={name:'<car>',plate:'01 A 111 AA'};D.drivers.driver={name:'Test'};
 assert.equal(rtotal(lease),350000);
 assert.throws(()=>rpBuild(()=>{throw Error('interrupted')}),/interrupted/);
+for(const textContent of ['⏰ Квартира · кечиккан тўловлар','📅 Квартира · яқин тўловлар']){
+ const key=hpKey({closest:()=>null,matches:()=>false,dataset:{},textContent});
+ assert(HELP[key]?.[1]);
+}
 assert.equal(rpFrame,null);
 const record={date:'2024-02-28',rental:'a',kind:'in',type:'Автомобиль ижараси',amount:245000};
 D.ops.a=record;assert.equal(rdebt(lease),105000);
@@ -40,5 +44,25 @@ assert.equal(calAdd('2024-02-28',1),'2024-02-29');
 assert(!carLine({...D.vehicles.car,id:'car'},[lease]).includes('<car>'));
 assert(rpTimeline(calObjs(),calItems(),'2024-02-01',29).includes('rp-day'));
 assert(rpOverview(500000,25000,0).includes('rp-summary'));
+const x={id:'day',vehicle:'car',from:'2024-03-01',daily:100000,offDays:0};
+D.rentals={day:x};D.ops={};
+assert.equal(dayItem(x).old,100000);
+D.ops.today={...record,date:today,rental:'day',amount:100000};
+assert.equal(dayItem(x).paid,100000);
+assert.equal(dayItem(x).left,100000);
+assert.equal(dayItem(x).old,0);
+D.ops.today.amount=125000;
+assert.equal(dayItem(x).state,'part');
+assert.equal(dayItem(x).left,75000);
+D.ops.today.amount=250000;
+assert.equal(dayItem(x).left,0);
+assert.equal(dayItem(x).state,'paid');
+x.pauses=[{from:today}];
+assert.equal(ownerDay().due,0);
+assert.equal(rpInGroup(rpFleet()[0],'rent'),false);
+x.from='2024-03-04';
+assert.equal(ownerDay().rows.length,0);
+assert.equal(nhCarData().C.length,0);
+assert(!daily().includes('Пул берди'));
 `,env,{timeout:5000});
 console.log('Graphite UI: UZS allocation, prepayment, pause and timeline passed');

@@ -8,6 +8,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
  const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log((c?'ok ':'FAIL ')+m);if(!c)bad++};
  for(const W of [390,1280]){const p=await b.newPage({viewport:{width:W,height:900}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+  // Full regression coverage for the retained classic dashboard. Compact is exercised in mobile, motion and check.
+  await p.addInitScript(()=>localStorage.setItem('rp-layout','classic'));
   await p.goto(URL);await p.waitForTimeout(1500);
   const go=async(pg,vs)=>p.evaluate(([DATA,pg,vs,PF])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');document.documentElement.classList.remove('ro');window.PROF=JSON.parse(PF);ready=true;doc='';sel='';dsel='';edit=null;fix='';q='';armed='';vsel=vs||'';page=pg;render();scrollTo(0,0)},[DATA,pg,vs||'',PF]);
   // 1) Бош саҳифа: тепаси ва тугмалари
@@ -195,10 +197,10 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
       let f=fill();window.__dbg0={f:!!f};
       if(f){f.requestSubmit();f.requestSubmit();await w(700);r.t9_bir_vaqtda=c2()===1;
        f=fill();if(f){f.requestSubmit();await w(700)}const m1=(document.getElementById('flt')||{}).textContent||'';r.t3_bir_marta=c2()===1&&/аллақачон ёзилган/.test(m1);window.__dbg9={n:c2(),m:m1};
-       f=fill();if(f){f.requestSubmit();await w(700)}r.t3_yana_bossa=c2()===2}else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+       f=fill();if(f){f.requestSubmit();await w(700)}r.t3_dubl_blok=c2()===1}else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_dubl_blok=false}
       for(const o of ops().filter(o=>o.note==='tq-test'))delete D.ops[o.id];calD[k]='';OPEN.cvcal=false;vsel=''}
-     else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
-    }finally{for(const o of ops().filter(o=>/^tq/.test(o.rental||'')))delete D.ops[o.id];for(const[t,i]of ID)delete D[t][i];today=T0;dupOk='';page='home';render()}
+     else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_dubl_blok=false}
+    }finally{for(const o of ops().filter(o=>/^tq/.test(o.rental||'')))delete D.ops[o.id];for(const[t,i]of ID)delete D[t][i];today=T0;page='home';render()}
     return r});
    console.log('MOLIYA '+JSON.stringify(q)+' DBG '+JSON.stringify(await p.evaluate(()=>[window.__dbg0||null,window.__dbg9||null])));for(const[k,v]of Object.entries(q))ok(v,W+': v263 молия тести '+k);}
   // v263б: календарда тўланган кунда сумма кўринади (масалан 300к), кунни босса «💵 Шу кунга тўлади» формаси кунлик нарх билан

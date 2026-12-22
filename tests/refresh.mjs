@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync('backend.js','utf8');
+const events={},state=new Set(),map=new Map();
+let reads=0,liveFn,pending;
+const mock={channel(){return{on(_,o,fn){liveFn=fn;return this},subscribe(){return true}}},from(){return{select(){return this},eq(){return this},order(){return this},range(){reads++;return new Promise(r=>pending=r)},upsert:async()=>({})}}};
+const env={window:{},document:{documentElement:{classList:{add:c=>state.add(c),remove:c=>state.delete(c)}}},localStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},console,addEventListener:(k,f)=>events[k]=f,mock};
+vm.runInNewContext(source.slice(0,source.indexOf('  // ---- файллар:'))+"sb=mock;uid='s';ro=false;window.db=db})();",env);
+const db=env.window.db.collection('ops');
+let docs;
+db.onSnapshot(s=>docs=s.docs.map(d=>d.data().amount));
+events.online();events.visibilitychange();
+assert.equal(reads,1);
+liveFn({new:{coll:'ops',id:'a',data:{amount:111}}});
+await db.doc('b').set({amount:200});
+pending({data:[{id:'a',data:{amount:100}}]});
+const poll=()=>new Promise(r=>setTimeout(r,10));
+await poll();assert.deepEqual([...docs].sort(),[111,200]);
+events.visibilitychange();pending({error:new Error('offline')});await poll();
+assert(state.has('offline'));
+assert.deepEqual([...docs].sort(),[111,200]);
+events.online();pending({data:[{id:'a',data:{amount:150}}]});await poll();
+assert(!state.has('offline'));assert.deepEqual([...docs],[150]);console.log('Refresh coalescing, concurrent write and live delta, offline and reconnect passed')

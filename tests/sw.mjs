@@ -51,6 +51,7 @@ let fail = 0; const t = (c, m) => { console.log((c ? '✓ ' : '✗ FAIL ') + m);
 }
 { // 5. тегилмайдиганлар
   const s = make();
+  t(!(await s.go('other.html', { nav: true })).handled, 'other pages cannot overwrite the app shell');
   t(!(await s.go('mcp-auth.html', { nav: true })).handled, 'mcp-auth.html кэшланмайди');
   t(!(await s.go('index.html', { method: 'POST' })).handled, 'POST сўровлар кэшланмайди');
   const e = { request: { url: 'https://x.supabase.co/rest/v1/rp_docs', method: 'GET', mode: 'cors' }, respondWith: () => { throw 1; }, waitUntil: () => {} };

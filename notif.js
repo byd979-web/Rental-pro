@@ -11,7 +11,7 @@ html.authed #bell{display:grid}#bell b{position:absolute;top:-4px;right:-4px;min
 #rcp .it.p{border-color:#e5a50a;background:color-mix(in srgb,#e5a50a 10%,transparent)}#rcp small{color:var(--mut);display:block;margin-top:3px;line-height:1.45}`;
 document.head.appendChild(css);
 const bell=document.createElement('button');bell.id='bell';bell.type='button';bell.setAttribute('aria-label','Билдиришнома');bell.innerHTML='🔔<b>0</b>';document.body.appendChild(bell);
-const pop=document.createElement('div');pop.id='rcp';pop.innerHTML='<div class="box"><h3><span>🔔 Тўлов чеклари</span><button type="button" id="rcx" style="min-height:36px">✕</button></h3><div id="rcl"></div></div>';document.body.appendChild(pop);
+const pop=document.createElement('div');pop.id='rcp';pop.innerHTML='<div class="box"><h3><span>🔔 Хабарлар</span><button type="button" id="rcx" style="min-height:36px">✕</button></h3><div id="owner-alerts"></div><h4>Тўлов чеклари</h4><div id="rcl"></div></div>';document.body.appendChild(pop);
 let rows=[],seen=0;
 const stt={pending:'⏳ Тасдиқ кутилмоқда',approved:'✅ Тасдиқланган',rejected:'❌ Рад этилган'};
 const who=r=>{const k=String(r.contract_id||'');if(k.startsWith('r:')){const x=(window.D&&D.rentals||{})[k.slice(2)];return x?x.tenant:'Ижарачи'}const c=(window.D&&D.contracts||{})[k];return c?c.tenant:'Ижарачи'};
@@ -31,7 +31,12 @@ async function load(){
  if(now>had&&seen){if(typeof msg==='function')msg('🔔 Янги тўлов чеки келди',true)}
  seen=1;
 }
-bell.onclick=()=>{paint();pop.classList.add('on')};$('#rcx').onclick=()=>pop.classList.remove('on');pop.addEventListener('click',ev=>{if(ev.target===pop)pop.classList.remove('on')});
+bell.onclick=()=>{paint();
+ const alerts=$('#owner-alerts');alerts.textContent='';
+ try{
+  const a=ownerDay(),dates=rpDates(rpFleet()).filter(d=>d.n<=30);
+  alerts.innerHTML='<p>Кунлик авто · бугунги қолдиқ <b>'+money(a.left)+'</b> сўм<br>Аввалги қарз <b>'+money(a.old)+'</b> сўм</p><details><summary>Ўтган ва яқин муддатлар · '+dates.length+'</summary>'+dates.map(d=>'<p>'+e(d.label)+' · '+e(d.name)+' · '+e(d.date)+'</p>').join('')+'</details>'
+ }catch{}pop.classList.add('on')};$('#rcx').onclick=()=>pop.classList.remove('on');pop.addEventListener('click',ev=>{if(ev.target===pop)pop.classList.remove('on')});
 function start(){load();setInterval(()=>{if(!document.hidden)load()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
  try{const db=window.RPDB;db.sb.channel('rp-rcpt').on('postgres_changes',{event:'*',schema:'public',table:'rp_receipts'},load).subscribe()}catch{}}
 document.addEventListener('rp-authed',()=>setTimeout(start,800),{once:true});

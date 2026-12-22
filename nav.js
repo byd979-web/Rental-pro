@@ -1,7 +1,7 @@
 // v250: юқоридаги «Орқага» тугмалари олиб ташланди, қайтиш фақат шу орқали (акт саҳифалари ҳам).
 // «Орқага» тугмаси: телефоннинг орқага тугмаси ва Telegram'нинг ← тугмаси иловадан чиқариб юбормасдан, бир қадам орқага қайтаради.
 (()=>{
- const snap=()=>JSON.stringify({page,doc,sel,vsel,dsel,asel,actNew});
+ const snap=()=>JSON.stringify({page,doc,sel,vsel,dsel,asel,actNew,...(page==='money'&&!classic?{ledger,ownerFilter}:{})});
  const depth=()=>page!=='home'||!!(doc||sel||vsel||dsel||asel||actNew);
  const tgw=window.Telegram&&Telegram.WebApp,BB=tgw&&tgw.BackButton;
  const ovOpen=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov');return !!((a&&a.classList.contains('on'))||(b&&!b.hidden)||document.getElementById('camov'))};
@@ -21,7 +21,7 @@
   if(ovOpen()){ovClose();sync();return}
   const s=e.state&&e.state.s;if(!s)return;
   const o=JSON.parse(s);applying=true;
-  try{({page,doc,sel,vsel,dsel}=o);asel=o.asel||'';actNew=o.actNew||null;edit=null;fix='';last=s;window.render()}finally{applying=false}
+  try{({page,doc,sel,vsel,dsel}=o);asel=o.asel||'';actNew=o.actNew||null;if(page==='money'&&!classic){ledger=!!o.ledger;ownerFilter=o.ownerFilter||'all'}edit=null;fix='';last=s;window.render()}finally{applying=false}
   scrollTo(0,0);sync()});
  new MutationObserver(()=>{
   const now=ovOpen();
