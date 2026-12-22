@@ -1120,8 +1120,8 @@ function rpReveal(from){
  let anim;
  try{
   anim=ghost.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},
-    {transform:'translate('+dx*.22+'px,'+(dy*.22-16)+'px) scale('+(scale*.22+.86)+')',offset:.54},
-    {transform:'none'}],{duration:440,easing:rpEase});
+    {transform:'translate('+dx*.22+'px,'+(dy*.22-28)+'px) scale('+(scale*.22+.89)+')',offset:.54},
+    {transform:'none'}],{duration:440,easing:"cubic-bezier(.28,.55,.28,1)"});
  }catch{ghost.remove();return}
  dest.classList.add('rp-inflight');rpFlight={ghost,dest,anim};
  const finish=()=>{if(rpFlight?.ghost===ghost)rpStopFlight()};

@@ -35,18 +35,25 @@ const root=path.resolve(__dirname,'..');
  });
  const beat=ms=>p.waitForTimeout(ms);
  const tap=sel=>p.locator(sel).first().click({timeout:3500});
- const flight=async()=>{
-  await p.waitForFunction(()=>document.querySelector('img.rp-flight')?.getAnimations().length,null,{timeout:1800});
-  const moving=await p.evaluate(async()=>{
-   const ghost=document.querySelector('img.rp-flight');
-   if(!ghost)return false;
-   const a=ghost.getBoundingClientRect();
-   await new Promise(r=>setTimeout(r,90));
-   const b=ghost.getBoundingClientRect();
-   return Math.abs(a.y-b.y)+Math.abs(a.width-b.width)>2;
+ const flight=async action=>{
+  await p.evaluate(()=>{
+   window.samples=[];
+   const start=performance.now();
+   requestAnimationFrame(function track(){
+    const ghost=document.querySelector('img.rp-flight');
+    if(ghost){
+     const {x,y,width}=ghost.getBoundingClientRect();
+     samples.push([x,y,width]);
+    }
+    if(performance.now()-start<1550)requestAnimationFrame(track);
+   });
   });
-  assert(moving,'photo actually changes position or size');
-  await beat(900);
+  await action();
+  await beat(1050);
+  const samples=await p.evaluate(()=>window.samples);
+  const spans=[0,1,2].map(i=>samples.map(r=>r[i])).map(v=>Math.max(...v)-Math.min(...v));
+  console.log('photo frame count, movement',samples.length,spans);
+  assert(samples.length>=3&&Math.max(...spans)>12,'photo actually changes position or size');
   assert.equal(await p.locator('.rp-flight,.rp-inflight').count(),0);
  };
  await beat(780);
@@ -58,8 +65,8 @@ const root=path.resolve(__dirname,'..');
  await tap('.rp-links [data-p="vehicles"]');
  await p.locator('.fleet .rp-open img').first().evaluate(img=>img.decode());
  await beat(900);
- await tap('.fleet .rp-open');await flight();
- await p.goBack();await flight();
+ await flight(()=>tap('.fleet .rp-open'));
+ await flight(()=>p.goBack());
  await tap('.fleet .rp-avatar');
  await p.waitForFunction(()=>document.querySelector('.dhero')?.getAnimations().some(a=>a.effect.getTiming().duration===410),null,{timeout:1800});
  await beat(980);
