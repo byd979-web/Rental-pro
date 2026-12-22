@@ -1041,6 +1041,8 @@ html.ow-on #app .ow .rp-grid button strong{display:block;overflow-wrap:anywhere}
 .ow-item.risk-high{border-inline-start:4px solid #EF4444}
 .ow-item.risk-critical{border-inline-start:6px solid #BE123C}
 html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-tool="cost"],#ow-more[hidden]{display:none!important}
+.ow-call{display:flex;gap:8px;margin:-4px 0 12px;padding:0 4px}.ow-call a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ow-call .ow-tel{background:var(--rp-accent,#00694E);border-color:transparent;color:#fff}.ow-call-no{margin:-4px 0 12px;padding:0 6px;color:var(--mut)}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1148,10 +1150,14 @@ function ownerPayments(){
   const rate=rdaily(x.r),days=rate>0?x.old/rate:0;
   const tier=days>10?'critical':days>5?'high':days>2?'medium':'low';
   const r=x.r,v=D.vehicles[r.vehicle],name=D.drivers[r.driver]?.name||r.tenant||'—';
-  return oBtn(document.documentElement.classList.contains('ro')?'data-vopen="'+esc(r.vehicle)+'"':'data-goform="vehicles:carpay:'+esc(r.id)+'"', '<span class="ow-row">'+vImg(r.vehicle,'nh-car')+'<span><strong>'+esc(v.name||'Авто')+'</strong>'+esc(v.plate||'')+'<br>'+esc(name)+'</span><b class="ow-'+x.state+'">'+x.label+'</b></span><span class="ow-cash">Тушди '+num(x.paid)+'<b>Қолдиқ '+num(x.left)+'</b></span>'+(x.old?'<span class="ow-old">Аввалги қарз '+num(x.old)+' сўм'+(days?' · ≈ '+(days<0.1?'&lt;0,1':days.toFixed(1).replace('.',','))+' кунлик':'')+'</span>':''),'ow-item'+(x.old?' risk-'+tier:''))
+  return oBtn(document.documentElement.classList.contains('ro')?'data-vopen="'+esc(r.vehicle)+'"':'data-goform="vehicles:carpay:'+esc(r.id)+'"', '<span class="ow-row">'+vImg(r.vehicle,'nh-car')+'<span><strong>'+esc(v.name||'Авто')+'</strong>'+esc(v.plate||'')+'<br>'+esc(name)+'</span><b class="ow-'+x.state+'">'+x.label+'</b></span><span class="ow-cash">Тушди '+num(x.paid)+'<b>Қолдиқ '+num(x.left)+'</b></span>'+(x.old?'<span class="ow-old">Аввалги қарз '+num(x.old)+' сўм'+(days?' · ≈ '+(days<0.1?'&lt;0,1':days.toFixed(1).replace('.',','))+' кунлик':'')+'</span>':''),'ow-item'+(x.old?' risk-'+tier:''))+owCall(x)
  };
  return '<div class="ow">'+oHead('Тўловлар')+ownerTotal(a)+'<div class="ow-actions">'+oBtn('data-ledger="1"','Барча операциялар ›')+oBtn('data-goform="money:in"','＋ Кирим','ow-main')+'</div><div class="ow-tabs">'+Object.entries(filters).map(([k,t])=>oBtn('data-owner-day="'+k+'" aria-pressed="'+(k===ownerFilter)+'"',t)).join('')+'</div><h2>Кунлик ижара · '+rows.length+'</h2>'+ (rows.map(item).join('')||empty('Бу гуруҳда ижара йўқ.'))+'</div>'
 }
+// v287: тўламаганлар ёнида тез алоқа: 📞 қўнғироқ ва Telegram (телефон рақами бўлса)
+function owPhone(r){const d=D.drivers[r.driver]||{};let p=String(d.phone||r.phone||'').replace(/[^\d]/g,'');if(p.length===9)p='998'+p;return p.length>=11?p:''}
+function owCall(x){if(!x.left&&!x.old)return '';const p=owPhone(x.r);if(!p)return '<div class="ow-call ow-call-no"><small>📵 Телефон рақами йўқ</small></div>';
+ return '<div class="ow-call"><a class="ow-tel" href="tel:+'+p+'">📞 Қўнғироқ</a><a class="ow-tg" href="https://t.me/+'+p+'" target="_blank" rel="noopener">✈️ Telegram</a></div>'}
 function ownerMenu(){
  const group=(title,keys)=>'<h2>'+title+'</h2><div class="grid">'+keys.map(k=>oLink(k,({investors:'Инвесторлар',hs_soon:'Квартира · яқин тўловлар',hs_late:'Квартира · кечикканлар',hs_rem:'Яқин воқеалар',btns:'Тугмаларим'})[k])).join('')+'</div>';
  return '<div class="ow"><h1>Яна</h1>'+group('Ижара ва назорат',['properties','contracts','calendar','debts','remind','fines','files','find','utility','faces'])+
