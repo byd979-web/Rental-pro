@@ -25,7 +25,7 @@ const root=path.resolve(__dirname,'..');
  fs.mkdirSync('mobile-previews',{recursive:true});
  for(const width of [320,360,390,430]){
   await p.setViewportSize({width,height:844});
-  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar']){
+  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar','money','menu']){
    await view(pg,theme);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
    const palette=await p.evaluate(()=>{
@@ -61,6 +61,17 @@ const root=path.resolve(__dirname,'..');
    if(width===390)await p.screenshot({path:'mobile-previews/profile-'+theme+'.png'});
   }
  }
+ await view('home','light');
+ assert.equal(await p.locator('#nav button').count(),5);
+ await p.locator('#nav [data-p="money"]').click({timeout:3000});
+ assert(await p.locator('[data-ledger]').count());
+ await p.locator('[data-ledger]').click({timeout:3000});
+ assert(await p.locator('.pay-acts').count());
+ await view('menu','light');
+ await p.locator('[data-layout]').click({timeout:3000});
+ assert(await p.evaluate(()=>classic));
+ await p.locator('[data-layout]').click({timeout:3000});
+ assert(await p.evaluate(()=>!classic));
  await view('vehicles','light');
  await p.locator('.fleet .rp-avatar').first().click({timeout:4000});
  assert(await p.locator('.dhero').count());
@@ -101,6 +112,6 @@ const root=path.resolve(__dirname,'..');
  await p.emulateMedia({reducedMotion:'reduce'});
  assert(await p.evaluate(()=>rpReduce()));
  assert.deepEqual(errors,[]);
- console.log('Mobile: 32 page/theme/width combinations, profile navigation, motion and offline contract passed');
+ console.log('Mobile: 48 page/theme/width combinations, profile navigation, motion and offline contract passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

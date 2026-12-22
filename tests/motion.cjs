@@ -63,7 +63,7 @@ const root=path.resolve(__dirname,'..');
  await beat(650);
  await p.goBack();await beat(600);
  await tap('[data-hmv="all"]');await beat(760);
- await tap('.rp-links [data-p="vehicles"]');
+ await tap('#nav [data-p="vehicles"]');
  await p.locator('.fleet .rp-open img').first().evaluate(img=>img.decode());
  await beat(900);
  await flight(()=>tap('.fleet .rp-open'));
