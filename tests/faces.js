@@ -20,7 +20,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
     t1:{link:'d:'+ds[0],kind:'Гувоҳнома',name:'g.jpg',asset:'fxlic',side:'front',ts:5},t2:{link:'d:'+ds[0],kind:'Гувоҳнома (орқа)',name:'o.jpg',asset:'fxback',side:'back',ts:4},
     t3:{link:'d:'+ds[1],kind:'Паспорт',name:'p.jpg',asset:'fxrot',side:'mrz',ts:3},t4:{link:'d:'+ds[1],kind:'Фото',name:'f.jpg',asset:'fxold',ts:2},
     t5:{link:'d:'+ds[2],kind:'Бошқа',name:'b.jpg',asset:'fxback',ts:1},t6:{link:'d:'+ds[2],kind:'Шартнома',name:'s.pdf',asset:'fxpdf',ts:1},t7:{link:'d:'+ds[3],kind:'Паспорт',name:'u.jpg',asset:'fxup',side:'mrz',ts:1}};
-   window.assetData=async id=>ASSET[id]||'';window.B=a=>ASSET[a]||'';window.__up=[];window.claude={use:async()=>({upload:async bl=>{const id='up'+(window.__up.length+1);window.__up.push({id,size:bl.size,type:bl.type});return{id}}})};
+   window.assetData=async id=>ASSET[id]||'';window.B=a=>ASSET[a]||'';window.__up=[];window.claude={use:async()=>({upload:async bl=>{const id='up'+(window.__up.length+1);window.__up.push({id,size:bl.size,type:bl.type});ASSET[id]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)});return{id}}})};
    window.__saved=[];window.save=async(t,id,v)=>{window.__saved.push({t,id,v});D[t][id]=v};
    document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;page='menu';render();
    return ds},[DATA,ASSET,theme]);
@@ -58,6 +58,9 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
    const sv=window.__saved.map(s=>({link:s.v.link,kind:s.v.kind,from:s.v.fixedFrom,turned:s.v.turned}));
    const ph=fileList('d:tfc5').filter(x=>x.kind==='Фото')[0];const again=(dPicI({id:'tfc5'}),fcoQ.length);return{sv,top:ph&&ph.fixedFrom,again}},ids);
   console.log('AUTO',JSON.stringify(fx));
+  await p.evaluate(()=>{page='drivers';dsel='tfc5';render()});await p.waitForTimeout(800);
+  ok(await p.evaluate(()=>!document.querySelector('[data-dphrot]')),theme+': профилда «↻ Айлантириш» йўқ');
+  await p.screenshot({path:path.join(ROOT,'shots',`faces-3-profile-${theme}-w${W}.png`)});
   ok(fx.sv.length===1&&fx.sv[0].link==='d:tfc5'&&fx.sv[0].from==='fxupface'&&fx.sv[0].turned===180,theme+': тескари профил расми ўзи тик қилинди');
   ok(!fx.sv.some(s=>s.from==='fxold'),theme+': тўғри расмга тегилмади');
   ok(fx.top==='fxupface'&&fx.again===0,theme+': янги расм профилда, қайта текширилмайди');
