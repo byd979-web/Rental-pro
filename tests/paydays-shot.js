@@ -11,8 +11,12 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   await p.goto(URL);await p.waitForTimeout(1500);
   n=await p.evaluate(([DATA,theme])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));
    document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;
+   const R=Object.entries(D.rentals).find(([,r])=>!r.void&&+r.daily>0&&r.from&&!r.end);
+   if(R){const[rid,r]=R,dl=+r.daily;const d0=calAdd(today,-3),d1=calAdd(today,-1);
+    D.ops.pd1={kind:'in',type:'Ижара',method:'Нақд',rental:rid,vehicle:r.vehicle,date:d0,amount:dl*2,note:''};
+    D.ops.pd2={kind:'in',type:'Ижара',method:'Карта',rental:rid,vehicle:r.vehicle,date:d1,amount:Math.round(dl*1.5),note:''}}
    page='money';ledger=true;render();window.scrollTo(0,0);return [...document.querySelectorAll('#app *')].filter(e=>e.children.length===0&&/📅 Ёпди/.test(e.textContent)).length},[DATA,theme]);
-  await p.waitForTimeout(500);
+  await p.waitForTimeout(1200);n=await p.evaluate(()=>[...document.querySelectorAll('#app *')].filter(e=>e.children.length===0&&/📅 Ёпди/.test(e.textContent)).length);
   const el=await p.$('text=/📅 Ёпди/');if(el){await el.scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollBy(0,-260))}
   await p.waitForTimeout(300);
   await p.screenshot({path:path.join(ROOT,'shots',`paydays-${theme}-w393.png`)});console.log('PAYDAYS',theme,'rows with Ёпди:',n);await p.close()}
