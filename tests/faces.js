@@ -6,7 +6,7 @@ const ROOT=path.resolve(__dirname,'..');const DATA=JSON.parse(JSON.stringify(req
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.wasm':'application/wasm','.webp':'image/webp','.tflite':'application/octet-stream'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 const b64=f=>'data:image/jpeg;base64,'+fs.readFileSync(path.join(ROOT,'tests/fixtures',f)).toString('base64');
-const ASSET={fxlic:b64('faces/lic.jpg'),fxback:b64('faces/back.jpg'),fxrot:b64('faces/pass_rot.jpg'),fxold:b64('portrait.jpg'),fxup:b64('faces/up.jpg')};
+const ASSET={fxlic:b64('faces/lic.jpg'),fxback:b64('faces/back.jpg'),fxrot:b64('faces/pass_rot.jpg'),fxold:b64('portrait.jpg'),fxup:b64('faces/up.jpg'),fxupface:b64('faces/upface.jpg')};
 let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;fs.mkdirSync(path.join(ROOT,'shots'),{recursive:true});
  const b=await chromium.launch();const W=+process.env.W||393;
@@ -50,5 +50,16 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   const B0=JSON.parse(before);ok(Object.keys(B0).every(k=>JSON.stringify(B0[k])===JSON.stringify(s.docs[k])),theme+': эски ҳужжатлар ўзгармади, ўчмади');
   ok(s.up.every(u=>u.type==='image/jpeg'&&u.size>5000),theme+': расм JPG бўлиб юкланди');
   await p.screenshot({path:path.join(ROOT,'shots',`faces-2-saved-${theme}-w${W}.png`),fullPage:true});
+  // v284: профилдаги тескари расм ўзи тик бўлади, тўғриси тегилмайди
+  const fx=await p.evaluate(async ids=>{window.FCO_TEST=true;window.__saved=[];D.drivers.tfc5={name:'Malika Yusupova',phone:'—'};
+   D.documents.t8={link:'d:tfc5',kind:'Фото',name:'yuz_x.jpg',asset:'fxupface',ts:9e15};D.documents.t9={link:'d:'+ids[2],kind:'Фото',name:'f2.jpg',asset:'fxold',ts:9e15};
+   try{localStorage.clear()}catch{}dPicI({id:'tfc5'});dPicI({id:ids[2]});
+   for(let i=0;i<80&&(fcoBusy||fcoQ.length||!window.__saved.length);i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,1500));
+   const sv=window.__saved.map(s=>({link:s.v.link,kind:s.v.kind,from:s.v.fixedFrom,turned:s.v.turned}));
+   const ph=fileList('d:tfc5').filter(x=>x.kind==='Фото')[0];const again=(dPicI({id:'tfc5'}),fcoQ.length);return{sv,top:ph&&ph.fixedFrom,again}},ids);
+  console.log('AUTO',JSON.stringify(fx));
+  ok(fx.sv.length===1&&fx.sv[0].link==='d:tfc5'&&fx.sv[0].from==='fxupface'&&fx.sv[0].turned===180,theme+': тескари профил расми ўзи тик қилинди');
+  ok(!fx.sv.some(s=>s.from==='fxold'),theme+': тўғри расмга тегилмади');
+  ok(fx.top==='fxupface'&&fx.again===0,theme+': янги расм профилда, қайта текширилмайди');
   await p.close()}
  await b.close();srv.close();console.log(fail?'FACES FAIL '+fail:'FACES OK');process.exit(fail?1:0)})();

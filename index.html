@@ -2254,13 +2254,7 @@ function carCard(v,R){
 }
 const dphoto=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<section class="dph">${ph?`<button type="button" class="dph-go" data-dopen="${esc(id)}">${STK[ph.asset]?`<img class="dphoto stk" src="${STK[ph.asset]}" alt="" data-zoom="${ph.asset}">`:(stkWant(ph.asset),`<img class="dphoto" src="${B(ph.asset)}" alt="">`)}</button>`:'<div class="dphoto ph">👤</div>'}</section>`};
 // v244: ҳайдовчи расмини алмаштириш тугмалари «Ҳужжатлар» бўлимида
-const dphUp=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<div class="dph-up"><b>👤 Ҳайдовчи расми</b><div class="carbtn">${upBtn('d:'+id,ph?'🖼 Алмаштириш':'🖼 Юклаш','Фото')}${ph?`<button type="button" class="up sm" data-dphrot="${esc(id)}">↻ Айлантириш</button>`:''}</div></div>`};
-// v282: ҳайдовчи расмини 90° айлантириш. Янги «Фото» бўлиб сақланади, эскиси ўчмайди.
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-dphrot]');if(!b||b.disabled)return;const id=b.dataset.dphrot,ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(!ph)return;b.disabled=true;msg('Расм айлантирилмоқда…',true);
- try{const src=await window.assetData(ph.asset);if(!src)throw new Error('no');const im=await stkImg(src),w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=h;c.height=w;const x=c.getContext('2d');x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),assets=await window.claude?.use('assets');if(!blob||!assets)throw new Error('no');const a=await assets.upload(blob);
-  await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now()});msg('Расм айлантирилди.',true)}
- catch(er){console.warn('rot',er);msg('Айлантириб бўлмади. Қайта босинг.')}finally{b.disabled=false}});
+const dphUp=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<div class="dph-up"><b>👤 Ҳайдовчи расми</b><div class="carbtn">${upBtn('d:'+id,ph?'🖼 Алмаштириш':'🖼 Юклаш','Фото')}</div></div>`};
 // v244: тепадаги блокда муддатли ҳужжатлар, ҳар бирида «N кун қолди»
 const dhDocs=id=>{const bl=drvBlack({...D.drivers[id],id}),a=[...fineChips('d',id)].slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n);return a.length||bl?`<div class="rm-chips dh-docs">${bl?'<span class="rm-chip r">⛔ Қора рўйхат</span>':''}${a.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.fine?x.t:x.n<0?'ўтди · '+(-x.n)+' кун':x.n===0?'бугун тугайди':x.n+' кун қолди')}</span>`).join('')}</div>`:''};
 const fileList=link=>list('documents').filter(d=>!d.void&&d.link===link&&/^[\w-]+$/.test(d.asset)).sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -2354,6 +2348,22 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.fcall){const all=Object.values(FC.res).every(r=>r.on);Object.values(FC.res).forEach(r=>r.on=!all);render();return}
  if(t.dataset.fcrot){const r=FC.res[t.dataset.fcrot];if(r&&r.c){FC.res[t.dataset.fcrot]={...fcTurn(r),on:true};render()}return}
  const r=FC.res[t.dataset.fcon];if(r){r.on=!r.on;render()}});
+// v284: профил расми тескари ёки ёнбош турса, илова ўзи тик қилиб қўяди. Юз 4 томондан текширилади;
+// бошқа томонда юз аниқ кўринса, расм бурилиб янги «Фото» бўлиб сақланади (эскиси ўчмайди). Ҳар расм бир марта текширилади.
+const FCO={},fcoQ=[];let fcoBusy=false;
+const fcoSeen=a=>{try{return localStorage.getItem('fco:'+a)}catch{return null}},fcoMark=(a,v)=>{try{localStorage.setItem('fco:'+a,v)}catch{}};
+function fcoWant(id,ph){if(!ph||FCO[ph.asset]||!window.assetData||(navigator.webdriver&&!window.FCO_TEST)||fcoSeen(ph.asset)||list('documents').some(x=>!x.void&&x.fixedFrom===ph.asset))return;FCO[ph.asset]=1;fcoQ.push([id,ph]);setTimeout(fcoRun,2500)}
+async function fcoRun(){if(fcoBusy)return;fcoBusy=true;try{while(fcoQ.length){const[id,ph]=fcoQ.shift();try{await fcoFix(id,ph)}catch(e){console.warn('fco',e)}}}finally{fcoBusy=false}}
+async function fcoFix(id,ph){const src=await window.assetData(ph.asset);if(!src)return;const img=await stkImg(src),det=await fcModel(),sc={};
+ for(const deg of[0,90,180,270]){const d=fcFind(det,fcRot(img,deg));sc[deg]=d?d.s:0;await new Promise(r=>setTimeout(r,0))}
+ let best=0;for(const deg of[90,180,270])if(sc[deg]>sc[best]+.05)best=deg;
+ if(best===0||sc[best]<.75){fcoMark(ph.asset,'ok');return}
+ const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,sw=best%180!==0,c=document.createElement('canvas');c.width=sw?H0:W0;c.height=sw?W0:H0;
+ const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(best*Math.PI/180);x.drawImage(img,-W0/2,-H0/2);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),assets=await window.claude?.use('assets');if(!blob||!assets)return;
+ const cur=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(!cur||cur.asset!==ph.asset||list('documents').some(x=>!x.void&&x.fixedFrom===ph.asset)){fcoMark(ph.asset,'ok');return}
+ const a=await assets.upload(blob);await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now(),fixedFrom:ph.asset,turned:best});fcoMark(ph.asset,'fixed');
+ if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()}
 function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.keys(FC.res).sort((a,b)=>String((D.drivers[a]||{}).name).localeCompare(String((D.drivers[b]||{}).name)));
  const on=R.filter(i=>FC.res[i].on).length,cur=id=>{const i=dPicI({id});return i?`<img class="fc-old" src="${i.src}" alt="">`:''};
  const head=`<h1>👤 Ҳужжатдан юз расми</h1><p class="muted">Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни топиб, энг тиниғини кесиб оламан. Рақамлар ва ёзувлар кирмайди. Ҳаммаси телефонингизнинг ўзида бўлади, ҳужжатлар ўзгармайди.</p>`;
@@ -2364,7 +2374,7 @@ function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.key
  const act=!FC.busy&&R.length?`<p class="fc-act"><button type="button" class="p" data-fcsave="1"${on?'':' disabled'}>💾 Сақлаш (${on})</button> <button type="button" data-fcall="1">${on===R.length?'✕ Ҳеч бирини':'✓ Ҳаммасини танлаш'}</button> <button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:!FC.busy?`<p><button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:'';
  return head+bar+act+grid+tail}
 // v191: расм маълумоти битта жойда (эски HTML ва React экрани бир хил расм олади)
-const dPicI=d=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return{src:STK[ph.asset],stk:1,zoom:ph.asset};if(ph)stkWant(ph.asset);return ph?{src:B(ph.asset)}:null};
+const dPicI=d=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph)fcoWant(d.id,ph);if(ph&&STK[ph.asset])return{src:STK[ph.asset],stk:1,zoom:ph.asset};if(ph)stkWant(ph.asset);return ph?{src:B(ph.asset)}:null};
 const dIni=d=>String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const dImg=(d,cls)=>{const i=dPicI(d);if(i&&i.stk)return `<img class="${cls} stk" src="${i.src}" alt="" data-zoom="${i.zoom}">`;const ph=!i?null:fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return i?`<img class="${cls}" src="${i.src}" alt=""${ph?` data-zoom="${esc(ph.asset)}"`:''}>`:`<span class="${cls} drv-ini">${esc(dIni(d))}</span>`};
 // v253: чиройли кўрсатиш расми (Figma'да чизилган, ҳақиқий рақам билан). Ҳақиқий расмлар ўчмайди, «Ҳужжатлар»да туради.
