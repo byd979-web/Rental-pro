@@ -197,9 +197,9 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
       let f=fill();window.__dbg0={f:!!f};
       if(f){f.requestSubmit();f.requestSubmit();await w(700);r.t9_bir_vaqtda=c2()===1;
        f=fill();if(f){f.requestSubmit();await w(700)}const m1=(document.getElementById('flt')||{}).textContent||'';r.t3_bir_marta=c2()===1&&/аллақачон ёзилган/.test(m1);window.__dbg9={n:c2(),m:m1};
-       f=fill();if(f){f.requestSubmit();await w(700)}r.t3_yana_bossa=c2()===2}else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+       f=fill();if(f){f.requestSubmit();await w(700)}r.t3_dubl_blok=c2()===1}else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_dubl_blok=false}
       for(const o of ops().filter(o=>o.note==='tq-test'))delete D.ops[o.id];calD[k]='';OPEN.cvcal=false;vsel=''}
-     else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_yana_bossa=false}
+     else{r.t3_bir_marta=r.t9_bir_vaqtda=r.t3_dubl_blok=false}
     }finally{for(const o of ops().filter(o=>/^tq/.test(o.rental||'')))delete D.ops[o.id];for(const[t,i]of ID)delete D[t][i];today=T0;dupOk='';page='home';render()}
     return r});
    console.log('MOLIYA '+JSON.stringify(q)+' DBG '+JSON.stringify(await p.evaluate(()=>[window.__dbg0||null,window.__dbg9||null])));for(const[k,v]of Object.entries(q))ok(v,W+': v263 молия тести '+k);}
