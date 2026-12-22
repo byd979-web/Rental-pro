@@ -49,6 +49,10 @@ export function aptText(D, T) {
 // 2-босқич: ҳайдовчилар қарзи. Иловадаги rtotal, rdebt, rchains, rdaily билан бир хил.
 const monAdd = (d) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, last))).toISOString().slice(0, 10); };
 const offSet = (r) => Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates) : null;
+const autoOff = (n, days) => {
+  const k = Math.min(30, Math.max(0, Math.floor(days)));
+  return Math.floor(n / 30) * k + Math.max(0, n % 30 - (30 - k));
+};
 const offD = (r) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
 const d2From = (r) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
 const norm = (s) => String(s || "").replace(/\s/g, "").toUpperCase();
@@ -80,9 +84,9 @@ export function rtotal(r, T) { const t = rtotal0(r, T); return !r.daily || r.fro
 function rtotal0(r, T) {
   if (!r.daily) return +r.total || 0; if (r.from > T) return 0;
   const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
-  const L = offSet(r), last = r.end ? addDays(r.end, -1) : T, off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
-  const base = Math.max(L ? 0 : 1, n - off) * r.daily, s = d2From(r); if (!s || s > last) return base;
-  const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1), off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - Math.floor((n - n2) / 30) * offD(r);
+  const L = offSet(r), last = r.end ? addDays(r.end, -1) : T, off = L ? [...L].filter((d) => d >= r.from && d <= last).length : autoOff(n, offD(r));
+  const base = Math.max(0, n - off) * r.daily, s = d2From(r); if (!s || s > last) return base;
+  const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1), off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
   return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
 }
 const rdaily = (r, d) => { const s = d2From(r); return s && d >= s ? +r.daily2 : +r.daily || 0; };
@@ -97,7 +101,7 @@ function rchains(R, T) {
 export function drvList(D, T) {
   const live = (t) => Object.entries(D[t] || {}).filter(([, v]) => !v.void).map(([id, v]) => ({ ...v, id }));
   const ops = live("ops");
-  const rdebt = (r) => Math.max(0, rtotal(r, T) - sum(ops.filter((o) => o.rental === r.id)));
+  const rdebt = (r) => Math.max(0, rtotal(r, T) - sum(ops.filter((o) => o.rental === r.id && o.kind !== "out" && o.type !== "Депозит")));
   return rchains(live("rentals"), T).filter((c) => c.open).map((c) => { const r = c.last, dd = rdaily(r, T), debt = c.R.reduce((a, x) => a + rdebt(x), 0); return { r, dd, debt }; })
     .filter((x) => x.dd > 0 && x.debt >= 2 * x.dd).sort((a, b) => b.debt - a.debt)
     .map(({ r, dd, debt }) => { const v = D.vehicles?.[r.vehicle]; return { name: String(D.drivers?.[r.driver]?.name || r.tenant || "—"), car: v ? `${v.name || ""} ${v.plate || ""}`.trim() : "—", debt, days: Math.floor(debt / dd) }; });

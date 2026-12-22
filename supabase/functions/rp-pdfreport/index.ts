@@ -117,6 +117,10 @@ Deno.serve(async (req) => {
     const isIn = (o: Doc) => o.kind === "in" && o.type !== "Депозит";
     const ropen = (r: Doc) => (r.daily ? !r.end : (r.to || "9") >= T);
     // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
+    const autoOff = (n: number, days: number) => {
+      const k = Math.min(30, Math.max(0, Math.floor(days)));
+      return Math.floor(n / 30) * k + Math.max(0, n % 30 - (30 - k));
+    };
     const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
     const rtotal = (r: Doc) => { const t = rtotal0(r); return !r.daily || r.from > T ? t : Math.max(0, t - pauseLess(r, r.end ? calAdd(r.end, -1) : T)); };
     const rtotal0 = (r: Doc) => {
@@ -124,11 +128,11 @@ Deno.serve(async (req) => {
       const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
       const L: Set<string> | null = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates as string[]) : null;
       const last = r.end ? calAdd(r.end, -1) : T;
-      const off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
-      const base = Math.max(L ? 0 : 1, n - off) * r.daily, s = d2From(r);
+      const off = L ? [...L].filter((d) => d >= r.from && d <= last).length : autoOff(n, offD(r));
+      const base = Math.max(0, n - off) * r.daily, s = d2From(r);
       if (!s || s > last) return base;
       const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1);
-      const off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - Math.floor((n - n2) / 30) * offD(r);
+      const off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
       return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
     };
     // v5: ишончнома ва жавобгарлик ҳайдовчиники: фақат ижара очиқ бўлса кўринади (илова ва кундалик бот каби)
@@ -145,7 +149,7 @@ Deno.serve(async (req) => {
     });
     const debts: Doc[] = [];
     for (const c of live("contracts")) { const s = contractState(c, sum(ops.filter((o) => o.contract === c.id && o.type === "Ижара")), T); if (s.debt > 0) debts.push({ who: c.tenant, phone: c.phone, what: D.properties[c.property]?.name || "", amt: s.debt, days: s.days }); }
-    for (const r of rentals) { const x = Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id))); if (x > 0) debts.push({ who: r.tenant, phone: r.phone, what: vn(r.vehicle), amt: x, days: Math.max(0, Math.round((Date.parse(T) - Date.parse(r.from)) / 864e5)) }); }
+    for (const r of rentals) { const x = Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id && o.kind !== "out" && o.type !== "Депозит"))); if (x > 0) debts.push({ who: r.tenant, phone: r.phone, what: vn(r.vehicle), amt: x, days: Math.max(0, Math.round((Date.parse(T) - Date.parse(r.from)) / 864e5)) }); }
     debts.sort((a, b) => b.amt - a.amt);
     const alerts: Doc[] = [];
     for (const v of vehicles) for (const [kk, l] of [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]]) {
