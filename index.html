@@ -622,7 +622,7 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 /* v270: машиналар рўйхатида фильтр тугмалари ёнга сурилмайди, қаторга тушади; саҳифа ёнга сурилмайди; рўйхатда қўнғироқча йўқ */
 .lf-bar{flex-wrap:wrap!important;overflow-x:visible!important}
 #app{overflow-x:clip}
-html[data-pg="vehicles"] #bell{display:none!important}
+html[data-pg="vehicles"] #bell,html[data-pg="drivers"] #bell{display:none!important}
 
 /* v270: «Машиналар» бўлими тепаси */
 .k1sw{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -12px 4px;padding:6px 12px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1744,7 +1744,7 @@ function drvSwipe(L){const S=drvSort(L).slice(0,15);if(!S.length)return'';
   return `<button type="button" class="k1s k1sdrv" data-dopen="${esc(d.id)}"><span class="k1sh">${c&&v?vImg(c.vehicle,'k1sav k1scar'):''}<span class="k1sst ${bl?'off bl':on?'rent':''}">● ${st}</span></span><span class="k1sn"><b>${esc(d.name||'—')}</b>${v?plateH(v.plate):''}</span><span class="k1dbw">${dImg(d,'k1dbig')}</span>${b.bal<0?`<span class="k1sf">⚠️ Қарз ${num(-b.bal)}${dd?' · '+dd+' кун':''}</span>`:`<span class="k1sok">✅ Қарзи йўқ</span>`}<small class="k1sd">${[v?esc(v.name||vname(c.vehicle)):'',c&&c.daily?num(rdaily(c))+' сўм/кун':'',d.phone?esc(d.phone):''].filter(Boolean).join(' · ')}</small></button>`};
  return `<div class="k1sw" data-k1sw>${S.map(sl).join('')}</div>${S.length>1?`<div class="k1dots">${S.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
 function drvTiles(){const t=(cl,ic,l,a)=>`<button type="button" class="k1tl ${cl}" ${a}><span>${ic}</span><b>${l}</b></button>`;
- return `<div class="k1tiles">${t('t-gr','➕','Янги ҳайдовчи','data-openf="drivers"')}${t('t-re','💳','Қарздорлар','data-payf="debt" data-p="money"')}${t('t-bl','📅','Бугунги тўловлар','data-payf="today" data-p="money"')}${t('t-gy','⛔','Қора рўйхат','data-lf="drv:black"')}${t('t-am','🔔','Эслатмалар','data-p="remind"')}${t('t-te','🚗','Машиналар','data-p="vehicles"')}</div>`}
+ return `<div class="k1tiles">${t('t-re','💳','Қарздорлар','data-payf="debt" data-p="money"')}${t('t-bl','📅','Бугунги тўловлар','data-payf="today" data-p="money"')}${t('t-gy','⛔','Қора рўйхат','data-lf="drv:black"')}${t('t-am','🔔','Эслатмалар','data-p="remind"')}${t('t-te','🚗','Машиналар','data-p="vehicles"')}</div>`}
 function drivers(){
  const L=drvLF();
  return `<h1>Ҳайдовчилар</h1>${drvSwipe(L)}${drvTiles()}${search()}${drvBar()}<div class="two">${formR('drivers','Янги ҳайдовчи',DFX())}${card('Рўйхат ('+L.length+')',drvListScreen(L))}</div>`;
