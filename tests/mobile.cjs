@@ -55,6 +55,7 @@ const root=path.resolve(__dirname,'..');
    if(pg==='calendar')assert(await p.evaluate(()=>document.querySelector('.cal-box').offsetHeight<650&&document.querySelectorAll('.cal-wk .cal-bar').length===0&&document.querySelectorAll('.cal-d small').length>=28));
    if(pg==='vehicles')assert(await p.locator('.fleet .rp-open').count());
    if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);
+   if(pg==='control')assert(await p.evaluate(()=>[...document.querySelectorAll('.nc-hero button')].length===3&&[...document.querySelectorAll('.nc-hero button')].every(b=>getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(b.querySelector('b')).color==='rgb(255, 255, 255)')),'visible alert counters');
    if(width===390)await p.evaluate(()=>Promise.all([...document.images].filter(i=>i.closest(".fleet")&&i.getBoundingClientRect().left<innerWidth).map(i=>i.decode())));
    if(width===390)await p.screenshot({path:'mobile-previews/'+pg+'-'+theme+'.png'});
   }
