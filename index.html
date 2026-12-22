@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v270"></script>
+<script src="backend.js?v271"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -649,6 +649,15 @@ html[data-pg="vehicles"] #bell{display:none!important}
 .k1tl.t-gr{background:linear-gradient(135deg,#16A34A,#0E7A37)}.k1tl.t-bl{background:linear-gradient(135deg,#2563EB,#1D4ED8)}.k1tl.t-te{background:linear-gradient(135deg,#0D9488,#0F766E)}
 .k1tl.t-am{background:linear-gradient(135deg,#D97706,#B45309)}.k1tl.t-pu{background:linear-gradient(135deg,#7C3AED,#6D28D9)}.k1tl.t-gy{background:linear-gradient(135deg,#475569,#334155)}
 .k1tl.t-or{background:linear-gradient(135deg,#EA580C,#C2410C)}.k1tl.t-re{background:linear-gradient(135deg,#DC2626,#B91C1C)}
+
+/* v271: «Ҳайдовчилар» бўлими тепаси */
+.k1sdrv .k1scar{object-fit:contain;background:var(--card2)}
+.k1sst.bl{background:#111827;color:#fff}
+.k1dbw{display:flex;justify-content:center;margin:8px 0 4px}
+.k1dbig{width:150px!important;height:150px!important;border-radius:50%;object-fit:cover;border:5px solid var(--card);box-shadow:0 10px 24px #0000002e;display:grid;place-items:center;font-size:48px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6366F1,#0EA5E9)}
+.k1dbig.stk{object-fit:contain;background:var(--card2)}
+.k1sok{align-self:center;background:#DCFCE7;color:#0E7A37;font-weight:700;font-size:13.5px;border-radius:99px;padding:6px 14px}
+.k1sdrv .k1sf{margin-top:2px}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -1729,9 +1738,16 @@ const drvL=()=>list('drivers').filter(d=>!d.void&&hit([d.name,d.phone,d.passport
 function drvRowsH(L){return drvSort(L).map(({d,b,on,left})=>{const n=fileList('d:'+d.id).length;return row(esc(d.name)+(on?'<br><small class="g">🚗 Ҳозир минмоқда</small>':'')+(b.bal<0?(left?`<br><b class="r">⛔ Қарзини бермасдан кетган: ${num(-b.bal)} сўм${dDays(b)?' · '+dDays(b)+' кунлик':''}</b>`:`<br><b class="r">Қарзи: ${num(-b.bal)} сўм${dDays(b)?' · '+dDays(b)+' кунлик':''}</b>`):'')+(d.black&&d.black.on?`<br><b class="r">⛔ Қора рўйхат${d.black.reason?': '+esc(String(d.black.reason).slice(0,60)):''}</b>`:''),esc([d.phone,d.passport].filter(Boolean).join(', ')),(b.R.length&&b.bal>=0?`<span class="g">баланс ${num(b.bal)}</span> · `:'')+(b.R.length?starsH(drvScore({...d}))+' · ':'')+n+' та файл','<span class="drow-go">›</span>').replace('<div class="row">','<div class="row drv-row'+(left&&b.bal<0?' drv-debt':'')+'" data-drow="'+esc(d.id)+'" role="button" tabindex="0">'+drvAv(d))}).join('')||empty('Ҳали ҳайдовчи қўшилмаган.')}
 function drvRowsData(L){return drvSort(L).map(({d,b,on,left})=>{const s=b.R.length?drvScore({...d}):null;return{id:d.id,name:String(d.name??''),on,left,debt:b.bal<0?num(-b.bal):'',days:dDays(b),black:d.black&&d.black.on?String(d.black.reason||'').slice(0,60):null,bal:b.R.length&&b.bal>=0?num(b.bal):'',hasR:!!b.R.length,score:s?{sc:s.sc,stars:s.stars}:null,sub:[d.phone,d.passport].filter(Boolean).join(', '),files:fileList('d:'+d.id).length,pic:dPicI(d),ini:dIni(d)}})}
 function drvListScreen(L){return window.RPR&&RPR.has('drvlist')?'<div data-rpr="drvlist" style="display:contents"></div>':drvRowsH(L)}
+// v271: «Ҳайдовчилар» бўлими тепаси «Машиналар» услубида: ҳайдовчининг катта расми ёнга суриладиган (рўйхат тартибида), остида рангли плиткалар
+function drvSwipe(L){const S=drvSort(L).slice(0,15);if(!S.length)return'';
+ const sl=({d,b,on})=>{const R=drvRents(d).sort((x,y)=>String(y.from).localeCompare(String(x.from))),c=R.find(ropen),v=c?D.vehicles[c.vehicle]:null,bl=drvBlack(d),st=bl?'ҚОРА РЎЙХАТ':on?'ФАОЛ':'МАШИНАСИЗ',dd=dDays(b);
+  return `<button type="button" class="k1s k1sdrv" data-dopen="${esc(d.id)}"><span class="k1sh">${c&&v?vImg(c.vehicle,'k1sav k1scar'):''}<span class="k1sst ${bl?'off bl':on?'rent':''}">● ${st}</span></span><span class="k1sn"><b>${esc(d.name||'—')}</b>${v?plateH(v.plate):''}</span><span class="k1dbw">${dImg(d,'k1dbig')}</span>${b.bal<0?`<span class="k1sf">⚠️ Қарз ${num(-b.bal)}${dd?' · '+dd+' кун':''}</span>`:`<span class="k1sok">✅ Қарзи йўқ</span>`}<small class="k1sd">${[v?esc(v.name||vname(c.vehicle)):'',c&&c.daily?num(rdaily(c))+' сўм/кун':'',d.phone?esc(d.phone):''].filter(Boolean).join(' · ')}</small></button>`};
+ return `<div class="k1sw" data-k1sw>${S.map(sl).join('')}</div>${S.length>1?`<div class="k1dots">${S.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
+function drvTiles(){const t=(cl,ic,l,a)=>`<button type="button" class="k1tl ${cl}" ${a}><span>${ic}</span><b>${l}</b></button>`;
+ return `<div class="k1tiles">${t('t-gr','➕','Янги ҳайдовчи','data-openf="drivers"')}${t('t-re','💳','Қарздорлар','data-payf="debt" data-p="money"')}${t('t-bl','📅','Бугунги тўловлар','data-payf="today" data-p="money"')}${t('t-gy','⛔','Қора рўйхат','data-lf="drv:black"')}${t('t-am','🔔','Эслатмалар','data-p="remind"')}${t('t-te','🚗','Машиналар','data-p="vehicles"')}</div>`}
 function drivers(){
  const L=drvLF();
- return `<h1>Ҳайдовчилар</h1>${search()}${drvBar()}<div class="two">${formR('drivers','Янги ҳайдовчи',DFX())}${card('Рўйхат ('+L.length+')',drvListScreen(L))}</div>`;
+ return `<h1>Ҳайдовчилар</h1>${drvSwipe(L)}${drvTiles()}${search()}${drvBar()}<div class="two">${formR('drivers','Янги ҳайдовчи',DFX())}${card('Рўйхат ('+L.length+')',drvListScreen(L))}</div>`;
 }
 function drvRents(d){return list('rentals').filter(r=>!r.void&&(r.driver===d.id||(!r.driver&&((d.passport&&norm(r.passport)===norm(d.passport))||norm(r.tenant)===norm(d.name)))))}
 function drvBal(d){const R=drvRents(d),ids=new Set(R.map(r=>r.id)),acc=R.reduce((a,r)=>a+(+rtotal(r)||0),0),paid=sum(ops().filter(o=>ids.has(o.rental))),nm=norm(d.name),
@@ -2930,7 +2946,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 <script src="notif.js?v138"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v250"></script>
-<script src="r/rp-react.js?v270"></script>
+<script src="r/rp-react.js?v271"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
