@@ -88,7 +88,7 @@ function contractState(c: Doc, paid: number, today: string) {
 async function loadUser(uid: string) {
   const all: { coll: string; id: string; data: Doc }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).range(from, from + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).order("coll").order("id").range(from, from + 999);
     if (error) throw error;
     all.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -109,7 +109,7 @@ function brief(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
   const dueTomorrow = rows.filter((r) => r.s.next === addDays(today, 1) && r.s.left > 0);
   const dueIn2 = rows.filter((r) => r.s.next === addDays(today, 2) && r.s.left > 0);
   const debtors = rows.filter((r) => r.s.debt > 0).sort((a, b) => b.s.debt - a.s.debt);
-  const VD: [string, string][] = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]];
+  const VD: [string, string][] = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"], ["inspectionUntil", "Техкўрик"], ["diagnosticUntil", "Диагностика"], ["tintUntil", "Тонировка"], ["licenseUntil", "Лицензия"]];
   const horizon = addDays(today, 7);
   const expiries: { name: string; what: string; date: string }[] = [];
   // v189: ишончнома ва жавобгарлик ҳайдовчиники: машина топширилса (ижара ёпилса) огоҳлантирилмайди
@@ -127,6 +127,13 @@ function brief(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
     expiries.push({ name: `${d?.name || "—"}${v ? " · " + carName(v) : ""}`, what: p.kind === "proxy" ? "Ишончнома" : "Жавобгарлик", date: p.until });
   }
   for (const d of u.drivers) if (d.licenseUntil && d.licenseUntil <= horizon) expiries.push({ name: d.name, what: "Ҳайдовчилик гувоҳномаси", date: d.licenseUntil });
+  for (const r of u.rentals) {
+    const until = r.to || r.contractUntil;
+    if (!r.end && until && r.from <= today && until >= today && until <= horizon) {
+      const vehicle = u.vehicles.find(v=>v.id===r.vehicle);
+      expiries.push({name: vehicle ? carName(vehicle) : String(r.tenant || "Авто"), what: "Авто шартномаси", date: until});
+    }
+  }
   const endings = u.contracts.filter((c) => c.end && c.end >= today && c.end <= horizon).map((c) => ({ name: c.tenant, what: "Шартнома тугайди", date: c.end }));
   const tasks = u.tasks.filter((t) => t.date && t.date <= addDays(today, 2)).map((t) => ({ name: t.title, what: t.type || "Эслатма", date: t.date }));
   return { rows, dueToday, dueTomorrow, dueIn2, debtors, expiries: [...expiries, ...endings, ...tasks].sort((a, b) => a.date.localeCompare(b.date)) };
@@ -275,21 +282,51 @@ async function listBackupFiles(prefix: string, depth = 0): Promise<{ path: strin
 }
 async function runBackup() {
   const today = tashkentToday();
-  let n = 0, files = 0;
+  const { restoreSnapshot, workbook, retry } = await import("../_shared/financial.mjs");
+  const bucket = admin.storage.from("rp-backups");
+  let n = 0, files = 0, excel = 0, failed = 0;
   for (const uid of await activeUserIds()) {
-    const u = await loadUser(uid);
-    const body = JSON.stringify({ app: "rental-pro", version: 1, exported: new Date().toISOString(), docs: u.all });
-    const { error } = await admin.storage.from("rp-backups").upload(`${uid}/${today}.json`, new Blob([body], { type: "application/json" }), { upsert: true, contentType: "application/json" });
-    if (error) { console.error("backup", error); continue; }
-    n++;
-    try { files += await backupFiles(uid); } catch (e) { console.error("backupFiles", e); }
-    const { data: fl } = await admin.storage.from("rp-backups").list(uid, { limit: 200 });
-    const old = (fl || []).map((f) => f.name).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0, -30);
-    if (old.length) await admin.storage.from("rp-backups").remove(old.map((f) => `${uid}/${f}`));
+    const time = new Date().toISOString();
+    const state = { time, json: false, excel: false, files: false, rows: 0, retries: 0 };
+    const put = async (key: string, blob: Blob) => retry(async (attempt: number) => {
+      if (attempt > 1) state.retries++;
+      const { error } = await bucket.upload(uid + "/" + key, blob, { upsert: true, contentType: blob.type });
+      if (error) throw error;
+    });
+    try {
+      const u = await retry(() => loadUser(uid));
+      const body = JSON.stringify({ app: "rental-pro", version: 1, exported: time, docs: u.all });
+      const groups = restoreSnapshot(body);
+      state.rows = u.all.length;
+      await put(today + ".json", new Blob([body], {type:"application/json"}));
+      state.json = true;
+      n++;
+      try {
+        files += await retry(() => backupFiles(uid));
+        state.files = true;
+      } catch { console.error("backup: file sync incomplete"); }
+      const {default: Zip} = await import("npm:jszip@3.10.1");
+      const bytes = await workbook(groups, Zip);
+      await put("excel/" + today + ".xlsx", new Blob([new Uint8Array(bytes)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+      state.excel = true;
+      excel++;
+      // Keep the existing 30 daily snapshots. Do not prune on a partial backup.
+      if (state.files) {
+        const {data: fl, error} = await bucket.list(uid, {limit:1000});
+        if (error) throw error;
+        const old = (fl || []).map(f=>f.name).filter(f=>/^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0,-30);
+        if (old.length) {
+          const {error: removal} = await bucket.remove(old.flatMap(f=>[uid+"/"+f,uid+"/excel/"+f.slice(0,10)+".xlsx"]));
+          if (removal) throw removal;
+        }
+      }
+      if (!state.files) failed++;
+    } catch { failed++; console.error("backup incomplete", state.json, state.excel); }
+    try { await put("sync/"+time.replace(/:/g,"-")+".json",new Blob([JSON.stringify(state)],{type:"application/json"})); }
+    catch { console.error("backup: history unavailable"); failed++; }
   }
-  return { backed_up: n, files };
+  return { backed_up: n, files, excel, failed };
 }
-
 
 // ---------- чек расмини ўқиш ва таҳлил ----------
 //PARSE_START
@@ -558,25 +595,38 @@ async function handleReceipt(m: any) {
   return done;
 }
 // deno-lint-ignore no-explicit-any
+async function postReceipt(uid: string, id: string, data: Doc, investor: Doc | null = null) {
+  const { data: posted, error } = await admin.rpc("rp_post_receipt_v273", {
+    p_owner: uid, p_id: id, p_entry: data, p_investor: investor,
+  });
+  if (error) return "Ёзув тасдиқланмади. Чек ҳолатини қайта текширинг.";
+  return posted === true ? "" : "Чек аввал кўриб чиқилган ёки топилмади.";
+}
+// deno-lint-ignore no-explicit-any
 async function decideReceipt(q: Record<string, any>, data: string) {
   const [, act, id] = data.split(":");
+  if (act !== "ok" && act !== "no") return tg("answerCallbackQuery", {callback_query_id:q.id,text:"Номаълум амал"});
   const from = String(q.from.id);
   const { data: r } = await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle();
   if (!r) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек топилмади" });
   const uid = await userIdByTg(from);
   if (uid !== r.user_id || !(await canApprove(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Фақат тасдиқлаш ҳуқуқи борлар" });
   if (r.status !== "pending") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
+  if (act === "ok" && (!Number.isSafeInteger(Number(r.amount)) || !(Number(r.amount)>0))) return tg("answerCallbackQuery", {callback_query_id:q.id,text:"Суммани текширинг.",show_alert:true});
   if (String(r.contract_id).startsWith("payout:")) return decidePayout(q, act, r, uid);
   // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади ёки рад этади
   if ((await allowedRow(from))?.role !== "owner") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чекни фақат эгаси қабул қилади" });
   if (act === "ok" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
-  const upd = await admin.from("rp_receipts").update({ status: act === "ok" ? "approved" : "rejected", decided_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
-  if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
+  if (act === "no") {
+    const upd = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
+    if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
+  }
   const today = tashkentToday();
   const u0 = await loadUser(uid);
   const tg0 = targetsFor(u0, tashkentToday(), null).find((x) => x.key === r.contract_id);
   const mark = act === "ok" ? "✅ ҚАБУЛ ҚИЛИНДИ" : "❌ РАД ЭТИЛДИ";
   const edit = (extra: string) => tg("editMessageCaption", { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: ((q.message.caption || "").replace(/\n\nПулнинг.*$/s, "") + `\n\n${mark}${extra}`).slice(0, 1020), reply_markup: { inline_keyboard: [] } });
+  if (!tg0 && act === "ok") return tg("answerCallbackQuery", {callback_query_id:q.id,text:"Шартнома топилмади. Тўлов ёзилмади.",show_alert:true});
   if (!tg0) { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шартнома топилмади" }); return edit(""); }
   const brand = brandOf(u0);
   const no = `${(r.paid_date || today).slice(5, 7)}${(r.paid_date || today).slice(8)}-${String(r.id).slice(0, 5).toUpperCase()}`;
@@ -587,7 +637,8 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     const opData = tg0.kind === "r"
       ? { ...base, type: "Автомобиль ижараси", rental: tg0.id, vehicle: tg0.doc.vehicle }
       : { ...base, type: "Ижара", contract: tg0.id, property: tg0.doc.property };
-    await admin.from("rp_docs").upsert({ user_id: uid, coll: "ops", id: `rc_${String(r.id).slice(0, 8)}`, data: opData });
+    const failed = await postReceipt(uid, String(r.id), opData);
+    if (failed) return tg("answerCallbackQuery", {callback_query_id:q.id,text:failed,show_alert:true});
     const row = targetsFor(await loadUser(uid), today, null).find((x) => x.key === r.contract_id)!;
     const tail = row.debt > 0 ? `Қолган қарз: <b>${money(row.debt)} сўм</b>` : `Қарз йўқ ✅${row.next ? `\nКейинги тўлов: ${niceDate(row.next)} — ${money(row.left)} сўм` : ""}`;
     // ҳайдовчига хабар юборилмайди (15.12): баланс ва чек ҳақидаги хабарлар ўчади
@@ -797,23 +848,27 @@ async function handleOwnerReceipt(m: any) {
 // deno-lint-ignore no-explicit-any
 async function decidePayout(q: Record<string, any>, act: string, r: Record<string, any>, uid: string) {
   const edit = (t: string) => tg("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id, text: t.slice(0, 3900), parse_mode: "HTML", reply_markup: { inline_keyboard: [] } });
-  const upd = await admin.from("rp_receipts").update({ status: act === "ok" ? "approved" : "rejected", decided_at: new Date().toISOString() }).eq("id", r.id).eq("status", "pending").select("id");
-  if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
+  if (act === "no") {
+    const upd = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", r.id).eq("status", "pending").select("id");
+    if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
+  }
   if (act !== "ok") { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Бекор қилинди" }); return edit(`❌ <b>Бекор қилинди</b>\n${money(Number(r.amount))} сўм ёзилмади.`); }
   const today = tashkentToday();
   const u = await loadUser(uid);
+  let newInvestor: Doc | null = null;
   let invId = String(r.contract_id).slice(7);
   let inv = u.all.find((x) => x.coll === "investors" && x.id === invId && !x.data?.void);
   if (!inv) {
     const first = u.ops.map((o) => o.date).sort()[0] || today;
-    invId = "inv_" + String(r.id).slice(0, 8);
+    invId = "inv_" + String(r.id);
     const data = { name: "Бекзод", share: 100, basis: "net", since: first };
-    await admin.from("rp_docs").upsert({ user_id: uid, coll: "investors", id: invId, data });
+    newInvestor = data;
     inv = { coll: "investors", id: invId, data };
   }
   const pd = r.paid_date && r.paid_date <= today ? r.paid_date : today;
   const note = [r.flags?.note, r.provider ? r.provider + " орқали (бот)" : "Чек (бот)", r.txn ? "№" + r.txn : ""].filter(Boolean).join(" · ").slice(0, 200);
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "payouts", id: "po_" + String(r.id).slice(0, 8), data: { investor: invId, amount: Number(r.amount), date: pd, method: "Банк картаси", note, created: today, receipt: r.id } });
+  const failed = await postReceipt(uid, String(r.id), {investor: invId, amount:Number(r.amount), date:pd, method:"Банк картаси",note,created:today,receipt:r.id}, newInvestor);
+  if (failed) return tg("answerCallbackQuery", {callback_query_id:q.id,text:failed,show_alert:true});
   const bal = invBalance(await loadUser(uid), { ...inv.data, id: invId });
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Иловага ёзилди" });
   return edit(`✅ <b>${esc(inv.data.name)}га ёзилди</b>\nСумма: <b>${money(Number(r.amount))} сўм</b> · ${dmy(pd)}\n${r.flags?.note ? "Изоҳ: " + esc(r.flags.note) + "\n" : ""}Берилган жами: ${money(bal.paid)} сўм\nҚолдиқ (берилиши керак): <b>${money(bal.kept)} сўм</b>`);
@@ -1033,7 +1088,8 @@ Deno.serve(async (req) => {
       }
       return Response.json({ error: "job" }, { status: 400 });
     }
-    if (req.headers.get("x-telegram-bot-api-secret-token") !== (await cfg("webhook_secret"))) return new Response("forbidden", { status: 403 });
+    const expectedWebhook = await cfg("webhook_secret");
+    if (!expectedWebhook || req.headers.get("x-telegram-bot-api-secret-token") !== expectedWebhook) return new Response("forbidden", { status: 403 });
     const upd = await req.json();
     if (upd.message) await onMessage(upd.message);
     else if (upd.callback_query) await onCallback(upd.callback_query);
@@ -1044,3 +1100,4 @@ Deno.serve(async (req) => {
     return new Response("ok"); // Telegram қайта-қайта юбормаслиги учун
   }
 });
+

@@ -50,7 +50,15 @@ function q(t) {
   };
   return b;
 }
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async () => ({ error: null }), download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }), list: async () => ({ data: [] }), createSignedUrl: async () => ({ data: null }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } } }) };
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => {
+  if(name!=='rp_post_receipt_v273')return {data:'TOKEN'};
+  const r=T.rp_receipts.find(x=>x.id===args.p_id&&x.user_id===args.p_owner);
+  if(!r||r.status!=='pending')return {data:false};
+  if(r.id==='failed-tx')return {error:{message:'write error'}};
+  if(args.p_entry.receipt!==r.id||args.p_entry.amount!==r.amount)return {error:{message:'mismatch'}};
+  T.rp_docs.push({user_id:r.user_id,coll:'ops',id:'rc_'+r.id,data:args.p_entry});
+  r.status='approved';return {data:true};
+}, storage: { from: () => ({ upload: async () => ({ error: null }), download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }), list: async () => ({ data: [] }), createSignedUrl: async () => ({ data: null }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ----
@@ -153,5 +161,11 @@ ok(!s.some((x) => x.m === 'sendMessage' && String(x.chat_id) === DRV), 'чек �
 ok(s.some((x) => x.m === 'editMessageCaption' && /РАД ЭТИЛДИ/.test(x.caption)) && T.rp_receipts.find((r) => r.id === 'rc000002-y').status === 'rejected', 'эгада «РАД ЭТИЛДИ» деб белгиланди');
 ok(T.rp_docs.filter((r) => r.coll === 'ops').length === 1, 'рад этилган чек иловага ёзилмади');
 
+await call(press(OWNER,'rc:ok:rc000001-x'),bot);
+ok(T.rp_docs.filter(x=>x.data.receipt==='rc000001-x').length===1,'Бир чек икки марта ёзилмайди');
+T.rp_receipts.push({id:'failed-tx',user_id:OUID,contract_id:'r:r1',chat_id:DRV,amount:100000,paid_date:'2026-12-15',status:'pending'});
+await call(press(OWNER,'rc:ok:failed-tx'),bot);
+ok(!T.rp_docs.some(x=>x.data.receipt==='failed-tx')&&T.rp_receipts.find(x=>x.id==='failed-tx').status==='pending','Ёзув хатосида чек кутилмоқда қолади');
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Ҳайдовчи боти: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
+

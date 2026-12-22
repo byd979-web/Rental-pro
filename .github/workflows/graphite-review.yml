@@ -1,0 +1,49 @@
+name: Graphite isolated checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated transaction tests
+        run: node tests/receipt-sandbox.mjs
+      - name: Install local lint and Excel test dependencies
+        run: npm install --ignore-scripts --no-save --no-audit --no-fund eslint@9.39.1 jszip@3.10.1
+      - name: Lint changed JavaScript and inline app
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          fs.writeFileSync("rp-inline.js","const $="+fs.readFileSync("index.html","utf8").split("<script>\nconst $=")[1].split("</script>")[0]);
+          JS
+          ./node_modules/.bin/eslint --no-config-lookup --rule 'no-dupe-args:error' --rule 'no-const-assign:error' --rule 'no-unreachable:error' --rule 'no-dupe-keys:error' --rule 'no-func-assign:error' --rule 'no-import-assign:error' --rule 'no-self-assign:error' rp-inline.js backend.js sw.js tests/receipt-sandbox.mjs tests/graphite.mjs tests/check.js tests/driverbot.mjs supabase/functions/_shared/financial.mjs
+      - name: Workbook round trip
+        run: node tests/workbook-roundtrip.mjs
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tests/mobile.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-fixture-previews
+          path: mobile-previews/*.png
+          retention-days: 3
+      - run: node tests/design.js

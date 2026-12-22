@@ -2,7 +2,7 @@
 // Илова коди window.claude.use('db'|'user'|'assets'|'downloads') ни чақиради — бу файл уларни Supabase орқали беради.
 (()=>{
   const C=window.RP_CONFIG||{},tg=window.Telegram&&window.Telegram.WebApp,inTG=!!(tg&&tg.initData);
-  let sb=null,uid=null,ro=false,doneFn,chan=null;
+  let sb=null,uid=null,ro=true,doneFn,chan=null;
   const ready=new Promise(r=>doneFn=r);
   const cache={},subs={},BL={},BP={};let rt=0;
   const $=s=>document.querySelector(s);
@@ -13,10 +13,10 @@
     // умумий иш майдони: рухсат берилган ходимлар эганинг маълумотини кўради
     const wk='rp-ws-'+session.user.id;
     const rk='rp-ro-'+session.user.id;
-    const cw=localStorage.getItem(wk);if(cw)uid=cw;ro=localStorage.getItem(rk)==='1';
+    const cw=localStorage.getItem(wk);if(cw)uid=cw;ro=true;
     const [w,r]=await Promise.allSettled([sb.rpc('rp_ws'),sb.rpc('rp_ro')]);
     if(w.status==='fulfilled'&&w.value.data){uid=w.value.data;localStorage.setItem(wk,uid)}
-    if(r.status==='fulfilled'&&!r.value.error){ro=!!r.value.data;localStorage.setItem(rk,ro?'1':'0')}
+    if(w.status==='fulfilled'&&!w.value.error&&w.value.data&&r.status==='fulfilled'&&!r.value.error&&typeof r.value.data==='boolean'){ro=r.value.data;localStorage.setItem(rk,ro?'1':'0')}
     if(ro)document.documentElement.classList.add('ro');
     document.documentElement.classList.add('authed');
     document.dispatchEvent(new Event('rp-authed'));
@@ -40,7 +40,7 @@
     let session=null;try{({data:{session}}=await sb.auth.getSession())}catch{}
     if(!session&&!navigator.onLine){try{const raw=JSON.parse(localStorage.getItem('rp-auth')||'null');if(raw&&raw.user)session={user:raw.user}}catch{}}
     if(inTG){
-      try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor(tg.colorScheme==='dark'?'#0c1322':'#f4f6fa')}catch{}
+      try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor(tg.colorScheme==='dark'?'#191D20':'#F2F3F5')}catch{}
       const tid=tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
       if(session&&String(session.user.user_metadata&&session.user.user_metadata.tg_id)===String(tid))return finish(session);
       say('Кирилмоқда…');
@@ -60,7 +60,7 @@
   const collOf=p=>String(p).split('/').pop();
   function emit(c){const docs=Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}));(subs[c]||[]).forEach(f=>{try{f({docs})}catch(e){console.error(e)}})}
   async function loadCollNet(c){let all=[],from=0;
-    for(;;){const{data,error}=await sb.from('rp_docs').select('id,data').eq('coll',c).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
+    for(;;){const{data,error}=await sb.from('rp_docs').select('id,data').eq('coll',c).order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
     cache[c]=Object.fromEntries(all.map(r=>[r.id,r.data]))}
   // Интернетсиз режим: охирги юкланган маълумот қурилмада сақланади ва фақат кўриш учун очилади
   const snapKey=c=>'rp-snap-'+uid+'-'+c,H=document.documentElement;
@@ -84,8 +84,14 @@
   }}};
 
   // ---- файллар: Supabase Storage (rp-files, ҳар кимнинг ўз папкаси) ----
-  const assets={upload:async blob=>{const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'');
-    const{error}=await sb.storage.from('rp-files').upload(uid+'/'+id,blob,{contentType:blob.type||'application/octet-stream',upsert:false});if(error)throw error;return{id}}};
+  const assets={upload:async blob=>{
+    if(ro)throw new Error('Фақат кўриш ҳуқуқи бор.');
+    if(!blob?.size||blob.size>15728640)throw new Error('Файл ҳажми мос эмас.');
+    const head=Array.from(new Uint8Array(await blob.slice(0,12).arrayBuffer()),x=>x.toString(16).padStart(2,'0')).join('');
+    const type=head.startsWith('25504446')?'application/pdf':head.startsWith('89504e470d0a1a0a')?'image/png':head.startsWith('ffd8ff')?'image/jpeg':/^52494646.{8}57454250/.test(head)?'image/webp':'';
+    if(!type)throw new Error('PDF, JPG, PNG ёки WEBP керак.');
+    const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'');
+    const{error}=await sb.storage.from('rp-files').upload(uid+'/'+id,blob,{contentType:type,upsert:false});if(error)throw error;return{id}}};
   const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   // шартнома PDF учун: омбордаги расмни data: манзил сифатида ўқиш (ташқи сайтга чиқмайди)
   window.assetData=async id=>{if(!sb||!uid||!id)return'';const{data,error}=await sb.storage.from('rp-files').download(uid+'/'+id);if(error||!data)return'';return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result||''));fr.onerror=()=>ok('');fr.readAsDataURL(data)})};
