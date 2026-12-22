@@ -28,10 +28,28 @@ const root=path.resolve(__dirname,'..');
   for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar']){
    await view(pg,theme);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
+   if(pg==='calendar')assert(await p.evaluate(()=>document.querySelector('.cal-box').offsetHeight<650&&document.querySelectorAll('.cal-wk .cal-bar').length===0&&document.querySelectorAll('.cal-d small').length>=28));
    if(pg==='vehicles')assert(await p.locator('.fleet .rp-open').count());
    if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);
    if(width===390)await p.evaluate(()=>Promise.all([...document.images].filter(i=>i.closest(".fleet")&&i.getBoundingClientRect().left<innerWidth).map(i=>i.decode())));
    if(width===390)await p.screenshot({path:'mobile-previews/'+pg+'-'+theme+'.png'});
+  }
+ }
+ for(const width of [320,360,390,430]){
+  await p.setViewportSize({width,height:844});
+  for(const theme of ['light','dark']){
+   for(const mode of ['car','apt']){
+    await p.evaluate(m=>localStorage.setItem('rp-hmv',m),mode);
+    await view('home',theme);
+    assert.equal(await p.locator('.rp-summary').count(),0);
+    assert.equal(await p.locator('.nh-ban').count(),1);
+    if(width===390)await p.screenshot({path:'mobile-previews/'+mode+'-'+theme+'.png'});
+   }
+   await p.evaluate(()=>localStorage.setItem('rp-hmv','all'));
+   await view('vehicles',theme);
+   await p.evaluate(()=>{D.drivers.d1.name='Хайдовчи Намуна Абдурахмонович';vsel='a';render();scrollTo(0,0)});
+   assert(await p.evaluate(()=>{const n=document.querySelector('.cv-dname');return n&&n.offsetWidth>innerWidth*0.46&&n.scrollWidth<=n.offsetWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}),'driver width '+width);
+   if(width===390)await p.screenshot({path:'mobile-previews/profile-'+theme+'.png'});
   }
  }
  await view('vehicles','light');
