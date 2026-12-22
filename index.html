@@ -959,7 +959,7 @@ html[data-pg="gantt"] #bell{display:none!important}
 .fc-tg b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-tg small{opacity:.7;font-size:12px}
 .fc-ck{font-size:13px;font-weight:700;color:#8a8fa3}.fc-c.on .fc-ck{color:#1e88e5}
 .fc-bar{height:8px;border-radius:8px;background:rgba(127,127,127,.2);overflow:hidden;margin:10px 0 4px}.fc-bar i{display:block;height:100%;background:#1e88e5;transition:width .3s}
-.fc-act{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
+.fc-act{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -2335,7 +2335,7 @@ function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.key
  const grid=R.length?`<div class="fc-grid">${R.map(id=>{const r=FC.res[id];return `<div class="fc-c${r.on?' on':''}"><button type="button" class="fc-tg" data-fcon="${esc(id)}" aria-pressed="${r.on}"><span class="fc-im"><img src="${r.url}" alt="">${r.had?cur(id):''}</span><b>${nm(id)}</b><small>${esc(r.from)}${r.had?' · эскиси бор':''}</small><span class="fc-ck">${r.on?'✓ Қўйилади':r.had?'Алмаштириш':'Қўйилмайди'}</span></button><button type="button" class="fc-rot" data-fcrot="${esc(id)}">↻ Айлантириш</button></div>`}).join('')}</div>`:'';
  const tail=[FC.none.length?`<p class="muted">Юз топилмади: ${FC.none.map(esc).join(', ')}.</p>`:'',FC.nodoc.length?`<p class="muted">Ҳужжат расми йўқ: ${FC.nodoc.map(esc).join(', ')}.</p>`:'',FC.saved?`<p class="g">✅ ${FC.saved} та ҳайдовчига расм қўйилди.</p>`:''].join('');
  const act=!FC.busy&&R.length?`<p class="fc-act"><button type="button" class="p" data-fcsave="1"${on?'':' disabled'}>💾 Сақлаш (${on})</button> <button type="button" data-fcall="1">${on===R.length?'✕ Ҳеч бирини':'✓ Ҳаммасини танлаш'}</button> <button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:!FC.busy?`<p><button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:'';
- return head+bar+grid+act+tail}
+ return head+bar+act+grid+tail}
 // v191: расм маълумоти битта жойда (эски HTML ва React экрани бир хил расм олади)
 const dPicI=d=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return{src:STK[ph.asset],stk:1,zoom:ph.asset};if(ph)stkWant(ph.asset);return ph?{src:B(ph.asset)}:null};
 const dIni=d=>String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
