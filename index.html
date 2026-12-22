@@ -2352,7 +2352,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 // бошқа томонда юз аниқ кўринса, расм бурилиб янги «Фото» бўлиб сақланади (эскиси ўчмайди). Ҳар расм бир марта текширилади.
 const FCO={},fcoQ=[];let fcoBusy=false;
 const fcoSeen=a=>{try{return localStorage.getItem('fco:'+a)}catch{return null}},fcoMark=(a,v)=>{try{localStorage.setItem('fco:'+a,v)}catch{}};
-function fcoWant(id,ph){if(!ph||FCO[ph.asset]||!window.assetData||(navigator.webdriver&&!window.FCO_TEST)||fcoSeen(ph.asset)||list('documents').some(x=>!x.void&&x.fixedFrom===ph.asset))return;FCO[ph.asset]=1;fcoQ.push([id,ph]);setTimeout(fcoRun,2500)}
+function fcoWant(id,ph){if(!ph||ph.fixedFrom||FCO[ph.asset]||!window.assetData||(navigator.webdriver&&!window.FCO_TEST)||fcoSeen(ph.asset)||list('documents').some(x=>!x.void&&x.fixedFrom===ph.asset))return;FCO[ph.asset]=1;fcoQ.push([id,ph]);setTimeout(fcoRun,2500)}
 async function fcoRun(){if(fcoBusy)return;fcoBusy=true;try{while(fcoQ.length){const[id,ph]=fcoQ.shift();try{await fcoFix(id,ph)}catch(e){console.warn('fco',e)}}}finally{fcoBusy=false}}
 async function fcoFix(id,ph){const src=await window.assetData(ph.asset);if(!src)return;const img=await stkImg(src),det=await fcModel(),sc={};
  for(const deg of[0,90,180,270]){const d=fcFind(det,fcRot(img,deg));sc[deg]=d?d.s:0;await new Promise(r=>setTimeout(r,0))}
