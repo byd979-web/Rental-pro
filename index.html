@@ -1044,7 +1044,7 @@ html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-too
 .ow-call{display:flex;gap:8px;margin:-4px 0 12px;padding:0 4px}.ow-call a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .ow-call .ow-tel{background:var(--rp-accent,#00694E);border-color:transparent;color:#fff}.ow-call-no{margin:-4px 0 12px;padding:0 6px;color:var(--mut)}
 .gp-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gp-sum span{padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
-.gw-st{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--rp-panel,rgba(127,127,127,.12));margin:10px 0}.gw-st.gw-on{box-shadow:inset 0 0 0 2px #22c55e}.gw-st small,.gw-row small{opacity:.75;display:block}.gw-err{color:#ef4444;font-weight:600}.gw-row{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2)}.gw-how ol{margin:6px 0 6px 18px;padding:0}.gw-how li{margin:4px 0}
+.gw-st{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin:10px 0}.gw-st.gw-on{box-shadow:inset 0 0 0 2px #22c55e}.gw-st small,.gw-row small{opacity:.75;display:block}.gw-err{color:#ef4444;font-weight:600}.gw-row{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2)}.gw-how ol{margin:6px 0 6px 18px;padding:0}.gw-how li{margin:4px 0}
 .gp-list{display:flex;flex-direction:column;gap:8px}.gp-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row span{display:flex;flex-wrap:wrap;gap:6px}.gp-row i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14}
 /* v289 ранг тўпламлари (фақат кундуз) */
@@ -3461,8 +3461,8 @@ function gpsWatchPage(){
  const head=`<h1>📡 GPS кузатувчи</h1><p class="muted">Бу саҳифа очиқ турган телефон ҳар дақиқада ҳамма машиналарни текширади. Тезлик ${GW.limit} км/с дан ошса, ҳайдовчига ва сизга вақти, кўчаси ва тезлиги билан хабар боради. Битта машина учун ${GW.gap} дақиқада бир марта.</p>`;
  if(!own)return head+empty('Кузатувчини фақат бош админ ёқа олади.');
  const ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?'ҳозиргина':m+' дақиқа олдин'};
- const st=GW.on?`<div class="gw-st gw-on"><b>🟢 Кузатувчи ишлаяпти</b><small>${GW.last?'Охирги текширув: '+ago(GW.last):'Биринчи текширув кетяпти…'} · ${GW.checks} марта текширилди · ${GW.alerts} та огоҳлантириш</small></div>`
-  :`<div class="gw-st"><b>⚪ Кузатувчи ўчиқ</b><small>Ёқиш учун пастдаги тугмани босинг.</small></div>`;
+ const st=GW.on?`<div class="c gw-st gw-on"><b>🟢 Кузатувчи ишлаяпти</b><small>${GW.last?'Охирги текширув: '+ago(GW.last):'Биринчи текширув кетяпти…'} · ${GW.checks} марта текширилди · ${GW.alerts} та огоҳлантириш</small></div>`
+  :`<div class="c gw-st"><b>⚪ Кузатувчи ўчиқ</b><small>Ёқиш учун пастдаги тугмани босинг.</small></div>`;
  const er=GW.err?`<p class="gw-err">⚠️ ${esc(GW.err)}</p>`:'';
  const btn=GW.on?`<p><button type="button" data-gw="stop">⏹ Тўхтатиш</button></p>`:`<p><button type="button" class="p" data-gw="start">▶️ Бошлаш</button></p>`;
  const tips=`<details class="c gw-how"><summary>📱 Қандай телефонда ва қандай қилиб?</summary><ol><li>Телефонни зарядга улаб, Wi-Fi'га уланг.</li><li>Chrome'да Rental Pro'ни очиб, шу саҳифада «▶️ Бошлаш»ни босинг.</li><li>Телефон созламаларида Chrome учун «батареяни тежаш»ни ўчиринг.</li><li>Бошқа илова очманг ва Chrome'ни ёпманг: экран ўзи ўчмайди.</li></ol><p class="muted">Кузатувчи 10 дақиқа жим қолса, сизга Telegram'да «📡 жим турибди» деб хабар келади.</p></details>`;
