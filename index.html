@@ -2226,7 +2226,7 @@ function driverCards(L){
  return slides.length?'<div class="k1sw dk-sw" data-k1sw aria-label="Ҳайдовчилар">'+slides.join('')+'</div>'+(slides.length>1?'<div class="k1dots dk-dots">'+slides.map((_,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div>':''):'';
 }
 function driverActions(){
- const items=[['t-gr','＋','Ҳайдовчи қўшиш','data-goform','drivers:drivers'],['t-bl','🔑','Ижарага бериш','data-goform','vehicles:rentals'],['t-te','💳','Тўловлар','data-p','money'],['t-am','📅','Календарь','data-p','calendar'],['t-pu','📄','Ҳужжатлар','data-p','files'],['t-re','🚨','Жарималар','data-p','fines'],['t-or','📅','Муддатлар','data-p','remind'],['t-gy','🚗','Машиналар','data-p','vehicles']];
+ const items=[['t-gr','➕','Ҳайдовчи қўшиш','data-goform','drivers:drivers'],['t-bl','🔑','Ижарага бериш','data-goform','vehicles:rentals'],['t-te','💳','Тўловлар','data-p','money'],['t-am','📅','Календарь','data-p','calendar'],['t-pu','📄','Ҳужжатлар','data-p','files'],['t-re','🚨','Жарималар','data-p','fines'],['t-or','📅','Муддатлар','data-p','remind'],['t-gy','🚗','Машиналар','data-p','vehicles']];
  return '<div class="k1tiles">'+items.map(([color,icon,label,key,value])=>`<button type="button" class="k1tl ${color}" ${key}="${value}"><span>${icon}</span><b>${label}</b></button>`).join('')+'</div>';
 }
 function drivers(){
