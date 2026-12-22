@@ -3705,7 +3705,7 @@ document.addEventListener('click',e=>{
  if(d.invno){if(armed!=='rj:'+d.invno){armed='rj:'+d.invno;const y=scrollY;render();scrollTo(0,y);return}armed='';return void invDecide(d.invno,'no')}
  if(d.invload)return void invLoad();
  if(d.invt){INVT=d.invt;const y=scrollY;render();scrollTo(0,y);return}
- if(d.invauto){b.disabled=true;window.RPDB.sb.rpc('rp_payout_auto',{p_on:d.invauto==='1'}).then(({data,error})=>{if(error)msg('Сақланмади. Буни фақат эга ўзгартира олади.');else{INVAUTO=data;msg('Сақланди',true)}render()})}
+ if(d.invauto){b.disabled=true;window.RPDB.sb.rpc('rp_payout_auto',{p_on:d.invauto==='1'}).then(({data,error})=>{if(error)msg('Сақланмади. Буни фақат админ ўзгартира олади.');else{INVAUTO=data;msg('Сақланди',true)}render()})}
 });
 function invCard(i){
  const c=invCalc(i),net=i.basis!=='gross';
