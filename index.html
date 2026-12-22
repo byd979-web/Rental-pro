@@ -1044,6 +1044,7 @@ html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-too
 .ow-call{display:flex;gap:8px;margin:-4px 0 12px;padding:0 4px}.ow-call a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .ow-call .ow-tel{background:var(--rp-accent,#00694E);border-color:transparent;color:#fff}.ow-call-no{margin:-4px 0 12px;padding:0 6px;color:var(--mut)}
 .gp-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gp-sum span{padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.gw-st{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--rp-panel,rgba(127,127,127,.12));margin:10px 0}.gw-st.gw-on{box-shadow:inset 0 0 0 2px #22c55e}.gw-st small,.gw-row small{opacity:.75;display:block}.gw-err{color:#ef4444;font-weight:600}.gw-row{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2)}.gw-how ol{margin:6px 0 6px 18px;padding:0}.gw-how li{margin:4px 0}
 .gp-list{display:flex;flex-direction:column;gap:8px}.gp-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row span{display:flex;flex-wrap:wrap;gap:6px}.gp-row i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14}
 /* v289 ранг тўпламлари (фақат кундуз) */
@@ -1178,7 +1179,7 @@ function owCall(x){if(!x.left&&!x.old)return '';const p=owPhone(x.r);if(!p)retur
  return '<div class="ow-call"><a class="ow-tel" href="tel:+'+p+'">📞 Қўнғироқ</a><a class="ow-tg" href="https://t.me/+'+p+'" target="_blank" rel="noopener">✈️ Telegram</a></div>'}
 function ownerMenu(){
  const group=(title,keys)=>'<h2>'+title+'</h2><div class="grid">'+keys.map(k=>oLink(k,({investors:'Инвесторлар',hs_soon:'Квартира · яқин тўловлар',hs_late:'Квартира · кечикканлар',hs_rem:'Яқин воқеалар',btns:'Тугмаларим'})[k])).join('')+'</div>';
- return '<div class="ow"><h1>Яна</h1>'+group('Ижара ва назорат',['properties','contracts','calendar','debts','remind','fines','files','find','utility','faces','gaps'])+
+ return '<div class="ow"><h1>Яна</h1>'+group('Ижара ва назорат',['properties','contracts','calendar','debts','remind','fines','files','find','utility','faces','gaps','gpswatch'])+
  group('Молия',['reports','zalog','investors','backup','hs_exp','hs_ops'])+
  '<details><summary>Бошқа рўйхатлар</summary>'+group('Тафсилотлар',['hs_obj','hs_drv','hs_today','hs_late','hs_soon','hs_rem','carlist','gantt'])+'</details>'+
  group('Бошқарув',['profile','settings','btns','perm','mcpkeys'])+rpModes()+'</div>'
@@ -1665,6 +1666,7 @@ const HELP={
  'nav:objects':['Объектлар','Ҳамма машина ва квартиралар бир жойда.'],
  'nav:vehicles':['Авто','Ҳамма машиналар ва уларнинг карточкалари.'],
  'nav:carlist':['Автомобиллар','Машиналар рўйхати.'],
+ 'nav:gpswatch':['📡 GPS кузатувчи','Доим ёниқ телефонда очиқ туради ва ҳар дақиқада машиналарни текширади. Тезлик 100 км/с дан ошса, ҳайдовчига ва сизга хабар юборади.'],
  'nav:gaps':['⚠️ Тўлдирилмаган','Телефони, ҳужжати ёки расми йўқ ҳайдовчилар рўйхати. Ҳозир машина минаётганлар тепада.'],
  'nav:faces':['👤 Ҳужжатдан юз расми','Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни телефоннинг ўзида топиб, энг тиниғини кесади. Сиз кўриб «Сақлаш»ни боссангиз, профилига расм бўлиб қўйилади. Ҳужжатлар ўзгармайди.'],
  'nav:gantt':['📅 Гантт календари','Ҳамма машиналар бир жадвалда: ҳар машина бир қатор, ҳар кун бир катак. Яшил тўланган, қизил тўланмаган. Катакни боссангиз, шу куни ким минган ва қанча тўлагани чиқади.'],
@@ -2497,6 +2499,7 @@ async function fcSave(){const ids=Object.keys(FC.res).filter(i=>FC.res[i].on);if
  try{for(const id of ids){const r=FC.res[id];const blob=await (await fetch(r.url)).blob();const a=await assets.upload(blob);
    await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now()});ok++;delete FC.res[id]}
   msg(ok+' та ҳайдовчига расм қўйилди.',true)}catch(e){console.warn('fc',e);msg(ok+' таси сақланди, қолгани сақланмади. Қайта босинг.')}finally{FC.saved+=ok;FC.busy=false;render()}}
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-gw]');if(g){e.preventDefault();e.stopPropagation();g.dataset.gw==='start'?(gwStart(),render()):gwStop()}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fcgo],[data-fcon],[data-fcsave],[data-fcrot],[data-fcall]');if(!t)return;
  if(t.dataset.fcgo){fcStart();return}if(t.dataset.fcsave){fcSave();return}
  if(t.dataset.fcall){const all=Object.values(FC.res).every(r=>r.on);Object.values(FC.res).forEach(r=>r.on=!all);render();return}
@@ -2519,6 +2522,8 @@ async function fcoFix(id,ph){const src=await window.assetData(ph.asset);if(!src)
  const a=await assets.upload(blob);await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now(),fixedFrom:ph.asset,turned:best});fcoMark(ph.asset,'fixed');
  if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()}
 // v288: «⚠️ Тўлдирилмаган»: телефони, ҳужжати ёки расми йўқ ҳайдовчилар. Ҳозир машина минаётганлар биринчи.
+const GWL={ok:false,busy:false,set:new Set()};
+async function gwLinked(){if(GWL.ok||GWL.busy||(profMe()||{}).role!=='owner')return;GWL.busy=true;try{const j=await gwCall({linked:1});if(Array.isArray(j.phones)){GWL.set=new Set(j.phones);GWL.ok=true;if(page==='gaps')render()}}catch(e){}finally{GWL.busy=false}}
 function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.driver));
  return list('drivers').filter(d=>!d.void).map(d=>{const F=fileList('d:'+d.id),miss=[];
   if(String(d.phone||'').replace(/\D/g,'').length<9)miss.push('📞 телефон');
@@ -2527,11 +2532,13 @@ function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.dri
   if(hasDoc&&F.some(x=>/^Гувоҳнома/.test(x.kind))&&!d.licenseUntil)miss.push('📅 гувоҳнома муддати');
   if(hasDoc&&F.some(x=>x.kind==='Паспорт')&&!d.passportUntil)miss.push('📅 паспорт муддати');
   if(!F.some(x=>x.kind==='Фото'&&isImg(x)))miss.push('👤 расм');
+  // v291: телефони бор, лекин Telegram ботга уланмаган (тезлик огоҳлантириши етиб бормайди)
+  if(GWL.ok){const p9=[d.phone,d.phone2,d.phone3].map(x=>String(x||'').replace(/\D/g,'').slice(-9)).filter(x=>x.length===9);if(p9.length&&!p9.some(x=>GWL.set.has(x)))miss.push('🤖 ботга уланмаган')}
   return{d,miss,act:act.has(d.id)}}).filter(x=>x.miss.length).sort((a,b)=>(b.act-a.act)||(b.miss.length-a.miss.length)||String(a.d.name).localeCompare(String(b.d.name)))}
-function gapsPage(){const G=gapsList(),n=k=>G.filter(x=>x.miss.includes(k)).length;
+function gapsPage(){gwLinked();const G=gapsList(),n=k=>G.filter(x=>x.miss.includes(k)).length;
  const head=`<h1>⚠️ Тўлдирилмаган</h1><p class="muted">Телефони, ҳужжати, расми ёки ҳужжат муддати йўқ ҳайдовчилар. Ҳозир машина минаётганлар тепада. Исмни босинг, карточкаси очилади.</p>`;
  if(!G.length)return head+empty('Ҳамма ҳайдовчининг маълумоти тўлиқ ✅');
- const chips=`<div class="gp-sum"><span>📞 Телефон йўқ <b>${n('📞 телефон')}</b></span><span>📄 Ҳужжат йўқ <b>${n('📄 ҳужжат')}</b></span><span>👤 Расм йўқ <b>${n('👤 расм')}</b></span><span>📅 Муддат ёзилмаган <b>${G.filter(x=>x.miss.some(m=>m.startsWith('📅'))).length}</b></span></div>`;
+ const chips=`<div class="gp-sum"><span>📞 Телефон йўқ <b>${n('📞 телефон')}</b></span><span>📄 Ҳужжат йўқ <b>${n('📄 ҳужжат')}</b></span><span>👤 Расм йўқ <b>${n('👤 расм')}</b></span><span>📅 Муддат ёзилмаган <b>${G.filter(x=>x.miss.some(m=>m.startsWith('📅'))).length}</b></span>${GWL.ok?`<span>🤖 Ботга уланмаган <b>${n('🤖 ботга уланмаган')}</b></span>`:''}</div>`;
  return head+chips+`<div class="gp-list">${G.map(x=>`<button type="button" class="gp-row${x.act?' gp-act':''}" data-dopen="${esc(x.d.id)}"><b>${esc(x.d.name||'—')}</b>${x.act?'<small class="gp-now">🚗 ҳозир машинада</small>':''}<span>${x.miss.map(m=>`<i>${m}</i>`).join('')}</span></button>`).join('')}</div>`}
 function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.keys(FC.res).sort((a,b)=>String((D.drivers[a]||{}).name).localeCompare(String((D.drivers[b]||{}).name)));
  const on=R.filter(i=>FC.res[i].on).length,cur=id=>{const i=dPicI({id});return i?`<img class="fc-old" src="${i.src}" alt="">`:''};
@@ -3263,6 +3270,7 @@ const pages={
  home:['Бош саҳифа',home],
  faces:['👤 Ҳужжатдан юз расми',facesPage],
  gaps:['⚠️ Тўлдирилмаган',gapsPage],
+ gpswatch:['📡 GPS кузатувчи',gpsWatchPage],
  hs_drv:['Ҳайдовчилар ва машиналар',()=>hsPage('drv')],hs_obj:['Ижарадаги объектлар',()=>hsPage('obj')],hs_today:['Бугунги тўловлар',()=>hsPage('today')],hs_late:['Квартира · кечиккан тўловлар',()=>hsPage('late')],hs_soon:['Квартира · яқин тўловлар',()=>hsPage('soon')],hs_ops:['Охирги операциялар',()=>hsPage('ops')],hs_rem:['Эслатмалар',()=>hsPage('rem')],hs_exp:['Харажатлар ва графиклар',()=>hsPage('exp')],
  properties:['Квартиралар',()=>`<h1>Квартиралар</h1>${list('properties').length?'<p><button type="button" class="p bigrent" data-goform="contracts:contracts">🏠 Квартирани ижарага бериш</button></p>':''}${search()}<div class="two">${card('Рўйхат',list('properties').filter(p=>hit([p.name,p.address,p.type].join(' '))).map(p=>{const c=list('contracts').find(c=>c.property===p.id&&active(c));return row(pic('p:'+p.id)+esc(p.name),esc(p.type+', '+p.address),c?esc(c.tenant):esc(p.status),(c?money(c.rent)+' ':'')+act('edit','properties:'+p.id,'Таҳрирлаш'))}).join('')||empty('Объект топилмади.'))}${formR('properties','Янги объект',[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд'])])}</div>`],
  contracts:['Шартномалар',()=>`<h1>Ижарачилар ва шартномалар</h1>${search()}<div class="two">${card('Рўйхат',list('contracts').filter(c=>hit([c.tenant,c.phone,pname(c.property)].join(' '))).map(c=>{const s=state(c);return row(esc(c.tenant),esc(c.phone+', '+pname(c.property)),money(c.rent),s.debt?`<span class="r">Қарз ${num(s.debt)}</span> `+act('open',c.id,'Очиш'):'Қарз йўқ '+act('open',c.id,'Очиш'))+` <button type="button" data-t="contracts" data-void="${esc(c.id)}">${armed===c.id?'Тасдиқлайсизми?':'🗑'}</button>`}).join('')||empty('Шартнома топилмади.'))}${list('properties').length?formR('contracts','Янги шартнома',[HX(SCAN),FX('Ижарачи Ф.И.Ш.','tenant'),FX('Телефон','phone','tel'),FX('Қўшимча телефон 2 (шерик, қариндош)','phone2','tel',''),FX('Қўшимча телефон 3','phone3','tel',''),FX('Қўшимча телефон 4','phone4','tel',''),HX('<b>Паспорт маълумотлари</b>'),FX('Паспорт / ID карта серия ва рақами','passport','text','placeholder="AA 1234567"'),FX('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"'),FX('Ким томонидан берилган','issuedBy','text',''),FX('Берилган сана','issued','date',''),FX('Туғилган сана','birth','date',''),FX('Доимий яшаш манзили (прописка)','home','text',''),HX('<b>Шартнома</b>'),FX('Шартнома рақами','contractNo','text',''),FX('Шартнома санаси','contractDate','date',''),SX('Объект','property',list('properties').map(p=>[p.id,p.name])),FX('Ойлик тўлов (сўм)','rent','number'),FX('Тўлов куни (1–31)','day','number','required max="31"'),FX('Бошланиш','start','date'),FX('Тугаш','end','date',''),FX('Кечикиш жаримаси: кунига ойлик тўловнинг неча % (0 = йўқ)','penPct','number','min="0" max="10" step="any" placeholder="масалан 0.5"'),FX('Жаримасиз кунлар (тўлов кунидан кейин)','penGrace','number','min="0" max="30" placeholder="3"')]):card('Янги шартнома',empty('Аввал объект қўшинг.'))}</div>`],
@@ -3416,6 +3424,51 @@ const YKEY='be94a9a0-a944-4673-96f1-3fa9e4a7c618';
 const YKEY2='9da0d378-1532-4063-b218-9b9201396b98';
 async function leaflet(){if(!window.ymaps){const load=k=>new Promise((ok,no)=>{const q=document.createElement('script');q.src='https://api-maps.yandex.ru/2.1/?apikey='+k+'&lang=ru_RU';q.onload=ok;q.onerror=()=>{q.remove();no(new Error('харита калити'))};document.head.appendChild(q)});try{await load(YKEY)}catch(e){await load(YKEY2)}}await new Promise(r=>ymaps.ready(r))}
 const gpsErr=e=>msg('GPS: '+((e&&e.message)||'хато')+'.');
+// v291: «📡 GPS кузатувчи». Ўзбекистондаги доим ёниқ телефонда очиқ туради: ҳар дақиқада GoGPS'дан ҳамма машиналарни олади,
+// тезлик чегарадан (100) ошса кўча номини топиб, rp-gpswatch орқали ҳайдовчига ва эгасига ёзади. Сервер 10 дақиқа жим қолса эгасига ёзади.
+const GW={on:false,busy:false,g:null,gAt:0,last:0,checks:0,alerts:0,limit:100,gap:15,lastPt:{},cool:{},log:[],err:'',wake:null,tmr:null};
+async function gwCall(body){const{data:{session}}=await RPDB.sb.auth.getSession();if(!session)throw new Error('аввал киринг');
+ const r=await fetch(RP_CONFIG.url+'/functions/v1/rp-gpswatch',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(j.error==='owner_only')throw new Error('кузатувчини фақат бош админ ишлата олади');return j}
+async function gwStreet(lat,lon){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=uz,ru&lat=${(+lat).toFixed(6)}&lon=${(+lon).toFixed(6)}`);const a=((await r.json())||{}).address||{};
+ return [a.road||a.pedestrian,a.neighbourhood||a.suburb||a.city_district,a.city||a.town||a.village].filter(Boolean).filter((x,i,A)=>A.indexOf(x)===i).slice(0,2).join(', ')}catch(e){return ''}}
+async function gwWake(){try{if(GW.on&&!document.hidden&&'wakeLock'in navigator&&!GW.wake){GW.wake=await navigator.wakeLock.request('screen');GW.wake.addEventListener('release',()=>{GW.wake=null})}}catch(e){GW.wake=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GW.on){gwWake();gwTick()}});
+async function gwTick(){
+ if(!GW.on||GW.busy||!window.RPDB||!RPDB.sb)return;GW.busy=true;
+ try{
+  if(!GW.g||Date.now()-GW.gAt>15*60e3){GW.g=await gpsLogin();GW.gAt=Date.now()}
+  const now=new Date();
+  for(const{x,v}of GW.g.pairs){
+   const from=GW.lastPt[v.id]?new Date(GW.lastPt[v.id]+1000):new Date(now-3*60e3);
+   const ms=await GW.g.msgs(x,from,now);if(ms.length)GW.lastPt[v.id]=Date.parse(ms[ms.length-1].deviceTime)||GW.lastPt[v.id];
+   const hi=ms.filter(q=>(+q.speed||0)>GW.limit);if(!hi.length||Date.now()-(GW.cool[v.id]||0)<GW.gap*60e3)continue;
+   const top=hi.reduce((a,b)=>(+b.speed||0)>(+a.speed||0)?b:a);
+   const street=await gwStreet(top.latitude,top.longitude);
+   const r=await gwCall({speed:{vehicle:v.id,kmh:Math.round(+top.speed),lat:top.latitude,lon:top.longitude,time:top.deviceTime,street}});
+   GW.cool[v.id]=Date.now();
+   if(r.ok||r.skip==='gap'){if(r.ok)GW.alerts++;GW.log.unshift({t:Date.now(),car:vname(v.id),kmh:Math.round(+top.speed),street,drv:r.driver_sent>0,skip:r.skip||''});GW.log=GW.log.slice(0,20)}
+  }
+  const b=await gwCall({beat:1});if(+b.limit)GW.limit=+b.limit;if(+b.gap)GW.gap=+b.gap;
+  GW.checks++;GW.last=Date.now();GW.err='';
+ }catch(e){GW.err=String(e&&e.message||'хато').slice(0,120);GW.g=null}
+ finally{GW.busy=false;if(page==='gpswatch')render()}
+}
+function gwStart(){if(GW.on)return;GW.on=true;localStorage.setItem('rp-gpswatch','1');gwWake();clearInterval(GW.tmr);GW.tmr=setInterval(gwTick,60e3);gwTick()}
+function gwStop(){GW.on=false;localStorage.removeItem('rp-gpswatch');clearInterval(GW.tmr);GW.tmr=null;try{GW.wake&&GW.wake.release()}catch(e){}GW.wake=null;gwCall({stop:1}).catch(()=>{});render()}
+function gpsWatchPage(){
+ const me=profMe()||{},own=me.role==='owner';
+ const head=`<h1>📡 GPS кузатувчи</h1><p class="muted">Бу саҳифа очиқ турган телефон ҳар дақиқада ҳамма машиналарни текширади. Тезлик ${GW.limit} км/с дан ошса, ҳайдовчига ва сизга вақти, кўчаси ва тезлиги билан хабар боради. Битта машина учун ${GW.gap} дақиқада бир марта.</p>`;
+ if(!own)return head+empty('Кузатувчини фақат бош админ ёқа олади.');
+ const ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?'ҳозиргина':m+' дақиқа олдин'};
+ const st=GW.on?`<div class="gw-st gw-on"><b>🟢 Кузатувчи ишлаяпти</b><small>${GW.last?'Охирги текширув: '+ago(GW.last):'Биринчи текширув кетяпти…'} · ${GW.checks} марта текширилди · ${GW.alerts} та огоҳлантириш</small></div>`
+  :`<div class="gw-st"><b>⚪ Кузатувчи ўчиқ</b><small>Ёқиш учун пастдаги тугмани босинг.</small></div>`;
+ const er=GW.err?`<p class="gw-err">⚠️ ${esc(GW.err)}</p>`:'';
+ const btn=GW.on?`<p><button type="button" data-gw="stop">⏹ Тўхтатиш</button></p>`:`<p><button type="button" class="p" data-gw="start">▶️ Бошлаш</button></p>`;
+ const tips=`<details class="c gw-how"><summary>📱 Қандай телефонда ва қандай қилиб?</summary><ol><li>Телефонни зарядга улаб, Wi-Fi'га уланг.</li><li>Chrome'да Rental Pro'ни очиб, шу саҳифада «▶️ Бошлаш»ни босинг.</li><li>Телефон созламаларида Chrome учун «батареяни тежаш»ни ўчиринг.</li><li>Бошқа илова очманг ва Chrome'ни ёпманг: экран ўзи ўчмайди.</li></ol><p class="muted">Кузатувчи 10 дақиқа жим қолса, сизга Telegram'да «📡 жим турибди» деб хабар келади.</p></details>`;
+ const log=GW.log.length?card('Охирги огоҳлантиришлар',GW.log.map(l=>`<div class="gw-row"><b>${esc(l.car)}</b> · ${l.kmh} км/с<small>${new Date(l.t+5*36e5).toISOString().slice(11,16)}${l.street?' · '+esc(l.street):''} · ${l.skip==='gap'?'олдинроқ юборилган':l.drv?'✅ ҳайдовчига кетди':'🤖 ҳайдовчига кетмади'}</small></div>`).join('')):'';
+ return head+st+er+btn+tips+log}
+
 // GPS тўлиқ янгилаш: тугма босилганда (хабарлар билан) ёки илова очиқ турганда ҳар 10 дақиқада ўзи (quiet, жимжит)
 let gaBusy=false,gaLast=0,gaStop=false;
 async function gpsSync(quiet){return holdRender(()=>gpsSync0(quiet))}
@@ -3432,9 +3485,8 @@ async function gpsSync0(quiet){
    if(last){upd.gpsLat=last.latitude;upd.gpsLon=last.longitude;upd.gpsTime=last.deviceTime;upd.gpsSpeed=last.speed;
     const ageMin=(now-new Date(last.deviceTime))/60000,hr=(now.getUTCHours()+5)%24,qa=Date.now()-(+v.gpsAlertAt||0)>3*3600e3;
     const mx=Math.max(0,...ms.map(q=>+q.speed||0));
-    if(qa&&mx>120){alerts.push(`⚠️ ${vname(v.id)}: тезлик ${Math.round(mx)} км/с`)}
-    else if(qa&&ageMin<30&&(+last.speed||0)>5&&(hr>=23||hr<5)){alerts.push(`🌙 ${vname(v.id)}: кечаси ҳаракатда (${Math.round(+last.speed)} км/с)`)}
-    else if(qa&&(()=>{const la=+last.latitude,lo=+last.longitude;return la&&lo&&Math.hypot((la-41.3111)*111,(lo-69.2797)*83.5)>45})()){alerts.push(`🧭 ${vname(v.id)}: Тошкентдан ${Math.round(Math.hypot((+last.latitude-41.3111)*111,(+last.longitude-69.2797)*83.5))} км узоқда`)}
+    // v291: тезлик огоҳлантиришини энди «📡 GPS кузатувчи» юборади (100 км/с, ҳайдовчига ва эгасига); кечаги «🌙 ҳаракатда» хабари ўчирилди
+    if(qa&&(()=>{const la=+last.latitude,lo=+last.longitude;return la&&lo&&Math.hypot((la-41.3111)*111,(lo-69.2797)*83.5)>45})()){alerts.push(`🧭 ${vname(v.id)}: Тошкентдан ${Math.round(Math.hypot((+last.latitude-41.3111)*111,(+last.longitude-69.2797)*83.5))} км узоқда`)}
     else if(qa&&v.status==='Ижарада'&&ms.length>3&&mx<3&&(now-new Date(ms[0].deviceTime))>10*3600e3){alerts.push(`⏸ ${vname(v.id)}: ижарада, лекин 10 соатдан кўп жойидан қўзғалмаган`)}
     if(alerts.length&&alerts[alerts.length-1].includes(vname(v.id)))upd.gpsAlertAt=Date.now()}
    if(D.vehicles[v.id]&&Object.keys(upd).length)await save('vehicles',v.id,{...D.vehicles[v.id],...upd},true);n++;
@@ -3924,7 +3976,7 @@ function sub(t){
  try{typeof unsub[t]==='function'&&unsub[t]()}catch{}
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
   D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got.add(t);
-  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(remPopAuto,1200);setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000)}
+  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(remPopAuto,1200);setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
   else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon()}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});

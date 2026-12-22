@@ -1,6 +1,7 @@
 // GPS кузатувчи (B йўли). Ўзбекистондаги доим ёниқ телефон GoGPS'ни ҳар дақиқада текширади ва шу функцияга ёзади.
 // {beat:1}            — кузатувчи тирик (бош админ JWT)
 // {stop:1}            — кузатувчи тўхтатилди (бош админ JWT)
+// {linked:1}          — ботга уланган телефонлар рўйхати (бош админ JWT)
 // {speed:{...},dry?}  — тезлик ошди: ҳайдовчига ва эгасига хабар (бош админ JWT). dry=1 — ҳеч нарса юбормайди, матнни қайтаради
 // {job:"check"}       — cron (x-cron-secret): кузатувчи 10 дақиқа жим бўлса эгасига бир марта ёзади
 // Созламалар rp_config'да: gps_speed_limit (100), gps_alert_gap_min (15), gps_alert_to (бўш = фақат эга, вергул билан tg id'лар)
@@ -61,6 +62,10 @@ Deno.serve(async (req) => {
       return J({ ok: true, limit: +(await cfg("gps_speed_limit")) || 100, gap: +(await cfg("gps_alert_gap_min")) || 15 });
     }
     if (b?.stop) { await setCfg("gps_watch_on", "0"); return J({ ok: true }); }
+    if (b?.linked) { // ботга уланган ҳайдовчилар телефонлари (охирги 9 рақам), «Тўлдирилмаган» рўйхати учун
+      const { data } = await admin.from("rp_tenant_chats").select("phone9").eq("user_id", me.uid);
+      return J({ phones: [...new Set((data || []).map((x) => String(x.phone9 || "")).filter(Boolean))] });
+    }
     if (b?.speed) {
       const s = b.speed, dry = !!b.dry;
       const vid = clean(s.vehicle, 60), kmh = Math.round(+s.kmh || 0), at = String(s.time || new Date().toISOString());
