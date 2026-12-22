@@ -29,6 +29,8 @@ eval(grab(app,/function fchk\(x\)\{[\s\S]*?\n\}/,'fchk')+';globalThis.fchk=fchk'
 ok(fineWho({vehicle:'v1',date:'2026-12-05'})==='Тест Ҳайдовчи Икки','эски штраф: аввалгидек ижарадан топилади (ўзгармади)');
 ok(fineWho({vehicle:'v1',date:'2026-12-05',driverName:'Тест Ҳайдовчи Бир'})==='Тест Ҳайдовчи Бир','ёзилган ҳайдовчи бўлса шу олинади');
 ok(fineWho({vehicle:'v1',date:'2026-12-05',needsCheck:true})==='','текшириш керак: ҳеч кимнинг балансига ёзилмайди');
+D.rentals={r0:{vehicle:'v1',from:'2026-02-01',end:'2026-10-01',daily:0,tenant:'Эски Ҳайдовчи'},...D.rentals};
+ok(fineWho({vehicle:'v1',date:'2026-12-05'})==='Тест Ҳайдовчи Икки'&&fineWho({vehicle:'v1',date:'2026-05-05'})==='Эски Ҳайдовчи','тугаган эски ижара (кунлик 0) янги жаримага аралашмайди');
 const h=fchk({id:'f_t1',vehicle:'v1',date:'2026-12-05'});
 ok(/Текшириш керак/.test(h)&&/data-fchk="f_t1"/.test(h)&&/data-fdrv="f_t1"/.test(h),'белги, рўйхат ва «Тасдиқлаш» тугмаси бор');
 ok(h.indexOf('value="d2"')<h.indexOf('value="d1"')&&/шу санада ижарада/.test(h),'шу санадаги ижарачи биринчи туради');
