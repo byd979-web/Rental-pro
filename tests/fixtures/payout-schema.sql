@@ -1,0 +1,23 @@
+-- Ҳақиқий базадаги тузилманинг тест нусхаси (23.12.2026 да ўқилган). Маълумоти ўйлаб топилган.
+create role anon; create role authenticated; create role service_role bypassrls;
+create schema auth; grant usage on schema auth to authenticated, service_role;
+create table auth.users(id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
+grant usage on schema public to anon, authenticated, service_role;
+create table rp_allowed(tg_id text primary key, role text, note text, added_at timestamptz default now(), shared boolean, can_write boolean, report boolean, can_approve boolean);
+create table rp_config(key text primary key, value text);
+create table rp_docs(user_id uuid default auth.uid(), coll text, id text, data jsonb, updated_at timestamptz default now(), primary key(user_id, coll, id));
+create table rp_receipts(id uuid primary key default gen_random_uuid(), user_id uuid, contract_id text, chat_id bigint, tg_unique text unique, tg_file_id text, status text not null default 'pending', amount numeric, paid_date date, paid_time text, txn text, card text, provider text, fingerprint text, expected numeric, flags jsonb, ocr text, created_at timestamptz default now(), decided_at timestamptz);
+create function rp_my_tg() returns text language sql stable security definer set search_path to '' as $$ select m.tg_id from public.rp_allowed m join auth.users u on u.email='tg'||m.tg_id||'@users.rentalpro.app' where u.id=auth.uid() limit 1 $$;
+create function rp_owner_uid() returns uuid language sql stable security definer set search_path to '' as $$ select o.id from auth.users o where o.email = 'tg' || (select a.tg_id from public.rp_allowed a where a.role='owner' limit 1) || '@users.rentalpro.app' limit 1 $$;
+create function rp_ro() returns boolean language sql stable security definer set search_path to '' as $$ select exists (select 1 from public.rp_allowed m join auth.users u on u.email = 'tg' || m.tg_id || '@users.rentalpro.app' where u.id = auth.uid() and m.role = 'user' and m.shared and not m.can_write) $$;
+create function rp_ws() returns uuid language sql stable security definer set search_path to '' as $$ select coalesce((select o.id from auth.users o where o.email = 'tg' || (select a.tg_id from public.rp_allowed a where a.role = 'owner' limit 1) || '@users.rentalpro.app' and exists (select 1 from public.rp_allowed m join auth.users u on u.email = 'tg' || m.tg_id || '@users.rentalpro.app' where m.shared and m.role = 'user' and u.id = auth.uid())), auth.uid()) $$;
+alter table rp_docs enable row level security; alter table rp_receipts enable row level security; alter table rp_allowed enable row level security; alter table rp_config enable row level security;
+create policy s on rp_docs for select to authenticated using (user_id = (select rp_ws()));
+create policy i on rp_docs for insert to authenticated with check (user_id = (select rp_ws()) and not (select rp_ro()));
+create policy u on rp_docs for update to authenticated using (user_id = (select rp_ws()) and not (select rp_ro())) with check (user_id = (select rp_ws()) and not (select rp_ro()));
+create policy r on rp_receipts for select to authenticated using (user_id = (select rp_ws()));
+grant all on all tables in schema public to anon, authenticated, service_role;
+insert into auth.users values('11111111-1111-1111-1111-111111111111','tg1000@users.rentalpro.app'),('22222222-2222-2222-2222-222222222222','tg2000@users.rentalpro.app'),('33333333-3333-3333-3333-333333333333','tg3000@users.rentalpro.app'),('99999999-9999-9999-9999-999999999999','tg9000@users.rentalpro.app');
+insert into rp_allowed(tg_id,role,shared,can_write,can_approve) values('1000','owner',false,true,true),('2000','user',true,true,true),('3000','user',true,false,false);
+insert into rp_docs(user_id,coll,id,data) values('11111111-1111-1111-1111-111111111111','investors','i1','{"name":"Test Investor","share":100,"basis":"net","since":"2026-01-01"}'),('11111111-1111-1111-1111-111111111111','investors','iv','{"name":"Void","share":50,"void":true}');

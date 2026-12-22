@@ -1,5 +1,5 @@
 (() => {
-  const snap = () => JSON.stringify({ page, doc, sel, vsel, dsel, asel, actNew });
+  const snap = () => JSON.stringify({ page, doc, sel, vsel, dsel, asel, actNew, ...page === "money" && !classic ? { ledger, ownerFilter } : {} });
   const depth = () => page !== "home" || !!(doc || sel || vsel || dsel || asel || actNew);
   const tgw = window.Telegram && Telegram.WebApp, BB = tgw && tgw.BackButton;
   const ovOpen = () => {
@@ -30,18 +30,39 @@
     } catch (e) {
     }
   };
-  let last = snap(), applying = false, wasOv = false;
+  const view = () => {
+    try {
+      return viewState();
+    } catch (e) {
+      return null;
+    }
+  };
+  let last = snap(), applying = false, wasOv = false, lastV = view();
+  try {
+    history.scrollRestoration = "manual";
+  } catch (e) {
+  }
   history.replaceState({ s: last }, "");
+  let yT = 0;
+  addEventListener("scroll", () => {
+    if (yT) return;
+    yT = setTimeout(() => {
+      yT = 0;
+      if (history.state && history.state.s === last && snap() === last) history.replaceState({ ...history.state, y: Math.round(scrollY) }, "");
+    }, 200);
+  }, { passive: true });
   const orig = window.render;
   window.render = function(...a) {
-    const r = orig.apply(this, a);
+    const y0 = Math.round(scrollY), r = orig.apply(this, a);
     if (!applying) {
       const s = snap();
       if (s !== last) {
+        if (history.state && history.state.s === last) history.replaceState({ s: last, v: lastV, y: y0 }, "");
         last = s;
         history.pushState({ s }, "");
       }
     }
+    lastV = view();
     sync();
     return r;
   };
@@ -59,14 +80,19 @@
       ({ page, doc, sel, vsel, dsel } = o);
       asel = o.asel || "";
       actNew = o.actNew || null;
+      if (page === "money" && !classic) {
+        ledger = !!o.ledger;
+        ownerFilter = o.ownerFilter || "all";
+      }
       edit = null;
       fix = "";
       last = s;
+      viewRestore(e.state.v);
       window.render();
     } finally {
       applying = false;
     }
-    scrollTo(0, 0);
+    scrollTo(0, e.state.y || 0);
     sync();
   });
   new MutationObserver(() => {

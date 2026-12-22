@@ -13,15 +13,20 @@ document.head.appendChild(css);
 const bell=document.createElement('button');bell.id='bell';bell.type='button';bell.setAttribute('aria-label','Билдиришнома');bell.innerHTML='🔔<b>0</b>';document.body.appendChild(bell);
 const pop=document.createElement('div');pop.id='rcp';pop.innerHTML='<div class="box"><h3><span>🔔 Хабарлар</span><button type="button" id="rcx" style="min-height:36px">✕</button></h3><div id="owner-alerts"></div><h4>Тўлов чеклари</h4><div id="rcl"></div></div>';document.body.appendChild(pop);
 let rows=[],seen=0;
-const stt={pending:'⏳ Тасдиқ кутилмоқда',approved:'✅ Тасдиқланган',rejected:'❌ Рад этилган'};
-const who=r=>{const k=String(r.contract_id||'');if(k.startsWith('r:')){const x=(window.D&&D.rentals||{})[k.slice(2)];return x?x.tenant:'Ижарачи'}const c=(window.D&&D.contracts||{})[k];return c?c.tenant:'Ижарачи'};
+const stt={pending:'⏳ Тасдиқ кутилмоқда',error:'🔴 Сақланмаган, қайта уриниш керак',approved:'✅ Тасдиқланган',rejected:'❌ Рад этилган'};
+// D — index.html даги умумий маълумот (const, шунинг учун window.D эмас)
+const isPay=r=>String(r.contract_id||'').startsWith('payout:');
+const who=r=>{const k=String(r.contract_id||''),d=typeof D==='undefined'?{}:D;
+ if(isPay(r))return d.investors?.[k.slice(7)]?.name||'Инвестор (танланмаган)';
+ return (k.startsWith('r:')?d.rentals?.[k.slice(2)]:d.contracts?.[k])?.tenant||'Ижарачи'};
+const waits=r=>r.status==='pending'||r.status==='error';
 const money=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const e=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function paint(){
- const p=rows.filter(r=>r.status==='pending');
+ const p=rows.filter(waits);
  if(classic){bell.classList.toggle('has',p.length>0);bell.querySelector('b').textContent=p.length}
  else if(ready)rpBuild(ncSync);
- $('#rcl').innerHTML=(rows.length?rows.map(r=>`<div class="it ${r.status==='pending'?'p':''}"><b>${e(who(r))}</b> · ${r.amount!=null?money(r.amount)+' сўм':'сумма ўқилмаган'} <span style="float:right">${stt[r.status]||''}</span><small>${e(r.provider||'Чек')} · ${r.paid_date?r.paid_date.split('-').reverse().join('.'):''} ${e(r.paid_time||'')} · юборилди: ${new Date(r.created_at).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.txn?'<br>Тўлов №: '+e(r.txn):''}${r.status==='pending'?'<br>Пулнинг тушганини текшириб, Telegram ботда «Тасдиқлаш» ёки «Рад этиш» тугмасини босинг.':''}</small></div>`).join(''):'<p style="color:var(--mut)">Ҳозирча чек келмаган.</p>')+'<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">Ботни очиш</a></p>';
+ $('#rcl').innerHTML=(rows.length?rows.map(r=>`<div class="it ${waits(r)?'p':''}"><b>${e(who(r))}</b> · ${r.amount!=null?money(r.amount)+' сўм':'сумма ўқилмаган'} <span style="float:right">${stt[r.status]||''}</span><small>${isPay(r)?'Инвесторга берилган пул':'Ижара тўлови'} · ${e(r.provider||'Чек')} · ${r.paid_date?r.paid_date.split('-').reverse().join('.'):''} ${e(r.paid_time||'')} · юборилди: ${new Date(r.created_at).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.txn?'<br>Тўлов №: '+e(r.txn):''}${waits(r)&&isPay(r)?'<br>Ботдаги тугма билан ёки «Акага ҳисоб» бўлимида тасдиқланг.':r.status==='pending'?'<br>Пулнинг тушганини текшириб, Telegram ботда «Тасдиқлаш» ёки «Рад этиш» тугмасини босинг.':''}</small></div>`).join(''):'<p style="color:var(--mut)">Ҳозирча чек келмаган.</p>')+'<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">Ботни очиш</a></p>';
 }
 let loading=false;
 async function load(){
@@ -34,17 +39,18 @@ async function load(){
  if(recent.error||!recent.data)throw Error('receipts');
  const pending=[];
  for(let i=0;;i+=250){
-  const {data,error}=await db.sb.from('rp_receipts').select(fields).eq('status','pending').order('created_at',{ascending:false}).order('id').range(i,i+249);
+  const {data,error}=await db.sb.from('rp_receipts').select(fields).in('status',['pending','error']).order('created_at',{ascending:false}).order('id').range(i,i+249);
   if(error||!data)throw Error('pending');
   pending.push(...data);
   if(data.length<250)break
  }
- const had=rows.filter(r=>r.status==='pending').length;
+ const had=rows.filter(waits).length;
  const unique=new Map(pending.map(r=>[r.id,r]));
  ncReceipts=[...unique.values()];ncReceiptState='ok';
- rows=ncReceipts.concat(recent.data.filter(r=>r.status!=='pending'&&!unique.has(r.id)));
+ rows=ncReceipts.concat(recent.data.filter(r=>!waits(r)&&!unique.has(r.id)));
  paint();
- const now=rows.filter(r=>r.status==='pending').length;
+ if(typeof page!=='undefined'&&page==='investors'&&typeof invLoad==='function'&&before!==JSON.stringify(ncReceipts))invLoad();
+ const now=rows.filter(waits).length;
  if(now>had&&seen){if(typeof msg==='function')msg('🔔 Янги тўлов чеки келди',true)}
  seen=1;
  }catch{ncReceiptState='error'}

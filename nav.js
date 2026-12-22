@@ -10,19 +10,24 @@
   if(b&&!b.hidden){try{repClose()}catch{b.hidden=true}return}
   if(a&&a.classList.contains('on'))a.classList.remove('on')};
  const sync=()=>{if(!BB)return;try{(depth()||ovOpen())?BB.show():BB.hide()}catch{}};
- let last=snap(),applying=false,wasOv=false;
+ const view=()=>{try{return viewState()}catch{return null}};
+ let last=snap(),applying=false,wasOv=false,lastV=view();
+ // Браузер ўзи айлантирмасин: жойни ҳар қадам билан ўзимиз сақлаймиз ва қайтарамиз.
+ try{history.scrollRestoration='manual'}catch{}
  history.replaceState({s:last},'');
+ let yT=0;addEventListener('scroll',()=>{if(yT)return;yT=setTimeout(()=>{yT=0;if(history.state&&history.state.s===last&&snap()===last)history.replaceState({...history.state,y:Math.round(scrollY)},'')},200)},{passive:true});
  const orig=window.render;
  window.render=function(...a){
-  const r=orig.apply(this,a);
-  if(!applying){const s=snap();if(s!==last){last=s;history.pushState({s},'')}}
+  const y0=Math.round(scrollY),r=orig.apply(this,a);
+  if(!applying){const s=snap();if(s!==last){if(history.state&&history.state.s===last)history.replaceState({s:last,v:lastV,y:y0},'');last=s;history.pushState({s},'')}}
+  lastV=view();
   sync();return r};
  addEventListener('popstate',e=>{
   if(ovOpen()){ovClose();sync();return}
   const s=e.state&&e.state.s;if(!s)return;
   const o=JSON.parse(s);applying=true;
-  try{({page,doc,sel,vsel,dsel}=o);asel=o.asel||'';actNew=o.actNew||null;if(page==='money'&&!classic){ledger=!!o.ledger;ownerFilter=o.ownerFilter||'all'}edit=null;fix='';last=s;window.render()}finally{applying=false}
-  scrollTo(0,0);sync()});
+  try{({page,doc,sel,vsel,dsel}=o);asel=o.asel||'';actNew=o.actNew||null;if(page==='money'&&!classic){ledger=!!o.ledger;ownerFilter=o.ownerFilter||'all'}edit=null;fix='';last=s;viewRestore(e.state.v);window.render()}finally{applying=false}
+  scrollTo(0,e.state.y||0);sync()});
  new MutationObserver(()=>{
   const now=ovOpen();
   if(now&&!wasOv)history.pushState({ov:1},'');
