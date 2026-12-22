@@ -58,6 +58,16 @@ jobs:
         if: contains(github.ref_name, 'pal')
       - run: TH=light,dark W=393 node tests/shot.js gaps money
         if: contains(github.ref_name, 'pal')
+      - name: ChatGPT синовлари (mobile-layout.yml дагидек)
+        if: contains(github.ref_name, 'pal')
+        continue-on-error: true
+        run: |
+          node tests/motion.cjs && echo "CHATGPT motion OK" || echo "CHATGPT motion FAIL"
+          node tests/mobile.cjs && echo "CHATGPT mobile OK" || echo "CHATGPT mobile FAIL"
+          mkdir -p shots && cp mobile-previews/*.png shots/ 2>/dev/null || true
+          npm i --ignore-scripts --no-save exceljs@4.4.0 >/dev/null 2>&1
+          node tests/backup.mjs && echo "CHATGPT backup OK" || echo "CHATGPT backup FAIL"
+          node tests/refresh.mjs && echo "CHATGPT refresh OK" || echo "CHATGPT refresh FAIL"
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
