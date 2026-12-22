@@ -40,6 +40,8 @@ record.amount=425000;assert.equal(rdebt(lease),0);assert.equal(rentDays(lease).s
 lease.pauses=[{from:'2024-03-01',to:'2024-03-01'}];assert.equal(rtotal(lease),275000);
 assert.equal(rentDays(lease).st['2024-03-01'],'pause');
 D.ops.b={kind:'out',amount:25000,date:'2024-03-02'};assert.equal(homeData().out,25000);
+assert.equal(rpTashkentDate(new Date('2026-12-21T18:59:59Z')),'2026-12-21');
+assert.equal(rpTashkentDate(new Date('2026-12-21T19:00:00Z')),'2026-12-22');
 assert.equal(rpTashkentDate(new Date('2023-12-31T19:00:00Z')),'2024-01-01');
 assert.equal(calAdd('2024-02-28',1),'2024-02-29');
 assert(!carLine({...D.vehicles.car,id:'car'},[lease]).includes('<car>'));
