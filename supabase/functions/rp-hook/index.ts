@@ -349,9 +349,69 @@ async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<s
     return (j.ParsedResults as { ParsedText: string }[]).map((x) => x.ParsedText).join("\n");
   } catch { return ""; } finally { clearTimeout(to); }
 }
+// PNG скриншот (OCR лимитидан катта) → 16 тусли кулранг PNG: матн ўткирлиги сақланади, ҳажми бир неча баравар кичраяди.
+// Сиқиш ва ёйиш сервернинг ўз воситаси билан, ташқи кутубхонасиз. Таниш бўлмаган PNG бўлса null.
+async function pngGray(b: Uint8Array): Promise<Uint8Array | null> {
+  if (b.length < 33 || b[0] !== 0x89 || b[1] !== 0x50) return null;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), W = dv.getUint32(16), H = dv.getUint32(20), depth = b[24], ct = b[25];
+  const ch = ({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[ct];
+  if (!ch || b[28] || !(depth === 8 || (depth === 16 && ct !== 3)) || !W || !H || W * H > 12e6) return null;
+  const idat: Uint8Array[] = []; let pal: Uint8Array | null = null;
+  for (let o = 8; o + 12 <= b.length;) {
+    const n = dv.getUint32(o), ty = String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7]), d = b.subarray(o + 8, o + 8 + n);
+    if (ty === "IDAT") idat.push(d); else if (ty === "PLTE") pal = d; else if (ty === "IEND") break;
+    o += 12 + n;
+  }
+  if (ct === 3 && !pal) return null;
+  const raw = await zlib(idat, new DecompressionStream("deflate")), by = depth >> 3, bpp = ch * by, L = W * bpp;
+  if (raw.length < (L + 1) * H) return null;
+  const OL = (W + 1) >> 1, out = new Uint8Array((OL + 1) * H);
+  for (let y = 0; y < H; y++) {
+    const s = y * (L + 1) + 1, f = raw[s - 1], up = s - L - 1;
+    if (f === 1) for (let i = bpp; i < L; i++) raw[s + i] += raw[s + i - bpp];
+    else if (f === 2) { if (y) for (let i = 0; i < L; i++) raw[s + i] += raw[up + i]; }
+    else if (f === 3) for (let i = 0; i < L; i++) raw[s + i] += ((i >= bpp ? raw[s + i - bpp] : 0) + (y ? raw[up + i] : 0)) >> 1;
+    else if (f === 4) for (let i = 0; i < L; i++) {
+      const a = i >= bpp ? raw[s + i - bpp] : 0, u = y ? raw[up + i] : 0, c = i >= bpp && y ? raw[up + i - bpp] : 0;
+      const pa = Math.abs(u - c), pb = Math.abs(a - c), pc = Math.abs(a + u - 2 * c);
+      raw[s + i] += pa <= pb && pa <= pc ? a : pb <= pc ? u : c;
+    }
+    const q = y * (OL + 1) + 1;
+    for (let x = 0; x < W; x++) {
+      const i = s + x * bpp; let g: number;
+      if (ct === 3) { const k = raw[i] * 3; g = (pal![k] * 77 + pal![k + 1] * 150 + pal![k + 2] * 29) >> 8; }
+      else g = ch < 3 ? raw[i] : (raw[i] * 77 + raw[i + by] * 150 + raw[i + 2 * by] * 29) >> 8;
+      out[q + (x >> 1)] |= x & 1 ? g >> 4 : g & 0xf0;
+    }
+  }
+  return grayPng(out, W, H);
+}
+const zlib = async (parts: Uint8Array[], tr: ReadableWritablePair<Uint8Array, BufferSource>) => new Uint8Array(await new Response(new Blob(parts as BlobPart[]).stream().pipeThrough(tr)).arrayBuffer());
+// Тайёр қаторлардан (ҳар қатор: 0 + 4 битли пикселлар) PNG файл йиғади
+async function grayPng(rows: Uint8Array, W: number, H: number): Promise<Uint8Array> {
+  const crcOf = (d: Uint8Array) => { let c = -1; for (let i = 0; i < d.length; i++) c = CRC_T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+  const chunk = (ty: string, d: Uint8Array) => {
+    const r = new Uint8Array(d.length + 12), v = new DataView(r.buffer); v.setUint32(0, d.length);
+    for (let i = 0; i < 4; i++) r[4 + i] = ty.charCodeAt(i);
+    r.set(d, 8); v.setUint32(8 + d.length, crcOf(r.subarray(4, 8 + d.length))); return r;
+  };
+  const hd = new Uint8Array(13), hv = new DataView(hd.buffer); hv.setUint32(0, W); hv.setUint32(4, H); hd[8] = 4;
+  return new Uint8Array(await new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", hd), chunk("IDAT", await zlib([rows], new CompressionStream("deflate"))), chunk("IEND", new Uint8Array(0))] as BlobPart[]).arrayBuffer());
+}
+// Катта JPEG (7 МП гача) ҳам шу кўринишга келтирилади. Каттароғи серверга оғир: null
+async function jpgGray(b: Uint8Array): Promise<Uint8Array | null> {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  const jpeg = (await import("npm:jpeg-js@0.4.4")).default;
+  const { width: W, height: H, data: D } = jpeg.decode(b, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 7, maxMemoryUsageInMB: 160 });
+  const OL = (W + 1) >> 1, out = new Uint8Array((OL + 1) * H);
+  for (let y = 0; y < H; y++) for (let x = 0, i = y * W * 3, q = y * (OL + 1) + 1; x < W; x++, i += 3) { const g = (D[i] * 77 + D[i + 1] * 150 + D[i + 2] * 29) >> 8; out[q + (x >> 1)] |= x & 1 ? g >> 4 : g & 0xf0; }
+  return grayPng(out, W, H);
+}
+const CRC_T = Int32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1; return n; });
 // Расм катта бўлса (OCR лимити 1 МБ) — кичрайтириб JPEG қиламиз (кутубхона фақат керак бўлганда юкланади)
 async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: string }> {
   if (bytes.length <= 900000 || /pdf/.test(mime)) return { bytes, mime };
+  try { const g = (await pngGray(bytes)) || (await jpgGray(bytes)); if (g && g.length < Math.min(bytes.length, 1000000)) return { bytes: g, mime: "image/png" }; } catch (e) { console.error("pngGray", e); }
   try {
     const { Image } = await import("npm:imagescript@1.3.0");
     let img = await Image.decode(bytes);
@@ -465,9 +525,28 @@ function fullPlate(cars: Doc[], plate: string): string {
   const hit = live.filter((x) => k(normPlate(x.plate)).endsWith(k(p)));
   return hit.length === 1 ? String(hit[0].plate) : plate;
 }
+// OCR ўхшаш белгиларни алмаштириб ўқийди (358 → 350, ED → CD). Рўйхатда бундай рақам бўлмаса ва фақат БИТТА машина
+// шу белгилар билангина фарқ қилса, ўша машина олинади. miss — нечта белги фарқ қилгани.
+const LOOK = ["08B6", "0OQDC", "CEG6", "6G", "1I7LT", "38B", "5S6", "2Z", "4A", "UV", "KX", "PR", "9G"];
+function nearPlate(cars: Doc[], plate: string): { plate: string; miss: number } | null {
+  const p = normPlate(plate), hits: { plate: string; miss: number }[] = [];
+  if (!/^(\d{2})?[A-Z]\d{3}[A-Z0]{2}$/.test(p)) return null;
+  for (const c of cars) {
+    if (c.void) continue;
+    const full = normPlate(c.plate), x = full.slice(-p.length);
+    if (x.length !== p.length || full.length < 8) continue;
+    let miss = 0;
+    for (let i = 0; i < p.length && miss < 9; i++) if (x[i] !== p[i]) miss += LOOK.some((g) => g.includes(x[i]) && g.includes(p[i])) ? 1 : 9;
+    if (miss <= 2) hits.push({ plate: String(c.plate), miss });
+  }
+  return hits.length === 1 ? hits[0] : null;
+}
 // Ўзбекча жарима ишончли ўқилдими: сана бор ва мантиқли, тўлиқ сумма аниқ (30 кундан ўтганда чегирма бўлмайди)
 function fineSure(f: NonNullable<ReturnType<typeof parseFine>>, T: string): boolean {
   if (!f.uz) return true;
+  // Қарор рақами йил билан бошланади (SB26…). Йили санага тўғри келмаса, расм хира: сана ва рақам ҳам хато бўлиши мумкин
+  const yy = +(f.ref.match(/^SB(\d{2})/)?.[1] || NaN), y = +f.date.slice(2, 4);
+  if (!isNaN(yy) && yy !== y && yy !== y + 1) return false;
   const age = Math.round((Date.parse(T) - Date.parse(f.date || "")) / 864e5);
   return age >= 0 && age <= 400 && (f.sure || f.paid || age > 29);
 }
@@ -475,7 +554,7 @@ function fineSure(f: NonNullable<ReturnType<typeof parseFine>>, T: string): bool
 function rentersOn(rentals: Doc[], vehicle: string, date: string): Doc[] {
   return rentals.filter((r) => !r.void && r.vehicle === vehicle && r.from <= date && String(r.end || (r.daily ? "9" : r.to || "9")) >= date);
 }
-async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>) {
+async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>, near?: { read: string; miss: number }) {
   const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
   const live = await userDocs(uid, ["vehicles", "rentals", "fines"]);
   const T = today();
@@ -489,11 +568,13 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
   const names = [...new Set(rs.map((r) => String(r.tenant || "").trim()).filter(Boolean))];
   const driverName = names.length === 1 ? names[0] : "";
   const driver = driverName ? String(rs.find((r) => r.driver)?.driver || "") : "";
-  const needsCheck = !driverName;
+  // рақамда 2 та белги фарқ қилса, машина тахмин: эгаси тасдиқлайди
+  const needsCheck = !driverName || (near?.miss || 0) > 1;
   const id = "f_" + (f.ref || crypto.randomUUID().slice(0, 8));
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), created: T, ref: f.ref, src: "bot" } });
+  const nearMsg = near ? `\n🔎 Расмда рақам «${esc(near.read)}» деб ўқилди, рўйхатингиздаги энг ўхшаш машина олинди.${near.miss > 1 ? " Иловада Авто → Штрафлар бўлимида тасдиқланг." : ""}` : "";
   const who = driverName ? `Ҳайдовчи: <b>${esc(driverName)}</b>` : `Ҳайдовчи: ⚠️ <b>аниқ эмас</b> (${names.length > 1 ? "шу санада " + names.length + " та ижара бор: " + names.map(esc).join(", ") : "шу санада ижара йўқ"}).\nИловада Авто → Штрафлар бўлимида «⚠️ Текшириш керак» белгиси бор, ҳайдовчини ўзингиз танланг.`;
-  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}\n${who}${f.paid ? "" : "\n\n" + fineLine(date, f.amount, T)}`);
+  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}${nearMsg}\n${who}${f.paid ? "" : "\n\n" + fineLine(date, f.amount, T)}`);
 }
 const vidFor = (plate: string) => "v_" + normPlate(plate).toLowerCase();
 // Техпаспорт олд томонидан олинган майдонлар
@@ -719,9 +800,9 @@ async function handle(req: Request): Promise<Response> {
       if (b.job === "finetest") {
         const { data } = await admin.storage.from("rp-files").download(String(b.path || ""));
         if (!data) return Response.json({ error: "file" }, { status: 404 });
-        const by = new Uint8Array(await data.arrayBuffer()), t = await ocrText(by, "image/jpeg", "2"), f = parseFine(t);
+        const by = new Uint8Array(await data.arrayBuffer()), pr = await prepForOcr(by, by[0] === 0x89 ? "image/png" : "image/jpeg"), t = await ocrText(pr.bytes, pr.mime, "2"), f = parseFine(t);
         const r2 = await fineTiles(by);
-        return Response.json({ looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text } : undefined });
+        return Response.json({ size: [by.length, pr.bytes.length], looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text } : undefined });
       }
       if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
       return Response.json({ error: "job" }, { status: 400 });
@@ -787,7 +868,12 @@ async function handle(req: Request): Promise<Response> {
           const uid = await uidOf(String(own?.tg_id || m.from.id));
           const { fine, sig, pol, veh } = res;
           if (uid && (fine || sig || pol || veh)) {
-            if (fine) { fine.plate = fullPlate((await userDocs(uid, ["vehicles"]))("vehicles"), fine.plate); await saveFine(uid, m.chat.id, fine); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }
+            if (fine) {
+              const cars = (await userDocs(uid, ["vehicles"]))("vehicles"), read = fine.plate;
+              fine.plate = fullPlate(cars, read);
+              const known = cars.some((x) => normPlate(x.plate) === normPlate(fine.plate)), nr = known ? null : nearPlate(cars, read);
+              if (nr) fine.plate = nr.plate;
+              await saveFine(uid, m.chat.id, fine, nr ? { read, miss: nr.miss } : undefined); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }
             else if (sig) { await saveSignal(uid, m.chat.id, sig); }
             else if (pol) { await savePolicy(uid, m.chat.id, pol, text); await attachToCar(uid, m.chat.id, pol.plate, compact, KIND_UZ[pol.kind], orig, mime); }
             else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); await topicRemember(uid, String(veh!.plate)); }

@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpfine-'));
 const src = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8')
   .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
-  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale };\n';
+  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale, nearPlate, pngGray };\n';
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
 
@@ -52,10 +52,10 @@ const photo = async (text) => { OCR = text; sent = []; forwarded = 0; await hand
 const fines = () => T.rp_docs.filter((r) => r.coll === 'fines').map((r) => r.data);
 
 // OCR хатолари билан ўзбекча саҳифа: рақамда вилоят коди йўқ, сумма «UZS», сана ўзбекча
-const UZ = (o = {}) => ["SB00000000001", o.st || "To'lanmagan", o.ch ?? "50% chegirma tugashiga:\n05\n02\nkun\n50% chegirma\n24 dekabr gacha", (o.now || "220 000") + " UZS", "Qoidabuzarlik sanasi\nQaror gabul gilingan sana\nModda\nDaviat raqami\nInvoys raqami\nE- Jarima\n9 dekabr 2026\n13 kun oldin\n9 dekabr 2026\n128° -modda, 1-qism", o.plate || "A 777 AA", "SB00000000001\n0,5 bail\nQoidabuzarlik tavsifi\nТест қоидабузарлик\nBatafsil ~\nQoidabuzarlik manzili\nTEST KO'CHASI, 1-UY\nShikoyat qilish", o.end ?? "220 000 UZS 440 000", "To lash"].join('\n');
+const UZ = (o = {}) => ["SB26000000001", o.st || "To'lanmagan", o.ch ?? "50% chegirma tugashiga:\n05\n02\nkun\n50% chegirma\n24 dekabr gacha", (o.now || "220 000") + " UZS", "Qoidabuzarlik sanasi\nQaror gabul gilingan sana\nModda\nDaviat raqami\nInvoys raqami\nE- Jarima\n9 dekabr 2026\n13 kun oldin\n9 dekabr 2026\n128° -modda, 1-qism", o.plate || "A 777 AA", "SB26000000001\n0,5 bail\nQoidabuzarlik tavsifi\nТест қоидабузарлик\nBatafsil ~\nQoidabuzarlik manzili\nTEST KO'CHASI, 1-UY\nShikoyat qilish", o.end ?? "220 000 UZS 440 000", "To lash"].join('\n');
 
 let f = parseFine(UZ());
-ok(f && f.plate === 'A777AA' && f.amount === 440000 && f.shown === 220000 && f.date === '2026-12-09' && f.paid === false && f.ref === 'SB00000000001', 'ўзбекча жарима: рақам, тўлиқ сумма 440 000, 50% 220 000, сана, рақами: ' + JSON.stringify(f));
+ok(f && f.plate === 'A777AA' && f.amount === 440000 && f.shown === 220000 && f.date === '2026-12-09' && f.paid === false && f.ref === 'SB26000000001', 'ўзбекча жарима: рақам, тўлиқ сумма 440 000, 50% 220 000, сана, рақами: ' + JSON.stringify(f));
 f = parseFine(UZ({ end: '' })); ok(f.amount === 440000 && f.shown === 220000, 'чизилган сумма ўқилмаса ҳам тўлиқ сумма 440 000');
 f = parseFine(UZ({ ch: '30% chegirma', now: '308 000', end: '308 000 UZS 440 000' })); ok(f.amount === 440000 && !f.shown, '30% чегирма, иккала сумма ҳам бор: 440 000');
 f = parseFine(UZ({ ch: '30% chegirma', now: '308 000', end: '' })); ok(f.amount === 440000, '30% чегирма, фақат чегирмали сумма: 440 000');
@@ -93,6 +93,36 @@ ok(fullPlate([{ plate: '01 A 777 QC' }], '01A7770C') === '01 A 777 QC', 'Q ҳа�
 const R = [{ vehicle: 'v', from: '2026-01-01', end: '2026-03-01', daily: 0, tenant: 'A' }, { vehicle: 'v', from: '2026-03-02', daily: 1000, tenant: 'B' }, { vehicle: 'w', from: '2026-01-01', daily: 1000, tenant: 'C' }];
 const who = (d) => rentersOn(R, 'v', d).map((r) => r.tenant).join();
 ok(who('2026-02-01') === 'A' && who('2026-12-15') === 'B' && who('2025-12-01') === '', 'жарима ўша куни минган ҳайдовчига тушади, эскиси аралашмайди');
+// рақамда ўхшаш белги хато ўқилса (358 → 350): фақат битта машина мос келса олинади
+const np = globalThis.__t.nearPlate, CARS = [{ plate: '01 Y 358 ED' }, { plate: '01 Y 285 ED' }, { plate: '01 A 332 QC' }];
+ok(np(CARS, 'Y350ED')?.plate === '01 Y 358 ED' && np(CARS, 'Y350ED').miss === 1 && np(CARS, 'Y350CD')?.miss === 2, '350 деб ўқилган 358 топилади');
+ok(!np(CARS, 'Y417ED') && !np(CARS, '01Z999ZZ') && !np([{ plate: '01 Y 358 ED' }, { plate: '01 Y 359 ED' }, { plate: '01 Y 350 CD' }], 'Y350ED'), 'бегона рақам ёки икки машина мос келса тахмин қилинмайди');
+ok(!fineSure({ ...parseFine(UZ()), ref: 'SB28016113616' }, '2026-12-23') && fineSure({ ...parseFine(UZ()), ref: 'SB26016113616' }, '2026-12-23'), 'қарор рақами йили санага тўғри келмаса расм хира деб олинади');
+const n1 = fines().length;
+t = await photo(UZ({ plate: 'A 717 AA' }).replaceAll('SB26000000001', 'SB26000000002')); ok(fines().length === n1, '1 ва 7 алмашса аввалги жарима такрор ёзилмайди');
+t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB26000000003')); ok(fines().at(-1).vehicle === 'v2' && /🔎 Расмда рақам «B556BB»/.test(t), 'ўхшаш рақам машинага ёзилади ва огоҳлантирилади');
+// катта PNG скриншот: 5 хил фильтр ва 3 хил ранг тури тўғри ўқилади, ҳажми кичраяди
+{
+  const zl = await import('zlib'), W = 7, H = 11, px = (x, y) => [(x * 37 + y * 11) & 255, (x * 5 + y * 90) & 255, (x * y * 13) & 255];
+  const crc = (d) => { let c = -1; for (const v of d) { c ^= v; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return (c ^ -1) >>> 0; };
+  const ck = (ty, d) => { const h = Buffer.alloc(4), e = Buffer.alloc(4), m = Buffer.concat([Buffer.from(ty), d]); h.writeUInt32BE(d.length); e.writeUInt32BE(crc(m)); return Buffer.concat([h, m, e]); };
+  const mk = (ct, dep) => {
+    const n = { 2: 3, 6: 4 }[ct], by = dep / 8, bp = n * by, L = W * bp, rows = []; let prev = Buffer.alloc(L);
+    for (let y = 0; y < H; y++) {
+      const cur = Buffer.alloc(L); for (let x = 0; x < W; x++) for (let c = 0; c < n; c++) { cur[x * bp + c * by] = c === 3 ? 255 : px(x, y)[c]; if (by === 2) cur[x * bp + c * by + 1] = 77; }
+      const f = y % 5, o = Buffer.alloc(L + 1); o[0] = f;
+      for (let i = 0; i < L; i++) { const a = i >= bp ? cur[i - bp] : 0, u = prev[i], c = i >= bp ? prev[i - bp] : 0, p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c); o[i + 1] = cur[i] - [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][f]; }
+      rows.push(o); prev = cur;
+    }
+    const hd = Buffer.alloc(13); hd.writeUInt32BE(W); hd.writeUInt32BE(H, 4); hd[8] = dep; hd[9] = ct;
+    return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ck('IHDR', hd), ck('IDAT', zl.deflateSync(Buffer.concat(rows))), ck('IEND', Buffer.alloc(0))]));
+  };
+  for (const [ct, dep] of [[2, 8], [6, 8], [6, 16]]) {
+    const g = Buffer.from(await globalThis.__t.pngGray(mk(ct, dep))), n = g.readUInt32BE(33), d = zl.inflateSync(g.subarray(41, 41 + n)); let bad = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [a, b, c] = px(x, y), w = ((a * 77 + b * 150 + c * 29) >> 8) >> 4, v = d[y * 5 + 1 + (x >> 1)]; if ((x & 1 ? v & 15 : v >> 4) !== w) bad++; }
+    ok(!bad && g.readUInt32BE(16) === W && crc(g.subarray(37, 41 + n)) === g.readUInt32BE(41 + n), `PNG тури ${ct}, ${dep} бит: ҳар бир нуқта тўғри`);
+  }
+}
 const cs = globalThis.__t.cropScale, im = { width: 2, height: 4, data: new Uint8Array(32).map((_, i) => i % 4 === 3 ? 255 : Math.floor(i / 8) * 80) };
 const c1 = cs(im, 1, 2, 1), c3 = cs(im, 1, 2, 3);
 ok(c1.width === 2 && c1.height === 2 && c1.data[0] === 80 && c1.data[8] === 160 && c3.width === 6 && c3.height === 6 && c3.data[0] === 80 && c3.data[c3.data.length - 4] === 160, 'расм бўлаги тўғри кесилади ва катталашади');
