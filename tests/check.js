@@ -52,6 +52,7 @@ require('node:child_process').execFileSync(process.execPath,['tests/graphite-ui.
   await p.setViewportSize({width,height:800});
   await p.emulateMedia({reducedMotion:'reduce'});
   for(const name of ['home','vehicles','drivers','calendar']){
+   if(name==='home')await p.evaluate(()=>localStorage.setItem('rp-hmv','all'));
    await load({page:name});
    const result=await p.evaluate(()=>{
     const tests=[!!document.querySelector('#app > *')&&!document.querySelector('#app .rp-skeleton'),rpTashkentDate(new Date('2024-02-28T19:00:00Z'))==='2024-02-29',calAdd('2024-02-29',1)==='2024-03-01',calAdd('2025-12-31',1)==='2026-01-01',rpReduce(),document.documentElement.scrollWidth<=innerWidth+1];
