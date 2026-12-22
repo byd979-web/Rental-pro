@@ -1207,7 +1207,7 @@ function ncItems(){
   out.push({key,scope,title,who,n,attr,task,period:ncBucket(n),badge:badge||(n<0?-n+' кун ўтди':n>0?n+' кун қолди':'Бугун')})
  }
  const fleet=rpFleet(),permits=list('permits').filter(p=>!p.void&&p.until&&!pmGone(p)&&PKF[p.kind]);
- const has=new Set(permits.map(p=>p.vehicle+'|'+PKF[p.kind]));
+ const has=new Set(permits.filter(p=>!D.drivers[p.driver]?.void).map(p=>p.vehicle+'|'+PKF[p.kind]));
  for(const p of permits){
   const d=D.drivers[p.driver];if(d?.void)continue;
   add('permit:'+p.vehicle+':'+p.driver+':'+p.kind+':'+p.until,'driver',pkL(p.kind),[d?.name,D.vehicles[p.vehicle]?.plate].filter(Boolean).join(' · '),dleft(p.until),d?ncAttr('dopen',p.driver):'data-p="remind"')
@@ -1222,7 +1222,12 @@ function ncItems(){
   }
   const oil=remOf('v',id).find(x=>x.l==='Мой'&&x.cls!=='g');
   if(oil)add('km:'+id,'car','Мой алмаштириш',name,oil.cls==='r'?-1:0,go,oil.t);
-  for(const [i,x] of partsOf(v).entries())if(x.nd)add('service:'+id+':'+i,'car',x.name||'Техник хизмат',name,dleft(x.nd),go)
+  for(const [i,x] of partsOf(v).entries()){
+   const km=x.kl!=null&&x.kl<=500,days=x.nd?dleft(x.nd):Infinity;
+   if(!km&&!x.nd)continue;
+   const badge=km?num(Math.abs(x.kl))+(x.kl<=0?' км ошди':' км қолди')+(x.nd?' · '+fdt(x.nd):''):'';
+   add('service:'+id+':'+i,'car',x.name||'Техник хизмат',name,Math.min(days,km?(x.kl<=0?-1:0):Infinity),go,badge)
+  }
  }
  for(const d of list('drivers').filter(x=>!x.void)){
   for(const [field,label] of [['licenseUntil','Гувоҳнома'],['passportUntil','Паспорт']]){
@@ -1237,10 +1242,10 @@ function ncItems(){
   const debt=rdebt(r);if(debt>0)add('term:'+r.id,'car','Ижара қарзи',vname(r.vehicle),dleft(r.to),ncAttr('vopen',r.vehicle),num(debt)+' сўм')
  }
  for(const c of list('contracts')){
-  if(!active(c))continue;
-  if(!c.start)continue;const s=state(c),name=pname(c.property),go=ncAttr('hopen',c.id);
-  if(c.end)add('end:'+c.id,'apt','Шартнома',name,dleft(c.end),go);
-  if(s.debt>0||s.next&&s.left>0)add('rent:'+c.id,'apt',s.debt?'Ижара қарзи':'Ижара тўлови',name,s.debt?-1:dleft(s.next),go,num(s.debt||s.left)+' сўм')
+  if(!c.start||c.start>today)continue;
+  const s=state(c),name=pname(c.property),go=ncAttr('hopen',c.id);
+  if(active(c)&&c.end)add('end:'+c.id,'apt','Шартнома',name,dleft(c.end),go);
+  if(s.debt>0||active(c)&&s.next&&s.left>0)add('rent:'+c.id,'apt',s.debt?'Ижара қарзи':'Ижара тўлови',name,s.debt?-1:dleft(s.next),go,num(s.debt||s.left)+' сўм')
  }
  for(const f of list('fines').filter(f=>!f.paid&&!f.void)){
   const x=fineNow(f);
@@ -1261,6 +1266,7 @@ function ncSummary(items,full=false){
 function ncHome(h,F){
  const prop=(p,url,title,total,busy,free)=>oBtn(ncAttr('p',p),'<img src="'+url+'" alt=""><b>'+title+'</b><strong>'+total+' та</strong><small>'+busy+' ижарада · '+free+' бўш</small>');
  return '<div class="ow-title"><h2>Диққат талаб қилади</h2>'+oBtn('data-nc-period="all"','Барчаси ›')+'</div>'+ncSummary(ncItems())+
+ (ncReceiptState==='error'?'<p role="status">Чеклар янгиланмади</p>':'')+
  '<div class="ow-title"><h2>Мулклар</h2>'+oLink('drivers','Ҳайдовчилар ›')+'</div><div class="nc-assets">'+prop('vehicles','cars/car979-stk.webp','Машиналар',F.length,F.filter(o=>rpInGroup(o,'rent')).length,F.filter(o=>o.free).length)+prop('properties','hm-house.png','Квартиралар',h.P.length,h.busy,h.P.length-h.busy)+'</div>'
 }
 function ncCall(x){
@@ -1282,7 +1288,7 @@ function ncPanel(){
   return (k==='later'||k==='month')&&ncPeriod==='all'?'<details><summary>'+head+'</summary>'+html+'</details>':'<h2>'+head+'</h2>'+html
  }).join('');
  return '<div class="ow nc-panel">'+oHead('Назорат маркази')+ncSummary(pool,true)+
- tabs('nc-scope',{all:'Барчаси',car:'Авто',apt:'Уйлар',driver:'Ҳайдовчи',task:'Шахсий',receipt:'Чеклар · '+ncReceipts.length},ncScope)+
+ tabs('nc-scope',{all:'Барчаси',car:'Авто',apt:'Уйлар',driver:'Ҳайдовчи',task:'Шахсий',receipt:'Чеклар · '+(ncReceiptState==='ok'?ncReceipts.length:'…')},ncScope)+
  (ncPeriod==='all'?'':oBtn('data-nc-period="all"','Барча муддатлар ×'))+
  (ncReceiptState==='error'?'<p role="status">Чеклар янгиланмади. Охирги маълумот кўрсатилмоқда.</p>':'')+
  (groups||empty('Бу гуруҳда эслатма йўқ.'))+
@@ -1906,6 +1912,7 @@ const HELP={
  'nav:home':['Бош саҳифа','Асосий рақамлар ва тез тугмалар.'],
  'nav:menu':['Яна','Пастда йўқ қолган ҳамма бўлимлар: профиль, тугмаларим, созламалар ва бошқалар.'],
  'nav:objects':['Объектлар','Ҳамма машина ва квартиралар бир жойда.'],
+ 'nav:control':['Назорат маркази','Кечиккан, бугунги ва яқин муддатлар, қарзлар, шахсий эслатмалар ва чеклар.'],
  'nav:vehicles':['Авто','Ҳамма машиналар ва уларнинг карточкалари.'],
  'nav:carlist':['Автомобиллар','Машиналар рўйхати.'],
  'nav:gpswatch':['📡 GPS кузатувчи','Доим ёниқ телефонда очиқ туради ва ҳар дақиқада машиналарни текширади. Тезлик 100 км/с дан ошса, ҳайдовчига ва сизга хабар юборади.'],
