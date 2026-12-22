@@ -7,7 +7,7 @@ const html=read('index.html');
 const script='const $='+html.split('<script>\nconst $=')[1].split('render();(window.RP?RP.ready')[0];
 const stub=new Proxy(function(){return stub},{get:(o,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:stub});
 const env={Element:class {},history:stub,MutationObserver:stub,requestAnimationFrame(){},Image:stub,document:stub,window:{addEventListener(){},matchMedia:stub},location:{search:'',href:'http://localhost'},navigator:{userAgent:''},matchMedia:stub,localStorage:{getItem:()=>null},sessionStorage:stub,console,URLSearchParams,URL,setTimeout(){},setInterval(){},assert};
-const app=vm.runInNewContext(script+'\n;({D,rtotal,rdebt,dayItem,rentDays,drvBal,ncForecast,setDay:d=>today=d})',env,{timeout:5000});
+const app=vm.runInNewContext(script+'\n;({D,rtotal,rdebt,dayItem,rentDays,drvBal,ncForecast,nhTodayRows,setDay:d=>today=d})',env,{timeout:5000});
 const {makeCalc}=vm.runInNewContext(compile(read('web/src/calc.ts'))+';exports',{exports:{}});
 const services=['rp-bot','rp-hook2','rp-mcp'].map(name=>{
   const src=read('supabase/functions/'+name+'/index.ts');
@@ -65,4 +65,8 @@ check(r,'2026-12-30',2800000);
 check(r,'2026-12-31',2900000);
 check(r,'2026-11-30',0);
 check({...r,daily:0,total:456000},r.from,456000);
+const fixed={...r,daily:0,total:456000};
+assert.equal(app.nhTodayRows({C:[{r:fixed,dd:0,debt:456000}]})[0].off,false);
+app.setDay('2026-12-29');
+assert.equal(app.nhTodayRows({C:[{r,dd:r.daily,debt:2800000}]})[0].off,true);
 console.log('Rental finance:',checks,'dates across 5 calculators and 7 payment scenarios passed');

@@ -2054,8 +2054,8 @@ function nhRing(p){return `<svg class="nh-ring" viewBox="0 0 36 36" aria-hidden=
 // v258: бош саҳифа «🚗 Машиналар» — намуна расмлар бўйича: молия хулосаси ва «Бугунги тўловлар» дарҳол кўринади. Ҳисоб формуласи ўзгармайди.
 function nhTodayRows(h){const O=ops(),chains=new Map();
  for(const x of rchains(list('rentals'))){const ids=new Set(x.R.map(y=>y.id));for(const y of x.R)chains.set(y.id,ids)}
- return h.C.map(c=>{const ids=chains.get(c.r.id)||new Set([c.r.id]),due=c.r.daily?dayItem(c.r).due:c.dd,paid=sum(O.filter(o=>o.date===today&&rentPayment(o)&&ids.has(o.rental)));
- const st=c.debt<=0?['g','✅ Тўланган']:paid>0?['y','◐ Қисман тўланган']:c.debt>due&&due>0?['r','⏰ Кечиккан']:c.debt>due?['r','⏰ Кечиккан']:['o','○ Тўланмаган'];if(!classic&&c.r.daily){const x=dayItem(c.r);return {...c,due:x.due,paid,off:!x.due,st:[x.state==='paid'?'g':x.state==='part'?'y':'r',x.label]}}return{...c,due,paid,off,st}})}
+ return h.C.map(c=>{const ids=chains.get(c.r.id)||new Set([c.r.id]),x=c.r.daily?dayItem(c.r):null,L=offSet(c.r),off=x?!x.due:!!(L&&L.has(today))||pauseMap(c.r,today).has(today),due=x?x.due:off?0:c.dd,paid=sum(O.filter(o=>o.date===today&&rentPayment(o)&&ids.has(o.rental)));
+ const st=c.debt<=0?['g','✅ Тўланган']:paid>0?['y','◐ Қисман тўланган']:c.debt>due&&due>0?['r','⏰ Кечиккан']:c.debt>due?['r','⏰ Кечиккан']:['o','○ Тўланмаган'];if(!classic&&x){return {...c,due:x.due,paid,off:!x.due,st:[x.state==='paid'?'g':x.state==='part'?'y':'r',x.label]}}return{...c,due,paid,off,st}})}
 function hmCars(){const h=nhCarData(),O=ops(),cr=o=>!!(o.rental||o.vehicle),t=h.C.length||1,pp=Math.round(h.paid/t*100);
  const tIn=sum(O.filter(o=>o.date===today&&isIn(o)&&cr(o))),aIn=sum(O.filter(o=>isIn(o)&&cr(o))),aOut=sum(O.filter(o=>o.kind==='out'&&!o.capex&&cr(o)));
  const fleet=rpFleet(),rep=fleet.filter(o=>o.passive).length,busy=fleet.filter(o=>rpInGroup(o,'rent')).length,free=fleet.filter(o=>o.free).length,act=new Set(h.C.map(c=>c.dr&&c.dr.id).filter(Boolean)).size;
