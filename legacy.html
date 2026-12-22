@@ -3632,7 +3632,7 @@ function drvSwipe(L) {
 }
 function drvTiles() {
   const t = (cl, ic, l, a) => '<button type="button" class="k1tl '.concat(cl, '" ').concat(a, "><span>").concat(ic, "</span><b>").concat(l, "</b></button>");
-  return '<div class="k1tiles">'.concat(t("t-re", "\u{1F4B3}", "\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440", 'data-payf="debt" data-p="money"')).concat(t("t-bl", "\u{1F4C5}", "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", 'data-payf="today" data-p="money"')).concat(t("t-gy", "\u26D4", "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442", 'data-lf="drv:black"')).concat(t("t-am", "\u{1F514}", "\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", 'data-p="remind"')).concat(t("t-te", "\u{1F697}", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440", 'data-p="vehicles"'), "</div>");
+  return '<div class="k1tiles">'.concat(t("t-re", "\u{1F4B3}", "\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440", 'data-payf="debt" data-p="money"')).concat(t("t-bl", "\u{1F4C5}", "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", 'data-payf="today" data-p="money"')).concat(t("t-gy", "\u26D4", "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442", 'data-lfgo="drv:black"')).concat(t("t-am", "\u{1F514}", "\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", 'data-p="remind"')).concat(t("t-te", "\u{1F697}", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440", 'data-p="vehicles"'), "</div>");
 }
 function drivers() {
   const L = drvLF();
@@ -6110,6 +6110,15 @@ document.addEventListener("click", async (e) => {
   }
   if (b.dataset.rentpdf) {
     rentPdf(b.dataset.rentpdf, false);
+    return;
+  }
+  if (b.dataset.lfgo) {
+    const x = document.querySelector('.lf-bar [data-lf="' + b.dataset.lfgo + '"]');
+    if (x) {
+      x.click();
+      const l = document.querySelector(".lf-bar");
+      if (l) l.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     return;
   }
   if (b.dataset.lf) {
