@@ -51,6 +51,9 @@ jobs:
         if: startsWith(github.ref_name, 'tiles') && !startsWith(github.ref_name, 'tiles-stk')
       - run: FULLVP=1 W=393 TH=light,dark P497=a node tests/shot.js vehicles vehicles@gps:a drivers#d1 gantt gantt@sel
         if: startsWith(github.ref_name, 'tiles-stk') || startsWith(github.ref_name, 'tiles-card')
+      - run: TH=light,dark W=393 node tests/faces.js
+        continue-on-error: true
+        if: contains(github.ref_name, 'faces')
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots

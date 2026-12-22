@@ -946,8 +946,20 @@ html[data-pg="gantt"] #bell{display:none!important}
 
 /* v280: ранг квадрати кўринмайди */
 .sw{display:none!important}
+</style>
+<style>/* v281 юз расми */
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+.fc-c{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border-radius:16px;border:2px solid var(--line,#ccd);background:var(--card,#fff);color:inherit;text-align:left;font:inherit;cursor:pointer}
+.fc-c.on{border-color:#1e88e5;box-shadow:0 0 0 2px rgba(30,136,229,.18)}
+.fc-im{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#eef}
+.fc-im>img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-im .fc-old{position:absolute;right:6px;bottom:6px;width:38%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.fc-c b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-c small{opacity:.7;font-size:12px}
+.fc-ck{font-size:13px;font-weight:700;color:#8a8fa3}.fc-c.on .fc-ck{color:#1e88e5}
+.fc-bar{height:8px;border-radius:8px;background:rgba(127,127,127,.2);overflow:hidden;margin:10px 0 4px}.fc-bar i{display:block;height:100%;background:#1e88e5;transition:width .3s}
+.fc-act{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
 
-/* v281 • Emerald daylight. Keep night mode and status colors independent. */
+/* v282 • Emerald daylight. Keep night mode and status colors independent. */
 html.authed:root[data-pg][data-theme="light"]{
  --bg:#E0F5E9;--bg2:#D7F1E4;--card:#fff;--card2:#F1FBF5;
  --ink:#103D30;--mut:#40594E;--line:#C2E5D3;--sky:#00694E;
@@ -1499,6 +1511,7 @@ const HELP={
  'nav:objects':['Объектлар','Ҳамма машина ва квартиралар бир жойда.'],
  'nav:vehicles':['Авто','Ҳамма машиналар ва уларнинг карточкалари.'],
  'nav:carlist':['Автомобиллар','Машиналар рўйхати.'],
+ 'nav:faces':['👤 Ҳужжатдан юз расми','Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни телефоннинг ўзида топиб, энг тиниғини кесади. Сиз кўриб «Сақлаш»ни боссангиз, профилига расм бўлиб қўйилади. Ҳужжатлар ўзгармайди.'],
  'nav:gantt':['📅 Гантт календари','Ҳамма машиналар бир жадвалда: ҳар машина бир қатор, ҳар кун бир катак. Яшил тўланган, қизил тўланмаган. Катакни боссангиз, шу куни ким минган ва қанча тўлагани чиқади.'],
  'nav:drivers':['Ҳайдовчилар','Ҳамма ҳайдовчилар: карточкаси, қарзи, ҳужжатлари.'],
  'nav:money':['Тўловлар','Ҳамма кирим ва чиқимлар, қарзлар ва залоглар.'],
@@ -2279,6 +2292,60 @@ function stkPre(img){try{const M=512,k=Math.min(1,M/Math.max(img.naturalWidth||i
  if(t/(w*h)<.03||n/(w*h)<.06)return null;const cw=x1-x0+1,ch=y1-y0+1,S=256,s=Math.min(1,S/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png')}catch(e){return null}}
 async function stkRun(){if(stkBusy)return;stkBusy=true;try{while(stkQ.length){const id=stkQ.shift();try{const src=await window.assetData(id);if(!src){STKF[id]=1;continue}const im=await stkImg(src);const out=stkPre(im)||await stkCut(im,await stkModel());if(out){STK[id]=out;stkPut(id,out);clearTimeout(stkRT);stkRT=setTimeout(()=>{if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()},300)}else STKF[id]=1}catch(e){STKF[id]=1;console.warn('stk',e)}}}finally{stkBusy=false}}
 if(window.indexedDB)stkLoad();
+// v281: «👤 Ҳужжатдан юз расми». Ҳайдовчининг гувоҳнома ва паспорт расмларидан юзни телефоннинг ўзида топади, энг тиниғини кесиб олади.
+// Расм ҳеч қаерга юборилмайди. Эга кўриб «Сақлаш»ни босганда ҳайдовчига янги «Фото» ҳужжати қўшилади. Эски ҳужжатлар ўзгармайди.
+let fcDet=null;const FC={busy:false,done:0,total:0,res:{},none:[],nodoc:[],saved:0,ran:false};
+async function fcModel(){if(fcDet)return fcDet;const base=new URL('vendor/mp/',location.href).href;const{FilesetResolver,FaceDetector}=await import(base+'vision_bundle.mjs');
+ const fs=await FilesetResolver.forVisionTasks(base+'wasm');fcDet=await FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.7});return fcDet}
+const fcDocs=id=>fileList('d:'+id).filter(x=>isImg(x)&&['Паспорт','Гувоҳнома','Бошқа',''].includes(x.kind||'')&&x.side!=='back').slice(0,6);
+function fcRot(img,deg){const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=Math.min(1,1400/Math.max(W0,H0)),w=Math.round(W0*k),h=Math.round(H0*k),sw=deg%180!==0;
+ const c=document.createElement('canvas');c.width=sw?h:w;c.height=sw?w:h;const x=c.getContext('2d',{willReadFrequently:true});x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);return c}
+function fcFind(det,c){const out=[],W=c.width,H=c.height;
+ const run=(sx,sy,sw,sh)=>{const t=document.createElement('canvas'),k=Math.min(1,640/Math.max(sw,sh));t.width=Math.round(sw*k);t.height=Math.round(sh*k);t.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,t.width,t.height);
+  for(const d of (det.detect(t).detections||[])){const b=d.boundingBox,s=(d.categories&&d.categories[0]&&d.categories[0].score)||0,kp=d.keypoints||[];
+   // юз тик турибдими: кўзлар ёнма-ён, оғиз кўздан пастда (ёнбош ётган юз олинмайди)
+   if(kp.length<4)continue;const P=i=>({x:kp[i].x*t.width,y:kp[i].y*t.height}),e0=P(0),e1=P(1),mo=P(3),dx=Math.abs(e0.x-e1.x),dy=Math.abs(e0.y-e1.y);
+   if(!(dx>4&&dy<.45*dx&&mo.y-(e0.y+e1.y)/2>.4*dx))continue;
+   const bw=b.width/k,bh=b.height/k;if(bw>.8*Math.min(W,H)||bh>.8*Math.min(W,H))continue;
+   out.push({x:sx+b.originX/k,y:sy+b.originY/k,w:bw,h:bh,s})}};
+ run(0,0,W,H);const f=.55;for(const ox of[0,1-f])for(const oy of[0,1-f])run(Math.round(W*ox),Math.round(H*oy),Math.round(W*f),Math.round(H*f));
+ return out.filter(d=>d.w>=24&&d.h>=24).sort((a,b)=>b.s-a.s)[0]||null}
+function fcCrop(c,d){const OW=360,OH=450,cw=Math.min(c.width,d.w*1.5),ch=Math.min(c.height,cw*OH/OW);let sx=d.x+d.w/2-cw/2,sy=d.y+d.h*.42-ch*.45;
+ sx=Math.max(0,Math.min(c.width-cw,sx));sy=Math.max(0,Math.min(c.height-ch,sy));
+ const o=document.createElement('canvas');o.width=OW;o.height=OH;const x=o.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,sx,sy,cw,ch,0,0,OW,OH);
+ const I=x.getImageData(0,0,OW,OH),p=I.data,n=OW*OH,g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];
+ let m=0,q=0,cnt=0;for(let yy=1;yy<OH-1;yy++)for(let xx=1;xx<OW-1;xx++){const i=yy*OW+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-OW]-g[i+OW];m+=l;q+=l*l;cnt++}const sharp=q/cnt-(m/cnt)**2;
+ const H=new Uint32Array(256);for(let i=0;i<n;i++)H[Math.max(0,Math.min(255,g[i]|0))]++;let lo=0,hi=255,acc=0;for(let v=0;v<256;v++){acc+=H[v];if(acc>n*.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=H[v];if(acc>n*.01){hi=v;break}}
+ const sc=hi-lo>40?255/(hi-lo):1,src=new Uint8ClampedArray(p),a=.55;
+ for(let yy=0;yy<OH;yy++)for(let xx=0;xx<OW;xx++){const i=(yy*OW+xx)*4;for(let ch_=0;ch_<3;ch_++){const v=src[i+ch_];let s=v;if(xx>0&&yy>0&&xx<OW-1&&yy<OH-1)s=v+a*(4*v-src[i+ch_-4]-src[i+ch_+4]-src[i+ch_-OW*4]-src[i+ch_+OW*4]);p[i+ch_]=(s-lo)*sc}}
+ x.putImageData(I,0,0);return{url:o.toDataURL('image/jpeg',.9),score:sharp*Math.min(1,d.w/140)*(.5+d.s/2)}}
+async function fcDriver(det,id){let best=null;
+ for(const doc of fcDocs(id)){let src='';try{src=await window.assetData(doc.asset)}catch{}if(!src)continue;let img;try{img=await stkImg(src)}catch{continue}
+  let got=null;for(const deg of[0,90,270,180]){const c=fcRot(img,deg),d=fcFind(det,c);if(d&&(!got||d.s>got.d.s))got={c,d};if(got&&got.d.s>=.9)break;await new Promise(r=>setTimeout(r,0))}
+  if(!got)continue;const r=fcCrop(got.c,got.d);if(!best||r.score>best.score)best={...r,from:doc.kind||'Ҳужжат'}}
+ return best}
+async function fcStart(){if(FC.busy)return;if(!window.assetData){msg('Ҳужжат расмларини очиб бўлмади. Иловани қайта очинг.');return}
+ Object.assign(FC,{busy:true,done:0,res:{},none:[],nodoc:[],saved:0,ran:true});const ds=list('drivers').filter(d=>!d.void).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ const todo=ds.filter(d=>fcDocs(d.id).length);FC.nodoc=ds.filter(d=>!fcDocs(d.id).length).map(d=>d.name);FC.total=todo.length;render();
+ try{const det=await fcModel();for(const d of todo){let r=null;try{r=await fcDriver(det,d.id)}catch(e){console.warn('fc',e)}
+   const had=fileList('d:'+d.id).some(x=>x.kind==='Фото'&&isImg(x));if(r)FC.res[d.id]={...r,on:!had,had};else FC.none.push(d.name);FC.done++;if(page==='faces')render()}}
+ catch(e){console.warn('fc',e);msg('Юзни топиш дастури очилмади. Интернетни текшириб, қайта босинг.')}finally{FC.busy=false;render()}}
+async function fcSave(){const ids=Object.keys(FC.res).filter(i=>FC.res[i].on);if(!ids.length){msg('Ҳеч бир расм танланмаган.');return}
+ const assets=await window.claude?.use('assets');if(!assets){msg('Файл омбори уланмаган. Иловани қайта очинг.');return}FC.busy=true;render();let ok=0;
+ try{for(const id of ids){const r=FC.res[id];const blob=await (await fetch(r.url)).blob();const a=await assets.upload(blob);
+   await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now()});ok++;delete FC.res[id]}
+  msg(ok+' та ҳайдовчига расм қўйилди.',true)}catch(e){console.warn('fc',e);msg(ok+' таси сақланди, қолгани сақланмади. Қайта босинг.')}finally{FC.saved+=ok;FC.busy=false;render()}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fcgo],[data-fcon],[data-fcsave]');if(!t)return;
+ if(t.dataset.fcgo){fcStart();return}if(t.dataset.fcsave){fcSave();return}const r=FC.res[t.dataset.fcon];if(r){r.on=!r.on;render()}});
+function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.keys(FC.res).sort((a,b)=>String((D.drivers[a]||{}).name).localeCompare(String((D.drivers[b]||{}).name)));
+ const on=R.filter(i=>FC.res[i].on).length,cur=id=>{const i=dPicI({id});return i?`<img class="fc-old" src="${i.src}" alt="">`:''};
+ const head=`<h1>👤 Ҳужжатдан юз расми</h1><p class="muted">Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни топиб, энг тиниғини кесиб оламан. Рақамлар ва ёзувлар кирмайди. Ҳаммаси телефонингизнинг ўзида бўлади, ҳужжатлар ўзгармайди.</p>`;
+ if(!FC.ran)return head+`<p><button type="button" class="p" data-fcgo="1">🔍 Юзларни топиш</button></p>`;
+ const bar=FC.busy&&FC.total?`<div class="fc-bar"><i style="width:${Math.round(FC.done/FC.total*100)}%"></i></div><p class="muted">${FC.done} / ${FC.total} ҳайдовчи кўриб чиқилди…</p>`:'';
+ const grid=R.length?`<div class="fc-grid">${R.map(id=>{const r=FC.res[id];return `<button type="button" class="fc-c${r.on?' on':''}" data-fcon="${esc(id)}" aria-pressed="${r.on}"><span class="fc-im"><img src="${r.url}" alt="">${r.had?cur(id):''}</span><b>${nm(id)}</b><small>${esc(r.from)}${r.had?' · эскиси бор':''}</small><span class="fc-ck">${r.on?'✓ Қўйилади':r.had?'Алмаштириш':'Қўйилмайди'}</span></button>`}).join('')}</div>`:'';
+ const tail=[FC.none.length?`<p class="muted">Юз топилмади: ${FC.none.map(esc).join(', ')}.</p>`:'',FC.nodoc.length?`<p class="muted">Ҳужжат расми йўқ: ${FC.nodoc.map(esc).join(', ')}.</p>`:'',FC.saved?`<p class="g">✅ ${FC.saved} та ҳайдовчига расм қўйилди.</p>`:''].join('');
+ const act=!FC.busy&&R.length?`<p class="fc-act"><button type="button" class="p" data-fcsave="1"${on?'':' disabled'}>💾 Сақлаш (${on})</button> <button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:!FC.busy?`<p><button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:'';
+ return head+bar+grid+act+tail}
 // v191: расм маълумоти битта жойда (эски HTML ва React экрани бир хил расм олади)
 const dPicI=d=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return{src:STK[ph.asset],stk:1,zoom:ph.asset};if(ph)stkWant(ph.asset);return ph?{src:B(ph.asset)}:null};
 const dIni=d=>String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
@@ -2980,6 +3047,7 @@ const pages={
  rpDetail:['Тафсилотлар',rpDetail],
  menu:['Яна',()=>hxH(`<h1>Яна</h1>${rpModes()}<div class="grid"><button type="button" class="c" data-thm="1"><b>${RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'}</b></button>${(()=>{const M=MAINS(),BH=btnsOf(profMe()),H=[...BH.home,...BH.row];const DUP=['rpDetail','zalog','invest','objects','carlist','debts',...(M.includes('objects')?['vehicles','properties']:[]),...(H.includes('hs_docs')?['remind']:[])];return Object.entries(pages).filter(([k])=>!M.includes(k)&&!DUP.includes(k)&&(!k.startsWith('hs_')||!H.includes(k)))})().map(([k,v])=>`<button class="c" data-p="${k}"><b>${v[0]}</b></button>`).join('')}</div>`)],
  home:['Бош саҳифа',home],
+ faces:['👤 Ҳужжатдан юз расми',facesPage],
  hs_drv:['Ҳайдовчилар ва машиналар',()=>hsPage('drv')],hs_obj:['Ижарадаги объектлар',()=>hsPage('obj')],hs_today:['Бугунги тўловлар',()=>hsPage('today')],hs_late:['Кечиккан тўловлар',()=>hsPage('late')],hs_soon:['Яқин тўловлар',()=>hsPage('soon')],hs_ops:['Охирги операциялар',()=>hsPage('ops')],hs_rem:['Эслатмалар',()=>hsPage('rem')],hs_exp:['Харажатлар ва графиклар',()=>hsPage('exp')],
  properties:['Квартиралар',()=>`${objSw('properties')}<h1>Квартиралар</h1>${list('properties').length?'<p><button type="button" class="p bigrent" data-goform="contracts:contracts">🏠 Квартирани ижарага бериш</button></p>':''}${search()}<div class="two">${card('Рўйхат',list('properties').filter(p=>hit([p.name,p.address,p.type].join(' '))).map(p=>{const c=list('contracts').find(c=>c.property===p.id&&active(c));return row(pic('p:'+p.id)+esc(p.name),esc(p.type+', '+p.address),c?esc(c.tenant):esc(p.status),(c?money(c.rent)+' ':'')+act('edit','properties:'+p.id,'Таҳрирлаш'))}).join('')||empty('Объект топилмади.'))}${formR('properties','Янги объект',[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд'])])}</div>`],
  contracts:['Шартномалар',()=>`<h1>Ижарачилар ва шартномалар</h1>${search()}<div class="two">${card('Рўйхат',list('contracts').filter(c=>hit([c.tenant,c.phone,pname(c.property)].join(' '))).map(c=>{const s=state(c);return row(esc(c.tenant),esc(c.phone+', '+pname(c.property)),money(c.rent),s.debt?`<span class="r">Қарз ${num(s.debt)}</span> `+act('open',c.id,'Очиш'):'Қарз йўқ '+act('open',c.id,'Очиш'))+` <button type="button" data-t="contracts" data-void="${esc(c.id)}">${armed===c.id?'Тасдиқлайсизми?':'🗑'}</button>`}).join('')||empty('Шартнома топилмади.'))}${list('properties').length?formR('contracts','Янги шартнома',[HX(SCAN),FX('Ижарачи Ф.И.Ш.','tenant'),FX('Телефон','phone','tel'),FX('Қўшимча телефон 2 (шерик, қариндош)','phone2','tel',''),FX('Қўшимча телефон 3','phone3','tel',''),FX('Қўшимча телефон 4','phone4','tel',''),HX('<b>Паспорт маълумотлари</b>'),FX('Паспорт / ID карта серия ва рақами','passport','text','placeholder="AA 1234567"'),FX('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"'),FX('Ким томонидан берилган','issuedBy','text',''),FX('Берилган сана','issued','date',''),FX('Туғилган сана','birth','date',''),FX('Доимий яшаш манзили (прописка)','home','text',''),HX('<b>Шартнома</b>'),FX('Шартнома рақами','contractNo','text',''),FX('Шартнома санаси','contractDate','date',''),SX('Объект','property',list('properties').map(p=>[p.id,p.name])),FX('Ойлик тўлов (сўм)','rent','number'),FX('Тўлов куни (1–31)','day','number','required max="31"'),FX('Бошланиш','start','date'),FX('Тугаш','end','date',''),FX('Кечикиш жаримаси: кунига ойлик тўловнинг неча % (0 = йўқ)','penPct','number','min="0" max="10" step="any" placeholder="масалан 0.5"'),FX('Жаримасиз кунлар (тўлов кунидан кейин)','penGrace','number','min="0" max="30" placeholder="3"')]):card('Янги шартнома',empty('Аввал объект қўшинг.'))}</div>`],

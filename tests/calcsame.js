@@ -2,7 +2,7 @@
 // Фақат синов маълумоти: tests/fixture.js ва тасодифий ўйлаб топилган ижаралар (ҳақиқий мижоз йўқ).
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(path.join(__dirname,'..'));const DATA=require('./fixture.js');
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm','.mjs':'text/javascript','.tflite':'application/octet-stream'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 // Тасодифий, лекин ҳар сафар бир хил (seed) синов маълумоти
 function gen(seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};const pick=a=>a[Math.floor(rnd()*a.length)];
