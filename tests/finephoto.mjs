@@ -1,0 +1,83 @@
+// Жарима расми (rp-hook): ўзбекча E-jarima саҳифаси жарима бўлиб ёзилади, тўлов чеки деб кетмайди. Ишга тушириш: node tests/finephoto.mjs
+// Ботнинг ҳақиқий коди сохта база, сохта Telegram ва сохта OCR билан ишлайди. Ҳақиқий мижоз маълумоти йўқ: рақам, сана ва манзил ўйлаб топилган.
+import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpfine-'));
+const src = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8')
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
+  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine };\n';
+fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
+execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
+
+const OWNER = '1000', UID = 'u-owner';
+const T = {
+  rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }], rp_ocrlog: [], rp_profiles: [],
+  rp_config: [{ key: 'webhook_secret', value: 'S' }, { key: 'cron_secret', value: 'C' }],
+  rp_docs: [
+    { user_id: UID, coll: 'vehicles', id: 'v1', data: { name: 'Test', plate: '01 A 777 AA' } },
+    { user_id: UID, coll: 'vehicles', id: 'v2', data: { name: 'Test2', plate: '01 B 555 BB' } },
+    { user_id: UID, coll: 'rentals', id: 'r1', data: { vehicle: 'v1', from: '2026-12-01', daily: 300000, tenant: 'Тест Ҳайдовчи' } },
+  ],
+};
+function q(t) {
+  const f = []; let lim = 0;
+  const rows = () => { const x = (T[t] ||= []).filter((r) => f.every((p) => p(r))); return lim ? x.slice(0, lim) : x; };
+  const b = {
+    select: () => b, order: () => b, range: () => b, eq: (k, v) => { f.push((r) => r[k] === v); return b; }, neq: (k, v) => { f.push((r) => r[k] !== v); return b; }, in: (k, v) => { f.push((r) => v.includes(r[k])); return b; }, limit: (n) => { lim = n; return b; },
+    maybeSingle: async () => ({ data: rows()[0] || null }),
+    upsert: async (r) => { const i = T[t].findIndex((y) => t === 'rp_docs' ? y.coll === r.coll && y.id === r.id : y.key === r.key); if (i >= 0) T[t][i] = r; else T[t].push(r); return { error: null }; },
+    update: () => b, delete: () => b,
+    insert: async (r) => { T[t].push(...[].concat(r)); return { error: null }; },
+    then: (a, z) => Promise.resolve({ data: rows(), error: null }).then(a, z),
+  };
+  return b;
+}
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async () => ({ error: null }) }) }, auth: { admin: { listUsers: async () => ({ data: { users: [{ id: UID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } } }) };
+let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
+let sent = [], forwarded = 0, OCR = '';
+globalThis.fetch = async (url, o = {}) => {
+  url = String(url);
+  if (url.includes('api.ocr.space')) return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] }));
+  if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
+  if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); sent.push({ m, ...(typeof o.body === 'string' ? JSON.parse(o.body) : {}) }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
+  if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
+  return new Response('{}');
+};
+await import(pathToFileURL(path.join(tmp, 'bot.js')).href);
+const { parseFine, fullPlate } = globalThis.__t;
+const photo = async (text) => { OCR = text; sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify({ message: { message_id: 1, from: { id: +OWNER }, chat: { id: +OWNER, type: 'private' }, photo: [{ file_id: 'F', file_size: 9 }] } }) })); return sent.filter((x) => x.m === 'sendMessage').map((x) => x.text).join('\n'); };
+const fines = () => T.rp_docs.filter((r) => r.coll === 'fines').map((r) => r.data);
+
+// OCR хатолари билан ўзбекча саҳифа: рақамда вилоят коди йўқ, сумма «UZS», сана ўзбекча
+const UZ = (o = {}) => ["SB00000000001", o.st || "To'lanmagan", o.ch ?? "50% chegirma tugashiga:\n05\n02\nkun\n50% chegirma\n24 dekabr gacha", (o.now || "220 000") + " UZS", "Qoidabuzarlik sanasi\nQaror gabul gilingan sana\nModda\nDaviat raqami\nInvoys raqami\nE- Jarima\n9 dekabr 2026\n13 kun oldin\n9 dekabr 2026\n128° -modda, 1-qism", o.plate || "A 777 AA", "SB00000000001\n0,5 bail\nQoidabuzarlik tavsifi\nТест қоидабузарлик\nBatafsil ~\nQoidabuzarlik manzili\nTEST KO'CHASI, 1-UY\nShikoyat qilish", o.end ?? "220 000 UZS 440 000", "To lash"].join('\n');
+
+let f = parseFine(UZ());
+ok(f && f.plate === 'A777AA' && f.amount === 440000 && f.shown === 220000 && f.date === '2026-12-09' && f.paid === false && f.ref === 'SB00000000001', 'ўзбекча жарима: рақам, тўлиқ сумма 440 000, 50% 220 000, сана, рақами: ' + JSON.stringify(f));
+f = parseFine(UZ({ end: '' })); ok(f.amount === 440000 && f.shown === 220000, 'чизилган сумма ўқилмаса ҳам тўлиқ сумма 440 000');
+f = parseFine(UZ({ ch: '30% chegirma', now: '308 000', end: '308 000 UZS 440 000' })); ok(f.amount === 440000 && !f.shown, '30% чегирма, иккала сумма ҳам бор: 440 000');
+f = parseFine(UZ({ ch: '30% chegirma', now: '308 000', end: '' })); ok(f.amount === 440000, '30% чегирма, фақат чегирмали сумма: 440 000');
+f = parseFine(UZ({ ch: '', now: '440 000', end: '' })); ok(f.amount === 440000 && !f.shown, 'чегирмасиз: 440 000');
+f = parseFine(UZ({ st: "To'langan" })); ok(f.paid === true, 'тўланган ҳолати ўқилади');
+f = parseFine(UZ({ plate: '01 A 777 AA' })); ok(f.plate === '01A777AA', 'тўлиқ рақам ўзгармайди');
+ok(parseFine("To'lov muvaffaqiyatli\n450 000 UZS\n9 dekabr 2026\nPaynet") === null, 'оддий тўлов чеки жарима эмас');
+ok(parseFine("Jarima to'lovi\n01 A 777 AA\n220 000 UZS\n9 dekabr 2026") === null, 'жарима тўланган чек аввалгидек чек бўлиб қолади');
+// русча саҳифа аввалгидек
+f = parseFine('Госномер 01 A 777 AA Сумма штрафа 220 000 сум Дата 9 декабря 2026 128, часть 1 Не оплачено Описание нарушения Тест Подробнее 12345678901234');
+ok(f.plate === '01A777AA' && f.amount === 220000 && f.date === '2026-12-09' && f.ref === '12345678901234' && !f.paid, 'русча жарима аввалгидек ўқилади');
+// рақамни тўлдириш
+ok(fullPlate([{ plate: '01 A 777 AA' }, { plate: '01 B 555 BB' }], 'A777AA') === '01 A 777 AA', 'вилоят коди рўйхатдан тўлдирилади');
+ok(fullPlate([{ plate: '01 A 777 AA' }, { plate: '10 A 777 AA' }], 'A777AA') === 'A777AA', 'икки машина мос келса тахмин қилинмайди');
+
+// бот билан бошидан охиригача
+let t = await photo(UZ());
+ok(forwarded === 0 && fines().length === 1, 'расм чек ботига ўтмайди, битта жарима ёзилади');
+ok(fines()[0]?.vehicle === 'v1' && fines()[0].amount === 440000 && fines()[0].date === '2026-12-09' && fines()[0].driverName === 'Тест Ҳайдовчи' && !fines()[0].paid, 'машина, сумма, сана ва ҳайдовчи тўғри');
+ok(/Иловага ёзилди/.test(t), 'жавоб: иловага ёзилди');
+t = await photo(UZ()); ok(fines().length === 1 && /аввал ёзилган/.test(t), 'такрор юборилса иккинчи марта ёзилмайди');
+t = await photo(UZ({ plate: 'xx' })); ok(forwarded === 0 && fines().length === 1 && /жарима расми/.test(t), 'рақам ўқилмаса: чек деб олинмайди, огоҳлантиради');
+t = await photo("To'lov muvaffaqiyatli\n450 000 UZS\nPaynet"); ok(forwarded === 1 && fines().length === 1, 'тўлов чеки аввалгидек чек ботига ўтади');
+if (fails) { console.log(fails + ' та хато'); process.exit(1); }
+console.log('Жарима расми: ҳаммаси ўтди');
+process.exit(0);
