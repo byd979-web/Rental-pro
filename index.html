@@ -949,12 +949,14 @@ html[data-pg="gantt"] #bell{display:none!important}
 </style>
 <style>/* v281 юз расми */
 .fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
-.fc-c{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border-radius:16px;border:2px solid var(--line,#ccd);background:var(--card,#fff);color:inherit;text-align:left;font:inherit;cursor:pointer}
+.fc-c{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:16px;border:2px solid var(--line,#ccd);background:var(--card,#fff)}
+.fc-tg{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.fc-rot{font:inherit;font-size:13px;font-weight:700;padding:7px 8px;border-radius:10px;border:1px solid var(--line,#ccd);background:transparent;color:inherit;cursor:pointer}
 .fc-c.on{border-color:#1e88e5;box-shadow:0 0 0 2px rgba(30,136,229,.18)}
 .fc-im{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#eef}
 .fc-im>img{width:100%;height:100%;object-fit:cover;display:block}
 .fc-im .fc-old{position:absolute;right:6px;bottom:6px;width:38%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.fc-c b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-c small{opacity:.7;font-size:12px}
+.fc-tg b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-tg small{opacity:.7;font-size:12px}
 .fc-ck{font-size:13px;font-weight:700;color:#8a8fa3}.fc-c.on .fc-ck{color:#1e88e5}
 .fc-bar{height:8px;border-radius:8px;background:rgba(127,127,127,.2);overflow:hidden;margin:10px 0 4px}.fc-bar i{display:block;height:100%;background:#1e88e5;transition:width .3s}
 .fc-act{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
@@ -2253,7 +2255,13 @@ function carCard(v,R){
 }
 const dphoto=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<section class="dph">${ph?`<button type="button" class="dph-go" data-dopen="${esc(id)}">${STK[ph.asset]?`<img class="dphoto stk" src="${STK[ph.asset]}" alt="" data-zoom="${ph.asset}">`:(stkWant(ph.asset),`<img class="dphoto" src="${B(ph.asset)}" alt="">`)}</button>`:'<div class="dphoto ph">👤</div>'}</section>`};
 // v244: ҳайдовчи расмини алмаштириш тугмалари «Ҳужжатлар» бўлимида
-const dphUp=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<div class="dph-up"><b>👤 Ҳайдовчи расми</b><div class="carbtn">${upBtn('d:'+id,ph?'🖼 Алмаштириш':'🖼 Юклаш','Фото')}</div></div>`};
+const dphUp=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<div class="dph-up"><b>👤 Ҳайдовчи расми</b><div class="carbtn">${upBtn('d:'+id,ph?'🖼 Алмаштириш':'🖼 Юклаш','Фото')}${ph?`<button type="button" class="up sm" data-dphrot="${esc(id)}">↻ Айлантириш</button>`:''}</div></div>`};
+// v282: ҳайдовчи расмини 90° айлантириш. Янги «Фото» бўлиб сақланади, эскиси ўчмайди.
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-dphrot]');if(!b||b.disabled)return;const id=b.dataset.dphrot,ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(!ph)return;b.disabled=true;msg('Расм айлантирилмоқда…',true);
+ try{const src=await window.assetData(ph.asset);if(!src)throw new Error('no');const im=await stkImg(src),w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=h;c.height=w;const x=c.getContext('2d');x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),assets=await window.claude?.use('assets');if(!blob||!assets)throw new Error('no');const a=await assets.upload(blob);
+  await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now()});msg('Расм айлантирилди.',true)}
+ catch(er){console.warn('rot',er);msg('Айлантириб бўлмади. Қайта босинг.')}finally{b.disabled=false}});
 // v244: тепадаги блокда муддатли ҳужжатлар, ҳар бирида «N кун қолди»
 const dhDocs=id=>{const bl=drvBlack({...D.drivers[id],id}),a=[...fineChips('d',id)].slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n);return a.length||bl?`<div class="rm-chips dh-docs">${bl?'<span class="rm-chip r">⛔ Қора рўйхат</span>':''}${a.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.fine?x.t:x.n<0?'ўтди · '+(-x.n)+' кун':x.n===0?'бугун тугайди':x.n+' кун қолди')}</span>`).join('')}</div>`:''};
 const fileList=link=>list('documents').filter(d=>!d.void&&d.link===link&&/^[\w-]+$/.test(d.asset)).sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -2267,7 +2275,7 @@ const DFX=()=>[HX(SCAN),FX('Ф.И.Ш.','name'),FX('Телефон','phone','tel'
 // v173: ҳайдовчи расми стикер кўринишида (орқа фонсиз). Фон телефоннинг ўзида олинади,
 // натижа фақат шу қурилма хотирасида (IndexedDB) сақланади. Асл расм ва маълумотлар ўзгармайди.
 const STK={},STKF={},stkQ=[];let stkBusy=false,stkSeg=null,stkRT=0;
-const stkDB=()=>new Promise((ok,no)=>{try{const q=indexedDB.open('rp-stk',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+const stkDB=()=>new Promise((ok,no)=>{try{const q=indexedDB.open('rp-stk2',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
 async function stkLoad(){try{const db=await stkDB();await new Promise(ok=>{const tx=db.transaction('s','readonly'),st=tx.objectStore('s'),c=st.openCursor();c.onsuccess=()=>{const r=c.result;if(r){STK[r.key]=r.value;r.continue()}else ok()};c.onerror=()=>ok()});if(Object.keys(STK).length&&typeof render==='function')render()}catch(e){}}
 async function stkPut(id,v){try{const db=await stkDB();db.transaction('s','readwrite').objectStore('s').put(v,id)}catch(e){}}
 function stkWant(id){if(!id||STK[id]||STKF[id]||stkQ.includes(id)||!window.assetData||!window.indexedDB||navigator.webdriver)return;stkQ.push(id);setTimeout(stkRun,1500)}
@@ -2275,7 +2283,7 @@ async function stkModel(){if(stkSeg)return stkSeg;const base=new URL('vendor/mp/
  const fs=await FilesetResolver.forVisionTasks(base+'wasm');stkSeg=await ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'selfie_segmenter.tflite',delegate:'CPU'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});return stkSeg}
 const stkImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 // Расмдан одамни кесиб олади. Ишончсиз бўлса null қайтаради (асл расм қолади).
-async function stkCut(img,seg){const M=512,k=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
+async function stkCut(img,seg){const M=1024,k=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
  const res=seg.segment(c),ms=res.confidenceMasks||[];if(!ms.length)return null;const m=ms[ms.length-1],mw=m.width,mh=m.height,a=m.getAsFloat32Array();
  const at=(px,py)=>a[Math.min(mh-1,Math.floor(py*mh/h))*mw+Math.min(mw-1,Math.floor(px*mw/w))];
@@ -2284,7 +2292,7 @@ async function stkCut(img,seg){const M=512,k=Math.min(1,M/Math.max(img.naturalWi
  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){let v=at(xx,yy);if(inv)v=1-v;const al=v<=.35?0:v>=.65?255:Math.round((v-.35)/.3*255);p[(yy*w+xx)*4+3]=al;if(al>127){n++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
  ms.forEach(q=>q.close&&q.close());const f=n/(w*h);if(f<.06||f>.96)return null;
  x.putImageData(D_,0,0);const pad=Math.round(Math.max(x1-x0,y1-y0)*.04),cx=Math.max(0,x0-pad),cy=Math.max(0,y0-pad),cw=Math.min(w,x1+pad+1)-cx,ch=Math.min(h,y1+pad+1)-cy;
- const S=256,s=Math.min(1,S/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));o.getContext('2d').drawImage(c,cx,cy,cw,ch,0,0,o.width,o.height);
+ const S=640,s=Math.min(1,S/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));o.getContext('2d').drawImage(c,cx,cy,cw,ch,0,0,o.width,o.height);
  return o.toDataURL('image/png')}
 function stkPre(img){try{const M=512,k=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const p=x.getImageData(0,0,w,h).data;
@@ -2310,19 +2318,26 @@ function fcFind(det,c){const out=[],W=c.width,H=c.height;
    out.push({x:sx+b.originX/k,y:sy+b.originY/k,w:bw,h:bh,s})}};
  run(0,0,W,H);const f=.55;for(const ox of[0,1-f])for(const oy of[0,1-f])run(Math.round(W*ox),Math.round(H*oy),Math.round(W*f),Math.round(H*f));
  return out.filter(d=>d.w>=24&&d.h>=24).sort((a,b)=>b.s-a.s)[0]||null}
-function fcCrop(c,d){const OW=360,OH=450,cw=Math.min(c.width,d.w*1.5),ch=Math.min(c.height,cw*OH/OW);let sx=d.x+d.w/2-cw/2,sy=d.y+d.h*.42-ch*.45;
+function fcCrop(c,d){const OW=480,OH=600,cw=Math.min(c.width,d.w*1.5),ch=Math.min(c.height,cw*OH/OW);let sx=d.x+d.w/2-cw/2,sy=d.y+d.h*.42-ch*.45;
  sx=Math.max(0,Math.min(c.width-cw,sx));sy=Math.max(0,Math.min(c.height-ch,sy));
  const o=document.createElement('canvas');o.width=OW;o.height=OH;const x=o.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,sx,sy,cw,ch,0,0,OW,OH);
  const I=x.getImageData(0,0,OW,OH),p=I.data,n=OW*OH,g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];
  let m=0,q=0,cnt=0;for(let yy=1;yy<OH-1;yy++)for(let xx=1;xx<OW-1;xx++){const i=yy*OW+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-OW]-g[i+OW];m+=l;q+=l*l;cnt++}const sharp=q/cnt-(m/cnt)**2;
- const H=new Uint32Array(256);for(let i=0;i<n;i++)H[Math.max(0,Math.min(255,g[i]|0))]++;let lo=0,hi=255,acc=0;for(let v=0;v<256;v++){acc+=H[v];if(acc>n*.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=H[v];if(acc>n*.01){hi=v;break}}
- const sc=hi-lo>40?255/(hi-lo):1,src=new Uint8ClampedArray(p),a=.55;
- for(let yy=0;yy<OH;yy++)for(let xx=0;xx<OW;xx++){const i=(yy*OW+xx)*4;for(let ch_=0;ch_<3;ch_++){const v=src[i+ch_];let s=v;if(xx>0&&yy>0&&xx<OW-1&&yy<OH-1)s=v+a*(4*v-src[i+ch_-4]-src[i+ch_+4]-src[i+ch_-OW*4]-src[i+ch_+OW*4]);p[i+ch_]=(s-lo)*sc}}
- x.putImageData(I,0,0);return{url:o.toDataURL('image/jpeg',.9),score:sharp*Math.min(1,d.w/140)*(.5+d.s/2)}}
+ const H=new Uint32Array(256);for(let i=0;i<n;i++)H[Math.max(0,Math.min(255,g[i]|0))]++;let lo=0,hi=255,acc=0;for(let v=0;v<256;v++){acc+=H[v];if(acc>n*.005){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=H[v];if(acc>n*.005){hi=v;break}}
+ const sc=hi-lo>40?255/(hi-lo):1,src=new Float32Array(p.length);for(let i=0;i<p.length;i++)src[i]=p[i];
+ // кучли тиниқлаштириш: 5 нуқтали хиралаштиришдан фарқни икки баравар қўшиш (unsharp mask), кейин ёруғлик ва контраст
+ const K=[1,4,6,4,1],tmp=new Float32Array(p.length),bl=new Float32Array(p.length),cl=(v,a,b)=>v<a?a:v>b?b:v;
+ for(let yy=0;yy<OH;yy++)for(let xx=0;xx<OW;xx++)for(let k=0;k<3;k++){let t=0;for(let r=-2;r<=2;r++)t+=K[r+2]*src[(yy*OW+cl(xx+r,0,OW-1))*4+k];tmp[(yy*OW+xx)*4+k]=t/16}
+ for(let yy=0;yy<OH;yy++)for(let xx=0;xx<OW;xx++)for(let k=0;k<3;k++){let t=0;for(let r=-2;r<=2;r++)t+=K[r+2]*tmp[(cl(yy+r,0,OH-1)*OW+xx)*4+k];bl[(yy*OW+xx)*4+k]=t/16}
+ const A=1.6;for(let i=0;i<n;i++)for(let k=0;k<3;k++){const j=i*4+k,v=src[j]+A*(src[j]-bl[j]);p[j]=(v-lo)*sc}
+ x.putImageData(I,0,0);return{url:o.toDataURL('image/jpeg',.92),score:sharp*Math.min(1,d.w/140)*(.5+d.s/2)}}
+// юзни 90° соат милли бўйича айлантириш (асл ҳужжат расмидан қайта кесилади, сифат йўқолмайди)
+function fcTurn(r){const c=r.c,d=r.d,o=document.createElement('canvas');o.width=c.height;o.height=c.width;const x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(c,0,0);
+ const nd={x:c.height-d.y-d.h,y:d.x,w:d.h,h:d.w,s:d.s},k=fcCrop(o,nd);return{...r,url:k.url,c:o,d:nd}}
 async function fcDriver(det,id){let best=null;
  for(const doc of fcDocs(id)){let src='';try{src=await window.assetData(doc.asset)}catch{}if(!src)continue;let img;try{img=await stkImg(src)}catch{continue}
-  let got=null;for(const deg of[0,90,270,180]){const c=fcRot(img,deg),d=fcFind(det,c);if(d&&(!got||d.s>got.d.s))got={c,d};if(got&&got.d.s>=.9)break;await new Promise(r=>setTimeout(r,0))}
-  if(!got)continue;const r=fcCrop(got.c,got.d);if(!best||r.score>best.score)best={...r,from:doc.kind||'Ҳужжат'}}
+  let got=null;for(const deg of[0,90,180,270]){const c=fcRot(img,deg),d=fcFind(det,c);if(d&&(!got||d.s>got.d.s+.02))got={c,d,deg};await new Promise(r=>setTimeout(r,0))}
+  if(!got)continue;const r=fcCrop(got.c,got.d);if(!best||r.score>best.score)best={...r,c:got.c,d:got.d,deg:got.deg,from:doc.kind||'Ҳужжат'}}
  return best}
 async function fcStart(){if(FC.busy)return;if(!window.assetData){msg('Ҳужжат расмларини очиб бўлмади. Иловани қайта очинг.');return}
  Object.assign(FC,{busy:true,done:0,res:{},none:[],nodoc:[],saved:0,ran:true});const ds=list('drivers').filter(d=>!d.void).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -2335,16 +2350,19 @@ async function fcSave(){const ids=Object.keys(FC.res).filter(i=>FC.res[i].on);if
  try{for(const id of ids){const r=FC.res[id];const blob=await (await fetch(r.url)).blob();const a=await assets.upload(blob);
    await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now()});ok++;delete FC.res[id]}
   msg(ok+' та ҳайдовчига расм қўйилди.',true)}catch(e){console.warn('fc',e);msg(ok+' таси сақланди, қолгани сақланмади. Қайта босинг.')}finally{FC.saved+=ok;FC.busy=false;render()}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fcgo],[data-fcon],[data-fcsave]');if(!t)return;
- if(t.dataset.fcgo){fcStart();return}if(t.dataset.fcsave){fcSave();return}const r=FC.res[t.dataset.fcon];if(r){r.on=!r.on;render()}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fcgo],[data-fcon],[data-fcsave],[data-fcrot],[data-fcall]');if(!t)return;
+ if(t.dataset.fcgo){fcStart();return}if(t.dataset.fcsave){fcSave();return}
+ if(t.dataset.fcall){const all=Object.values(FC.res).every(r=>r.on);Object.values(FC.res).forEach(r=>r.on=!all);render();return}
+ if(t.dataset.fcrot){const r=FC.res[t.dataset.fcrot];if(r&&r.c){FC.res[t.dataset.fcrot]={...fcTurn(r),on:true};render()}return}
+ const r=FC.res[t.dataset.fcon];if(r){r.on=!r.on;render()}});
 function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.keys(FC.res).sort((a,b)=>String((D.drivers[a]||{}).name).localeCompare(String((D.drivers[b]||{}).name)));
  const on=R.filter(i=>FC.res[i].on).length,cur=id=>{const i=dPicI({id});return i?`<img class="fc-old" src="${i.src}" alt="">`:''};
  const head=`<h1>👤 Ҳужжатдан юз расми</h1><p class="muted">Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни топиб, энг тиниғини кесиб оламан. Рақамлар ва ёзувлар кирмайди. Ҳаммаси телефонингизнинг ўзида бўлади, ҳужжатлар ўзгармайди.</p>`;
  if(!FC.ran)return head+`<p><button type="button" class="p" data-fcgo="1">🔍 Юзларни топиш</button></p>`;
  const bar=FC.busy&&FC.total?`<div class="fc-bar"><i style="width:${Math.round(FC.done/FC.total*100)}%"></i></div><p class="muted">${FC.done} / ${FC.total} ҳайдовчи кўриб чиқилди…</p>`:'';
- const grid=R.length?`<div class="fc-grid">${R.map(id=>{const r=FC.res[id];return `<button type="button" class="fc-c${r.on?' on':''}" data-fcon="${esc(id)}" aria-pressed="${r.on}"><span class="fc-im"><img src="${r.url}" alt="">${r.had?cur(id):''}</span><b>${nm(id)}</b><small>${esc(r.from)}${r.had?' · эскиси бор':''}</small><span class="fc-ck">${r.on?'✓ Қўйилади':r.had?'Алмаштириш':'Қўйилмайди'}</span></button>`}).join('')}</div>`:'';
+ const grid=R.length?`<div class="fc-grid">${R.map(id=>{const r=FC.res[id];return `<div class="fc-c${r.on?' on':''}"><button type="button" class="fc-tg" data-fcon="${esc(id)}" aria-pressed="${r.on}"><span class="fc-im"><img src="${r.url}" alt="">${r.had?cur(id):''}</span><b>${nm(id)}</b><small>${esc(r.from)}${r.had?' · эскиси бор':''}</small><span class="fc-ck">${r.on?'✓ Қўйилади':r.had?'Алмаштириш':'Қўйилмайди'}</span></button><button type="button" class="fc-rot" data-fcrot="${esc(id)}">↻ Айлантириш</button></div>`}).join('')}</div>`:'';
  const tail=[FC.none.length?`<p class="muted">Юз топилмади: ${FC.none.map(esc).join(', ')}.</p>`:'',FC.nodoc.length?`<p class="muted">Ҳужжат расми йўқ: ${FC.nodoc.map(esc).join(', ')}.</p>`:'',FC.saved?`<p class="g">✅ ${FC.saved} та ҳайдовчига расм қўйилди.</p>`:''].join('');
- const act=!FC.busy&&R.length?`<p class="fc-act"><button type="button" class="p" data-fcsave="1"${on?'':' disabled'}>💾 Сақлаш (${on})</button> <button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:!FC.busy?`<p><button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:'';
+ const act=!FC.busy&&R.length?`<p class="fc-act"><button type="button" class="p" data-fcsave="1"${on?'':' disabled'}>💾 Сақлаш (${on})</button> <button type="button" data-fcall="1">${on===R.length?'✕ Ҳеч бирини':'✓ Ҳаммасини танлаш'}</button> <button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:!FC.busy?`<p><button type="button" data-fcgo="1">🔄 Қайта топиш</button></p>`:'';
  return head+bar+grid+act+tail}
 // v191: расм маълумоти битта жойда (эски HTML ва React экрани бир хил расм олади)
 const dPicI=d=>{const ph=fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];if(ph&&STK[ph.asset])return{src:STK[ph.asset],stk:1,zoom:ph.asset};if(ph)stkWant(ph.asset);return ph?{src:B(ph.asset)}:null};
