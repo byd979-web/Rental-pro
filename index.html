@@ -820,6 +820,37 @@ html.authed[data-theme=light] #app .pay-bd.re{color:#962123!important}
 html.authed[data-theme=light] #app .pay-bd.go{color:#714706!important}
 html.authed[data-theme=light] #app .rep-svg,html.authed[data-theme=light] #app .rep-svg text{color:#191d20!important;fill:#191d20!important}
 html.authed:root[data-theme][data-pg] #app .plate .pflag small{color:#134e79!important}
+
+/* v274: mobile layout */
+#app .hm-view :is(.hm-head,.nh-ban){background:linear-gradient(125deg,#191d20,#37352d)!important;box-shadow:0 6px 16px #191d2014!important}
+#app .hm-view .hm-head:before,#app .hm-view .hm-head:after{background:none!important}
+#app .hm-view :is(.hm-t,.hm-top3 button,.hm-qa button,.hm-s,.nh-t,.nh-all){background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#app .hm-view :is(.hm-t,.hm-s,.nh-t) :is(b,small,strong,em,.nh-tx){color:inherit!important;opacity:1}
+#app .hm-view .hm-head .hm-t{background:#ffffff10!important;color:white!important;border-color:#ffffff38!important}
+#app .hm-view .hm-top3 button:first-child{background:var(--gold)!important;color:#191d20!important}
+#app .hm-view .nh-ban .nh-bt{min-width:0;padding:14px 4px 14px 12px}
+#app .hm-view .nh-ban .nh-bt b{font-size:clamp(24px,6.7vw,34px);color:var(--cream);white-space:normal;overflow-wrap:anywhere}
+#app .hm-view .nh-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .hm-view .nh-tx small{font-size:14px}
+#app .hm-view .nh-tx{overflow-wrap:anywhere}
+#app .cv-hero{grid-template-columns:minmax(0,1fr) auto!important;gap:8px}
+#app .cv-hero .cv-drv{grid-column:1/-1!important;grid-row:1!important;width:100%;max-width:none!important;margin:0!important;justify-content:flex-start!important;gap:10px!important}
+#app .cv-hero .cv-drv>:first-child{flex:none;width:auto!important}
+#app .cv-hero .cv-drv :is(.cv-dname,b){flex:1;min-width:0;max-width:none!important;text-align:left;line-height:1.35;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:16px}
+#app .cv-hero>.cv-st{grid-column:1!important;grid-row:2!important;justify-self:start;margin:0;padding:5px 7px}
+#app .cv-hero>.plate{grid-column:2!important;grid-row:2!important}
+#app .cv-hero>h1{grid-row:3!important;grid-column:1/-1!important}
+#app .cv-hero .cv-img{grid-row:4!important;object-fit:contain!important}
+#app .cv-hero>.rm-chips{grid-row:5!important}
+#app .cv-hero :is(.lastby,.cv-meta,.lastby *,.cv-meta small){color:#DCE4EF!important;opacity:1;font-size:14px}
+#app .cal-box{padding:8px}
+#app .cal-wk .cal-d{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60px;gap:2px;padding:0!important;border-radius:9px!important;line-height:1.1}
+#app .cal-wk .cal-d small{font-size:13px;color:var(--mut)}
+#app .rp-dots{display:flex;gap:2px;height:5px;padding:0;border:none}
+.rp-dots i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.rp-dots i.apt{background:#8099b4}.rp-dots i.bron{background:#D4AA48}
+#app .rp-month-links{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:8px 0}
+#app .rp-month-links .cal-bar{flex:none;max-width:92%;height:44px!important;scroll-snap-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px!important;font-size:15px}
 .rp-summary{margin:0 0 16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .rp-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px;gap:8px;flex-wrap:wrap}
 .rp-heading strong{font-size:23px;letter-spacing:-.6px}.rp-heading strong:before{content:'//';color:var(--sky);margin-right:7px}
@@ -955,7 +986,7 @@ function rpExpected(){
 }
 function rpInGroup(o,k){return k==='idle'?o.passive:k==='live'?!o.passive:k==='rent'?!!o.r:o.free}
 function rpOverview(inc,out,debt){
- const F=rpFleet(),due=rpDates(F).filter(x=>hmv()!=='car'||!x.attr.startsWith('data-hopen')),pending=rpExpected().reduce((n,c)=>n+c.left,0);
+ const F=rpFleet(),due=rpDates(F),pending=rpExpected().reduce((n,c)=>n+c.left,0);
  const tile=(k,n,label=rpSections[k],unit='')=>`<button type="button" ${k==='debt'?'data-p="debts"':'data-rp-view="'+k+'"'}><span>${label}</span><b data-rp-number>${num(n)}${unit}</b></button>`;
  const symbols={drivers:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0',calendar:'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',reports:'M4 20h16M6 16v-4m6 4V4m6 12V8'};
  const links=[['vehicles','Машиналар'],['drivers','Ҳайдовчилар'],['money','Тўловлар'],['calendar','Календарь'],['reports','Ҳисобот'],['menu','Созламалар']];
@@ -1093,7 +1124,7 @@ function home(){
  const {P,C,O,M,inc,out,busy,S,debt,plan,got,months,max,late,soon,ending,V,oR,aC,dep,tot,occ,dR,depUsd,depZ}=homeData();
  const nd=list('rentals').filter(r=>r.daily&&(!r.end||rdebt(r))).length,nev=events().filter(e=>e[0]<=day(30)).length;
  if(!PROF&&!profTried&&window.RPDB&&RPDB.uid)profLoad();
- const overview=rpOverview(inc,out,debt);
+ const overview=hmv()==='all'?rpOverview(inc,out,debt):'';
  const vw=hmv(),row=hmRowData({oR,aC,out,late,soon,nd,nev});
  if(vw==='apt')return hmVw(vw)+overview+'<div class="hm-view">'+hmApt({P,C,M,busy,S,late,soon,aC,V,oR})+'</div>';
  if(vw==='car')return hmVw(vw)+overview+'<div class="hm-view">'+hmCars({V,M,oR,P,busy},{nd,row})+'</div>';
@@ -2501,15 +2532,19 @@ function calendarPage(){
   body=(weekly?`<div class="rp-quick"><button type="button" data-rp-week="-7">‹ Аввалги ҳафта</button><button type="button" data-rp-week="7">Кейинги ҳафта ›</button></div>`:'')+rpTimeline(O,I,start,weekly?7:nDays);
  }else if(CALV==='m'){
   const dow=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7,ws0=calAdd(first,-dow),W=Math.ceil((dow+nDays)/7);let wk='';
-  for(let w=0;w<W;w++){const ws=calAdd(ws0,w*7),we=calAdd(ws,6);
-   const bars=I.filter(x=>cover(x,ws,we)).map(x=>{const a=x.from>ws?x.from:ws,b=!x.to||x.to>we?we:x.to;return{x,c1:calDiff(ws,a)+1,c2:calDiff(ws,b)+2}}).sort((p,q)=>p.c1-q.c1||q.c2-q.c1-(p.c2-p.c1));
-   const lanes=[];for(const b of bars){let l=lanes.findIndex(e=>e<=b.c1);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.c2;b.l=l}
-   const N=lanes.length+1;let cells='';
-   for(let i=0;i<7;i++){const d=calAdd(ws,i),inM=d.slice(0,7)===m,busy=I.some(x=>cover(x,d,d));cells+=`<button type="button" class="cal-d${inM?'':' out'}${d===today?' tod':''}${d===CALD?' sel':''}${i===6?' sun':''}${inM&&!busy?' free':''}" style="grid-column:${i+1};grid-row:1/span ${N}" data-cald="${d}"><span>${+d.slice(8,10)}</span></button>`}
-   for(const b of bars)cells+=`<button type="button" class="cal-bar ${cls(b.x)}" style="grid-column:${b.c1}/${b.c2};grid-row:${b.l+2}" data-${b.x.open}="${esc(b.x.oid)}">${esc(b.x.name)} (${esc(b.x.who)})</button>`;
-   wk+=`<div class="cal-wk" style="grid-template-rows:44px repeat(${N-1},46px) 4px">${cells}</div>`}
+  for(let w=0;w<W;w++){
+   let cells='';
+   for(let i=0;i<7;i++){
+    const d=calAdd(ws0,w*7+i),inM=d.slice(0,7)===m;
+    const active=I.filter(x=>cover(x,d,d)),count=new Set(active.map(x=>x.k)).size;
+    const marks=['car','apt','bron'].filter(k=>active.some(x=>cls(x)===k)).map(k=>`<i class="${k}"></i>`).join('');
+    cells+=`<button type="button" class="cal-d${inM?'':' out'}${d===today?' tod':''}${d===CALD?' sel':''}${i===6?' sun':''}${inM&&!count?' free':''}" data-cald="${d}" aria-label="${dd(d)}, ${count} та банд" aria-pressed="${d===CALD}"><span>${+d.slice(8,10)}</span><small>${count||'–'}</small><span class="rp-dots">${marks}</span></button>`;
+   }
+   wk+=`<div class="cal-wk">${cells}</div>`;
+  }
+  const monthLinks=I.filter(x=>cover(x,first,last)).map(x=>`<button type="button" class="cal-bar ${cls(x)}" data-${x.open}="${esc(x.oid)}">${esc(x.name)} · ${esc(x.who)}</button>`).join('');
   body=`<section class="c cal-box"><div class="cal-dn">${['Дш','Сш','Чш','Пш','Жм','Шн','Як'].map((x,i)=>`<b${i===6?' class="sun"':''}>${x}</b>`).join('')}</div>${wk}
-  <div class="cal-lg"><span><i class="car"></i>Ижарада (Авто)</span><span><i class="apt"></i>Ижарада (Квартира)</span><span><i class="bron"></i>Брон қилинган</span><span><i class="free"></i>Бўш кунлар</span></div></section>`;
+  <div class="cal-lg"><span><i class="car"></i>Ижарада (Авто)</span><span><i class="apt"></i>Ижарада (Квартира)</span><span><i class="bron"></i>Брон қилинган</span><span><i class="free"></i>Бўш кунлар</span></div><small>Пастки сон — банд объектлар. 7 кунни кўриш учун санани босинг.</small>${monthLinks?`<div class="rp-month-links" aria-label="Ойдаги ижаралар">${monthLinks}</div>`: ''}</section>`;
  }else if(CALV==='d'){
   const days=[...Array(nDays)].map((_,i)=>m+'-'+String(i+1).padStart(2,'0'));
   const rows=O.filter(o=>!CALO||o.k===CALO).map(o=>{const X=A.filter(x=>x.k===o.k);const lc=o.kind==='car'?`data-vopen="${esc(o.id)}"`:(()=>{const c=X.filter(x=>x.from<=today).sort((a,b)=>b.from.localeCompare(a.from))[0]||X[0];return c?`data-hopen="${esc(c.oid)}"`:'data-p="properties"'})();
@@ -2521,10 +2556,10 @@ function calendarPage(){
  const chips=`<div class="pay-chips cal-chips">${chip('',`Барчаси (${O.length})`)}${O.map(o=>chip(o.k,`${o.kind==='car'?'🚗':'🏠'} ${esc(o.name)}`)).join('')}</div>`;
  const badge=x=>x.bron?'<em class="pay-bd go">Брон</em>':x.to&&x.to<today?'<em class="pay-bd">Тугаган</em>':x.to&&x.to<=calAdd(today,2)?'<em class="pay-bd go">Қайтариш яқин</em>':'<em class="pay-bd gr">Ижарада</em>';
  const row=x=>`<button type="button" class="pay-row cal-row" data-${x.open}="${esc(x.oid)}"><span class="pay-av ${x.kind}">${x.kind==='car'?'🚗':'🏠'}<i class="go">${ini(x.who)}</i></span><span class="pay-m"><b>${esc(x.name)}</b><small>${x.bron?'Брон':'Ижарачи'}: ${esc(x.who)} • ${dd(x.from)} — ${x.to?dd(x.to):'очиқ'}</small><small>${x.bron?'Бошланади: '+dd(x.from):x.to?(x.to<today?'Тугади: ':'Қайтариш: ')+dd(x.to):'Очиқ ижара'}${x.price?' • '+x.price:''}${x.dep?' • Залог: '+esc(x.dep):''}</small></span><span class="pay-r">${badge(x)}</span></button>`;
- const d0=CALD||today,d7=calAdd(d0,6);
+ const d0=CALD||(today.startsWith(m)?today:first),d7=calAdd(d0,6);
  let list2,ttl,sub;
  if(CALV==='b'){const L=B.filter(x=>!CALO||x.k===CALO);list2=L.map(row).join('')||empty('Ҳозирча брон йўқ. Келажакдаги санадан бошланадиган ижара брон бўлиб кўринади.');ttl='📌 Бронлар рўйхати';sub='Бошланиш санаси ҳали келмаган ижаралар';}
- else{const L=I.filter(x=>cover(x,d0,d7)).sort((a,b)=>(a.bron-b.bron)||String(a.to||'9').localeCompare(String(b.to||'9')));list2=L.map(row).join('')||empty('Бу кунларда бандлик йўқ.');ttl='Кунлик бандлик ва бронлар';sub=CALD?`${dd(d0)} дан 7 кун`+` <button type="button" class="cal-x" data-cald="">✕ Бугунга қайтиш</button>`:'Бугун ва яқин кунлардаги бандлик';}
+ else{const L=I.filter(x=>cover(x,d0,d7)).sort((a,b)=>(a.bron-b.bron)||String(a.to||'9').localeCompare(String(b.to||'9')));list2=L.map(row).join('')||empty('Бу кунларда бандлик йўқ.');ttl='Кунлик бандлик ва бронлар';sub=CALD?`${dd(d0)} дан 7 кун`+` <button type="button" class="cal-x" data-cald="">✕ Бугунга қайтиш</button>`:dd(d0)+' дан 7 кун';}
  const act0=I.filter(x=>cover(x,d0,d0)&&!x.bron).length;
  const newB=`<details class="cal-new"><summary>📅 Янги брон / Ижара очиш</summary><div class="cal-nw"><button type="button" class="p bigrent" data-goform="vehicles:rentals">🔑 Машина: ижара ёки брон</button><button type="button" class="p bigrent pu" data-goform="contracts:contracts">🏠 Квартира: ижара ёки брон</button><small>Брон учун бошланиш санасини келажакдаги кун қилиб ёзинг.</small></div></details>`;
  return head+body+chips+`<section class="c pay-list cal-list"><div class="cal-lh"><h2>${ttl}</h2><em class="pay-bd gr">${act0} та фаол</em></div><small class="cal-sub">${sub}</small>${list2}</section>${newB}`;
