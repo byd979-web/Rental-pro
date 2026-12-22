@@ -23,9 +23,24 @@ const root=path.resolve(__dirname,'..');
   ready=true;pickAt=0;actNew=null;asel=doc=vsel=dsel=sel=q='';page=pg;edit=null;render();scrollTo(0,0);
  },[pg,theme,data]);
  fs.mkdirSync('mobile-previews',{recursive:true});
+ await view('home','light');
+ assert.equal(await p.locator('#nav [data-p="control"]').count(),1);
+ assert(await p.evaluate(()=>+document.querySelector('#bell b').textContent===[...document.querySelectorAll('.nc-summary b')].reduce((a,b)=>a+Number(b.textContent),0)));
+ await p.locator('.nc-summary [data-nc-period="now"]').click({timeout:4000});
+ assert(await p.evaluate(()=>page==='control'&&ncPeriod==='now'));
+ await p.locator('[data-nc-scope="driver"]').click({timeout:4000});
+ assert(await p.evaluate(()=>ncScope==='driver'&&ncPeriod==='all'));
+ await p.locator('#bell').click({timeout:4000});
+ assert(await p.evaluate(()=>page==='control'&&ncScope==='all'));
+ await p.locator('[data-nc-receipts]').click({timeout:4000});
+ assert(await p.locator('#rcp.on').count());
+ await p.locator('#rcx').click({timeout:4000});
+ await p.waitForFunction(()=>!history.state?.ov);
+ await p.locator('[data-goform="calendar:tasks"]').click({timeout:4000});
+ assert(await p.locator('form[data-k="tasks"]').isVisible());
  for(const width of [320,360,390,430]){
   await p.setViewportSize({width,height:844});
-  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar','money','menu']){
+  for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar','money','menu','control']){
    await view(pg,theme);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
    const palette=await p.evaluate(()=>{
@@ -120,6 +135,6 @@ const root=path.resolve(__dirname,'..');
  await p.emulateMedia({reducedMotion:'reduce'});
  assert(await p.evaluate(()=>rpReduce()));
  assert.deepEqual(errors,[]);
- console.log('Mobile: 48 page/theme/width combinations, profile navigation, motion and offline contract passed');
+ console.log('Mobile: 56 page/theme/width combinations, profile navigation, motion and offline contract passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

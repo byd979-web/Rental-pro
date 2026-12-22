@@ -1062,6 +1062,34 @@ html.authed[data-theme="light"][data-pal="clean"] #app .fleet .rp-vacant{border-
 .rp-pals button[aria-pressed="true"]{outline:2px solid var(--rp-accent,#00694E);outline-offset:1px}
 .cv-acts.k1da>.cv-a:only-child{grid-column:1/-1;flex:1 1 100%;width:100%}
 .rnodoc{background:#FFF4D6!important;color:#7A4B00!important;border-color:#F2C46B!important}
+</style><style>
+.nc-summary,.nc-assets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border-radius:20px;background:var(--card);padding:9px 3px;box-shadow:0 3px 15px #0055350a}
+.nc-assets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none;padding:0}
+#app .nc-assets .ow-btn{display:grid;text-align:left;gap:4px;overflow:hidden}
+.nc-assets img{width:100%;height:86px;object-fit:contain}.nc-assets strong{font-size:26px}.nc-assets small,.nc-row small{font-size:14px;display:block;font-weight:500;color:var(--mut)}
+.nc-late{--nc:#c62c3c;--ring:#ff837e}.nc-now{--nc:#a35400;--ring:#ffda69}.nc-week{--nc:#145fc2;--ring:#72edbc}
+[data-theme=dark] .nc-summary .ow-btn,[data-theme=dark] .nc-entry{--nc:var(--ring,#91dcbc)}
+#app .nc-summary .ow-btn{background:none!important;border:0!important;box-shadow:none!important;border-radius:12px;display:grid;place-items:center;align-content:start;gap:4px;font-size:clamp(13px,3.6vw,16px);padding:6px 1px}
+#app .nc-summary b{color:var(--nc);font-size:30px;font-weight:850}
+.nc-summary.nc-hero{background:linear-gradient(130deg,#007153,#004338);padding:15px 4px}
+#app .nc-hero .ow-btn,#app .nc-hero .ow-btn b{color:white!important}
+#app .nc-hero b{border:5px solid var(--ring);border-radius:50%;width:clamp(60px,16vw,72px);aspect-ratio:1;display:grid;place-items:center}
+#app .nc-hero .ow-btn[aria-pressed=true]{background:#ffffff24!important}
+.nc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#app .nc-tabs button{padding:6px 1px;font-size:14px}
+#app .nc-tabs button[aria-pressed=true]{background:#00694e!important;color:white!important}
+.nc-entry{border-radius:16px;overflow:hidden;margin:9px 0;background:var(--card);border-inline-start:4px solid var(--nc,#42b58b)}
+#app .nc-entry .nc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,auto) 8px;align-items:center;text-align:left;gap:8px;border:0;box-shadow:none;min-height:72px;padding:12px}
+.nc-row b{font-size:16px}.nc-row em{max-width:31vw;font-style:normal;color:var(--nc,var(--ink));font-size:14px;text-align:right}
+.nc-panel summary{cursor:pointer;padding:12px;font-weight:700;min-height:44px}
+html.authed.ow-on[data-pg] #bell{display:grid!important;width:44px!important;height:44px!important;min-height:44px!important}
+html.ow-on[data-pg=vehicles] #app .rp-brand,html.ow-on[data-pg=gantt] #app h1{padding-right:54px}
+html.ow-on #app .ow .rp-brand{padding-right:55px}
+html.ow-on #app .ow .rp-brand:before{content:'R';display:inline-block;color:#098b66;margin-right:7px;font-style:italic;font-weight:950}
+html.ow-on #app .ow .ow-actions [data-goform="money:out"]{background:#f5e6c9!important;color:#56380b!important}
+html.ow-on #app .ow .ow-title h2{font-size:clamp(17px,4.6vw,22px);line-height:1.2}
+html.ow-on #app .ow .ow-title button{min-height:44px}
+@media(prefers-reduced-motion:no-preference){.nc-entry{animation:nc-in .28s ease-out}@keyframes nc-in{from{opacity:.3;transform:translateY(5px)}}}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1146,13 +1174,116 @@ const oHead=title=>'<div class="rp-brand">Rental Pro<button data-thm="1" aria-la
 function ownerTotal(a){
  return '<div class="rp-total">'+oBtn('data-owner-day="all"','<span>Бугун тушди · кунлик авто ижара</span><b data-rp-number>'+num(a.paid)+' сўм</b><span class="ow-progress"><i style="width:'+a.pct+'%"></i></span><span class="ow-pct">'+(a.due?'Бугунги ҳақнинг '+a.pct+'% қопланди':'Бугун ҳисобланмади')+'</span><span class="ow-pair"><span>Кутилган<strong>'+num(a.due)+'</strong></span><span>Бугунги қолдиқ<strong>'+num(a.left)+'</strong></span></span>')+'</div>'
 }
+// Owner control centre. Build once per render, derive from the existing ledger and dates.
+let ncScope='all',ncPeriod='all',ncReceipts=[],ncReceiptState='loading';
+const ncPeriods={late:'Кечиккан',now:'Бугун',week:'7 кун ичида',month:'8–30 кун',later:'Кейинроқ'};
+const ncBucket=n=>n<0?'late':n===0?'now':n<=7?'week':n<=30?'month':'later';
+const ncAttr=(key,value)=>'data-'+key+'="'+esc(value)+'"';
+function ncItems(){
+ if(rpFrame?.nc)return rpFrame.nc;
+ const out=[],seen=new Set();
+ function add(key,scope,title,who,n,attr,badge='',task=''){
+  if(!Number.isFinite(n)||seen.has(key))return;
+  seen.add(key);
+  out.push({key,scope,title,who,n,attr,task,period:ncBucket(n),badge:badge||(n<0?-n+' кун ўтди':n>0?n+' кун қолди':'Бугун')})
+ }
+ const fleet=rpFleet(),permits=list('permits').filter(p=>!p.void&&p.until&&!pmGone(p)&&PKF[p.kind]);
+ const has=new Set(permits.map(p=>p.vehicle+'|'+PKF[p.kind]));
+ for(const p of permits){
+  const d=D.drivers[p.driver];if(d?.void)continue;
+  add('permit:'+p.vehicle+':'+p.driver+':'+p.kind+':'+p.until,'driver',pkL(p.kind),[d?.name,D.vehicles[p.vehicle]?.plate].filter(Boolean).join(' · '),dleft(p.until),d?ncAttr('dopen',p.driver):'data-p="remind"')
+ }
+ for(const {v,r,pause} of fleet){
+  const id=v.id,go=ncAttr('vopen',id),name=vname(id);
+  const dates=[...VD,['diagnosticUntil','Диагностика'],['contractUntil','Шартнома'],['passiveUntil','Пассив']];
+  for(const [k,label] of dates){
+   if(has.has(id+'|'+k)||(!r&&PKV.includes(k)))continue;
+   const date=k==='contractUntil'?r?.to||r?.contractUntil:k==='passiveUntil'?pause?.to||v.passiveUntil:v[k];
+   if(date)add('car:'+id+':'+k,'car',label,name,dleft(date),go)
+  }
+  const oil=remOf('v',id).find(x=>x.l==='Мой'&&x.cls!=='g');
+  if(oil)add('km:'+id,'car','Мой алмаштириш',name,oil.cls==='r'?-1:0,go,oil.t);
+  for(const [i,x] of partsOf(v).entries())if(x.nd)add('service:'+id+':'+i,'car',x.name||'Техник хизмат',name,dleft(x.nd),go)
+ }
+ for(const d of list('drivers').filter(x=>!x.void)){
+  for(const [field,label] of [['licenseUntil','Гувоҳнома'],['passportUntil','Паспорт']]){
+   if(d[field])add(field+':'+d.id,'driver',label,d.name,dleft(d[field]),ncAttr('dopen',d.id))
+  }
+ }
+ for(const x of ownerDay().rows){
+  const r=x.r;
+  if(x.old||x.left)add('daily:'+r.id,'car',x.old?'Аввалги қарз':'Кунлик тўлов',vname(r.vehicle)+' · '+(D.drivers[r.driver]?.name||r.tenant||''),x.old?-1:0,ncAttr('vopen',r.vehicle),num(x.old||x.left)+' сўм'+(x.old&&x.left?' + бугун '+num(x.left):''))
+ }
+ for(const r of list('rentals').filter(r=>!r.daily&&r.from<=today&&r.to&&r.to<=today&&D.vehicles[r.vehicle]&&!D.vehicles[r.vehicle].void)){
+  const debt=rdebt(r);if(debt>0)add('term:'+r.id,'car','Ижара қарзи',vname(r.vehicle),dleft(r.to),ncAttr('vopen',r.vehicle),num(debt)+' сўм')
+ }
+ for(const c of list('contracts')){
+  if(!active(c))continue;
+  const s=state(c),name=pname(c.property),go=ncAttr('hopen',c.id);
+  if(c.end)add('end:'+c.id,'apt','Шартнома',name,dleft(c.end),go);
+  if(s.debt>0||s.next&&s.left>0)add('rent:'+c.id,'apt',s.debt?'Ижара қарзи':'Ижара тўлови',name,s.debt?-1:dleft(s.next),go,num(s.debt||s.left)+' сўм')
+ }
+ for(const f of list('fines').filter(f=>!f.paid&&!f.void)){
+  const x=fineNow(f);
+  add('fine:'+f.id,'car','Жарима',vname(f.vehicle),x.last?dleft(x.last):0,'data-p="fines"',num(x.pay)+' сўм'+(x.last?' · '+fdt(x.last):''))
+ }
+ for(const t of list('tasks').filter(t=>!t.void&&t.date))add('task:'+t.id,'task',t.title,t.type||'Эслатма',dleft(t.date),'data-p="calendar"',fdt(t.date),t.id);
+ for(const c of ncReceipts)add('receipt:'+c.id,'receipt','Чекни текшириш',c.provider||'Тасдиқ кутилмоқда',0,'data-nc-receipts="1"',c.amount==null?'Кўриш':num(c.amount)+' сўм');
+ out.sort((a,b)=>a.n-b.n);
+ if(rpFrame)rpFrame.nc=out;
+ return out
+}
+function ncSummary(items,full=false){
+ return '<div class="nc-summary '+(full?'nc-hero':'')+'">'+['late','now','week'].map(k=>{
+  const n=items.filter(x=>x.period===k).length;
+  return oBtn(ncAttr('nc-period',k)+' aria-pressed="'+(full&&ncPeriod===k)+'"', '<b>'+n+'</b>'+ncPeriods[k],'nc-'+k)
+ }).join('')+'</div>'
+}
+function ncHome(h,F){
+ const prop=(p,url,title,total,busy,free)=>oBtn(ncAttr('p',p),'<img src="'+url+'" alt=""><b>'+title+'</b><strong>'+total+' та</strong><small>'+busy+' ижарада · '+free+' бўш</small>');
+ return '<div class="ow-title"><h2>Диққат талаб қилади</h2>'+oBtn('data-nc-period="all"','Барчаси ›')+'</div>'+ncSummary(ncItems())+
+ '<div class="ow-title"><h2>Мулклар</h2>'+oLink('drivers','Ҳайдовчилар ›')+'</div><div class="nc-assets">'+prop('vehicles','cars/car979-stk.webp','Машиналар',F.length,F.filter(o=>rpInGroup(o,'rent')).length,F.filter(o=>o.free).length)+prop('properties','hm-house.png','Квартиралар',h.P.length,h.busy,h.P.length-h.busy)+'</div>'
+}
+function ncPanel(){
+ const items=ncItems(),pool=items.filter(x=>ncScope==='all'||x.scope===ncScope);
+ const tabs=(attr,obj,current)=>'<div class="nc-tabs">'+Object.entries(obj).map(([k,t])=>oBtn(ncAttr(attr,k)+' aria-pressed="'+(k===current)+'"',t)).join('')+'</div>';
+ const groups=Object.entries(ncPeriods).map(([k,label])=>{
+  if(ncPeriod!=='all'&&ncPeriod!==k)return '';
+  const rows=pool.filter(x=>x.period===k);
+  if(!rows.length)return '';
+  const html=rows.map(x=>'<div class="nc-entry nc-'+k+'">'+oBtn(x.attr,'<span><b>'+esc(x.title)+'</b><small>'+esc(x.who)+'</small></span><em>'+esc(x.badge)+'</em><span>›</span>','nc-row')+
+  (x.task?oBtn('data-t="tasks" '+ncAttr('void',x.task),armed===x.task?'Тасдиқлайсизми?':'Бажарилди'):'')+'</div>').join('');
+  const head=label+' · '+rows.length;
+  return (k==='later'||k==='month')&&ncPeriod==='all'?'<details><summary>'+head+'</summary>'+html+'</details>':'<h2>'+head+'</h2>'+html
+ }).join('');
+ return '<div class="ow nc-panel">'+oHead('Назорат маркази')+ncSummary(pool,true)+
+ tabs('nc-scope',{all:'Барчаси',car:'Авто',apt:'Уйлар',driver:'Ҳайдовчи',task:'Шахсий',receipt:'Чеклар · '+ncReceipts.length},ncScope)+
+ (ncPeriod==='all'?'':oBtn('data-nc-period="all"','Барча муддатлар ×'))+
+ (ncReceiptState==='error'?'<p role="status">Чеклар янгиланмади. Охирги маълумот кўрсатилмоқда.</p>':'')+
+ (groups||empty('Бу гуруҳда эслатма йўқ.'))+
+ '<div class="ow-actions">'+oBtn('data-goform="calendar:tasks"','＋ Эслатма қўшиш','ow-main')+oBtn('data-nc-receipts="1"','Тўлов чеклари')+'</div></div>'
+}
+function ncSync(){
+ if(!ready||classic)return;
+ const b=document.getElementById('bell');if(!b)return;
+ const n=ncItems().filter(x=>x.n<=7).length;
+ b.classList.toggle('has',n>0);
+ b.querySelector('b').textContent=n;
+ b.setAttribute('aria-label','Назорат маркази · '+n+' та эслатма')
+}
+function ncOpen(period='all',reset=true){
+ if(reset)ncScope='all';
+ ncPeriod=period;page='control';doc=sel=dsel=vsel=asel=fix=armed=q='';edit=actNew=pending=null;
+ render();scrollTo(0,0)
+}
+
 function ownerHome(){
  const a=ownerDay(),F=rpFleet(),dates=rpDates(F),h=homeData();
  const metric=(k,label,val)=>oBtn('data-rp-view="'+k+'"',label+'<strong>'+num(val)+'</strong>');
  return '<div class="ow">'+oHead('Бош саҳифа')+hmVw('all')+'<div class="hm-view rp-summary">'+ownerTotal(a)+
  oBtn('data-owner-day="old"','Аввалги қарз · кунлик авто <b>'+num(a.old)+' сўм ›</b>','ow-line')+
  '<div class="ow-actions">'+oBtn('data-goform="vehicles:carpay"','💵 Пул олиш','ow-main')+oBtn('data-goform="money:out"','↗ Харажат')+'</div>'+
- '<div class="ow-title rp-links"><h2>Автопарк</h2>'+oLink('vehicles',F.length+' та машина ›')+'</div>'+
+ ncHome(h,F)+'<div class="ow-title rp-links"><h2>Автопарк</h2>'+oLink('vehicles',F.length+' та машина ›')+'</div>'+
  '<div class="ow-count">'+['live','rent','free','idle'].map(k=>metric(k,rpSections[k],F.filter(o=>rpInGroup(o,k)).length)).join('')+'</div>'+
  '<div class="ow-title"><h2>Муддатлар · '+dates.length+'</h2>'+oBtn('data-rp-view="dates"','Барчаси ›')+'</div><div class="rp-dates">'+(dates.map(rpRing).join('')||'Муддат киритилмаган')+'</div>'+
  '<div class="ow-title"><h2>Шу ой · барчаси</h2>'+oLink('reports','Ҳисобот ›')+'</div><div class="rp-grid">'+metric('received','Кирим',h.inc)+metric('spent','Харажат',h.out)+metric('net','Соф пул оқими',h.inc-h.out)+oLink('debts','Жами қарз<strong>'+num(h.debt)+'</strong>')+'</div>'+hmMoneyH(h)+'</div></div>'
@@ -1179,7 +1310,7 @@ function owCall(x){if(!x.left&&!x.old)return '';const p=owPhone(x.r);if(!p)retur
  return '<div class="ow-call"><a class="ow-tel" href="tel:+'+p+'">📞 Қўнғироқ</a><a class="ow-tg" href="https://t.me/+'+p+'" target="_blank" rel="noopener">✈️ Telegram</a></div>'}
 function ownerMenu(){
  const group=(title,keys)=>'<h2>'+title+'</h2><div class="grid">'+keys.map(k=>oLink(k,({investors:'Инвесторлар',hs_soon:'Квартира · яқин тўловлар',hs_late:'Квартира · кечикканлар',hs_rem:'Яқин воқеалар',btns:'Тугмаларим'})[k])).join('')+'</div>';
- return '<div class="ow"><h1>Яна</h1>'+group('Ижара ва назорат',['properties','contracts','calendar','debts','remind','fines','files','find','utility','faces','gaps','gpswatch'])+
+ return '<div class="ow"><h1>Яна</h1>'+group('Ижара ва назорат',['control','drivers','properties','contracts','calendar','debts','remind','fines','files','find','utility','faces','gaps','gpswatch'])+
  group('Молия',['reports','zalog','investors','backup','hs_exp','hs_ops'])+
  '<details><summary>Бошқа рўйхатлар</summary>'+group('Тафсилотлар',['hs_obj','hs_drv','hs_today','hs_late','hs_soon','hs_rem','carlist','gantt'])+'</details>'+
  group('Бошқарув',['profile','settings','btns','perm','mcpkeys'])+rpModes()+'</div>'
@@ -1580,7 +1711,7 @@ const NAVOK=k=>!!pages[k]&&!['home','menu','perm','mcpkeys','zalog'].includes(k)
 function btnsOf(p){const b=p&&p.buttons||{};return{nav:Array.isArray(b.nav)?[...new Set(b.nav)].filter(NAVOK).slice(0,3):NAVDEF.slice(),home:Array.isArray(b.home)?[...new Set(b.home)].filter(k=>HSDEF.includes(k)):HSDEF.slice(),row:Array.isArray(b.row)?[...new Set(b.row)].filter(k=>ROWALL.includes(k)):ROWDEF.slice()}}
 const MAINF=()=>['home',...btnsOf(profMe()).nav,'menu'];
 // v262: пастки меню бўлимга қараб: 🚗 Машиналар бўлимида — машиналар, ҳайдовчилар, ҳисобот; 🏢 Квартиралар бўлимида — квартиралар, ижарачилар, ҳисобот; Умумийда — ҳозиргидек (Тугмаларим созламаси)
-const MAINS=()=>{if(!classic)return ['home',...(Array.isArray(profMe()?.buttons?.nav)?btnsOf(profMe()).nav:['vehicles','money','drivers']),'menu'];const v=typeof hmv==='function'?hmv():'all';return v==='car'?['home','vehicles','drivers','reports','menu']:v==='apt'?['home','properties','contracts','reports','menu']:MAINF()};
+const MAINS=()=>{if(!classic)return ['home',...(Array.isArray(profMe()?.buttons?.nav)?btnsOf(profMe()).nav:['vehicles','money','control']),'menu'];const v=typeof hmv==='function'?hmv():'all';return v==='car'?['home','vehicles','drivers','reports','menu']:v==='apt'?['home','properties','contracts','reports','menu']:MAINF()};
 const NAVL=()=>{if(!classic)return {home:'Асосий',vehicles:'Машиналар',money:'Тўловлар',drivers:'Ҳайдовчи'};const v=typeof hmv==='function'?hmv():'all';return v==='all'?{}:{vehicles:'Машина',properties:'Квартира',contracts:'Ижарачи',drivers:'Ҳайдовчи',reports:'Ҳисобот'}};
 var btnTg=null,btnEd=null;
 function btnPage(){
@@ -3136,7 +3267,7 @@ function formR(k,t,items){const h=form(k,t,items.map(x=>x.h).join(''));const all
  const key='f'+(++chnN),on=edit?.k===k||k==='fix';CHN[key]={d:{k,t:edit?.k===k?'Таҳрирлаш':t,open:on,cancel:on,fields:all.flatMap(x=>Array.isArray(x.s)?x.s:[x.s])},h};return `<div data-rpr="formbox" data-k="${key}" style="display:contents"></div>`}
 const search=()=>`<input id="q" placeholder="Қидириш" value="${esc(q)}" style="width:100%;margin:12px 0">`;
 const methods=['Нақд','Банк картаси','Банк ўтказмаси','Бошқа'];
-const ICON={home:'M3 11l9-8 9 8M5 10v10h14V10',properties:'M5 21V4h14v17M3 21h18M9 8h1M14 8h1M9 12h1M14 12h1M10 21v-4h4v4',vehicles:'M5 17H3v-5l2-6h14l2 6v5h-2M3 12h18M9 17h6M7 15v4M17 15v4',money:'M3 6h18v13H3zM3 10h18M7 15h4',menu:'M4 6h16M4 12h16M4 18h16'},SHORT={home:'Бош саҳифа',objects:'Объектлар',vehicles:'Авто',properties:'Квартира',money:'Тўловлар',menu:'Яна'};const ICON2={objects:'M3 21V9l6-4 6 4v3M3 21h9M6 13h2M6 17h2M12 19l1.5-4h6l1.5 4v2h-9z',contracts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',debts:'M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6',calendar:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',reports:'M4 20V10M10 20V4M16 20v-7M22 20H2',carlist:'M5 17H3v-5l2-6h14l2 6v5h-2M3 12h18M7 15v4M17 15v4',drivers:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',investors:'M3 17l6-6 4 4 8-8M15 7h6v6',invest:'M3 17l6-6 4 4 8-8M15 7h6v6',files:'M6 3h9l4 4v14H6zM14 3v5h5',find:'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5',utility:'M13 2L4 14h7l-1 8 9-12h-7z',settings:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12h3M2 12h3M12 2v3M12 19v3',profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',backup:'M4 7h16v13H4zM4 7l2-4h12l2 4M10 12h4',btns:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};Object.assign(SHORT,{contracts:'Шартнома',debts:'Қарзлар',calendar:'Календар',reports:'Ҳисобот',carlist:'Машиналар',drivers:'Ҳайдовчилар',investors:'Акага ҳисоб',invest:'Инвестор',files:'Ҳужжатлар',find:'Қидирув',utility:'Коммунал',settings:'Созламалар',profile:'Профиль',backup:'Захира',btns:'Тугмалар'});
+const ICON={control:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6',home:'M3 11l9-8 9 8M5 10v10h14V10',properties:'M5 21V4h14v17M3 21h18M9 8h1M14 8h1M9 12h1M14 12h1M10 21v-4h4v4',vehicles:'M5 17H3v-5l2-6h14l2 6v5h-2M3 12h18M9 17h6M7 15v4M17 15v4',money:'M3 6h18v13H3zM3 10h18M7 15h4',menu:'M4 6h16M4 12h16M4 18h16'},SHORT={home:'Бош саҳифа',objects:'Объектлар',vehicles:'Авто',properties:'Квартира',money:'Тўловлар',menu:'Яна'};const ICON2={objects:'M3 21V9l6-4 6 4v3M3 21h9M6 13h2M6 17h2M12 19l1.5-4h6l1.5 4v2h-9z',contracts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',debts:'M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6',calendar:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',reports:'M4 20V10M10 20V4M16 20v-7M22 20H2',carlist:'M5 17H3v-5l2-6h14l2 6v5h-2M3 12h18M7 15v4M17 15v4',drivers:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',investors:'M3 17l6-6 4 4 8-8M15 7h6v6',invest:'M3 17l6-6 4 4 8-8M15 7h6v6',files:'M6 3h9l4 4v14H6zM14 3v5h5',find:'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5',utility:'M13 2L4 14h7l-1 8 9-12h-7z',settings:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12h3M2 12h3M12 2v3M12 19v3',profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',backup:'M4 7h16v13H4zM4 7l2-4h12l2 4M10 12h4',btns:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};Object.assign(SHORT,{contracts:'Шартнома',debts:'Қарзлар',calendar:'Календар',reports:'Ҳисобот',carlist:'Машиналар',drivers:'Ҳайдовчилар',investors:'Акага ҳисоб',invest:'Инвестор',files:'Ҳужжатлар',find:'Қидирув',utility:'Коммунал',settings:'Созламалар',profile:'Профиль',backup:'Захира',btns:'Тугмалар'});
 // 2-ойдан нарх (янги ҳайдовчилар): daily2 бўлса, бошланган кундан 1 ой ўтгач (daily2From ёки кейинги ойнинг шу куни) кунлик нарх daily2 бўлади
 const monAdd=d=>{const[y,m,dd]=String(d).slice(0,10).split('-').map(Number);const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(dd,last))).toISOString().slice(0,10)};
 const d2From=r=>+r.daily2>0&&r.from?(/^\d{4}-\d\d-\d\d$/.test(r.daily2From||'')?r.daily2From:monAdd(r.from)):'';
@@ -3265,6 +3396,7 @@ const MAIN=['home','vehicles','properties','money','menu'],OBJP=['objects','vehi
 const objSw=k=>`<div class="obj-sw"><button type="button" data-p="vehicles" class="${k==='vehicles'?'on':''}">🚗 Авто</button><button type="button" data-p="properties" class="${k==='properties'?'on':''}">🏢 Квартиралар</button></div>`;
 const fold=(k,t,body)=>`<details class="c add" ${edit?.k===k||k==='fix'?'open':''}><summary>${t}</summary>${body}</details>`;
 const pages={
+ control:['Назорат',ncPanel],
  rpDetail:['Тафсилотлар',rpDetail],
  menu:['Яна',()=>!classic?ownerMenu():hxH(`<h1>Яна</h1>${rpModes()}<div class="grid"><button type="button" class="c" data-thm="1"><b>${RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'}</b></button>${(()=>{const M=MAINS(),BH=btnsOf(profMe()),H=[...BH.home,...BH.row];const DUP=['rpDetail','zalog','invest','objects','carlist','debts',...(M.includes('objects')?['vehicles','properties']:[]),...(H.includes('hs_docs')?['remind']:[])];return Object.entries(pages).filter(([k])=>!M.includes(k)&&!DUP.includes(k)&&(!k.startsWith('hs_')||!H.includes(k)))})().map(([k,v])=>`<button class="c" data-p="${k}"><b>${v[0]}</b></button>`).join('')}</div>`)],
  home:['Бош саҳифа',home],
@@ -3326,7 +3458,7 @@ function render(){try{document.documentElement.classList.toggle('ow-on',!classic
  sig=s;
  const MAINN=MAINS(),NL=NAVL();$('#nav').classList.toggle('nav-sec',Object.keys(NL).length>0);$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${NL[k]||SHORT[k]||v[0]}</span></button>`).join('');
  rprOut();
- try{$('#app').innerHTML=ready?rpBuild(()=>(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]())):'<div class="rp-skeleton" role="status" aria-label="Юкланмоқда"></div>';pgAnim()}
+ try{$('#app').innerHTML=ready?rpBuild(()=>{try{ncSync()}catch(err){console.warn('control',err)}return (doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]())}):'<div class="rp-skeleton" role="status" aria-label="Юкланмоқда"></div>';pgAnim()}
  catch(err){console.error(err);$('#app').innerHTML=card('Бу саҳифани кўрсатиб бўлмади','<p class="m">Баъзи ёзувларда маълумот етишмаяпти. Бошқа бўлимни очиб кўринг.</p>'+act('p','home','Бош саҳифа'))}
  try{rprIn()}catch(e){console.error(e)}try{e3dDom($('#app'))}catch(e){console.error(e)}
  translate();
@@ -3701,6 +3833,10 @@ async function gpsWeek(){
 document.addEventListener('change',e=>{const c=e.target;if(c&&c.type==='checkbox'&&c.dataset&&c.dataset.perm!==undefined)permClick(c)});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ncPeriod){ncOpen(b.dataset.ncPeriod,page!=='control');return}
+ if(b.dataset.ncScope){ncScope=b.dataset.ncScope;ncOpen('all',false);return}
+ if(b.dataset.ncReceipts){window.ncShowReceipts?.();return}
+ if(b.dataset.p==='control'){ncOpen();return}
  if(b.dataset.layout){classic=!classic;LF.car='all';ledger=false;try{localStorage.setItem('rp-layout',classic?'classic':'compact')}catch{}render();scrollTo(0,0);return}
  if(!classic){
   if(b.dataset.ownerDay){ownerFilter=b.dataset.ownerDay;ledger=false;page='money';sel=doc=dsel=vsel=asel=fix=q='';edit=actNew=null;render();scrollTo(0,0);return}
@@ -3976,7 +4112,7 @@ function sub(t){
  try{typeof unsub[t]==='function'&&unsub[t]()}catch{}
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
   D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got.add(t);
-  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();setTimeout(remPopAuto,1200);setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
+  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();if(classic)setTimeout(remPopAuto,1200);setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
   else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon()}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});
@@ -4002,7 +4138,7 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v285"></script>
+<script src="notif.js?v292"></script>
 <script src="camera.js?v138"></script>
 <script src="nav.js?v285"></script>
 <script src="r/rp-react.js?v280"></script>

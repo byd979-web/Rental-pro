@@ -9,6 +9,24 @@ vm.runInNewContext(script+`
 today='2024-03-02';ym='2024-03';
 const lease={id:'a',vehicle:'car',driver:'driver',from:'2024-02-28',daily:100000,daily2:75000,daily2From:'2024-03-01',offDays:0};
 D.rentals.a=lease;D.vehicles.car={name:'<car>',plate:'01 A 111 AA'};D.drivers.driver={name:'Test'};
+D.vehicles.car.insuranceUntil='2024-03-09';
+D.vehicles.car.proxyUntil='2024-03-04';
+D.vehicles.car.diagnosticUntil='2024-04-02';
+D.drivers.driver.licenseUntil='2024-03-02';
+D.drivers.driver.passportUntil='2024-02-29';
+D.permits.test={vehicle:'car',driver:'driver',kind:'proxy',until:'2024-03-04'};
+D.tasks.test={title:'<test>',date:today};
+D.tasks.ignored={void:true,title:'ignored',date:today};
+const priorState=JSON.stringify(D);
+const alerts=rpBuild(ncItems);
+assert.deepEqual([ncBucket(-1),ncBucket(0),ncBucket(7),ncBucket(8),ncBucket(30),ncBucket(31)],['late','now','week','month','month','later']);
+assert.equal(alerts.filter(x=>x.title==='Ишончнома').length,1);
+assert.equal(alerts.filter(x=>x.task).length,1);
+assert(alerts.some(x=>x.title==='Паспорт'&&x.n===-2));
+assert(alerts.some(x=>x.title==='Суғурта'&&x.n===7));
+assert(!rpBuild(ncPanel).includes('<test>'));
+assert.equal(JSON.stringify(D),priorState);
+delete D.tasks.test;delete D.tasks.ignored;delete D.permits.test;
 assert.equal(rtotal(lease),350000);
 assert.throws(()=>rpBuild(()=>{throw Error('interrupted')}),/interrupted/);
 for(const textContent of ['⏰ Квартира · кечиккан тўловлар','📅 Квартира · яқин тўловлар']){
