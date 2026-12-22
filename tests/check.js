@@ -6,7 +6,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 const IGN=/elegram|ResizeObserver|net::ERR|Failed to load resource|fetch|NetworkError|aborted|supabase|Load failed|404/i;
 let fails=0;const bad=(...a)=>{fails++;console.log('✗',...a)};
-require('node:child_process').execFileSync(process.execPath,['tests/graphite.mjs'],{stdio:'inherit'});
+require('node:child_process').execFileSync(process.execPath,['tests/graphite-ui.mjs'],{stdio:'inherit'});
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});let errs=[];
  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('dialog',d=>d.dismiss());
