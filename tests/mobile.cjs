@@ -28,6 +28,15 @@ const root=path.resolve(__dirname,'..');
   for(const theme of ['light','dark'])for(const pg of ['home','vehicles','drivers','calendar']){
    await view(pg,theme);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
+   const palette=await p.evaluate(()=>{
+    const style=sel=>getComputedStyle(document.querySelector(sel));
+    const panel=({home:'.rp-total button',vehicles:'.fleet .k1s:not(.rp-vacant)',calendar:'.cal-head'})[page];
+    return [style('body').backgroundColor,style('#nav').backgroundColor,panel?style(panel).backgroundImage:null];
+   });
+   const day=theme==='light';
+   assert.equal(palette[0],day?'rgb(224, 245, 233)':'rgb(16, 18, 20)',pg+theme+width);
+   assert.equal(palette[1],day?'rgb(255, 255, 255)':'rgb(25, 29, 32)');
+   if(palette[2])assert.equal(palette[2].includes('rgb(0, 102, 73)'),day,pg+theme+palette[2]);
    if(pg==='calendar')assert(await p.evaluate(()=>document.querySelector('.cal-box').offsetHeight<650&&document.querySelectorAll('.cal-wk .cal-bar').length===0&&document.querySelectorAll('.cal-d small').length>=28));
    if(pg==='vehicles')assert(await p.locator('.fleet .rp-open').count());
    if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);

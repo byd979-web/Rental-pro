@@ -27,9 +27,9 @@ if(!Promise.prototype.finally)Promise.prototype.finally=function(f){return this.
 (function(){var h=document.documentElement,K='rp-theme',tg=window.Telegram&&Telegram.WebApp,inTG=!!(tg&&tg.initData);
 function pref(){try{return localStorage.getItem(K)||'auto'}catch(e){return'auto'}}
 function eff(){var p=pref();if(p==='light'||p==='dark')return p;if(inTG&&tg.colorScheme)return tg.colorScheme;return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}
-function apply(){var e=eff();h.dataset.theme=e;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=e==='dark'?'#191D20':'#F2F3F5';
+function apply(){var e=eff();h.dataset.theme=e;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=e==='dark'?'#191D20':'#E0F5E9';
  var b=document.getElementById('thm');if(b){b.textContent=e==='dark'?'☀':'☾';b.title=e==='dark'?'Кундузги режим':'Тунги режим';b.setAttribute('aria-label',b.title)}
- if(inTG){try{tg.setHeaderColor(e==='dark'?'#191D20':'#F2F3F5');tg.setBackgroundColor&&tg.setBackgroundColor(e==='dark'?'#191D20':'#F2F3F5')}catch(x){}}
+ if(inTG){try{tg.setHeaderColor(e==='dark'?'#191D20':'#E0F5E9');tg.setBackgroundColor&&tg.setBackgroundColor(e==='dark'?'#191D20':'#E0F5E9')}catch(x){}}
  dispatchEvent(new Event('rp-theme'))}
 window.RPTheme={pref:pref,eff:eff,apply:apply,toggle:function(){try{localStorage.setItem(K,eff()==='dark'?'light':'dark')}catch(e){}apply()}};
 apply();
@@ -946,6 +946,34 @@ html[data-pg="gantt"] #bell{display:none!important}
 
 /* v280: ранг квадрати кўринмайди */
 .sw{display:none!important}
+
+/* v281 • Emerald daylight. Keep night mode and status colors independent. */
+html.authed:root[data-pg][data-theme="light"]{
+ --bg:#E0F5E9;--bg2:#D7F1E4;--card:#fff;--card2:#F1FBF5;
+ --ink:#103D30;--mut:#40594E;--line:#C2E5D3;--sky:#00694E;
+ --rp-accent:#00694E;--rp-deep:#00563F;--navy:var(--rp-deep);--acc2:#005C45;
+ --rp-panel:radial-gradient(ellipse at 50% 48%,#49D9A728,transparent 61%),linear-gradient(145deg,#006649,#007958 52%,#00563F);
+}
+html.authed:root[data-pg][data-theme="light"] body{background:var(--bg)!important}
+html.authed[data-pg][data-theme="light"] #app :is(.fleet .k1s:not(.rp-vacant),.cv-hero,.dhero,.hm-view .hm-head,.hm-view .nh-ban,.rp-total button,.cal-head){
+ background:var(--rp-panel)!important;border-color:var(--rp-accent)!important;color:white!important;box-shadow:0 6px 16px #00563F20!important
+}
+html.authed[data-pg][data-theme="light"] #app :is(.cv-hero .lastby,.cv-hero .lastby *,.cv-hero .cv-meta,.cv-hero .cv-meta small,.rp-total button b,.nh-ban .nh-bt b){color:white!important}
+html.authed[data-theme="light"] #app .fleet .k1s:before{background:none!important}
+html.authed[data-theme="light"] #app .fleet .rent{background:#B9FAD7!important;color:#00432E!important}
+html.authed[data-theme="light"] #app .fleet .rp-vacant{background:var(--card2)!important;border-color:#68AE90!important;color:var(--ink)!important}
+html.authed[data-theme="light"] #app .fleet .rp-vacant .rp-offer{background:var(--rp-accent);color:white}
+html.authed[data-theme="light"] #app .rp-brand:before{background:#BD902D;box-shadow:9px 0 #BD902D}
+html.authed[data-theme="light"] #app .rp-title button{background:#EAC366!important;color:var(--ink)!important}
+html.authed[data-theme="light"] #app :is(.k1tl,.cv-acts .cv-a,.rp-grid button,.rp-links button){
+ background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)!important
+}
+html.authed[data-theme="light"] #app :is(.k1tl,.rp-links button,.cv-acts .cv-a) :is(svg,.e3d){color:var(--rp-accent)!important}
+html.authed[data-pg][data-theme="light"] #app :is(details.buyd,.cv details,details.c)>summary,
+html.authed[data-pg][data-theme="light"] #app :is(.cal-bar,.cal-lg i,.cal-t td).car:not(.bron),
+html.authed[data-pg][data-theme="light"] #app :is(.obj-sw button.on,.lf-bar .pay-chip.on){background:var(--rp-accent)!important;color:#fff!important}
+html.authed[data-pg][data-theme="light"] #nav button:not(.on){color:var(--mut)!important}
+html.authed[data-pg][data-theme="light"] #app .cal-head .cal-nb{color:#fff!important}
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
