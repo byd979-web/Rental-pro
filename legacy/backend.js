@@ -1,6 +1,6 @@
 (() => {
   const C = window.RP_CONFIG || {}, tg = window.Telegram && window.Telegram.WebApp, inTG = !!(tg && tg.initData);
-  let sb = null, uid = null, ro = false, doneFn, chan = null;
+  let sb = null, uid = null, ro = true, doneFn, chan = null;
   const ready = new Promise((r) => doneFn = r);
   const cache = {}, subs = {}, BL = {}, BP = {};
   let rt = 0;
@@ -18,14 +18,14 @@
     const rk = "rp-ro-" + session.user.id;
     const cw = localStorage.getItem(wk);
     if (cw) uid = cw;
-    ro = localStorage.getItem(rk) === "1";
+    ro = true;
     const [w, r] = await Promise.allSettled([sb.rpc("rp_ws"), sb.rpc("rp_ro")]);
     if (w.status === "fulfilled" && w.value.data) {
       uid = w.value.data;
       localStorage.setItem(wk, uid);
     }
-    if (r.status === "fulfilled" && !r.value.error) {
-      ro = !!r.value.data;
+    if (w.status === "fulfilled" && !w.value.error && w.value.data && r.status === "fulfilled" && !r.value.error && typeof r.value.data === "boolean") {
+      ro = r.value.data;
       localStorage.setItem(rk, ro ? "1" : "0");
     }
     if (ro) document.documentElement.classList.add("ro");
@@ -80,7 +80,7 @@
       try {
         tg.ready();
         tg.expand();
-        tg.setHeaderColor && tg.setHeaderColor(tg.colorScheme === "dark" ? "#0c1322" : "#f4f6fa");
+        tg.setHeaderColor && tg.setHeaderColor(tg.colorScheme === "dark" ? "#191D20" : "#F2F3F5");
       } catch (e) {
       }
       const tid = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
@@ -122,7 +122,7 @@
   async function loadCollNet(c) {
     let all = [], from = 0;
     for (; ; ) {
-      const { data, error } = await sb.from("rp_docs").select("id,data").eq("coll", c).range(from, from + 999);
+      const { data, error } = await sb.from("rp_docs").select("id,data").eq("coll", c).order("id").range(from, from + 999);
       if (error) throw error;
       all = all.concat(data);
       if (data.length < 1e3) break;
@@ -207,8 +207,13 @@
     };
   } };
   const assets = { upload: async (blob) => {
+    if (ro) throw new Error("\u0424\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+    if (!(blob == null ? void 0 : blob.size) || blob.size > 15728640) throw new Error("\u0424\u0430\u0439\u043B \u04B3\u0430\u0436\u043C\u0438 \u043C\u043E\u0441 \u044D\u043C\u0430\u0441.");
+    const head = Array.from(new Uint8Array(await blob.slice(0, 12).arrayBuffer()), (x) => x.toString(16).padStart(2, "0")).join("");
+    const type = head.startsWith("25504446") ? "application/pdf" : head.startsWith("89504e470d0a1a0a") ? "image/png" : head.startsWith("ffd8ff") ? "image/jpeg" : /^52494646.{8}57454250/.test(head) ? "image/webp" : "";
+    if (!type) throw new Error("PDF, JPG, PNG \u0451\u043A\u0438 WEBP \u043A\u0435\u0440\u0430\u043A.");
     const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "");
-    const { error } = await sb.storage.from("rp-files").upload(uid + "/" + id, blob, { contentType: blob.type || "application/octet-stream", upsert: false });
+    const { error } = await sb.storage.from("rp-files").upload(uid + "/" + id, blob, { contentType: type, upsert: false });
     if (error) throw error;
     return { id };
   } };
