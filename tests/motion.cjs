@@ -37,13 +37,14 @@ const root=path.resolve(__dirname,'..');
  const tap=sel=>p.locator(sel).first().click({timeout:3500});
  const flight=async action=>{
   await p.evaluate(()=>{
-   window.samples=[];
+   const frames=window.samples=[];
    const start=performance.now();
    requestAnimationFrame(function track(){
+    if(window.samples!==frames)return;
     const ghost=document.querySelector('img.rp-flight');
     if(ghost){
      const {x,y,width}=ghost.getBoundingClientRect();
-     samples.push([x,y,width]);
+     frames.push([x,y,width]);
     }
     if(performance.now()-start<1550)requestAnimationFrame(track);
    });
