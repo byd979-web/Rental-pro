@@ -84,23 +84,27 @@ export function makeCalc(D: Data, today: string) {
     const t = rtotal0(r);
     return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? calAdd(r.end, -1) : today));
   };
+  const autoOff = (n: number, days: number) => {
+    const k = Math.min(30, Math.max(0, Math.floor(days)));
+    return Math.floor(n / 30) * k + Math.max(0, n % 30 - (30 - k));
+  };
   const rtotal0 = (r: Doc): number => {
     if (!r.daily) return r.total;
     if (r.from > today) return 0;
     const n = Math.round((+new Date(r.end || today) - +new Date(r.from)) / 864e5) + (r.end ? 0 : 1);
     const L = offSet(r),
       last = r.end ? calAdd(r.end, -1) : today,
-      off = L ? [...L].filter((d) => d >= r.from && d <= last).length : Math.floor(n / 30) * offD(r);
-    const base = Math.max(L ? 0 : 1, n - off) * r.daily,
+      off = L ? [...L].filter((d) => d >= r.from && d <= last).length : autoOff(n, offD(r));
+    const base = Math.max(0, n - off) * r.daily,
       s = d2From(r);
     if (!s || s > last) return base;
     const s2 = s < r.from ? r.from : s,
       n2 = Math.round((+new Date(r.end || today) - +new Date(s2)) / 864e5) + (r.end ? 0 : 1),
-      off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - Math.floor((n - n2) / 30) * offD(r);
+      off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
     return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
   };
   const ropen = (r: Doc): boolean => (r.daily ? !r.end : r.to >= today);
-  const rdebt = (r: Doc) => Math.max(0, rtotal(r) - sum(ops().filter((o) => o.rental === r.id)));
+  const rdebt = (r: Doc) => Math.max(0, rtotal(r) - sum(ops().filter((o) => o.rental === r.id && o.type !== 'Депозит' && o.kind !== 'out')));
 
   type Chain = { k: string; R: Doc[]; from: string; e: string; open: boolean; last?: Doc; days?: number };
   const rchains = (R: Doc[]): Chain[] => {

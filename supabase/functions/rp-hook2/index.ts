@@ -360,12 +360,17 @@ async function whoAnswer(cq: Doc) {
 const num = (n: number) => Math.round(n).toLocaleString("ru-RU").replace(/,/g, " ");
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
 // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
+const autoOff = (n: number, days: number) => {
+  const k = Math.min(30, Math.max(0, Math.floor(days)));
+  return Math.floor(n / 30) * k + Math.max(0, n % 30 - (30 - k));
+};
+const rentPayment = (o: Doc) => !o.void && o.type !== "Депозит" && o.kind !== "out";
 const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
 // 2-ойдан нарх (иловадаги rtotal билан бир хил, v185): daily2 бўлса, бошланган кундан 1 ой ўтгач кунлик нарх daily2
 const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
 const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
 const rdailyNow = (r: Doc, td: string) => { const s = d2From(r); return s && td >= s ? +r.daily2 : +r.daily || 0; };
-const d2Less = (r: Doc, td: string, n: number, off: number, L: string[] | null, last: string, oD: number) => { const s = d2From(r); if (!s || s > last) return 0; const s2 = s < r.from ? r.from : s; const n2 = Math.round((Date.parse(r.end || td) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1); const off2 = L ? new Set(L.filter((d) => d >= s2 && d <= last)).size : off - Math.floor((n - n2) / 30) * oD; return Math.max(0, n2 - off2) * (r.daily - r.daily2); };
+const d2Less = (r: Doc, td: string, n: number, off: number, L: string[] | null, last: string, oD: number) => { const s = d2From(r); if (!s || s > last) return 0; const s2 = s < r.from ? r.from : s; const n2 = Math.round((Date.parse(r.end || td) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1); const off2 = L ? new Set(L.filter((d) => d >= s2 && d <= last)).size : off - autoOff(n - n2, oD); return Math.max(0, n2 - off2) * (r.daily - r.daily2); };
 // v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
 // deno-lint-ignore no-explicit-any
 function pauseLess(r: any, last: string): number {
@@ -398,8 +403,8 @@ function rtotal0(r: Doc, td: string) {
   const n = Math.round((Date.parse(r.end || td) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
   const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null;
   const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : td;
-  const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r);
-  return Math.max(L ? 0 : 1, n - off) * r.daily - d2Less(r, td, n, off, L, last, offD(r));
+  const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : autoOff(n, offD(r));
+  return Math.max(0, n - off) * r.daily - d2Less(r, td, n, off, L, last, offD(r));
 }
 // Ҳайдовчининг пастки тугмалари (доим туради)
 const DKB = { keyboard: [[{ text: "💰 Баланс" }], [{ text: "🚗 Машинани қабул қилдим" }, { text: "↩️ Машинани қайтараман" }]], resize_keyboard: true, is_persistent: true };
@@ -425,7 +430,7 @@ async function balance(chat: number, dry?: Doc, reqMid = 0): Promise<string> {
   if (!R.length) return await say("Сизнинг номингизга ижара топилмади. Саволингиз бўлса, Админга ёзинг.");
   const ids = new Set(R.map((r: Doc) => r.id));
   const acc = R.reduce((a: number, r: Doc) => a + rtotal(r, td), 0);
-  const paid = by("ops").filter((o: Doc) => ids.has(o.rental) && o.kind !== "out").reduce((a: number, o: Doc) => a + (+o.amount || 0), 0);
+  const paid = by("ops").filter((o: Doc) => ids.has(o.rental) && rentPayment(o)).reduce((a: number, o: Doc) => a + (+o.amount || 0), 0);
   const V: Doc = Object.fromEntries(by("vehicles").map((v: Doc) => [v.id, v]));
   const tn = new Set(R.map((r: Doc) => nrm(r.tenant)));
   const fineOwner = (f: Doc) => { const r = by("rentals").find((r: Doc) => r.vehicle === f.vehicle && r.from <= f.date && (!r.end || r.end >= f.date)); return r ? nrm(r.tenant) : ""; };
