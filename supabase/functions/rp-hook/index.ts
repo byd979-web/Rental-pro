@@ -398,11 +398,11 @@ async function grayPng(rows: Uint8Array, W: number, H: number): Promise<Uint8Arr
   const hd = new Uint8Array(13), hv = new DataView(hd.buffer); hv.setUint32(0, W); hv.setUint32(4, H); hd[8] = 4;
   return new Uint8Array(await new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", hd), chunk("IDAT", await zlib([rows], new CompressionStream("deflate"))), chunk("IEND", new Uint8Array(0))] as BlobPart[]).arrayBuffer());
 }
-// Катта JPEG (7 МП гача) ҳам шу кўринишга келтирилади. Каттароғи серверга оғир: null
+// Катта JPEG (12 МП гача) ҳам шу кўринишга келтирилади. Каттароғи серверга оғир: null
 async function jpgGray(b: Uint8Array): Promise<Uint8Array | null> {
   if (b[0] !== 0xff || b[1] !== 0xd8) return null;
   const jpeg = (await import("npm:jpeg-js@0.4.4")).default;
-  const { width: W, height: H, data: D } = jpeg.decode(b, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 7, maxMemoryUsageInMB: 160 });
+  const { width: W, height: H, data: D } = jpeg.decode(b, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 12, maxMemoryUsageInMB: 200 });
   const OL = (W + 1) >> 1, out = new Uint8Array((OL + 1) * H);
   for (let y = 0; y < H; y++) for (let x = 0, i = y * W * 3, q = y * (OL + 1) + 1; x < W; x++, i += 3) { const g = (D[i] * 77 + D[i + 1] * 150 + D[i + 2] * 29) >> 8; out[q + (x >> 1)] |= x & 1 ? g >> 4 : g & 0xf0; }
   return grayPng(out, W, H);
