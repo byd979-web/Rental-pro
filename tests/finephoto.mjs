@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpfine-'));
 const src = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8')
   .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
-  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale, nearPlate, pngGray };\n';
+  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale, nearPlate, pngGray, grayPng, grayParts };\n';
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
 
@@ -118,8 +118,10 @@ t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB2600000
     return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ck('IHDR', hd), ck('IDAT', zl.deflateSync(Buffer.concat(rows))), ck('IEND', Buffer.alloc(0))]));
   };
   for (const [ct, dep] of [[2, 8], [6, 8], [6, 16]]) {
-    const g = Buffer.from(await globalThis.__t.pngGray(mk(ct, dep))), n = g.readUInt32BE(33), d = zl.inflateSync(g.subarray(41, 41 + n)); let bad = 0;
+    const gr = await globalThis.__t.pngGray(mk(ct, dep)), g = Buffer.from(await globalThis.__t.grayPng(gr.rows, gr.W, gr.H)), n = g.readUInt32BE(33), d = zl.inflateSync(g.subarray(41, 41 + n)); let bad = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [a, b, c] = px(x, y), w = ((a * 77 + b * 150 + c * 29) >> 8) >> 4, v = d[y * 5 + 1 + (x >> 1)]; if ((x & 1 ? v & 15 : v >> 4) !== w) bad++; }
+    const pt = (await globalThis.__t.grayParts({ rows: gr.rows, W: 7, H })).map((x) => Buffer.from(x));
+    ok(pt.length === 2 && pt[0].readUInt32BE(20) === 8 && pt[1].readUInt32BE(20) === 4 && zl.inflateSync(pt[1].subarray(41, 41 + pt[1].readUInt32BE(33))).equals(d.subarray(7 * 5)), 'узун расм бўлакларга тўғри бўлинади, охири йўқолмайди');
     ok(!bad && g.readUInt32BE(16) === W && crc(g.subarray(37, 41 + n)) === g.readUInt32BE(41 + n), `PNG тури ${ct}, ${dep} бит: ҳар бир нуқта тўғри`);
   }
 }

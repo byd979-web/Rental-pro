@@ -351,7 +351,8 @@ async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<s
 }
 // PNG скриншот (OCR лимитидан катта) → 16 тусли кулранг PNG: матн ўткирлиги сақланади, ҳажми бир неча баравар кичраяди.
 // Сиқиш ва ёйиш сервернинг ўз воситаси билан, ташқи кутубхонасиз. Таниш бўлмаган PNG бўлса null.
-async function pngGray(b: Uint8Array): Promise<Uint8Array | null> {
+type Gray = { rows: Uint8Array; W: number; H: number };
+async function pngGray(b: Uint8Array): Promise<Gray | null> {
   if (b.length < 33 || b[0] !== 0x89 || b[1] !== 0x50) return null;
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), W = dv.getUint32(16), H = dv.getUint32(20), depth = b[24], ct = b[25];
   const ch = ({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[ct];
@@ -384,7 +385,7 @@ async function pngGray(b: Uint8Array): Promise<Uint8Array | null> {
       out[q + (x >> 1)] |= x & 1 ? g >> 4 : g & 0xf0;
     }
   }
-  return grayPng(out, W, H);
+  return { rows: out, W, H };
 }
 const zlib = async (parts: Uint8Array[], tr: ReadableWritablePair<Uint8Array, BufferSource>) => new Uint8Array(await new Response(new Blob(parts as BlobPart[]).stream().pipeThrough(tr)).arrayBuffer());
 // Тайёр қаторлардан (ҳар қатор: 0 + 4 битли пикселлар) PNG файл йиғади
@@ -399,19 +400,22 @@ async function grayPng(rows: Uint8Array, W: number, H: number): Promise<Uint8Arr
   return new Uint8Array(await new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", hd), chunk("IDAT", await zlib([rows], new CompressionStream("deflate"))), chunk("IEND", new Uint8Array(0))] as BlobPart[]).arrayBuffer());
 }
 // Катта JPEG (12 МП гача) ҳам шу кўринишга келтирилади. Каттароғи серверга оғир: null
-async function jpgGray(b: Uint8Array): Promise<Uint8Array | null> {
+async function jpgGray(b: Uint8Array): Promise<Gray | null> {
   if (b[0] !== 0xff || b[1] !== 0xd8) return null;
   const jpeg = (await import("npm:jpeg-js@0.4.4")).default;
   const { width: W, height: H, data: D } = jpeg.decode(b, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 12, maxMemoryUsageInMB: 200 });
   const OL = (W + 1) >> 1, out = new Uint8Array((OL + 1) * H);
   for (let y = 0; y < H; y++) for (let x = 0, i = y * W * 3, q = y * (OL + 1) + 1; x < W; x++, i += 3) { const g = (D[i] * 77 + D[i + 1] * 150 + D[i + 2] * 29) >> 8; out[q + (x >> 1)] |= x & 1 ? g >> 4 : g & 0xf0; }
-  return grayPng(out, W, H);
+  return { rows: out, W, H };
 }
 const CRC_T = Int32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1; return n; });
 // Расм катта бўлса (OCR лимити 1 МБ) — кичрайтириб JPEG қиламиз (кутубхона фақат керак бўлганда юкланади)
-async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: string }> {
+async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: string; gray?: Gray }> {
   if (bytes.length <= 900000 || /pdf/.test(mime)) return { bytes, mime };
-  try { const g = (await pngGray(bytes)) || (await jpgGray(bytes)); if (g && g.length < Math.min(bytes.length, 1000000)) return { bytes: g, mime: "image/png" }; } catch (e) { console.error("pngGray", e); }
+  try {
+    const gray = (await pngGray(bytes)) || (await jpgGray(bytes)), g = gray && await grayPng(gray.rows, gray.W, gray.H);
+    if (gray && g && g.length < Math.min(bytes.length, 1000000)) return { bytes: g, mime: "image/png", gray };
+  } catch (e) { console.error("pngGray", e); }
   try {
     const { Image } = await import("npm:imagescript@1.3.0");
     let img = await Image.decode(bytes);
@@ -441,20 +445,33 @@ function cropScale(img: Bmp, y0: number, h: number, k: number): Bmp {
   }
   return { width: W, height: H, data: out };
 }
+// Узун расмни бир-бирини қисман қоплайдиган бўлакларга бўлади: жуда узун расмда OCR ўнг томондаги рақам ва санани тушириб қолдиради
+async function grayParts(g: Gray): Promise<Uint8Array[]> {
+  const L = ((g.W + 1) >> 1) + 1, h = Math.max(Math.round(g.W * 1.2), Math.ceil(g.H / 5)), step = Math.round(h * 0.85), out: Uint8Array[] = [];
+  for (let y = 0; y < g.H; y += step) {
+    const n = Math.min(h, g.H - y);
+    out.push(await grayPng(g.rows.subarray(y * L, (y + n) * L), g.W, n));
+    if (y + h >= g.H) break;
+  }
+  return out;
+}
 // Узун скриншотни бўлакларга бўлиб, ҳар бирини катталаштириб ўқийди. Ишончли ўқилмаса null.
-async function fineTiles(bytes: Uint8Array): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
+async function fineTiles(bytes: Uint8Array, gray?: Gray): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
   try {
-    // imagescript Supabase серверида ишламайди, шунинг учун соф JS кутубхона (фақат JPEG; Telegram расмлари доим JPEG)
-    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
-    const jpeg = (await import("npm:jpeg-js@0.4.4")).default;
-    const img = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 12, maxMemoryUsageInMB: 160 });
-    if (img.width * img.height > 3e6) return null; // катта расм аллақачон аниқ, сервер вақтини сарфламаймиз
-    const h = Math.max(Math.round(img.width * 0.9), Math.ceil(img.height / 5)), step = Math.round(h * 0.85), parts: Uint8Array[] = [];
-    for (let y = 0; y < img.height && parts.length < 6; y += step) {
-      parts.push(new Uint8Array(jpeg.encode(cropScale(img, y, Math.min(h, img.height - y), Math.min(3, Math.max(1, 1000 / img.width))), 85).data));
-      if (y + h >= img.height) break;
+    const parts: Uint8Array[] = gray ? await grayParts(gray) : [];
+    if (!gray) {
+      // imagescript Supabase серверида ишламайди, шунинг учун соф JS кутубхона (фақат JPEG; Telegram расмлари доим JPEG)
+      if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+      const jpeg = (await import("npm:jpeg-js@0.4.4")).default;
+      const img = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 12, maxMemoryUsageInMB: 160 });
+      if (img.width * img.height > 3e6) return null; // катта расм аллақачон аниқ, сервер вақтини сарфламаймиз
+      const h = Math.max(Math.round(img.width * 0.9), Math.ceil(img.height / 5)), step = Math.round(h * 0.85);
+      for (let y = 0; y < img.height && parts.length < 6; y += step) {
+        parts.push(new Uint8Array(jpeg.encode(cropScale(img, y, Math.min(h, img.height - y), Math.min(3, Math.max(1, 1000 / img.width))), 85).data));
+        if (y + h >= img.height) break;
+      }
     }
-    const eng = await Promise.all(["2", "1"].map((e) => Promise.all(parts.map((p) => ocrText(p, "image/jpeg", e)))));
+    const eng = await Promise.all(["2", "1"].map((e) => Promise.all(parts.map((p) => ocrText(p, gray ? "image/png" : "image/jpeg", e)))));
     for (const text of [eng[0].join("\n"), eng[1].join("\n"), eng.flat().join("\n")]) {
       const fine = parseFine(text);
       if (fine && fineSure(fine, today())) return { fine, text };
@@ -801,7 +818,7 @@ async function handle(req: Request): Promise<Response> {
         const { data } = await admin.storage.from("rp-files").download(String(b.path || ""));
         if (!data) return Response.json({ error: "file" }, { status: 404 });
         const by = new Uint8Array(await data.arrayBuffer()), pr = await prepForOcr(by, by[0] === 0x89 ? "image/png" : "image/jpeg"), t = await ocrText(pr.bytes, pr.mime, "2"), f = parseFine(t);
-        const r2 = await fineTiles(by);
+        const r2 = await fineTiles(by, pr.gray);
         return Response.json({ size: [by.length, pr.bytes.length], looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text } : undefined });
       }
       if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
@@ -841,7 +858,7 @@ async function handle(req: Request): Promise<Response> {
           // Ўзбекча жарима хира ёки сиқилган бўлса: расм бўлакларга бўлиниб, катталаштирилиб қайта ўқилади
           let fineBad = false;
           if (!isPdf && (res.fine ? !fineSure(res.fine, today()) : !(res.sig || res.pol || res.veh) && looksFine(t2 + "\n" + t1))) {
-            const f2 = await fineTiles(orig);
+            const f2 = await fineTiles(orig, prep.gray);
             if (f2) { res = { fine: f2.fine, sig: null, pol: null, veh: null }; text = f2.text; } else { res = { ...res, fine: null }; fineBad = true; }
           }
           const anyRes = !!(res.fine || res.sig || res.pol || res.veh);
@@ -887,6 +904,9 @@ async function handle(req: Request): Promise<Response> {
             return new Response("ok");
           }
           if (uid && fineBad) {
+            // ўқилмаган асл файл сақланади: сабабини қайта юбормасдан текшириш учун (ёзув қўшилмайди)
+            if (m.document) await admin.storage.from("rp-files").upload(`${uid}/unread/${crypto.randomUUID()}`, orig, { contentType: mime, upsert: false }).catch(() => null);
+            if (m.document) { await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Бу жарима расми, лекин машина рақами, санаси ёки суммаси аниқ ўқилмади. Иловага ёзилмади.\nИловада Авто → Штрафлар бўлимида қўлда киритинг." }); return new Response("ok"); }
             await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Бу жарима расми, лекин Telegram уни сиқиб хира қилган, аниқ ўқиб бўлмади. Иловага ёзилмади.\nШу скриншотни «Файл» қилиб юборинг, шунда аниқ ўқилади." });
             return new Response("ok");
           }
