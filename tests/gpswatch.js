@@ -33,7 +33,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   await p.waitForTimeout(300);
   ok(await p.evaluate(()=>!!document.querySelector('[data-p="gpswatch"]')),theme+': «Яна» бўлимида «📡 GPS кузатувчи» тугмаси бор');
   await p.evaluate(()=>{page='gpswatch';render()});await p.waitForTimeout(300);
-  ok(await p.evaluate(()=>!!document.querySelector('[data-gw="start"]')&&/ўчиқ/.test(document.querySelector('.gw-st').textContent)),theme+': бошида кузатувчи ўчиқ, «▶️ Бошлаш» тугмаси бор');
+  ok(await p.evaluate(()=>!!document.querySelector('[data-gw="start"]')&&/Кузатувчи ўчиқ/.test(document.querySelector('#app').textContent)),theme+': бошида кузатувчи ўчиқ, «▶️ Бошлаш» тугмаси бор');
   await p.screenshot({path:path.join(ROOT,'shots',`gpswatch-0-off-${theme}-w${W}.png`)});
   await p.click('[data-gw="start"]');
   for(let i=0;i<40;i++){await p.waitForTimeout(250);if(calls.some(c=>c.beat))break}
@@ -45,7 +45,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   ok(calls.some(c=>c.beat),theme+': «тирик» белгиси серверга кетди');
   ok(await p.evaluate(()=>localStorage.getItem('rp-gpswatch')==='1'),theme+': қайта очилганда ўзи ёқилиши учун эслаб қолинди');
   await p.evaluate(()=>{render()});await p.waitForTimeout(200);
-  ok(await p.evaluate(()=>/ишлаяпти/.test(document.querySelector('.gw-st').textContent)&&!!document.querySelector('.gw-row')),theme+': саҳифада «🟢 ишлаяпти» ва огоҳлантириш қатори кўринади');
+  ok(await p.evaluate(()=>/ишлаяпти/.test(document.querySelector('#app').textContent)&&!!document.querySelector('.gw-row')),theme+': саҳифада «🟢 ишлаяпти» ва огоҳлантириш қатори кўринади');
   await p.screenshot({path:path.join(ROOT,'shots',`gpswatch-1-on-${theme}-w${W}.png`)});
   // яна текширув: ўша машина 15 дақиқа ичида қайта ёзилмайди
   const before=calls.filter(c=>c.speed).length;
