@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpfine-'));
 const src = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8')
   .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
-  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine };\n';
+  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn };\n';
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
 
@@ -18,7 +18,8 @@ const T = {
   rp_docs: [
     { user_id: UID, coll: 'vehicles', id: 'v1', data: { name: 'Test', plate: '01 A 777 AA' } },
     { user_id: UID, coll: 'vehicles', id: 'v2', data: { name: 'Test2', plate: '01 B 555 BB' } },
-    { user_id: UID, coll: 'rentals', id: 'r1', data: { vehicle: 'v1', from: '2026-12-01', daily: 300000, tenant: 'Тест Ҳайдовчи' } },
+    { user_id: UID, coll: 'rentals', id: 'r0', data: { vehicle: 'v1', from: '2026-02-01', end: '2026-10-01', daily: 0, tenant: 'Эски Ҳайдовчи' } }, // эски ёзув: кунлик нарх 0
+    { user_id: UID, coll: 'rentals', id: 'r1', data: { vehicle: 'v1', from: '2026-12-01', daily: 300000, tenant: 'Тест Ҳайдовчи', driver: 'd1' } },
   ],
 };
 function q(t) {
@@ -46,7 +47,7 @@ globalThis.fetch = async (url, o = {}) => {
   return new Response('{}');
 };
 await import(pathToFileURL(path.join(tmp, 'bot.js')).href);
-const { parseFine, fullPlate } = globalThis.__t;
+const { parseFine, fullPlate, looksFine, fineSure, rentersOn } = globalThis.__t;
 const photo = async (text) => { OCR = text; sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify({ message: { message_id: 1, from: { id: +OWNER }, chat: { id: +OWNER, type: 'private' }, photo: [{ file_id: 'F', file_size: 9 }] } }) })); return sent.filter((x) => x.m === 'sendMessage').map((x) => x.text).join('\n'); };
 const fines = () => T.rp_docs.filter((r) => r.coll === 'fines').map((r) => r.data);
 
@@ -73,11 +74,25 @@ ok(fullPlate([{ plate: '01 A 777 AA' }, { plate: '10 A 777 AA' }], 'A777AA') ===
 // бот билан бошидан охиригача
 let t = await photo(UZ());
 ok(forwarded === 0 && fines().length === 1, 'расм чек ботига ўтмайди, битта жарима ёзилади');
-ok(fines()[0]?.vehicle === 'v1' && fines()[0].amount === 440000 && fines()[0].date === '2026-12-09' && fines()[0].driverName === 'Тест Ҳайдовчи' && !fines()[0].paid, 'машина, сумма, сана ва ҳайдовчи тўғри');
+ok(fines()[0]?.vehicle === 'v1' && fines()[0].amount === 440000 && fines()[0].date === '2026-12-09' && fines()[0].driverName === 'Тест Ҳайдовчи' && fines()[0].driver === 'd1' && !fines()[0].needsCheck && !fines()[0].paid, 'машина, сумма, сана ва ҳайдовчи тўғри');
 ok(/Иловага ёзилди/.test(t), 'жавоб: иловага ёзилди');
 t = await photo(UZ()); ok(fines().length === 1 && /аввал ёзилган/.test(t), 'такрор юборилса иккинчи марта ёзилмайди');
 t = await photo(UZ({ plate: 'xx' })); ok(forwarded === 0 && fines().length === 1 && /жарима расми/.test(t), 'рақам ўқилмаса: чек деб олинмайди, огоҳлантиради');
 t = await photo("To'lov muvaffaqiyatli\n450 000 UZS\nPaynet"); ok(forwarded === 1 && fines().length === 1, 'тўлов чеки аввалгидек чек ботига ўтади');
+// Telegram сиққан скриншот: сўзлар бузилган
+const BAD = "02-08\nSB20000000088\n50% chenirme\nYama karish .\n220 000 U23\nV dekabr 2020\nT2u-mocia. 1-01m\n01 A 777 AA\nкайдозчиларининг фалгиланган\nNatafall\nGaldabuzorlii manzii!\nTEST KOCHASI\nShiknyat gilish\n220 000 UZS\nCheginna yana 1 kan amal ailadi\nTo lash";
+const n0 = fines().length;
+t = await photo(BAD); ok(forwarded === 0 && fines().length === n0 && /«Файл» қилиб юборинг/.test(t), 'сиқилган жарима скриншоти: чек деб олинмайди, нотўғри сана ёзилмайди, файл сўралади');
+ok(looksFine(BAD) && !looksFine("To'lov muvaffaqiyatli\nQoidabuzarlik uchun jarima\nSB26000000001\n220 000 UZS"), 'жаримани тўлаган чек жарима расми эмас');
+for (const [n, c] of Object.entries({ Click: "Перевод успешно\n450 000 сум\n20.12.2026 18:51", Payme: "O'tkazma\n400 000 so'm\nChegirma 0\n21 dekabr 2026", Paynet: "PAYNET\nChek\n300 000 UZS\nHumo\n22.12.2026", Bank: "Квитанция\nСумма 500 000 UZS\nСтатус: Проведено" })) ok(!looksFine(c), n + ' чеки жарима деб олинмайди');
+// ишонч: сана ёки тўлиқ сумма ноаниқ бўлса ёзилмайди
+ok(fineSure(parseFine(UZ()), '2026-12-23') && !fineSure({ ...parseFine(UZ()), date: '' }, '2026-12-23'), 'санаси ўқилмаган жарима ишончсиз');
+ok(!fineSure(parseFine(UZ({ ch: '', end: '' })), '2026-12-23') && fineSure(parseFine(UZ({ ch: '', now: '440 000', end: '' })), '2027-01-20'), 'чегирма даврида фақат битта сумма ўқилса ишончсиз, 30 кундан кейин ишончли');
+ok(fullPlate([{ plate: '01 A 777 QC' }], '01A7770C') === '01 A 777 QC', 'Q ҳарфи 0 бўлиб ўқилса ҳам рақам топилади');
+// ўша куни ким минган
+const R = [{ vehicle: 'v', from: '2026-01-01', end: '2026-03-01', daily: 0, tenant: 'A' }, { vehicle: 'v', from: '2026-03-02', daily: 1000, tenant: 'B' }, { vehicle: 'w', from: '2026-01-01', daily: 1000, tenant: 'C' }];
+const who = (d) => rentersOn(R, 'v', d).map((r) => r.tenant).join();
+ok(who('2026-02-01') === 'A' && who('2026-12-15') === 'B' && who('2025-12-01') === '', 'жарима ўша куни минган ҳайдовчига тушади, эскиси аралашмайди');
 if (fails) { console.log(fails + ' та хато'); process.exit(1); }
 console.log('Жарима расми: ҳаммаси ўтди');
 process.exit(0);

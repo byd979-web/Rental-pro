@@ -103,22 +103,33 @@ const CYR2LAT: Record<string, string> = { "А": "A", "В": "B", "Е": "E", "К":
 // Ўзбекча E-jarima иловаси: «220 000 UZS», «9 dekabr 2026», рақам «A 332 QC» (вилоят кодисиз ўқилиши мумкин)
 const UZ_M: Record<string, string> = { yanvar: "01", fevral: "02", mart: "03", aprel: "04", may: "05", iyun: "06", iyul: "07", avgust: "08", sentabr: "09", sentyabr: "09", oktabr: "10", oktyabr: "10", noyabr: "11", dekabr: "12" };
 // Расм аниқ жарима саҳифаси: маълумоти тўлиқ ўқилмаса ҳам тўлов чеки деб олинмайди
-const looksFine = (raw: string) => /Qoidabuzarlik\s+(sanasi|tavsifi|manzili)|Описание\s+нарушения/i.test(String(raw || ""));
+const looksFine = (raw: string) => /Qoidabuzarlik\s+(sanasi|tavsifi|manzili)|Описание\s+нарушения/i.test(String(raw || "")) || fuzzyFine(raw);
+// Telegram сиққан узун скриншотда сўзлар бузилиб ўқилади («Galdabuzorlii», «Cheginna», «Shiknyat gilish»): камида 2 та жарима белгиси керак.
+// Тўлов чекида (муваффақиятли, успешно) бу қоида ишламайди.
+const PAID_RE = /muvaffaq|муваффақ|успешно|amalga oshirildi/i;
+function fuzzyFine(raw: string): boolean {
+  const t = String(raw || "");
+  if (PAID_RE.test(t)) return false;
+  const strong = [/dabuz[ao][rn]/i, /\bSB ?\d{11}\b/, /воситалари|айдо[вз]чи|катталикда|чорраха/i, /Shi[kc]\w{0,2}[yn]?[ao]t\s+[gq]i?lish/i].filter((x) => x.test(t)).length;
+  const weak = [/\bche[gn]\w*m[ae]\b/i, /[bt]afa[il]l?|atafsil/i, /YHXX/i].filter((x) => x.test(t)).length;
+  return strong >= 2 || (strong === 1 && weak >= 1);
+}
 const normPlate = (s: unknown) => String(s || "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]).replace(/[^A-Z0-9]/g, "");
 function parseFine(raw: string) {
   const t = String(raw || "").replace(/\s+/g, " ");
-  if (!/Сумма штрафа|Постановлени|Номер инвойса|Госномер|жарима|jarima|Qoidabuzarlik/i.test(t)) return null;
-  const uz = /Qoidabuzarlik/i.test(t);
+  if (!/Сумма штрафа|Постановлени|Номер инвойса|Госномер|жарима|jarima|Qoidabuzarlik/i.test(t) && !fuzzyFine(t)) return null;
+  const uz = !PAID_RE.test(t) && (/Qoidabuzarlik/i.test(t) || fuzzyFine(t));
   const tl = (uz ? t.replace(/\bUZS\b/gi, " ; ") : t).toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
-  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || (uz && tl.match(/\b([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/)) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
+  // ўзбекча саҳифада Q/O/D ҳарфи «0» бўлиб ўқилиши мумкин (332 0C): fullPlate рўйхатдаги рақам билан тўғрилайди
+  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || (uz && (tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z0]{2})\b/) || tl.match(/\b([A-Z]) ?(\d{3}) ?([A-Z0]{2})\b/))) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
   if (!pm) return null;
   const plate = pm.slice(1).join("");
   const am = [...t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?(?:сум|сўм|so'm|som)/gi)].map((x) => +x[1].replace(/ /g, "")).filter((n) => n >= 1000);
-  let uzHalf = 0;
+  let uzHalf = 0, pair = false;
   if (uz) for (const x of t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?UZS(?: (\d{1,3}(?: \d{3})+)(?!\d))?/gi)) {
     const a = +x[1].replace(/ /g, ""), b = +(x[2] || "").replace(/ /g, "");
     if (a >= 1000) am.push(a);
-    if (b > a && b <= a * 2) { am.push(b); if (b === a * 2) uzHalf = a; } // чегирмали нарх ёнидаги чизилган тўлиқ сумма
+    if (b > a && b <= a * 2) { am.push(b); pair = true; if (b === a * 2) uzHalf = a; } // чегирмали нарх ёнидаги чизилган тўлиқ сумма
   }
   if (!am.length) return null;
   let date = "";
@@ -136,7 +147,8 @@ function parseFine(raw: string) {
   const mx = Math.max(...am), half = /(?<!\d)50 ?(%|foiz|фоиз)/i.test(t) && !am.some((a) => a * 2 === mx);
   // 30% чегирмали нархнинг ўзи ўқилса, тўлиқ сумма = нарх / 0,7
   const third = uz && !half && !uzHalf && new Set(am).size === 1 && /(?<!\d)30 ?%/.test(t);
-  return { plate, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
+  // sure: ўзбекча саҳифада чегирма белгиси ёки иккала сумма ўқилган, яъни тўлиқ сумма аниқ
+  return { plate, uz, sure: half || third || pair, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
 }
 
 // Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
@@ -352,6 +364,26 @@ async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uin
   return { bytes, mime };
 }
 // Орқа томон учун: қийматлар ўнг томонда, фонида нақш бор. Ўнг ~64% ни кесиб, 2 хил кўринишда (оддий ва қора-оқ контрастли) қайтарамиз
+// Узун скриншотни бўлакларга бўлиб, ҳар бирини катталаштириб ўқийди. Ишончли ўқилмаса null.
+async function fineTiles(bytes: Uint8Array): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
+  try {
+    const { Image } = await import("npm:imagescript@1.3.0");
+    const img = await Image.decode(bytes);
+    const h = Math.max(Math.round(img.width * 0.9), Math.ceil(img.height / 5)), step = Math.round(h * 0.85), parts: Uint8Array[] = [];
+    for (let y = 0; y < img.height && parts.length < 6; y += step) {
+      let c = img.clone().crop(0, y, img.width, Math.min(h, img.height - y));
+      if (c.width < 1300) c = c.resize(1300, Image.RESIZE_AUTO);
+      parts.push(await c.encodeJPEG(85));
+      if (y + h >= img.height) break;
+    }
+    const eng = await Promise.all(["2", "1"].map((e) => Promise.all(parts.map((p) => ocrText(p, "image/jpeg", e)))));
+    for (const text of [eng[0].join("\n"), eng[1].join("\n"), eng.flat().join("\n")]) {
+      const fine = parseFine(text);
+      if (fine && fineSure(fine, today())) return { fine, text };
+    }
+  } catch (e) { console.error("fineTiles", e); }
+  return null;
+}
 async function enhanceVariants(bytes: Uint8Array): Promise<{ bytes: Uint8Array; mime: string }[]> {
   const out: { bytes: Uint8Array; mime: string }[] = [];
   try {
@@ -409,10 +441,21 @@ function fineLine(date: string, amount: number, on: string) {
 }
 // Вилоят кодисиз ўқилган рақам («A332QC») → автолар рўйхатидаги тўлиқ рақам; фақат битта машина мос келса
 function fullPlate(cars: Doc[], plate: string): string {
-  const p = normPlate(plate);
-  if (!/^[A-Z]\d{3}[A-Z]{2}$/.test(p)) return plate;
-  const hit = cars.filter((x) => !x.void && normPlate(x.plate).endsWith(p));
+  const p = normPlate(plate), live = cars.filter((x) => !x.void);
+  if (!/^(\d{2})?[A-Z]\d{3}[A-Z0]{2}$/.test(p) || live.some((x) => normPlate(x.plate) === p)) return plate;
+  const o = /0/.test(p.slice(-2)), k = (x: string) => o ? x.replace(/[OQD]/g, "0") : x;
+  const hit = live.filter((x) => k(normPlate(x.plate)).endsWith(k(p)));
   return hit.length === 1 ? String(hit[0].plate) : plate;
+}
+// Ўзбекча жарима ишончли ўқилдими: сана бор ва мантиқли, тўлиқ сумма аниқ (30 кундан ўтганда чегирма бўлмайди)
+function fineSure(f: NonNullable<ReturnType<typeof parseFine>>, T: string): boolean {
+  if (!f.uz) return true;
+  const age = Math.round((Date.parse(T) - Date.parse(f.date || "")) / 864e5);
+  return age >= 0 && age <= 400 && (f.sure || f.paid || age > 29);
+}
+// Ўша куни машинани ким минган: ижара бошланган ва ҳали тугамаган. Эски ёзувларда кунлик нарх 0, шунинг учун тугаш санаси ҳар доим биринчи қаралади.
+function rentersOn(rentals: Doc[], vehicle: string, date: string): Doc[] {
+  return rentals.filter((r) => !r.void && r.vehicle === vehicle && r.from <= date && String(r.end || (r.daily ? "9" : r.to || "9")) >= date);
 }
 async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>) {
   const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
@@ -424,12 +467,13 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
   if (!v) return say(head + "\n\n⚠️ Бу давлат рақами автоларингиз рўйхатида йўқ, шунинг учун иловага ёзилмади.");
   const dup = live("fines").find((r) => (f.ref && r.ref === f.ref) || (r.vehicle === v.id && r.date === date && +r.amount === f.amount));
   if (dup) return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
-  const rs = live("rentals").filter((r) => r.vehicle === v.id && r.from <= date && (r.daily ? (!r.end || r.end >= date) : (r.to || "9") >= date));
+  const rs = rentersOn(live("rentals"), v.id, date);
   const names = [...new Set(rs.map((r) => String(r.tenant || "").trim()).filter(Boolean))];
   const driverName = names.length === 1 ? names[0] : "";
+  const driver = driverName ? String(rs.find((r) => r.driver)?.driver || "") : "";
   const needsCheck = !driverName;
   const id = "f_" + (f.ref || crypto.randomUUID().slice(0, 8));
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), created: T, ref: f.ref, src: "bot" } });
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), created: T, ref: f.ref, src: "bot" } });
   const who = driverName ? `Ҳайдовчи: <b>${esc(driverName)}</b>` : `Ҳайдовчи: ⚠️ <b>аниқ эмас</b> (${names.length > 1 ? "шу санада " + names.length + " та ижара бор: " + names.map(esc).join(", ") : "шу санада ижара йўқ"}).\nИловада Авто → Штрафлар бўлимида «⚠️ Текшириш керак» белгиси бор, ҳайдовчини ўзингиз танланг.`;
   return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}\n${who}${f.paid ? "" : "\n\n" + fineLine(date, f.amount, T)}`);
 }
@@ -653,6 +697,14 @@ async function handle(req: Request): Promise<Response> {
         const a = await tg("setWebhook", { url, secret_token: secret, allowed_updates: info?.result?.allowed_updates?.length ? info.result.allowed_updates : ["message", "callback_query"] });
         return Response.json({ ok: a.ok, url });
       }
+      // Синов: сақланган расмни ўқиб, натижасини қайтаради, ҳеч нарса ёзмайди
+      if (b.job === "finetest") {
+        const { data } = await admin.storage.from("rp-files").download(String(b.path || ""));
+        if (!data) return Response.json({ error: "file" }, { status: 404 });
+        const by = new Uint8Array(await data.arrayBuffer()), t = await ocrText(by, "image/jpeg", "2"), f = parseFine(t);
+        const r2 = await fineTiles(by);
+        return Response.json({ looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null });
+      }
       if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
       return Response.json({ error: "job" }, { status: 400 });
     }
@@ -687,6 +739,12 @@ async function handle(req: Request): Promise<Response> {
           if (res.pol && !res.pol.until) { const mt = t2 + "\n" + t1; const p2 = parsePolicy(mt); if (p2 && p2.until) { res.pol = p2; text = mt; } }
           // Техпаспорт олд томони: егаси ўқилмаса иккала OCR матнини бирлаштириб қайта очамиз
           if (res.veh && !res.veh.owner) { const v2 = parseVehicle(t2 + "\n" + t1); if (v2) { res.veh = { ...res.veh, ...Object.fromEntries(Object.entries(v2).filter(([, x]) => x)) }; text = t2 + "\n" + t1; } }
+          // Ўзбекча жарима хира ёки сиқилган бўлса: расм бўлакларга бўлиниб, катталаштирилиб қайта ўқилади
+          let fineBad = false;
+          if (!isPdf && (res.fine ? !fineSure(res.fine, today()) : !(res.sig || res.pol || res.veh) && looksFine(t2 + "\n" + t1))) {
+            const f2 = await fineTiles(orig);
+            if (f2) { res = { fine: f2.fine, sig: null, pol: null, veh: null }; text = f2.text; } else { res = { ...res, fine: null }; fineBad = true; }
+          }
           const anyRes = !!(res.fine || res.sig || res.pol || res.veh);
           const both = t2 + "\n" + t1;
           let tb = anyRes ? null : parseTechBack(both);
@@ -724,8 +782,8 @@ async function handle(req: Request): Promise<Response> {
             } else await saveBackNoData(uid, m.chat.id, orig, mime);
             return new Response("ok");
           }
-          if (uid && looksFine(both)) {
-            await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Бу жарима расми, лекин машина рақами ёки суммаси ўқилмади. Иловага ёзилмади.\nРасмни аниқроқ қилиб қайта юборинг ёки иловада Авто → Штрафлар бўлимида қўлда киритинг." });
+          if (uid && fineBad) {
+            await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Бу жарима расми, лекин Telegram уни сиқиб хира қилган, аниқ ўқиб бўлмади. Иловага ёзилмади.\nШу скриншотни «Файл» қилиб юборинг, шунда аниқ ўқилади." });
             return new Response("ok");
           }
           if (uid && !m.caption && await attachToCar(uid, m.chat.id, "", compact, "Ҳужжат", orig, mime)) return new Response("ok");
