@@ -100,28 +100,43 @@ async function groupAttach(uid: string, chat: number, caption: string, orig: Uin
 
 const RU_M: Record<string, string> = { января: "01", февраля: "02", марта: "03", апреля: "04", мая: "05", июня: "06", июля: "07", августа: "08", сентября: "09", октября: "10", ноября: "11", декабря: "12" };
 const CYR2LAT: Record<string, string> = { "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "У": "Y", "Х": "X" };
+// Ўзбекча E-jarima иловаси: «220 000 UZS», «9 dekabr 2026», рақам «A 332 QC» (вилоят кодисиз ўқилиши мумкин)
+const UZ_M: Record<string, string> = { yanvar: "01", fevral: "02", mart: "03", aprel: "04", may: "05", iyun: "06", iyul: "07", avgust: "08", sentabr: "09", sentyabr: "09", oktabr: "10", oktyabr: "10", noyabr: "11", dekabr: "12" };
+// Расм аниқ жарима саҳифаси: маълумоти тўлиқ ўқилмаса ҳам тўлов чеки деб олинмайди
+const looksFine = (raw: string) => /Qoidabuzarlik\s+(sanasi|tavsifi|manzili)|Описание\s+нарушения/i.test(String(raw || ""));
 const normPlate = (s: unknown) => String(s || "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]).replace(/[^A-Z0-9]/g, "");
 function parseFine(raw: string) {
   const t = String(raw || "").replace(/\s+/g, " ");
-  if (!/Сумма штрафа|Постановлени|Номер инвойса|Госномер|жарима|jarima/i.test(t)) return null;
-  const tl = t.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
-  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
+  if (!/Сумма штрафа|Постановлени|Номер инвойса|Госномер|жарима|jarima|Qoidabuzarlik/i.test(t)) return null;
+  const uz = /Qoidabuzarlik/i.test(t);
+  const tl = (uz ? t.replace(/\bUZS\b/gi, " ; ") : t).toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
+  const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || (uz && tl.match(/\b([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/)) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
   if (!pm) return null;
   const plate = pm.slice(1).join("");
   const am = [...t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?(?:сум|сўм|so'm|som)/gi)].map((x) => +x[1].replace(/ /g, "")).filter((n) => n >= 1000);
+  let uzHalf = 0;
+  if (uz) for (const x of t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?UZS(?: (\d{1,3}(?: \d{3})+)(?!\d))?/gi)) {
+    const a = +x[1].replace(/ /g, ""), b = +(x[2] || "").replace(/ /g, "");
+    if (a >= 1000) am.push(a);
+    if (b > a && b <= a * 2) { am.push(b); if (b === a * 2) uzHalf = a; } // чегирмали нарх ёнидаги чизилган тўлиқ сумма
+  }
   if (!am.length) return null;
   let date = "";
   const d1 = t.match(/(\d{1,2}) (января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря) (\d{4})/i);
   if (d1) date = `${d1[3]}-${RU_M[d1[2].toLowerCase()]}-${d1[1].padStart(2, "0")}`;
   else { const d2 = t.match(/(\d{2})\.(\d{2})\.(\d{4})/); if (d2) date = `${d2[3]}-${d2[2]}-${d2[1]}`; }
-  const paid = /оплачено/i.test(t) && !/не оплачено|неоплачено/i.test(t);
-  const ref = (t.match(/\b\d{14}\b/) || [""])[0];
+  const d3 = uz && !d1 ? t.match(new RegExp("(\\d{1,2})[ -](" + Object.keys(UZ_M).join("|") + ") (\\d{4})", "i")) : null;
+  if (d3) date = `${d3[3]}-${UZ_M[d3[2].toLowerCase()]}-${d3[1].padStart(2, "0")}`;
+  const paid = uz ? /to.?langan/i.test(t) && !/to.?lanmagan/i.test(t) : /оплачено/i.test(t) && !/не оплачено|неоплачено/i.test(t);
+  const ref = (t.match(/\b\d{14}\b/) || (uz && t.match(/\b[A-Z]{2}\d{11,12}\b/)) || [""])[0];
   const art = (t.match(/(\d{3,4}, часть \d+)/) || ["", ""])[1];
-  const desc = ((t.match(/Описание нарушения (.*?)(?: Подробнее|$)/i) || [])[1] || "").slice(0, 90);
+  const desc = ((t.match(/Описание нарушения (.*?)(?: Подробнее|$)/i) || (uz && t.match(/Qoidabuzarlik tavsifi (.*?)(?: Batafsil| Qoidabuzarlik|$)/i)) || [])[1] || "").slice(0, 90);
   // v265: чекда «50%» бўлса, ундаги сумма — чегирмали (ҳозир тўланадиган) сумма. Тўлиқ жарима = 2 баравари (эгасининг қоидаси, 20.12).
   // Чекда тўлиқ сумма ҳам бўлса (иккаласи), каттаси тўлиқ жарима деб олинади.
   const mx = Math.max(...am), half = /(?<!\d)50 ?(%|foiz|фоиз)/i.test(t) && !am.some((a) => a * 2 === mx);
-  return { plate, amount: half ? mx * 2 : mx, shown: half ? mx : 0, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
+  // 30% чегирмали нархнинг ўзи ўқилса, тўлиқ сумма = нарх / 0,7
+  const third = uz && !half && !uzHalf && new Set(am).size === 1 && /(?<!\d)30 ?%/.test(t);
+  return { plate, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
 }
 
 // Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
@@ -391,6 +406,13 @@ function fineLine(date: string, amount: number, on: string) {
   if (c.pct === 50) return `💡 Ҳозир 50% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)} гача, ${c.left} кун қолди)`;
   if (c.pct === 70) return `💡 50% чегирма муддати ўтган. Ҳозир 70% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)} гача, ${c.left} кун қолди)`;
   return `⚠️ Чегирма муддати ўтган, тўлиқ сумма тўланади: <b>${money(c.base)} сўм</b>`;
+}
+// Вилоят кодисиз ўқилган рақам («A332QC») → автолар рўйхатидаги тўлиқ рақам; фақат битта машина мос келса
+function fullPlate(cars: Doc[], plate: string): string {
+  const p = normPlate(plate);
+  if (!/^[A-Z]\d{3}[A-Z]{2}$/.test(p)) return plate;
+  const hit = cars.filter((x) => !x.void && normPlate(x.plate).endsWith(p));
+  return hit.length === 1 ? String(hit[0].plate) : plate;
 }
 async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>) {
   const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
@@ -689,7 +711,7 @@ async function handle(req: Request): Promise<Response> {
           const uid = await uidOf(String(own?.tg_id || m.from.id));
           const { fine, sig, pol, veh } = res;
           if (uid && (fine || sig || pol || veh)) {
-            if (fine) { await saveFine(uid, m.chat.id, fine); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }
+            if (fine) { fine.plate = fullPlate((await userDocs(uid, ["vehicles"]))("vehicles"), fine.plate); await saveFine(uid, m.chat.id, fine); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime); }
             else if (sig) { await saveSignal(uid, m.chat.id, sig); }
             else if (pol) { await savePolicy(uid, m.chat.id, pol, text); await attachToCar(uid, m.chat.id, pol.plate, compact, KIND_UZ[pol.kind], orig, mime); }
             else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); await topicRemember(uid, String(veh!.plate)); }
@@ -700,6 +722,10 @@ async function handle(req: Request): Promise<Response> {
               const cb = normPlate(bothText.toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
               await saveTechBack(uid, m.chat.id, tb, cb, orig, mime);
             } else await saveBackNoData(uid, m.chat.id, orig, mime);
+            return new Response("ok");
+          }
+          if (uid && looksFine(both)) {
+            await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Бу жарима расми, лекин машина рақами ёки суммаси ўқилмади. Иловага ёзилмади.\nРасмни аниқроқ қилиб қайта юборинг ёки иловада Авто → Штрафлар бўлимида қўлда киритинг." });
             return new Response("ok");
           }
           if (uid && !m.caption && await attachToCar(uid, m.chat.id, "", compact, "Ҳужжат", orig, mime)) return new Response("ok");

@@ -47,7 +47,7 @@ jobs:
       - run: node tests/rentbtn.js
       - run: node tests/design.js
       - run: node tests/calcsame.js
-      - run: npm i -g typescript >/dev/null && node tests/driverbot.mjs && node tests/staffbot.mjs && node tests/mcp.mjs && node tests/tgphoto.mjs && node tests/docbot.mjs && node tests/pdfreport.mjs && node tests/remind.mjs && node tests/safe.mjs
+      - run: npm i -g typescript >/dev/null && node tests/driverbot.mjs && node tests/staffbot.mjs && node tests/mcp.mjs && node tests/tgphoto.mjs && node tests/docbot.mjs && node tests/finephoto.mjs && node tests/pdfreport.mjs && node tests/remind.mjs && node tests/safe.mjs
       - name: 6 та ҳисоб олдин ва кейин бир хилми
         run: |
           git fetch -q --depth=1 origin main
