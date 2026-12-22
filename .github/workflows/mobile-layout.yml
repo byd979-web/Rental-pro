@@ -43,3 +43,4 @@ jobs:
           node-version: 24
       - run: npm i --ignore-scripts --no-save exceljs@4.4.0
       - run: node tests/backup.mjs
+      - run: node tests/refresh.mjs

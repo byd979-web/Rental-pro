@@ -11,6 +11,10 @@ const lease={id:'a',vehicle:'car',driver:'driver',from:'2024-02-28',daily:100000
 D.rentals.a=lease;D.vehicles.car={name:'<car>',plate:'01 A 111 AA'};D.drivers.driver={name:'Test'};
 assert.equal(rtotal(lease),350000);
 assert.throws(()=>rpBuild(()=>{throw Error('interrupted')}),/interrupted/);
+for(const textContent of ['⏰ Квартира · кечиккан тўловлар','📅 Квартира · яқин тўловлар']){
+ const key=hpKey({closest:()=>null,matches:()=>false,dataset:{},textContent});
+ assert(HELP[key]?.[1]);
+}
 assert.equal(rpFrame,null);
 const record={date:'2024-02-28',rental:'a',kind:'in',type:'Автомобиль ижараси',amount:245000};
 D.ops.a=record;assert.equal(rdebt(lease),105000);
