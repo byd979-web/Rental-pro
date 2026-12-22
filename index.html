@@ -899,6 +899,23 @@ html.authed #app.pg-r,html.authed #app.pg-l{animation-duration:.3s}
 dialog.rp-contract{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;width:min(92vw,830px);max-height:90dvh}
 dialog.rp-contract::backdrop{background:#101315bb}
 .rp-contract iframe{display:block;width:100%;height:60dvh;background:white;border:none}
+
+/* v275: «Ҳайдовчилар» бўлими тепаси: ҳайдовчининг катта расми ёнга суриладиган, остида рангли плиткалар (ёнга сурилади) */
+.k1sdrv .k1scar{object-fit:contain;background:var(--card2)}
+.k1sst.bl{background:#111827;color:#fff}
+html.authed #app .k1dbw{display:flex;justify-content:center;margin:8px 0 4px}
+html.authed #app .k1sdrv .k1dbig{width:150px!important;height:150px!important;border-radius:50%;object-fit:cover;border:5px solid var(--card);box-shadow:0 10px 24px #0000002e;display:grid;place-items:center;font-size:48px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6366F1,#0EA5E9)}
+html.authed #app .k1sdrv .k1dbig.stk{object-fit:contain;background:var(--card2)}
+.k1sok{align-self:center;background:#DCFCE7;color:#0E7A37;font-weight:700;font-size:13.5px;border-radius:99px;padding:6px 14px}
+.k1sdrv .k1sf{margin-top:2px}
+html.authed #app .k1tiles.k1side{display:flex!important;gap:8px;overflow-x:auto;margin:0 0 10px;padding:4px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+html.authed #app .k1tiles.k1side::-webkit-scrollbar{display:none}
+html.authed #app .k1tiles.k1side .k1tl{flex:0 0 104px;min-height:96px;border:0!important;box-shadow:0 6px 16px #0000001f!important}
+html.authed #app .k1tiles.k1side .k1tl b{color:#fff!important;font-size:13.5px}
+html.authed #app .k1tiles.k1side .k1tl.t-gr{background:linear-gradient(135deg,#16A34A,#0E7A37)!important}html.authed #app .k1tiles.k1side .k1tl.t-bl{background:linear-gradient(135deg,#2563EB,#1D4ED8)!important}
+html.authed #app .k1tiles.k1side .k1tl.t-te{background:linear-gradient(135deg,#0D9488,#0F766E)!important}html.authed #app .k1tiles.k1side .k1tl.t-am{background:linear-gradient(135deg,#D97706,#B45309)!important}
+html.authed #app .k1tiles.k1side .k1tl.t-gy{background:linear-gradient(135deg,#475569,#334155)!important}html.authed #app .k1tiles.k1side .k1tl.t-re{background:linear-gradient(135deg,#DC2626,#B91C1C)!important}
+
 </style>
 </head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
@@ -1844,23 +1861,7 @@ function rpContractPreview(pages){
  dialog.innerHTML='<div><button type="button">Ёпиш</button> <button type="button">Чоп этиш / PDF</button></div><p>PDF кутубхонаси юкланмади. Шартнома экранда очилди. Ҳеч кимга юборилмади.</p>';
  const frame=document.createElement('iframe');
  frame.title='Шартнома';frame.setAttribute('sandbox','allow-same-origin allow-modals');
- frame.srcdoc=`<!doctype html><html lang="uz-Cyrl"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'"><style>body{font:16px/1.45 system-ui;overflow-wrap:anywhere;margin:12px}h1{font-size:21px}img{max-width:100%}table{width:100%;border-collapse:collapse}td{padding:4px;border:1px solid #ddd}section+section{break-before:page}@media print{body{font-size:10pt}}
-/* v275: «Ҳайдовчилар» бўлими тепаси: ҳайдовчининг катта расми ёнга суриладиган, остида рангли плиткалар (ёнга сурилади) */
-.k1sdrv .k1scar{object-fit:contain;background:var(--card2)}
-.k1sst.bl{background:#111827;color:#fff}
-.k1dbw{display:flex;justify-content:center;margin:8px 0 4px}
-.k1dbig{width:150px!important;height:150px!important;border-radius:50%;object-fit:cover;border:5px solid var(--card);box-shadow:0 10px 24px #0000002e;display:grid;place-items:center;font-size:48px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6366F1,#0EA5E9)}
-.k1dbig.stk{object-fit:contain;background:var(--card2)}
-.k1sok{align-self:center;background:#DCFCE7;color:#0E7A37;font-weight:700;font-size:13.5px;border-radius:99px;padding:6px 14px}
-.k1sdrv .k1sf{margin-top:2px}
-html .k1tiles.k1side{display:flex!important;gap:8px;overflow-x:auto;margin:0 0 10px;padding:4px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
-html .k1tiles.k1side::-webkit-scrollbar{display:none}
-html .k1tiles.k1side .k1tl{flex:0 0 104px;min-height:96px;border:0!important;box-shadow:0 6px 16px #0000001f!important}
-html .k1tiles.k1side .k1tl b{color:#fff!important;font-size:13.5px}
-html .k1tiles.k1side .k1tl.t-gr{background:linear-gradient(135deg,#16A34A,#0E7A37)!important}html .k1tiles.k1side .k1tl.t-bl{background:linear-gradient(135deg,#2563EB,#1D4ED8)!important}
-html .k1tiles.k1side .k1tl.t-te{background:linear-gradient(135deg,#0D9488,#0F766E)!important}html .k1tiles.k1side .k1tl.t-am{background:linear-gradient(135deg,#D97706,#B45309)!important}
-html .k1tiles.k1side .k1tl.t-gy{background:linear-gradient(135deg,#475569,#334155)!important}html .k1tiles.k1side .k1tl.t-re{background:linear-gradient(135deg,#DC2626,#B91C1C)!important}
-</style><body>${pages.map(p=>'<section><h1>'+esc(p.title)+'</h1><p>'+esc(p.sub)+'</p>'+p.body+'</section>').join('')}</body></html>`;
+ frame.srcdoc=`<!doctype html><html lang="uz-Cyrl"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'"><style>body{font:16px/1.45 system-ui;overflow-wrap:anywhere;margin:12px}h1{font-size:21px}img{max-width:100%}table{width:100%;border-collapse:collapse}td{padding:4px;border:1px solid #ddd}section+section{break-before:page}@media print{body{font-size:10pt}}</style><body>${pages.map(p=>'<section><h1>'+esc(p.title)+'</h1><p>'+esc(p.sub)+'</p>'+p.body+'</section>').join('')}</body></html>`;
  dialog.append(frame);document.body.append(dialog);
  dialog.querySelector('button').onclick=()=>dialog.close();
  dialog.querySelectorAll('button')[1].onclick=()=>frame.contentWindow?.print();
