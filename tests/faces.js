@@ -15,7 +15,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
   const ids=await p.evaluate(([DATA,ASSET,theme])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));
-   const ds=Object.keys(D.drivers).filter(i=>!D.drivers[i].void).slice(0,4);D.drivers[ds[3]].name='Dilshod Sobirov';D.drivers[ds[0]].name='Ali Valiyev';D.drivers[ds[1]].name='Bobur Karimov';D.drivers[ds[2]].name='Jasur Toshev';
+   D.drivers.tfc4={name:'Dilshod Sobirov',phone:'—'};const ds=[...Object.keys(D.drivers).filter(i=>!D.drivers[i].void&&i!=='tfc4').slice(0,3),'tfc4'];D.drivers[ds[3]].name='Dilshod Sobirov';D.drivers[ds[0]].name='Ali Valiyev';D.drivers[ds[1]].name='Bobur Karimov';D.drivers[ds[2]].name='Jasur Toshev';
    D.documents={
     t1:{link:'d:'+ds[0],kind:'Гувоҳнома',name:'g.jpg',asset:'fxlic',side:'front',ts:5},t2:{link:'d:'+ds[0],kind:'Гувоҳнома (орқа)',name:'o.jpg',asset:'fxback',side:'back',ts:4},
     t3:{link:'d:'+ds[1],kind:'Паспорт',name:'p.jpg',asset:'fxrot',side:'mrz',ts:3},t4:{link:'d:'+ds[1],kind:'Фото',name:'f.jpg',asset:'fxold',ts:2},
