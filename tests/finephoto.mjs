@@ -121,9 +121,16 @@ t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB2600000
     const gr = await globalThis.__t.pngGray(mk(ct, dep)), g = Buffer.from(await globalThis.__t.grayPng(gr.rows, gr.W, gr.H)), n = g.readUInt32BE(33), d = zl.inflateSync(g.subarray(41, 41 + n)); let bad = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [a, b, c] = px(x, y), w = ((a * 77 + b * 150 + c * 29) >> 8) >> 4, v = d[y * 5 + 1 + (x >> 1)]; if ((x & 1 ? v & 15 : v >> 4) !== w) bad++; }
     const pt = (await globalThis.__t.grayParts({ rows: gr.rows, W: 7, H })).map((x) => Buffer.from(x));
-    ok(pt.length === 2 && pt[0].readUInt32BE(20) === 8 && pt[1].readUInt32BE(20) === 4 && zl.inflateSync(pt[1].subarray(41, 41 + pt[1].readUInt32BE(33))).equals(d.subarray(7 * 5)), 'узун расм бўлакларга тўғри бўлинади, охири йўқолмайди');
+    ok(pt.length === 1 && pt[0].readUInt32BE(20) === 11, 'калта расм бўлинмайди');
+    const lh = 40, lr = new Uint8Array(5 * lh).map((_, i) => i % 5 ? i & 255 : 0), lp = (await globalThis.__t.grayParts({ rows: lr, W: 7, H: lh })).map((x) => Buffer.from(x)), hs = lp.map((x) => x.readUInt32BE(20));
+    ok(hs.join() === '13,13,13,7' && zl.inflateSync(lp[3].subarray(41, 41 + lp[3].readUInt32BE(33))).equals(Buffer.from(lr.subarray(33 * 5))), 'узун расм бўлакларга тўғри бўлинади, охири йўқолмайди: ' + hs);
     ok(!bad && g.readUInt32BE(16) === W && crc(g.subarray(37, 41 + n)) === g.readUInt32BE(41 + n), `PNG тури ${ct}, ${dep} бит: ҳар бир нуқта тўғри`);
   }
+}
+{
+  const whole = UZ().replace(/\n9 dekabr 2026/g, '').replace('\nA 777 AA', ''), part = "Qoidabuzarlik sanasi\n5 dekabr 2026\nQaror qabul qilingan sana\n6 dekabr 2026\nDavlat raqami\n01\nA 777 AA\nInvoys raqami\nSB26000000009";
+  ok(parseFine(whole) === null || !fineSure(parseFine(whole), '2026-12-23'), 'рақам ва сана тушиб қолган матн ишончсиз');
+  const m = parseFine(part + '\n' + whole); ok(m && m.plate === '01A777AA' && m.date === '2026-12-05' && m.amount === 440000 && fineSure(m, '2026-12-23'), 'бўлак ва бутун расм матни бирга: рақам, сана ва сумма тўлиқ');
 }
 const cs = globalThis.__t.cropScale, im = { width: 2, height: 4, data: new Uint8Array(32).map((_, i) => i % 4 === 3 ? 255 : Math.floor(i / 8) * 80) };
 const c1 = cs(im, 1, 2, 1), c3 = cs(im, 1, 2, 3);

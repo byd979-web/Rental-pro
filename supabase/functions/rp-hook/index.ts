@@ -447,7 +447,7 @@ function cropScale(img: Bmp, y0: number, h: number, k: number): Bmp {
 }
 // Узун расмни бир-бирини қисман қоплайдиган бўлакларга бўлади: жуда узун расмда OCR ўнг томондаги рақам ва санани тушириб қолдиради
 async function grayParts(g: Gray): Promise<Uint8Array[]> {
-  const L = ((g.W + 1) >> 1) + 1, h = Math.max(Math.round(g.W * 1.2), Math.ceil(g.H / 5)), step = Math.round(h * 0.85), out: Uint8Array[] = [];
+  const L = ((g.W + 1) >> 1) + 1, h = Math.max(Math.round(g.W * 1.8), Math.ceil(g.H / 5)), step = Math.round(h * 0.85), out: Uint8Array[] = [];
   for (let y = 0; y < g.H; y += step) {
     const n = Math.min(h, g.H - y);
     out.push(await grayPng(g.rows.subarray(y * L, (y + n) * L), g.W, n));
@@ -456,7 +456,7 @@ async function grayParts(g: Gray): Promise<Uint8Array[]> {
   return out;
 }
 // Узун скриншотни бўлакларга бўлиб, ҳар бирини катталаштириб ўқийди. Ишончли ўқилмаса null.
-async function fineTiles(bytes: Uint8Array, gray?: Gray, log?: unknown[]): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
+async function fineTiles(bytes: Uint8Array, gray?: Gray, whole = "", log?: unknown[]): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
   try {
     const parts: Uint8Array[] = gray ? await grayParts(gray) : [];
     if (!gray) {
@@ -471,12 +471,20 @@ async function fineTiles(bytes: Uint8Array, gray?: Gray, log?: unknown[]): Promi
         if (y + h >= img.height) break;
       }
     }
-    const eng = await Promise.all(["2", "1"].map((e) => Promise.all(parts.map((p) => ocrText(p, gray ? "image/png" : "image/jpeg", e)))));
-    log?.push(parts.map((p) => p.length), eng);
-    for (const text of [eng[0].join("\n"), eng[1].join("\n"), eng.flat().join("\n")]) {
-      const fine = parseFine(text);
-      if (fine && fineSure(fine, today())) return { fine, text };
-    }
+    const mt = gray ? "image/png" : "image/jpeg";
+    // OCR хизмати бир вақтда кўп сўров келса баъзисига бўш жавоб қайтаради: бўш чиққан бўлак қайта сўралади
+    const read = async (e: string) => {
+      const out = await Promise.all(parts.map((p) => ocrText(p, mt, e)));
+      for (let i = 0; i < parts.length; i++) for (let k = 0; k < 2 && !out[i].trim(); k++) out[i] = await ocrText(parts[i], mt, e);
+      return out.join("\n");
+    };
+    const t2 = await read("2"); log?.push(parts.map((p) => p.length), t2);
+    const pick = (list: string[]) => { for (const text of list) { const fine = parseFine(text); if (fine && fineSure(fine, today())) return { fine, text }; } return null; };
+    // whole — расмнинг бутун ҳолидаги матни: бўлакда тушиб қолган сумма ёки рақам ундан олинади
+    const hit = pick([t2, t2 + "\n" + whole]);
+    if (hit) return hit;
+    const t1 = await read("1"); log?.push(t1);
+    return pick([t1, t2 + "\n" + t1, t2 + "\n" + t1 + "\n" + whole]);
   } catch (e) { console.error("fineTiles", e); log?.push(String(e)); }
   return null;
 }
@@ -819,7 +827,7 @@ async function handle(req: Request): Promise<Response> {
         const { data } = await admin.storage.from("rp-files").download(String(b.path || ""));
         if (!data) return Response.json({ error: "file" }, { status: 404 });
         const by = new Uint8Array(await data.arrayBuffer()), pr = await prepForOcr(by, by[0] === 0x89 ? "image/png" : "image/jpeg"), t = await ocrText(pr.bytes, pr.mime, "2"), f = parseFine(t);
-        const raw: unknown[] = [], r2 = await fineTiles(by, pr.gray, raw);
+        const raw: unknown[] = [], r2 = await fineTiles(by, pr.gray, pr.gray ? t : "", raw);
         return Response.json({ size: [by.length, pr.bytes.length], looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text, raw } : undefined });
       }
       if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
@@ -859,7 +867,7 @@ async function handle(req: Request): Promise<Response> {
           // Ўзбекча жарима хира ёки сиқилган бўлса: расм бўлакларга бўлиниб, катталаштирилиб қайта ўқилади
           let fineBad = false;
           if (!isPdf && (res.fine ? !fineSure(res.fine, today()) : !(res.sig || res.pol || res.veh) && looksFine(t2 + "\n" + t1))) {
-            const f2 = await fineTiles(orig, prep.gray);
+            const f2 = await fineTiles(orig, prep.gray, prep.gray ? t2 : "");
             if (f2) { res = { fine: f2.fine, sig: null, pol: null, veh: null }; text = f2.text; } else { res = { ...res, fine: null }; fineBad = true; }
           }
           const anyRes = !!(res.fine || res.sig || res.pol || res.veh);
