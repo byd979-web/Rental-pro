@@ -2520,13 +2520,16 @@ async function fcoFix(id,ph){const src=await window.assetData(ph.asset);if(!src)
 function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.driver));
  return list('drivers').filter(d=>!d.void).map(d=>{const F=fileList('d:'+d.id),miss=[];
   if(String(d.phone||'').replace(/\D/g,'').length<9)miss.push('📞 телефон');
-  if(!F.some(x=>['Паспорт','Гувоҳнома','Гувоҳнома (орқа)'].includes(x.kind)))miss.push('📄 ҳужжат');
+  const hasDoc=F.some(x=>['Паспорт','Гувоҳнома','Гувоҳнома (орқа)'].includes(x.kind));if(!hasDoc)miss.push('📄 ҳужжат');
+  // v290: ҳужжат бор, лекин муддати ёзилмаган (бот ўқий олмаган)
+  if(hasDoc&&F.some(x=>/^Гувоҳнома/.test(x.kind))&&!d.licenseUntil)miss.push('📅 гувоҳнома муддати');
+  if(hasDoc&&F.some(x=>x.kind==='Паспорт')&&!d.passportUntil)miss.push('📅 паспорт муддати');
   if(!F.some(x=>x.kind==='Фото'&&isImg(x)))miss.push('👤 расм');
   return{d,miss,act:act.has(d.id)}}).filter(x=>x.miss.length).sort((a,b)=>(b.act-a.act)||(b.miss.length-a.miss.length)||String(a.d.name).localeCompare(String(b.d.name)))}
 function gapsPage(){const G=gapsList(),n=k=>G.filter(x=>x.miss.includes(k)).length;
- const head=`<h1>⚠️ Тўлдирилмаган</h1><p class="muted">Телефони, ҳужжати ёки расми йўқ ҳайдовчилар. Ҳозир машина минаётганлар тепада. Исмни босинг, карточкаси очилади.</p>`;
+ const head=`<h1>⚠️ Тўлдирилмаган</h1><p class="muted">Телефони, ҳужжати, расми ёки ҳужжат муддати йўқ ҳайдовчилар. Ҳозир машина минаётганлар тепада. Исмни босинг, карточкаси очилади.</p>`;
  if(!G.length)return head+empty('Ҳамма ҳайдовчининг маълумоти тўлиқ ✅');
- const chips=`<div class="gp-sum"><span>📞 Телефон йўқ <b>${n('📞 телефон')}</b></span><span>📄 Ҳужжат йўқ <b>${n('📄 ҳужжат')}</b></span><span>👤 Расм йўқ <b>${n('👤 расм')}</b></span></div>`;
+ const chips=`<div class="gp-sum"><span>📞 Телефон йўқ <b>${n('📞 телефон')}</b></span><span>📄 Ҳужжат йўқ <b>${n('📄 ҳужжат')}</b></span><span>👤 Расм йўқ <b>${n('👤 расм')}</b></span><span>📅 Муддат ёзилмаган <b>${G.filter(x=>x.miss.some(m=>m.startsWith('📅'))).length}</b></span></div>`;
  return head+chips+`<div class="gp-list">${G.map(x=>`<button type="button" class="gp-row${x.act?' gp-act':''}" data-dopen="${esc(x.d.id)}"><b>${esc(x.d.name||'—')}</b>${x.act?'<small class="gp-now">🚗 ҳозир машинада</small>':''}<span>${x.miss.map(m=>`<i>${m}</i>`).join('')}</span></button>`).join('')}</div>`}
 function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.keys(FC.res).sort((a,b)=>String((D.drivers[a]||{}).name).localeCompare(String((D.drivers[b]||{}).name)));
  const on=R.filter(i=>FC.res[i].on).length,cur=id=>{const i=dPicI({id});return i?`<img class="fc-old" src="${i.src}" alt="">`:''};
