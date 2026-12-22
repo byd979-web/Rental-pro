@@ -64,6 +64,18 @@ const root=path.resolve(__dirname,'..');
  await p.emulateMedia({reducedMotion:'no-preference'});
  await view('home','dark');
  assert(await p.evaluate(()=>getComputedStyle(document.querySelector('.rp-grid button')).transitionDuration.includes('0.14s')));
+ await view('home','light');
+ assert(await p.evaluate(()=>{
+  const strip=document.querySelector('.rp-dates');
+  const before=hmv();
+  const drag=(kind,x)=>{const e=new Event(kind,{bubbles:true});e.touches=e.changedTouches=[{clientX:x,clientY:250}];strip.dispatchEvent(e)};
+  drag('touchstart',260);drag('touchmove',135);drag('touchend',90);
+  if(hmv()!==before||!strip.isConnected)return false;
+  strip.scrollLeft=strip.scrollWidth;
+  const prior=strip.scrollLeft;
+  render();
+  return prior>0&&Math.abs(document.querySelector('.rp-dates').scrollLeft-prior)<2;
+ }),'Deadline swipe and refresh keep dashboard position');
  await view('menu','light');
  assert(await p.evaluate(()=>[...E3D].every(cp=>rpGlyphs.has(cp))),'icon coverage');
  const toggle=p.locator('[data-rp-quiet]');

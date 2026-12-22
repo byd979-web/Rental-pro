@@ -868,7 +868,10 @@ html.authed:root[data-theme][data-pg] #app .plate .pflag small{color:#134e79!imp
 .rp-links{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rp-links button{font-weight:600;padding:6px 2px}
 .rp-summary .rp-more{background:none;border:none;font-weight:700;text-align:left;padding-left:0}
-.rp-dates{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
+.rp-dates .rp-due{flex:0 0 clamp(145px,calc((100% - 8px)/2),195px);padding:10px 4px}
+.rp-dates .rp-due small{font-size:14px}
+.rp-dates .rp-due .plate{max-width:100%}
+.rp-dates{overscroll-behavior-x:contain;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
 .rp-due{scroll-snap-align:start;flex:0 0 138px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .rp-wheel{display:grid;place-items:center;position:relative;width:66px;height:66px}
 .rp-wheel svg{width:100%;position:absolute;inset:0;transform:rotate(-90deg);stroke:var(--line);fill:none;stroke-width:4}
@@ -883,6 +886,9 @@ html.authed:root[data-theme][data-pg] #app .plate .pflag small{color:#134e79!imp
 #app .cal-tabs{display:flex;flex-wrap:wrap;gap:6px}#app .cal-tab{min-height:44px;flex:1 1 90px}
 .rp-modes button{margin:4px}.rp-quick{margin-bottom:10px}.rp-quick button{padding:5px;font-size:15px}
 #app .rp-skeleton{height:220px;border-radius:20px;background:linear-gradient(100deg,var(--card2),var(--card),var(--card2));background-size:200% 100%;animation:rpLoad 1.25s linear infinite}
+#app .rp-grid b,#app .rp-total b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#app .rp-grid button{min-height:88px}
+@media(max-width:385px){#app .rp-grid button{padding:10px}#app .rp-links button{font-size:14px}}
 html.authed main{padding-bottom:calc(102px + env(safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px))}
 html.authed :is(input,textarea,select){font-size:16px;scroll-margin-block:90px}
 html.authed button{transition:scale .14s ease,background-color .25s;touch-action:manipulation}
@@ -1000,11 +1006,12 @@ function rpExpected(){
 }
 function rpInGroup(o,k){return k==='idle'?o.passive:k==='live'?!o.passive:k==='rent'?!!o.r:o.free}
 function rpOverview(inc,out,debt){
+ const seenDates=new Set();
  const F=rpFleet(),due=rpDates(F),pending=rpExpected().reduce((n,c)=>n+c.left,0);
  const tile=(k,n,label=rpSections[k],unit='')=>`<button type="button" ${k==='debt'?'data-p="debts"':'data-rp-view="'+k+'"'}><span>${label}</span><b data-rp-number>${num(n)}${unit}</b></button>`;
  const symbols={drivers:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0',calendar:'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',reports:'M4 20h16M6 16v-4m6 4V4m6 12V8'};
  const links=[['vehicles','Машиналар'],['drivers','Ҳайдовчилар'],['money','Тўловлар'],['calendar','Календарь'],['reports','Ҳисобот'],['menu','Созламалар']];
- return `<section class="rp-summary"><div class="rp-heading"><strong>Rental Pro</strong><small>${esc(fdt(today))} · UZS</small></div><div class="rp-total">${tile('net',inc-out,'Шу ой · соф пул оқими',' сўм')}</div><div class="rp-grid">${tile('received',inc,'Ойлик кирим')}${tile('spent',out,'Ойлик харажат')}${tile('expected',pending,'Бугун · авто қолдиғи')}${tile('debt',debt,'Жами қарз')}</div><div class="rp-counts">${['live','idle','rent','free'].map(k=>tile(k,F.filter(o=>rpInGroup(o,k)).length)).join('')}</div><div class="rp-links">${links.map(([p,l])=>`<button type="button" data-p="${p}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${symbols[p]||ICON[p]}"/></svg>${l}</button>`).join('')}</div><button type="button" class="rp-more" data-rp-view="dates">Муддатлар · ${due.length} ›</button><div class="rp-dates">${due.filter((x,i,a)=>a.findIndex(y=>y.label===x.label)===i).map(rpRing).join('')}</div></section>`;
+ return `<section class="rp-summary"><div class="rp-heading"><strong>Rental Pro</strong><small>${esc(fdt(today))} · UZS</small></div><div class="rp-total">${tile('net',inc-out,'Шу ой · соф пул оқими',' сўм')}</div><div class="rp-grid">${tile('received',inc,'Ойлик кирим')}${tile('spent',out,'Ойлик харажат')}${tile('expected',pending,'Бугун · авто қолдиғи')}${tile('debt',debt,'Жами қарз')}</div><div class="rp-counts">${['live','idle','rent','free'].map(k=>tile(k,F.filter(o=>rpInGroup(o,k)).length)).join('')}</div><div class="rp-links">${links.map(([p,l])=>`<button type="button" data-p="${p}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${symbols[p]||ICON[p]}"/></svg>${l}</button>`).join('')}</div><button type="button" class="rp-more" data-rp-view="dates">Муддатлар · ${due.length} ›</button><div class="rp-dates">${due.filter((x)=>{if(seenDates.has(x.label))return false;seenDates.add(x.label);return true}).map(rpRing).join('')}</div></section>`;
 }
 function rpDetail(){
  const k=rpSelection,F=rpFleet();let body='';
@@ -1104,11 +1111,35 @@ const RATES=()=>{const m={'2026-12-08':12101.96};for(const[id,v]of Object.entrie
 const rate=(d=today)=>{const m=RATES(),ks=Object.keys(m).filter(x=>m[x]>0).sort(),k=ks.filter(x=>x<=d).pop();return k?m[k]:+(D.settings.main?.rate)||(ks[0]?m[ks[0]]:0)};
 const usd=(n,r)=>(n/r).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const money=(n,r=rate())=>num(n)+' сўм'+(r?` <small class="usd">$ ${usd(n,r)}</small>`:'');
-const ops=()=>list('ops').filter(o=>!o.void);
+// A frame is scoped to one synchronous HTML build. Never cache data between renders.
+let rpFrame=null;
+function rpBuild(draw){
+ const previous=rpFrame;
+ rpFrame={};
+ try{return draw()}finally{rpFrame=previous}
+}
+function ops(){
+ if(!rpFrame)return list('ops').filter(o=>!o.void);
+ if(!rpFrame.active)rpFrame.active=list('ops').filter(o=>!o.void);
+ return rpFrame.active.slice();
+}
+function rpRelated(key,id){
+ if(!rpFrame)return ops().filter(row=>row[key]===id);
+ if(!rpFrame[key]){
+  const byId=new Map();
+  for(const row of ops()){
+   const value=row[key];
+   if(!byId.has(value))byId.set(value,[]);
+   byId.get(value).push(row);
+  }
+  rpFrame[key]=byId;
+ }
+ return rpFrame[key].get(id)||[];
+}
 const sum=a=>a.reduce((s,o)=>s+o.amount,0);
 const isIn=o=>o.kind==='in'&&o.type!=='Депозит';
 function state(c){
- const paid=sum(ops().filter(o=>o.contract===c.id&&o.type==='Ижара'));
+ const paid=sum(rpRelated('contract',c.id).filter(o=>o.type==='Ижара'));
  let [y,m]=c.start.split('-').map(Number),due=[],next;
  for(let i=0;i<600;i++,m++){
   const last=new Date(y,m,0).getDate(),d=iso(new Date(y,m-1,Math.min(c.day,last)));
@@ -1122,10 +1153,10 @@ function state(c){
  return{paid,debt,since,next,left:next?Math.min(c.rent,c.rent*(due.length+1)-paid):0,days:since?Math.round((new Date(today)-new Date(since))/864e5):0};
 }
 function penalty(c){const pct=+c.penPct||0;if(!pct||!(+c.rent>0))return{pen:0,paid:0,left:0,n:0};const g=+c.penGrace||0,rent=+c.rent;
- const P=ops().filter(o=>o.contract===c.id&&o.type==='Ижара').sort((a,b)=>a.date.localeCompare(b.date));let [y,m]=c.start.split('-').map(Number),pen=0,n=0;
+ const P=rpRelated('contract',c.id).filter(o=>o.type==='Ижара').sort((a,b)=>a.date.localeCompare(b.date));let [y,m]=c.start.split('-').map(Number),pen=0,n=0;
  for(let i=0,k=0;i<600;m++){const last=new Date(y,m,0).getDate(),d=iso(new Date(y,m-1,Math.min(c.day,last)));if(d<c.start)continue;if(c.end&&d>c.end||d>=today)break;k++;i++;
   let cum=0,pd=today;for(const o of P){cum+=+o.amount||0;if(cum>=rent*k){pd=o.date;break}}const late=Math.round((new Date(pd)-new Date(d))/864e5)-g;if(late>0){pen+=late*rent*pct/100;n++}}
- const paid=sum(ops().filter(o=>o.contract===c.id&&o.type==='Кечикиш жаримаси'));pen=Math.round(pen/1000)*1000;return{pen,paid,left:Math.max(0,pen-paid),n}}
+ const paid=sum(rpRelated('contract',c.id).filter(o=>o.type==='Кечикиш жаримаси'));pen=Math.round(pen/1000)*1000;return{pen,paid,left:Math.max(0,pen-paid),n}}
 const active=c=>c.start<=today&&(!c.end||c.end>=today);
 const pname=id=>D.properties[id]?.name||'—';
 const empty=t=>`<p class="m">${t}</p>`;
@@ -1150,13 +1181,18 @@ function homeData(){
 const hsD=(k,ic,t,n,cl)=>({k,ic,t,n:n===''?'':n,cl:cl||''});
 function B_(k,ic,t,n,cl){return `<button type="button" class="hm-s ${cl||''}" data-p="${k}"><span class="hm-si">${ic}</span><b>${t}</b>${n===''?'':`<i>${n}</i>`}<em>›</em></button>`}
 function home(){
+ if(!PROF&&!profTried&&window.RPDB&&RPDB.uid)profLoad();
+ const vw=hmv();
+ if(vw==='car')return hmVw(vw)+'<div class="hm-view">'+hmCars()+'</div>';
+ if(vw==='apt'){
+  const P=list('properties'),S=list('contracts').map(c=>({c,...state(c)}));
+  const soon=S.filter(x=>x.next).sort((a,b)=>a.next.localeCompare(b.next)).slice(0,5);
+  return hmVw(vw)+'<div class="hm-view">'+hmApt({P,S,soon})+'</div>';
+ }
  const {P,C,O,M,inc,out,busy,S,debt,plan,got,months,max,late,soon,ending,V,oR,aC,dep,tot,occ,dR,depUsd,depZ}=homeData();
  const nd=list('rentals').filter(r=>r.daily&&(!r.end||rdebt(r))).length,nev=events().filter(e=>e[0]<=day(30)).length;
- if(!PROF&&!profTried&&window.RPDB&&RPDB.uid)profLoad();
- const overview=hmv()==='all'?rpOverview(inc,out,debt):'';
- const vw=hmv(),row=hmRowData({oR,aC,out,late,soon,nd,nev});
- if(vw==='apt')return hmVw(vw)+overview+'<div class="hm-view">'+hmApt({P,C,M,busy,S,late,soon,aC,V,oR})+'</div>';
- if(vw==='car')return hmVw(vw)+overview+'<div class="hm-view">'+hmCars({V,M,oR,P,busy},{nd,row})+'</div>';
+ const overview=rpOverview(inc,out,debt);
+ const row=hmRowData({oR,aC,out,late,soon,nd,nev});
  return hmVw(vw)+overview+'<div class="hm-view">'+homeTop({brand:D.settings.brand?.name||'Rental Pro',V,P,busy,oR,aC,inc,out,got,plan,dep,occ,dR,depUsd,depZ,row})+(()=>{const HSB={hs_obj:()=>B_('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length),hs_today:()=>B_('hs_today','💵','Бугунги тўловлар',nd),hs_late:()=>B_('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':''),hs_soon:()=>B_('hs_soon','📅','Яқин тўловлар',soon.length),hs_ops:()=>B_('hs_ops','🧾','Охирги операциялар',''),hs_rem:()=>B_('hs_rem','🔔','Эслатмалар',nev),hs_exp:()=>B_('hs_exp','📊','Харажатлар ва графиклар','')};const L=btnsOf(profMe()).home;if(!L.length)return '';const h=`<div class="hm-secs">${L.map(k=>HSB[k]()).join('')}</div>`;if(!(window.RPR&&RPR.has('homesecs')))return h;const SD={hs_obj:()=>hsD('hs_obj','🚗','Ижарадаги объектлар',oR.length+aC.length),hs_today:()=>hsD('hs_today','💵','Бугунги тўловлар',nd),hs_late:()=>hsD('hs_late','⏰','Кечиккан тўловлар',late.length,late.length?'hm-red':''),hs_soon:()=>hsD('hs_soon','📅','Яқин тўловлар',soon.length),hs_ops:()=>hsD('hs_ops','🧾','Охирги операциялар',''),hs_rem:()=>hsD('hs_rem','🔔','Эслатмалар',nev),hs_exp:()=>hsD('hs_exp','📊','Харажатлар ва графиклар','')};const k='s'+(++chnN);CHN[k]={d:L.map(x=>SD[x]()),h};return `<div data-rpr="homesecs" data-k="${k}" style="display:contents"></div>`})()+'</div>';
 }
 const hsBack=t=>`<h1>${t}</h1>`;
@@ -1164,7 +1200,7 @@ let PAYF='all',PAYQ='',PAYN=60;
 // v260: «Тўловлар»: «Бугун» тугмаси, сана оралиғи (PAYD1–PAYD2), қарздорлар рўйхатида фильтр (DEBTF) ва тартиб (DEBTS). Ҳисобларга тегмайди.
 let PAYD1='',PAYD2='',DEBTF='all',DEBTS='sum';
 function debtCarRows(dR){let TM={};try{for(const c of nhTodayRows(nhCarData()))TM[c.r.id]=c.st[0]}catch(e){}
- return dR.map(r=>{const debt=rdebt(r),daily=+r.daily||0,days=daily?Math.round(debt/daily*10)/10:0,last=ops().filter(o=>o.rental===r.id&&isIn(o)).map(o=>o.date).sort().pop()||'',st=!ropen(r)?'left':TM[r.id]==='y'?'y':TM[r.id]==='r'?'r':'o';return{r,debt,daily,days,last,st}})}
+ return dR.map(r=>{const debt=rdebt(r),daily=+r.daily||0,days=daily?Math.round(debt/daily*10)/10:0,last=rpRelated('rental',r.id).filter(o=>isIn(o)).map(o=>o.date).sort().pop()||'',st=!ropen(r)?'left':TM[r.id]==='y'?'y':TM[r.id]==='r'?'r':'o';return{r,debt,daily,days,last,st}})}
 // Тўловлар саҳифаси ёрдамчилари (payPage ва React payrows экрани учун битта жой)
 const payIni=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'),payDd=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
 const payIniT=t=>String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
@@ -1454,7 +1490,7 @@ const hmv=()=>{try{const v=localStorage.getItem('rp-hmv');return HMV.includes(v)
 const hmVw=v=>`<div class="hm-vw" role="tablist">${HMV.map(k=>`<button type="button" role="tab" data-hmv="${k}" class="${k===v?'on':''}" aria-selected="${k===v}">${HMVT[k]}</button>`).join('')}</div>`;
 function hmSet(v,dir){try{localStorage.setItem('rp-hmv',v)}catch(e){}render();scrollTo(0,0);const a=document.querySelector('#app .hm-view');if(a&&dir)a.classList.add(dir>0?'hm-in-r':'hm-in-l')}
 // v254: «🏢 Квартиралар» бош саҳифаси янги дизайнда (машиналар каби). Ҳисоблар ўзгармайди, ҳамма плитка ва қатор босилади.
-function hmApt(d){const {P,S,late,soon}=d,R=nhMonths(o=>!!(o.contract||o.property)),inc=R[5].v,pct=nhPct(inc,R[4].v);
+function hmApt(d){const {P,S,soon}=d,R=nhMonths(o=>!!(o.contract||o.property)),inc=R[5].v,pct=nhPct(inc,R[4].v);
  const A=S.filter(x=>active(x.c)).sort((a,b)=>(b.debt>0)-(a.debt>0)||b.debt-a.debt||String(pname(a.c.property)).localeCompare(String(pname(b.c.property))));
  const busy=P.filter(p=>A.some(x=>x.c.property===p.id)).length,paid=A.filter(x=>x.debt<=0).length,owe=A.length-paid,t=A.length||1,pp=Math.round(paid/t*100),po=A.length?100-pp:0,debt=S.reduce((a,x)=>a+x.debt,0);
  const dm=x=>x?esc(x.slice(8,10)+'.'+x.slice(5,7)):'';
@@ -1481,7 +1517,7 @@ function nhTodayRows(h){const O=ops(),chains=new Map();
  for(const x of rchains(list('rentals'))){const ids=new Set(x.R.map(y=>y.id));for(const y of x.R)chains.set(y.id,ids)}
  return h.C.map(c=>{const ids=chains.get(c.r.id)||new Set([c.r.id]),L=offSet(c.r),off=!!(L&&L.has(today))||pauseMap(c.r,today).has(today),due=off?0:c.dd,paid=sum(O.filter(o=>o.date===today&&isIn(o)&&ids.has(o.rental)));
  const st=c.debt<=0?['g','✅ Тўланган']:paid>0?['y','◐ Қисман тўланган']:c.debt>due&&due>0?['r','⏰ Кечиккан']:c.debt>due?['r','⏰ Кечиккан']:['o','○ Тўланмаган'];return{...c,due,paid,off,st}})}
-function hmCars(d,x){const h=nhCarData(),O=ops(),cr=o=>!!(o.rental||o.vehicle),t=h.C.length||1,pp=Math.round(h.paid/t*100);
+function hmCars(){const h=nhCarData(),O=ops(),cr=o=>!!(o.rental||o.vehicle),t=h.C.length||1,pp=Math.round(h.paid/t*100);
  const tIn=sum(O.filter(o=>o.date===today&&isIn(o)&&cr(o))),aIn=sum(O.filter(o=>isIn(o)&&cr(o))),aOut=sum(O.filter(o=>o.kind==='out'&&!o.capex&&cr(o)));
  const rep=h.V.filter(v=>/Таъмир/.test(v.status||'')).length,busy=h.C.length,free=Math.max(0,h.V.length-busy-rep),act=new Set(h.C.map(c=>c.dr&&c.dr.id).filter(Boolean)).size;
  const T=nhTodayRows(h),exp=T.reduce((a,r)=>a+r.due,0),got=T.reduce((a,r)=>a+r.paid,0),unp=T.filter(r=>r.debt>0).length,ovd=T.reduce((a,r)=>a+Math.max(0,r.debt-r.due),0);
@@ -1495,7 +1531,7 @@ function hmCars(d,x){const h=nhCarData(),O=ops(),cr=o=>!!(o.rental||o.vehicle),t
 let hmTX=null;
 // v241: телефонда бармоқ бир оз тик юрса, браузер айлантиришни бошлаб touchend ўрнига touchcancel юборади; шунда охирги нуқта touchmove'дан олинади
 const hmSwEnd=(x,y)=>{if(!hmTX||page!=='home'){hmTX=null;return}const dx=x-hmTX[0],dy=y-hmTX[1],dt=Date.now()-hmTX[2];hmTX=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)*0.75||dt>1200)return;const i=HMV.indexOf(hmv())+(dx<0?1:-1);if(i<0||i>=HMV.length)return;hmSet(HMV[i],dx<0?1:-1)};
-document.addEventListener('touchstart',e=>{hmTX=null;if(page!=='home'||e.touches.length!==1)return;if(e.target.closest&&e.target.closest('.hm-sw,.sec-bar,input,textarea,select,.hps,.hm-chart'))return;const t=e.touches[0];hmTX=[t.clientX,t.clientY,Date.now(),t.clientX,t.clientY]},{passive:true});
+document.addEventListener('touchstart',e=>{hmTX=null;if(page!=='home'||e.touches.length!==1)return;if(e.target.closest&&e.target.closest('.hm-sw,.rp-dates,.sec-bar,input,textarea,select,.hps,.hm-chart'))return;const t=e.touches[0];hmTX=[t.clientX,t.clientY,Date.now(),t.clientX,t.clientY]},{passive:true});
 document.addEventListener('touchmove',e=>{if(!hmTX||e.touches.length!==1)return;const t=e.touches[0];hmTX[3]=t.clientX;hmTX[4]=t.clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(!hmTX)return;const t=e.changedTouches[0];hmSwEnd(t?t.clientX:hmTX[3],t?t.clientY:hmTX[4])},{passive:true});
 document.addEventListener('touchcancel',()=>{if(hmTX)hmSwEnd(hmTX[3],hmTX[4])},{passive:true});
@@ -1607,7 +1643,7 @@ function plateify(root){if(!root||doc)return;const P=[...new Set(list('vehicles'
   if(k<t.length)f.appendChild(document.createTextNode(t.slice(k)));n.parentNode.replaceChild(f,n)}}
 document.addEventListener('click',e=>{const pl=e.target.closest&&e.target.closest('.plate');if(!pl||pl.closest('input,select,textarea,form,[data-noplate]'))return;const hb=pl.closest('button,a,label');if(hb&&!(hb.matches('button')&&['dopen','vopen','vopen2','open','p'].some(k=>hb.dataset[k]!==undefined)))return;const n=x=>String(x||'').toUpperCase().replace(/[^0-9A-Z]/g,''),c=n(pl.title),v=c&&list('vehicles').find(v=>!v.void&&n(v.plate)===c);if(!v)return;e.preventDefault();e.stopImmediatePropagation();if(page==='vehicles'&&vsel===v.id&&!dsel)return;const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.vopen=v.id;document.body.appendChild(b);b.click();b.remove()},true);
 const vname=id=>D.vehicles[id]?D.vehicles[id].name+' '+D.vehicles[id].plate:'—';
-const rdebt=r=>Math.max(0,rtotal(r)-sum(ops().filter(o=>o.rental===r.id)));
+const rdebt=r=>Math.max(0,rtotal(r)-sum(rpRelated('rental',r.id)));
 const day=n=>calAdd(today,n);
 const events=()=>[...list('tasks').filter(x=>!x.void).map(x=>[x.date,x.title,x.type,x.id]),...list('vehicles').filter(v=>!v.void).flatMap(v=>partsOf(v).filter(x=>x.nd).map(x=>[x.nd,vname(v.id),'🔧 '+x.name])),...list('vehicles').flatMap(v=>VD.filter(([k])=>v[k]).map(([k,l])=>[v[k],vname(v.id),l+' муддати'])),...list('drivers').filter(d=>!d.void&&d.licenseUntil).map(d=>[d.licenseUntil,d.name,'Гувоҳнома муддати']),...list('contracts').flatMap(c=>{const s=state(c),a=[];if(s.next)a.push([s.next,c.tenant,'Ижара тўлови']);if(c.end&&c.end>=today)a.push([c.end,c.tenant,'Шартнома тугайди']);return a}),...list('rentals').flatMap(r=>r.daily?(rdebt(r)?[[today,r.tenant,'Авто тўлови: '+num(rdebt(r))]]:[]):[...(r.to>=today?[[r.to,vname(r.vehicle),'Автомобиль қайтариш']]:[]),...(r.to<today&&rdebt(r)?[[r.to,r.tenant,'Автомобиль қарзи: '+num(rdebt(r))]]:[])])].sort((a,b)=>a[0].localeCompare(b[0]));
 const evRows=a=>a.map(([d,n,t,id])=>row(esc(n),esc(t),`<span class="${d<today?'r':'y'}">${esc(d)}</span>`,id?`<button data-t="tasks" data-void="${esc(id)}">${armed===id?'Тасдиқлайсизми?':'Бажарилди'}</button>`:'')).join('')||empty('Яқин муддатлар йўқ.');
@@ -1751,7 +1787,7 @@ const kfmt=n=>{n=Math.round(+n||0);if(n>=1e6){const x=Math.round(n/1e4)/100;retu
 const calAdd=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
 let calM={},calD={};
 function rentDays(r){const st={},pays={},al={},off=offD(r),OS=offSet(r),BS=bonSet(r),PM=pauseMap(r,'9999-12-31'),dl=+r.daily||0;if(!dl||!r.from)return{st,pays,al,dl};
- for(const o of ops().filter(o=>o.rental===r.id&&o.type!=='Депозит'&&o.kind!=='out'))pays[o.date]=(pays[o.date]||0)+(+o.amount||0);
+ for(const o of rpRelated('rental',r.id).filter(o=>o.type!=='Депозит'&&o.kind!=='out'))pays[o.date]=(pays[o.date]||0)+(+o.amount||0);
  const Q=Object.keys(pays).sort().map(d=>({d,a:pays[d]})).filter(x=>x.a>0);let qi=0;const left=()=>Q.slice(qi).reduce((a,x)=>a+x.a,0);const end=r.end||'';
  for(let i=0;i<1500;i++){const d=calAdd(r.from,i);if(end&&d>=end)break;const rateToday=rdaily(r,d);if(d>today&&left()<rateToday)break;
   if(OS?OS.has(d):(off&&i%30>=30-off)){st[d]=(d>today?'off f':'off')+(OS&&BS.has(d)?' bon':'');continue}
@@ -2847,13 +2883,14 @@ function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(
  const a=document.getElementById('app');if(!a||rpReduce())return;a.classList.remove('pg-r','pg-l');void a.offsetWidth;a.classList.add(fwd?'pg-r':'pg-l')}
 function render(){try{document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
  if(picking()){pickWait=true;return}
+ const rpStrip=page==='home'?document.querySelector('#app .rp-dates')?.scrollLeft:0;
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
  if(s===sig){const cnt={};document.querySelectorAll('#app form[data-k]').forEach(f=>{const n=cnt[f.dataset.k]=(cnt[f.dataset.k]||0)+1;keep[f.dataset.k+'#'+n]={open:!!f.closest('details')?.open&&!f.closest('details').dataset.ao,vals:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='hidden').map(el=>[el.name,el.value])}})}
  sig=s;
  const MAINN=MAINS(),NL=NAVL();$('#nav').classList.toggle('nav-sec',Object.keys(NL).length>0);$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_'))||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${NL[k]||SHORT[k]||v[0]}</span></button>`).join('');
  rprOut();
- try{$('#app').innerHTML=ready?(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]()):'<div class="rp-skeleton" role="status" aria-label="Юкланмоқда"></div>';pgAnim()}
+ try{$('#app').innerHTML=ready?rpBuild(()=>(doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]())):'<div class="rp-skeleton" role="status" aria-label="Юкланмоқда"></div>';pgAnim()}
  catch(err){console.error(err);$('#app').innerHTML=card('Бу саҳифани кўрсатиб бўлмади','<p class="m">Баъзи ёзувларда маълумот етишмаяпти. Бошқа бўлимни очиб кўринг.</p>'+act('p','home','Бош саҳифа'))}
  try{rprIn()}catch(e){console.error(e)}try{e3dDom($('#app'))}catch(e){console.error(e)}
  translate();
@@ -2864,6 +2901,7 @@ function render(){try{document.documentElement.dataset.pg=page+(vsel||dsel||sel?
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=D[edit.k][edit.id][el.name]??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name)}edit.filled=true}
  for(const[kk,x]of Object.entries(keep)){const j=kk.lastIndexOf('#'),k=kk.slice(0,j),g=document.querySelectorAll(`#app form[data-k="${k}"]`)[+kk.slice(j+1)-1];if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}}
  document.querySelectorAll('#app form[data-k="rentals"]').forEach(rbusyUpd);
+ if(rpStrip){const strip=document.querySelector('#app .rp-dates');if(strip)strip.scrollLeft=rpStrip}
  try{rpMotion()}catch{}
 }
 function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);return String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40)}catch{return ''}}
