@@ -67,7 +67,6 @@ export function CarTop(props: Record<string, unknown>) {
           </div>
         </div>
         <h1>
-          {x.sw ? <span className="sw" title={x.sw.title} style={{ background: x.sw.bg }}></span> : null}
           {x.title}
         </h1>
         <Plate p={x.plate} />
