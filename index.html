@@ -891,6 +891,17 @@ html.authed #app :is(.pay-chip,.cv-a,.k1tl,.k1c,.carbtn button,.rp-quick button,
 html.authed #app.pg-r,html.authed #app.pg-l{animation-duration:.3s}
 #app details[open] form:is([data-k=carpay],[data-k=carex],[data-k=in],[data-k=out]){animation:rpLift .31s ease-out}
 #flt.rp-confirmed:before{content:'✓';border-radius:50%;background:#136638;color:white;display:inline-grid;place-items:center;width:26px;height:26px;animation:rpLift .28s ease-out}
+#app .e3d{position:relative;filter:none!important}
+#app .e3d>svg{position:absolute!important;inset:4%!important;margin:0!important;width:92%!important;height:92%!important;pointer-events:none;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linejoin:round;stroke-linecap:round;transform:none!important}
+#app .e3d>svg path{fill:none!important;stroke:inherit!important;stroke-width:inherit!important}
+#app .e3d>i{pointer-events:none}
+#app :is(.nh-ti,.k1di,.k1tl,.cv-a,.hm-qa,.nh-qa,.hm-s,.sec-t,.k1rw) .e3d{color:var(--sky)}
+#app :is(.hm-head,.cv-hero,.dhero,.hm-gr,.hm-b,.hm-go,.hm-pu) .e3d{color:inherit}
+#app :is(.k1sph,.cv-ph,.vimg-ph) .e3d{width:1.8em;height:1.8em}
+#app .rp-modes [data-rp-quiet]{display:block;margin:12px 0 0;width:100%;min-height:44px}
+html.rp-quiet *,html.rp-quiet *:before,html.rp-quiet *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#app [data-rp-number]{font-variant-numeric:tabular-nums}
+#app .rp-fx-lift{animation:rpLift .31s cubic-bezier(.2,.75,.2,1)!important}
 @keyframes rpLift{from{opacity:0;transform:translateY(24px)}}
 @keyframes rpFill{from{stroke-dasharray:0 100}}
 @keyframes rpLoad{to{background-position:-200% 0}}
@@ -1025,47 +1036,62 @@ function rpTimeline(O,I,start,n){
 }
 function rpModes(){
  const current=window.RPTheme?.pref?.()||'auto';
- return '<section class="c rp-modes"><h2>Кўриниш</h2>'+[['light','Кундуз'],['dark','Тун'],['auto','Тизим']].map(([v,l])=>`<button type="button" aria-pressed="${v===current}" data-rp-mode="${v}">${l}</button>`).join('')+'</section>';
+ return '<section class="c rp-modes"><h2>Кўриниш</h2>'+[['light','Кундуз'],['dark','Тун'],['auto','Тизим']].map(([v,l])=>`<button type="button" aria-pressed="${v===current}" data-rp-mode="${v}">${l}</button>`).join('')+`<button type="button" data-rp-quiet="1" aria-pressed="${rpReduce()}" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'disabled':''}>Кам ҳаракат · ${rpReduce()?'ёқилган':'ўчиқ'}</button></section>`;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('button');if(!b||b.disabled)return;
  const data=b.dataset;
+ if(data.rpQuiet){
+  const quiet=document.documentElement.classList.toggle('rp-quiet');
+  try{localStorage.setItem('rp-quiet',quiet?'1':'0')}catch{}
+  if(quiet)document.querySelectorAll('#app,#nav').forEach(el=>el.getAnimations?.({subtree:true}).forEach(a=>a.cancel()));
+  render();return
+ }
  if(data.rpMode){try{localStorage.setItem('rp-theme',data.rpMode)}catch{}window.RPTheme.apply();render()}
  if(Object.hasOwn(rpSections,data.rpView)){rpSelection=data.rpView;page='rpDetail';sel=vsel=dsel=doc='';edit=null;render();scrollTo(0,0)}
  if(data.rpWeek){const m=CALM||today.slice(0,7);CALD=calAdd(CALD?.startsWith(m)?CALD:today.startsWith(m)?today:m+'-01',+data.rpWeek);CALM=CALD.slice(0,7);render()}
 },true);
-const rpReduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let rpSource=null,rpNavX=null,rpTrigger='',rpLastNumbers=[];
+try{document.documentElement.classList.toggle('rp-quiet',localStorage.getItem('rp-quiet')==='1')}catch{}
+const rpReduce=()=>document.documentElement.classList.contains('rp-quiet')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rpSource=null,rpNavX=null,rpTrigger='',rpLastNumbers=[],rpMotionTimer=0,rpMotionSeq=0;
 function rpRemember(el){
- const pic=el?.querySelector('img,.k1sav,.rp-thumb,.dk-photo,.dphoto,.cv-img');
+ if(!el||rpReduce())return;
+ const pic=el.matches('.cv-hero')?el.querySelector('.cv-img'):el.matches('.dhero')?el.querySelector('.dphoto'):el.querySelector('img,.k1sav,.rp-thumb,.dk-photo,.dphoto,.cv-img,.k1si');
  const r=pic?.getBoundingClientRect();
  rpSource=r?.width&&r?.height?{r,id:el.dataset.dopen||el.dataset.vopen||vsel||dsel,driver:!!el.closest('[data-dopen],.dhero')}:null;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('button');if(!b||b.disabled)return;
+ clearTimeout(rpMotionTimer);rpSource=null;
  rpTrigger=b.dataset.lf?'filter':b.dataset.calmo||b.dataset.calv||b.dataset.rpWeek?'month':b.dataset.goform||b.dataset.openf?'form':'';
  if(b.dataset.vopen||b.dataset.dopen)rpRemember(b);
- if(!rpReduce())try{const web=window.Telegram?.WebApp;if(web?.isVersionAtLeast?.('6.1'))web.HapticFeedback?.impactOccurred('light')}catch{}
- setTimeout(()=>{rpTrigger='';rpSource=null},500);
+ if(!rpReduce()&&!b.dataset.rpQuiet)try{const web=window.Telegram?.WebApp;if(web?.isVersionAtLeast?.('6.1'))web.HapticFeedback?.impactOccurred('light')}catch{}
+ rpMotionTimer=setTimeout(()=>{rpTrigger='';rpSource=null},500);
 },true);
 window.addEventListener('popstate',()=>{if(vsel||dsel)rpRemember(document.querySelector(vsel?'.cv-hero':'.dhero'))},true);
 function rpMotion(){
  const nav=document.querySelector('#nav button.on'),x=nav?.getBoundingClientRect().left;
- const trigger=rpTrigger,from=rpSource;rpSource=null;rpTrigger='';
+ const seq=++rpMotionSeq,trigger=rpTrigger,from=rpSource;rpSource=null;rpTrigger='';
  if(rpReduce()||!Element.prototype.animate)return;
  const ease='cubic-bezier(.2,.75,.2,1)',pop=(el,d=300)=>el?.animate([{opacity:.45,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:d,easing:ease});
- if(x!=null&&rpNavX!=null&&x!==rpNavX)nav.animate([{transform:'translateX('+(rpNavX-x)+'px)'},{transform:'none'}],{pseudoElement:'::after',duration:290,easing:ease});
+ if(x!=null&&rpNavX!=null&&x!==rpNavX)try{nav.animate([{transform:'translateX('+(rpNavX-x)+'px)'},{transform:'none'}],{pseudoElement:'::after',duration:290,easing:ease})}catch{}
  if(x!=null)rpNavX=x;
  if(trigger==='month')pop(document.querySelector('.rp-timeline,.cal-box,.cal-list'));
- if(trigger==='filter')pop(document.querySelector('.k1sw'),380);
+ if(trigger==='filter'){
+  pop(document.querySelector('.k1sw'),380);
+  [...document.querySelectorAll('.rp-model')].slice(0,6).forEach((el,i)=>el.parentElement?.animate([{opacity:.55,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:350,delay:i*16,easing:ease}));
+ }
  const numbers=[...document.querySelectorAll('[data-rp-number]')];
  if(numbers.length){numbers.forEach((n,i)=>{if(n.textContent!==rpLastNumbers[i])pop(n)});rpLastNumbers=numbers.map(n=>n.textContent)}
  if(from)requestAnimationFrame(()=>{
+  if(seq!==rpMotionSeq||rpReduce())return;
   const sel=from.driver?'[data-dopen]':'[data-vopen]';
   const target=[...document.querySelectorAll('#app '+sel)].find(el=>(el.dataset.dopen||el.dataset.vopen)===from.id&&el.getBoundingClientRect().right>0&&el.getBoundingClientRect().left<innerWidth);
-  const dest=vsel?document.querySelector('.cv-hero .cv-img'):dsel?document.querySelector('.dhero .dphoto'):target?.querySelector('img,.k1sav,.rp-thumb,.dk-photo');
+  const dest=vsel?document.querySelector('.cv-hero .cv-img'):dsel?document.querySelector('.dhero .dphoto'):target?.querySelector('img,.k1sav,.rp-thumb,.dk-photo,.k1si');
   const r=dest?.getBoundingClientRect(),a=from.r;if(!r?.width||!r.height||r.top>innerHeight||a.bottom<0)return;
-  dest.animate([{transformOrigin:'top left',transform:`translate(${a.left-r.left}px,${a.top-r.top}px) scale(${a.width/r.width},${a.height/r.height})`,opacity:.8},{transformOrigin:'top left',transform:'none',opacity:1}],{duration:390,easing:ease});
+  if(r.bottom<0||a.top>innerHeight||!dest.isConnected)return;
+  const scale=Math.max(.1,Math.min(8,Math.min(a.width/r.width,a.height/r.height)));
+  dest.animate([{transformOrigin:'top left',transform:`translate(${a.left-r.left+(a.width-r.width*scale)/2}px,${a.top-r.top+(a.height-r.height*scale)/2}px) scale(${scale})`,opacity:.8},{transformOrigin:'top left',transform:'none',opacity:1}],{duration:390,easing:ease});
  });
 }
 
@@ -2102,11 +2128,65 @@ const dIni=d=>String(d.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||''
 const dImg=(d,cls)=>{const i=dPicI(d);if(i&&i.stk)return `<img class="${cls} stk" src="${i.src}" alt="" data-zoom="${i.zoom}">`;const ph=!i?null:fileList('d:'+d.id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return i?`<img class="${cls}" src="${i.src}" alt=""${ph?` data-zoom="${esc(ph.asset)}"`:''}>`:`<span class="${cls} drv-ini">${esc(dIni(d))}</span>`};
 // v253: чиройли кўрсатиш расми (Figma'да чизилган, ҳақиқий рақам билан). Ҳақиқий расмлар ўчмайди, «Ҳужжатлар»да туради.
 // v256: тугмалардаги белгилар 3D расм (Microsoft Fluent Emoji, MIT). Матнда эмодзи қолади, устидан расм чизилади.
+// Static paths only. Keep the original character as accessible text.
+const rpGlyphs=new Map();
+for(const [chars,path] of [
+ ['🚗🚓','M3 12l2-7h14l2 7v7h-4v-2H7v2H3z M3 11h18 M7 14h1m8 0h1'],
+ ['👤','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0'],
+ ['👥','M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M2 21a7 6 0 0 1 14 0 M16 4q6 4 0 8m2 4q4 1 4 5'],
+ ['🏢','M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5'],
+ ['🏠','M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9'],
+ ['📅📆🗓','M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2'],
+ ['💳','M2 5h20v14H2z M2 10h20M6 15h4'],
+ ['💵💰🪙','M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M5 12h.1m13.8 0h.1'],
+ ['👛💼','M20 9V6H4a2 2 0 0 1 0-4h12v4M2 4v16h18v-5M22 10h-7v5h7z'],
+ ['📊🧮','M4 20h16M6 16v-4m6 4V4m6 12V8'],
+ ['📈','M3 3v17h18M6 15l5-6 4 3 6-8m-6 0h6v6'],
+ ['🔑','M14 3a6 6 0 0 0-5.6 8L2 17.4V22h5v-3h3v-3l2-2a6 6 0 1 0 2-11 M16 7h.5'],
+ ['🔒','M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3M12 14v3'],
+ ['📄📑📜📋🧾💾','M5 2h10l5 5v15H5z M15 2v6h5 M8 12h9m-9 4h6'],
+ ['✏✍📝','M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4'],
+ ['📁📂','M2 5h8l2 3h10v12H2z'],
+ ['📤📥','M3 14v6h18v-6M12 3v12'],
+ ['📞📱📲','M4 3h5l1 5-3 3q2 4 6 6l3-3 5 1v5q-1 3-7 1Q3 17 2 6z'],
+ ['🔍','M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6'],
+ ['📌📍🛰🧭','M12 22Q4 14 4 10a8 8 0 0 1 16 0q0 4-8 12z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+ ['🗺🛣','M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3z M9 3v15m6-12v15'],
+ ['📸📷🖼','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
+ ['🔔','M4 17q2-3 2-8a6 6 0 1 1 12 0q0 5 2 8z M10 21h4'],
+ ['⏰⏱','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v6l4 2'],
+ ['🔄','M3 10a9 9 0 0 1 17-2M20 3v5h-5M21 14a9 9 0 0 1-17 2M4 21v-5h5'],
+ ['🗑','M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'],
+ ['🔗','M10 14l4-4M9 9l5-5a4 4 0 0 1 6 6l-4 4m-1 1-5 5a4 4 0 0 1-6-6l4-4'],
+ ['🚨⚠❗','M12 3L2 20h20zM12 9v5m0 3h.1'],
+ ['✅','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6'],
+ ['⛔🚫','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 6l12 12'],
+ ['⚙🛞','M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2'],
+ ['🔧','M21 7l-4 4-4-4 4-4a6 6 0 0 0-8 8l-7 7 4 4 7-7a6 6 0 0 0 8-8z'],
+ ['⛽','M3 21h12M5 21V3h8v18M5 10h8m0 3h3v4a2 2 0 0 0 4 0V8l-3-3'],
+ ['⚡','M14 2L4 14h7l-1 8 10-12h-7z'],
+ ['➕','M4 12h16M12 4v16'],['❌','M5 5l14 14M19 5L5 19'],
+ ['⭐✨','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z'],
+ ['🎁','M3 9h18v5H3zM5 14v7h14v-7M12 21V9Q4 7 7 4q3-3 5 5 2-8 5-5 3 3-5 5'],
+ ['🏷','M3 3h10l9 9-10 10-9-9zM8 8h.1'],
+ ['💡','M9 17q0-2-2-4a7 7 0 1 1 10 0q-2 2-2 4zM10 21h4'],
+ ['🤝','M2 8l4-3 5 2 6-2 5 4-3 7-5 4-8-4zM11 7l-3 4 2 1 3-2 6 6'],
+ ['🧩','M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5H3v-6a3 3 0 1 0 0-6z']
+])for(const ch of chars)rpGlyphs.set(ch.codePointAt(0).toString(16),path+(ch==='📤'?'M7 8l5-5 5 5':ch==='📥'?'M7 10l5 5 5-5':''));
+function rpGlyph(sp,cp){
+ const path=rpGlyphs.get(cp);
+ if(!path)return;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ const line=document.createElementNS(svg.namespaceURI,'path');
+ line.setAttribute('d',path);svg.appendChild(line);sp.appendChild(svg);
+}
+
 const E3D=new Set(["1f381", "1f3e0", "1f3e2", "1f3f7", "1f45b", "1f464", "1f465", "1f4a1", "1f4b0", "1f4b3", "1f4b5", "1f4bc", "1f4be", "1f4c1", "1f4c2", "1f4c4", "1f4c5", "1f4c6", "1f4c8", "1f4ca", "1f4cb", "1f4cc", "1f4cd", "1f4d1", "1f4dc", "1f4dd", "1f4de", "1f4e4", "1f4e5", "1f4f2", "1f4f7", "1f4f8", "1f504", "1f50d", "1f511", "1f512", "1f514", "1f517", "1f527", "1f5bc", "1f5d1", "1f5d3", "1f5fa", "1f693", "1f697", "1f6a8", "1f6ab", "1f6de", "1f6e3", "1f6f0", "1f91d", "1f9e9", "1f9ed", "1f9ee", "1f9fe", "1fa99", "23f0", "23f1", "2699", "26a0", "26a1", "26d4", "26fd", "2705", "270d", "270f", "2728", "274c", "2757", "2795", "2b50"]);
 const E3RX=/([\u2600-\u27BF\u2B50\u231A-\u23FF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?/g;
 function e3dDom(root){if(!root)return;const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{E3RX.lastIndex=0;if(!E3RX.test(n.nodeValue))return 2;const p=n.parentElement;return !p||p.closest('option,textarea,select,script,style,svg,title,.e3d,[contenteditable]')?2:1}});const L=[];let n;while(n=W.nextNode())L.push(n);
  for(const t of L){const v=t.nodeValue,parts=[];let last=0;E3RX.lastIndex=0;let m;while(m=E3RX.exec(v)){const cp=[...m[1]].map(x=>x.codePointAt(0).toString(16)).join('-');if(!E3D.has(cp))continue;parts.push([m.index,m[0],cp])}if(!parts.length)continue;
-  const fr=document.createDocumentFragment();t.nodeValue=v.slice(0,parts[0][0]);let pos=parts[0][0];for(const [ix,e,cp] of parts){if(ix>pos)fr.appendChild(document.createTextNode(v.slice(pos,ix)));const sp=document.createElement('span');sp.className='e3d';sp.dataset.cp=cp;sp.style.backgroundImage=`url(e3d/${cp}.webp)`;const i=document.createElement('i');i.textContent=e;sp.appendChild(i);fr.appendChild(sp);pos=ix+e.length}if(pos<v.length)fr.appendChild(document.createTextNode(v.slice(pos)));t.parentNode.insertBefore(fr,t.nextSibling)}}
+  const fr=document.createDocumentFragment();t.nodeValue=v.slice(0,parts[0][0]);let pos=parts[0][0];for(const [ix,e,cp] of parts){if(ix>pos)fr.appendChild(document.createTextNode(v.slice(pos,ix)));const sp=document.createElement('span');sp.className='e3d';sp.dataset.cp=cp;rpGlyph(sp,cp);const i=document.createElement('i');i.textContent=e;sp.appendChild(i);fr.appendChild(sp);pos=ix+e.length}if(pos<v.length)fr.appendChild(document.createTextNode(v.slice(pos)));t.parentNode.insertBefore(fr,t.nextSibling)}}
 const VDISP={'01B497GD':'cars/01B497GD.jpg'};
 // v257: фони олдиндан тоза кесилган стикер (IS-Net модели билан, компьютерда). Ҳақиқий юкланган расмлар расм бўлиб қолади.
 const VSTK={'cars/01B497GD.jpg':'cars/01B497GD-stk.webp','car979.jpg':'cars/car979-stk.webp'};const vDisp=vid=>{const v=vid&&D.vehicles&&D.vehicles[vid];if(!v||v.void)return null;const k=String(v.plate||'').toUpperCase().replace(/[^0-9A-Z]/g,'');return VDISP[k]||null};
@@ -2764,7 +2844,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)se
 let pgLast='',pgDepth=0;
 function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(k===pgLast)return;const dep=(doc||actNew||asel?2:0)+(sel||dsel||vsel?1:0),M=MAINS(),i0=M.indexOf(pgLast.split('|')[0]),i1=M.indexOf(page);
  const fwd=pgLast===''?null:dep!==pgDepth?dep>pgDepth:(i0>=0&&i1>=0?i1>=i0:true);pgLast=k;pgDepth=dep;if(fwd===null)return;
- const a=document.getElementById('app');if(!a||matchMedia('(prefers-reduced-motion: reduce)').matches)return;a.classList.remove('pg-r','pg-l');void a.offsetWidth;a.classList.add(fwd?'pg-r':'pg-l')}
+ const a=document.getElementById('app');if(!a||rpReduce())return;a.classList.remove('pg-r','pg-l');void a.offsetWidth;a.classList.add(fwd?'pg-r':'pg-l')}
 function render(){try{document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
  if(picking()){pickWait=true;return}
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
@@ -3114,7 +3194,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.cald!==undefined&&!b.closest('form')){CALD=(b.dataset.cald&&b.dataset.cald!==CALD)?b.dataset.cald:'';render();const L=document.querySelector('.cal-list');if(L&&CALD)L.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.payf){PAYF=b.dataset.payf;PAYN=60;if(b.dataset.p){PAYQ='';sel='';vsel='';dsel='';edit=null;fix='';page=b.dataset.p;render();scrollTo(0,0);return}render();const l=$('.pay-list');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.paymore){PAYN+=60;render();return}if(b.dataset.paydr){PAYD1='';PAYD2='';render();return}if(b.dataset.debtf){DEBTF=b.dataset.debtf;const y=scrollY;render();scrollTo(0,y);return}if(b.dataset.debts){DEBTS=b.dataset.debts;const y=scrollY;render();scrollTo(0,y);return}
- if(b.dataset.openf){const f=$(`form[data-k="${b.dataset.openf}"]`);let d=f&&f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(f)f.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.dataset.openf){const f=$(`form[data-k="${b.dataset.openf}"]`);let d=f&&f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(f){if(!rpReduce())f.classList.add('rp-fx-lift');f.scrollIntoView({behavior:rpReduce()?'auto':'smooth',block:'start'})}return}
  if(b.dataset.gpsk){GPSK[b.dataset.gpsk]=!GPSK[b.dataset.gpsk];const y=scrollY;render();scrollTo(0,y);if(GPSK[b.dataset.gpsk]){const g=document.getElementById('cvgpsk');if(g)g.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
  if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);const dt=el&&el.closest('details');if(dt){dt.open=true;OPEN.ex=true;if(dt.dataset.keep)OPEN[dt.dataset.keep]=true}if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.invcopy){const i=D.investors[b.dataset.invcopy];if(i){const t=invText({...i,id:b.dataset.invcopy},invDay||today);try{await navigator.clipboard.writeText(t);msg('Ҳисобот нусхаланди. Акангизга юборинг.',true)}catch{msg('Нусхалаб бўлмади. «Telegram\'га юбориш» тугмасини босинг.')}scrollTo(0,0)}return}
@@ -3147,7 +3227,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.dnedit!=null){dnEdit=b.dataset.dnedit;OPEN.dnotes=true;const y=scrollY;render();scrollTo(0,y);return}
   if(b.dataset.dndel){const[di,ni]=b.dataset.dndel.split('|');if(armed!=='dn'+ni){armed='dn'+ni;return render()}armed='';const d=D.drivers[di];if(d){try{await save('drivers',di,{...d,ownerNotes:(d.ownerNotes||[]).filter(x=>x.id!==ni)});msg('Изоҳ ўчирилди',true)}catch{msg('Ўчмади. Қайта уриниб кўринг.')}}render();return}
  if(b.dataset.dopen){asel='';actNew=null;doc='';sel='';vsel='';edit=null;dsel=b.dataset.dopen;page='drivers';render();scrollTo(0,0);return}
- if(b.dataset.goform){const[pg,k,pre]=b.dataset.goform.split(':');doc='';sel='';dsel='';vsel='';asel='';actNew=null;fix='';armed='';edit=null;q='';page=pg;render();const f=$(`form[data-k="${k}"]`);if(f){let d=f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(pre){const el=f.elements.rental||f.elements.vehicle;if(el&&[...el.options||[]].some(o=>o.value===pre)){el.value=pre;el.dispatchEvent(new Event('change',{bubbles:true}))}}f.scrollIntoView({block:'start'})}return}  if(b.dataset.newd){doc='';sel='';dsel='';edit=null;q='';page='drivers';render();const f=$('form[data-k="drivers"]');if(f){f.closest('details').open=true;f.scrollIntoView();f.elements.name?.focus()}return}
+ if(b.dataset.goform){const[pg,k,pre]=b.dataset.goform.split(':');doc='';sel='';dsel='';vsel='';asel='';actNew=null;fix='';armed='';edit=null;q='';page=pg;render();const f=$(`form[data-k="${k}"]`);if(f){let d=f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(pre){const el=f.elements.rental||f.elements.vehicle;if(el&&[...el.options||[]].some(o=>o.value===pre)){el.value=pre;el.dispatchEvent(new Event('change',{bubbles:true}))}}if(!rpReduce())f.classList.add('rp-fx-lift');f.scrollIntoView({block:'start'})}return}  if(b.dataset.newd){doc='';sel='';dsel='';edit=null;q='';page='drivers';render();const f=$('form[data-k="drivers"]');if(f){f.closest('details').open=true;f.scrollIntoView();f.elements.name?.focus()}return}
  if(b.dataset.logout){window.RP&&RP.logout();return}
  if(b.dataset.back){doc='';render();scrollTo(0,0);return}
  if(b.dataset.cancel){if(edit?.ret)({sel,vsel,dsel}=edit.ret);edit=null;fix='';render();scrollTo(0,0);return}
