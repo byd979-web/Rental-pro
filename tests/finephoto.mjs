@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpfine-'));
 const src = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8')
   .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
-  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn };\n';
+  .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale };\n';
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
 
@@ -47,7 +47,7 @@ globalThis.fetch = async (url, o = {}) => {
   return new Response('{}');
 };
 await import(pathToFileURL(path.join(tmp, 'bot.js')).href);
-const { parseFine, fullPlate, looksFine, fineSure, rentersOn } = globalThis.__t;
+const { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale } = globalThis.__t;
 const photo = async (text) => { OCR = text; sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify({ message: { message_id: 1, from: { id: +OWNER }, chat: { id: +OWNER, type: 'private' }, photo: [{ file_id: 'F', file_size: 9 }] } }) })); return sent.filter((x) => x.m === 'sendMessage').map((x) => x.text).join('\n'); };
 const fines = () => T.rp_docs.filter((r) => r.coll === 'fines').map((r) => r.data);
 
@@ -93,6 +93,9 @@ ok(fullPlate([{ plate: '01 A 777 QC' }], '01A7770C') === '01 A 777 QC', 'Q ҳа�
 const R = [{ vehicle: 'v', from: '2026-01-01', end: '2026-03-01', daily: 0, tenant: 'A' }, { vehicle: 'v', from: '2026-03-02', daily: 1000, tenant: 'B' }, { vehicle: 'w', from: '2026-01-01', daily: 1000, tenant: 'C' }];
 const who = (d) => rentersOn(R, 'v', d).map((r) => r.tenant).join();
 ok(who('2026-02-01') === 'A' && who('2026-12-15') === 'B' && who('2025-12-01') === '', 'жарима ўша куни минган ҳайдовчига тушади, эскиси аралашмайди');
+const cs = globalThis.__t.cropScale, im = { width: 2, height: 4, data: new Uint8Array(32).map((_, i) => i % 4 === 3 ? 255 : Math.floor(i / 8) * 80) };
+const c1 = cs(im, 1, 2, 1), c3 = cs(im, 1, 2, 3);
+ok(c1.width === 2 && c1.height === 2 && c1.data[0] === 80 && c1.data[8] === 160 && c3.width === 6 && c3.height === 6 && c3.data[0] === 80 && c3.data[c3.data.length - 4] === 160, 'расм бўлаги тўғри кесилади ва катталашади');
 if (fails) { console.log(fails + ' та хато'); process.exit(1); }
 console.log('Жарима расми: ҳаммаси ўтди');
 process.exit(0);

@@ -364,16 +364,34 @@ async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uin
   return { bytes, mime };
 }
 // Орқа томон учун: қийматлар ўнг томонда, фонида нақш бор. Ўнг ~64% ни кесиб, 2 хил кўринишда (оддий ва қора-оқ контрастли) қайтарамиз
+type Bmp = { width: number; height: number; data: Uint8Array };
+// Расмнинг y дан бошланган h баландликдаги бўлагини k баробар катталаштиради (силлиқ, билинеар)
+function cropScale(img: Bmp, y0: number, h: number, k: number): Bmp {
+  const W = Math.round(img.width * k), H = Math.round(h * k), out = new Uint8Array(W * H * 4), D = img.data, w = img.width;
+  for (let y = 0; y < H; y++) {
+    const sy = Math.max(0, Math.min(h - 1, (y + 0.5) / k - 0.5)), a = Math.floor(sy), b = Math.min(h - 1, a + 1), fy = sy - a, ra = (y0 + a) * w, rb = (y0 + b) * w;
+    for (let x = 0; x < W; x++) {
+      const sx = Math.max(0, Math.min(w - 1, (x + 0.5) / k - 0.5)), c = Math.floor(sx), d = Math.min(w - 1, c + 1), fx = sx - c, o = (y * W + x) * 4;
+      for (let q = 0; q < 3; q++) {
+        const t = D[(ra + c) * 4 + q] * (1 - fx) + D[(ra + d) * 4 + q] * fx, u = D[(rb + c) * 4 + q] * (1 - fx) + D[(rb + d) * 4 + q] * fx;
+        out[o + q] = Math.round(t * (1 - fy) + u * fy);
+      }
+      out[o + 3] = 255;
+    }
+  }
+  return { width: W, height: H, data: out };
+}
 // Узун скриншотни бўлакларга бўлиб, ҳар бирини катталаштириб ўқийди. Ишончли ўқилмаса null.
 async function fineTiles(bytes: Uint8Array): Promise<{ fine: NonNullable<ReturnType<typeof parseFine>>; text: string } | null> {
   try {
-    const { Image } = await import("npm:imagescript@1.3.0");
-    const img = await Image.decode(bytes);
+    // imagescript Supabase серверида ишламайди, шунинг учун соф JS кутубхона (фақат JPEG; Telegram расмлари доим JPEG)
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+    const jpeg = (await import("npm:jpeg-js@0.4.4")).default;
+    const img = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 12, maxMemoryUsageInMB: 160 });
+    if (img.width * img.height > 3e6) return null; // катта расм аллақачон аниқ, сервер вақтини сарфламаймиз
     const h = Math.max(Math.round(img.width * 0.9), Math.ceil(img.height / 5)), step = Math.round(h * 0.85), parts: Uint8Array[] = [];
     for (let y = 0; y < img.height && parts.length < 6; y += step) {
-      let c = img.clone().crop(0, y, img.width, Math.min(h, img.height - y));
-      if (c.width < 1300) c = c.resize(1300, Image.RESIZE_AUTO);
-      parts.push(await c.encodeJPEG(85));
+      parts.push(new Uint8Array(jpeg.encode(cropScale(img, y, Math.min(h, img.height - y), Math.min(3, Math.max(1, 1000 / img.width))), 85).data));
       if (y + h >= img.height) break;
     }
     const eng = await Promise.all(["2", "1"].map((e) => Promise.all(parts.map((p) => ocrText(p, "image/jpeg", e)))));
@@ -703,7 +721,7 @@ async function handle(req: Request): Promise<Response> {
         if (!data) return Response.json({ error: "file" }, { status: 404 });
         const by = new Uint8Array(await data.arrayBuffer()), t = await ocrText(by, "image/jpeg", "2"), f = parseFine(t);
         const r2 = await fineTiles(by);
-        return Response.json({ looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null });
+        return Response.json({ looks: looksFine(t), first: f, firstSure: !!f && fineSure(f, today()), tiles: r2?.fine || null, text: b.text ? { t, tiles: r2?.text } : undefined });
       }
       if (b.job === "refill") return Response.json(await refillCars(!!b.apply, !!b.fix));
       return Response.json({ error: "job" }, { status: 400 });
