@@ -54,6 +54,9 @@ jobs:
       - run: TH=light,dark W=393 node tests/faces.js
         continue-on-error: true
         if: contains(github.ref_name, 'faces')
+      - run: node tests/paydays-shot.js
+        continue-on-error: true
+        if: contains(github.ref_name, 'paydays')
       - run: TH=light,dark W=393 node tests/gpswatch.js
         continue-on-error: true
         if: contains(github.ref_name, 'gpsw')
