@@ -52,7 +52,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   await p.screenshot({path:path.join(ROOT,'shots',`faces-2-saved-${theme}-w${W}.png`),fullPage:true});
   // v284: профилдаги тескари расм ўзи тик бўлади, тўғриси тегилмайди
   const fx=await p.evaluate(async ids=>{window.FCO_TEST=true;window.__saved=[];D.drivers.tfc5={name:'Malika Yusupova',phone:'—'};
-   D.documents.t8={link:'d:tfc5',kind:'Фото',name:'yuz_x.jpg',asset:'fxupface',ts:9e15};D.documents.t9={link:'d:'+ids[2],kind:'Фото',name:'f2.jpg',asset:'fxold',ts:9e15};
+   D.documents.t8={link:'d:tfc5',kind:'Фото',name:'yuz_x.jpg',asset:'fxupface',ts:1};D.documents.t9={link:'d:'+ids[2],kind:'Фото',name:'f2.jpg',asset:'fxold',ts:1};
    try{localStorage.clear()}catch{}dPicI({id:'tfc5'});dPicI({id:ids[2]});
    for(let i=0;i<80&&(fcoBusy||fcoQ.length||!window.__saved.length);i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,1500));
    const sv=window.__saved.map(s=>({link:s.v.link,kind:s.v.kind,from:s.v.fixedFrom,turned:s.v.turned}));
