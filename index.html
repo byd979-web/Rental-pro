@@ -2267,15 +2267,18 @@ if(window.indexedDB)stkLoad();
 // Расм ҳеч қаерга юборилмайди. Эга кўриб «Сақлаш»ни босганда ҳайдовчига янги «Фото» ҳужжати қўшилади. Эски ҳужжатлар ўзгармайди.
 let fcDet=null;const FC={busy:false,done:0,total:0,res:{},none:[],nodoc:[],saved:0,ran:false};
 async function fcModel(){if(fcDet)return fcDet;const base=new URL('vendor/mp/',location.href).href;const{FilesetResolver,FaceDetector}=await import(base+'vision_bundle.mjs');
- const fs=await FilesetResolver.forVisionTasks(base+'wasm');fcDet=await FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.55});return fcDet}
+ const fs=await FilesetResolver.forVisionTasks(base+'wasm');fcDet=await FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.7});return fcDet}
 const fcDocs=id=>fileList('d:'+id).filter(x=>isImg(x)&&['Паспорт','Гувоҳнома','Бошқа',''].includes(x.kind||'')&&x.side!=='back').slice(0,6);
 function fcRot(img,deg){const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=Math.min(1,1400/Math.max(W0,H0)),w=Math.round(W0*k),h=Math.round(H0*k),sw=deg%180!==0;
  const c=document.createElement('canvas');c.width=sw?h:w;c.height=sw?w:h;const x=c.getContext('2d',{willReadFrequently:true});x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);return c}
 function fcFind(det,c){const out=[],W=c.width,H=c.height;
  const run=(sx,sy,sw,sh)=>{const t=document.createElement('canvas'),k=Math.min(1,640/Math.max(sw,sh));t.width=Math.round(sw*k);t.height=Math.round(sh*k);t.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,t.width,t.height);
   for(const d of (det.detect(t).detections||[])){const b=d.boundingBox,s=(d.categories&&d.categories[0]&&d.categories[0].score)||0,kp=d.keypoints||[];
-   if(kp.length>=4){const ey=(kp[0].y+kp[1].y)/2;if(!(ey<kp[3].y))continue}
-   out.push({x:sx+b.originX/k,y:sy+b.originY/k,w:b.width/k,h:b.height/k,s})}};
+   // юз тик турибдими: кўзлар ёнма-ён, оғиз кўздан пастда (ёнбош ётган юз олинмайди)
+   if(kp.length<4)continue;const P=i=>({x:kp[i].x*t.width,y:kp[i].y*t.height}),e0=P(0),e1=P(1),mo=P(3),dx=Math.abs(e0.x-e1.x),dy=Math.abs(e0.y-e1.y);
+   if(!(dx>4&&dy<.45*dx&&mo.y-(e0.y+e1.y)/2>.4*dx))continue;
+   const bw=b.width/k,bh=b.height/k;if(bw>.8*Math.min(W,H)||bh>.8*Math.min(W,H))continue;
+   out.push({x:sx+b.originX/k,y:sy+b.originY/k,w:bw,h:bh,s})}};
  run(0,0,W,H);const f=.55;for(const ox of[0,1-f])for(const oy of[0,1-f])run(Math.round(W*ox),Math.round(H*oy),Math.round(W*f),Math.round(H*f));
  return out.filter(d=>d.w>=24&&d.h>=24).sort((a,b)=>b.s-a.s)[0]||null}
 function fcCrop(c,d){const OW=360,OH=450,cw=Math.min(c.width,d.w*1.5),ch=Math.min(c.height,cw*OH/OW);let sx=d.x+d.w/2-cw/2,sy=d.y+d.h*.42-ch*.45;
@@ -2289,7 +2292,7 @@ function fcCrop(c,d){const OW=360,OH=450,cw=Math.min(c.width,d.w*1.5),ch=Math.mi
  x.putImageData(I,0,0);return{url:o.toDataURL('image/jpeg',.9),score:sharp*Math.min(1,d.w/140)*(.5+d.s/2)}}
 async function fcDriver(det,id){let best=null;
  for(const doc of fcDocs(id)){let src='';try{src=await window.assetData(doc.asset)}catch{}if(!src)continue;let img;try{img=await stkImg(src)}catch{continue}
-  let got=null;for(const deg of[0,90,270,180]){const c=fcRot(img,deg),d=fcFind(det,c);if(d&&(!got||d.s>got.d.s))got={c,d};if(got&&got.d.s>=.8)break;await new Promise(r=>setTimeout(r,0))}
+  let got=null;for(const deg of[0,90,270,180]){const c=fcRot(img,deg),d=fcFind(det,c);if(d&&(!got||d.s>got.d.s))got={c,d};if(got&&got.d.s>=.9)break;await new Promise(r=>setTimeout(r,0))}
   if(!got)continue;const r=fcCrop(got.c,got.d);if(!best||r.score>best.score)best={...r,from:doc.kind||'Ҳужжат'}}
  return best}
 async function fcStart(){if(FC.busy)return;if(!window.assetData){msg('Ҳужжат расмларини очиб бўлмади. Иловани қайта очинг.');return}
