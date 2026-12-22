@@ -18,6 +18,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
  const W=+process.env.W||390,TH=(process.env.TH||'light,dark').split(',');
  for(const theme of TH){const p=await b.newPage({viewport:{width:W,height:W>600?900:844},deviceScaleFactor:W>600?1:2,colorScheme:theme});
   if(process.env.STK)await p.addInitScript(()=>{window.STK_TEST=true});
+  if(process.env.PAL)await p.addInitScript(v=>{try{localStorage.setItem('rp-pal',v)}catch{}},process.env.PAL);
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
   for(const a of process.argv.slice(2)){let [page,vsel]=a.split(':');let hv='',ds='';if(page.includes('@'))[page,hv]=page.split('@');if(page.includes('#'))[page,ds]=page.split('#');
@@ -33,7 +34,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
      // ўзи «...» билан қисқарадиган ёзув чиқиб кетган ҳисобланмайди
      let ell=false;for(let x=el;x&&x!==box.parentElement;x=x.parentElement){const s=getComputedStyle(x);if((s.textOverflow==='ellipsis'&&s.overflowX!=='visible')||((s.overflowX==='auto'||s.overflowX==='scroll')&&x!==el)){ell=true;break}}if(ell)continue;let hid=false;for(let d=el.closest('details:not([open])');d;d=d.parentElement&&d.parentElement.closest('details:not([open])')){const sm=d.querySelector(':scope>summary');if(!sm||!sm.contains(el)){hid=true;break}}if(hid)continue;let vis=true;for(let x=el.parentElement;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(s.overflowX!=='visible'||s.overflowY!=='visible'){const c=x.getBoundingClientRect();if(t.left>=c.right-1||t.right<=c.left+1||t.top>=c.bottom-1||t.bottom<=c.top+1){vis=false;break}}}if(!vis)continue;const B=b;
      if(t.right>B.right+1.5||t.left<B.left-1.5||t.bottom>B.bottom+1.5)bad.push((box.className||box.tagName).toString().split(' ')[0]+' «'+n.textContent.trim().slice(0,28)+'» +'+Math.round(Math.max(t.right-B.right,B.left-t.left,t.bottom-B.bottom))+'px')}}return[...new Set(bad)]});
-   const nm=`${a.replace(/[:@#]/g,'-')}-${theme}-w${W}${fz!==1?'-fz'+fz:''}`;console.log('OVERFLOW '+nm+' n='+ov.length+(ov.length?'\n  '+ov.slice(0,30).join('\n  '):''));
+   const nm=`${a.replace(/[:@#]/g,'-')}-${theme}-w${W}${fz!==1?'-fz'+fz:''}${process.env.PAL?'-'+process.env.PAL:''}`;console.log('OVERFLOW '+nm+' n='+ov.length+(ov.length?'\n  '+ov.slice(0,30).join('\n  '):''));
    if(process.env.FULLVP){await p.evaluate(()=>{const n=document.querySelector('#nav');if(n)n.style.display='none'});const vw=p.viewportSize(),H=await p.evaluate(()=>document.documentElement.scrollHeight);await p.setViewportSize({width:vw.width,height:Math.min(H,16000)});await p.waitForTimeout(300);await p.screenshot({path:path.join(ROOT,'shots',nm+'.png')});await p.setViewportSize(vw);}
    else await p.screenshot({path:path.join(ROOT,'shots',nm+'.png'),fullPage:true});}
   await p.close();}

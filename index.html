@@ -1046,6 +1046,19 @@ html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-too
 .gp-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gp-sum span{padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
 .gp-list{display:flex;flex-direction:column;gap:8px}.gp-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row span{display:flex;flex-wrap:wrap;gap:6px}.gp-row i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14}
+/* v289 ранг тўпламлари (фақат кундуз) */
+html.authed:root[data-pg][data-theme="light"][data-pal="sea"]{--bg:#EAF1F7;--bg2:#E1EBF3;--card:#fff;--card2:#F2F7FB;--ink:#0B2545;--mut:#4A5B70;--line:#C9D8E6;--sky:#13315C;--rp-accent:#13315C;--rp-deep:#0B2545;--navy:#0B2545;--acc2:#1FB6A6;
+ --rp-panel:radial-gradient(ellipse at 50% 48%,#1FB6A633,transparent 61%),linear-gradient(145deg,#0B2545,#13315C 55%,#0B2545)}
+html.authed:root[data-pg][data-theme="light"][data-pal="clean"]{--bg:#F5F6F8;--bg2:#EEF0F3;--card:#fff;--card2:#F8F9FA;--ink:#111827;--mut:#4B5563;--line:#E5E7EB;--sky:#16A34A;--rp-accent:#16A34A;--rp-deep:#111827;--navy:#111827;--acc2:#15803D;
+ --rp-panel:linear-gradient(145deg,#111827,#1F2937)}
+html.authed[data-theme="light"][data-pal="sea"] #app .fleet .rent{background:#BFF3EC!important;color:#0B2545!important}
+html.authed[data-theme="light"][data-pal="clean"] #app .fleet .rent{background:#DCFCE7!important;color:#14532D!important}
+html.authed[data-theme="light"][data-pal="sea"] #app .fleet .rp-vacant{border-color:#7FA3C4!important}
+html.authed[data-theme="light"][data-pal="clean"] #app .fleet .rp-vacant{border-color:#9CA3AF!important}
+.rp-pals{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.rp-pals small{width:100%;color:var(--mut)}
+.rp-pals button{display:inline-flex;align-items:center;gap:6px}.rp-pals i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.pal-emerald{background:linear-gradient(135deg,#00563F 50%,#EAC366 50%)}.pal-sea{background:linear-gradient(135deg,#0B2545 50%,#1FB6A6 50%)}.pal-clean{background:linear-gradient(135deg,#111827 50%,#22C55E 50%);border:1px solid #ddd}
+.rp-pals button[aria-pressed="true"]{outline:2px solid var(--rp-accent,#00694E);outline-offset:1px}
 </style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -1246,9 +1259,13 @@ function rpTimeline(O,I,start,n){
  }).join('');
  return `<section class="c rp-timeline"><b>${esc(fdt(start))} — ${esc(fdt(dates[n-1]))}</b><p>✓ Тўланган · ◐ Қисман · ! Қарз · Ⅱ Пассив · ○ Дам · ━ Ижара · ◆ Муддат</p><div><table><thead><tr><th>Объект</th>${days}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
+// v289: кундузги ранг тўплами (тун режими ўзгармайди): Зумрад-олтин, Денгиз, Оқ-тоза
+function rpPal(){try{const v=localStorage.getItem('rp-pal');return ['emerald','sea','clean'].includes(v)?v:'emerald'}catch{return 'emerald'}}
+document.documentElement.dataset.pal=rpPal();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rp-pal]');if(!b)return;try{localStorage.setItem('rp-pal',b.dataset.rpPal)}catch{}document.documentElement.dataset.pal=rpPal();render()});
 function rpModes(){
  const current=window.RPTheme?.pref?.()||'auto';
- return '<section class="c rp-modes"><h2>Кўриниш</h2><button type="button" data-layout="toggle">'+(classic?'Янги кўринишга ўтиш':'Аввалги кўринишга ўтиш')+'</button>'+[['light','Кундуз'],['dark','Тун'],['auto','Тизим']].map(([v,l])=>`<button type="button" aria-pressed="${v===current}" data-rp-mode="${v}">${l}</button>`).join('')+`<button type="button" data-rp-quiet="1" aria-pressed="${rpReduce()}" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'disabled':''}>Кам ҳаракат · ${rpReduce()?'ёқилган':'ўчиқ'}</button><small class="rp-motion-info">${matchMedia('(prefers-reduced-motion: reduce)').matches?'Телефон созламаси анимацияларни чеклаган.':rpReduce()?'Ўтишларни кўриш учун «Кам ҳаракат»ни ўчиринг.':'Саҳифа ва карточка анимациялари ёқилган.'}</small></section>`;
+ return '<section class="c rp-modes"><h2>Кўриниш</h2><button type="button" data-layout="toggle">'+(classic?'Янги кўринишга ўтиш':'Аввалги кўринишга ўтиш')+'</button>'+[['light','Кундуз'],['dark','Тун'],['auto','Тизим']].map(([v,l])=>`<button type="button" aria-pressed="${v===current}" data-rp-mode="${v}">${l}</button>`).join('')+`<div class="rp-pals"><small>Кундузги ранг</small>${[['emerald','🌿 Зумрад'],['sea','🌊 Денгиз'],['clean','☀️ Оқ-тоза']].map(([v,l])=>`<button type="button" aria-pressed="${v===rpPal()}" data-rp-pal="${v}"><i class="pal-${v}"></i>${l}</button>`).join('')}</div><button type="button" data-rp-quiet="1" aria-pressed="${rpReduce()}" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'disabled':''}>Кам ҳаракат · ${rpReduce()?'ёқилган':'ўчиқ'}</button><small class="rp-motion-info">${matchMedia('(prefers-reduced-motion: reduce)').matches?'Телефон созламаси анимацияларни чеклаган.':rpReduce()?'Ўтишларни кўриш учун «Кам ҳаракат»ни ўчиринг.':'Саҳифа ва карточка анимациялари ёқилган.'}</small></section>`;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('button');if(!b||b.disabled)return;
