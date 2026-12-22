@@ -17,7 +17,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
     D.ops.pd2={kind:'in',type:'Ижара',method:'Карта',rental:rid,vehicle:r.vehicle,date:d1,amount:Math.round(dl*1.5),note:''}}
    page='money';ledger=true;render();window.scrollTo(0,0);return [...document.querySelectorAll('#app *')].filter(e=>e.children.length===0&&/📅 Ёпди/.test(e.textContent)).length},[DATA,theme]);
   await p.waitForTimeout(1200);n=await p.evaluate(()=>[...document.querySelectorAll('#app *')].filter(e=>e.children.length===0&&/📅 Ёпди/.test(e.textContent)).length);
-  const el=await p.$('text=/📅 Ёпди/');if(el){await el.scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollBy(0,-260))}
+  const el=await p.$('text=/📅 Ёпди/');if(el){await el.scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollBy(0,-120));const d=await p.$('details.pay-row:has-text("📅 Ёпди")');if(d)await d.evaluate(x=>x.open=true)}
   await p.waitForTimeout(300);
   await p.screenshot({path:path.join(ROOT,'shots',`paydays-${theme}-w393.png`)});console.log('PAYDAYS',theme,'rows with Ёпди:',n);await p.close()}
  await b.close();srv.close()})();
