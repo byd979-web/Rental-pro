@@ -188,13 +188,32 @@ ok(j.people.every((p) => p.key) && T.rp_mcp_keys.filter((x) => !x.revoked).lengt
 ok(j.people.every((p) => p.key.link && p.key.link.startsWith(BASE + '/u/rpk_')) && new Set(j.people.map((p) => p.key.link)).size === 4, '4 кишининг ҳар бирида ўз ҳаволаси, ҳаммаси ҳар хил');
 for (const p of j.people) { const x = await json(await viaLink(p.key.link, 'initialize')); ok(x?.result?.instructions?.includes(p.name), 'ҳавола ишлайди: ' + p.name); }
 
-// 7) Пул ҳисоби v3 билан бир хил
+// 7) Депозитдан ташқари ҳисоблар v3 билан бир хил. Тошкентда 22 декабрь.
 if (v3) {
   T.rp_mcp_keys.push({ id: 99, name: 'Тест', key_hash: await sha('CMP-KEY'), can_write: true, can_edit: true, revoked: false, tg_id: null });
+  const now = Date.now;
+  Date.now = () => Date.parse('2026-12-21T23:36:21Z');
   for (const [n, a] of [['get_summary', {}], ['get_summary', { from: '2026-11-01', to: '2026-12-31' }], ['list_debts', {}], ['list_vehicles', {}], ['investor_balance', {}], ['list_operations', { limit: 10 }]]) {
     const x = await tool(v3, 'CMP-KEY', n, a), y = await tool(v4, 'CMP-KEY', n, a);
+    if (n === 'list_debts') {
+      // 22 × 250000 − 2000000. v3 also deducted the 999 deposit.
+      const car = result => result.royxat.find(row => row.tur === 'авто');
+      ok(car(x).qarz === 3499001 && car(y).qarz === 3500000 && y.jami === x.jami + 999, 'депозит авто қарзини камайтирмайди');
+      const deposit = T.rp_docs.find(row => row.id === 'o5');
+      const previous = deposit.data;
+      try {
+        deposit.data = {...previous, rental: ''};
+        const baseline = await tool(v3, 'CMP-KEY', n, a);
+        const current = await tool(v4, 'CMP-KEY', n, a);
+        ok(JSON.stringify(baseline) === JSON.stringify(current) && JSON.stringify(current) === JSON.stringify(y), 'депозитсиз барча қарзлар v3 билан тенг');
+        deposit.data = {...previous, kind: 'out', type: 'Ремонт'};
+        ok(JSON.stringify(await tool(v4, 'CMP-KEY', n, a)) === JSON.stringify(y), 'харажат ҳам қарзни ёпмайди');
+      } finally { deposit.data = previous; }
+      continue;
+    }
     ok(JSON.stringify(x) === JSON.stringify(y) && !x.err, 'пул ҳисоби ўзгармади: ' + n + ' ' + JSON.stringify(a));
   }
+  Date.now = now;
 } else ok(false, 'v3 нусхаси топилмади');
 
 console.log(fails ? `\n${fails} та хато` : '\nҲаммаси ўтди');

@@ -1,3 +1,4 @@
+require('./rental-finance.cjs');
 // React 2-босқич: янги ҳисоблар (web/src/calc.ts → RPR.calc) эски формулалар билан бир хил чиқадими.
 // Фақат синов маълумоти: tests/fixture.js ва тасодифий ўйлаб топилган ижаралар (ҳақиқий мижоз йўқ).
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');

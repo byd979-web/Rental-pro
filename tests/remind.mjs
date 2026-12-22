@@ -22,7 +22,9 @@ const R = { properties: {}, contracts: {}, drivers: { d1: { name: "Ҳасан" }
     r3: { driver: "d3", vehicle: "v3", daily: 300000, from: "2026-11-01", end: "2026-12-01", offDates: [] } },
   ops: { p1: { rental: "r1", amount: 600000 }, p2: { rental: "r2", amount: 800000 } } };
 ok(rtotal(R.rentals.r1, T) === 1500000, "кунлик ҳисоб иловадагидек (5 кун)");
+ok(rtotal({from:'2026-12-01',daily:100000,offDays:2},'2026-12-29')===2800000,'29-кун дам олиш');
 const L = drvList(R, T);
+ok(drvList({...R,ops:{...R.ops,dep:{kind:'in',type:'Депозит',amount:900000,rental:'r1'},cost:{kind:'out',amount:300000,rental:'r1'}}},T)[0]?.debt===900000,'депозит ва харажат эслатмада қарзни ёпмайди');
 ok(L.length === 1 && L[0].name === "Ҳасан" && L[0].debt === 900000 && L[0].days === 3, "2 кундан кўп тўламаган битта ҳайдовчи " + JSON.stringify(L));
 ok(!L.some((x) => x.name === "Ҳусан" || x.name === "Эски"), "1 кунлик қарз ва ёпилган ижара кирмайди");
 const dt = drvText(R, T); ok(/Ҳасан/.test(dt) && /01A111AA/.test(dt) && /3 кунлик қарз/.test(dt) && /900\s000/.test(dt), "хабар матни");

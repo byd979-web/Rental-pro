@@ -33,6 +33,8 @@ function gen(seed) {
     const oc = rnd(); if (oc < 0.3) r.offDates = Array.from({ length: Math.floor(rnd() * 6) }, () => day(from, Math.floor(rnd() * 60))).sort(); else if (oc < 0.5) r.offDays = pick(['', 0, 1, 2, 3, 4]);
     if (rnd() < 0.1) { r.daily = 0; r.total = pick([1000000, 5000000]); r.to = day(from, 30); delete r.end; }
     D.rentals[id] = r;
+    D.ops['dep'+i] = { kind:'in', type:'Депозит', rental:id, amount:12345, date:from };
+    D.ops['cost'+i] = { kind:'out', type:'Ремонт', rental:id, amount:10000, date:from };
     for (let j = 0; j < Math.floor(rnd() * 8); j++) D.ops['to' + (k++)] = { kind: 'in', type: 'Автомобиль ижараси', rental: id, vehicle: r.vehicle, amount: pick([300000, 350000, 1000000]), date: day(from, j * 7) };
     if (rnd() < 0.5) D.permits['tp' + i] = { kind: pick(['proxy', 'liab']), vehicle: r.vehicle, driver: r.driver, until: day(TODAY, 1 + Math.floor(rnd() * 40)) };
   }
@@ -41,7 +43,7 @@ function gen(seed) {
 // Иловадаги формулалар (index.html дан айнан олинади)
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const grab = (re) => { const m = html.match(re); if (!m) throw new Error('index.html: топилмади ' + re); return m[0]; };
-const appSrc = [/const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
+const appSrc = [/const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
 let pdfData = null;
 globalThis.__stub = {
   fetchFonts: async () => ({ r: new Uint8Array(), b: new Uint8Array() }),
@@ -63,7 +65,7 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
   if (!pdfData) continue;
   // 1) қарз: иловадаги rtotal − тўловлар
   const ctx = { today: TODAY, Math, Date, Set, Array, String, Number }; vm.createContext(ctx); vm.runInContext(appSrc + '\nthis.rtotal=rtotal;this.ropen=ropen;', ctx);
-  const want = []; for (const [id, r] of Object.entries(DATA.rentals)) { const paid = Object.values(DATA.ops).filter((o) => o.rental === id).reduce((s, o) => s + o.amount, 0); const x = Math.max(0, ctx.rtotal(r) - paid); if (x > 0) want.push(x); n++; }
+  const want = []; for (const [id, r] of Object.entries(DATA.rentals)) { const paid = Object.values(DATA.ops).filter((o) => o.rental === id && o.kind !== 'out' && o.type !== 'Депозит').reduce((s, o) => s + o.amount, 0); const x = Math.max(0, ctx.rtotal(r) - paid); if (x > 0) want.push(x); n++; }
   const got = pdfData.debts.map((d) => d.amt);
   ok(JSON.stringify(want.sort((a, b) => a - b)) === JSON.stringify(got.sort((a, b) => a - b)), 'тасодифий ' + seed + ': қарз иловадан фарқ қилади ' + want.reduce((s, x) => s + x, 0) + ' ≠ ' + got.reduce((s, x) => s + x, 0));
   // 2-3) муддатлар
