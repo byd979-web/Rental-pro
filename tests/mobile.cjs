@@ -88,7 +88,7 @@ const root=path.resolve(__dirname,'..');
  assert(await p.evaluate(()=>!rpReduce()));
  await view('vehicles','light');
  await p.locator('.fleet .rp-open').first().click({timeout:3000});
- await p.waitForFunction(()=>document.querySelector('.cv-hero .cv-img')?.getAnimations().some(a=>a.effect.getTiming().duration===390),null,{timeout:3000});
+ await p.waitForFunction(()=>document.querySelector('.cv-hero')?.getAnimations().some(a=>a.effect.getTiming().duration===410),null,{timeout:3000});
  await p.emulateMedia({reducedMotion:'reduce'});
  assert(await p.evaluate(()=>rpReduce()));
  assert.deepEqual(errors,[]);

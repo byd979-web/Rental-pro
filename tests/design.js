@@ -19,6 +19,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     let op=false;if(cl.n){const id=await p.evaluate(()=>document.querySelector('#app [data-vopen2]').dataset.vopen2);await p.click('#app [data-vopen2]');await p.waitForTimeout(150);op=await p.evaluate(i=>vsel===i,id)}
     ok(bx.w>40&&bx.h>=60&&bx.lab===''&&cl.pg==='carlist'&&cl.n===cl.v&&op,W+': бош саҳифадаги машина расмини босса ҳамма машиналар рўйхати очилади, машинани босса карточкаси; расмда ёзув йўқ');
     await go('home')}else ok(false,W+': бош саҳифада машина расми тугмаси йўқ')}
+  // Measure the settled avatar, not its transformed size during the page entrance.
+  await p.evaluate(()=>Promise.allSettled(document.querySelector('#app').getAnimations().filter(a=>['pgR','pgL'].includes(a.animationName)).map(a=>a.finished)));
   ok(await p.evaluate(()=>{const a=document.querySelector('.hm-head .hm-ma');return !!a&&a.getBoundingClientRect().width>=58}),W+': бош саҳифадаги профиль расми каттароқ');
   ok(await p.evaluate(()=>!/Тошкент/.test(document.querySelector('.hm-head').textContent)),W+': бош саҳифа тепасида «Тошкент» йўқ');
   // Профиль расми Telegram'дан: тугма босилса сервер чақирилади ва профиль қайта юкланади
