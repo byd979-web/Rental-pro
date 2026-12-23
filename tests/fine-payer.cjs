@@ -58,7 +58,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  ok(b.fu===0&&b.bal===b0.bal+220000&&/ҳайдовчи ўзи тўлаган/.test(s.txt),'ҳайдовчи қарз эмас');
 
  await pick('owner','f1');s=await st();ok(/Баҳодир Намунов шу сумма сиздан қарз бўлади/.test(s.txt),'«Мен тўладим»: ким қарз бўлиши олдиндан кўринади');
- if(SHOTS){await p.locator('.fn-box').scrollIntoViewIfNeeded();await p.screenshot({path:SHOTS+'/2-men-toladim.png'})}
+ if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');document.querySelector('.fn-box').scrollIntoView({block:'center'})});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/2-men-toladim.png'})}
  await okb();s=await st();b=await bal(1);
  ok(s.f.f1.payer==='owner'&&s.f.f1.paidAmount===220000&&b.fo===220000&&b.fu===220000&&b.bal===b1.bal,'биз тўладик: тўланган 220 000 ҳайдовчида қарз бўлиб қолди');
  const ex=Object.values(s.o).filter(o=>o.fine==='f1');ok(ex.length===1&&ex[0].kind==='out'&&ex[0].amount===220000&&ex[0].type==='Жарима','харажат бир марта ёзилди');
@@ -68,7 +68,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  ok(b.fo===120000&&b.paid===b1.paid&&s.car===s0.car,'қисман қайтарди: 120 000 қолди, ижара тўлови ва машина тушуми ўзгармади');
  ok(await p.evaluate(()=>{const o=Object.values(D.ops).find(o=>o.fine==='f1'&&o.kind==='in');return !o.rental&&cashData(today,today).all.ops.some(x=>x.fine==='f1')}),'қайтарилган пул кассада бор, ижарага боғланмаган');
  await click('[data-fundo="f1"]');await click('[data-fundo="f1"]');s=await st();ok(s.f.f1.payer==='owner'&&/қайтарган пул ёзувини бекор/.test(await p.evaluate(()=>document.querySelector("#flt").textContent)),'пул қайтарилган бўлса, белги шунчаки ўчирилмайди');
- if(SHOTS){await p.evaluate(()=>{scrollTo(0,0)});await p.screenshot({path:SHOTS+'/3-qarz.png'})}
+ if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');D.fines.f4.void=true;render();scrollTo(0,150)});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/3-qarz.png'});await p.evaluate(()=>{D.fines.f4.void=false;render()})}
  await pick('back','f1');await okb();b=await bal(1);s=await st();ok(b.fo===0&&b.bal===b1.bal+220000&&/биз тўлаганмиз, пули қайтган/.test(s.txt),'қолгани қайтди: жарима қарзи ёпилди');
 
  // эски «тўланган» жарима: белгиланса қарз чиқади, харажат такрор ёзилмайди; хато бўлса орқага
@@ -93,8 +93,8 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  const c=await p.evaluate(()=>{const d={...D.drivers.d4,id:'d4'},e=carEcon({...D.vehicles.c1,id:'c1'}),r={...D.rentals.r4,id:'r4',from:calAdd(today,-20)};return{h:balCard(d),dep:depCalc(r).fu,debt:e.debt,paid:rentalPayments('r1').reduce((a,o)=>a+o.amount,0),rt:rtotal({...D.rentals.r1,id:'r1'})}});
  ok(/Жарима учун қарзи/.test(c.h)&&/308.000/.test(c.h)&&c.dep===308000,'карточкада алоҳида қатор, депозит ҳисобида ҳам бор');
  ok(c.debt===Math.max(0,c.rt-c.paid),'жарима пули машинанинг ижара қарзини камайтирмайди');
- await p.evaluate(()=>{page='drivers';dsel='d4';render()});const t=await p.evaluate(()=>document.querySelector('#app').innerText);ok(/Жарима учун қарзи/.test(t),'ҳайдовчи саҳифасида кўринади');
- if(SHOTS){await p.evaluate(()=>{const h=[...document.querySelectorAll('.balc')].pop();if(h)h.scrollIntoView({block:'center'})});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/4-haydovchi.png'})}
+ await p.evaluate(()=>{page='drivers';dsel='d4';render()});const t=await p.evaluate(()=>document.querySelector('#app').innerText);ok(/Жарима қарзи: 308.000 сўм/.test(t)&&/Штраф 308.000/.test(t),'ҳайдовчи саҳифасида кўринади');
+ if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');scrollTo(0,0)});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/4-haydovchi.png'})}
  for(const w of [320,360,430]){await p.setViewportSize({width:w,height:844});await p.evaluate(()=>{dsel='';page='fines';FPAY={k:'owner',id:'f2'};render()});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.fn-b button')].every(b=>b.getBoundingClientRect().height>=43)),w+' px: сиғади, тугмалар катта')}
  assert.deepEqual(errors,[]);console.log('Ҳаммаси ўтди');
  }finally{await browser.close()}

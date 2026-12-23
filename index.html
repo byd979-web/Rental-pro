@@ -2995,7 +2995,7 @@ const dphoto=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isIm
 // v244: ҳайдовчи расмини алмаштириш тугмалари «Ҳужжатлар» бўлимида
 const dphUp=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<div class="dph-up"><b>👤 Ҳайдовчи расми</b><div class="carbtn">${upBtn('d:'+id,ph?'🖼 Алмаштириш':'🖼 Юклаш','Фото')}</div></div>`};
 // v244: тепадаги блокда муддатли ҳужжатлар, ҳар бирида «N кун қолди»
-const dhDocs=id=>{const bl=drvBlack({...D.drivers[id],id}),a=[...fineChips('d',id)].slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n);return a.length||bl?`<div class="rm-chips dh-docs">${bl?'<span class="rm-chip r">⛔ Қора рўйхат</span>':''}${a.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.fine?x.t:x.n<0?'ўтди · '+(-x.n)+' кун':x.n===0?'бугун тугайди':x.n+' кун қолди')}</span>`).join('')}</div>`:''};
+const dhDocs=id=>{const bl=drvBlack({...D.drivers[id],id}),a=[...fineChips('d',id)].slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n),fo=drvBal({...D.drivers[id],id}).fo;return a.length||bl||fo?`<div class="rm-chips dh-docs">${fo?'<button type="button" class="rm-chip r" data-p="fines">🚓 Жарима қарзи: '+num(fo)+' сўм · сиз тўлагансиз</button>':''}${bl?'<span class="rm-chip r">⛔ Қора рўйхат</span>':''}${a.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.fine?x.t:x.n<0?'ўтди · '+(-x.n)+' кун':x.n===0?'бугун тугайди':x.n+' кун қолди')}</span>`).join('')}</div>`:''};
 const fileList=link=>list('documents').filter(d=>!d.void&&d.link===link&&/^[\w-]+$/.test(d.asset)).sort((a,b)=>(b.ts||0)-(a.ts||0));
 const thumb=d=>/\.(jpe?g|png|webp)$/i.test(d.name)?`<img src="${B(d.asset)}" alt="" class="th">`:`<span class="th pdf">PDF</span>`;
 const VKINDS=[['Техпаспорт','Техпаспорт (PDF/расм)'],['Суғурта','Суғурта (PDF/расм)'],['Лицензия','Лицензия (PDF/расм)'],['Ишончнома','Ишончнома (PDF/расм)'],['Бошқа','Бошқа ҳужжат']];
@@ -4207,7 +4207,7 @@ const fineExp=(x,a,d)=>ops().find(o=>o.kind==='out'&&!o.fine&&o.vehicle===x.vehi
 let FPAY=null;
 function finePayBox(x){
  const k=FPAY.k,back=k==='back',own=k==='owner',who=fineWho(x),d=x.paid&&!back?x.paidDate||today:today,a=back?fineOwe(x):x.paid?fineCost(x):fineNow(x,d).pay,old=own&&!x.paid?fineExp(x,a,d):null;
- return `<div class="qp-ask fn-box" data-fbox="${esc(x.id)}" role="status"><b>${back?'💵 Ҳайдовчи жарима пулини қайтарди':own?'💳 Биз тўладик':'👤 Ҳайдовчи ўзи тўлади'}</b><span>${esc(who||'Ҳайдовчи топилмади')} · ${esc(vname(x.vehicle))}</span>`+
+ return `<div class="qp-ask fn-box" data-fbox="${esc(x.id)}" role="status"><b>${back?'💵 Ҳайдовчи жарима пулини қайтарди':own?'💳 Мен тўладим':'👤 Ҳайдовчи ўзи тўлади'}</b><span>${esc(who||'Ҳайдовчи топилмади')} · ${esc(vname(x.vehicle))}</span>`+
   `<label>${back?'Қайтарган суммаси':'Тўланган сумма'} (сўм)<input type="number" name="amount" min="1" step="1" inputmode="numeric" value="${a}"></label><label>Сана<input type="date" name="date" max="${today}" value="${esc(d)}"${back?'':` data-fpd="${esc(x.id)}"`}></label>`+
   (back||own?`<label>Усули<select name="method">${methods.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>`:'')+
   (own?`<label class="fn-ck"><input type="checkbox" name="exp"${x.paid||old?'':' checked'}> Харажатга ҳам ёзилсин</label>${old?`<span class="y">Шу чиқим аввал ёзилган: ${num(old.amount)} сўм, ${esc(fdt(old.date))}. Икки марта ёзилмаслиги учун белги олинди.</span>`:x.paid?'<span class="y">Бу жарима аввал «тўланган» қилинган. Чиқими ёзилмаган бўлсагина белгиланг.</span>':''}`:'')+
