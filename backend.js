@@ -87,7 +87,13 @@
     doc:id=>({set:async v=>{
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
       const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
-      if(error)throw error;if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
+      if(error)throw error;if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)},
+      // Фақат янги ёзув. Рақам банд бўлса (бошқа телефон ёки қайта уриниш) устидан ёзмайди: PK (user_id,coll,id) буни базанинг ўзида тўсади.
+      create:async v=>{
+        if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
+        const{error}=await sb.from('rp_docs').insert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()});
+        if(error){if(error.code==='23505'){loadColl(c).then(()=>emit(c)).catch(()=>{});throw Object.assign(new Error('exists'),{exists:true})}throw error}
+        if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
     onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);if(!cache[c]){try{const s=localStorage.getItem(snapKey(c));if(s){cache[c]=JSON.parse(s);emit(c)}}catch{}}loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
   }}};
 

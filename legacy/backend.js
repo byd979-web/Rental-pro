@@ -1,6 +1,6 @@
 (() => {
   const C = window.RP_CONFIG || {}, tg = window.Telegram && window.Telegram.WebApp, inTG = !!(tg && tg.initData);
-  let sb = null, uid = null, ro = false, doneFn, chan = null;
+  let sb = null, uid = null, ro = true, doneFn, chan = null;
   const ready = new Promise((r) => doneFn = r);
   const cache = {}, subs = {}, BL = {}, BP = {};
   let rt = 0;
@@ -18,14 +18,14 @@
     const rk = "rp-ro-" + session.user.id;
     const cw = localStorage.getItem(wk);
     if (cw) uid = cw;
-    ro = localStorage.getItem(rk) === "1";
+    ro = true;
     const [w, r] = await Promise.allSettled([sb.rpc("rp_ws"), sb.rpc("rp_ro")]);
     if (w.status === "fulfilled" && w.value.data) {
       uid = w.value.data;
       localStorage.setItem(wk, uid);
     }
-    if (r.status === "fulfilled" && !r.value.error) {
-      ro = !!r.value.data;
+    if (w.status === "fulfilled" && !w.value.error && w.value.data && r.status === "fulfilled" && !r.value.error && typeof r.value.data === "boolean") {
+      ro = r.value.data;
       localStorage.setItem(rk, ro ? "1" : "0");
     }
     if (ro) document.documentElement.classList.add("ro");
@@ -80,7 +80,7 @@
       try {
         tg.ready();
         tg.expand();
-        tg.setHeaderColor && tg.setHeaderColor(tg.colorScheme === "dark" ? "#0c1322" : "#f4f6fa");
+        tg.setHeaderColor && tg.setHeaderColor(tg.colorScheme === "dark" ? "#191D20" : "#F2F3F5");
       } catch (e) {
       }
       const tid = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
@@ -119,28 +119,41 @@
       }
     });
   }
-  async function loadCollNet(c) {
+  async function loadCollNet(c, delta) {
     let all = [], from = 0;
     for (; ; ) {
-      const { data, error } = await sb.from("rp_docs").select("id,data").eq("coll", c).range(from, from + 999);
+      const { data, error } = await sb.from("rp_docs").select("id,data").eq("coll", c).order("id").range(from, from + 999);
       if (error) throw error;
       all = all.concat(data);
       if (data.length < 1e3) break;
       from += 1e3;
     }
     cache[c] = Object.fromEntries(all.map((r) => [r.id, r.data]));
+    Object.assign(cache[c], delta);
   }
   const snapKey = (c) => "rp-snap-" + uid + "-" + c, H = document.documentElement;
-  async function loadColl(c) {
+  const loading = /* @__PURE__ */ new Map(), stale = /* @__PURE__ */ new Set();
+  function loadColl(c) {
+    if (loading.has(c)) return loading.get(c).promise;
+    const job = { delta: /* @__PURE__ */ Object.create(null) };
+    loading.set(c, job);
+    job.promise = refresh(c, job.delta).finally(() => loading.delete(c));
+    return job.promise;
+  }
+  async function refresh(c, delta) {
     try {
-      await loadCollNet(c);
+      await loadCollNet(c, delta);
+      stale.delete(c);
       try {
         localStorage.setItem(snapKey(c), JSON.stringify(cache[c]));
       } catch (e) {
       }
       ;
-      H.classList.remove("offline");
+      if (!stale.size) H.classList.remove("offline");
     } catch (e) {
+      stale.add(c);
+      H.classList.add("offline");
+      if (cache[c]) return;
       let s = null;
       try {
         s = localStorage.getItem(snapKey(c));
@@ -155,7 +168,6 @@
     }
   }
   addEventListener("online", () => {
-    H.classList.remove("offline");
     if (uid) Object.keys(subs).forEach((c) => loadColl(c).then(() => emit(c)).catch(() => {
     }));
   });
@@ -164,7 +176,9 @@
     if (chan) return;
     chan = sb.channel("rp-" + uid).on("postgres_changes", { event: "*", schema: "public", table: "rp_docs", filter: "user_id=eq." + uid }, (p) => {
       const r = p.new && p.new.coll ? p.new : null;
-      if (!r || !cache[r.coll]) return;
+      if (!r) return;
+      if (loading.has(r.coll)) loading.get(r.coll).delta[r.id] = r.data;
+      if (!cache[r.coll]) return;
       cache[r.coll][r.id] = r.data;
       emit(r.coll);
     }).subscribe();
@@ -176,13 +190,32 @@
   const db = { collection: (p) => {
     const c = collOf(p);
     return {
-      doc: (id) => ({ set: async (v) => {
-        if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
-        const { error } = await sb.from("rp_docs").upsert({ user_id: uid, coll: c, id, data: v, updated_at: (/* @__PURE__ */ new Date()).toISOString() }, { onConflict: "user_id,coll,id" });
-        if (error) throw error;
-        (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
-        emit(c);
-      } }),
+      doc: (id) => ({
+        set: async (v) => {
+          if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+          const { error } = await sb.from("rp_docs").upsert({ user_id: uid, coll: c, id, data: v, updated_at: (/* @__PURE__ */ new Date()).toISOString() }, { onConflict: "user_id,coll,id" });
+          if (error) throw error;
+          if (loading.has(c)) loading.get(c).delta[id] = v;
+          (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
+          emit(c);
+        },
+        // Фақат янги ёзув. Рақам банд бўлса (бошқа телефон ёки қайта уриниш) устидан ёзмайди: PK (user_id,coll,id) буни базанинг ўзида тўсади.
+        create: async (v) => {
+          if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+          const { error } = await sb.from("rp_docs").insert({ user_id: uid, coll: c, id, data: v, updated_at: (/* @__PURE__ */ new Date()).toISOString() });
+          if (error) {
+            if (error.code === "23505") {
+              loadColl(c).then(() => emit(c)).catch(() => {
+              });
+              throw Object.assign(new Error("exists"), { exists: true });
+            }
+            throw error;
+          }
+          if (loading.has(c)) loading.get(c).delta[id] = v;
+          (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
+          emit(c);
+        }
+      }),
       onSnapshot: (f, err) => {
         (subs[c] = subs[c] || []).push(f);
         if (!cache[c]) {
@@ -207,8 +240,13 @@
     };
   } };
   const assets = { upload: async (blob) => {
+    if (ro) throw new Error("\u0424\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+    if (!(blob == null ? void 0 : blob.size) || blob.size > 15728640) throw new Error("\u0424\u0430\u0439\u043B \u04B3\u0430\u0436\u043C\u0438 \u043C\u043E\u0441 \u044D\u043C\u0430\u0441.");
+    const head = Array.from(new Uint8Array(await blob.slice(0, 12).arrayBuffer()), (x) => x.toString(16).padStart(2, "0")).join("");
+    const type = head.startsWith("25504446") ? "application/pdf" : head.startsWith("89504e470d0a1a0a") ? "image/png" : head.startsWith("ffd8ff") ? "image/jpeg" : /^52494646.{8}57454250/.test(head) ? "image/webp" : "";
+    if (!type) throw new Error("PDF, JPG, PNG \u0451\u043A\u0438 WEBP \u043A\u0435\u0440\u0430\u043A.");
     const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "");
-    const { error } = await sb.storage.from("rp-files").upload(uid + "/" + id, blob, { contentType: blob.type || "application/octet-stream", upsert: false });
+    const { error } = await sb.storage.from("rp-files").upload(uid + "/" + id, blob, { contentType: type, upsert: false });
     if (error) throw error;
     return { id };
   } };

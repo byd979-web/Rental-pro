@@ -809,6 +809,13 @@ function parseAll(t: string) {
   return { fine, sig, pol, veh };
 }
 
+// Тўлов чеки (PDF, файл ёки расм): ҳужжат деб сақланмайди, пул ботига ўтади. У ерда тўлиқ текширилади (isPayDoc).
+function looksPay(t: string): boolean {
+  if (/<<<|паспорт|pasport|passport|гувоҳнома|guvohnoma|полис|polis|постановлени|jarima|жарима/i.test(t)) return false;
+  return /\d[\d\s.,]*\s?(сум|сўм|so['’‘ʻ`]?m|uzs)/i.test(t) && /успешн|muvaffaqiyat|выполнен|оплачен|исполнен|тўланди|to['’‘ʻ`]?landi|o['’‘ʻ`]?tkazildi/i.test(t)
+    && /перевод|perevod|плат[её]ж|тўлов|to['’‘ʻ`]?lov|o['’‘ʻ`]?tkazma|квитанц|транзакц|tranzaksiya|получател|qabul qiluvchi/i.test(t);
+}
+
 Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); return r; }));
 async function handle(req: Request): Promise<Response> {
   try {
@@ -919,13 +926,14 @@ async function handle(req: Request): Promise<Response> {
             await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Бу жарима расми, лекин Telegram уни сиқиб хира қилган, аниқ ўқиб бўлмади. Иловага ёзилмади.\nШу скриншотни «Файл» қилиб юборинг, шунда аниқ ўқилади." });
             return new Response("ok");
           }
-          if (uid && !m.caption && await attachToCar(uid, m.chat.id, "", compact, "Ҳужжат", orig, mime)) return new Response("ok");
+          const pay = !SENDER.getStore()?.group && looksPay(both);
+          if (uid && !pay && !m.caption && await attachToCar(uid, m.chat.id, "", compact, "Ҳужжат", orig, mime)) return new Response("ok");
           if (uid && SENDER.getStore()?.group) {
             if (await groupAttach(uid, m.chat.id, String(m.caption || ""), orig, mime)) return new Response("ok");
             await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: "⚠️ Ҳужжат сақланмади: қайси машинага тегишли эканини билмадим.\nИзоҳга давлат рақамини (масалан, 188) ёзиб қайта ташланг ёки машинанинг мавзусига ташланг." });
             return new Response("ok");
           }
-          if (uid && isPdf) {
+          if (uid && isPdf && !pay) {
             await tg("sendMessage", { chat_id: m.chat.id, text: tooBig ? "⚠️ PDF 1 МБ дан катта, ўқиб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг." : "⚠️ PDF дан ҳужжат тури ва авто рақамини аниқлаб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг.\n\nЎқилган матн: " + (String(text || "").replace(/\s+/g, " ").slice(0, 300) || "бўш") });
             return new Response("ok");
           }

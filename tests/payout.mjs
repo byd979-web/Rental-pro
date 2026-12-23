@@ -1,0 +1,171 @@
+// Инвесторга берилган пул чеки (v295): расм, скриншот, PDF, такрор, нотўғри инвестор, сақлашда хато ва қайта уриниш.
+// Ботнинг ҳақиқий коди сохта база, сохта Telegram ва сохта OCR билан ишлайди. Ҳамма исм, рақам ва чек ўйлаб топилган.
+// Ишга тушириш: node tests/payout.mjs
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
+globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) };
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
+let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
+function build(name, tail = '') {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rprc-')), fn = path.join(root, 'supabase', 'functions', name);
+  let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
+    .replace(/^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m, (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '')) + tail;
+  for (const f of ['parse.js', 'qa.js']) src = src.replace(`"./${f}"`, JSON.stringify(pathToFileURL(path.join(fn, f)).href));
+  fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
+  execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
+  return pathToFileURL(path.join(tmp, 'bot.js')).href;
+}
+const OWNER = '1000', DRV = '5000', OUID = 'u-owner';
+const iso = (n) => new Date(Date.now() + 5 * 36e5 - n * 864e5).toISOString().slice(0, 10), dm = (d) => d.split('-').reverse().join('.');
+const T = {}; let nid = 1, files = {}, ocr = {}, ocrCalls = 0;
+function reset() {
+  Object.assign(T, {
+    rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }], rp_config: [{ key: 'webhook_secret', value: 'S' }],
+    rp_tenant_chats: [{ user_id: OUID, phone9: '901112233', chat_id: +DRV }], rp_receipts: [],
+    rp_docs: [
+      { user_id: OUID, coll: 'drivers', id: 'd1', data: { name: 'Sinov Haydovchi', phone: '+998 90 111 22 33' } },
+      { user_id: OUID, coll: 'vehicles', id: 'v1', data: { plate: '01X000XX', name: 'Test Car' } },
+      { user_id: OUID, coll: 'rentals', id: 'r1', data: { vehicle: 'v1', driver: 'd1', tenant: 'Sinov Haydovchi', from: iso(4), daily: 100000, offDays: 0 } },
+    ],
+  });
+}
+const doc = (coll, id, data) => T.rp_docs.push({ user_id: OUID, coll, id, data });
+function q(t) {
+  const f = []; let mode = 'select', lim = 0, val;
+  const rows = () => { const x = (T[t] ||= []).filter((r) => f.every((g) => g(r))); return lim ? x.slice(0, lim) : x; };
+  const run = () => {
+    if (t === 'rp_docs' && mode === 'insert') { if (docFail > 0) { docFail--; return { data: null, error: { message: 'connection lost' } }; } if (T[t].some((r) => r.coll === val.coll && r.id === val.id)) return { data: null, error: { code: '23505', message: 'duplicate key' } }; T[t].push(val); return { data: [val], error: null }; }
+    if (t === 'rp_receipts' && mode === 'update' && val.status === 'approved' && recFail > 0) { recFail--; return { data: null, error: { message: 'connection lost' } }; }
+    if (mode === 'insert') { if (t === 'rp_receipts' && T[t].some((r) => r.tg_unique && r.tg_unique === val.tg_unique)) return { data: null, error: { message: 'duplicate' } }; const r = { ...(t === 'rp_receipts' ? { status: 'pending' } : {}), id: 'rc' + String(nid++).padStart(6, '0') + '-x', created_at: new Date().toISOString(), ...val }; (T[t] ||= []).push(r); return { data: [r], error: null }; }
+    const d = rows();
+    if (mode === 'update') d.forEach((r) => Object.assign(r, val));
+    return { data: d, error: null, count: d.length };
+  };
+  const one = () => { const r = run(); return Promise.resolve({ ...r, data: r.data ? r.data[0] || null : null }); };
+  const b = {
+    select: () => b, order: () => b, range: () => b, limit(n) { lim = n; return b; },
+    eq(k, v) { f.push((r) => String(r[k]) === String(v)); return b; }, in(k, v) { f.push((r) => v.includes(r[k])); return b; }, gte(k, v) { f.push((r) => r[k] >= v); return b; },
+    contains(k, v) { f.push((r) => Object.entries(v).every(([a, c]) => r[k]?.[a] === c)); return b; },
+    insert(v) { mode = 'insert'; val = v; return b; }, update(v) { mode = 'update'; val = v; return b; },
+    upsert(x) { const i = (T[t] ||= []).findIndex((y) => t === 'rp_config' ? y.key === x.key : y.id === x.id && y.coll === x.coll); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push(x); return Promise.resolve({ error: null }); },
+    single: one, maybeSingle: one, then: (a, c) => Promise.resolve(run()).then(a, c),
+  };
+  return b;
+}
+// Базадаги функцияларнинг қисқа нусхаси: шартлари supabase/sql/2026-12-23-investor-payout.sql билан бир хил (ҳақиқий SQL tests/payout-sql.sh да синалади).
+let rpcFail = 0, failNoted = 0, noSql = process.argv[2] === 'nosql', docFail = 0, recFail = 0;
+const live = (coll) => T.rp_docs.filter((r) => r.coll === coll && !r.data.void);
+async function rpc(name, a) {
+  if (noSql && /^rp_payout_/.test(name)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.' + name } };
+  if (name === 'rp_payout_fail') { failNoted++; const r = T.rp_receipts.find((x) => x.id === a.p_receipt); if (r && r.status === 'pending') r.status = 'error'; return { data: null, error: null }; }
+  if (!/^rp_payout_/.test(name)) return { data: 'TOKEN', error: null };
+  if (rpcFail > 0) { rpcFail--; return { data: null, error: { message: 'connection lost' } }; }
+  const r = T.rp_receipts.find((x) => x.id === a.p_receipt), no = (code) => ({ data: { ok: false, code }, error: null });
+  if (!T.rp_allowed.some((x) => x.tg_id === a.p_actor && (x.role === 'owner' || x.can_approve))) return no('forbidden');
+  if (name === 'rp_payout_reject') { if (!['pending', 'error'].includes(r.status)) return no(r.status); r.status = 'rejected'; return { data: { ok: true, code: 'rejected' }, error: null }; }
+  if (r.status === 'approved') return { data: { ok: true, code: 'already' }, error: null };
+  if (r.status === 'rejected') return no('rejected');
+  if (!live('investors').some((x) => x.id === a.p_investor)) return no('no_investor');
+  if (r.flags.state === 'bad') return no('not_paid');
+  if (r.txn && live('payouts').some((x) => x.data.txn === r.txn)) return no('duplicate');
+  if (!a.p_force && live('payouts').some((x) => x.data.investor === a.p_investor && x.data.amount === r.amount && x.data.date === r.paid_date && !(r.txn && x.data.txn) && !(r.paid_time && x.data.time && x.data.time !== r.paid_time))) return no('maybe');
+  T.rp_docs.push({ user_id: OUID, coll: 'payouts', id: 'po_' + r.id, data: { investor: a.p_investor, amount: r.amount, date: r.paid_date, txn: r.txn || undefined, receipt: r.id } });
+  r.status = 'approved'; return { data: { ok: true, code: 'written' }, error: null };
+}
+globalThis.__mock = { createClient: () => ({ from: q, rpc, storage: { from: () => ({ upload: async () => ({ error: null }) }) }, auth: { admin: { getUserById: async () => ({ data: { user: { user_metadata: { tg_id: OWNER } } } }), listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) }, getUser: async () => ({ data: {} }) } }) };
+let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
+let sent = [];
+globalThis.fetch = async (url, o = {}) => {
+  url = String(url);
+  if (url.includes('/file/bot')) return new Response(files[url.split('/').pop()] || url);
+  if (url.includes('ocr.space')) { ocrCalls++; const e = o.body.get('OCREngine'), txt = await o.body.get('file').text(), r = ocr[txt] || {}; const v = e === '1' ? r.two ?? r.one : r.one; return new Response(JSON.stringify(v === 'ERR' ? { IsErroredOnProcessing: true, ErrorMessage: 'E500' } : { ParsedResults: [{ ParsedText: v || '' }] })); }
+  const m = url.split('/').pop(), body = JSON.parse(o.body || '{}'); sent.push({ m, ...body });
+  return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'p/' + body.file_id } : { message_id: 900 + sent.length } }));
+};
+await import(build('rp-bot', '\nglobalThis.__p={parseReceipt,parseTransfer,isPayDoc,matchInvestor,invBalance,loadUser};'));
+const bot = handler, { parseReceipt, parseTransfer, isPayDoc, matchInvestor, invBalance, loadUser } = globalThis.__p;
+const post = async (upd, h = bot) => { sent = []; await h(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(upd) })); return sent; };
+let mid = 1;
+const base = (inv) => { reset(); T.rp_docs = [...inv.map((i) => ({ user_id: OUID, coll: 'investors', id: i.id, data: { share: 100, basis: 'gross', since: iso(30), ...i } })), { user_id: OUID, coll: 'ops', id: 'o1', data: { kind: 'in', amount: 5000000, date: iso(2), type: 'Автомобиль ижараси', vehicle: 'v1' } }]; };
+const A = { id: 'inv-a', name: 'Alisher Sinov', payCards: '8071' }, B = { id: 'inv-b', name: 'Botir Sinov', payCards: '7244' };
+const send = (fid, text, { cap = '', file = '', from = OWNER, m = mid++, two } = {}) => {
+  files[fid] = 'BYTES-' + fid; ocr['BYTES-' + fid] = { one: text, two };
+  const mime = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' }[file];
+  return post({ message: { message_id: m, from: { id: +from, first_name: 'S' }, chat: { id: +from, type: 'private' }, ...(cap ? { caption: cap } : {}), ...(file ? { document: { file_id: fid, file_unique_id: 'U' + fid, file_size: 1000, file_name: 'x.' + file, mime_type: mime } } : { photo: [{ file_id: fid, file_unique_id: 'U' + fid, file_size: 1000 }] }) } });
+};
+const press = (data, from = OWNER) => post({ callback_query: { id: 'q', from: { id: +from }, data, message: { chat: { id: +from }, message_id: 7, text: 'x' } } });
+const txt = (s) => s.filter((x) => /sendMessage|editMessageText/.test(x.m)).map((x) => x.text).join('\n'), kb = (s) => s.flatMap((x) => x.reply_markup?.inline_keyboard || []).flat().map((b) => b.callback_data).filter(Boolean);
+const pays = () => live('payouts'), last = () => T.rp_receipts[T.rp_receipts.length - 1];
+const slip = ({ sum = '700 000', id = 'aa11bb22-0001', t = '14:20', to = 'ALISHER S.', card = '8071', st = 'Успешно', d = iso(0) } = {}) => `Hamkor Bank\n${sum} сум\n${st}\nВид транзакции:\nПеревод на карту\nОтправитель:\nTEST T.\nИсточник:\n9860 16•••••• 7322\nПолучатель:\n${to}\nКарта получателя:\n5614 68.. ...• ${card}\nСумма комиссии:\n2 530 сум\nID транзакции:\n${id}\nДата:\n${dm(d)} ${t}`;
+
+// 1. Ўқиш
+const T1 = slip(), P1 = parseReceipt(T1), R1 = parseTransfer(T1, P1);
+ok(P1.amount === 700000 && P1.time === '14:20' && /aa11bb22/i.test(P1.txn || ''), 'чекдан сумма, вақт ва транзакция рақами ўқилди');
+ok(R1.currency === 'UZS' && R1.toCard === '8071' && /ALISHER/.test(R1.toName) && R1.fromCard === '7322' && R1.state === 'ok' && R1.dir === 'out', 'валюта, қабул қилувчи, карталар, ҳолат ва йўналиш ўқилди: ' + JSON.stringify(R1));
+
+// 2. Расм, PDF, JPG, PNG: ҳаммаси бир босишда ёзилади
+for (const [n, file] of [['расм', ''], ['PDF', 'pdf'], ['JPG файл', 'jpg'], ['PNG файл', 'png']]) {
+  base([A, B]); const s = await send('f' + n, slip(), { file }), k = kb(s);
+  ok(T.rp_receipts.length === 1 && last().contract_id === 'payout:inv-a' && last().status === 'pending' && !pays().length, n + ': чек тайёрланди, ҳали ҳисобга ёзилмади');
+  ok(k[0] === 'rc:ok:' + last().id && k.every((x) => Buffer.byteLength(x) <= 64), n + ': бир босишли тасдиқ тугмаси бор');
+  await press(k[0]); ok(pays().length === 1 && pays()[0].id === 'po_' + last().id && pays()[0].data.amount === 700000 && last().status === 'approved', n + ': тасдиқдан кейин инвестор ҳисобига ёзилди, ID тўлиқ');
+  await press(k[0]); ok(pays().length === 1, n + ': қайта босилганда иккинчи марта ёзилмади');
+  ok(!live('ops').some((x) => x.data.kind === 'out'), n + ': харажатга ёзилмади');
+}
+
+// 3. Ҳужжатлар чек деб олинмайди
+const docs = {
+  'паспорт': 'PASSPORT\nP<UZBSINOV<<TEST<<<<<<<<<<<<\nAA0000000<0UZB9001011M3001011\n700 000',
+  'гувоҳнома': "HAYDOVCHILIK GUVOHNOMASI\nDRIVING LICENCE\n1. SINOV\n4a. 01.01.2020",
+  'техпаспорт': "TRANSPORT VOSITASINI QAYD ETISH GUVOHNOMASI\nDavlat raqami 01 A 000 AA\nVIN LGX00000000000000\nKUZOV",
+  'полис': "SUG'URTA POLISI OSAGO\nSug'urta mukofoti 384 000 so'm\nTo'landi\n01.01.2026 dan 31.12.2026",
+  'жарима': "Qaror raqami RX00000000\nJarima 440 000 so'm\nTo'lov muddati\nMa'muriy jarima",
+};
+for (const [n, t] of Object.entries(docs)) for (const file of ['', 'pdf', 'jpg']) {
+  base([A]); await send('d' + n + file, t, { file }); ok(!T.rp_receipts.length && !pays().length, n + (file ? ' (' + file + ' файл)' : ' (расм)') + ': чек деб олинмади');
+}
+
+// 4. Инвесторни аниқлаш
+base([A, B]); let s = await send('w1', slip({ card: '7244', to: 'BOTIR S.' })); ok(last().contract_id === 'payout:inv-b', 'иккинчи инвесторнинг картаси: айнан ўша танланди');
+base([A, B]); s = await send('w2', slip({ card: '9999', to: 'NOMALUM N.' })); ok(last().contract_id === 'payout:' && !kb(s).some((x) => /^rc:ok/.test(x)) && kb(s).length === 3, 'нотаниш қабул қилувчи: биринчи инвестор олинмади, танлаш ойнаси чиқди');
+await press(kb(s)[1]); const kk = kb(sent); ok(last().contract_id === 'payout:inv-b' && !pays().length && kk[0] === 'rc:ok:' + last().id, 'танлангандан кейин ҳам алоҳида тасдиқ сўралади'); await press(kk[0]); ok(pays()[0]?.data.investor === 'inv-b', 'танланган инвесторга ёзилди');
+base([A]); s = await send('w3', slip({ card: '9999', to: 'NOMALUM N.' })); ok(last().contract_id === 'payout:', 'инвестор битта бўлса ҳам бегона картага ўтган пул унга ёзилмайди');
+base([A, B]); s = await send('w4', slip({ card: '7244', to: '' }), { cap: 'Alisher' }); ok(last().contract_id === 'payout:', 'изоҳ ва карта ҳар хил инвесторни кўрсатса танлаш сўралади');
+base([]); s = await send('w5', slip()); await press('rc:ok:' + last().id); ok(!live('investors').length && !pays().length && last().status !== 'approved', 'инвестор йўқ: янги инвестор яратилмади, чек тасдиқланмади');
+base([A]); s = await send('w6', slip()); T.rp_docs.find((x) => x.id === 'inv-a').data.void = true; await press('rc:ok:' + last().id); ok(!pays().length && last().status === 'pending', 'инвестор бекор қилинган: ёзилмади');
+base([A]); s = await send('w7', slip({ st: 'Ошибка. Платеж отклонен' })); ok(!kb(s).some((x) => /^rc:ok/.test(x)), 'ўтмаган тўлов: ёзиш тугмаси чиқмади');
+base([A]); s = await send('w8', slip({ sum: '700.00', id: 'usd1' }).replace(/сум\n/, 'USD\n')); ok(!pays().length && !T.rp_receipts.some((r) => r.status === 'approved'), 'доллар чеки сўм бўлиб ёзилмади');
+
+// 5. Такрор
+base([A]); s = await send('t1', slip()); const id1 = last().id; await press('rc:ok:' + id1);
+await send('t1', slip()); ok(T.rp_receipts.length === 1 && pays().length === 1, 'айнан ўша файл қайта юборилди: янги ёзув йўқ');
+await send('t2', slip(), { file: 'pdf' }); ok(T.rp_receipts.length === 1 && pays().length === 1, 'ўша тўловнинг PDF нусхаси: янги ёзув йўқ');
+await send('t3', '22:41\n' + slip()); ok(T.rp_receipts.length === 1, 'ўша тўловнинг бошқа скриншоти: янги ёзув йўқ');
+s = await send('t4', slip({ id: 'cc33dd44-0002', t: '18:05' })); ok(T.rp_receipts.length === 2, 'сумма ва сана бир хил, транзакция бошқа: алоҳида чек бўлиб олинди');
+await press('rc:ok:' + last().id); ok(pays().length === 2, 'транзакция рақами бошқа: иккинчи ҳақиқий тўлов тўсилмади');
+base([A]); T.rp_docs.push({ user_id: OUID, coll: 'payouts', id: 'hand1', data: { investor: 'inv-a', amount: 700000, date: iso(0) } }); s = await send('t5', slip()); await press('rc:ok:' + last().id); ok(pays().length === 1 && /аввал ёзилган/.test(txt(sent)), 'қўлда киритилган бир хил тўлов: огоҳлантирилди, ўзи ёзилмади'); ok(kb(sent).includes('rc:fo:' + last().id), '«бошқа тўлов» тугмаси чиқди'); await press('rc:fo:' + last().id); ok(pays().length === 2 && last().status === 'approved', 'одам тасдиқлагач иккинчи тўлов ёзилди');
+base([A]); files.r1 = 'BYTES-r1'; ocr['BYTES-r1'] = { one: slip() }; const m = mid++; await Promise.all([send('r1', slip(), { m }), send('r1', slip(), { m })]); ok(T.rp_receipts.length === 1, 'Telegram хабарни икки марта етказди: битта чек');
+
+// 6. Сақлашда хато ва қайта уриниш
+base([A]); s = await send('e1', slip()); rpcFail = docFail = 2; await press('rc:ok:' + last().id);
+ok(!pays().length && last().status === 'error' && /САҚЛАНМАДИ/.test(txt(sent)) && !/✅ <b>/.test(txt(sent)), 'база хатоси: «тасдиқланган» деб кўрсатилмади, чек «хато» ҳолатида'); ok(kb(sent)[0] === 'rc:ok:' + last().id, 'қайта уриниш тугмаси чиқди');
+await press(kb(sent)[0]); ok(pays().length === 1 && last().status === 'approved', 'қайта уриниш ишлади, битта ёзув');
+base([A]); s = await send('e2', slip()); rpcFail = 1; docFail = noSql ? 1 : 0; await press('rc:ok:' + last().id); ok(pays().length === 1 && last().status === 'approved', 'интернет бир марта узилди: ўзи қайта уриниб, битта ёзди');
+
+if (noSql) { // базада функциялар йўқ: қадамма-қадам ёзиш ўртасида узилса
+  base([A]); s = await send('n1', slip()); recFail = 2; await press('rc:ok:' + last().id); ok(pays().length === 1 && last().status === 'error' && /якунланмади/.test(txt(sent)), 'пул ёзилди, чек ҳолати ёзилмади: тасдиқланган деб кўрсатилмади');
+  await press('rc:no:' + last().id); ok(last().status === 'error' && pays().length === 1, 'пули ёзилган чек рад этилмади');
+  await press('rc:ok:' + last().id); ok(pays().length === 1 && last().status === 'approved', 'қайта уриниш якунлади, битта ёзув'); ok(live('audit').length === 1 && live('audit')[0].data.actor === OWNER, 'аудит ёзуви битта');
+  base([A]); s = await send('n2', slip()); await Promise.all([press('rc:ok:' + last().id), press('rc:ok:' + last().id), press('rc:ok:' + last().id)]); ok(pays().length === 1 && last().status === 'approved', 'бир вақтда уч марта тасдиқ: битта ёзув');
+  base([A]); s = await send('n3', slip()); await press('rc:no:' + last().id); await press('rc:ok:' + last().id); ok(!pays().length && last().status === 'rejected' && live('audit').length === 1, 'рад этилган чек кейин ёзилмади');
+}
+// 7. Ҳуқуқ
+base([A]); T.rp_allowed.push({ tg_id: '7000', role: 'member', can_approve: false }); await send('p1', slip()); await press('rc:ok:' + last().id, '7000'); ok(!pays().length, 'ҳуқуқи йўқ ходим тасдиқлай олмайди'); await press('rc:ok:' + last().id, '9999'); ok(!pays().length && last().status === 'pending', 'бегона одам тасдиқлай олмайди');
+
+// 8. Автоматик ёзиш: ташқи банк тасдиғи йўқ, шунинг учун ёқилган бўлса ҳам ўзи ёзмайди
+base([A]); T.rp_config.push({ key: 'payout_auto', value: '1' }); s = await send('au', slip()); ok(!pays().length && last().status === 'pending' && kb(s)[0] === 'rc:ok:' + last().id, 'автоматик режим: фақат расмга ишониб ёзилмади, бир босишли тасдиқ сўралди');
+
+// 9. Сервер ва илова қолдиғи бир хил
+base([A]); s = await send('b1', slip()); await press('rc:ok:' + last().id); const u = await loadUser(OUID), bal = invBalance(u, { ...u.all.find((r) => r.coll === 'investors').data, id: 'inv-a' });
+ok(bal.paid === 700000 && bal.kept === 4300000, 'қолдиқ: 5 000 000 − 700 000 = ' + bal.kept);
+
+console.log(fails ? `\n${fails} та хато` : '\n✅ Инвестор чеки: ҳаммаси жойида'); process.exit(fails ? 1 : 0);
