@@ -30,11 +30,11 @@ Deno.serve(async (req) => {
     if (!dry && seen?.length) { out.push({ skip: "already" }); continue; }
     const all: { coll: string; id: string; data: Doc }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles", "fines"]).order("coll").order("id").range(from, from + 999);
+      const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles", "fines", "settings"]).order("coll").order("id").range(from, from + 999);
       all.push(...(data || []));
       if (!data || data.length < 1000) break;
     }
-    const D: Record<string, Record<string, Doc>> = { contracts: {}, ops: {}, properties: {}, rentals: {}, drivers: {}, vehicles: {}, fines: {} };
+    const D: Record<string, Record<string, Doc>> = { contracts: {}, ops: {}, properties: {}, rentals: {}, drivers: {}, vehicles: {}, fines: {}, settings: {} };
     for (const r of all) D[r.coll][r.id] = r.data;
     const text = [aptText(D, T), drvText(D, T), fineText(D, T)].filter(Boolean).join("\n\n━━━━━━━━━━\n\n");
     if (!text) { out.push({ empty: true }); continue; }

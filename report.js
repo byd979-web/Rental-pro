@@ -155,7 +155,7 @@ function receiptHTML(title,from,to,d,kind){
 
  const assetSec=(g,title)=>{const A=(d.byAsset||[]).filter(a=>a.g===g);if(!A.length)return '';const ti=A.reduce((s,a)=>s+a.inc,0),to=A.reduce((s,a)=>s+a.out,0);
   return `<div class="h">${title}</div>`+A.map(a=>`<div class="cat">${ln(esc(String(a.n).slice(0,26)),(a.inc-a.out<0?'−':'')+num(Math.abs(a.inc-a.out)),'bold')}<div class="cm">кирим ${num(a.inc)} · харажат ${num(a.out)}</div>${a.exp.slice().sort((x,y)=>y.amount-x.amount).slice(0,8).map(o=>ln('<small>'+esc(String(o.type+(o.note?' · '+o.note:'')).slice(0,28))+'</small>','−'+num(o.amount))).join('')}${a.exp.length>8?`<div class="cm">…яна ${a.exp.length-8} та харажат</div>`:''}</div>`).join('')+ln('ЖАМИ: кирим / харажат',num(ti)+' / '+num(to),'bold')+'<hr class="dash">'};
- const totalDebt=d.debtors.reduce((s,r)=>s+r.s.debt,0);
+ const totalDebt=d.debtors.reduce((s,r)=>s+cents(r.s.debt),0)/100;
  const chg=d.prevOut?Math.round(100*(d.tout-d.prevOut)/d.prevOut):null;
  const topCat=d.byOut[0];
  const dayMax=d.days>1?d.series.reduce((m,x)=>x.out>m.out?x:m,d.series[0]):null;
@@ -173,9 +173,9 @@ function receiptHTML(title,from,to,d,kind){
  ${d.biggest?`<div class="feat"><div class="ft">★ ЭНГ КАТТА ХАРАЖАТ ★</div><div class="fv">${num(d.biggest.amount)} <small>сўм</small></div><div class="mut">${esc(d.biggest.note||d.biggest.type)} · ${dmy(d.biggest.date).slice(0,5)}</div></div><hr class="dash">`:''}
  ${d.days>1&&d.tout?`<div class="h">${d.days===7?'ҲАФТА РИТМИ':'ХАРАЖАТ РИТМИ'}</div>${rhythmSVG(d.series,d.days===7)}<div class="ins">▸ Энг қизғин кун: ${dayMax.k.length>7?dmy(dayMax.k):dayMax.k.slice(5,7)+'.'+dayMax.k.slice(0,4)} — ${num(dayMax.out)} сўм</div>${topCat?`<div class="ins">▸ Харажатнинг ${pct(topCat[1],d.tout)}% и «${esc(topCat[0])}» га кетди</div>`:''}<hr class="dash">`:(topCat?`<div class="ins">▸ Харажатнинг ${pct(topCat[1],d.tout)}% и «${esc(topCat[0])}» га кетди</div><hr class="dash">`:'')}
  ${d.byWhere.length?`<div class="h">КИРИМ ОБЪЕКТЛАР БЎЙИЧА</div>${d.byWhere.slice(0,8).map(([k,v])=>ln(esc(k),num(v))).join('')}<hr class="dash">`:''}
- <div class="h">ҚАРЗДОРЛАР${d.debtors.length?` (${d.debtors.length})`:''}</div>
- ${d.debtors.length?d.debtors.slice(0,15).map(r=>`<div class="cat">${ln(esc(String(r.c.tenant).slice(0,24)),num(r.s.debt),'bold')}<div class="cm">${esc(D.properties[r.c.property]?.name||'')} · ${r.s.days} кун кечиккан</div></div>`).join('')+ln('ЖАМИ ҚАРЗ',num(totalDebt),'bold big'):'<div class="mut">Қарздор йўқ ✓</div>'}<hr class="dash">
- ${d.soon.length?`<div class="h">ЯҚИН 7 КУНДА ТЎЛОВ</div>${d.soon.slice(0,8).map(r=>ln(esc(String(r.c.tenant).slice(0,18))+` <small>${dmy(r.s.next).slice(0,5)}</small>`,num(r.s.left))).join('')}<hr class="dash">`:''}
+ <div class="h">КВАРТИРА ҚАРЗДОРЛАРИ${d.debtors.length?` (${d.debtors.length})`:''}</div>
+ ${d.debtors.length?d.debtors.slice(0,15).map(r=>`<div class="cat">${ln(esc(String(r.c.tenant).slice(0,24)),usdT(r.s.debt),'bold')}<div class="cm">${esc(D.properties[r.c.property]?.name||'')} · ${r.s.days} кун кечиккан</div></div>`).join('')+ln('ЖАМИ ҚАРЗ',usdT(totalDebt),'bold big'):'<div class="mut">Қарздор йўқ ✓</div>'}<hr class="dash">
+ ${d.soon.length?`<div class="h">ЯҚИН 7 КУНДА ТЎЛОВ</div>${d.soon.slice(0,8).map(r=>ln(esc(String(r.c.tenant).slice(0,18))+` <small>${dmy(r.s.next).slice(0,5)}</small>`,usdT(r.s.left))).join('')}<hr class="dash">`:''}
  <div class="ctr">${ringStamp(kind==='d'?'КУНЛИК':kind==='w'?'ҲАФТАЛИК':kind==='m'?'ОЙЛИК':'ДАВР',138)}</div>
  <div class="sign"><span>Кассир: ________</span><span>Раҳбар: ________</span></div><hr class="dash">
  <div class="ctr">${barcodeSVG(rcptNo(from,to,d))}<div class="code">${rcptNo(from,to,d)}</div></div>
@@ -190,7 +190,7 @@ function a4HTML(title,from,to,d){
  <div class="cols"><div><h4>Кирим турлари</h4>${donutHTML(d.byIn,false)}<table>${rows(d.byIn)}</table></div><div><h4>Чиқим турлари</h4>${donutHTML(d.byOut,false)}<table>${rows(d.byOut)}</table></div></div>
  ${(()=>{const T={car:'🚗 Автомобиллар бўйича',home:'🏠 Квартиралар бўйича',other:'Бошқа / умумий'};return ['car','home','other'].map(g=>{const A=(d.byAsset||[]).filter(a=>a.g===g);if(!A.length)return '';return `<h4>${T[g]}</h4><table><tr><th>Номи</th><th>Кирим</th><th>Харажат</th><th>Соф</th></tr>${A.map(a=>`<tr><td><b>${esc(a.n)}</b></td><td>${num(a.inc)}</td><td>${num(a.out)}</td><td><b>${num(a.inc-a.out)}</b></td></tr>${a.exp.slice().sort((x,y)=>y.amount-x.amount).slice(0,15).map(o=>`<tr><td class="m" colspan="3">&nbsp;&nbsp;↳ ${dmy(o.date).slice(0,5)} · ${esc(o.type)}${o.note?' · '+esc(o.note):''}</td><td class="m">−${num(o.amount)}</td></tr>`).join('')}`).join('')}</table>`}).join('')})()}
  ${d.byWhere.length?`<h4>Объект / авто бўйича кирим</h4><table>${rows(d.byWhere.slice(0,12))}</table>`:''}
- ${d.debtors.length?`<h4>Қарздорлар (${d.debtors.length})</h4><table>${d.debtors.slice(0,20).map(r=>`<tr><td>${esc(r.c.tenant)} · ${esc(D.properties[r.c.property]?.name||'')}</td><td>${num(r.s.debt)} сўм · ${r.s.days} кун</td></tr>`).join('')}</table>`:''}
+ ${d.debtors.length?`<h4>Қарздорлар (${d.debtors.length})</h4><table>${d.debtors.slice(0,20).map(r=>`<tr><td>${esc(r.c.tenant)} · ${esc(D.properties[r.c.property]?.name||'')}</td><td>${usdT(r.s.debt)} · ${r.s.days} кун</td></tr>`).join('')}</table>`:''}
  <h4>Операциялар (${d.O.length})</h4><table><tr><th>Сана</th><th>Тури</th><th>Ким</th><th>Сумма</th></tr>${opsT||'<tr><td colspan="4" class="m">Операция йўқ</td></tr>'}</table>
  <div class="sign"><span>Раҳбар: ______________</span><span>Кассир: ______________</span></div>`;
 }
@@ -294,7 +294,7 @@ function repText(){
  const L=[`🧾 ${brandName()} · ${repTitle}`,from===to?dmy(from):dmy(from)+' — '+dmy(to),'',`Кирим: ${num(d.tin)} сўм`,`Чиқим: ${num(d.tout)} сўм`,`${d.tin>=d.tout?'Фойда':'Зарар'}: ${num(Math.abs(d.tin-d.tout))} сўм`];
  if(d.byOut.length){L.push('','Нимага харажат:');d.byOut.slice(0,8).forEach(([k,v,n])=>L.push(`• ${k}: ${num(v)} (${pct(v,d.tout)}%)`))}
  for(const[g,tt]of[['car','🚗 Авто бўйича'],['home','🏠 Квартиралар бўйича'],['other','Бошқа']]){const A=(d.byAsset||[]).filter(a=>a.g===g);if(!A.length)continue;L.push('',tt+':');for(const a of A){L.push(`• ${a.n}: кирим ${num(a.inc)}, харажат ${num(a.out)}, соф ${num(a.inc-a.out)}`);a.exp.slice().sort((x,y)=>y.amount-x.amount).slice(0,6).forEach(o=>L.push(`   − ${num(o.amount)} · ${o.type}${o.note?' · '+String(o.note).slice(0,40):''}`))}}
- if(d.debtors.length){L.push('',`Қарздорлар (${d.debtors.length}):`);d.debtors.slice(0,12).forEach(r=>L.push(`• ${r.c.tenant}: ${num(r.s.debt)} сўм, ${r.s.days} кун`));L.push(`Жами қарз: ${num(d.debtors.reduce((s,r)=>s+r.s.debt,0))} сўм`)}
+ if(d.debtors.length){L.push('',`Қарздорлар (${d.debtors.length}):`);d.debtors.slice(0,12).forEach(r=>L.push(`• ${r.c.tenant}: ${usdT(r.s.debt)}, ${r.s.days} кун`));L.push(`Жами қарз: ${usdT(d.debtors.reduce((s,r)=>s+cents(r.s.debt),0)/100)}`)}
  return L.join('\n');
 }
 async function repShare(){

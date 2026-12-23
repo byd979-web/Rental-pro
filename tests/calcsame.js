@@ -23,8 +23,8 @@ function gen(seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;r
   for(let j=0;j<Math.floor(rnd()*8);j++)D.ops['to'+(k++)]={kind:'in',type:pick(['Автомобиль ижараси','Депозит']),rental:id,amount:pick([300000,350000,1000000]),date:day(from,j*7)};
   if(rnd()<0.3)D.fines['tf'+i]={vehicle:r.vehicle,date:day(from,3),amount:pick([100000,250000]),paid:rnd()<0.3};
   if(rnd()<0.2)D.acts['ta'+i]={rental:id,type:'in',date:day(from,25),damageSum:pick([0,500000])};}
- for(let c=0;c<4;c++){D.properties['tp'+c]={name:'Тест уй '+c};D.contracts['tc'+c]={property:'tp'+c,tenant:'Тест ижарачи',start:day('2026-06-01',c*20),day:1+c*7,rent:pick([3000000,4500000]),end:c===3?'2026-11-30':''};
-  for(let j=0;j<c+2;j++)D.ops['tco'+c+'_'+j]={kind:'in',type:'Ижара',contract:'tc'+c,amount:3000000,date:day('2026-06-05',j*30)}}
+ for(let c=0;c<4;c++){D.properties['tp'+c]={name:'Тест уй '+c};D.contracts['tc'+c]={property:'tp'+c,tenant:'Тест ижарачи',start:day('2026-06-01',c*20),day:1+c*7,rent:pick([150,275.5,400]),end:c===3?'2026-11-30':''};
+  for(let j=0;j<c+2;j++)D.ops['tco'+c+'_'+j]={kind:'in',type:'Ижара',contract:'tc'+c,amount:pick([1815000,3000000]),...(rnd()<.5?{usd:pick([150,99.99]),usdRate:12000}:rnd()<.5?{usdRate:12345.67}:{}),date:day('2026-06-05',j*30)}}
  for(let j=0;j<10;j++)D.ops['tx'+j]={kind:pick(['in','out']),type:pick(['Бошқа','Депозит']),amount:pick([100000,200000]),date:day('2026-12-01',j)};
  return D}
 (async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
@@ -41,9 +41,9 @@ function gen(seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;r
     for(const c of list('contracts')){same('state '+c.id,state(c),C.state(c));same('active '+c.id,active(c),C.active(c))}
     for(const d of [td,'2026-11-20','2026-12-12'])same('rate '+d,rate(d),C.rate(d));
     const P=list('properties'),CC=list('contracts'),O=ops(),M=O.filter(o=>o.date.startsWith(ym));const inc=sum(M.filter(isIn)),out=sum(M.filter(o=>o.kind==='out'));
-    const busy=P.filter(p=>CC.some(c=>c.property===p.id&&active(c))).length,S=CC.map(c=>({c,...state(c)})),debt=S.reduce((s,x)=>s+x.debt,0)+list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
+    const busy=P.filter(p=>CC.some(c=>c.property===p.id&&active(c))).length,S=CC.map(c=>({c,...state(c)})),debtU=S.reduce((s,x)=>s+cents(x.debt),0)/100,debt=list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
     const V=list('vehicles'),oR=list('rentals').filter(r=>r.from<=today&&ropen(r)),dep=oR.reduce((a,r)=>a+depSom(r,today),0),tot=V.length+P.length,occ=tot?Math.round((oR.length+busy)/tot*100):0;
-    same('6 та ҳисоб',{daromad:inc,xarajat:out,sof_foyda:inc-out,zalog:dep,qarz:debt,bandlik:occ},C.totals6());
+    same('6 та ҳисоб',{daromad:inc,xarajat:out,sof_foyda:inc-out,zalog:dep,qarz:debt,qarz_usd:debtU,bandlik:occ},C.totals6());
     return{n,diff,t6:C.totals6()}}finally{today=keep;ym=keep.slice(0,7)}},[DT,td]);
   n+=r.n;if(r.diff.length){bad+=r.diff.length;console.log('FAIL '+name+' '+td+':\n  '+r.diff.slice(0,8).join('\n  '))}else console.log('ok '+name+' '+td+': '+r.n+' та ҳисоб бир хил, 6 та ҳисоб '+JSON.stringify(r.t6))}
  if(errs.length){bad++;console.log('FAIL саҳифада хато: '+errs.join(' | '))}

@@ -61,7 +61,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await click('#hd .hd-day');ok(await p.evaluate(()=>HDO===0),'бугунга қайтиш');
  w=await swipe(-120);ok(w.o===1&&/Эртага/.test(w.t)&&/Кутилади/.test(w.t)&&/1\s*Квартира/.test(w.t),'чапга суриш: эртага, квартира тўлов куни кўринади');
  w=await swipe(20,150);ok(w.o===1,'пастга айлантириш кунни алмаштирмайди');await p.waitForTimeout(400);
- ok(/Намуна хонадон[\s\S]*400 \$/.test((await p.locator('#hdl').innerText()).replace(/[\u00a0\u202f]/g,' ')),'квартира рўйхатда, нархи долларда');
+ ok(/Намуна хонадон[\s\S]*\$ 400/.test((await p.locator('#hdl').innerText()).replace(/[\u00a0\u202f]/g,' ')),'квартира рўйхатда, нархи долларда');
  ok(await p.evaluate(()=>{const h=document.querySelector('#hd').getBoundingClientRect().height;return h<=250&&!/Аввалги қарз/.test(document.querySelector('#hdl').innerText)}),'плитка ихчам, рўйхатда эски қарз йўқ');
  await click('#hd [data-hopen="k9"]');ok(await p.evaluate(()=>page==='contracts'&&sel==='k9'),'квартира босилса ўша квартира очилади');await view('home',{mode:'all'});
  await p.evaluate(()=>{hdGo(-1,0)});await click('#hd [data-hdl="need"]');ok(await p.locator('#hdl .hd-i').count()===await p.evaluate(()=>dayStat(day(-1)).need),'сон босилса машиналар рўйхати очилади');

@@ -69,9 +69,9 @@ export async function buildPdf(d: Doc, fb: { r: Uint8Array; b: Uint8Array }): Pr
   const has = (v: Doc) => d.days.some((x: string) => v.kmLog?.[x] != null);
 
   const T = { inc: 0, out: 0, km: 0 }; d.vehicles.forEach((v: Doc) => { T.inc += v.inc; T.out += v.out; T.km += km(v); });
-  const debt = d.debts.reduce((s: number, x: Doc) => s + x.amt, 0);
+  const debt = d.debts.filter((x: Doc) => !x.u).reduce((s: number, x: Doc) => s + x.amt, 0), debtU = d.debts.filter((x: Doc) => x.u).reduce((s: number, x: Doc) => s + Math.round(x.amt * 100), 0) / 100, uT = (n: number) => "$ " + n.toLocaleString("ru-RU"); // квартира қарзи долларда
   newPage("Rent Manzul — Ҳисобот", `Давр: ${dm(d.from)} — ${dm(d.to)}  ·  1 $ = ${num(d.rate)} сўм`);
-  kpis([{ l: "КИРИМ", v: num(T.inc), c: "#16a34a", bg: "#dcfce7" }, { l: "ЧИҚИМ", v: num(T.out), c: "#dc2626", bg: "#fee2e2" }, { l: "СОФ ФОЙДА", v: num(T.inc - T.out), c: "#2563eb", bg: "#dbeafe" }, { l: "ҚАРЗДОРЛИК", v: num(debt), c: debt ? "#dc2626" : "#16a34a", bg: debt ? "#fee2e2" : "#dcfce7" }]);
+  kpis([{ l: "КИРИМ", v: num(T.inc), c: "#16a34a", bg: "#dcfce7" }, { l: "ЧИҚИМ", v: num(T.out), c: "#dc2626", bg: "#fee2e2" }, { l: "СОФ ФОЙДА", v: num(T.inc - T.out), c: "#2563eb", bg: "#dbeafe" }, { l: debtU ? "ҚАРЗДОРЛИК · УЙ " + uT(debtU) : "ҚАРЗДОРЛИК", v: num(debt), c: debt || debtU ? "#dc2626" : "#16a34a", bg: debt || debtU ? "#fee2e2" : "#dcfce7" }]);
   kpis([{ l: "АВТОЛАР", v: String(d.vehicles.length), c: "#1e293b", bg: "#f1f5f9" }, { l: "ИЖАРАДА", v: String(d.vehicles.filter((v: Doc) => v.busy).length), c: "#16a34a", bg: "#dcfce7" }, { l: "ЮРГАН МАСОФА (км)", v: d.vehicles.some(has) ? num(T.km) : "—", c: "#b45309", bg: "#fef3c7" }, { l: "КВАРТИРАЛАР", v: String(d.props), c: "#1e293b", bg: "#f1f5f9" }]);
   h2("Автолар хулосаси");
   table([{ h: "Авто", w: 110 }, { h: "Рақами", w: 80, a: "c" }, { h: "Ҳолат", w: 60, a: "c" }, { h: "Юрган, км", w: 60, a: "r" }, { h: "Даромад", w: 75, a: "r" }, { h: "Харажат", w: 75, a: "r" }, { h: "Соф", w: 75, a: "r" }, { h: "Пробег", w: 60, a: "r" }],
@@ -91,7 +91,7 @@ export async function buildPdf(d: Doc, fb: { r: Uint8Array; b: Uint8Array }): Pr
     else table([{ h: "Сана", w: 65 }, { h: "Тоифа", w: 100 }, { h: "Сумма, сўм", w: 80, a: "r" }, { h: "Изоҳ", w: 270 }], v.ops.map((o: Doc) => [dm(o.date), (o.kind === "in" ? "+ " : "- ") + (o.type || ""), sg((o.kind === "in" && o.type !== "Депозит" ? 1 : -1) * (+o.amount || 0)), String(o.note || "")]));
   }
   newPage("Қарздорлик", "Тўланмаган ижаралар ва яқин муддатлар");
-  if (d.debts.length) table([{ h: "Ижарачи", w: 120 }, { h: "Телефон", w: 90 }, { h: "Объект / авто", w: 130 }, { h: "Қарз, сўм", w: 80, a: "r" }, { h: "Кун", w: 40, a: "c" }], d.debts.map((x: Doc) => [{ t: x.who, b: true }, x.phone || "", x.what, { t: num(x.amt), c: "#dc2626", b: true }, String(x.days || "–")]));
+  if (d.debts.length) table([{ h: "Ижарачи", w: 120 }, { h: "Телефон", w: 90 }, { h: "Объект / авто", w: 130 }, { h: "Қарз", w: 80, a: "r" }, { h: "Кун", w: 40, a: "c" }], d.debts.map((x: Doc) => [{ t: x.who, b: true }, x.phone || "", x.what, { t: x.u ? uT(x.amt) : num(x.amt) + " сўм", c: "#dc2626", b: true }, String(x.days || "–")]));
   else { txt("Қарздор йўқ", M, y - 8, 11, fB, "#16a34a"); y -= 26; }
   if ((d.fines || []).length) {
     h2(`Тўланмаган штрафлар (${d.fines.length} та, ${num(d.fines.reduce((s: number, x: Doc) => s + x.amt, 0))} сўм)`);

@@ -28,7 +28,14 @@ async function sendFile(token: string, chat: string, name: string, bytes: Uint8A
   } catch (e) { console.error("send network", chat, errText(e)); return false; }
 }
 
-function contractState(c: Doc, paid: number, T: string) {
+// v300: квартиралар долларда. Тўлов ёзувдаги usd ёки ўша кунги курс билан, центда. Иловадаги aptC ва state билан бир хил.
+const cents = (n: unknown) => Math.round((+(n as number) || 0) * 100);
+const rateOn = (st: Doc, d: string) => { const m: Record<string, number> = { "2026-12-08": 12101.96 }; for (const [k, v] of Object.entries(st || {})) if (k.startsWith("rate-") && +v?.rate > 0) m[k.slice(5)] = +v.rate; const ks = Object.keys(m).sort(); return m[ks.filter((x) => x <= d).pop() || ks[0]]; };
+const aptC = (o: Doc, st: Doc) => { if (+o.usd > 0) return cents(o.usd); const r = +o.usdRate || rateOn(st, o.date || ""); return r > 0 ? Math.round((+o.amount || 0) * 100 / r) : 0; };
+const aptPaid = (ops: Doc[], id: string, st: Doc) => ops.filter((o) => o.contract === id && o.type === "Ижара").reduce((n, o) => n + aptC(o, st), 0) / 100;
+const usdT = (n: number) => "$ " + n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+function contractState(c: Doc, paidUsd: number, T: string) {
+  const paid = cents(paidUsd), R = cents(c.rent);
   let [y, m] = String(c.start).split("-").map(Number);
   const due: string[] = [];
   let next: string | undefined;
@@ -38,14 +45,14 @@ function contractState(c: Doc, paid: number, T: string) {
     if (d < c.start) continue;
     if (c.end && d > c.end) break;
     if (d < T) due.push(d);
-    const covered = paid >= c.rent * (due.length + (d >= T ? 1 : 0));
+    const covered = paid >= R * (due.length + (d >= T ? 1 : 0));
     if (d >= T) { if (!covered) { next = d; break; } due.push(d); }
   }
   const past = due.filter((d) => d < T);
-  const debt = Math.max(0, past.length * c.rent - paid);
-  const since = debt ? past[Math.floor(paid / c.rent)] : null;
+  const debt = Math.max(0, past.length * R - paid);
+  const since = debt ? past[Math.floor(paid / R)] : null;
   const days = since ? Math.round((Date.parse(T) - Date.parse(since)) / 864e5) : 0;
-  return { paid, debt, since, next, days };
+  return { paid: paid / 100, debt: debt / 100, since, next, days };
 }
 
 Deno.serve(async (req) => {
@@ -74,7 +81,7 @@ Deno.serve(async (req) => {
     for (const [id, v] of Object.entries(D.settings || {})) if (id.startsWith("rate-")) rates[id.slice(5)] = +v.rate;
     const rate = (d = T) => { const ks = Object.keys(rates).filter((x) => rates[x] > 0).sort(); const k = ks.filter((x) => x <= d).pop(); return k ? rates[k] : +(D.settings?.main?.rate) || (ks[0] ? rates[ks[0]] : 0); };
     const vname = (id: string) => { const v = D.vehicles[id]; return v ? `${v.name} ${v.plate || ""}`.trim() : "—"; };
-    const state = (c: Doc) => contractState(c, sum(ops.filter((o) => o.contract === c.id && o.type === "Ижара")), T);
+    const state = (c: Doc) => contractState(c, aptPaid(ops, String(c.id), D.settings), T);
     // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
     const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
     const rtotal = (r: Doc) => { if (!r.daily) return +r.total || 0; if (r.from > T) return 0; const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : T; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r); return Math.max(L ? 0 : 1, n - off) * r.daily; };

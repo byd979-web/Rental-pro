@@ -41,10 +41,10 @@ export async function buildWorkbook(ExcelJS,x){
  // ---------- 1. Дашборд ----------
  const inc=sum(O.filter(isIn)),out=sum(O.filter(o=>o.kind==='out'&&!o.capex)),capex=sum(O.filter(o=>o.kind==='out'&&o.capex));
  const debtC=contracts.map(c=>({c,s:state(c)})).filter(x=>x.s.debt>0),debtR=rentals.map(r=>({r,d:rdebt(r)})).filter(x=>x.d>0);
- const debt=debtC.reduce((s,x)=>s+x.s.debt,0)+debtR.reduce((s,x)=>s+x.d,0);
+ const debt=debtR.reduce((s,x)=>s+x.d,0),debtU=debtC.reduce((s,x)=>s+Math.round(x.s.debt*100),0)/100,U2='"$ "#,##0.00'; // v300: квартира қарзи долларда, сўмга қўшилмайди
  const ds=sheet('📊 Дашборд',C.gold,[3,17,17,17,17,17,17,17,17,3]);
  banner(ds,'🏠 Rent Manzul — Дашборд','Ҳисобот санаси: '+today.split('-').reverse().join('.')+'  ·  1 $ = '+Math.round(rate(today)||0).toLocaleString('ru')+' сўм',10);
- card(ds,5,2,2,'💰','КИРИМ',inc,NUM,C.grn,C.grnL);card(ds,5,4,2,'💸','ЧИҚИМ',out,NUM,C.red,C.redL);card(ds,5,6,2,'📈','СОФ ФОЙДА',inc-out,NUM,inc-out>=0?C.blu:C.red,C.bluL);card(ds,5,8,2,'⚠️','ҚАРЗДОРЛИК',debt,NUM,debt?C.red:C.grn,debt?C.redL:C.grnL);
+ card(ds,5,2,2,'💰','КИРИМ',inc,NUM,C.grn,C.grnL);card(ds,5,4,2,'💸','ЧИҚИМ',out,NUM,C.red,C.redL);card(ds,5,6,2,'📈','СОФ ФОЙДА',inc-out,NUM,inc-out>=0?C.blu:C.red,C.bluL);card(ds,5,8,2,'⚠️',debtU?'ҚАРЗДОРЛИК · КВАРТИРА $ '+debtU.toLocaleString('ru'):'ҚАРЗДОРЛИК',debt,NUM,debt||debtU?C.red:C.grn,debt||debtU?C.redL:C.grnL);
  card(ds,9,2,2,'🚗','АВТОЛАР',vehicles.length,'0',C.ink2,C.gray);card(ds,9,4,2,'🔑','ИЖАРАДА',vehicles.filter(busy).length,'0',C.grn,C.grnL);card(ds,9,6,2,'🏢','КВАРТИРАЛАР',props.length,'0',C.ink2,C.gray);card(ds,9,8,2,'🧾','ШАРТНОМАЛАР',contracts.length,'0',C.ink2,C.gray);
  let r=13;
  const sec=(t)=>{ds.mergeCells(r,2,r,9);const c=ds.getCell(r,2);c.value=t;c.font={size:14,bold:true,color:{argb:C.ink}};c.fill=fill(C.goldL);c.alignment={vertical:'middle',indent:1};ds.getRow(r).height=26;r++};
@@ -102,17 +102,17 @@ export async function buildWorkbook(ExcelJS,x){
  // ---------- 5. Қарзлар ----------
  const qs=sheet('⚠️ Қарзлар',C.red,[26,18,24,16,12,16,16]);
  banner(qs,'⚠️ Қарздорлик','Тўланмаган ижаралар',7);
- head(qs,5,['Ижарачи','Телефон','Объект / авто','Қарз (сўм)','Кун','Қарз санаси','Кейинги тўлов']);
- let qq=6;debtC.sort((a,b)=>b.s.debt-a.s.debt).forEach((x,i)=>{body(qs,qq,['🏠 '+x.c.tenant,x.c.phone||'',D.properties[x.c.property]?.name||'',x.s.debt,x.s.days,dt(x.s.since),dt(x.s.next)],[null,null,null,NUM,'0',DT,DT],i%2===1);qs.getCell(qq,4).font={bold:true,color:{argb:C.red}};qq++});
+ head(qs,5,['Ижарачи','Телефон','Объект / авто','Қарз (авто сўм, уй $)','Кун','Қарз санаси','Кейинги тўлов']);
+ let qq=6;debtC.sort((a,b)=>b.s.debt-a.s.debt).forEach((x,i)=>{body(qs,qq,['🏠 '+x.c.tenant,x.c.phone||'',D.properties[x.c.property]?.name||'',x.s.debt,x.s.days,dt(x.s.since),dt(x.s.next)],[null,null,null,U2,'0',DT,DT],i%2===1);qs.getCell(qq,4).font={bold:true,color:{argb:C.red}};qq++});
  debtR.forEach((x,i)=>{body(qs,qq,['🚗 '+x.r.tenant,x.r.phone||'',vname(x.r.vehicle),x.d,null,dt(x.r.from),null],[null,null,null,NUM,'0',DT,DT],(qq%2)===1);qs.getCell(qq,4).font={bold:true,color:{argb:C.red}};qq++});
- if(qq===6){body(qs,6,['✅ Қарздор йўқ'],[])}else bar(qs,`D6:D${qq-1}`,'FFFCA5A5');
+ if(qq===6){body(qs,6,['✅ Қарздор йўқ'],[])}else if(debtR.length)bar(qs,`D${6+debtC.length}:D${qq-1}`,'FFFCA5A5');
  qs.views=[{showGridLines:false,state:'frozen',ySplit:5}];
 
  // ---------- 6. Шартномалар ----------
  const cs=sheet('🏠 Шартномалар',C.blu,[26,18,24,16,10,13,13,16]);
  banner(cs,'🏠 Квартира ижараси','Шартномалар ва тўлов ҳолати',8);
- head(cs,5,['Ижарачи','Телефон','Объект','Ойлик (сўм)','Тўлов куни','Бошланиш','Тугаш','Ҳолат']);
- contracts.forEach((c,i)=>{const s=state(c),rr=6+i;body(cs,rr,['👤 '+c.tenant,[c.phone,c.phone2,c.phone3,c.phone4].filter(Boolean).join(', '),D.properties[c.property]?.name||'',+c.rent||0,+c.day||null,dt(c.start),dt(c.end),s.debt>0?'🔴 Қарз '+Math.round(s.debt).toLocaleString('ru'):'🟢 Тўланган'],[null,null,null,NUM,'0',DT,DT],i%2===1);cs.getCell(rr,8).font={bold:true,color:{argb:s.debt>0?C.red:C.grn}}});
+ head(cs,5,['Ижарачи','Телефон','Объект','Ойлик ($)','Тўлов куни','Бошланиш','Тугаш','Ҳолат']);
+ contracts.forEach((c,i)=>{const s=state(c),rr=6+i;body(cs,rr,['👤 '+c.tenant,[c.phone,c.phone2,c.phone3,c.phone4].filter(Boolean).join(', '),D.properties[c.property]?.name||'',+c.rent||0,+c.day||null,dt(c.start),dt(c.end),s.debt>0?'🔴 Қарз $ '+s.debt.toLocaleString('ru'):'🟢 Тўланган'],[null,null,null,U2,'0',DT,DT],i%2===1);cs.getCell(rr,8).font={bold:true,color:{argb:s.debt>0?C.red:C.grn}}});
  cs.views=[{showGridLines:false,state:'frozen',ySplit:5}];
 
  // ---------- 7. Ҳайдовчилар ----------
