@@ -30,7 +30,8 @@ Deno.serve(async (req) => {
     if (!dry && seen?.length) { out.push({ skip: "already" }); continue; }
     const all: { coll: string; id: string; data: Doc }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles", "fines", "settings"]).order("coll").order("id").range(from, from + 999);
+      const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles", "fines", "settings"]).order("coll").order("id").range(from, from + 999);
+      if (error) throw error; // чала маълумот билан эслатма юборилмайди
       all.push(...(data || []));
       if (!data || data.length < 1000) break;
     }

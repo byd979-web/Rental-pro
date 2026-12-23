@@ -133,7 +133,7 @@ async function ownerUid(): Promise<string> {
 async function load(uid: string) {
   const all: { coll: string; id: string; data: Doc }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).range(from, from + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).order("coll").order("id").range(from, from + 999);
     if (error) throw error;
     all.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -264,7 +264,7 @@ async function call(name: string, a: Doc, who: Doc): Promise<any> {
       if (s.debt > 0) out.push({ tur: "уй", ijarachi: c.tenant, telefon: c.phone, qarz: s.debt, valyuta: "USD" });
     }
     for (const r of U.rentals) {
-      if (!r.daily || r.from > t || (r.end && r.end < t)) continue;
+      if (r.from > t || (!r.daily && (r.to || r.end || "9") >= t)) continue; // тугаган ижарадан қолган қарз ҳам кўринади
       const paid = sum(U.ops.filter((o) => o.rental === r.id && rentPayment(o)));
       const debt = rtotal(r, t) - paid;
       if (debt > 0) { const d = U.drivers.find((x) => x.id === r.driver); out.push({ tur: "авто", haydovchi: d?.name || r.tenant, telefon: d?.phone || r.phone, avtomobil: vname(r.vehicle), qarz: debt }); }

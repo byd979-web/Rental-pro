@@ -108,7 +108,8 @@ Deno.serve(async (req) => {
   for (const uid of (uids || []) as string[]) {
     const all: { coll: string; id: string; data: Doc }[] = [];
     for (let f = 0; ; f += 1000) {
-      const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", COLLS).range(f, f + 999);
+      const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", COLLS).order("coll").order("id").range(f, f + 999);
+      if (error) throw error; // чала маълумот билан ҳисобот юборилмайди
       all.push(...(data || []));
       if (!data || data.length < 1000) break;
     }
@@ -122,7 +123,7 @@ Deno.serve(async (req) => {
     const ks = Object.keys(rates).filter((x) => rates[x] > 0).sort(); const k = ks.filter((x) => x <= P).pop();
     const rate = k ? rates[k] : 0;
     const isIn = (o: Doc) => o.kind === "in" && o.type !== "Депозит";
-    const ropen = (r: Doc) => (r.daily ? !r.end : (r.to || "9") >= T);
+    const ropen = (r: Doc) => (r.daily ? !r.end : (r.to || r.end || "9") >= T);
     // Иловадаги rtotal билан бир хил (v137): дам олиш кунлари (offDates) бўлса ўшалар, бўлмаса ҳар 30 кунга offDays (бўш бўлса 2).
     const autoOff = (n: number, days: number) => {
       const k = Math.min(30, Math.max(0, Math.floor(days)));

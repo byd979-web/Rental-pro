@@ -1,29 +1,8 @@
 // Ходимлар ботга оддий тилда савол беради (ўзбек кирилл/лотин, рус): «кеча 821 қанча пул берди», «260 бу ҳафта неча км юрди», «358 ни ким минаяпти», «ҳисобот».
 // AI ишлатилмайди: машина, давр ва нима сўралганини қоидалар билан аниқлайди. Тушунмаса null қайтаради (хабар одатдагидек ботга ўтади).
-// v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
-function pauseLess(r, last) {
-  const P = Array.isArray(r.pauses) ? r.pauses : [];
-  if (!r.daily || !P.length) return 0;
-  const add = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-  const L = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
-  const mA = (d) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
-  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
-  const seen = new Set();
-  let c = 0;
-  for (const p of P) {
-    if (!p || !p.from) continue;
-    let d = p.from < r.from ? r.from : p.from;
-    const e = p.to && p.to < last ? p.to : last;
-    for (let k = 0; d <= e && k < 3000; k++, d = add(d, 1)) {
-      if (seen.has(d)) continue;
-      seen.add(d);
-      const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
-      if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
-      c += s && d >= s ? +r.daily2 : +r.daily;
-    }
-  }
-  return c;
-}
+// Қарз ҳисоби index.ts даги rtotal ва rentPayment билан (D.calc): бу файлда алоҳида формула йўқ.
+const dueOf = (r, today) => r.from <= today && (r.daily || (r.to || r.end || "9") < today);
+const debtOf = (r, D, ops, today) => D.calc.rtotal(r, today) - ops.reduce((s, o) => s + (o.rental === r.id && D.calc.rentPayment(o) ? +o.amount || 0 : 0), 0);
 const lo = (s) => String(s || "").toLowerCase().replace(/[‘’ʻʼ`]/g, "'");
 const num = (n) => Math.round(+n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
 const dm = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : "—");
@@ -81,9 +60,7 @@ export function answer(text, D, today) {
   if (cars.length && !intents.length && !isQ && t.replace(/\d|\s/g, "").length > 12) return null;
   const P = period(t, today);
   const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void);
-  const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
-  const rtotal = (r) => { const t = rtotal0(r); return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today)); };
-  const rtotal0 = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
+  const ropen = (r) => (r.daily ? !r.end : (r.to || r.end || "9") >= today);
   const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
   const opCar = (o) => o.vehicle || rv[o.rental] || "";
   const isIn = (o) => o.kind === "in" && o.type !== "Депозит";
@@ -99,6 +76,8 @@ export function answer(text, D, today) {
       const I = ops.filter((o) => isIn(o) && inP(o, p)), O = ops.filter((o) => o.kind === "out" && !o.capex && inP(o, p));
       const ic = I.filter((o) => opCar(o)), ia = I.filter((o) => o.contract);
       L.push(`📊 <b>${p.name}</b>`, `Кирим: <b>${num(sumA(I))}</b> сўм (авто ${num(sumA(ic))}, квартира ${num(sumA(ia))})`, `Харажат: <b>${num(sumA(O))}</b> сўм`, `Соф: <b>${num(sumA(I) - sumA(O))}</b> сўм`);
+      const cx = sumA(ops.filter((o) => o.kind === "out" && o.capex && inP(o, p)));
+      if (cx) L.push(`Машина таннархига қўшилган (харажатга кирмаган): ${num(cx)} сўм`);
       const byCar = {}; for (const o of ic) byCar[opCar(o)] = (byCar[opCar(o)] || 0) + (+o.amount || 0);
       const top = Object.entries(byCar).sort((a, b) => b[1] - a[1]);
       if (top.length) { L.push("", "Машиналар бўйича:"); for (const [id, s] of top) { const v = V.find((x) => x.id === id); L.push(`• ${v ? vn(v) : id}: ${num(s)}`); } }
@@ -111,7 +90,8 @@ export function answer(text, D, today) {
     if (want.includes("who")) { L.push(L.length ? "" : "", "🚗 <b>Ким нимани минаяпти</b>"); for (const v of V) { const r = rentals.find((r) => r.vehicle === v.id && r.from <= today && ropen(r)); L.push(`• ${vn(v)}: ${r ? `${r.tenant} (${dm(r.from)} дан)` : "бўш"}`); } }
     if (want.includes("debt")) {
       L.push(L.length ? "" : "", "❗ <b>Қарздорлар (авто)</b>"); let any = false;
-      for (const r of rentals) { const paid = sumA(ops.filter((o) => o.rental === r.id)); const d = Math.max(0, rtotal(r) - paid); if (d > 0) { any = true; const v = V.find((x) => x.id === r.vehicle); L.push(`• ${r.tenant} (${v ? vn(v) : ""}): ${num(d)} сўм`); } }
+      let all = 0; for (const r of rentals.filter((r) => dueOf(r, today))) { const d = debtOf(r, D, ops, today); if (d > 0) { any = true; all += d; const v = V.find((x) => x.id === r.vehicle); L.push(`• ${r.tenant} (${v ? vn(v) : ""}): ${num(d)} сўм${ropen(r) ? "" : " · ижараси тугаган"}`); } }
+      if (any) L.push(`Жами: <b>${num(all)}</b> сўм`);
       if (!any) L.push("Қарздор йўқ ✅");
     }
     return L.filter((x, i, a) => !(x === "" && (i === 0 || a[i - 1] === ""))).join("\n").trim() || null;
@@ -141,7 +121,7 @@ export function answer(text, D, today) {
         if (w === "km" && +v.mileage) B.push(`Умумий пробег: ${num(v.mileage)} км`);
       }
       if (w === "who" || w === "sum") B.push(r ? `👤 Минаяпти: <b>${r.tenant}</b> · ${dm(r.from)} дан${r.daily ? ` · ${num(r.daily)} сўм/кун` : ""}${r.phone ? ` · ${r.phone}` : ""}` : "👤 Ҳозир бўш, ҳеч ким минмаяпти");
-      if (w === "debt" || w === "sum") { if (r) { const d = rtotal(r) - sumA(ops.filter((o) => o.rental === r.id)); B.push(d > 0 ? `❗ Қарзи: <b>${num(d)}</b> сўм` : `✅ Қарзи йўқ${d < 0 ? ` (олдиндан ${num(-d)})` : ""}`); } else if (w === "debt") B.push("Ҳозир ижарада эмас."); }
+      if (w === "debt" || w === "sum") { if (r) { const d = debtOf(r, D, ops, today); B.push(d > 0 ? `❗ Қарзи: <b>${num(d)}</b> сўм` : `✅ Қарзи йўқ${d < 0 ? ` (олдиндан ${num(-d)})` : ""}`); } else if (w === "debt") B.push("Ҳозир ижарада эмас."); }
       if (w === "oil" || w === "sum") { if (+v.oilKm && +v.mileage) { const l = v.oilKm - v.mileage; B.push(`🛢 Мойгача: ${l <= 0 ? `<b>${num(-l)} км ўтиб кетди</b>` : num(l) + " км қолди"}`); } else if (w === "oil") B.push("🛢 Мой маълумоти киритилмаган."); }
       if (w === "where") B.push(v.gpsLat ? `📍 Охирги жойи (${v.gpsTime ? String(v.gpsTime).slice(0, 16).replace("T", " ") : "?"}): https://yandex.uz/maps/?pt=${v.gpsLon},${v.gpsLat}&z=16&l=map` : "📍 GPS жойи маълум эмас (иловада GPS ни янгиланг).");
     }
@@ -162,24 +142,24 @@ function vname(v) {
 }
 function report(D, V, p, today) {
   const rentals = D.rentals.filter((r) => !r.void), ops = D.ops.filter((o) => !o.void), fines = (D.fines || []).filter((f) => !f.void && !f.paid);
-  const ropen = (r) => (r.daily ? !r.end : (r.to || "9") >= today);
-  const rtotal = (r) => { const t = rtotal0(r); return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today)); };
-  const rtotal0 = (r) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const offD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD; return Math.max(L ? 0 : 1, n - off) * r.daily; };
+  const ropen = (r) => (r.daily ? !r.end : (r.to || r.end || "9") >= today);
   const rv = Object.fromEntries(rentals.map((r) => [r.id, r.vehicle]));
   const opCar = (o) => o.vehicle || rv[o.rental] || "";
   const inP = (o) => o.date >= p.from && o.date <= p.to;
   const sumA = (a) => a.reduce((s, o) => s + (+o.amount || 0), 0);
   const kmSum = (v) => { let s = 0, any = false; for (let d = p.from; d <= p.to && d <= today; d = addD(d, 1)) if (v.kmLog?.[d] != null) { any = true; s += +v.kmLog[d] || 0; } return any ? s : null; };
-  let TI = 0, TO = 0, TK = 0, TD = 0, busy = 0;
+  let TI = 0, TO = 0, TK = 0, TD = 0, TC = 0, busy = 0;
   const L = [`📊 <b>ҲИСОБОТ · ${p.name}</b>`, `🚘 Машиналар: ${V.length} та`, ""];
   const warnAll = [];
+  // Ижараси тугаган, лекин қарзи қолганлар ҳам жами қарзга киради (PDF даги жами билан бир хил).
+  const left = rentals.filter((r) => dueOf(r, today) && !(ropen(r) && V.some((v) => v.id === r.vehicle))).reduce((s, r) => s + Math.max(0, debtOf(r, D, ops, today)), 0);
   for (const v of V) {
     const r = rentals.find((r) => r.vehicle === v.id && r.from <= today && ropen(r));
     const vo = ops.filter((o) => opCar(o) === v.id && inP(o));
     const inc = sumA(vo.filter((o) => o.kind === "in" && o.type !== "Депозит")), exp = sumA(vo.filter((o) => o.kind === "out" && !o.capex));
     const km = kmSum(v);
-    const debt = r ? Math.max(0, rtotal(r) - sumA(ops.filter((o) => o.rental === r.id))) : 0;
-    TI += inc; TO += exp; TK += km || 0; TD += debt; if (r) busy++;
+    const debt = r ? Math.max(0, debtOf(r, D, ops, today)) : 0;
+    TI += inc; TO += exp; TK += km || 0; TD += debt; TC += sumA(vo.filter((o) => o.kind === "out" && o.capex)); if (r) busy++;
     const W = [];
     if (+v.oilKm && +v.mileage) { const l = v.oilKm - v.mileage; if (l <= 0) W.push(`🛢 мой ${num(-l)} км ўтиб кетди`); else if (l <= 500) W.push(`🛢 мойгача ${num(l)} км`); }
     for (const [k, n] of DOCS) if (v[k]) { const d = Math.round((Date.parse(v[k]) - Date.parse(today)) / 864e5); if (d < 0) W.push(`📄 ${n} муддати ўтган`); else if (d <= 15) W.push(`📄 ${n} ${d} кунда тугайди`); }
@@ -192,7 +172,7 @@ function report(D, V, p, today) {
     if (W.length) warnAll.push(v);
     L.push("");
   }
-  L.push("━━━━━━━━━━━━━━", `💰 Кирим: <b>${num(TI)}</b> сўм`, `🧾 Харажат: <b>${num(TO)}</b> сўм`, `📈 Соф: <b>${num(TI - TO)}</b> сўм`, `🛣 Жами юрган: <b>${num(TK)}</b> км`, `🚗 Ижарада: ${busy}/${V.length}`, TD ? `❗ Жами қарз: <b>${num(TD)}</b> сўм` : "✅ Қарз йўқ");
+  L.push("━━━━━━━━━━━━━━", `💰 Кирим: <b>${num(TI)}</b> сўм`, `🧾 Харажат: <b>${num(TO)}</b> сўм`, `📈 Соф: <b>${num(TI - TO)}</b> сўм`, ...(TC ? [`🏷 Машина таннархига қўшилган (харажатга кирмаган): ${num(TC)} сўм`] : []), `🛣 Жами юрган: <b>${num(TK)}</b> км`, `🚗 Ижарада: ${busy}/${V.length}`, TD + left ? `❗ Жами қарз: <b>${num(TD + left)}</b> сўм${left ? ` (шундан ижараси тугаганларники ${num(left)})` : ""}` : "✅ Қарз йўқ");
   if (warnAll.length) L.push(`⚠️ Эътибор керак: ${warnAll.length} та машина`);
   L.push("", "<i>Бошқа давр: «ҳисобот бугун», «ҳисобот ҳафта», «ҳисобот ой», «ҳисобот ўтган ой»</i>");
   return L.join("\n");
