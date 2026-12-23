@@ -5,7 +5,7 @@
 //   Баланс хабари чек тасдиқлангач ўчади (rp_config «tidy:<чат>»). Ижара шартномасида «Розиман» тугмаси йўқ.
 // v14: паспорт / ID келганда «🚗 Ҳайдовчи ёки 🏠 Квартира ижарачиси?» деб сўрайди; квартира бўлса шартномага ёзади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
-import "../_shared/safe.ts";
+import { errText } from "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
@@ -415,13 +415,25 @@ async function tidyAdd(chat: number, ids: unknown[]) {
   a.push(...ids.map(Number).filter((x) => x > 0));
   await admin.from("rp_config").upsert({ key: k, value: JSON.stringify(a.slice(-40)) });
 }
+// База бир сўровга энг кўпи 1000 та ёзув беради: ҳаммаси саҳифалаб ўқилади, хато чиқса чала рақам ўрнига хато қайтади.
+async function docsOf(uid: string, colls: string[]): Promise<Doc[]> {
+  const all: Doc[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", colls).order("coll").order("id").range(from, from + 999);
+    if (error || !data) throw new Error("rp_docs: " + (error?.message || "жавоб йўқ"));
+    all.push(...data);
+    if (data.length < 1000) return all;
+  }
+}
 // Ижарачи/ҳайдовчи ботга /balans ёзса ёки «💰 Баланс»ни босса: телефон орқали топиб, ўз балансини юборади.
 async function balance(chat: number, dry?: Doc, reqMid = 0): Promise<string> {
   const say = async (text: string, html = false) => { if (!dry) { const s = await tg("sendMessage", { chat_id: chat, text, reply_markup: DKB, ...(html ? { parse_mode: "HTML" } : {}) }); if (html) await tidyAdd(chat, [reqMid, s?.result?.message_id]); } return text; };
   const tc = dry || (await admin.from("rp_tenant_chats").select("user_id,phone9").eq("chat_id", String(chat)).limit(1).maybeSingle()).data;
   if (!tc) return await say("Аввал телефон рақамингизни юборинг (пастдаги «📱 Рақамни юбориш» тугмаси), шундан кейин балансингизни кўра оласиз.");
   const p9 = String(tc.phone9 || "").slice(-9), uid = tc.user_id, td = today();
-  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["drivers", "rentals", "ops", "fines", "vehicles"]);
+  let rows: Doc[];
+  try { rows = await docsOf(uid, ["drivers", "rentals", "ops", "fines", "vehicles"]); }
+  catch (e) { console.error("balance", errText(e)); return await say("Ҳозир балансни ҳисоблаб бўлмади. Бир оздан кейин қайта босинг."); }
   const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
   const ph = (t: unknown) => String(t ?? "").replace(/\D/g, "").slice(-9);
   const D = by("drivers").filter((d: Doc) => p9 && ph(d.phone) === p9);
@@ -460,7 +472,7 @@ async function actSend(req: Request, id: string) {
   const row = await actFind(id);
   if (!row || row.data?.void) return { error: "Акт топилмади." };
   const uid = row.user_id, a: Doc = row.data;
-  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["rentals", "drivers", "vehicles", "documents"]);
+  const rows = await docsOf(uid, ["rentals", "drivers", "vehicles", "documents"]);
   const get = (c: string, i: string) => (rows || []).find((x: Doc) => x.coll === c && x.id === i)?.data || {};
   const r = get("rentals", a.rental), d = r.driver ? get("drivers", r.driver) : {}, v = get("vehicles", a.vehicle);
   const p9 = String(d.phone || r.phone || "").replace(/\D/g, "").slice(-9);
@@ -528,12 +540,14 @@ async function qaText(text: string): Promise<string | null> {
   const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
   const uid = await uidOf(String(own?.tg_id || ""));
   if (!uid) return null;
-  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "rentals", "ops", "fines"]);
+  const rows = await docsOf(uid, ["vehicles", "rentals", "ops", "fines"]);
   const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
-  return qaAnswer(text, { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops"), fines: by("fines") }, today());
+  return qaAnswer(text, { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops"), fines: by("fines"), calc: { rtotal, rentPayment } }, today());
 }
 async function staffQA(m: Doc): Promise<boolean> {
-  const txt = await qaText(String(m.text || ""));
+  let txt: string | null;
+  try { txt = await qaText(String(m.text || "")); }
+  catch (e) { console.error("qa", errText(e)); txt = "Ҳозир ҳисоблаб бўлмади. Бир оздан кейин қайта ёзинг."; }
   if (!txt) return false;
   await tg("sendMessage", { chat_id: m.chat.id, text: txt.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
   return true;
@@ -542,7 +556,7 @@ async function ownerData(colls: string[]) {
   const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
   const uid = await uidOf(String(own?.tg_id || ""));
   if (!uid) return null;
-  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", colls);
+  const rows = await docsOf(uid, colls);
   const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
   return { uid, by };
 }
