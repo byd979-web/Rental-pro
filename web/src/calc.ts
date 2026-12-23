@@ -89,7 +89,7 @@ export function makeCalc(D: Data, today: string) {
     return Math.floor(n / 30) * k + Math.max(0, n % 30 - (30 - k));
   };
   const rtotal0 = (r: Doc): number => {
-    if (!r.daily) return r.total;
+    if (!r.daily) return +r.total || 0;
     if (r.from > today) return 0;
     const n = Math.round((+new Date(r.end || today) - +new Date(r.from)) / 864e5) + (r.end ? 0 : 1);
     const L = offSet(r),
@@ -228,7 +228,7 @@ export function makeCalc(D: Data, today: string) {
     const busy = P.filter((p) => C.some((c) => c.property === p.id && active(c))).length;
     // қарз: машиналар сўмда; квартиралар алоҳида, долларда
     const debt = list('rentals')
-        .filter((r) => r.daily || r.to < today)
+        .filter((r) => r.daily || (r.to || r.end || '9') < today)
         .reduce((s, r) => s + rdebt(r), 0),
       debtUsd = C.map((c) => state(c)).reduce((s, x) => s + cents(x.debt), 0) / 100;
     const V = list('vehicles'),

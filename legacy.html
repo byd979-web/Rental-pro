@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v303"></script>
+<script src="legacy/backend.js?v304"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1427,7 +1427,7 @@ function ownerDay() {
   const total = (k) => rows.reduce((a, b) => a + b[k], 0);
   const due = total("due"), left = total("left"), paid = total("paid"), old = total("old");
   const n = (k) => rows.filter((x) => x.state === k).length, cash = cashData(today, today);
-  const closed = list("rentals").filter((r) => r.from && r.from <= today && !(+r.daily > 0 && ropen(r) && D.vehicles[r.vehicle] && !D.vehicles[r.vehicle].void) && (r.daily || r.to < today) && rdebt(r) > 0);
+  const closed = list("rentals").filter((r) => r.from && r.from <= today && !(+r.daily > 0 && ropen(r) && D.vehicles[r.vehicle] && !D.vehicles[r.vehicle].void) && rDue(r) && rdebt(r) > 0);
   const oldClosed = closed.reduce((a, r) => a + rdebt(r), 0);
   const data = {
     rows,
@@ -1502,7 +1502,7 @@ function cashCars(L) {
   }
   return [...M.values()].map((x) => {
     const who = [...x.who.values()], keys = new Set(who.map((w) => w.key).filter(Boolean));
-    const debt = list("rentals").filter((r) => r.vehicle === x.v && (r.daily || r.to < today) && keys.has(cashWho(r).key)).reduce((a, r) => a + rdebt(r), 0);
+    const debt = list("rentals").filter((r) => r.vehicle === x.v && rDue(r) && keys.has(cashWho(r).key)).reduce((a, r) => a + rdebt(r), 0);
     return { ...x, who, sum: sum(x.ops), n: x.ops.length, debt, known: keys.size > 0 };
   }).sort((a, b) => b.sum - a.sum || String(a.key).localeCompare(String(b.key)));
 }
@@ -2542,7 +2542,7 @@ function homeData() {
   const P = list("properties"), C = list("contracts"), O = ops(), M = O.filter((o) => o.date.startsWith(ym));
   const inc = sum(M.filter(isIn)), out = sum(M.filter((o) => o.kind === "out"));
   const busy = P.filter((p) => C.some((c) => c.property === p.id && active(c))).length;
-  const S = C.map((c) => ({ c, ...state(c) })), debtU = S.reduce((s, x) => s + cents(x.debt), 0) / 100, debt = list("rentals").filter((r) => r.daily || r.to < today).reduce((s, r) => s + rdebt(r), 0);
+  const S = C.map((c) => ({ c, ...state(c) })), debtU = S.reduce((s, x) => s + cents(x.debt), 0) / 100, debt = list("rentals").filter(rDue).reduce((s, r) => s + rdebt(r), 0);
   const plan = C.filter(active).reduce((s, c) => s + cents(c.rent), 0) / 100, got2 = M.filter((o) => o.type === "\u0418\u0436\u0430\u0440\u0430").reduce((n, o) => n + aptC(o), 0) / 100;
   const months = [5, 4, 3, 2, 1, 0].map((i) => {
     const k = calMon(ym, -i), a = O.filter((o) => o.date.startsWith(k));
@@ -2629,7 +2629,7 @@ function payPage() {
   const h = homeData(), O = ops().slice().sort((a, b) => (b.date + (b.id || "")).localeCompare(a.date + (a.id || ""))), T = O.filter((o) => o.date === today);
   const tin = sum(T.filter(isIn)), tout = sum(T.filter((o) => o.kind === "out")), net = tin - tout;
   const dOps = O.filter((o) => o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442");
-  const dC = list("contracts").map((c) => ({ c, ...state(c) })).filter((x) => x.debt), dR = list("rentals").filter((r) => (r.daily || r.to < today) && rdebt(r));
+  const dC = list("contracts").map((c) => ({ c, ...state(c) })).filter((x) => x.debt), dR = list("rentals").filter((r) => rDue(r) && rdebt(r));
   const nIn = O.filter(isIn).length, nOut = O.filter((o) => o.kind === "out").length, nDep = h.dR.length + dOps.length, nDebt = dC.length + dR.length;
   const chip = (k, t) => '<button type="button" class="pay-chip'.concat(PAYF === k ? " on" : "", '" data-payf="').concat(k, '">').concat(t, "</button>");
   const drv = payDrv, who = payWho, obj = payObj, badge = payBadge, pr = payPr, opR = payOpR;
@@ -3445,7 +3445,7 @@ function nhCarData() {
     const r = c.last, debt2 = c.R.reduce((a, x) => a + rdebt(x), 0), dd = rdaily(r), ids = new Set(c.R.map((x) => x.id)), lp = O.filter((o) => ids.has(o.rental) && rentPayment(o)).map((o) => o.date).sort().pop() || "";
     return { r, debt: debt2, dd, lp, days: dd > 0 && debt2 > 0 ? String(Math.round(debt2 / dd * 10) / 10).replace(".", ",") : "", dr: r.driver && D.drivers[r.driver] ? { ...D.drivers[r.driver], id: r.driver } : null };
   }).sort((a, b) => (b.debt > 0) - (a.debt > 0) || b.debt - a.debt || String(vname(a.r.vehicle)).localeCompare(String(vname(b.r.vehicle))));
-  const paid = C.filter((x) => x.debt <= 0).length, owe = C.length - paid, debt = list("rentals").filter((r) => r.daily || r.to < today).reduce((s, r) => s + rdebt(r), 0), todayN = cashData(today, today).car.n;
+  const paid = C.filter((x) => x.debt <= 0).length, owe = C.length - paid, debt = list("rentals").filter(rDue).reduce((s, r) => s + rdebt(r), 0), todayN = cashData(today, today).car.n;
   return { V, R, inc, pct, C, paid, owe, debt, todayN, nDrv: list("drivers").filter((d) => !d.void).length };
 }
 function nhTile(cls, ic, l, b, sub2, go) {
@@ -3896,6 +3896,7 @@ document.addEventListener("click", (e) => {
 const vname = (id) => D.vehicles[id] ? D.vehicles[id].name + " " + D.vehicles[id].plate : "\u2014";
 const rentPayment = (o) => !o.void && o.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && o.kind !== "out";
 const rentalPayments = (id) => rpRelated("rental", id).filter(rentPayment);
+const rDue = (r) => !!r.daily || (r.to || r.end || "9") < today;
 const rdebt = (r) => Math.max(0, rtotal(r) - sum(rentalPayments(r.id)));
 const day = (n) => calAdd(today, n);
 const events = () => [...list("tasks").filter((x) => !x.void).map((x) => [x.date, x.title, x.type, x.id]), ...list("vehicles").filter((v) => !v.void).flatMap((v) => partsOf(v).filter((x) => x.nd).map((x) => [x.nd, vname(v.id), "\u{1F527} " + x.name])), ...list("vehicles").flatMap((v) => VD.filter(([k]) => v[k]).map(([k, l]) => [v[k], vname(v.id), l + " \u043C\u0443\u0434\u0434\u0430\u0442\u0438"])), ...list("drivers").filter((d) => !d.void && d.licenseUntil).map((d) => [d.licenseUntil, d.name, "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438"]), ...list("contracts").flatMap((c) => {
@@ -4104,7 +4105,8 @@ function partsCard(v) {
 function carEcon(v) {
   const vid = v.id, R = list("rentals").filter((r) => r.vehicle === vid && r.from <= today), o = ops().filter((x) => x.vehicle === vid);
   const paid = sum(o.filter(isIn)), out = sum(o.filter((x) => x.kind === "out" && !x.capex)), capx = sum(o.filter((x) => x.kind === "out" && x.capex)), buy = +v.buyPrice || 0, cost = buy ? buy + capx : 0;
-  const earned = R.reduce((a, r) => a + (r.daily ? rtotal(r) : +r.total || 0), 0), debt = Math.max(0, earned - (paid - sum(o.filter((x) => isIn(x) && x.fine))));
+  const acc = R.reduce((a, r) => a + (r.daily ? rtotal(r) : +r.total || 0), 0), priced = new Set(R.filter((r) => r.daily || +r.total).map((r) => r.id)), earned = acc + sum(o.filter((x) => isIn(x) && !priced.has(x.rental)));
+  const debt = R.filter(rDue).reduce((a, r) => a + rdebt(r), 0);
   const D0 = new Date(today), win = 90, ws = new Date(D0 - (win - 1) * 864e5), start2 = v.buyDate && new Date(v.buyDate) > ws ? new Date(v.buyDate) : ws, days = Math.max(1, Math.round((D0 - start2) / 864e5) + 1);
   let busy = 0;
   for (let t = start2.getTime(); t <= D0.getTime(); t += 864e5) {
@@ -4112,7 +4114,7 @@ function carEcon(v) {
     if (R.some((r) => r.from <= d && (r.daily ? !r.end || r.end > d : r.to >= d))) busy++;
   }
   const occ = Math.round(busy / days * 100), idle = days - busy;
-  const cur2 = R.find((r) => ropen(r)), perDay = cur2 && cur2.daily ? cur2.daily * (30 - offA(cur2)) / 30 : busy ? earned / Math.max(1, busy) * busy / days : 0;
+  const cur2 = R.find((r) => ropen(r)), perDay = cur2 && cur2.daily ? cur2.daily * (30 - offA(cur2)) / 30 : busy ? acc / Math.max(1, busy) * busy / days : 0;
   const owned = v.buyDate ? Math.max(1, Math.round((D0 - new Date(v.buyDate)) / 864e5)) : days, opexDay = out / owned, netDay = perDay - opexDay;
   const left = cost ? cost - (earned - out) : 0, eta = cost && left > 0 && netDay > 0 ? Math.ceil(left / netDay) : null;
   return { paid, earned, debt, out, capx, cost, occ, idle, days, netDay, left, eta, pct: cost ? Math.round((earned - out) / cost * 100) : null };
@@ -6455,7 +6457,7 @@ function docView() {
 }
 function debts() {
   const a = list("contracts").map((c) => ({ c, ...state(c) })).filter((x) => x.debt).sort((a2, b) => b.days - a2.days);
-  const r = list("rentals").filter((r2) => (r2.daily || r2.to < today) && rdebt(r2));
+  const r = list("rentals").filter((r2) => rDue(r2) && rdebt(r2));
   return '<h1>\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0438\u043A</h1><div class="two">'.concat(card("\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440", a.map((x) => {
     const last = ops().filter((o) => o.contract === x.c.id && o.type === "\u0418\u0436\u0430\u0440\u0430").map((o) => o.date).sort().pop();
     return row('<button type="button" class="lnk-d" data-open="'.concat(esc(x.c.id), '">').concat(esc(x.c.tenant), "</button>"), esc("".concat(x.c.phone, ", \u049B\u0430\u0440\u0437 \u0441\u0430\u043D\u0430\u0441\u0438 ").concat(x.since, ", ").concat(x.days, " \u043A\u0443\u043D, \u043E\u0445\u0438\u0440\u0433\u0438 \u0442\u045E\u043B\u043E\u0432 ").concat(last || "\u0439\u045E\u049B", ", \u043A\u0435\u0439\u0438\u043D\u0433\u0438 ").concat(x.next || "\u0439\u045E\u049B")), '<span class="r">'.concat(usdT(x.debt), "</span>"), act("open", x.c.id, "\u041E\u0447\u0438\u0448") + " " + sms(x.c.phone, "\u0410\u0441\u0441\u0430\u043B\u043E\u043C\u0443 \u0430\u043B\u0430\u0439\u043A\u0443\u043C, ".concat(x.c.tenant, ". ").concat(pname(x.c.property), " \u0438\u0436\u0430\u0440\u0430\u0441\u0438 \u0431\u045E\u0439\u0438\u0447\u0430 \u049B\u0430\u0440\u0437\u0438\u043D\u0433\u0438\u0437 ").concat(usdT(x.debt), ". \u0418\u043B\u0442\u0438\u043C\u043E\u0441, \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0430\u043C\u0430\u043B\u0433\u0430 \u043E\u0448\u0438\u0440\u0438\u043D\u0433.")));
@@ -7017,7 +7019,7 @@ const autoOff = (n, days) => {
   return Math.floor(n / 30) * k + Math.max(0, n % 30 - (30 - k));
 };
 const rtotal0 = (r) => {
-  if (!r.daily) return r.total;
+  if (!r.daily) return +r.total || 0;
   if (r.from > today) return 0;
   const n = Math.round((new Date(r.end || today) - new Date(r.from)) / 864e5) + (r.end ? 0 : 1);
   const L = offSet(r), last = r.end ? calAdd(r.end, -1) : today, off = L ? [...L].filter((d) => d >= r.from && d <= last).length : autoOff(n, offD(r));
@@ -10092,10 +10094,10 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v303"></script>
+<script src="legacy/notif.js?v304"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v303"></script>
-<script src="r/rp-react.js?v303"></script>
+<script src="legacy/nav.js?v304"></script>
+<script src="r/rp-react.js?v304"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
