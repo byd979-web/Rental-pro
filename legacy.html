@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v300"></script>
+<script src="legacy/backend.js?v301"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1228,7 +1228,8 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v300 */.apt-usd{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 10px}
+</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
+/* v300 */.apt-usd{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 10px}
 /* v298 кунлик плитка */
 .hd{touch-action:pan-y;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 8px 8px;margin:0 0 10px}
 .hd-nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
@@ -1958,7 +1959,7 @@ const hdCar = (x, d) => {
   const v = D.vehicles[x.r.vehicle];
   return '<button type="button" class="hd-i" data-vopen="' + esc(x.r.vehicle) + '">' + vImg(x.r.vehicle, "nh-car") + '<span class="hd-n"><strong>' + esc(v.name || "\u0410\u0432\u0442\u043E") + "</strong>" + plateH(v.plate) + "<small>" + esc(cashWho(x.r).name) + "</small></span>" + hdSt(x, d, (n) => num(n) + " \u0441\u045E\u043C") + "</button>";
 };
-const hdApt = (x) => '<button type="button" class="hd-i" data-hopen="' + esc(x.c.id) + '"><span class="nh-car nh-hico">\u{1F3E2}</span><span class="hd-n"><strong>' + esc(pname(x.c.property)) + "</strong><small>" + esc(x.c.tenant || "\u2014") + "</small></span>" + hdSt(x, day(HDO), usdT) + "</button>";
+const hdApt = (x) => '<div class="hd-ap"><button type="button" class="hd-i" data-hopen="' + esc(x.c.id) + '"><span class="nh-car nh-hico">\u{1F3E2}</span><span class="hd-n"><strong>' + esc(pname(x.c.property)) + "</strong><small>" + esc(x.c.tenant || "\u2014") + "</small></span>" + hdSt(x, day(HDO), usdT) + "</button>" + (x.left ? aptBtn(x.c) : "") + "</div>";
 function hdGo(n, dir) {
   var _a;
   n = Math.max(HDMIN, Math.min(HDMAX, n));
@@ -3414,7 +3415,7 @@ function hmApt(d) {
   const dm = (x) => x ? esc(x.slice(8, 10) + "." + x.slice(5, 7)) : "";
   const rows = A.map((x) => {
     const c = x.c;
-    return '<button type="button" class="nh-row" data-hopen="'.concat(esc(c.id), '"><span class="nh-car nh-hico">\u{1F3E2}</span><span class="nh-rm"><b>').concat(esc(pname(c.property)), "</b><small>\u{1F464} ").concat(esc(c.tenant || "\u2014"), "</small>").concat(c.phone ? "<small>\u{1F4DE} ".concat(esc(c.phone), "</small>") : "", '</span><span class="nh-bd ').concat(x.debt > 0 ? "r" : "g", '">').concat(x.debt > 0 ? "<b>\u2757 \u049A\u0430\u0440\u0437\u0434\u043E\u0440</b><small>".concat(x.days ? x.days + " \u043A\u0443\u043D \xB7 " : "").concat(usdT(x.debt), "</small>") : "<b>\u2705 \u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D</b><small>".concat(x.next ? "\u043A\u0435\u0439\u0438\u043D\u0433\u0438\u0441\u0438 " + dm(x.next) : "\u2014", "</small>"), "<em>").concat(c.rent ? usdT(c.rent) + " / \u043E\u0439" : "", "</em></span></button>");
+    return '<button type="button" class="nh-row" data-hopen="'.concat(esc(c.id), '"><span class="nh-car nh-hico">\u{1F3E2}</span><span class="nh-rm"><b>').concat(esc(pname(c.property)), "</b><small>\u{1F464} ").concat(esc(c.tenant || "\u2014"), "</small>").concat(c.phone ? "<small>\u{1F4DE} ".concat(esc(c.phone), "</small>") : "", '</span><span class="nh-bd ').concat(x.debt > 0 ? "r" : "g", '">').concat(x.debt > 0 ? "<b>\u2757 \u049A\u0430\u0440\u0437\u0434\u043E\u0440</b><small>".concat(x.days ? x.days + " \u043A\u0443\u043D \xB7 " : "").concat(usdT(x.debt), "</small>") : "<b>\u2705 \u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D</b><small>".concat(x.next ? "\u043A\u0435\u0439\u0438\u043D\u0433\u0438\u0441\u0438 " + dm(x.next) : "\u2014", "</small>"), "<em>").concat(c.rent ? usdT(c.rent) + " / \u043E\u0439" : "", "</em></span></button>").concat(x.debt > 0 ? aptBtn(c, "nh-ok") : "");
   }).join("") || empty("\u04B2\u043E\u0437\u0438\u0440 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \u0439\u045E\u049B.");
   return '<section class="nh">'.concat(nhHead("\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \u0438\u0436\u0430\u0440\u0430\u0441\u0438", "properties"), '<div class="nh-ban"><button type="button" class="nh-bt" data-cash="month:apt"><small>\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440\u0434\u0430\u043D \u0442\u0443\u0448\u0443\u043C \xB7 \u0431\u0443 \u043E\u0439</small><b>').concat(usdT(inc), "</b><small>").concat(num(cashData(ym + "-01", today).apt.sum), " \u0441\u045E\u043C</small>").concat(nhPctH(pct), '</button><button type="button" class="hm-carbtn" data-p="properties" aria-label="\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440"><img class="hm-car" src="hm-house.png" alt=""></button></div>\n <div class="nh-g">').concat(nhTile("c-b", "\u{1F3E2}", "\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440", P.length + " \u0442\u0430", busy + " \u0442\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430", 'data-p="properties"')).concat(nhTile("c-g", "\u{1F465}", "\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440", A.length + " \u0442\u0430", "", 'data-p="contracts"')).concat(nhTile("c-b", "\u{1F4C5}", "\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \xB7 \u044F\u049B\u0438\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", soon.length + " \u0442\u0430", soon[0] ? dm(soon[0].next) + " \u0434\u0430\u043D" : "", 'data-p="hs_soon"')).concat(nhTile("c-g", "\u2705", "\u0422\u045E\u043B\u0430\u0433\u0430\u043D", paid + " \u0442\u0430", pp + "% " + nhRing(pp), 'data-p="contracts"')).concat(nhTile("c-r", "\u2757", "\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440", owe + " \u0442\u0430", po + "% " + nhRing(po), 'data-p="hs_late"')).concat(nhTile("c-y", "\u{1F4B0}", "\u0423\u043C\u0443\u043C\u0438\u0439 \u049B\u0430\u0440\u0437", usdT(debt), "", 'data-p="hs_late"'), '</div>\n <div class="nh-sec"><button type="button" class="nh-sh" data-p="contracts"><b>\u{1F3E2} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440 \u0432\u0430 \u0438\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440</b><span>\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u203A</span></button>').concat(rows, '</div>\n <div class="nh-g2"><button type="button" class="nh-st" data-p="reports"><small>\u{1F4CA} \u041E\u0439\u043B\u0438\u043A \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430</small><b>').concat(usdT(inc), "</b>").concat(nhPctH(pct)).concat(nhChart(R), '</button><div class="nh-qa"><small>\u26A1 \u0422\u0435\u0437 \u0430\u043C\u0430\u043B\u043B\u0430\u0440</small><div><button type="button" data-goform="contracts:contracts">\u{1F4C4} \u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430</button><button type="button" data-goform="money:in">\u{1F4B5} \u0422\u045E\u043B\u043E\u0432 \u049B\u0430\u0431\u0443\u043B \u049B\u0438\u043B\u0438\u0448</button><button type="button" data-p="utility">\u{1F4A1} \u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B</button><button type="button" data-p="calendar">\u{1F4C5} \u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440</button></div></div></div></section>');
 }
@@ -3547,9 +3548,84 @@ const ONOFF = (l, n, on) => "<label>".concat(l, '<select name="').concat(n, '"><
 const S_ = (l, n, a) => "<label>".concat(l, '<select name="').concat(n, '">').concat(a.map((o) => Array.isArray(o) ? '<option value="'.concat(esc(o[0]), '">').concat(esc(o[1]), "</option>") : "<option>".concat(o, "</option>")).join(""), "</select></label>");
 const act = (a, v, t) => '<button type="button" data-'.concat(a, '="').concat(esc(v), '">').concat(t, "</button>");
 const reads = (m) => list("readings").filter((r) => !r.void && r.meter === m).sort((a, b) => b.date.localeCompare(a.date));
+let APAY = null;
+const MONTHS_ = ["\u044F\u043D\u0432\u0430\u0440\u044C", "\u0444\u0435\u0432\u0440\u0430\u043B\u044C", "\u043C\u0430\u0440\u0442", "\u0430\u043F\u0440\u0435\u043B\u044C", "\u043C\u0430\u0439", "\u0438\u044E\u043D\u044C", "\u0438\u044E\u043B\u044C", "\u0430\u0432\u0433\u0443\u0441\u0442", "\u0441\u0435\u043D\u0442\u044F\u0431\u0440\u044C", "\u043E\u043A\u0442\u044F\u0431\u0440\u044C", "\u043D\u043E\u044F\u0431\u0440\u044C", "\u0434\u0435\u043A\u0430\u0431\u0440\u044C"];
+const mDay = (d) => +d.slice(8) + " " + MONTHS_[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
+function aptMonths(c) {
+  const R = cents(c.rent);
+  if (!c.start || !(R > 0)) return [];
+  const P = rpRelated("contract", c.id).filter((o) => o.type === "\u0418\u0436\u0430\u0440\u0430").sort((a, b) => String(a.date).localeCompare(String(b.date))).map((o) => ({ d: o.date, c: aptC(o) })), L = [];
+  let [y, m] = c.start.split("-").map(Number), i = 0;
+  for (let k = 0; k < 600; k++, m++) {
+    const d = iso(new Date(y, m - 1, Math.min(+c.day, new Date(y, m, 0).getDate())));
+    if (d < c.start) continue;
+    if (c.end && d > c.end) break;
+    let left = R;
+    const from = [];
+    while (left > 0 && i < P.length) {
+      const x = Math.min(left, P[i].c);
+      if (x > 0) {
+        from.push([P[i].d, x / 100]);
+        left -= x;
+        P[i].c -= x;
+      }
+      if (P[i].c <= 0) i++;
+    }
+    L.push({ d, left: left / 100, from });
+    if (d >= today && left > 0) break;
+  }
+  return L;
+}
+const aptOwe = (c) => aptMonths(c).find((x) => x.left > 0);
+const aptBtn = (c, cls = "") => aptOwe(c) ? '<button type="button" class="apt-ok '.concat(cls, '" data-aptpay="').concat(esc(c.id), '">\u2705 \u0422\u045E\u043B\u0430\u043D\u0434\u0438</button>') : "";
+function aptPay(c) {
+  const L = aptMonths(c), x = L.find((q2) => q2.left > 0);
+  if (!L.length) return "";
+  const paid = L.filter((q2) => !q2.left), shown = [...paid.slice(-3), ...L.filter((q2) => q2.left)], open = x && APAY === c.id;
+  const line = (q2) => {
+    const st = !q2.left ? ["g", "\u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D"] : q2.from.length ? ["y", "\u049A\u043E\u043B\u0434\u0438 " + usdT(q2.left)] : q2.d < today ? ["r", "\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D"] : ["", q2.d === today ? "\u0411\u0443\u0433\u0443\u043D \u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438" : "\u041A\u0443\u0442\u0438\u043B\u0430\u0434\u0438"];
+    return '<div class="apt-m"><span><b>'.concat(mDay(q2.d), "</b><small>").concat(q2.from.length ? q2.from.map((f) => usdT(f[1]) + " \u2014 " + fdt(f[0]) + " \u0434\u0430\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u0434\u0430\u043D").join("<br>") : usdT(c.rent), '</small></span><b class="').concat(st[0], '">').concat(st[1], "</b></div>");
+  };
+  const form2 = open ? '<form data-k="in" class="apt-pay"><input type="hidden" name="type" value="\u0418\u0436\u0430\u0440\u0430"><input type="hidden" name="contract" value="'.concat(esc(c.id), '"><p><b>').concat(mDay(x.d), " \u0443\u0447\u0443\u043D</b><small>\u041A\u0430\u043C \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u049B\u043E\u043B\u0433\u0430\u043D\u0438 \u049B\u0430\u0440\u0437 \u0431\u045E\u043B\u0438\u0431 \u0442\u0443\u0440\u0430\u0434\u0438. \u041A\u045E\u043F \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u043E\u0439\u0433\u0430 \u045E\u0442\u0430\u0434\u0438.</small></p>").concat(S_("\u0412\u0430\u043B\u044E\u0442\u0430", "cur", [["USD", "\u0414\u043E\u043B\u043B\u0430\u0440 ($)"], ["UZS", "\u0421\u045E\u043C"]])).concat(F("\u0421\u0443\u043C\u043C\u0430", "amount", "number", 'required inputmode="decimal" value="'.concat(x.left, '" data-left="').concat(x.left, '"')), '<div class="apt-rt">').concat(F("1 USD \u043A\u0443\u0440\u0441\u0438", "usdRate", "number", ""), "</div>").concat(F("\u049A\u0430\u0439\u0441\u0438 \u043A\u0443\u043D\u0438 \u0442\u045E\u043B\u0430\u0434\u0438", "date", "date", 'required max="'.concat(today, '" value="').concat(x.d < today ? x.d : today, '"'))).concat(S_("\u0423\u0441\u0443\u043B\u0438", "method", methods)).concat(F("\u0418\u0437\u043E\u04B3", "note", "text", ""), '<button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button> <button type="button" data-aptpay="">\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448</button></form>') : x ? '<button type="button" class="p apt-big" data-aptpay="'.concat(esc(c.id), '">\u2705 \u0422\u045E\u043B\u0430\u043D\u0434\u0438</button>') : "";
+  return '<section class="c" id="aptpay"><h2>\u041E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440</h2>'.concat(form2).concat(shown.map(line).join("")).concat(paid.length > 3 ? "<small>\u041E\u043B\u0434\u0438\u043D\u0433\u0438 ".concat(paid.length - 3, " \u0442\u0430 \u043E\u0439 \u0442\u045E\u043B\u0438\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D.</small>") : "", "</section>");
+}
+document.addEventListener("click", (e) => {
+  var _a, _b;
+  const b = (_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, "[data-aptpay]");
+  if (!b) return;
+  e.stopImmediatePropagation();
+  const id = b.dataset.aptpay;
+  if (id && !D.contracts[id]) return;
+  if (id) {
+    doc = "";
+    fix = "";
+    vsel = "";
+    dsel = "";
+    edit = null;
+    armed = "";
+    sel = id;
+    page = "contracts";
+    msg("");
+  }
+  APAY = id || null;
+  render();
+  const f = document.querySelector("form.apt-pay");
+  if (f) {
+    aptRate(f, "date");
+    f.scrollIntoView({ block: "start", behavior: rpReduce() ? "auto" : "smooth" });
+  }
+}, true);
+document.addEventListener("input", (e) => {
+  if (e.target.name === "amount" && e.target.dataset.left) delete e.target.dataset.left;
+});
+const aptAuto = (f) => {
+  const A = f.elements.amount, R = +f.elements.usdRate.value, u = f.elements.cur.value === "USD";
+  if (!A.dataset.left) return;
+  A.value = u ? A.dataset.left : R > 0 ? Math.round(A.dataset.left * R) : "";
+};
 function tenant() {
   const c = { ...D.contracts[sel], id: sel }, s = state(c);
-  return "<h1>".concat(esc(c.tenant), "</h1><small>").concat([c.phone, c.phone2, c.phone3, c.phone4].filter(Boolean).map(tel).join(" \xB7 "), ", ").concat(esc(pname(c.property)), '</small><div class="two">').concat(card("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430", row("\u041E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432", "\u04B2\u0430\u0440 \u043E\u0439\u043D\u0438\u043D\u0433 " + esc(c.day) + "-\u043A\u0443\u043D\u0438", usdT(c.rent)) + row("\u041C\u0443\u0434\u0434\u0430\u0442", esc(c.start), esc(c.end || "\u041C\u0443\u0434\u0434\u0430\u0442\u0441\u0438\u0437")) + row("\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0438\u043A", s.since ? s.days + " \u043A\u0443\u043D \u043A\u0435\u0447\u0438\u043A\u043A\u0430\u043D" : "", '<span class="'.concat(s.debt ? "r" : "g", '">').concat(usdT(s.debt), "</span>")) + (() => {
+  return "<h1>".concat(esc(c.tenant), "</h1><small>").concat([c.phone, c.phone2, c.phone3, c.phone4].filter(Boolean).map(tel).join(" \xB7 "), ", ").concat(esc(pname(c.property)), "</small>").concat(aptPay(c), '<div class="two">').concat(card("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430", row("\u041E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432", "\u04B2\u0430\u0440 \u043E\u0439\u043D\u0438\u043D\u0433 " + esc(c.day) + "-\u043A\u0443\u043D\u0438", usdT(c.rent)) + row("\u041C\u0443\u0434\u0434\u0430\u0442", esc(c.start), esc(c.end || "\u041C\u0443\u0434\u0434\u0430\u0442\u0441\u0438\u0437")) + row("\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0438\u043A", s.since ? s.days + " \u043A\u0443\u043D \u043A\u0435\u0447\u0438\u043A\u043A\u0430\u043D" : "", '<span class="'.concat(s.debt ? "r" : "g", '">').concat(usdT(s.debt), "</span>")) + (() => {
     const P = penalty(c);
     return +c.penPct ? row("\u041A\u0435\u0447\u0438\u043A\u0438\u0448 \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438", "\u043A\u0443\u043D\u0438\u0433\u0430 ".concat(c.penPct, "% \xB7 ").concat(+c.penGrace || 0, " \u043A\u0443\u043D \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438\u0437") + (P.n ? " \xB7 ".concat(P.n, " \u043C\u0430\u0440\u0442\u0430 \u043A\u0435\u0447\u0438\u043A\u0434\u0438") : ""), '<span class="'.concat(P.left ? "r" : "g", '">').concat(usdT(P.left), "</span>"), P.paid ? "\u0442\u045E\u043B\u0430\u043D\u0434\u0438: " + usdT(P.paid) : "") : "";
   })() + row("\u041A\u0435\u0439\u0438\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432", "", s.next || "\u2014") + act("edit", "contracts:" + sel, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + act("doc", "c:" + sel, "\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u043A\u045E\u0440\u0438\u043D\u0438\u0448\u0438") + ' <button type="button" data-t="contracts" data-void="'.concat(esc(sel), '">').concat(armed === sel ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1} \u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043D\u0438 \u045E\u0447\u0438\u0440\u0438\u0448", "</button>"))).concat(card("\u041A\u0438\u043C\u043B\u0438\u0433\u0438", [["\u0424.\u0418.\u0428.", c.tenant], ["\u0422\u0435\u043B\u0435\u0444\u043E\u043D", c.phone], ["\u0422\u0435\u043B\u0435\u0444\u043E\u043D 2", c.phone2], ["\u0422\u0435\u043B\u0435\u0444\u043E\u043D 3", c.phone3], ["\u0422\u0435\u043B\u0435\u0444\u043E\u043D 4", c.phone4], ["\u041F\u0430\u0441\u043F\u043E\u0440\u0442 / ID", c.passport], ["\u0416\u0428\u0428\u0418\u0420 (\u041F\u0418\u041D\u0424\u041B)", c.pinfl], ["\u041A\u0438\u043C \u0431\u0435\u0440\u0433\u0430\u043D", c.issuedBy], ["\u0411\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", c.issued], ["\u0422\u0443\u0493\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", c.birth], ["\u041F\u0440\u043E\u043F\u0438\u0441\u043A\u0430", c.home], ["\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", c.contractNo], ["\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0441\u0430\u043D\u0430\u0441\u0438", c.contractDate]].map(([a, b]) => row(a, "", b ? esc(b) : "<small>\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small>")).join("") + act("edit", "contracts:" + sel, "\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u043D\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u0448"))).concat(docsCard("c:" + sel)).concat(card("\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440 \u0442\u0430\u0440\u0438\u0445\u0438", opRows(ops().filter((o) => o.contract === sel).sort((a, b) => b.date.localeCompare(a.date))) || empty("\u04B2\u0430\u043B\u0438 \u0442\u045E\u043B\u043E\u0432 \u0439\u045E\u049B.")), "</div>");
@@ -3955,6 +4031,7 @@ async function aptRate(f, ev) {
       delete R.dataset.auto;
     }
   }
+  if (f.classList.contains("apt-pay")) aptAuto(f);
   h = f.querySelector(".apt-usd");
   if (!h) {
     h = document.createElement("small");
@@ -7320,11 +7397,11 @@ const pages = {
   hs_exp: ["\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0433\u0440\u0430\u0444\u0438\u043A\u043B\u0430\u0440", () => hsPage("exp")],
   properties: ["\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440", () => "<h1>\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440</h1>".concat(list("properties").length ? '<p><button type="button" class="p bigrent" data-goform="contracts:contracts">\u{1F3E0} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043D\u0438 \u0438\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0438\u0448</button></p>' : "").concat(search(), '<div class="two">').concat(card("\u0420\u045E\u0439\u0445\u0430\u0442", list("properties").filter((p) => hit([p.name, p.address, p.type].join(" "))).map((p) => {
     const c = list("contracts").find((c2) => c2.property === p.id && active(c2));
-    return row(pic("p:" + p.id) + esc(p.name), esc(p.type + ", " + p.address), c ? esc(c.tenant) : esc(p.status), (c ? money(c.rent) + " " : "") + act("edit", "properties:" + p.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"));
+    return row(pic("p:" + p.id) + esc(p.name), esc(p.type + ", " + p.address), c ? esc(c.tenant) : esc(p.status), (c ? "<b>".concat(usdT(c.rent), "</b> ") + aptBtn(c) + " " + act("open", c.id, "\u041E\u0447\u0438\u0448") + " " : "") + act("edit", "properties:" + p.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"));
   }).join("") || empty("\u041E\u0431\u044A\u0435\u043A\u0442 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438."))).concat(formR("properties", "\u042F\u043D\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442", [FX("\u041D\u043E\u043C\u0438", "name"), SX("\u0422\u0443\u0440\u0438", "type", ["\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430", "\u0423\u0439", "\u041E\u0444\u0438\u0441", "\u0414\u045E\u043A\u043E\u043D", "\u0411\u043E\u0448\u049B\u0430"]), FX("\u041C\u0430\u043D\u0437\u0438\u043B\u0438", "address"), SX("\u04B2\u043E\u043B\u0430\u0442\u0438", "status", ["\u0411\u045E\u0448", "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430", "\u0412\u0430\u049B\u0442\u0438\u043D\u0447\u0430 \u0431\u0430\u043D\u0434"])]), "</div>")],
   contracts: ["\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440", () => "<h1>\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(card("\u0420\u045E\u0439\u0445\u0430\u0442", list("contracts").filter((c) => hit([c.tenant, c.phone, pname(c.property)].join(" "))).map((c) => {
     const s = state(c);
-    return row(esc(c.tenant), esc(c.phone + ", " + pname(c.property)), usdT(c.rent), s.debt ? '<span class="r">\u049A\u0430\u0440\u0437 '.concat(usdT(s.debt), "</span> ") + act("open", c.id, "\u041E\u0447\u0438\u0448") : "\u049A\u0430\u0440\u0437 \u0439\u045E\u049B " + act("open", c.id, "\u041E\u0447\u0438\u0448")) + ' <button type="button" data-t="contracts" data-void="'.concat(esc(c.id), '">').concat(armed === c.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1}", "</button>");
+    return row(esc(c.tenant), esc(c.phone + ", " + pname(c.property)), usdT(c.rent), s.debt ? '<span class="r">\u049A\u0430\u0440\u0437 '.concat(usdT(s.debt), "</span> ") + aptBtn(c) + " " + act("open", c.id, "\u041E\u0447\u0438\u0448") : "\u049A\u0430\u0440\u0437 \u0439\u045E\u049B " + act("open", c.id, "\u041E\u0447\u0438\u0448")) + ' <button type="button" data-t="contracts" data-void="'.concat(esc(c.id), '">').concat(armed === c.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1}", "</button>");
   }).join("") || empty("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438."))).concat(list("properties").length ? formR("contracts", "\u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430", [HX(SCAN), FX("\u0418\u0436\u0430\u0440\u0430\u0447\u0438 \u0424.\u0418.\u0428.", "tenant"), FX("\u0422\u0435\u043B\u0435\u0444\u043E\u043D", "phone", "tel"), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 2 (\u0448\u0435\u0440\u0438\u043A, \u049B\u0430\u0440\u0438\u043D\u0434\u043E\u0448)", "phone2", "tel", ""), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 3", "phone3", "tel", ""), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 4", "phone4", "tel", ""), HX("<b>\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438</b>"), FX("\u041F\u0430\u0441\u043F\u043E\u0440\u0442 / ID \u043A\u0430\u0440\u0442\u0430 \u0441\u0435\u0440\u0438\u044F \u0432\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", "passport", "text", 'placeholder="AA 1234567"'), FX("\u0416\u0428\u0428\u0418\u0420 (\u041F\u0418\u041D\u0424\u041B)", "pinfl", "text", 'inputmode="numeric" maxlength="14"'), FX("\u041A\u0438\u043C \u0442\u043E\u043C\u043E\u043D\u0438\u0434\u0430\u043D \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D", "issuedBy", "text", ""), FX("\u0411\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", "issued", "date", ""), FX("\u0422\u0443\u0493\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", "birth", "date", ""), FX("\u0414\u043E\u0438\u043C\u0438\u0439 \u044F\u0448\u0430\u0448 \u043C\u0430\u043D\u0437\u0438\u043B\u0438 (\u043F\u0440\u043E\u043F\u0438\u0441\u043A\u0430)", "home", "text", ""), HX("<b>\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430</b>"), FX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", "contractNo", "text", ""), FX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0441\u0430\u043D\u0430\u0441\u0438", "contractDate", "date", ""), SX("\u041E\u0431\u044A\u0435\u043A\u0442", "property", list("properties").map((p) => [p.id, p.name])), FX("\u041E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432 ($)", "rent", "number"), FX("\u0422\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438 (1\u201331)", "day", "number", 'required max="31"'), FX("\u0411\u043E\u0448\u043B\u0430\u043D\u0438\u0448", "start", "date"), FX("\u0422\u0443\u0433\u0430\u0448", "end", "date", ""), FX("\u041A\u0435\u0447\u0438\u043A\u0438\u0448 \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438: \u043A\u0443\u043D\u0438\u0433\u0430 \u043E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043D\u0438\u043D\u0433 \u043D\u0435\u0447\u0430 % (0 = \u0439\u045E\u049B)", "penPct", "number", 'min="0" max="10" step="any" placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D 0.5"'), FX("\u0416\u0430\u0440\u0438\u043C\u0430\u0441\u0438\u0437 \u043A\u0443\u043D\u043B\u0430\u0440 (\u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D)", "penGrace", "number", 'min="0" max="30" placeholder="3"')]) : card("\u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430", empty("\u0410\u0432\u0432\u0430\u043B \u043E\u0431\u044A\u0435\u043A\u0442 \u049B\u045E\u0448\u0438\u043D\u0433.")), "</div>")],
   money: ["\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", () => classic ? payPage() : ledger || fix || edit ? '<div class="ow">' + oBtn('data-owner-day="all"', "\u2039 \u041A\u0443\u043D\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440") + ownerAudit() + "</div>" + payPage() : ownerPayments()],
   backup: ["\u0417\u0430\u0445\u0438\u0440\u0430 \u0432\u0430 \u044D\u043A\u0441\u043F\u043E\u0440\u0442", backupPage],
@@ -7406,6 +7483,7 @@ function render() {
     HDO = 0;
     HDL = "";
   }
+  if (APAY && (page !== "contracts" || sel !== APAY)) APAY = null;
   try {
     document.documentElement.classList.toggle("ow-on", !classic);
     document.documentElement.dataset.pg = page + (vsel || dsel || sel ? "-one" : "");
@@ -9606,7 +9684,7 @@ document.addEventListener("submit", async (e) => {
     if (!dupYes && ops().some((o) => ["kind", "type", "contract", "property", "vehicle", "rental", "amount", "date", "note"].every((n) => o[n] === v[n]))) return say("\u0411\u0443\u043D\u0434\u0430\u0439 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0451\u0437\u0438\u043B\u0433\u0430\u043D. \u0410\u043B\u043E\u04B3\u0438\u0434\u0430 \u0442\u045E\u043B\u043E\u0432 \u0431\u045E\u043B\u0441\u0430, \u0438\u0437\u043E\u04B3 \u049B\u045E\u0448\u0438\u043D\u0433.");
     v.ts = Date.now();
     {
-      const F2 = ["kind", "type", "contract", "property", "vehicle", "rental", "amount", "note"], sg = F2.map((n) => v[n]).join("|");
+      const F2 = ["kind", "type", "contract", "property", "vehicle", "rental", "amount", "note", ...v.contract ? ["date"] : []], sg = F2.map((n) => v[n]).join("|");
       if (!dupYes && ops().some((o) => recentDup(o) && F2.every((n) => o[n] === v[n]))) {
         return say("\u0411\u0443\u043D\u0434\u0430\u0439 \u0451\u0437\u0443\u0432 \u044F\u049B\u0438\u043D\u0434\u0430 (30 \u0434\u0430\u049B\u0438\u049B\u0430 \u0438\u0447\u0438\u0434\u0430) \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u0433\u0430\u043D, \u0442\u0430\u043A\u0440\u043E\u0440 \u0451\u0437\u0438\u043B\u043C\u0430\u0439\u0434\u0438. \u0411\u0443 \u0431\u043E\u0448\u049B\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0431\u045E\u043B\u0441\u0430, \u0438\u0437\u043E\u04B3\u043D\u0438 \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0438\u043D\u0433.");
       }
@@ -9729,6 +9807,7 @@ document.addEventListener("submit", async (e) => {
     }
     edit = null;
     fix = "";
+    APAY = null;
     f._rid = null;
     f.reset();
     const dt = f.closest("details");
@@ -9875,10 +9954,10 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v300"></script>
+<script src="legacy/notif.js?v301"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v300"></script>
-<script src="r/rp-react.js?v300"></script>
+<script src="legacy/nav.js?v301"></script>
+<script src="r/rp-react.js?v301"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
