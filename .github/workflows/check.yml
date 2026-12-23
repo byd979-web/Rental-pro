@@ -50,6 +50,7 @@ jobs:
       - run: node tests/cash.mjs
       - run: node tests/cash-ui.cjs
       - run: node tests/apt-usd.cjs
+      - run: node tests/drvswipe.cjs
       - run: node tests/app-debt.cjs
       - run: node tests/fine-payer.cjs
       - name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
