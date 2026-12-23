@@ -88,7 +88,28 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await p.evaluate(()=>{page='contracts';sel='k1';render()});ok(/\$ 100 1 200 000 сўм · курс 12 000/.test(N((await st()).txt).replace(/\s+/g,' ')),'тўлов тафсилотида $, сўм ва курс');
  if(SHOTS){await p.evaluate(()=>[...document.querySelectorAll('h2')].find(h=>/Тўловлар тарихи/.test(h.textContent)).scrollIntoView());await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/tarix.png'})}
  await view('home',{mode:'apt'});ok(/\$ 150 \/ ой/.test(N((await st()).txt)),'рўйхатда $ 150 / ой');
- for(const w of[320,390,430])for(const pg of['home','contracts','money']){await p.setViewportSize({width:w,height:844});await view(pg,{mode:'apt'});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+' px '+pg+': сиғади')}
+ // v301: «Тўланди» тугмаси, ўтган ойлар ўз санаси билан
+ await p.evaluate(()=>{for(const i of Object.keys(D.ops))if(D.ops[i].contract==='k1')delete D.ops[i];const e=day(-5);let q=e;for(let i=0;i<3;i++)q=calAdd(q,-28).slice(0,8)+e.slice(8);D.contracts.k1.start=q;D.contracts.k1.day=+e.slice(8);for(const x of aptMonths({...D.contracts.k1,id:'k1'}))if(x.d<=today)D.settings['rate-'+x.d]={rate:12000,date:x.d,auto:true}});
+ const M=()=>p.evaluate(()=>aptMonths({...D.contracts.k1,id:'k1'})),A='form.apt-pay',av=k=>p.locator(A+' [name="'+k+'"]').inputValue(),save=async()=>{await p.locator(A+' button.p').click();await p.waitForTimeout(400)};
+ let m=await M();const past=m.filter(x=>x.d<T);ok(past.length>=3&&(await S()).debt===150*past.length,'ойлар рўйхати қарз билан бир хил: '+past.length+' ой');
+ await view('properties');ok(!/150 сўм/.test(N((await st()).txt))&&/\$ 150/.test(N((await st()).txt)),'Квартиралар рўйхатида нарх долларда');
+ if(SHOTS)await p.screenshot({path:SHOTS+'/royxat.png'});
+ await click('#app [data-aptpay="k1"]');await p.waitForTimeout(200);
+ ok(await av('amount')==='150'&&await av('cur')==='USD'&&await av('date')===past[0].d,'форма: энг эски ой, $ 150, ўша ойнинг санаси');
+ if(SHOTS){await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/tolandi.png'})}
+ await save();o=await last();ok(o.usd===150&&o.date===past[0].d&&o.type==='Ижара'&&(await S()).debt===150*(past.length-1),'1-ой ёзилди, қарз $ 150 камайди');
+ await click('.apt-big');await p.waitForTimeout(200);ok(await av('date')===past[1].d,'кейинги ой ўзи чиқди');
+ await save();ok((await S()).debt===150*(past.length-2),'2-ой ҳам дарров ёзилди (бир хил сумма, бошқа сана)');
+ await click('.apt-big');await p.waitForTimeout(200);await p.locator(A+' [name="cur"]').selectOption('UZS');await p.waitForTimeout(200);ok(await av('amount')==='1800000'&&await av('usdRate')==='12000','сўм танланса, сумма курс билан ўзи чиқади');
+ await p.locator(A+' [name="usdRate"]').fill('12500');await p.waitForTimeout(150);ok(await av('amount')==='1875000','курс ўзгарса, сумма ҳам ўзгаради');
+ await p.locator(A+' [name="amount"]').fill('625000');await p.waitForTimeout(150);await save();o=await last();ok(o.usd===50&&o.amount===625000&&(await S()).debt===150*(past.length-2)-50,'қисман тўлов: 625 000 ÷ 12 500 = $ 50');
+ m=await M();ok(m[2].left===100&&/Қолди \$ 100/.test(N((await st()).txt)),'ой қаторида қолгани кўринади');
+ if(SHOTS){await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/oylar.png'})}
+ await click('.apt-big');await p.locator('[data-aptpay=""]').click();ok(!await p.locator(A).count(),'«Бекор қилиш» формани ёпади');
+ await click('.apt-big');await view('home',{mode:'all'});await p.evaluate(()=>{page='contracts';sel='k1';render()});ok(!await p.locator(A).count(),'бошқа саҳифадан қайтганда форма ёпиқ');
+ await p.evaluate(()=>{HDO=0;page='home';sel='';localStorage.setItem('rp-hmv','all');render();const e=today;D.contracts.k1.day=+e.slice(8);render()});ok(await p.locator('#hdl .hd-ap .apt-ok').count()===1,'кунлик рўйхатда «Тўланди» бор');
+ if(SHOTS){await p.locator('#hdl').scrollIntoViewIfNeeded();await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/kun.png'})}
+ for(const w of[320,390,430])for(const pg of['home','contracts','money','properties']){await p.setViewportSize({width:w,height:844});await view(pg,{mode:'apt'});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+' px '+pg+': сиғади')}
  assert.deepEqual(errors,[]);console.log('\n✅ Квартиралар долларда: ҳаммаси жойида');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
