@@ -52,7 +52,7 @@ globalThis.__stub = {
 };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 let DATA;
-const q = (rows) => { const o = { _r: rows, select() { return o; }, eq(k, v) { if (k === 'key') o._r = [{ value: 'TESTSECRET' }]; return o; }, in(k, v) { if (k === 'coll') o._r = o._r.filter((x) => v.includes(x.coll)); return o; }, maybeSingle() { return Promise.resolve({ data: o._r[0] }); }, range(a, b) { return Promise.resolve({ data: o._r.slice(a, b + 1) }); }, then(f) { return Promise.resolve({ data: [{ tg_id: '1' }] }).then(f); } }; return o; };
+const q = (rows) => { const o = { _r: rows, select() { return o; }, eq(k, v) { if (k === 'key') o._r = [{ value: 'TESTSECRET' }]; return o; }, in(k, v) { if (k === 'coll') o._r = o._r.filter((x) => v.includes(x.coll)); return o; }, maybeSingle() { return Promise.resolve({ data: o._r[0] }); }, order() { return o; }, range(a, b) { return Promise.resolve({ data: o._r.slice(a, b + 1) }); }, then(f) { return Promise.resolve({ data: [{ tg_id: '1' }] }).then(f); } }; return o; };
 const admin = { from: (t) => t === 'rp_docs' ? q(Object.entries(DATA).flatMap(([coll, m]) => Object.entries(m).map(([id, data]) => ({ coll, id, data })))) : q([]), rpc: async (n) => ({ data: n === 'rp_user_ids' ? ['u1'] : 'tok' }) };
 globalThis.__stub.createClient = () => admin;
 globalThis.fetch = async () => ({ json: async () => ({ ok: true }) });

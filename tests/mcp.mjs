@@ -43,7 +43,7 @@ function q(t) {
   const f = []; let mode = 'select', lim = 0, upd = null;
   const rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'lt' ? String(r[k]) < String(v) : r[k] === v)); return lim ? x.slice(0, lim) : x; };
   const b = {
-    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, lt(k, v) { f.push([k, v, 'lt']); return b; }, limit(n) { lim = n; return b; }, range(a, z) { return Promise.resolve({ data: rows().slice(a, z + 1), error: null }); },
+    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, lt(k, v) { f.push([k, v, 'lt']); return b; }, limit(n) { lim = n; return b; }, order() { return b; }, range(a, z) { return Promise.resolve({ data: rows().slice(a, z + 1), error: null }); },
     maybeSingle() { return Promise.resolve({ data: rows()[0] || null }); },
     delete() { mode = 'delete'; return b; }, update(u) { mode = 'update'; upd = u; return b; },
     upsert(r) { for (const x of [].concat(r)) { const k = keyOf(t, x); const i = (T[t] ||= []).findIndex((y) => k && keyOf(t, y) === k); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push({ ...x }); } return Promise.resolve({ error: null }); },
