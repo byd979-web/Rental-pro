@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v306"></script>
+<script src="backend.js?v307"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1109,7 +1109,7 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v305 */html[data-pg="drivers-one"] #app{touch-action:pan-y pinch-zoom;position:relative}html.ds-on{overflow-x:hidden}html.ds-on #app{overflow:visible;will-change:transform}.ds-pane{position:absolute;pointer-events:none}#app .ds-pane>:first-child{margin-top:0!important}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
+</style><style>/* v305, v307 */html[data-pg="drivers-one"] #app,html[data-pg="vehicles-one"] #app,html[data-pg="carlist-one"] #app{touch-action:pan-y pinch-zoom;position:relative}html.ds-on{overflow-x:hidden}html.ds-on #app{overflow:visible;will-change:transform}.ds-pane{position:absolute;pointer-events:none}#app .ds-pane>:first-child,#app .ds-pane>.cv>:first-child{margin-top:0!important}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
 </style><style>/* v303 */.fn-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.fn-b button{min-height:44px;flex:1 1 auto}.fn-b small{flex:1 1 100%}.fn-box .fn-ck{display:flex;align-items:center;gap:8px}.fn-box .fn-ck input{width:22px;height:22px;flex:none}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
 /* v300 */.apt-usd{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 10px}
 /* v298 кунлик плитка */
@@ -3248,33 +3248,42 @@ function drivers(){
  const L=drvLF();
  return `<h1>Ҳайдовчилар</h1>${search()}${drvBar()}${driverCards(L)}${driverActions()}<div class="two">${formR('drivers','Янги ҳайдовчи',DFX())}${card('Рўйхат ('+L.length+')',drvListScreen(L))}</div>`;
 }
-// v305: ҳайдовчи карточкаси очиқ турганда ёнга суриш: чапга — кейинги ҳайдовчи, ўнгга — олдингиси. Кейинги карточка бармоқ билан бирга кўриниб келади.
-// Тартиб эга карточкани очган рўйхатники (фильтр ва қидирув билан), бошқа жойдан очилса ҳамма ҳайдовчилар (drvSort). Фақат кўриниш, ҳисоб ўзгармайди.
-let DSO=null,dsT=null,dsEnd=null;
+// v305: ҳайдовчи карточкаси очиқ турганда ёнга суриш: чапга — кейингиси, ўнгга — олдингиси. Кейинги карточка бармоқ билан бирга кўриниб келади.
+// v307: машина карточкаси ҳам худди шундай. Фақат кўриниш, ҳисоб ўзгармайди.
+// Тартиб эга карточкани очган рўйхатники (фильтр ва қидирув билан), бошқа жойдан очилса ҳамма ҳайдовчилар (drvSort) ёки ҳамма машиналар (carSort).
+const DSO={d:null,v:null};let dsT=null,dsEnd=null;
 const DSG=16; // икки карточка ораси, px
-function dsFrom(){ // карточка очилишидан олдин рўйхат тартибини эслаб қолади
+const DSK={d:{coll:'drivers',draw:()=>driver(),top:'.dhero,.dtop,.k1wrap',all:()=>drvSort(list('drivers').filter(d=>!d.void)).map(x=>x.d.id)},
+ v:{coll:'vehicles',draw:()=>carView(),top:'.k1wrap',all:()=>carSort().map(v=>v.id)}};
+// Қайси карточка очиқ: 'd' ҳайдовчи, 'v' машина, '' бошқа саҳифа
+const dsKind=()=>doc||asel||actNew||edit?'':vsel?(['vehicles','carlist'].includes(page)&&D.vehicles[vsel]?'v':''):page==='drivers'&&dsel&&D.drivers[dsel]?'d':'';
+const dsId=()=>vsel||dsel;
+const dsSet=(k,id)=>{if(k==='v')vsel=id;else dsel=id};
+function dsFrom(k){ // карточка очилишидан олдин рўйхат тартибини эслаб қолади
  if(dsel||vsel||sel||doc||actNew||asel)return null;
- if(page==='drivers')return drvSort(drvLF()).map(x=>x.d.id);
- if(page==='hs_drv')return [...new Set([...document.querySelectorAll('#app [data-dopen]')].map(b=>b.dataset.dopen))];
- return null
+ const ids=a=>[...new Set([...document.querySelectorAll('#app ['+a+']')].map(b=>b.getAttribute(a)))];
+ if(k==='v')return page==='vehicles'?CARF:page==='carlist'?ids('data-vopen2'):null;
+ return page==='drivers'?drvSort(drvLF()).map(x=>x.d.id):page==='hs_drv'?ids('data-dopen'):null
 }
-function dsIds(){
- if(!DSO||!DSO.includes(dsel))DSO=drvSort(list('drivers').filter(d=>!d.void)).map(x=>x.d.id);
- return DSO.filter(id=>id===dsel||D.drivers[id]&&!D.drivers[id].void)
+function dsIds(k=dsKind()){
+ const id=dsId(),K=DSK[k];if(!K)return [];
+ if(!DSO[k]||!DSO[k].includes(id))DSO[k]=K.all();
+ return DSO[k].filter(x=>x===id||D[K.coll][x]&&!D[K.coll][x].void)
 }
-const dsNext=n=>{const L=dsIds(),i=L.indexOf(dsel);return i<0?'':L[i+n]||''};
-const dsOpen=()=>page==='drivers'&&!!dsel&&!!D.drivers[dsel]&&!vsel&&!doc&&!asel&&!actNew&&!edit;
+const dsNext=n=>{const L=dsIds(),i=L.indexOf(dsId());return i<0?'':L[i+n]||''};
 // Ёнга айланадиган жой (плиткалар қатори, календар жадвали) ва ёзилаётган форма устида суриш карточкани алмаштирмайди
 function dsSkip(t){
  if(!t.closest||!t.closest('#app')||t.closest('input,textarea,select,iframe,canvas'))return true;
  for(let e=t;e&&e.id!=='app';e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;
  return [...document.querySelectorAll('#app form input,#app form textarea')].some(e=>e===document.activeElement||!/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type)&&e.value!==e.defaultValue)
 }
-// Қўшни карточканинг юқори қисми: ўша driver() чизади, React'сиз; тўлиғи бармоқ қўйиб юборилганда render() билан очилади
+// Қўшни карточканинг юқори қисми: ўша driver() ёки carView() чизади, React'сиз; тўлиғи бармоқ қўйиб юборилганда render() билан очилади
 function dsPane(id,n){
- const app=$('#app'),was=dsel,R=window.RPR,box=document.createElement('div');let h='';
- try{dsel=id;window.RPR=null;h=rpBuild(driver)}catch(e){console.error(e)}finally{dsel=was;window.RPR=R}
- box.innerHTML=h;for(const e of [...box.children])if(!e.matches('.dhero,.dtop,.k1wrap'))e.remove();
+ const app=$('#app'),k=dsKind(),K=DSK[k],was=dsId(),R=window.RPR,cv=CVT,box=document.createElement('div'),tpl=document.createElement('template');
+ try{dsSet(k,id);window.RPR=null;tpl.innerHTML=rpBuild(K.draw)}catch(e){console.error(e)}finally{dsSet(k,was);window.RPR=R;CVT=cv}
+ if(k==='v'){const w=tpl.content.querySelector('.cv'),m=w&&w.querySelector(':scope>'+K.top);while(m&&m.nextSibling)m.nextSibling.remove()}
+ else for(const e of [...tpl.content.children])if(!e.matches(K.top))e.remove();
+ box.append(tpl.content);
  box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  try{plateify(box);e3dDom(box)}catch(e){console.error(e)}
  box.className='ds-pane';box.inert=true;box.setAttribute('aria-hidden','true');
@@ -3283,31 +3292,31 @@ function dsPane(id,n){
 }
 const dsMove=(x,ms)=>{const s=$('#app').style;s.transition=ms?'transform '+ms+'ms cubic-bezier(.22,.68,.18,1)':'none';s.transform=x?'translateX('+x+'px)':ms?'translateX(0)':'none'};
 function dsClear(){const a=$('#app');a.style.transition=a.style.transform='';a.querySelectorAll('.ds-pane').forEach(e=>e.remove());document.documentElement.classList.remove('ds-on')}
-function dsGo(id){ // орқага қайтиш ҳамма кўрилган ҳайдовчидан эмас, тўғри рўйхатга олиб боради (nav.js: navSame)
- dsel=id;fix=armed='';dnEdit='';window.navSame=true;try{render()}finally{window.navSame=false}
+function dsGo(k,id){ // орқага қайтиш ҳамма кўрилган карточкадан эмас, тўғри рўйхатга олиб боради (nav.js: navSame)
+ dsSet(k,id);fix=armed='';dnEdit='';window.navSame=true;try{render()}finally{window.navSame=false}
  dsClear();$('#app').classList.remove('pg-r','pg-l');scrollTo(0,0)
 }
-function dsSettle(id,x){
- const done=()=>{if(dsEnd!==done)return;clearTimeout(tm);dsEnd=null;if(id&&dsOpen()&&D.drivers[id])dsGo(id);else dsClear()};
+function dsSettle(k,id,x){
+ const done=()=>{if(dsEnd!==done)return;clearTimeout(tm);dsEnd=null;if(id&&dsKind()===k&&D[DSK[k].coll][id])dsGo(k,id);else dsClear()};
  const ms=rpReduce()?0:200,tm=setTimeout(done,ms);dsEnd=done;if(ms)dsMove(x,ms)
 }
 document.addEventListener('touchstart',e=>{
  if(dsT){dsT.off();dsT=null;dsClear();return} // иккинчи бармоқ: масштаб
- if(e.touches.length!==1||!dsOpen()||picking())return;
+ if(e.touches.length!==1||!dsKind()||picking())return;
  const el=e.target,t=e.touches[0];if(t.clientX<20||document.querySelector('.zoomov')||dsSkip(el))return;
  if(dsEnd)dsEnd(); // тез-тез сурилса аввалгиси дарров тугайди
- const g=dsT={x:t.clientX,y:t.clientY,dx:0,dy:0,at:Date.now(),on:false,id:'',n:0,from:dsel};
+ const g=dsT={x:t.clientX,y:t.clientY,dx:0,dy:0,at:Date.now(),on:false,id:'',n:0,k:dsKind(),from:dsId()};
  const move=ev=>{
   if(dsT!==g||ev.touches.length!==1)return;const p=ev.touches[0];g.dx=p.clientX-g.x;g.dy=p.clientY-g.y;
   if(!g.on){if(Math.abs(g.dx)<10&&Math.abs(g.dy)<10)return;if(Math.abs(g.dx)<Math.abs(g.dy)*1.3){stop();dsT=null;return}g.on=true;document.documentElement.classList.add('ds-on')}
-  if(!dsOpen()||dsel!==g.from){stop();dsT=null;dsClear();return}
+  if(dsKind()!==g.k||dsId()!==g.from){stop();dsT=null;dsClear();return}
   const n=g.dx<0?1:-1;if(n!==g.n||g.id&&!document.querySelector('.ds-pane')){g.n=n;g.id=dsNext(n);document.querySelectorAll('.ds-pane').forEach(b=>b.remove());if(g.id)dsPane(g.id,n)}
   dsMove(g.id?g.dx:g.dx*.25,0)
  };
  const up=()=>{
   stop();if(dsT!==g)return;dsT=null;if(!g.on)return;
-  const w=$('#app').getBoundingClientRect().width+DSG,a=Math.abs(g.dx),ok=g.id&&dsOpen()&&dsel===g.from&&(a>w*.25||a>35&&Date.now()-g.at<300);
-  dsSettle(ok?g.id:'',ok?-g.n*w:0)
+  const w=$('#app').getBoundingClientRect().width+DSG,a=Math.abs(g.dx),ok=g.id&&dsKind()===g.k&&dsId()===g.from&&(a>w*.25||a>35&&Date.now()-g.at<300);
+  dsSettle(g.k,ok?g.id:'',ok?-g.n*w:0)
  };
  // Тингловчилар бармоқ теккан элементда: саҳифа қайта чизилса ҳам ҳаракат йўқолмайди
  const stop=g.off=()=>{el.removeEventListener('touchmove',move);el.removeEventListener('touchend',up);el.removeEventListener('touchcancel',up)};
@@ -3480,9 +3489,12 @@ function carTiles(n){
 // v270: машина карточкасида яшил «ИЖАРАДА» белгиси босилса ҳайдовчи карточкаси очилади
 document.addEventListener('click',e=>{const st=e.target.closest&&e.target.closest('.cv-hero .cv-st.on');if(!st)return;const b=st.closest('.cv-hero').querySelector('[data-dopen]');if(b)b.click()});
 document.addEventListener('scroll',e=>{const w=e.target;if(!w||!w.matches||!w.matches('[data-k1sw]'))return;const n=w.children.length,i=Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(n-1)),d=w.nextElementSibling;if(d&&d.classList.contains('k1dots'))[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))},true);
+// Машиналар тартиби: ижарадагилар, кейин 30 кунлик тушум, кейин рақам. CARF — рўйхатда ҳозир турганлари (фильтр ва қидирув билан)
+let CARF=null;
+function carSort(){const R0=list('rentals'),rentedNow=v=>R0.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),d30=calAdd(today,-30),inc30={};for(const o of ops())if(isIn(o)&&o.vehicle&&o.date>=d30)inc30[o.vehicle]=(inc30[o.vehicle]||0)+(+o.amount||0);return list('vehicles').sort((a,b)=>(rentedNow(b)-rentedNow(a))||((inc30[b.id]||0)-(inc30[a.id]||0))||String(a.plate||'').replace(/\s/g,'').localeCompare(String(b.plate||'').replace(/\s/g,'')))}
 function cars(){
- const created=x=>+x.created||parseInt(String(x.id).slice(0,8),36)||0,R0=list('rentals'),rentedNow=v=>R0.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),d30=calAdd(today,-30),inc30={};for(const o of ops())if(isIn(o)&&o.vehicle&&o.date>=d30)inc30[o.vehicle]=(inc30[o.vehicle]||0)+(+o.amount||0);const V=list('vehicles').sort((a,b)=>(rentedNow(b)-rentedNow(a))||((inc30[b.id]||0)-(inc30[a.id]||0))||String(a.plate||'').replace(/\s/g,'').localeCompare(String(b.plate||'').replace(/\s/g,''))),R=list('rentals').sort((a,b)=>b.from.localeCompare(a.from)),pick=V.map(v=>[v.id,vname(v.id)]);
- return `<div class="rp-brand">Rental Pro<button type="button" data-thm="1" aria-label="Режимни алмаштириш">${document.documentElement.dataset.theme==='dark'?'☾':'☀'}</button></div><div class="rp-title"><h1>Машиналар</h1><button type="button" data-openf="vehicles" aria-label="Янги машина">＋</button></div>${(()=>{const VV=V.filter(v=>!v.void&&hit([v.name,v.plate,v.vin].join(' '))),K=VV.map(v=>!classic&&R0.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)&&r.pauses?.some?.(p=>p?.from<=today&&(!p.to||p.to>=today)))?'off':carKind(v,R0)),c=x=>K.filter(k=>k===x).length,F=LF.car==='all'?VV:VV.filter((v,i)=>K[i]===LF.car);const bar=lfBar('car',[['all','Барчаси',VV.length],['rent','Ижарада',c('rent')],['free','Бўш',c('free')],['fix','Таъмирда',c('fix')],['off','Фаол эмас',c('off')]]);const find=search().replace('Қидириш','Рақам ёки модель');return (classic?carSwipe(F,R0)+carTiles(V.length)+find+bar:bar+carSwipe(F,R0)+(F.length?ownerTools():'')+find)+card('Автопарк ('+F.length+')',F.slice(0,rpFleetMax).map(v=>carLine(v,R)).join('')+(F.length>rpFleetMax?'<button type="button" class="rp-more" data-rp-more="1">Яна кўрсатиш · '+(F.length-rpFleetMax)+'</button>':'')||empty(VV.length?'Бу бўлимда машина йўқ.':'Автомобиль қўшинг.'))})()}<details class="c add-all" data-keep="caradd" ${OPEN.caradd?'open':''}><summary>Қўшиш: янги машина, харажат, тўлов</summary><div class="two">${formR('vehicles','Янги автомобиль',[HX('<label class="up scan">📷 Техпаспортни камерада олиш<input type="file" accept="image/*" capture="environment" hidden data-vscan></label> <label class="up scan">🖼 Галереядан<input type="file" accept="image/*" hidden data-vscan></label><small>Автомобиль ҳужжати расмидан марка, давлат рақами, йили, VIN ва техпаспорт рақами ўзи тўлади. Текшириб тузатинг. Расм ҳужжатларга ҳам сақланади.</small>'),FX('Марка ва модель','name'),FX('Давлат рақами','plate'),FX('Йили','year','number'),FX('Ранги (қора, оқ, кулранг…)','color','text',''),FX('Эгаси (фамилия ва исм)','owner','text',''),FX('Пробег (км)','mileage','number','min="0"'),FX('Кунлик ижара нархи','price','number'),SX('Ҳолати','status',['Бўш','Таъмирда','Фойдаланишда эмас']),HX('<b>Сотиб олиш</b>'),FX('Сотиб олинган нарх (сўм)','buyPrice','number','min="0"'),FX('Нарх долларда ($), бўлса','buyUsd','number','min="0"'),FX('Кимдан сотиб олинган','seller','text',''),FX('Сотувчи телефони','sellerPhone','tel',''),FX('Сотиб олинган сана','buyDate','date',''),FX('Ўша пайтдаги пробег (км)','buyKm','number','min="0"'),FX('VIN / кузов рақами','vin','text',''),FX('Техпаспорт рақами','techpass','text',''),HX('<b>Муддатлар</b>'),FX('Суғурта тугайди','insuranceUntil','date',''),FX('Жавобгарлик тугайди','liabilityUntil','date',''),FX('Ишончнома тугайди','proxyUntil','date',''),FX('Техкўрик (техосмотр) тугайди','inspectionUntil','date',''),FX('Диагностика','diagnosticUntil','date',''),FX('Пассив муддати (ихтиёрий)','passiveUntil','date',''),FX('Тонировка рухсатномаси тугайди','tintUntil','date',''),FX('Лицензия тугайди','licenseUntil','date',''),FX('Кейинги мой алмаштириш санаси','oilDate','date',''),FX('Кейинги мой алмаштириш (км)','oilKm','number','min="0"')])}${V.length?formR('rentals','Автомобилни ижарага бериш',[SX('Автомобиль','vehicle',rpick(V)),HX('<p class="rbusy" id="rbusy" hidden></p>'),HX(rentDrv()),HX('<p class="rblack" id="rblack" hidden></p>'),HX('<p class="rblack rnodoc" id="rnodoc" hidden></p>'),FX('Берилган сана','from','date',`required value="${today}"`),FX('Шартномани қайта кўриш санаси (ҳисобни тўхтатмайди)','contractUntil','date',''),FX('Кунлик тўлов (сўм)','daily','number',`required data-autoprice="1" value="${+(V[0]&&V[0].price)||''}"`),FX('2-ойдан кунлик тўлов (янги ҳайдовчи: бир ойдан кейин 50 000 кам; эски ҳайдовчига бўш қолдиринг)','daily2','number',`min="0" data-auto2="1" value="${+(V[0]&&V[0].price)>50000?+V[0].price-50000:''}"`),FX('Залог ($)','depositUsd','number','min="0" step="0.01"'),FX('Залог изоҳи','depositNote','text','placeholder="масалан: $200 нақд"'),FX('Ойига нечта дам олиш куни (шартнома учун, кунини календарда ўзингиз белгилайсиз)','offAllow','number','min="0" max="10" placeholder="2 (бўш қолса 2)"')])+formR('carex','Автомобиль харажати',[SX('Автомобиль','vehicle',pick),SX('Тури','type',['Ёқилғи','Мой алмаштириш','Шина','Таъмирлаш','Эҳтиёт қисмлар','Ювиш','Суғурта','Солиқ','Бошқа',...cats('out')]),...payX()]):''}${R.length?formR('carpay','Автомобиль ижараси тўлови',[SX('Ижара','rental',R.map(r=>[r.id,r.tenant+', '+vname(r.vehicle)+', '+r.from])),...payX()]):''}</div></details>`;
+ const created=x=>+x.created||parseInt(String(x.id).slice(0,8),36)||0,R0=list('rentals'),V=carSort(),R=list('rentals').sort((a,b)=>b.from.localeCompare(a.from)),pick=V.map(v=>[v.id,vname(v.id)]);
+ return `<div class="rp-brand">Rental Pro<button type="button" data-thm="1" aria-label="Режимни алмаштириш">${document.documentElement.dataset.theme==='dark'?'☾':'☀'}</button></div><div class="rp-title"><h1>Машиналар</h1><button type="button" data-openf="vehicles" aria-label="Янги машина">＋</button></div>${(()=>{const VV=V.filter(v=>!v.void&&hit([v.name,v.plate,v.vin].join(' '))),K=VV.map(v=>!classic&&R0.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)&&r.pauses?.some?.(p=>p?.from<=today&&(!p.to||p.to>=today)))?'off':carKind(v,R0)),c=x=>K.filter(k=>k===x).length,F=LF.car==='all'?VV:VV.filter((v,i)=>K[i]===LF.car);CARF=F.map(v=>v.id);const bar=lfBar('car',[['all','Барчаси',VV.length],['rent','Ижарада',c('rent')],['free','Бўш',c('free')],['fix','Таъмирда',c('fix')],['off','Фаол эмас',c('off')]]);const find=search().replace('Қидириш','Рақам ёки модель');return (classic?carSwipe(F,R0)+carTiles(V.length)+find+bar:bar+carSwipe(F,R0)+(F.length?ownerTools():'')+find)+card('Автопарк ('+F.length+')',F.slice(0,rpFleetMax).map(v=>carLine(v,R)).join('')+(F.length>rpFleetMax?'<button type="button" class="rp-more" data-rp-more="1">Яна кўрсатиш · '+(F.length-rpFleetMax)+'</button>':'')||empty(VV.length?'Бу бўлимда машина йўқ.':'Автомобиль қўшинг.'))})()}<details class="c add-all" data-keep="caradd" ${OPEN.caradd?'open':''}><summary>Қўшиш: янги машина, харажат, тўлов</summary><div class="two">${formR('vehicles','Янги автомобиль',[HX('<label class="up scan">📷 Техпаспортни камерада олиш<input type="file" accept="image/*" capture="environment" hidden data-vscan></label> <label class="up scan">🖼 Галереядан<input type="file" accept="image/*" hidden data-vscan></label><small>Автомобиль ҳужжати расмидан марка, давлат рақами, йили, VIN ва техпаспорт рақами ўзи тўлади. Текшириб тузатинг. Расм ҳужжатларга ҳам сақланади.</small>'),FX('Марка ва модель','name'),FX('Давлат рақами','plate'),FX('Йили','year','number'),FX('Ранги (қора, оқ, кулранг…)','color','text',''),FX('Эгаси (фамилия ва исм)','owner','text',''),FX('Пробег (км)','mileage','number','min="0"'),FX('Кунлик ижара нархи','price','number'),SX('Ҳолати','status',['Бўш','Таъмирда','Фойдаланишда эмас']),HX('<b>Сотиб олиш</b>'),FX('Сотиб олинган нарх (сўм)','buyPrice','number','min="0"'),FX('Нарх долларда ($), бўлса','buyUsd','number','min="0"'),FX('Кимдан сотиб олинган','seller','text',''),FX('Сотувчи телефони','sellerPhone','tel',''),FX('Сотиб олинган сана','buyDate','date',''),FX('Ўша пайтдаги пробег (км)','buyKm','number','min="0"'),FX('VIN / кузов рақами','vin','text',''),FX('Техпаспорт рақами','techpass','text',''),HX('<b>Муддатлар</b>'),FX('Суғурта тугайди','insuranceUntil','date',''),FX('Жавобгарлик тугайди','liabilityUntil','date',''),FX('Ишончнома тугайди','proxyUntil','date',''),FX('Техкўрик (техосмотр) тугайди','inspectionUntil','date',''),FX('Диагностика','diagnosticUntil','date',''),FX('Пассив муддати (ихтиёрий)','passiveUntil','date',''),FX('Тонировка рухсатномаси тугайди','tintUntil','date',''),FX('Лицензия тугайди','licenseUntil','date',''),FX('Кейинги мой алмаштириш санаси','oilDate','date',''),FX('Кейинги мой алмаштириш (км)','oilKm','number','min="0"')])}${V.length?formR('rentals','Автомобилни ижарага бериш',[SX('Автомобиль','vehicle',rpick(V)),HX('<p class="rbusy" id="rbusy" hidden></p>'),HX(rentDrv()),HX('<p class="rblack" id="rblack" hidden></p>'),HX('<p class="rblack rnodoc" id="rnodoc" hidden></p>'),FX('Берилган сана','from','date',`required value="${today}"`),FX('Шартномани қайта кўриш санаси (ҳисобни тўхтатмайди)','contractUntil','date',''),FX('Кунлик тўлов (сўм)','daily','number',`required data-autoprice="1" value="${+(V[0]&&V[0].price)||''}"`),FX('2-ойдан кунлик тўлов (янги ҳайдовчи: бир ойдан кейин 50 000 кам; эски ҳайдовчига бўш қолдиринг)','daily2','number',`min="0" data-auto2="1" value="${+(V[0]&&V[0].price)>50000?+V[0].price-50000:''}"`),FX('Залог ($)','depositUsd','number','min="0" step="0.01"'),FX('Залог изоҳи','depositNote','text','placeholder="масалан: $200 нақд"'),FX('Ойига нечта дам олиш куни (шартнома учун, кунини календарда ўзингиз белгилайсиз)','offAllow','number','min="0" max="10" placeholder="2 (бўш қолса 2)"')])+formR('carex','Автомобиль харажати',[SX('Автомобиль','vehicle',pick),SX('Тури','type',['Ёқилғи','Мой алмаштириш','Шина','Таъмирлаш','Эҳтиёт қисмлар','Ювиш','Суғурта','Солиқ','Бошқа',...cats('out')]),...payX()]):''}${R.length?formR('carpay','Автомобиль ижараси тўлови',[SX('Ижара','rental',R.map(r=>[r.id,r.tenant+', '+vname(r.vehicle)+', '+r.from])),...payX()]):''}</div></details>`;
 }
 function inScope(o,sc){const[k,i]=sc.split(':');return !k||(k==='p'?(o.property===i||D.contracts[o.contract]?.property===i):k==='c'?o.contract===i:o.vehicle===i)}
 function repOps(){return ops().filter(o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt)&&inScope(o,scope)).sort((a,b)=>b.date.localeCompare(a.date))}
@@ -4577,10 +4589,10 @@ document.addEventListener('click',async e=>{
  if(b.dataset.fundo){const fid=b.dataset.fundo,y=scrollY;if(armed!=='fu'+fid){armed='fu'+fid;render();scrollTo(0,y);return}armed='';b.disabled=true;try{await fineUndo(fid)}catch{msg('Сақланмади. Қайта урининг.')}render();scrollTo(0,y);return}
  if(b.dataset.pdf){pdfAsk();return}if(b.dataset.gps){gpsSync();return}if(b.dataset.gpsmap){gpsMap();return}if(b.dataset.gpsweek){gpsWeek();return}if(b.dataset.groute){gpsRoute(b.dataset.groute);return}
  if(b.dataset.gpscred){gpsCred();return}
- if(b.dataset.vopen2){doc='';sel='';dsel='';edit=null;vsel=b.dataset.vopen2;page='carlist';render();scrollTo(0,0);return}
+ if(b.dataset.vopen2){DSO.v=dsFrom('v');doc='';sel='';dsel='';edit=null;vsel=b.dataset.vopen2;page='carlist';render();scrollTo(0,0);return}
  if(b.dataset.partdone||b.dataset.partdel){const car=D.vehicles[vsel];if(!car)return;const parts={...(car.parts||{})},pid=b.dataset.partdone||b.dataset.partdel;if(!parts[pid])return;if(b.dataset.partdel){if(armed!=='part:'+pid){armed='part:'+pid;render();return}armed='';delete parts[pid]}else parts[pid]={...parts[pid],lastKm:+car.mileage||parts[pid].lastKm,lastDate:today};await save('vehicles',vsel,{...car,parts});OPEN.parts=true;render();return}
  if(b.dataset.hopen){doc='';fix='';vsel='';dsel='';edit=null;armed='';sel=b.dataset.hopen;page='contracts';render();scrollTo(0,0);return}
- if(b.dataset.vopen){asel='';actNew=null;doc='';sel='';dsel='';edit=null;vsel=b.dataset.vopen;page='vehicles';render();scrollTo(0,0);return}
+ if(b.dataset.vopen){DSO.v=dsFrom('v');asel='';actNew=null;doc='';sel='';dsel='';edit=null;vsel=b.dataset.vopen;page='vehicles';render();scrollTo(0,0);return}
  if(b.dataset.actnew){const[t,rid]=b.dataset.actnew.split(':');actNew={type:t,rid};render();scrollTo(0,0);return}
  if(b.dataset.aopen){actNew=null;asel=b.dataset.aopen;render();scrollTo(0,0);return}
  if(b.dataset.actedit){const a=D.acts[b.dataset.actedit];if(a&&!a.void){actNew={type:a.type,rid:a.rental,edit:b.dataset.actedit};render();scrollTo(0,0)}return}
@@ -4604,7 +4616,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.dblackoff){const di=b.dataset.dblackoff;if(armed!=='bl'+di){armed='bl'+di;return render()}armed='';const d=D.drivers[di];if(d){try{await save('drivers',di,{...d,black:{...(d.black||{}),on:false,off:today}});msg('Қора рўйхатдан чиқарилди',true)}catch{msg('Сақланмади. Қайта уриниб кўринг.')}}render();return}
   if(b.dataset.dnedit!=null){dnEdit=b.dataset.dnedit;OPEN.dnotes=true;const y=scrollY;render();scrollTo(0,y);return}
   if(b.dataset.dndel){const[di,ni]=b.dataset.dndel.split('|');if(armed!=='dn'+ni){armed='dn'+ni;return render()}armed='';const d=D.drivers[di];if(d){try{await save('drivers',di,{...d,ownerNotes:(d.ownerNotes||[]).filter(x=>x.id!==ni)});msg('Изоҳ ўчирилди',true)}catch{msg('Ўчмади. Қайта уриниб кўринг.')}}render();return}
- if(b.dataset.dopen){DSO=dsFrom();asel='';actNew=null;doc='';sel='';vsel='';edit=null;dsel=b.dataset.dopen;page='drivers';render();scrollTo(0,0);return}
+ if(b.dataset.dopen){DSO.d=dsFrom('d');asel='';actNew=null;doc='';sel='';vsel='';edit=null;dsel=b.dataset.dopen;page='drivers';render();scrollTo(0,0);return}
  if(b.dataset.goform){const[pg,k,pre]=b.dataset.goform.split(':');doc='';sel='';dsel='';vsel='';asel='';actNew=null;fix='';armed='';edit=null;q='';page=pg;render();const f=$(`form[data-k="${k}"]`);if(f){let d=f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(pre){const el=f.elements.rental||f.elements.vehicle;if(!classic&&(!el||![...el.options||[]].some(o=>o.value===pre))){f.closest('details').open=false;msg('Танланган ёзув топилмади.');return}if(el&&[...el.options||[]].some(o=>o.value===pre)){el.value=pre;el.dispatchEvent(new Event('change',{bubbles:true}))}}if(!rpReduce())f.classList.add('rp-fx-lift');f.scrollIntoView({block:'start'})}return}  if(b.dataset.newd){doc='';sel='';dsel='';edit=null;q='';page='drivers';render();const f=$('form[data-k="drivers"]');if(f){f.closest('details').open=true;f.scrollIntoView();f.elements.name?.focus()}return}
  if(b.dataset.logout){window.RP&&RP.logout();return}
  if(b.dataset.back){doc='';render();scrollTo(0,0);return}
@@ -4872,10 +4884,10 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v306"></script>
+<script src="notif.js?v307"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v306"></script>
-<script src="r/rp-react.js?v306"></script>
+<script src="nav.js?v307"></script>
+<script src="r/rp-react.js?v307"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
