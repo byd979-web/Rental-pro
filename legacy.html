@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v306"></script>
+<script src="legacy/backend.js?v307"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1228,7 +1228,7 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v305 */html[data-pg="drivers-one"] #app{touch-action:pan-y pinch-zoom;position:relative}html.ds-on{overflow-x:hidden}html.ds-on #app{overflow:visible;will-change:transform}.ds-pane{position:absolute;pointer-events:none}#app .ds-pane>:first-child{margin-top:0!important}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
+</style><style>/* v305, v307 */html[data-pg="drivers-one"] #app,html[data-pg="vehicles-one"] #app,html[data-pg="carlist-one"] #app{touch-action:pan-y pinch-zoom;position:relative}html.ds-on{overflow-x:hidden}html.ds-on #app{overflow:visible;will-change:transform}.ds-pane{position:absolute;pointer-events:none}#app .ds-pane>:first-child,#app .ds-pane>.cv>:first-child{margin-top:0!important}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
 </style><style>/* v303 */.fn-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.fn-b button{min-height:44px;flex:1 1 auto}.fn-b small{flex:1 1 100%}.fn-box .fn-ck{display:flex;align-items:center;gap:8px}.fn-box .fn-ck input{width:22px;height:22px;flex:none}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
 /* v300 */.apt-usd{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 10px}
 /* v298 кунлик плитка */
@@ -5831,43 +5831,58 @@ function drivers() {
   const L = drvLF();
   return "<h1>\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440</h1>".concat(search()).concat(drvBar()).concat(driverCards(L)).concat(driverActions(), '<div class="two">').concat(formR("drivers", "\u042F\u043D\u0433\u0438 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DFX())).concat(card("\u0420\u045E\u0439\u0445\u0430\u0442 (" + L.length + ")", drvListScreen(L)), "</div>");
 }
-let DSO = null, dsT = null, dsEnd = null;
+const DSO = { d: null, v: null };
+let dsT = null, dsEnd = null;
 const DSG = 16;
-function dsFrom() {
+const DSK = {
+  d: { coll: "drivers", draw: () => driver(), top: ".dhero,.dtop,.k1wrap", all: () => drvSort(list("drivers").filter((d) => !d.void)).map((x) => x.d.id) },
+  v: { coll: "vehicles", draw: () => carView(), top: ".k1wrap", all: () => carSort().map((v) => v.id) }
+};
+const dsKind = () => doc || asel || actNew || edit ? "" : vsel ? ["vehicles", "carlist"].includes(page) && D.vehicles[vsel] ? "v" : "" : page === "drivers" && dsel && D.drivers[dsel] ? "d" : "";
+const dsId = () => vsel || dsel;
+const dsSet = (k, id) => {
+  if (k === "v") vsel = id;
+  else dsel = id;
+};
+function dsFrom(k) {
   if (dsel || vsel || sel || doc || actNew || asel) return null;
-  if (page === "drivers") return drvSort(drvLF()).map((x) => x.d.id);
-  if (page === "hs_drv") return [...new Set([...document.querySelectorAll("#app [data-dopen]")].map((b) => b.dataset.dopen))];
-  return null;
+  const ids = (a) => [...new Set([...document.querySelectorAll("#app [" + a + "]")].map((b) => b.getAttribute(a)))];
+  if (k === "v") return page === "vehicles" ? CARF : page === "carlist" ? ids("data-vopen2") : null;
+  return page === "drivers" ? drvSort(drvLF()).map((x) => x.d.id) : page === "hs_drv" ? ids("data-dopen") : null;
 }
-function dsIds() {
-  if (!DSO || !DSO.includes(dsel)) DSO = drvSort(list("drivers").filter((d) => !d.void)).map((x) => x.d.id);
-  return DSO.filter((id) => id === dsel || D.drivers[id] && !D.drivers[id].void);
+function dsIds(k = dsKind()) {
+  const id = dsId(), K = DSK[k];
+  if (!K) return [];
+  if (!DSO[k] || !DSO[k].includes(id)) DSO[k] = K.all();
+  return DSO[k].filter((x) => x === id || D[K.coll][x] && !D[K.coll][x].void);
 }
 const dsNext = (n) => {
-  const L = dsIds(), i = L.indexOf(dsel);
+  const L = dsIds(), i = L.indexOf(dsId());
   return i < 0 ? "" : L[i + n] || "";
 };
-const dsOpen = () => page === "drivers" && !!dsel && !!D.drivers[dsel] && !vsel && !doc && !asel && !actNew && !edit;
 function dsSkip(t) {
   if (!t.closest || !t.closest("#app") || t.closest("input,textarea,select,iframe,canvas")) return true;
   for (let e = t; e && e.id !== "app"; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
   return [...document.querySelectorAll("#app form input,#app form textarea")].some((e) => e === document.activeElement || !/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type) && e.value !== e.defaultValue);
 }
 function dsPane(id, n) {
-  const app = $("#app"), was = dsel, R = window.RPR, box = document.createElement("div");
-  let h = "";
+  const app = $("#app"), k = dsKind(), K = DSK[k], was = dsId(), R = window.RPR, cv = CVT, box = document.createElement("div"), tpl = document.createElement("template");
   try {
-    dsel = id;
+    dsSet(k, id);
     window.RPR = null;
-    h = rpBuild(driver);
+    tpl.innerHTML = rpBuild(K.draw);
   } catch (e) {
     console.error(e);
   } finally {
-    dsel = was;
+    dsSet(k, was);
     window.RPR = R;
+    CVT = cv;
   }
-  box.innerHTML = h;
-  for (const e of [...box.children]) if (!e.matches(".dhero,.dtop,.k1wrap")) e.remove();
+  if (k === "v") {
+    const w = tpl.content.querySelector(".cv"), m = w && w.querySelector(":scope>" + K.top);
+    while (m && m.nextSibling) m.nextSibling.remove();
+  } else for (const e of [...tpl.content.children]) if (!e.matches(K.top)) e.remove();
+  box.append(tpl.content);
   box.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
   try {
     plateify(box);
@@ -5895,8 +5910,8 @@ function dsClear() {
   a.querySelectorAll(".ds-pane").forEach((e) => e.remove());
   document.documentElement.classList.remove("ds-on");
 }
-function dsGo(id) {
-  dsel = id;
+function dsGo(k, id) {
+  dsSet(k, id);
   fix = armed = "";
   dnEdit = "";
   window.navSame = true;
@@ -5909,12 +5924,12 @@ function dsGo(id) {
   $("#app").classList.remove("pg-r", "pg-l");
   scrollTo(0, 0);
 }
-function dsSettle(id, x) {
+function dsSettle(k, id, x) {
   const done = () => {
     if (dsEnd !== done) return;
     clearTimeout(tm);
     dsEnd = null;
-    if (id && dsOpen() && D.drivers[id]) dsGo(id);
+    if (id && dsKind() === k && D[DSK[k].coll][id]) dsGo(k, id);
     else dsClear();
   };
   const ms = rpReduce() ? 0 : 200, tm = setTimeout(done, ms);
@@ -5928,11 +5943,11 @@ document.addEventListener("touchstart", (e) => {
     dsClear();
     return;
   }
-  if (e.touches.length !== 1 || !dsOpen() || picking()) return;
+  if (e.touches.length !== 1 || !dsKind() || picking()) return;
   const el = e.target, t = e.touches[0];
   if (t.clientX < 20 || document.querySelector(".zoomov") || dsSkip(el)) return;
   if (dsEnd) dsEnd();
-  const g = dsT = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, at: Date.now(), on: false, id: "", n: 0, from: dsel };
+  const g = dsT = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, at: Date.now(), on: false, id: "", n: 0, k: dsKind(), from: dsId() };
   const move = (ev) => {
     if (dsT !== g || ev.touches.length !== 1) return;
     const p = ev.touches[0];
@@ -5948,7 +5963,7 @@ document.addEventListener("touchstart", (e) => {
       g.on = true;
       document.documentElement.classList.add("ds-on");
     }
-    if (!dsOpen() || dsel !== g.from) {
+    if (dsKind() !== g.k || dsId() !== g.from) {
       stop();
       dsT = null;
       dsClear();
@@ -5968,8 +5983,8 @@ document.addEventListener("touchstart", (e) => {
     if (dsT !== g) return;
     dsT = null;
     if (!g.on) return;
-    const w = $("#app").getBoundingClientRect().width + DSG, a = Math.abs(g.dx), ok = g.id && dsOpen() && dsel === g.from && (a > w * 0.25 || a > 35 && Date.now() - g.at < 300);
-    dsSettle(ok ? g.id : "", ok ? -g.n * w : 0);
+    const w = $("#app").getBoundingClientRect().width + DSG, a = Math.abs(g.dx), ok = g.id && dsKind() === g.k && dsId() === g.from && (a > w * 0.25 || a > 35 && Date.now() - g.at < 300);
+    dsSettle(g.k, ok ? g.id : "", ok ? -g.n * w : 0);
   };
   const stop = g.off = () => {
     el.removeEventListener("touchmove", move);
@@ -6404,15 +6419,20 @@ document.addEventListener("scroll", (e) => {
   const n = w.children.length, i = Math.round(w.scrollLeft / Math.max(1, w.scrollWidth - w.clientWidth) * (n - 1)), d = w.nextElementSibling;
   if (d && d.classList.contains("k1dots")) [...d.children].forEach((x, j) => x.classList.toggle("on", j === i));
 }, true);
-function cars() {
-  const created = (x) => +x.created || parseInt(String(x.id).slice(0, 8), 36) || 0, R0 = list("rentals"), rentedNow = (v) => R0.some((r) => r.vehicle === v.id && r.from <= today && ropen(r)), d30 = calAdd(today, -30), inc30 = {};
+let CARF = null;
+function carSort() {
+  const R0 = list("rentals"), rentedNow = (v) => R0.some((r) => r.vehicle === v.id && r.from <= today && ropen(r)), d30 = calAdd(today, -30), inc30 = {};
   for (const o of ops()) if (isIn(o) && o.vehicle && o.date >= d30) inc30[o.vehicle] = (inc30[o.vehicle] || 0) + (+o.amount || 0);
-  const V = list("vehicles").sort((a, b) => rentedNow(b) - rentedNow(a) || (inc30[b.id] || 0) - (inc30[a.id] || 0) || String(a.plate || "").replace(/\s/g, "").localeCompare(String(b.plate || "").replace(/\s/g, ""))), R = list("rentals").sort((a, b) => b.from.localeCompare(a.from)), pick = V.map((v) => [v.id, vname(v.id)]);
+  return list("vehicles").sort((a, b) => rentedNow(b) - rentedNow(a) || (inc30[b.id] || 0) - (inc30[a.id] || 0) || String(a.plate || "").replace(/\s/g, "").localeCompare(String(b.plate || "").replace(/\s/g, "")));
+}
+function cars() {
+  const created = (x) => +x.created || parseInt(String(x.id).slice(0, 8), 36) || 0, R0 = list("rentals"), V = carSort(), R = list("rentals").sort((a, b) => b.from.localeCompare(a.from)), pick = V.map((v) => [v.id, vname(v.id)]);
   return '<div class="rp-brand">Rental Pro<button type="button" data-thm="1" aria-label="\u0420\u0435\u0436\u0438\u043C\u043D\u0438 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448">'.concat(document.documentElement.dataset.theme === "dark" ? "\u263E" : "\u2600", '</button></div><div class="rp-title"><h1>\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440</h1><button type="button" data-openf="vehicles" aria-label="\u042F\u043D\u0433\u0438 \u043C\u0430\u0448\u0438\u043D\u0430">\uFF0B</button></div>').concat((() => {
     const VV = V.filter((v) => !v.void && hit([v.name, v.plate, v.vin].join(" "))), K = VV.map((v) => !classic && R0.some((r) => {
       var _a, _b;
       return r.vehicle === v.id && r.from <= today && ropen(r) && ((_b = (_a = r.pauses) == null ? void 0 : _a.some) == null ? void 0 : _b.call(_a, (p) => (p == null ? void 0 : p.from) <= today && (!p.to || p.to >= today)));
     }) ? "off" : carKind(v, R0)), c = (x) => K.filter((k) => k === x).length, F2 = LF.car === "all" ? VV : VV.filter((v, i) => K[i] === LF.car);
+    CARF = F2.map((v) => v.id);
     const bar = lfBar("car", [["all", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438", VV.length], ["rent", "\u0418\u0436\u0430\u0440\u0430\u0434\u0430", c("rent")], ["free", "\u0411\u045E\u0448", c("free")], ["fix", "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430", c("fix")], ["off", "\u0424\u0430\u043E\u043B \u044D\u043C\u0430\u0441", c("off")]]);
     const find2 = search().replace("\u049A\u0438\u0434\u0438\u0440\u0438\u0448", "\u0420\u0430\u049B\u0430\u043C \u0451\u043A\u0438 \u043C\u043E\u0434\u0435\u043B\u044C");
     return (classic ? carSwipe(F2, R0) + carTiles(V.length) + find2 + bar : bar + carSwipe(F2, R0) + (F2.length ? ownerTools() : "") + find2) + card("\u0410\u0432\u0442\u043E\u043F\u0430\u0440\u043A (" + F2.length + ")", F2.slice(0, rpFleetMax).map((v) => carLine(v, R)).join("") + (F2.length > rpFleetMax ? '<button type="button" class="rp-more" data-rp-more="1">\u042F\u043D\u0430 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0448 \xB7 ' + (F2.length - rpFleetMax) + "</button>" : "") || empty(VV.length ? "\u0411\u0443 \u0431\u045E\u043B\u0438\u043C\u0434\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \u0439\u045E\u049B." : "\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u049B\u045E\u0448\u0438\u043D\u0433."));
@@ -8989,6 +9009,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (b.dataset.vopen2) {
+    DSO.v = dsFrom("v");
     doc = "";
     sel = "";
     dsel = "";
@@ -9032,6 +9053,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (b.dataset.vopen) {
+    DSO.v = dsFrom("v");
     asel = "";
     actNew = null;
     doc = "";
@@ -9276,7 +9298,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (b.dataset.dopen) {
-    DSO = dsFrom();
+    DSO.d = dsFrom("d");
     asel = "";
     actNew = null;
     doc = "";
@@ -10245,10 +10267,10 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v306"></script>
+<script src="legacy/notif.js?v307"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v306"></script>
-<script src="r/rp-react.js?v306"></script>
+<script src="legacy/nav.js?v307"></script>
+<script src="r/rp-react.js?v307"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
