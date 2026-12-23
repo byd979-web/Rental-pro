@@ -1179,20 +1179,91 @@ async function handleOwnerReceipt(m: any) {
   }
   return tg("sendMessage", { chat_id: chat, text: payoutCard(row, M.inv, M.why, u), parse_mode: "HTML", reply_markup: R.state === "bad" ? { inline_keyboard: [[{ text: "❌ Бекор", callback_data: `rc:no:${id}` }]] } : M.inv ? okKb(id, M.inv.name, L.length > 1) : await pickKb(id, L) });
 }
-type Commit = { ok: boolean; code: string; payout?: string; hit?: string; error?: string };
+type Commit = { ok: boolean; code: string; payout?: string; hit?: string; error?: string; part?: boolean };
 // Битта транзакция базада: payout, чек ҳолати ва аудит бирга (supabase/sql/2026-12-23-investor-payout.sql). Хато бўлса чек «хато» ҳолатида қолади.
+// Базада rp_payout_* функциялари ҳали қўйилмаган бўлса (SQL эганинг рухсатини кутади), иш мавжуд жадваллар билан, қадамма-қадам бажарилади.
+const noFn = (e: { code?: string; message?: string } | null) => !!e && /PGRST202|42883|could not find the function|function .* does not exist/i.test(`${e.code || ""} ${e.message || ""}`);
+// Тартиб: 1) payout (id чекдан, банд бўлса база иккинчисини олмайди), 2) аудит, 3) чек «тасдиқланган». Ўртада узилса чек тасдиқланган бўлиб кўринмайди,
+// қайта уриниш қолган жойидан давом этади. Бу битта транзакция эмас: аудит ва чек ҳолати бир лаҳза кечикиши мумкин.
+async function commitPlain(id: string, actor: string, invId: string, force: boolean, auto: boolean): Promise<Commit> {
+  const no = (code: string, hit?: string): Commit => ({ ok: false, code, ...(hit ? { hit } : {}) });
+  const must = <T>(x: { data: T; error: { message?: string } | null }) => { if (x.error) throw new Error(x.error.message || "база хатоси"); return x.data; };
+  const r = must(await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle()) as Doc | null, pid = "po_" + id;
+  if (!r) return no("no_receipt");
+  if (!(await canApprove(actor)) || (await userIdByTg(actor)) !== r.user_id) return no("forbidden");
+  if (r.status === "approved") return { ok: true, code: "already", payout: pid };
+  if (r.status !== "pending" && r.status !== "error") return no("rejected");
+  const f = r.flags || {}, amount = Number(r.amount), k = String(r.txn || "");
+  if (!Number.isSafeInteger(amount) || amount <= 0) return no("bad_amount");
+  if ((f.currency || "UZS") !== "UZS") return no("currency");
+  if (f.state === "bad") return no("not_paid");
+  const u = await loadUser(r.user_id);
+  if (!investorsOf(u).some((i) => i.id === invId)) return no("no_investor");
+  if (auto && !((await cfg("payout_auto")) === "1" && f.verified?.source)) return no("not_verified");
+  const P = u.all.filter((x) => x.coll === "payouts"), mine = P.find((x) => x.id === pid);
+  if (mine?.data?.void) return no("rejected");
+  const today = tashkentToday(), date = r.paid_date && r.paid_date <= today ? r.paid_date : today, time = r.paid_time ? String(r.paid_time).slice(0, 5) : "";
+  let wrote = mine?.data?.investor || invId;
+  if (!mine) {
+    const sameTxn = (t: unknown) => !!k && !!t && txnRel(k, String(t)) === "same";
+    const dup = P.find((x) => !x.data?.void && sameTxn(x.data?.txn));
+    if (dup) return no("duplicate", dup.id);
+    if (k) for (const o of (must(await admin.from("rp_receipts").select("id,txn,status").eq("user_id", r.user_id).eq("status", "approved")) || []) as Doc[])
+      if (o.id !== id && sameTxn(o.txn) && !P.some((x) => x.data?.receipt === o.id && x.data?.void)) return no("duplicate", o.id);
+    if (!force) {
+      const m = P.find((x) => !x.data?.void && x.data?.investor === invId && x.data?.date === date && Number(x.data?.amount) === amount && !(k && x.data?.txn) && !(time && x.data?.time && String(x.data.time).slice(0, 5) !== time));
+      if (m) return no("maybe", m.id);
+    }
+    const data = { investor: invId, amount, date, ...(time ? { time } : {}), method: "Банк картаси", note: [f.note, r.provider ? `${r.provider} орқали (бот)` : "Чек (бот)", k ? "№" + k : ""].filter(Boolean).join(" · ").slice(0, 200),
+      ...(r.provider ? { provider: r.provider } : {}), ...(k ? { txn: k } : {}), created: today, ts: Date.now(), receipt: id, by: actor, ...(auto ? { auto: true } : {}) };
+    const ins = await admin.from("rp_docs").insert({ user_id: r.user_id, coll: "payouts", id: pid, data }); // upsert эмас: борининг устидан ёзмайди
+    if (ins.error && !/23505|duplicate/i.test(`${ins.error.code || ""} ${ins.error.message || ""}`)) throw new Error(ins.error.message);
+    if (ins.error) { // шу чекни айни пайтда бошқа ходим ёзиб улгурган: чек ўша ёзувдаги инвесторга боғланади
+      const w = must(await admin.from("rp_docs").select("data").eq("user_id", r.user_id).eq("coll", "payouts").eq("id", pid).maybeSingle()) as Doc | null;
+      wrote = w?.data?.investor || invId;
+    }
+  }
+  try {
+    must(await admin.from("rp_docs").upsert({ user_id: r.user_id, coll: "audit", id: "pa_" + id, data: { at: new Date().toISOString(), actor, action: auto ? "receipt.auto" : "receipt.approve", receipt: id, payout: pid, investor: wrote, amount, before: r.status, forced: force } }));
+    const done = must(await admin.from("rp_receipts").update({ status: "approved", decided_at: new Date().toISOString(), contract_id: "payout:" + wrote, flags: { ...f, payout: pid, by: actor } }).eq("id", id).in("status", ["pending", "error"]).select("id")) as Doc[] | null;
+    if (!done?.length) {
+      const now = must(await admin.from("rp_receipts").select("status").eq("id", id).maybeSingle()) as Doc | null;
+      if (now?.status === "approved") return { ok: true, code: "already", payout: pid };
+      const w = must(await admin.from("rp_docs").select("data").eq("user_id", r.user_id).eq("coll", "payouts").eq("id", pid).maybeSingle()) as Doc | null; // шу пайтда рад этилган: пул ҳисобда қолмасин
+      if (w) must(await admin.from("rp_docs").update({ data: { ...w.data, void: true } }).eq("user_id", r.user_id).eq("coll", "payouts").eq("id", pid));
+      return no("rejected");
+    }
+  } catch (e) { throw Object.assign(e as Error, { part: true }); }
+  return { ok: true, code: "written", payout: pid };
+}
+async function rejectPayout(r: Doc, actor: string): Promise<{ ok: boolean }> {
+  const { data, error } = await admin.rpc("rp_payout_reject", { p_receipt: r.id, p_actor: actor });
+  if (!error) return { ok: !!data?.ok };
+  if (!noFn(error)) throw new Error(error.message);
+  const p = await admin.from("rp_docs").select("data").eq("user_id", r.user_id).eq("coll", "payouts").eq("id", "po_" + r.id).maybeSingle();
+  if (p.error) throw new Error(p.error.message);
+  if (p.data && !p.data.data?.void) return { ok: false }; // пул аллақачон ёзилган, фақат якунлаш қолган
+  const x = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", r.id).in("status", ["pending", "error"]).select("id");
+  if (x.error) throw new Error(x.error.message);
+  if (x.data?.length) await admin.from("rp_docs").upsert({ user_id: r.user_id, coll: "audit", id: "pr_" + r.id, data: { at: new Date().toISOString(), actor, action: "receipt.reject", receipt: r.id, before: r.status } });
+  return { ok: !!x.data?.length };
+}
 async function commitPayout(id: string, actor: string, inv: string, force = false, auto = false): Promise<Commit> {
-  let err = "";
+  let err = "", part = false;
   for (let k = 0; k < 2; k++) { // қайта уриниш хавфсиз: иккинчиси ёзилган бўлса «already» қайтади
     try {
       const { data, error } = await admin.rpc("rp_payout_commit", { p_receipt: id, p_actor: actor, p_investor: inv, p_force: force, p_auto: auto });
       if (!error && data) return data as Commit;
+      if (noFn(error)) return await commitPlain(id, actor, inv, force, auto);
       err = String(error?.message || "жавоб йўқ");
-    } catch (e) { err = hideTok(String(e)); }
+    } catch (e) { err = hideTok(String(e)); part = part || !!(e as { part?: boolean }).part; }
   }
   console.error("payout", err);
-  try { await admin.rpc("rp_payout_fail", { p_receipt: id, p_error: err }); } catch (e) { console.error("payout fail", e); }
-  return { ok: false, code: "error", error: err };
+  try {
+    const { error } = await admin.rpc("rp_payout_fail", { p_receipt: id, p_error: err });
+    if (noFn(error)) await admin.from("rp_receipts").update({ status: "error" }).eq("id", id).in("status", ["pending", "error"]);
+  } catch (e) { console.error("payout fail", e); }
+  return { ok: false, code: "error", error: err, part };
 }
 async function payoutDone(uid: string, r: Doc, invId: string, auto = false) {
   const u = await loadUser(uid), inv = investorsOf(u).find((x) => x.id === invId), today = tashkentToday();
@@ -1210,9 +1281,9 @@ async function decidePayout(q: Record<string, any>, act: string, r: Record<strin
   // deno-lint-ignore no-explicit-any
   const edit = (t: string, kb: any = { inline_keyboard: [] }) => tg("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id, text: t.slice(0, 3900), parse_mode: "HTML", reply_markup: kb });
   if (act === "no") {
-    const { data, error } = await admin.rpc("rp_payout_reject", { p_receipt: r.id, p_actor: from });
-    if (error) return ans("⚠️ Сақланмади, яна уриниб кўринг.", true);
-    if (!data?.ok) return ans("Аллақачон кўриб чиқилган");
+    let done = false;
+    try { done = (await rejectPayout(r, from)).ok; } catch (e) { console.error("payout reject", e); return ans("⚠️ Сақланмади, яна уриниб кўринг.", true); }
+    if (!done) return ans("Аллақачон кўриб чиқилган");
     await ans("Бекор қилинди");
     return edit(`❌ <b>Бекор қилинди</b>\n${money(Number(r.amount))} сўм ёзилмади.`);
   }
@@ -1235,7 +1306,7 @@ async function decidePayout(q: Record<string, any>, act: string, r: Record<strin
   const inv = L.find((x) => x.id === invId) || null;
   if (c.code === "no_investor") { await ans("Инвестор топилмади, танланг", true); return edit(payoutCard(r, null, L.length ? "⚠️ Инвестор танланмаган ёки ўчирилган. Қайси инвестор?" : "⚠️ Иловада инвестор йўқ. «Акага ҳисоб» бўлимида қўшиб, кейин танланг.", u), await pickKb(r.id, L)); }
   if (c.code === "maybe") { await ans("Шу кунда шу сумма ёзилган, текширинг", true); return edit(payoutCard(r, inv, "⚠️ <b>Шу инвесторга шу санада худди шу сумма аввал ёзилган.</b> Бу ўша тўловми ёки бошқаси?", u), { inline_keyboard: [[{ text: "➕ Бу бошқа тўлов, ёзилсин", callback_data: `rc:fo:${r.id}` }], [{ text: "❌ Ўша тўлов, ёзилмасин", callback_data: `rc:no:${r.id}` }]] }); }
-  if (c.code === "error") { await ans("⚠️ Сақланмади. Чек йўқолмади, қайта уриниш мумкин.", true); return edit(payoutCard(r, inv, "🔴 <b>САҚЛАНМАДИ, ҳисобга ёзилмади.</b> Чек йўқолмади.", u), { inline_keyboard: [[{ text: "🔁 Қайта уриниш", callback_data: `rc:${act}:${r.id}` }], [{ text: "❌ Бекор", callback_data: `rc:no:${r.id}` }]] }); }
+  if (c.code === "error") { await ans("⚠️ Сақланмади. Чек йўқолмади, қайта уриниш мумкин.", true); return edit(payoutCard(r, inv, c.part ? "🟠 <b>Пул ҳисобга ёзилди, лекин чек якунланмади.</b> «Қайта уриниш»ни босинг, икки марта ёзилмайди." : "🔴 <b>САҚЛАНМАДИ, ҳисобга ёзилмади.</b> Чек йўқолмади.", u), { inline_keyboard: [[{ text: "🔁 Қайта уриниш", callback_data: `rc:${act}:${r.id}` }], [{ text: "❌ Бекор", callback_data: `rc:no:${r.id}` }]] }); }
   return ans(PAY_NO[c.code] || "Ёзилмади.", true);
 }
 // Ижарачи ботга рақам юборди: тасдиқлангандан кейингина уланади

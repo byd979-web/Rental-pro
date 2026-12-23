@@ -3645,26 +3645,28 @@ function invKpis(i,c){
  return `<div class="ikpis inv-k">${k('Улуши',(+i.share||100)+'%')}${k('Ҳисобланган маблағ',num(c.earned))}${k('Жами берилган',num(c.paid))}${k('Бугун берилган',num(invPaid(c,today,today)))}${k('Кеча берилган',num(invPaid(c,y,y)))}${k('Шу ой берилган',num(invPaid(c,ym+'-01',today)))}${k('Қолдиқ (берилиши керак)',num(Math.max(0,c.kept)),c.kept>0?'y':'g')}${k('Ортиқча берилган',num(Math.max(0,-c.kept)),c.kept<0?'r':'')}</div>`
 }
 // ---- Инвесторга берилган пул чеклари (rp_receipts, contract_id «payout:…»). Рўйхатни ҳам, файлни ҳам база фақат рухсати бор ходимга беради.
-let INVR=[],INVRS='',INVT='all',INVB='',INVAUTO=null;
+let INVR=[],INVRS='',INVT='all',INVB='',INVAUTO=null,INVBOT=false;
 const INVTS={all:'Барчаси',pending:'Кутилмоқда',error:'Сақланмаган',approved:'Тасдиқланган',rejected:'Рад этилган'};
 const invOf=r=>{const id=String(r.contract_id||'').slice(7);return D.investors[id]&&!D.investors[id].void?{...D.investors[id],id}:null};
+// Базада тасдиқлаш функцияси ҳали йўқ: чек фақат ботда тасдиқланади, иловада ишламайдиган тугма кўрсатилмайди.
+const invNoFn=e=>!!e&&/PGRST202|42883|not find the function/i.test((e.code||'')+' '+(e.message||''));
 async function invLoad(){
  const db=window.RPDB;if(!db?.sb||!db.uid||INVRS==='load')return;
  const was=JSON.stringify([INVRS,INVR,INVAUTO]);INVRS='load';let st='ok';
  try{
   const {data,error}=await db.sb.from('rp_receipts').select('id,contract_id,status,amount,paid_date,paid_time,provider,txn,card,flags,created_at,decided_at').like('contract_id','payout:%').order('created_at',{ascending:false}).limit(500);
   if(error||!data)throw Error('receipts');INVR=data;
-  const a=await db.sb.rpc('rp_payout_auto',{});INVAUTO=a.error?null:a.data
+  const a=await db.sb.rpc('rp_payout_auto',{});INVAUTO=a.error?null:a.data;INVBOT=invNoFn(a.error)
  }catch{st='error'}
  INVRS=st;
  if(page==='investors'&&was!==JSON.stringify([st,INVR,INVAUTO])&&!document.activeElement?.closest?.('#app form')){const y=scrollY;render();scrollTo(0,y)}
 }
 function invRow(r){
- const i=invOf(r),f=r.flags||{},open=r.status==='pending'||r.status==='error',busy=INVB===r.id,L=list('investors').filter(x=>!x.void);
+ const i=invOf(r),f=r.flags||{},open=r.status==='pending'||r.status==='error',half=open&&D.payouts['po_'+r.id]&&!D.payouts['po_'+r.id].void,act=open&&!INVBOT,busy=INVB===r.id,L=list('investors').filter(x=>!x.void);
  const st={pending:'⏳ Кутилмоқда',error:'🔴 Сақланмаган',approved:'✅ Тасдиқланган',rejected:'❌ Рад этилган'}[r.status]||'';
- return `<div class="inv-rc ${open?'wait':''}"><div class="row"><div><b>${esc(i?.name||'Кимга экани танланмаган')}</b><br><small>${esc([r.paid_date?fdt(r.paid_date):'санаси ўқилмаган',r.paid_time,r.provider,f.toCard?'карта …'+f.toCard:'',f.toName].filter(Boolean).join(' · '))}</small></div><div><b>${r.amount==null?'—':num(r.amount)+' сўм'}</b><br><small>${st}</small></div></div>${r.txn?`<small>Тўлов рақами: ${esc(r.txn)}</small>`:''}${f.note?`<small>Изоҳ: ${esc(f.note)}</small>`:''}${r.status==='error'?'<p class="r">Ҳисобга ёзилмади. Чек йўқолмаган, қайта уриниб кўринг.</p>':''}${open&&f.state==='bad'?'<p class="r">Чекка кўра тўлов ўтмаган, шунинг учун ёзиб бўлмайди.</p>':''}
- ${open&&!i&&f.state!=='bad'?`<label>Кимга берилган<select data-invsel="${esc(r.id)}"><option value="">Танланг</option>${L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>`:''}
- <p class="inv-b"><button type="button" data-rcpt="${esc(r.id)}">Асл чекни очиш</button>${open?(f.state==='bad'?'':`<button type="button" class="p" data-invok="${esc(r.id)}"${busy?' disabled':''}>${busy?'Ёзилмоқда…':r.status==='error'?'Қайта уриниш':r._maybe?'Бу бошқа тўлов, ёзилсин':i?esc(i.name)+'га ёзиш':'Ёзиш'}</button>`)+`<button type="button" data-invno="${esc(r.id)}"${busy?' disabled':''}>${armed==='rj:'+r.id?'Рад этилсинми?':'Рад этиш'}</button>`:''}</p></div>`
+ return `<div class="inv-rc ${open?'wait':''}"><div class="row"><div><b>${esc(i?.name||'Кимга экани танланмаган')}</b><br><small>${esc([r.paid_date?fdt(r.paid_date):'санаси ўқилмаган',r.paid_time,r.provider,f.toCard?'карта …'+f.toCard:'',f.toName].filter(Boolean).join(' · '))}</small></div><div><b>${r.amount==null?'—':num(r.amount)+' сўм'}</b><br><small>${st}</small></div></div>${r.txn?`<small>Тўлов рақами: ${esc(r.txn)}</small>`:''}${f.note?`<small>Изоҳ: ${esc(f.note)}</small>`:''}${half?'<p class="y">Пул ҳисобга ёзилди, чек якунланмади. Ботда «Қайта уриниш»ни босинг, икки марта ёзилмайди.</p>':r.status==='error'?'<p class="r">Ҳисобга ёзилмади. Чек йўқолмаган, қайта уриниб кўринг.</p>':''}${open&&!half&&INVBOT?'<p>Тасдиқлаш ёки рад этиш учун Telegram ботдаги чек остидаги тугмани босинг.</p>':''}${open&&f.state==='bad'?'<p class="r">Чекка кўра тўлов ўтмаган, шунинг учун ёзиб бўлмайди.</p>':''}
+ ${act&&!i&&f.state!=='bad'?`<label>Кимга берилган<select data-invsel="${esc(r.id)}"><option value="">Танланг</option>${L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>`:''}
+ <p class="inv-b"><button type="button" data-rcpt="${esc(r.id)}">Асл чекни очиш</button>${act?(f.state==='bad'?'':`<button type="button" class="p" data-invok="${esc(r.id)}"${busy?' disabled':''}>${busy?'Ёзилмоқда…':r.status==='error'?'Қайта уриниш':r._maybe?'Бу бошқа тўлов, ёзилсин':i?esc(i.name)+'га ёзиш':'Ёзиш'}</button>`)+`<button type="button" data-invno="${esc(r.id)}"${busy?' disabled':''}>${armed==='rj:'+r.id?'Рад этилсинми?':'Рад этиш'}</button>`:''}</p></div>`
 }
 function invArchive(){
  if(!INVRS)setTimeout(invLoad,0);
@@ -3680,7 +3682,7 @@ async function invDecide(id,actn){
  INVB=id;render();
  let x=null;
  try{const {data,error}=await db.sb.rpc('rp_payout_decide',{p_receipt:id,p_act:actn,p_investor:who,p_force:!!r._maybe});if(error)throw error;x=data}
- catch(e){INVB='';render();return msg(/PGRST202|42883|not find the function/i.test((e?.code||'')+' '+(e?.message||''))?'Иловадан тасдиқлаш ҳали ёқилмаган. Чекни ботдаги тугма билан тасдиқланг.':'Сақланмади, ҳисобга ёзилмади. Интернетни текшириб, қайта уриниб кўринг.')}
+ catch(e){INVB='';render();return msg(invNoFn(e)?'Иловадан тасдиқлаш ҳали ёқилмаган. Чекни ботдаги тугма билан тасдиқланг.':'Сақланмади, ҳисобга ёзилмади. Интернетни текшириб, қайта уриниб кўринг.')}
  INVB='';
  if(x?.code==='maybe'){r._maybe=1;render();return msg('Шу инвесторга шу санада худди шу сумма ёзилган. Бошқа тўлов бўлса, тугмани яна босинг.')}
  msg(x?.ok?(actn==='no'?'Чек рад этилди, ҳисобга ёзилмади.':x.code==='already'?INVE.already:'Инвестор ҳисобига ёзилди.'):INVE[x?.code]||'Ёзилмади.',!!x?.ok);
