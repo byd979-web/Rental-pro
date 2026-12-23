@@ -56,7 +56,10 @@
     const y0 = Math.round(scrollY), r = orig.apply(this, a);
     if (!applying) {
       const s = snap();
-      if (s !== last) {
+      if (s !== last && window.navSame) {
+        last = s;
+        history.replaceState({ s }, "");
+      } else if (s !== last) {
         if (history.state && history.state.s === last) history.replaceState({ s: last, v: lastV, y: y0 }, "");
         last = s;
         history.pushState({ s }, "");
