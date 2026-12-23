@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v298"></script>
+<script src="backend.js?v299"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1129,6 +1129,7 @@ html.ow-on #app .hd-box .hd-i{width:100%;min-height:58px;margin:0;padding:6px 0;
 .hd-i .nh-car{flex:0 0 52px;width:52px;height:40px;object-fit:contain}.hd-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}.hd-n strong{font-size:15px}
 html.ow-on #app .hd-n .plate{font-size:11px!important;margin:0;padding:1px 5px;border-width:2px}
 .hd-n small,.hd-r small{font-size:13px;color:var(--mut)}.hd-r{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:3px;font-size:14px;max-width:42%}
+/* v299 */html.authed.ow-on[data-pg=home] #app>.hm-vw{margin-right:56px;grid-template-columns:auto auto auto}@media(max-width:430px){html.authed.ow-on[data-pg=home] #app>.hm-vw button .e3d{display:none!important}}@media(max-width:350px){html.authed.ow-on[data-pg=home] #app>.hm-vw button{font-size:11px!important;padding-inline:1px!important}}
 /* v297 */html.ow-on #app .ow-pre{display:block;margin-top:8px;color:var(--mut)}html.authed.ow-on:is([data-pg=home],[data-pg=money],[data-pg=control],[data-pg=vehicles]) #bell{top:calc(24px + env(safe-area-inset-top,0px))!important;right:16px!important}
 /* v296 календар изоҳи */
 .cal .cnt{display:block;font-size:10px;line-height:1.1;font-weight:700;white-space:nowrap}
@@ -1644,6 +1645,7 @@ function hdGo(n,dir){
 const hdPull=x=>{const b=document.querySelector('#hd .hd-body');if(b)b.style.transform=x?'translateX('+x+'px)':''};
 document.addEventListener('touchstart',e=>{hdX=null;const t=e.touches[0];if(page==='home'&&e.touches.length===1&&e.target.closest?.('#hd'))hdX=[t.clientX,t.clientY,0,0]},{passive:true});
 document.addEventListener('touchmove',e=>{if(!hdX||e.touches.length!==1)return;const t=e.touches[0];hdX[2]=t.clientX-hdX[0];hdX[3]=t.clientY-hdX[1];if(Math.abs(hdX[2])>12&&Math.abs(hdX[2])>Math.abs(hdX[3]))hdPull(hdX[2]*.6)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!HDO||page!=='home')return;HDO=0;HDL='';render()}); // илова қайта очилса ҳам бугун
 const hdEnd=()=>{if(!hdX)return;const[,,x,y]=hdX;hdX=null;if(Math.abs(x)<45||Math.abs(y)>Math.abs(x)*.75){hdPull(0);return}hdMoved=Date.now();hdGo(HDO+(x<0?1:-1),x<0?1:-1)};
 document.addEventListener('touchend',hdEnd,{passive:true});document.addEventListener('touchcancel',hdEnd,{passive:true});
 document.addEventListener('click',e=>{
@@ -3941,7 +3943,9 @@ function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(
  const backward=rpBack||!fwd;rpBack=false;
  if(rpSource&&Element.prototype.animate)return;
  void a.offsetWidth;a.classList.add(backward?'pg-l':'pg-r')}
-function render(){try{document.documentElement.classList.toggle('ow-on',!classic);document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
+function render(){
+ if(HDO&&(page!=='home'||hmv()!=='all')||HDL&&page!=='home'){HDO=0;HDL=''} // v299: бошқа бўлимдан қайтганда плитка яна бугунда
+try{document.documentElement.classList.toggle('ow-on',!classic);document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
  if(picking()){pickWait=true;return}
  const rpStrip=page==='home'?document.querySelector('#app .rp-dates')?.scrollLeft:0;
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
@@ -4593,7 +4597,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
  }
  if(k==='history'){v.cost=+v.cost||0;v.mileage=+v.mileage||0;v.ts=Date.now();if(!D.vehicles[v.vehicle])return say('Автомобиль топилмади.')}
  if(k==='history'&&v.cost>0){const sg='h|'+v.vehicle+'|'+v.type+'|'+v.cost+'|'+v.note;if(ops().some(o=>recentDup(o)&&o.vehicle===v.vehicle&&o.amount===v.cost&&o.type===v.type&&(o.note||'')===(v.note||''))){return say('Бундай харажат яқинда киритилган, такрор ёзилмайди. Бошқа бўлса, изоҳни ўзгартиринг.')}}
- const fresh=!old&&t==='ops'&&v.kind==='in'&&(v.rental||v.contract);
+ const fresh=!old&&k!=='fix'&&t==='ops'&&v.kind==='in'&&(v.rental||v.contract);
  if(fresh){id=payId(v);v.by=myName()}
  if(window._subBusy)return;window._subBusy=true;btn.disabled=true;
  try{if(k==='history'){
@@ -4660,10 +4664,10 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v298"></script>
+<script src="notif.js?v299"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v298"></script>
-<script src="r/rp-react.js?v298"></script>
+<script src="nav.js?v299"></script>
+<script src="r/rp-react.js?v299"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

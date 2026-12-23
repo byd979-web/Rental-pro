@@ -66,6 +66,12 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await click('#hd [data-hopen="k9"]');ok(await p.evaluate(()=>page==='contracts'&&sel==='k9'),'квартира босилса ўша квартира очилади');await view('home',{mode:'all'});
  await p.evaluate(()=>{hdGo(-1,0)});await click('#hd [data-hdl="need"]');ok(await p.locator('#hdl .hd-i').count()===await p.evaluate(()=>dayStat(day(-1)).need),'сон босилса машиналар рўйхати очилади');
  await click('#hd .rp-total button');ok(await p.evaluate(()=>page==='cash'&&CASHD===day(-1)),'ўтган кун тушуми ўз санасида очилади');
+ // v299: бошқа бўлимга ўтиб қайтса, плитка яна бугунда
+ {const at=()=>p.evaluate(()=>[HDO,document.querySelector('#hd .hd-day b')?.textContent]),back=async(go,t)=>{await view('home',{mode:'all'});await p.evaluate(()=>hdGo(-2,-1));assert((await at())[0]===-2);await go();await p.waitForTimeout(80);const x=await at();ok(x[0]===0&&x[1]==='Бугун','плитка бугунга қайтди: '+t)};
+ for(const m of['apt','car'])await back(async()=>{await click('[data-hmv="'+m+'"]');await click('[data-hmv="all"]')},m+' бўлимидан');
+ await back(async()=>{await click('#nav [data-p="vehicles"], nav [data-p="vehicles"]');await p.evaluate(()=>history.back());await p.waitForTimeout(250)},'«Машиналар»дан орқага');
+ await back(async()=>{await click('#hdl [data-vopen]');await p.evaluate(()=>{vsel='';page='home';render()})},'рўйхатдаги машинадан');
+ await back(async()=>p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange'))),'илова қайта очилганда')}
  await p.evaluate(()=>{HDO=0;HDL='';CASHP='today';CASHD='';delete D.contracts.k9;delete D.properties.p9});
  // 1. Бош саҳифа карточкаси
  await view('home',{mode:'all'});let s=await st();const g=await total();
@@ -90,6 +96,14 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  const seen=new Set();for(const k of ['due','left','unpaid','part','old']){await view('home',{mode:'car'});await click('#app [data-owner-day="'+k+'"]');const x=await st();seen.add(x.txt);ok(x.page!=='home','авто саҳифаси: '+k+' ўз рўйхатига ('+x.page+')')}
  ok(seen.size===5,'беш карточка беш хил рўйхат очади');
  await view('home',{mode:'car'});ok(await p.locator('#app [data-p="money"]').count()<=1,'«Тўловлар»га олиб борадиган фақат битта тугма қолди');
+ // v299: ижара тўловини таҳрирлаш янги ёзув қўшмайди, ўша ёзувни ўзгартиради; қўнғироқ «Машиналар» тугмасини ёпмайди
+ {const c0=creates,b=await p.evaluate(()=>[Object.keys(D.ops).length,D.ops.o3.amount,rdebt({...D.rentals.r1,id:'r1'})]);
+ await p.evaluate(()=>{fix='o3'});await view('money');const X='form[data-k="fix"]';await p.locator(X+' [name="amount"]').fill('200000');await p.locator(X+' button.p').click();await p.waitForTimeout(400);
+ const a=await p.evaluate(()=>[Object.keys(D.ops).length,D.ops.o3.amount,D.ops.o3.history?.length,rdebt({...D.rentals.r1,id:'r1'})]);
+ ok(a[0]===b[0]&&creates===c0&&a[1]===200000&&a[2]===1&&a[3]===100000,'тўловни таҳрирлаш: ёзувлар сони ўзгармади, сумма ва қарз янгиланди '+JSON.stringify([b,a]));
+ await p.evaluate(()=>{D.ops.o3.amount=600000;delete D.ops.o3.history})}
+ for(const mode of['apt','car'])for(const w of[320,360,430]){await p.setViewportSize({width:w,height:844});await view('home',{mode});ok(await p.evaluate(()=>{const b=document.querySelector('#bell').getBoundingClientRect();return[...document.querySelectorAll('.hm-vw button')].every(e=>{const r=e.getBoundingClientRect();return(r.right<=b.left+1||r.bottom<=b.top||r.top>=b.bottom)&&e.scrollWidth<=e.clientWidth+1})}),w+' px '+mode+': қўнғироқ тугмаларни ёпмайди')}
+ await p.setViewportSize({width:390,height:844});
  // 4. Тўловлар: бугунги кирим ва чиқим барча даврга ўтиб кетмайди, эски фильтр аралашмайди
  await p.evaluate(()=>{ledger=true;PAYQ='эски қидирув';PAYD1='2020-01-01'});await view('money');
  for(const [k,want,no] of [['in',/300.000/,/111.000/],['out',/40.000/,/900.000/]]){
