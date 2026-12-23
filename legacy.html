@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v301"></script>
+<script src="legacy/backend.js?v303"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1228,7 +1228,7 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
+</style><style>/* v303 */.fn-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.fn-b button{min-height:44px;flex:1 1 auto}.fn-b small{flex:1 1 100%}.fn-box .fn-ck{display:flex;align-items:center;gap:8px}.fn-box .fn-ck input{width:22px;height:22px;flex:none}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
 /* v300 */.apt-usd{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 10px}
 /* v298 кунлик плитка */
 .hd{touch-action:pan-y;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 8px 8px;margin:0 0 10px}
@@ -4104,7 +4104,7 @@ function partsCard(v) {
 function carEcon(v) {
   const vid = v.id, R = list("rentals").filter((r) => r.vehicle === vid && r.from <= today), o = ops().filter((x) => x.vehicle === vid);
   const paid = sum(o.filter(isIn)), out = sum(o.filter((x) => x.kind === "out" && !x.capex)), capx = sum(o.filter((x) => x.kind === "out" && x.capex)), buy = +v.buyPrice || 0, cost = buy ? buy + capx : 0;
-  const earned = R.reduce((a, r) => a + (r.daily ? rtotal(r) : +r.total || 0), 0), debt = Math.max(0, earned - paid);
+  const earned = R.reduce((a, r) => a + (r.daily ? rtotal(r) : +r.total || 0), 0), debt = Math.max(0, earned - (paid - sum(o.filter((x) => isIn(x) && x.fine))));
   const D0 = new Date(today), win = 90, ws = new Date(D0 - (win - 1) * 864e5), start2 = v.buyDate && new Date(v.buyDate) > ws ? new Date(v.buyDate) : ws, days = Math.max(1, Math.round((D0 - start2) / 864e5) + 1);
   let busy = 0;
   for (let t = start2.getTime(); t <= D0.getTime(); t += 864e5) {
@@ -4151,7 +4151,7 @@ const depLbl = (r) => {
 const depSom = (r, d) => (+r.deposit || 0) + Math.round((+r.depositUsd || 0) * (rate(d) || 0));
 function depCalc(r) {
   const ch = rchains(list("rentals")).find((c) => c.R.some((x) => x.id === r.id)), CR = ch ? ch.R : [r], st = ch && ch.from < r.from ? ch.from : r.from;
-  const debt = CR.reduce((a, x) => a + rdebt(x), 0), Fi = list("fines").filter((x) => !x.void && !x.paid && x.vehicle === r.vehicle && x.date >= st && x.date <= (r.end || today)), fu = Fi.reduce((a, x) => a + (+fineNow(x).pay || 0), 0), dmg = list("acts").filter((a) => !a.void && a.rental === r.id && a.type === "in").reduce((a, x) => a + (+x.damageSum || 0), 0);
+  const debt = CR.reduce((a, x) => a + rdebt(x), 0), Fi = list("fines").filter((x) => !x.void && (!x.paid || fineOwe(x) > 0) && x.vehicle === r.vehicle && x.date >= st && x.date <= (r.end || today)), fu = Fi.reduce((a, x) => a + fineDue(x), 0), dmg = list("acts").filter((a) => !a.void && a.rental === r.id && a.type === "in").reduce((a, x) => a + (+x.damageSum || 0), 0);
   const ret0 = list("acts").find((a) => !a.void && a.rental === r.id && a.type === "in"), endD = r.end || (ret0 == null ? void 0 : ret0.date) || today, days = Math.round((Date.parse(endD) - Date.parse(st)) / 864e5) + (r.end ? 0 : 1), early = r.daily && days < 30 ? 3 * rdaily(r, endD) : 0, d0 = depSom(r, endD), dr = d0 ? r : CR.find((x) => x !== r && depSom(x, endD)) || r, usd2 = +dr.depositUsd || 0, rt2 = usd2 ? rate(endD) || 0 : 0, dep = d0 || depSom(dr, endD);
   return { dep, usd: usd2, rt: rt2, debt, Fi, fu, dmg, days, early, endD, ret: dep - debt - fu - dmg - early };
 }
@@ -5089,8 +5089,8 @@ const dphUp = (id) => {
   return '<div class="dph-up"><b>\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0440\u0430\u0441\u043C\u0438</b><div class="carbtn">'.concat(upBtn("d:" + id, ph ? "\u{1F5BC} \u0410\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448" : "\u{1F5BC} \u042E\u043A\u043B\u0430\u0448", "\u0424\u043E\u0442\u043E"), "</div></div>");
 };
 const dhDocs = (id) => {
-  const bl = drvBlack({ ...D.drivers[id], id }), a = [...fineChips("d", id)].slice().sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n);
-  return a.length || bl ? '<div class="rm-chips dh-docs">'.concat(bl ? '<span class="rm-chip r">\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442</span>' : "").concat(a.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.fine ? x.t : x.n < 0 ? "\u045E\u0442\u0434\u0438 \xB7 " + -x.n + " \u043A\u0443\u043D" : x.n === 0 ? "\u0431\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : x.n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438"), "</span>")).join(""), "</div>") : "";
+  const bl = drvBlack({ ...D.drivers[id], id }), a = [...fineChips("d", id)].slice().sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n), fo = drvBal({ ...D.drivers[id], id }).fo;
+  return a.length || bl || fo ? '<div class="rm-chips dh-docs">'.concat(fo ? '<button type="button" class="rm-chip r" data-p="fines">\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438: ' + num(fo) + " \u0441\u045E\u043C \xB7 \u0441\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0441\u0438\u0437</button>" : "").concat(bl ? '<span class="rm-chip r">\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442</span>' : "").concat(a.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.fine ? x.t : x.n < 0 ? "\u045E\u0442\u0434\u0438 \xB7 " + -x.n + " \u043A\u0443\u043D" : x.n === 0 ? "\u0431\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : x.n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438"), "</span>")).join(""), "</div>") : "";
 };
 const fileList = (link) => list("documents").filter((d) => !d.void && d.link === link && /^[\w-]+$/.test(d.asset)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 const thumb = (d) => /\.(jpe?g|png|webp)$/i.test(d.name) ? '<img src="'.concat(B(d.asset), '" alt="" class="th">') : '<span class="th pdf">PDF</span>';
@@ -5832,8 +5832,8 @@ function drvRents(d) {
   return list("rentals").filter((r) => !r.void && (r.driver === d.id || !r.driver && (d.passport && norm(r.passport) === norm(d.passport) || norm(r.tenant) === norm(d.name))));
 }
 function drvBal(d) {
-  const R = drvRents(d), ids = new Set(R.map((r) => r.id)), acc = R.reduce((a, r) => a + (+rtotal(r) || 0), 0), paid = sum(ops().filter((o) => ids.has(o.rental) && rentPayment(o))), nm = norm(d.name), Fi = list("fines").filter((x) => !x.void && (x.driver === d.id || norm(fineWho(x)) === nm)), fu = Fi.filter((x) => !x.paid).reduce((a, x) => a + (+fineNow(x).pay || 0), 0), dep = R.filter(ropen).reduce((a, r) => a + depSom(r, today), 0), bal = paid - acc - fu;
-  return { R, acc, paid, Fi, fu, dep, bal };
+  const R = drvRents(d), ids = new Set(R.map((r) => r.id)), acc = R.reduce((a, r) => a + (+rtotal(r) || 0), 0), paid = sum(ops().filter((o) => ids.has(o.rental) && rentPayment(o))), nm = norm(d.name), Fi = list("fines").filter((x) => !x.void && (x.driver === d.id || norm(fineWho(x)) === nm)), fo = Fi.reduce((a, x) => a + fineOwe(x), 0), fu = Fi.reduce((a, x) => a + fineDue(x), 0), dep = R.filter(ropen).reduce((a, r) => a + depSom(r, today), 0), bal = paid - acc - fu;
+  return { R, acc, paid, Fi, fu, fo, dep, bal };
 }
 function drvBlack(d) {
   if (!d || d.void) return null;
@@ -5882,7 +5882,7 @@ function dDays(b) {
 }
 const balData = (d) => {
   const b = drvBal(d);
-  return { neg: b.bal < 0, abs: num(Math.abs(b.bal)), days: dDays(b), acc: mny(b.acc), paid: mny(b.paid), fiN: b.Fi.length, fu: b.fu ? num(b.fu) : "", dep: b.dep ? b.R.filter(ropen).map(depLbl).filter(Boolean).join(" + ") : "", fis: [...b.Fi].sort((p, q2) => q2.date.localeCompare(p.date)).map((x) => ({ a: fdt(x.date) + " \xB7 " + vname(x.vehicle), b: String(x.place || x.note || ""), paid: !!x.paid, amt: num(x.amount) })) };
+  return { neg: b.bal < 0, abs: num(Math.abs(b.bal)), days: dDays(b), acc: mny(b.acc), paid: mny(b.paid), fiN: b.Fi.length, fu: b.fu - b.fo ? num(b.fu - b.fo) : "", fo: b.fo ? num(b.fo) : "", dep: b.dep ? b.R.filter(ropen).map(depLbl).filter(Boolean).join(" + ") : "", fis: [...b.Fi].sort((p, q2) => q2.date.localeCompare(p.date)).map((x) => ({ a: fdt(x.date) + " \xB7 " + vname(x.vehicle), b: String(x.place || x.note || ""), paid: !!x.paid && !fineOwe(x), st: fineSt(x), amt: num(x.amount) })) };
 };
 const scoreData = (d) => {
   const x = drvScore(d);
@@ -5896,7 +5896,7 @@ const drvBox = (name, d, old) => {
 };
 function balCard(d) {
   const b = drvBal(d);
-  return '<section class="c balc"><h2>\u{1F4B0} \u0411\u0430\u043B\u0430\u043D\u0441</h2>' + row("\u0418\u0436\u0430\u0440\u0430 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u0434\u0438", "", money(b.acc)) + row("\u0422\u045E\u043B\u0430\u0434\u0438", "", money(b.paid)) + row("\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D \u0448\u0442\u0440\u0430\u0444\u043B\u0430\u0440", b.Fi.length + " \u0442\u0430 \u0448\u0442\u0440\u0430\u0444", b.fu ? '<span class="r">' + num(b.fu) + " \u0441\u045E\u043C</span>" : "\u0439\u045E\u049B") + row("\u0414\u0435\u043F\u043E\u0437\u0438\u0442 (\u0431\u0438\u0437\u0434\u0430 \u0442\u0443\u0440\u0438\u0431\u0434\u0438)", "\u049B\u0430\u0439\u0442\u0430\u0440\u0438\u043B\u0430\u0434\u0438 \u0451\u043A\u0438 \u049B\u0430\u0440\u0437\u0433\u0430 \u045E\u0442\u043A\u0430\u0437\u0438\u043B\u0430\u0434\u0438", b.dep ? b.R.filter(ropen).map(depLbl).filter(Boolean).join(" + ") : "\u0439\u045E\u049B") + (b.Fi.length ? '<details class="morea"><summary>\u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440 \u0440\u045E\u0439\u0445\u0430\u0442\u0438</summary>' + b.Fi.sort((p, q2) => q2.date.localeCompare(p.date)).map((x) => row(fdt(x.date) + " \xB7 " + esc(vname(x.vehicle)), esc(x.place || x.note || ""), '<span class="'.concat(x.paid ? "g" : "r", '">').concat(num(x.amount), "</span>"), x.paid ? "\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D" : "\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D")).join("") + "</details>" : "") + "</section>";
+  return '<section class="c balc"><h2>\u{1F4B0} \u0411\u0430\u043B\u0430\u043D\u0441</h2>' + row("\u0418\u0436\u0430\u0440\u0430 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u0434\u0438", "", money(b.acc)) + row("\u0422\u045E\u043B\u0430\u0434\u0438", "", money(b.paid)) + row("\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D \u0448\u0442\u0440\u0430\u0444\u043B\u0430\u0440", b.Fi.length + " \u0442\u0430 \u0448\u0442\u0440\u0430\u0444", b.fu - b.fo ? '<span class="r">' + num(b.fu - b.fo) + " \u0441\u045E\u043C</span>" : "\u0439\u045E\u049B") + (b.fo ? row("\u0416\u0430\u0440\u0438\u043C\u0430 \u0443\u0447\u0443\u043D \u049B\u0430\u0440\u0437\u0438", "\u0431\u0438\u0437 \u0442\u045E\u043B\u0430\u0431 \u0431\u0435\u0440\u0433\u0430\u043D\u043C\u0438\u0437, \u0438\u0436\u0430\u0440\u0430 \u049B\u0430\u0440\u0437\u0438\u0434\u0430\u043D \u0430\u043B\u043E\u04B3\u0438\u0434\u0430", '<span class="r">' + num(b.fo) + " \u0441\u045E\u043C</span>") : "") + row("\u0414\u0435\u043F\u043E\u0437\u0438\u0442 (\u0431\u0438\u0437\u0434\u0430 \u0442\u0443\u0440\u0438\u0431\u0434\u0438)", "\u049B\u0430\u0439\u0442\u0430\u0440\u0438\u043B\u0430\u0434\u0438 \u0451\u043A\u0438 \u049B\u0430\u0440\u0437\u0433\u0430 \u045E\u0442\u043A\u0430\u0437\u0438\u043B\u0430\u0434\u0438", b.dep ? b.R.filter(ropen).map(depLbl).filter(Boolean).join(" + ") : "\u0439\u045E\u049B") + (b.Fi.length ? '<details class="morea"><summary>\u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440 \u0440\u045E\u0439\u0445\u0430\u0442\u0438</summary>' + b.Fi.sort((p, q2) => q2.date.localeCompare(p.date)).map((x) => row(fdt(x.date) + " \xB7 " + esc(vname(x.vehicle)), esc(x.place || x.note || ""), '<span class="'.concat(x.paid && !fineOwe(x) ? "g" : "r", '">').concat(num(x.amount), "</span>"), fineSt(x))).join("") + "<p>" + act("p", "fines", "\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440 \u0431\u045E\u043B\u0438\u043C\u0438 \u203A") + "</p></details>" : "") + "</section>";
 }
 function drvDueH(d) {
   return [["\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", d.licenseUntil], ["\u041F\u0430\u0441\u043F\u043E\u0440\u0442 / ID", d.passportUntil]].map(([l, x]) => row(l, x ? esc(fdt(x)) : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", x ? dueTag(x) : "")).join("");
@@ -7954,10 +7954,91 @@ function fchk(x) {
   }
   return '<b class="r">\u26A0\uFE0F \u0422\u0435\u043A\u0448\u0438\u0440\u0438\u0448 \u043A\u0435\u0440\u0430\u043A</b> <select data-fdrv="'.concat(esc(x.id), '"><option value="">\u2014 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438 \u0442\u0430\u043D\u043B\u0430\u043D\u0433 \u2014</option>').concat(o.join(""), '</select> <button type="button" data-fchk="').concat(esc(x.id), '">\u2705 \u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448</button>');
 }
+const fineBack = (id) => sum(rpRelated("fine", id).filter(isIn));
+const fineCost = (x) => +x.paidAmount > 0 ? +x.paidAmount : fineNow(x, x.paidDate || today).pay;
+const fineOwe = (x) => x.void || !x.paid || x.payer !== "owner" ? 0 : Math.max(0, fineCost(x) - fineBack(x.id));
+const fineDue = (x) => x.void ? 0 : x.paid ? fineOwe(x) : +fineNow(x).pay || 0;
+const fineSt = (x) => !x.paid ? "\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D" : x.payer === "driver" ? "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u045E\u0437\u0438 \u0442\u045E\u043B\u0430\u0433\u0430\u043D" : x.payer === "owner" ? fineOwe(x) ? "\u0431\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u043C\u0438\u0437, \u049B\u0430\u0440\u0437\u0438 " + num(fineOwe(x)) + " \u0441\u045E\u043C" : "\u0431\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u043C\u0438\u0437, \u043F\u0443\u043B\u0438 \u049B\u0430\u0439\u0442\u0433\u0430\u043D" : "\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D, \u043A\u0438\u043C \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0438 \u0431\u0435\u043B\u0433\u0438\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D";
+const fineExp = (x, a, d) => ops().find((o) => o.kind === "out" && !o.fine && o.vehicle === x.vehicle && +o.amount === a && Math.abs(Date.parse(o.date) - Date.parse(d)) <= 3 * 864e5 && /жарима|штраф|jarima/i.test((o.type || "") + " " + (o.note || "")));
+let FPAY = null;
+function finePayBox(x) {
+  const k = FPAY.k, back = k === "back", own = k === "owner", who = fineWho(x), d = x.paid && !back ? x.paidDate || today : today, a = back ? fineOwe(x) : x.paid ? fineCost(x) : fineNow(x, d).pay, old = own && !x.paid ? fineExp(x, a, d) : null;
+  return '<div class="qp-ask fn-box" data-fbox="'.concat(esc(x.id), '" role="status"><b>').concat(back ? "\u{1F4B5} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0436\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438\u043D\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0434\u0438" : own ? "\u{1F4B3} \u041C\u0435\u043D \u0442\u045E\u043B\u0430\u0434\u0438\u043C" : "\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u045E\u0437\u0438 \u0442\u045E\u043B\u0430\u0434\u0438", "</b><span>").concat(esc(who || "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438"), " \xB7 ").concat(esc(vname(x.vehicle)), "</span>") + "<label>".concat(back ? "\u049A\u0430\u0439\u0442\u0430\u0440\u0433\u0430\u043D \u0441\u0443\u043C\u043C\u0430\u0441\u0438" : "\u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u0441\u0443\u043C\u043C\u0430", ' (\u0441\u045E\u043C)<input type="number" name="amount" min="1" step="1" inputmode="numeric" value="').concat(a, '"></label><label>\u0421\u0430\u043D\u0430<input type="date" name="date" max="').concat(today, '" value="').concat(esc(d), '"').concat(back ? "" : ' data-fpd="'.concat(esc(x.id), '"'), "></label>") + (back || own ? '<label>\u0423\u0441\u0443\u043B\u0438<select name="method">'.concat(methods.map((m) => "<option>".concat(esc(m), "</option>")).join(""), "</select></label>") : "") + (own ? '<label class="fn-ck"><input type="checkbox" name="exp"'.concat(x.paid || old ? "" : " checked", "> \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u0433\u0430 \u04B3\u0430\u043C \u0451\u0437\u0438\u043B\u0441\u0438\u043D</label>").concat(old ? '<span class="y">\u0428\u0443 \u0447\u0438\u049B\u0438\u043C \u0430\u0432\u0432\u0430\u043B \u0451\u0437\u0438\u043B\u0433\u0430\u043D: '.concat(num(old.amount), " \u0441\u045E\u043C, ").concat(esc(fdt(old.date)), ". \u0418\u043A\u043A\u0438 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043B\u043C\u0430\u0441\u043B\u0438\u0433\u0438 \u0443\u0447\u0443\u043D \u0431\u0435\u043B\u0433\u0438 \u043E\u043B\u0438\u043D\u0434\u0438.</span>") : x.paid ? '<span class="y">\u0411\u0443 \u0436\u0430\u0440\u0438\u043C\u0430 \u0430\u0432\u0432\u0430\u043B \xAB\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D\xBB \u049B\u0438\u043B\u0438\u043D\u0433\u0430\u043D. \u0427\u0438\u049B\u0438\u043C\u0438 \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D \u0431\u045E\u043B\u0441\u0430\u0433\u0438\u043D\u0430 \u0431\u0435\u043B\u0433\u0438\u043B\u0430\u043D\u0433.</span>' : "") : "") + "<span>".concat(back ? "\u041F\u0443\u043B \u0438\u0436\u0430\u0440\u0430\u0433\u0430 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0439\u0434\u0438, \u0444\u0430\u049B\u0430\u0442 \u0436\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438\u043D\u0438 \u0451\u043F\u0430\u0434\u0438." : own ? who ? '<b class="r">'.concat(esc(who), " \u0448\u0443 \u0441\u0443\u043C\u043C\u0430 \u0441\u0438\u0437\u0434\u0430\u043D \u049B\u0430\u0440\u0437 \u0431\u045E\u043B\u0430\u0434\u0438.</b>") : '<b class="r">\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0433\u0430\u043D\u0438 \u0443\u0447\u0443\u043D \u049B\u0430\u0440\u0437 \u04B3\u0435\u0447 \u043A\u0438\u043C\u0433\u0430 \u0451\u0437\u0438\u043B\u043C\u0430\u0439\u0434\u0438.</b>' : '<b class="g">\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u0430\u0440\u0437 \u0431\u045E\u043B\u043C\u0430\u0439\u0434\u0438, \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0451\u0437\u0438\u043B\u043C\u0430\u0439\u0434\u0438.</b>', "</span>") + '<span class="fn-b"><button type="button" class="p" data-fpok="1">\u2705 \u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448</button> <button type="button" data-fpno="1">\u0419\u045E\u049B</button></span></div>';
+}
+function fineBtns(x) {
+  if (x.needsCheck && !x.paid) return '<div class="fn-b"><small>\u0410\u0432\u0432\u0430\u043B \u044E\u049B\u043E\u0440\u0438\u0434\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433.</small> <button type="button" data-t="fines" data-void="'.concat(esc(x.id), '">').concat(armed === x.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u040E\u0447\u0438\u0440\u0438\u0448", "</button></div>");
+  if (FPAY && FPAY.id === x.id) return finePayBox(x);
+  const b = (k, t, c = "") => '<button type="button" class="'.concat(c, '" data-fpay="').concat(k, "|").concat(esc(x.id), '">').concat(t, "</button>"), un = '<button type="button" data-fundo="'.concat(esc(x.id), '">').concat(armed === "fu" + x.id ? "\u0420\u043E\u0441\u0442\u0434\u0430\u043D \u0431\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0430\u0441\u0438\u0437\u043C\u0438?" : "\u21A9\uFE0F \u0425\u0430\u0442\u043E, \u049B\u0430\u0439\u0442\u0430 \u0431\u0435\u043B\u0433\u0438\u043B\u0430\u0448", "</button>");
+  if (!x.paid || !x.payer) return '<div class="fn-b">'.concat(x.paid ? '<small class="y">\u041A\u0438\u043C \u0442\u045E\u043B\u0430\u0433\u0430\u043D?</small>' : "").concat(b("driver", "\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u045E\u0437\u0438 \u0442\u045E\u043B\u0430\u0434\u0438")).concat(b("owner", "\u{1F4B3} \u041C\u0435\u043D \u0442\u045E\u043B\u0430\u0434\u0438\u043C")).concat(x.paid ? "" : '<button type="button" data-t="fines" data-void="'.concat(esc(x.id), '">').concat(armed === x.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u040E\u0447\u0438\u0440\u0438\u0448", "</button>"), "</div>");
+  return '<div class="fn-b">'.concat(fineOwe(x) ? b("back", "\u{1F4B5} \u041F\u0443\u043B\u0438\u043D\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0434\u0438", "p") : "").concat(un, "</div>");
+}
+async function finePaySave(box) {
+  var _a;
+  const id = box.dataset.fbox, k = FPAY && FPAY.id === id ? FPAY.k : "", x = D.fines[id] && { ...D.fines[id], id }, g = (n) => box.querySelector('[name="' + n + '"]');
+  if (!x || x.void || !k) return;
+  const a = Number(g("amount").value), d = g("date").value, m = g("method") ? g("method").value : "", base2 = Math.round(+x.amount || 0), by = myName();
+  const bad = (t) => {
+    msg(t);
+    return false;
+  };
+  if (!Number.isSafeInteger(a) || a <= 0) return bad("\u0421\u0443\u043C\u043C\u0430\u043D\u0438 \u0431\u0443\u0442\u0443\u043D \u0441\u043E\u043D\u0434\u0430 \u0451\u0437\u0438\u043D\u0433.");
+  if (!/^\d{4}-\d\d-\d\d$/.test(d) || d > today) return bad("\u0421\u0430\u043D\u0430\u043D\u0438 \u0442\u045E\u0493\u0440\u0438 \u0442\u0430\u043D\u043B\u0430\u043D\u0433.");
+  if (d < x.date) return bad("\u0421\u0430\u043D\u0430 \u0436\u0430\u0440\u0438\u043C\u0430 \u0441\u0430\u043D\u0430\u0441\u0438\u0434\u0430\u043D \u043E\u043B\u0434\u0438\u043D \u0431\u045E\u043B\u043C\u0430\u0441\u0438\u043D.");
+  if (k === "back") {
+    const left = fineOwe(x);
+    if (!left) return bad("\u0411\u0443 \u0436\u0430\u0440\u0438\u043C\u0430 \u0431\u045E\u0439\u0438\u0447\u0430 \u049B\u0430\u0440\u0437 \u0439\u045E\u049B.");
+    if (a > left) return bad("\u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438 " + num(left) + " \u0441\u045E\u043C. \u041E\u0440\u0442\u0438\u0493\u0438\u043D\u0438 \u0438\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u0438 \u049B\u0438\u043B\u0438\u0431 \u0451\u0437\u0438\u043D\u0433.");
+    const n = list("ops", true).filter((o) => o.fine === id && o.kind === "in").length;
+    await saveNew("ops", "fineb_" + id + "_" + n, { kind: "in", type: "\u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0439\u0442\u0438\u043C\u0438", vehicle: x.vehicle, fine: id, amount: a, date: d, method: m, note: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0433\u0430\u043D \u0436\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438: " + (fineWho(x) || "\u2014") + ", \u0436\u0430\u0440\u0438\u043C\u0430 " + fdt(x.date), usdRate: RATES()[d] || 0, ts: Date.now(), by });
+    return true;
+  }
+  if (x.paid && x.payer) return bad("\u0411\u0443 \u0436\u0430\u0440\u0438\u043C\u0430 \u0430\u043B\u043B\u0430\u049B\u0430\u0447\u043E\u043D \u0431\u0435\u043B\u0433\u0438\u043B\u0430\u043D\u0433\u0430\u043D.");
+  if (a > Math.round(base2 * 1.05)) return bad("\u0421\u0443\u043C\u043C\u0430 \u0436\u0430\u0440\u0438\u043C\u0430\u0434\u0430\u043D \u043A\u0430\u0442\u0442\u0430: \u0436\u0430\u0440\u0438\u043C\u0430 " + num(base2) + " \u0441\u045E\u043C.");
+  let payOp = "";
+  if (k === "owner" && g("exp") && g("exp").checked) {
+    let n = 0;
+    while ((_a = D.ops["finex_" + id + "_" + n]) == null ? void 0 : _a.void) n++;
+    payOp = "finex_" + id + "_" + n;
+    const v = { kind: "out", type: "\u0416\u0430\u0440\u0438\u043C\u0430", capex: false, vehicle: x.vehicle, fine: id, amount: a, date: d, method: m, note: "\u0416\u0430\u0440\u0438\u043C\u0430 \u0442\u045E\u043B\u0430\u043D\u0434\u0438: " + (fineWho(x) || "\u2014") + ", " + fdt(x.date), usdRate: RATES()[d] || 0, ts: Date.now(), by };
+    if (D.ops[payOp]) await save("ops", payOp, v);
+    else await saveNew("ops", payOp, v);
+  }
+  const f = fineNow(x, d), { id: _i, ...y } = x;
+  await save("fines", id, { ...y, paid: true, payer: k, payBy: by, paidDate: d, paidAmount: a, paidPct: a === f.pay ? f.pct : base2 ? Math.round(a / base2 * 100) : 100, payOp, ...x.paid ? { wasPaid: true } : {} });
+  return true;
+}
+async function fineUndo(id) {
+  const x = D.fines[id];
+  if (!x || !x.paid || !x.payer) return;
+  if (fineBack(id) > 0) {
+    msg("\u0410\u0432\u0432\u0430\u043B \xAB\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440\xBB\u0434\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u0433\u0430\u043D \u043F\u0443\u043B \u0451\u0437\u0443\u0432\u0438\u043D\u0438 \u0431\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u043D\u0433.");
+    return;
+  }
+  if (x.payOp && D.ops[x.payOp] && !D.ops[x.payOp].void) await save("ops", x.payOp, { ...D.ops[x.payOp], void: true });
+  const v = { ...x, payer: "", payOp: "", payLog: [...x.payLog || [], { payer: x.payer, date: x.paidDate, amount: x.paidAmount, by: x.payBy || "", undoneBy: myName(), at: (/* @__PURE__ */ new Date()).toISOString() }] };
+  if (!x.wasPaid) {
+    v.paid = false;
+    v.paidDate = "";
+    v.paidAmount = 0;
+    v.paidPct = 0;
+  }
+  await save("fines", id, v);
+}
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (!t.dataset || !t.dataset.fpd) return;
+  const x = D.fines[t.dataset.fpd], i = t.closest("[data-fbox]").querySelector('[name="amount"]');
+  if (x && !x.paid && t.value && +i.value === (+t.dataset.auto || fineNow(x, today).pay)) {
+    i.value = t.dataset.auto = fineNow(x, t.value).pay;
+  }
+});
 function fineBlock(V) {
-  const F_ = list("fines").filter((x) => !x.void).sort((a, b) => a.paid - b.paid || b.date.localeCompare(a.date)), open = F_.filter((x) => !x.paid), tot = open.reduce((a, x) => a + (+x.amount || 0), 0);
-  const rows = F_.map((x) => row((x.needsCheck ? "" : lstAv(D.drivers[x.driver] ? { ...D.drivers[x.driver], id: x.driver } : drvAt(x.vehicle, x.date))) + esc(vname(x.vehicle)) + " \xB7 " + esc(x.date), (x.needsCheck ? fchk(x) + "<br>" : "") + esc([fineWho(x) || (x.needsCheck ? "" : "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438"), x.place, x.note].filter(Boolean).join(", ")) + (x.paid ? "" : "<br>" + fineTxt(x)), '<span class="'.concat(x.paid ? "g" : "r", '">').concat(num(x.amount), " \u0441\u045E\u043C</span>"), x.paid ? "\u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D" + (x.paidDate ? " " + esc(fdt(x.paidDate)) : "") + (+x.paidAmount ? ", " + num(x.paidAmount) + " \u0441\u045E\u043C (" + esc(x.paidPct) + "%)" : "") : "".concat(act("paid", "fine:" + x.id, "\u2705 \u0422\u045E\u043B\u0430\u043D\u0434\u0438"), ' <button type="button" data-t="fines" data-void="').concat(esc(x.id), '">').concat(armed === x.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u040E\u0447\u0438\u0440\u0438\u0448", "</button>"))).join("");
-  return formR("fines", "\u0428\u0442\u0440\u0430\u0444 \u049B\u045E\u0448\u0438\u0448", [SX("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C", "vehicle", V.map((v) => [v.id, vname(v.id)])), FX("\u0428\u0442\u0440\u0430\u0444 \u0441\u0430\u043D\u0430\u0441\u0438", "date", "date", 'required value="'.concat(today, '"')), FX("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number"), FX("\u049A\u0430\u0435\u0440\u0434\u0430 / \u043D\u0438\u043C\u0430 \u0443\u0447\u0443\u043D", "place", "text", ""), FX("\u0418\u0437\u043E\u04B3 (\u049B\u0430\u0440\u043E\u0440 \u0440\u0430\u049B\u0430\u043C\u0438)", "note", "text", "")]) + card("\u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440" + (open.length ? " \xB7 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D ".concat(open.length, " \u0442\u0430, ").concat(num(tot), " \u0441\u045E\u043C") : ""), rows || empty("\u0428\u0442\u0440\u0430\u0444 \u0439\u045E\u049B."));
+  const rank = (x) => !x.paid ? 0 : !x.payer ? 1 : fineOwe(x) ? 1 : 2, F_ = list("fines").filter((x) => !x.void).sort((a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date)), open = F_.filter((x) => !x.paid), tot = open.reduce((a, x) => a + (+x.amount || 0), 0), owe = F_.reduce((a, x) => a + fineOwe(x), 0);
+  const rows = F_.map((x) => {
+    const o = fineOwe(x), back = x.payer === "owner" ? fineBack(x.id) : 0;
+    return row((x.needsCheck ? "" : lstAv(D.drivers[x.driver] ? { ...D.drivers[x.driver], id: x.driver } : drvAt(x.vehicle, x.date))) + esc(vname(x.vehicle)) + " \xB7 " + esc(x.date), (x.needsCheck ? fchk(x) + "<br>" : "") + esc([fineWho(x) || (x.needsCheck ? "" : "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438"), x.place, x.note].filter(Boolean).join(", ")) + (x.paid ? "" : "<br>" + fineTxt(x)), '<span class="'.concat(!x.paid || o ? "r" : "g", '">').concat(num(x.amount), " \u0441\u045E\u043C</span>"), x.paid ? '<b class="'.concat(o ? "r" : x.payer ? "g" : "y", '">').concat(esc(fineSt(x)), "</b>") + (x.paidDate ? "<br>" + esc(fdt(x.paidDate)) : "") + (+x.paidAmount ? ", " + num(x.paidAmount) + " \u0441\u045E\u043C (" + esc(x.paidPct) + "%)" : "") + (back ? "<br>\u049B\u0430\u0439\u0442\u0430\u0440\u0434\u0438: " + num(back) + " \u0441\u045E\u043C" : "") : "") + fineBtns(x);
+  }).join("");
+  return formR("fines", "\u0428\u0442\u0440\u0430\u0444 \u049B\u045E\u0448\u0438\u0448", [SX("\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C", "vehicle", V.map((v) => [v.id, vname(v.id)])), FX("\u0428\u0442\u0440\u0430\u0444 \u0441\u0430\u043D\u0430\u0441\u0438", "date", "date", 'required value="'.concat(today, '"')), FX("\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)", "amount", "number"), FX("\u049A\u0430\u0435\u0440\u0434\u0430 / \u043D\u0438\u043C\u0430 \u0443\u0447\u0443\u043D", "place", "text", ""), FX("\u0418\u0437\u043E\u04B3 (\u049B\u0430\u0440\u043E\u0440 \u0440\u0430\u049B\u0430\u043C\u0438)", "note", "text", "")]) + card("\u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440" + (open.length ? " \xB7 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D ".concat(open.length, " \u0442\u0430, ").concat(num(tot), " \u0441\u045E\u043C") : ""), (owe ? '<p>\u0411\u0438\u0437 \u0442\u045E\u043B\u0430\u0431 \u0431\u0435\u0440\u0433\u0430\u043D \u0436\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440 \u0443\u0447\u0443\u043D \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u049B\u0430\u0440\u0437\u0438: <b class="r">'.concat(num(owe), " \u0441\u045E\u043C</b></p>") : "") + rows || empty("\u0428\u0442\u0440\u0430\u0444 \u0439\u045E\u049B."));
 }
 async function gpsCounter(g, x, v) {
   await g.wait();
@@ -8668,14 +8749,67 @@ document.addEventListener("click", async (e) => {
     }).catch(() => msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438."));
     return;
   }
-  if (b.dataset.paid && b.dataset.paid.startsWith("fine:")) {
-    const fid = b.dataset.paid.slice(5), x = D.fines[fid];
-    if (x) save("fines", fid, (() => {
-      const f = fineNow(x);
-      return { ...x, paid: true, paidDate: today, paidAmount: f.pay, paidPct: f.pct };
-    })()).then(() => {
+  if (b.dataset.fpay) {
+    const [k, fid] = b.dataset.fpay.split("|");
+    FPAY = { k, id: fid };
+    armed = "";
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    return;
+  }
+  if (b.dataset.fpno) {
+    FPAY = null;
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    return;
+  }
+  if (b.dataset.fpok) {
+    if (window._fineBusy) return;
+    window._fineBusy = true;
+    b.disabled = true;
+    let done = false;
+    try {
+      done = await finePaySave(b.closest("[data-fbox]"));
+      if (done) {
+        FPAY = null;
+        msg("\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438.", true);
+      }
+    } catch (err) {
+      if (err && err.exists) {
+        FPAY = null;
+        done = true;
+        msg("\u0411\u0443 \u0451\u0437\u0443\u0432 \u0430\u043B\u043B\u0430\u049B\u0430\u0447\u043E\u043D \u0431\u043E\u0440, \u0438\u043A\u043A\u0438\u043D\u0447\u0438 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043B\u043C\u0430\u0434\u0438. \u0420\u045E\u0439\u0445\u0430\u0442\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u043D\u0433.");
+      } else msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u0418\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0431, \u044F\u043D\u0430 \xAB\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448\xBB\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433: \u0438\u043A\u043A\u0438 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043B\u043C\u0430\u0439\u0434\u0438.");
+    } finally {
+      window._fineBusy = false;
+      b.disabled = false;
+    }
+    if (done) {
+      const y = scrollY;
       render();
-    }).catch(() => msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438."));
+      scrollTo(0, y);
+    }
+    return;
+  }
+  if (b.dataset.fundo) {
+    const fid = b.dataset.fundo, y = scrollY;
+    if (armed !== "fu" + fid) {
+      armed = "fu" + fid;
+      render();
+      scrollTo(0, y);
+      return;
+    }
+    armed = "";
+    b.disabled = true;
+    try {
+      await fineUndo(fid);
+    } catch (e2) {
+      msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u043D\u0433.");
+    }
+    render();
+    scrollTo(0, y);
     return;
   }
   if (b.dataset.pdf) {
@@ -9566,6 +9700,10 @@ document.addEventListener("submit", async (e) => {
     const o = D.ops[fix];
     t = "ops";
     id = fix;
+    if (o.fine && isIn(o) && D.fines[o.fine]) {
+      const m = fineOwe({ ...D.fines[o.fine], id: o.fine }) + (+o.amount || 0);
+      if (v.amount > m) return say("\u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438 " + num(m) + " \u0441\u045E\u043C. \u041E\u0440\u0442\u0438\u0493\u0438\u043D\u0438 \u0438\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u0438 \u049B\u0438\u043B\u0438\u0431 \u0451\u0437\u0438\u043D\u0433.");
+    }
     const apt = aptIn(o) ? { usd: o.payCur === "USD" ? v.amount : 0, rate: +v.usdRate || 0 } : null;
     if (apt) {
       if (v.date !== o.date && apt.rate === (+o.usdRate || 0)) apt.rate = 0;
@@ -9954,10 +10092,10 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v301"></script>
+<script src="legacy/notif.js?v303"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v301"></script>
-<script src="r/rp-react.js?v301"></script>
+<script src="legacy/nav.js?v303"></script>
+<script src="r/rp-react.js?v303"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
