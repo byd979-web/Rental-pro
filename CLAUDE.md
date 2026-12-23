@@ -122,7 +122,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
   - **16–30-kun:** 30% chegirma — jarimaning 70% i to'lanadi.
   - **30 kundan keyin:** chegirmasiz, 100%.
 - Kunlar **qaror sanasidan** (skrinshotdagi sana) kalendar kun bilan sanaladi (egasi tasdiqladi).
-- Haydovchi balansida jarima **to'liq summa** bilan qarz bo'lib qoladi (egasi 15.12 05:12: "To'liq summa qolsin"). Chegirma faqat kassa uchun ko'rsatiladi.
+- Haydovchi balansida to'lanmagan jarima **hozirgi chegirmali summa** bilan turadi, ilova va botda bir xil (egasi 23.12 da tanladi: «Чегирмали сумма», 15.12 dagi "To'liq summa qolsin" o'rniga): 1–15-kun 50%, 16–30-kun 70%, keyin 100%. Ilovada `fineNow`, `rp-bot` va `rp-hook2` da `finePay`: birga o'zgartiriladi.
 - To'lov kiritilganda 15 kun ichida to'langanmi yoki yo'q — avtomatik belgilanadi, kassa va haydovchi hisobida xatosiz aks etadi.
 
 ---
