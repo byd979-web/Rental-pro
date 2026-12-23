@@ -6628,7 +6628,7 @@ function cars() {
     const VV = V.filter((v) => !v.void && hit([v.name, v.plate, v.vin].join(" "))), K = VV.map((v) => !classic && R0.some((r) => {
       var _a, _b;
       return r.vehicle === v.id && r.from <= today && ropen(r) && ((_b = (_a = r.pauses) == null ? void 0 : _a.some) == null ? void 0 : _b.call(_a, (p) => (p == null ? void 0 : p.from) <= today && (!p.to || p.to >= today)));
-    }) ? "off" : carKind(v, R0)), c = (x) => K.filter((k) => k === x).length, F2 = LF.car === "all" ? VV : VV.filter((v, i) => K[i] === LF.car);
+    }) ? "off" : carKind(v, R0)), c = (x) => K.filter((k) => k === x).length, F0 = LF.car === "all" ? VV : VV.filter((v, i) => K[i] === LF.car), F2 = window.carUrg ? carUrg(F0) : F0;
     CARF = F2.map((v) => v.id);
     const bar = lfBar("car", [["all", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438", VV.length], ["rent", "\u0418\u0436\u0430\u0440\u0430\u0434\u0430", c("rent")], ["free", "\u0411\u045E\u0448", c("free")], ["fix", "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430", c("fix")], ["off", "\u0424\u0430\u043E\u043B \u044D\u043C\u0430\u0441", c("off")]]);
     const find2 = search().replace("\u049A\u0438\u0434\u0438\u0440\u0438\u0448", "\u0420\u0430\u049B\u0430\u043C \u0451\u043A\u0438 \u043C\u043E\u0434\u0435\u043B\u044C");

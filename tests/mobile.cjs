@@ -13,7 +13,6 @@ const root=path.resolve(__dirname,'..');
   if(u.origin!=='http://rental.test'||!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.abort();
   return r.fulfill({path:file});
  });
- await p.addInitScript(()=>{try{localStorage.setItem('rp-grid','0')}catch{}}); // v310: бу ерда ҳозирги рўйхат текширилади, рангли тўр tests/cards.cjs да
  await p.goto('http://rental.test/index.html');
  const view=(pg,theme)=>p.evaluate(([pg,theme,data])=>{
   for(const k of Object.keys(D))D[k]=data[k]||{};

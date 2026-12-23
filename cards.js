@@ -1,16 +1,12 @@
-// v310: машина ва ҳайдовчи карточкалари (неон, радар, айланиш, ўзи кичрайиш), рангли тўр ва тангалар.
+// v310: машина ва ҳайдовчи карточкалари (неон, радар, айланиш, ўзи кичрайиш), неон чекка ва тангалар.
 // Фақат кўриниш: ҳамма рақам илованинг ўз функцияларидан (fineNow, dleft, rdebt, drvBal) олинади, базага ёзмайди.
 (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild };
-  const app = document.getElementById('app'), still = () => rpReduce(), E = 'cubic-bezier(.2,.85,.25,1)';
+  const app = document.getElementById('app'), still = () => rpReduce();
   const LAMP = { "01B497GD": [[50.5, 48, 21, -12], [2.5, 42, 6, -60]], "01A188UB": [[41, 45.5, 20, -12], [3.5, 42.5, 7, 30]], "01Y358ED": [[47, 41.5, 15, -16], [46, 60, 9, -20], [2, 42, 6, -60]], "01A332QC": [[43, 42.5, 15, -18], [7, 43, 8, 10]], "01Z056QY": [[47, 45.5, 21, -14], [2.5, 42, 6, -60]], "01V260ED": [[38, 44.5, 18, -14], [2, 46, 5, 20]], "01B509GD": [[44.5, 46.5, 18, -13], [3.5, 47, 6, 20]], "01E808RB": [[42.5, 43.5, 16, -14], [7.5, 43.5, 8, 20]], "01T008PB": [[43.5, 46.5, 14, -22], [7, 47.5, 7, 25]], "01X738FD": [[44.5, 46.5, 18, -13], [3.5, 47, 6, 20]], "01X821FD": [[43, 49, 16, -14], [3, 51, 6, -50]], "01Y285ED": [[46, 43.5, 17, -14], [46, 61, 9, -20], [2.5, 44, 5, -55]], "01Y889KC": [[46, 43.5, 17, -14], [46, 60, 9, -20], [2.5, 44, 5, -55]] };
   const lamps = v => LAMP[String(v?.plate || '').replace(/\s/g, '')] || [];
   const DN = { insuranceUntil: 'Суғурта', liabilityUntil: 'Жавобгарлик', proxyUntil: 'Ишончнома', inspectionUntil: 'Техкўрик', licenseUntil: 'Гувоҳнома', passportUntil: 'Паспорт', fine: 'Жарима', rent: 'Тўлов' };
-  const SH = '<path d="M12 2l8 3v6c0 5.2-3.3 9-8 11-4.7-2-8-5.8-8-11V5z" fill="currentColor"/>', DC = '<path d="M5 2h10l5 5v15H5z" fill="currentColor"/>';
-  const I = { insuranceUntil: SH, liabilityUntil: '<g fill="currentColor"><circle cx="12" cy="8" r="4.6"/><path d="M3 21c.600-5 4-7 9-7s8.4 2 9 7z"/></g>', proxyUntil: DC, licenseUntil: DC, passportUntil: DC, inspectionUntil: '<path d="M20.5 6.5a5.5 5.5 0 0 1-7.3 6.2L6 20a2.5 2.5 0 0 1-3.5-3.5l7.3-7.2A5.5 5.5 0 0 1 16 2l-3 3 .700 3.3L17 9z" fill="currentColor"/>', fine: '<path fill-rule="evenodd" d="M5 2h14v20l-3.5-2.2L12 22l-3.5-2.2L5 22zM10.8 6h2.4v7h-2.4zM10.8 15h2.4v2.4h-2.4z" fill="currentColor"/>', rent: '<path d="M12 3L2 11.5h3V21h5v-6h4v6h5v-9.5h3z" fill="currentColor"/>' };
-  const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`, dmy = d => String(d || '').split('-').reverse().join('.');
   const lv = n => n < 0 ? 'x' : n < 7 ? 'r' : n < 15 ? 'o' : 'y', left = n => n < 0 ? `${-n} кун ўтди` : n ? `${n} кун қолди` : 'Бугун тугайди';
-  const S = { grid: true }; try { S.grid = localStorage.getItem('rp-grid') !== '0' } catch { }
 
   /* ---------- эслатмалар: жарима ва ҳужжат муддатлари, шошилинчи биринчи ---------- */
   const fineIs = L => L.filter(x => !x.void && !x.paid).map(x => { const f = fineNow(x), n = f.last ? dleft(f.last) : 30 - f.day; return { k: 'fine', n, pay: f.pay, pct: f.pct, base: f.base, day: f.day, last: f.last, id: x.id, s: f.pct === 50 ? (n <= 3 ? 'h' : 'y') : f.pct === 70 ? 'l' : 'x' } });
@@ -19,7 +15,6 @@
   const carIs = v => srt([...docIs(v, ['insuranceUntil', 'liabilityUntil', 'proxyUntil', 'inspectionUntil']), ...fineIs(list('fines').filter(x => x.vehicle === v.id))]);
   const drvIs = d => srt([...docIs(d, ['licenseUntil', 'passportUntil']), ...fineIs(drvBal(d).Fi)]);
   const cls = m => m ? (m.doc ? 'd-' : 's-') + m.s : 's-g';
-  const rentOf = v => list('rentals').find(r => r.vehicle === v.id && r.from <= today && ropen(r));
 
   const ring = (m, max) => `<span class="rg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="${m.n < 0 ? '3 5' : Math.max(3, Math.min(100, m.n / max * 100)) + ' 100'}"/></svg><i style="font-style:normal;position:relative">${m.n < 0 ? '!' : m.n}</i></span>`, mx = m => m.k === 'fine' ? 15 : 30;
   const q = a => { const m = a[0], v = a[1]; return m ? `<span class="fxq">${ring(m, mx(m))}<span>${DN[m.k]}<strong>${m.n < 0 ? 'Муддати ўтган' : m.n ? 'кун қолди' : 'бугун'}</strong>${v ? `<u>${DN[v.k]}: ${v.n < 0 ? 'ўтган' : v.n + ' кун'}</u>` : ''}</span></span>` : '' };
@@ -62,57 +57,30 @@
     im.complete && im.naturalWidth ? put() : im.addEventListener('load', put, { once: true }); requestAnimationFrame(put); setTimeout(put, 350);
     if (blinkId !== v.id && vsel === v.id && !still()) { blinkId = v.id; o.classList.add('bl'); buzz(15) } }
 
-  /* ---------- машиналар ва квартиралар тўри ---------- */
-  let openV = '', fresh = '';
-  const SC = u => `<svg class="sc" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fg${u}" x2="0" y2="1"><stop stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><rect width="360" height="200" fill="url(#fg${u})"/><g fill="var(--c4)"><path d="M70-10h26l74 170H30z" opacity=".16"/><path d="M176-10h26l72 170H112z" opacity=".22"/><path d="M286-10h26l66 170H212z" opacity=".16"/></g><path d="M0 146h360v54H0z" fill="var(--c1)"/><ellipse cx="190" cy="168" rx="180" ry="27" fill="var(--c2)"/><ellipse cx="190" cy="164" rx="164" ry="22" fill="var(--c3)" opacity=".55"/><ellipse cx="190" cy="164" rx="164" ry="22" fill="none" stroke="var(--c4)" stroke-width="2"/><g stroke="var(--c4)" stroke-width="4" stroke-linecap="round"><path d="M72 4h22M178 4h22M288 4h22"/></g></svg>`;
-  const tring = (m, sub) => `<span class="q">${ring(m, mx(m))}<span>${DN[m.k]}<b>${sub}</b></span></span>`;
-  const face = d => { const p = d && dPicI(d); return p ? `<img alt="" src="${esc(p.src)}">` : esc(String(d?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')) };
-  const bdg = v => v ? `<span class="b2" style="background:${{ y: '#ffc62e', o: '#ff9a3d' }[v.s] || '#ff3b45'};color:${/[yo]/.test(v.s) ? '#2b1d00' : '#fff'}" aria-label="${DN[v.k]}: ${left(v.n)}">${ic(v.k)}${v.n < 0 ? '!' : v.n}</span>` : '';
-  function tile(v) {
-    const a = carIs(v), m = a[0], r = rentOf(v), d = r && D.drivers[r.driver] && { ...D.drivers[r.driver], id: r.driver }, on = openV === v.id, L = lamps(v), p = vPicI(v.id);
-    return `<article class="t ${cls(tint(a))}${fineOf(a) ? ' hr' : ''}${r ? '' : ' nd'}${on ? ' on' : ''}" data-i="${esc(v.id)}">${SC(v.id)}<button type="button" class="h" data-fxt="${esc(v.id)}" aria-expanded="${on}">${m ? tring(m, m.n < 0 ? 'Тугаган' : a[1] || fineOf(a) ? 'кун' : 'кун қолди') : `<span class="ok">${esc(r ? 'Ижарада' : v.status || 'Бўш')}</span>`}${bdg(a[0]?.doc && fineOf(a) || a[1])}<span class="cr">${p ? `<img alt="" src="${esc(p.src)}">` : ''}${L.map(([x, y, w, q]) => `<i class="L" style="left:${x}%;top:${y}%;width:${w}%;--r:${q}deg"></i><i class="F" style="left:${x}%;top:${y}%;width:${w * 2.7}%"></i>`).join('')}</span><span class="nm">${esc(v.name)}${plateH(v.plate)}</span><span class="cl">Ёпиш</span></button>${on ? '' : sign(a)}${d ? `<button type="button" class="dv" data-dopen="${esc(d.id)}" aria-label="Ҳайдовчи: ${esc(d.name)}"><span class="av">${face(d)}</span><b>${esc(d.name)}<small>${dmy(r.from)} дан</small></b></button>` : ''}<div class="fo"><div>${on ? more(v, a, r) : ''}</div></div>${frame(a)}${radar(a)}</article>`;
+  /* ---------- машиналар рўйхати: карточканинг фақат чеккаси неон ---------- */
+  // Муаммоси йўқ машинада яшил неон тинч ёниб туради. Жарима ёки 30 кунгача ҳужжат бўлса ранги ўзгаради, ҳужжатга 15 кун ёки кам қолса милтиллайди
+  const edge = a => frame(a) || `<span class="nf st n-${!a.length ? 'g' : fineOf(a) && fineOf(a).s !== 'y' ? 'r' : 'y'}" aria-hidden="true"><i></i></span>`;
+  function edges() {
+    if (page !== 'vehicles' || vsel) return;
+    $$('.fleet>.k1s:not([data-ne]),.rp-listing:not([data-ne])', app).forEach(c => {
+      const id = c.querySelector('[data-vopen]')?.dataset.vopen, v = D.vehicles[id]; if (!v) return;
+      const a = carIs({ ...v, id }), f = fineOf(a), row = c.matches('.rp-listing'); c.dataset.ne = '1'; c.classList.add('ne');
+      if (row && f) c.append(el(`<div class="nef">${RADAR}<b>Жарима ${num(f.pay)} сўм, ${left(f.n)}</b></div>`));
+      if (sign(a)) row ? c.append(el(sign(a))) : c.querySelector('.rp-foot')?.before(el(sign(a)));
+      c.append(el(edge(a))); watch(c)
+    })
   }
-  function more(v, a, r) {
-    let j = 0; const w = () => `style="--i:${j++}`, TX = { y: '#7a4b00', o: '#a33e00' }, debt = r ? rdebt(r) : 0;
-    return a.map(x => x.k === 'fine'
-      ? `<div class="fi k" ${w()};--b:${x.s === 'y' ? '#7a4b00' : '#b80009'}"><div class="hd">${ic('fine')}Жарима, ${left(x.n)}</div><strong>${num(x.pay)} сўм</strong><small>Жарима ${num(x.base)}, ҳозир ${x.pct}% тўланади.${x.last ? ' ' + dmy(x.last) + ' гача.' : ''}</small><div class="tl">${Array.from({ length: 15 }, (_, z) => `<i class="${z < 15 - x.n ? 'u' : ''}"></i>`).join('')}</div><div class="ac one"><button type="button" data-fxf="${esc(v.id)}">Ким тўлаганини белгилаш ›</button></div></div>`
-      : `<div class="fi k" ${w()};--b:${TX[x.s] || '#b80009'}"><div class="hd">${ic(x.k)}${DN[x.k]}</div><strong>${x.n < 0 ? -x.n + ' кун олдин тугаган' : left(x.n)}</strong><small>${dmy(x.last)} ${x.n < 0 ? 'да муддати ўтган' : 'гача амал қилади'}</small><div class="mt"><i style="width:${x.n < 0 ? 0 : Math.max(4, x.n / 30 * 100)}%"></i></div><div class="ac one"><button type="button" data-edit="vehicles:${esc(v.id)}">Янги санани ёзиш ›</button></div></div>`).join('')
-      + (r ? [['Қарзи', debt ? num(debt) + ' сўм' : 'Йўқ'], ['Кунига', num(+r.daily || 0) + ' сўм']] : [['Кунига', num(+v.price || 0) + ' сўм']]).map(([p, q]) => `<div class="ro k" ${w()}"><span>${p}</span><b>${q}</b></div>`).join('')
-      + `<div class="go k" ${w()}">${r ? `<button type="button" data-goform="vehicles:carpay:${esc(r.id)}">Пул олиш</button>` : `<button type="button" data-goform="vehicles:rentals:${esc(v.id)}">Ижарага бериш</button>`}<button type="button" data-goform="vehicles:carex:${esc(v.id)}">Харажат</button><button type="button" class="w" data-vopen="${esc(v.id)}">Машина карточкаси ›</button></div>`;
-  }
-  const sw = () => el(`<div class="fxsw" role="group" aria-label="Кўриниш"><button type="button" data-fxg="1" aria-pressed="${S.grid}">Рангли тўр</button><button type="button" data-fxg="0" aria-pressed="${!S.grid}">Ҳозирги рўйхат</button></div>`);
-  function grids() {
-    if (page === 'vehicles' && !vsel && !dsel && !actNew && !doc && !asel) {
-      const row = app.querySelector('.rp-listing'); if (!row || app.querySelector('.fxsw')) return;
-      const slide = app.querySelector('.fleet'), box = slide?.closest('.k1sw') || slide, cardE = row.closest('section,.c,.card') || row.parentElement;
-      const g = el('<div class="fxg"></div>'), V = (CARF || []).map(id => D.vehicles[id] && { ...D.vehicles[id], id }).filter(Boolean).map(v => ({ v, n: carIs(v)[0]?.n ?? 999 })).sort((a, b) => a.n - b.n);
-      const an = fresh !== 'v'; fresh = 'v'; g.innerHTML = V.map(x => tile(x.v)).join(''); if (!an) g.querySelectorAll('.on').forEach(e => e.classList.add('nk'));
-      (box || cardE).before(sw()); (box || cardE).before(g); if (S.grid) { box?.classList.add('fxoff'); box?.nextElementSibling?.matches('.k1dots') && box.nextElementSibling.classList.add('fxoff'); cardE.classList.add('fxoff') } else g.classList.add('fxoff'); aims(); g.querySelectorAll('.cr img').forEach(i => i.complete || i.addEventListener('load', () => aims(), { once: true }));
-      if (an && S.grid && !still()) [...g.children].slice(0, 6).forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(40px) scale(.93)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 55, easing: E, fill: 'backwards' }));
-    } else { fresh = '' }
-  }
-  // Плитка эски жойидан янгисига силлиқ кўчади
-  const move = fn => { const g = app.querySelector('.fxg'), T = [...g.children], pic = '.cr,.rm', rq = e => [e.getBoundingClientRect(), e.querySelector(pic)?.getBoundingClientRect()], a = T.map(rq), ids = T.map(e => e.dataset.i); fn(); if (still()) return; const N = [...g.children]; N.forEach(e => { const i = ids.indexOf(e.dataset.i); if (i < 0) return; const b = rq(e), [r, c] = a[i], dx = r.left - b[0].left, dy = r.top - b[0].top, o = { duration: 520, easing: E };
-    if (Math.abs(r.width - b[0].width) > 2) { const d = b[0].width - r.width, L = Math.max(0, dx); e.animate([{ clipPath: `inset(0 ${Math.max(0, d - L)}px 0 ${L}px round 22px)`, transform: `translateY(${dy}px)` }, { clipPath: 'inset(0 0 0 0 round 22px)', transform: 'none' }], o); if (c?.width && b[1]?.width) e.querySelector(pic).animate([{ transformOrigin: '0 0', transform: `translate(${c.left - b[1].left}px,${c.top - r.top - (b[1].top - b[0].top)}px) scale(${c.width / b[1].width})` }, { transformOrigin: '0 0', transform: 'none' }], { ...o, duration: 620 }) }
-    else if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], o) }) };
-  const show = e => { const r = e.getBoundingClientRect(), h = innerHeight - 96, y = r.height > h - 10 || r.top < 10 ? r.top - 10 : r.bottom > h ? r.bottom - h : 0; if (y) scrollTo({ top: scrollY + y, behavior: still() ? 'auto' : 'smooth' }) };
-  function toggle(id) {
-    const g = app.querySelector('.fxg'), was = openV, now = was === id ? '' : id; openV = now;
-    move(() => [was, id].filter((x, i, A) => x && A.indexOf(x) === i).forEach(x => { const e = [...g.children].find(e => e.dataset.i === x); if (e) e.replaceWith(el(tile({ ...D.vehicles[x], id: x }))) })); aims();
-    if (now) { const e = [...g.children].find(e => e.dataset.i === now); e.classList.add('op', 'fl'); setTimeout(() => e.classList.remove('fl', 'op'), 1200); buzz(12); setTimeout(() => e.isConnected && show(e), 380) }
-  }
-  const aims = () => $$('.fxg .t').forEach(t => { const c = t.querySelector('.cr'), v = D.vehicles[t.dataset.i], [x, y] = lamps(v)[0] || [45, 46]; if (c) aim(t, ...at(t, c, x / 100, (y + 14) / 100)); watch(t) });
+  // Рўйхат тартиби: муддати энг яқини тепада, муаммоси йўқлари ўз тартибида
+  window.carUrg = L => L.map(v => [v, carIs(v)[0]?.n ?? 999]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
 
   /* ---------- илова экранни чизгандан кейин ---------- */
   const byId = (t, id) => D[t]?.[id] && { ...D[t][id], id }, buzz = p => { try { navigator.vibrate?.(p) } catch { } };
   const tap = a => { const b = document.createElement('button'); b.type = 'button'; b.hidden = true; Object.assign(b.dataset, a); app.append(b); b.click(); b.remove() };
   const payRent = o => { const L = list('rentals').filter(r => !r.void && (o.drv ? r.driver === o.drv : r.vehicle === o.car)); return L.find(r => r.from <= today && ropen(r)) || (o.drv ? L.find(r => rdebt(r) > 0) : null) };
-  let busy = false; const decorate = () => { if (busy || !ready) return; busy = true; try { $$('.cv-hero:not([data-fx])').forEach(h => hero(h, 'v')); $$('.dhero:not([data-fx])').forEach(h => hero(h, 'd')); if (!vsel) blinkId = ''; if (turned !== 'v' + vsel && turned !== 'd' + dsel) turned = ''; grids(); soundRow(); bar2() } catch (e) { console.error(e) } busy = false };
+  let busy = false; const decorate = () => { if (busy || !ready) return; busy = true; try { $$('.cv-hero:not([data-fx])').forEach(h => hero(h, 'v')); $$('.dhero:not([data-fx])').forEach(h => hero(h, 'd')); if (!vsel) blinkId = ''; if (turned !== 'v' + vsel && turned !== 'd' + dsel) turned = ''; edges(); soundRow(); bar2() } catch (e) { console.error(e) } busy = false };
   const base = window.render; window.render = function (...a) { const r = base.apply(this, a); decorate(); return r };
   let dT = 0; new MutationObserver(() => { if (dT) return; dT = requestAnimationFrame(() => { dT = 0; if ($$('.cv-hero:not([data-fx]),.dhero:not([data-fx])').length) decorate() }) }).observe(document.body, { childList: true, subtree: true });
-  addEventListener('click', e => { const b = e.target.closest?.('[data-fxt],[data-fxg],[data-fxf]'); if (!b) return; const x = b.dataset; e.stopPropagation();
-    if (x.fxt) return toggle(x.fxt);
-    if (x.fxg) { S.grid = x.fxg === '1'; try { localStorage.setItem('rp-grid', x.fxg) } catch { } const y = scrollY; render(); return scrollTo(0, y) }
+  addEventListener('click', e => { const b = e.target.closest?.('[data-fxf]'); if (!b) return; const x = b.dataset; e.stopPropagation();
     if (x.fxf) { tap({ vopen: x.fxf }); setTimeout(() => { const f = document.getElementById('cvfines'); if (!f) return; let d = f.closest('details'); while (d) { d.open = true; d = d.parentElement?.closest('details') } if (f.matches('details')) f.open = true; const t = document.querySelector('[data-openf="cvfines"],[data-scroll="cvfines"]'); scrollTo({ top: scrollY + f.getBoundingClientRect().top - 20, behavior: 'smooth' }) }, 500) } }, true);
 
   /* ---------- олтин тангалар: пул ҳақиқатан сақлангандан кейин бир марта ---------- */

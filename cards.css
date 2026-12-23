@@ -1,140 +1,11 @@
 /* v310: неон карточкалар. cards.js билан бирга ишлайди */
 :root{--e:cubic-bezier(.2,.85,.25,1)}
-html #app#app .fxg{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:10px;margin:10px 0 14px}
-html #app#app .fxg>.on{grid-column:1/-1}
-html #app#app .fxg :is(button){font:inherit;color:inherit;border:0;background:none;box-shadow:none;padding:0;margin:0;min-height:0;width:auto;border-radius:0;letter-spacing:0;text-transform:none}
-html #app#app .fxg *{box-sizing:border-box;min-width:0}
-html #app#app .fxg .t{--c0:#00261d;--c1:#004636;--c2:#007a58;--c3:#3fd6a0;--c4:#c9ffe4;--t:#fff;--a:#00563f;position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:var(--c1);color:var(--t);box-shadow:0 6px 16px #0003}
-html #app#app .fxg .t.s-y{--c0:#a96300;--c1:#eea200;--c2:#ffc01a;--c3:#ffe384;--c4:#fffbe6;--t:#2b1d00;--a:#7a4b00}
-html #app#app .fxg .t.s-h{--c0:#3d0004;--c1:#8f0009;--c2:#dc0010;--c3:#ff5b4d;--c4:#ffd9d2;--a:#b80009}
-html #app#app .fxg .t.s-l{--c0:#1c0408;--c1:#430a14;--c2:#7d1525;--c3:#cf5165;--c4:#ffc9cf;--a:#6b0f1a}
-html #app#app .fxg .t.s-h,html #app#app .fxg .t.s-x{animation:fx-pu 1.4s ease-in-out}
 @keyframes fx-pu{50%{box-shadow:0 0 22px 3px #f0101d88}}
-html #app#app .fxg .t[class*=" d-"]{--c0:#050d20;--c1:#0b1c42;--c2:#17397c;--c3:#4d86ee;--c4:#d3e3ff;--t:#fff}
-html #app#app .fxg .t.d-y{--d:#ffc62e;--a:#7a4b00}
-html #app#app .fxg .t.d-o{--d:#ff8a1f;--a:#a33e00}
-html #app#app .fxg .t.d-r{--d:#ff3b45;--a:#b80009}
-html #app#app .fxg .t.d-r{box-shadow:inset 0 0 0 4px #ff2f3a,0 6px 16px #0003}
-html #app#app .fxg .t.d-r:before{box-shadow:none}
-html #app#app .fxg .t.d-x{--c0:#3d0004;--c1:#8f0009;--c2:#c9000f;--c3:#ff5b4d;--c4:#ffd9d2;--d:#ffd2cc;--a:#b80009}
-html #app#app .fxg .sc{position:absolute;z-index:-2;left:0;top:0;width:100%;height:178px;transition:fill .5s}
-html #app#app .fxg .sc *{transition:fill .5s,stroke .5s}
-html #app#app .fxg .t:after{content:"";position:absolute;z-index:-1;left:0;right:0;top:110px;height:69px;background:linear-gradient(transparent,var(--c1))}
-html #app#app .fxg .h{display:block;position:relative;width:100%;height:178px;text-align:left;color:inherit}
-html #app#app .fxg .cr{position:absolute;right:7%;bottom:48px;width:84%}
-html #app#app .fxg .cr img{display:block;width:100%;position:relative}
-html #app#app .fxg .cr:before{content:"";position:absolute;left:2%;right:0;bottom:-5%;height:22%;border-radius:50%;background:radial-gradient(closest-side,#000a,transparent)}
-html #app#app .fxg .nm{position:absolute;left:12px;bottom:8px;font-weight:800;font-size:16px;line-height:1.15}
-html #app#app .fxg .nm small{display:block;font-weight:700;font-size:14px;opacity:.95}
-html #app#app .fxg .L{position:absolute;aspect-ratio:2.4;transform:translate(-50%,-50%) rotate(var(--r));border-radius:50%;background:radial-gradient(closest-side,#fff,#fffbe6 40%,#fff2b000);opacity:0}
-html #app#app .fxg .F{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fffffff2,#fff6c9a6 22%,#ffe99a40 52%,transparent);opacity:0;pointer-events:none}
-html #app#app .fxg .on :is(.L,.F){opacity:.5}
-html #app#app .fxg .on .F{opacity:.3}
-html #app#app .fxg .fl .L{animation:fx-l1 1.15s}
-html #app#app .fxg .fl .F{animation:fx-l2 1.15s}
 @keyframes fx-l1{0%{opacity:0}14%,34%{opacity:1}48%{opacity:0}70%{opacity:.7}}
 @keyframes fx-l2{0%{opacity:0}14%,34%{opacity:1}48%{opacity:0}70%{opacity:.45}}
-html #app#app .fxg .fo{display:grid;grid-template-rows:0fr;visibility:hidden}
-html #app#app .fxg .on .fo{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .55s .1s var(--e)}
-html #app#app .fxg .fo>div{overflow:hidden;padding:0 14px}
-html #app#app .fxg .fi{background:#fff;color:#2a1a1a;border-radius:16px;padding:12px 13px;margin:6px 0}
-html #app#app .fxg .fi strong{display:block;font-size:22px;line-height:1.15;color:var(--a)}
-html #app#app .fxg .fi small{display:block;font-size:14px}
-html #app#app .fxg .tl{display:flex;gap:3px;margin:9px 0 10px}
-html #app#app .fxg .tl i{flex:1;height:8px;border-radius:9px;background:var(--a)}
-html #app#app .fxg .tl .u{background:#dfd8d8}
-html #app#app .fxg .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html #app#app .fxg .ac button{min-height:44px;border-radius:13px;background:var(--a);color:#fff;font-weight:700;font-size:14px;line-height:1.15}
-html #app#app .fxg .ac button+button{background:#006649}
-html #app#app .fxg .ro{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid color-mix(in srgb,var(--t) 24%,transparent);font-size:15px}
-html #app#app .fxg .ro b{text-align:right}
-html #app#app .fxg .fi+.ro,html #app#app .fxg .ro:first-child{border:0}
-html #app#app .fxg .on .k{animation:fx-ki .45s var(--e) backwards;animation-delay:calc(180ms + var(--i)*60ms)}
 @keyframes fx-ki{from{opacity:0;transform:translateY(-16px)}}
-html #app#app .fxg .fi .hd{display:flex;align-items:center;gap:8px;color:var(--b,var(--a));font-weight:700;font-size:15px;margin-bottom:3px}
-html #app#app .fxg .fi .hd svg{width:22px;height:22px}
-html #app#app .fxg .fi{--a:var(--b)}
-html #app#app .fxg .fi strong{color:var(--b)}
-html #app#app .fxg .mt{height:9px;border-radius:9px;background:#e1dddd;margin:9px 0 11px;overflow:hidden}
-html #app#app .fxg .mt i{display:block;height:100%;border-radius:9px;background:var(--b)}
-html #app#app .fxg .nk .k{animation:none}
-html #app#app .fxg .on .h,html #app#app .fxg .on .sc{height:206px}
-html #app#app .fxg .on:after{display:none}
-html #app#app .fxg .on:before{content:"";position:absolute;z-index:-1;left:0;top:0;width:66%;height:206px;background:linear-gradient(90deg,var(--c1),color-mix(in srgb,var(--c1) 72%,transparent) 50%,transparent)}
-html #app#app .fxg .on .cr{width:55%;right:2%;bottom:44px}
-html #app#app .fxg .on .nm{top:66px;bottom:auto;left:14px;font-size:20px}
-html #app#app .fxg .on .nm small{font-size:15px;margin-top:2px}
-html #app#app .fxg .t:not(.on) .cr{width:80%;right:9%;bottom:45px}
-html #app#app .fxg .cl{display:none;position:absolute;right:14px;bottom:10px;font-weight:700;font-size:15px}
-html #app#app .fxg .on .cl{display:block}
-html #app#app .fxg .dv{position:absolute;z-index:3;right:2px;top:128px;width:48px;height:48px;display:grid;place-items:center;text-align:left}
-html #app#app .fxg .dv .av{width:36px;height:36px}
-html #app#app .fxg .dv b{display:none}
-html #app#app .fxg .av{display:block;border-radius:50%;overflow:hidden;border:2px solid #fff;background:#cfe6da;box-shadow:0 2px 8px #0005}
-html #app#app .fxg .av svg{display:block;width:100%;height:100%}
-html #app#app .fxg .on .dv{right:auto;left:12px;top:10px;width:auto;max-width:52%;height:50px;grid-template-columns:48px 1fr;gap:10px;justify-items:start}
-html #app#app .fxg .on .dv .av{width:48px;height:48px}
-html #app#app .fxg .on .dv b{display:block;font-size:16px;line-height:1.15}
-html #app#app .fxg .on .dv small{display:block;font-size:13px;font-weight:500;opacity:.92}
-html #app#app .fxg .dv:active .av{transform:scale(.92)}
-html #app#app .fxg .q{position:absolute;z-index:2;left:8px;top:7px;height:38px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;line-height:1.12;font-weight:700;pointer-events:none}
-html #app#app .fxg .q b{display:block;font-size:16px;font-weight:800}
-html #app#app .fxg .q svg{flex:none}
-html #app#app .fxg .on .q{left:14px;top:124px;height:42px;font-size:14px}
-html #app#app .fxg .on .q b{font-size:18px}
-html #app#app .fxg .rg{position:relative;width:40px;height:40px;display:grid;place-items:center}
-html #app#app .fxg .rg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-html #app#app .fxg .rg b{font-size:17px;position:relative;z-index:1}
-html #app#app .fxg .rg circle{fill:#0004;stroke:#fff3;stroke-width:4.5}
-html #app#app .fxg .rg circle+circle{fill:none;stroke:var(--q);stroke-linecap:round;transition:stroke-dasharray .6s}
-html #app#app .fxg .on.q,html #app#app .fxg .on.rg{height:48px}
-html #app#app .fxg .on.rg{width:48px}
-html #app#app .fxg .q>span+span b{font-size:15px}
-html #app#app .fxg .op .rg circle+circle{animation:fx-rg 1s var(--e)}
 @keyframes fx-rg{from{stroke-dasharray:0 100}}
-html #app#app .fxg .d-y,html #app#app .fxg .d-o{--q:var(--d)}
-html #app#app .fxg .d-r{--q:#ff4a52}
-html #app#app .fxg .d-x,html #app#app .fxg .s-h,html #app#app .fxg .s-l{--q:#fff}
-html #app#app .fxg .s-y{--q:#7a4b00}
-html #app#app .fxg .ok{position:absolute;z-index:3;left:9px;top:9px;height:27px;display:flex;align-items:center;gap:6px;border-radius:99px;padding:0 11px;background:#fff;color:#00563f;font-weight:700;font-size:14px}
-html #app#app .fxg .ok:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-html #app#app .fxg .on .ok{left:14px;top:128px}
-html #app#app .fxg .nd .ok{color:#54605b}
-html #app#app .fxg .b2{position:absolute;z-index:3;right:8px;top:9px;height:28px;display:flex;align-items:center;gap:3px;border-radius:99px;padding:0 9px 0 6px;font-weight:800;font-size:15px}
-html #app#app .fxg .b2 svg{width:16px;height:16px}
-html #app#app .fxg .on .b2{right:12px;top:12px}
-html #app#app .fxg .t{text-align:left}
-html #app#app .fxg .h{-webkit-user-select:none;user-select:none}
-html #app#app .fxg .fi .hd svg{fill:none}
-html #app#app .fxg .s-g .fi{--b:#00563f}
-html #app#app .fxg .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-html #app#app .fxg .go button{min-height:46px;border-radius:14px;background:#fff;color:#0d3327;font-weight:700;font-size:15px}
-html #app#app .fxg .h{width:100%;height:178px;text-align:left}
-html #app#app .fxg .on .h{height:206px}
-html #app#app .fxg .t{font-size:16px;line-height:1.35}
-html #app#app .fxg img{max-width:none;border-radius:0;background:none;box-shadow:none;padding:0;margin:0}
-html #app#app .fxg .av{overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0d3327}
-html #app#app .fxg .av img{width:100%;height:100%;object-fit:cover;display:block}
-html #app#app .fxg .dv{width:48px;height:48px;border-radius:50%}
-html #app#app .fxg .on .dv{width:auto;height:50px;text-align:left}
-html #app#app .fxg .ac{grid-template-columns:1fr 1fr}
-html #app#app .fxg .ac button{min-height:46px;border-radius:13px;background:var(--b,#006649);color:#fff;font-weight:700;font-size:15px;padding:4px 8px}
-html #app#app .fxg .ac button+button{background:#006649}
-html #app#app .fxg .ac.one{grid-template-columns:1fr}
-html #app#app .fxg .go button{min-height:48px;border-radius:14px;background:#fff;color:#0d3327;font-weight:700;font-size:15px;padding:4px 8px}
-html #app#app .fxg .go .w{grid-column:1/-1;background:#ffffff24;color:var(--t);border:1.5px solid color-mix(in srgb,var(--t) 45%,transparent)}
-html #app#app .fxg .fo>div{padding:0 14px}
-html #app#app .fxg .on .fo>div{padding-bottom:12px}
-html #app#app .fxg .t.s-y .go .w{background:#ffffff59}
-html #app#app .fxg .fo{height:auto}
-html #app#app .fxg :is(.nm,.dv,.go,.cl) small{color:inherit}
-html #app#app .fxg .fi small{color:#4a3a3a}
-html #app#app .fxg .rg b,html #app#app .fxg .q b{color:inherit}
 
-/* кўриниш алмаштиргич */
-html #app#app .fxsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0;padding:4px;border-radius:17px;background:var(--card);border:1px solid var(--line)}
-html #app#app .fxsw button{min-height:44px;margin:0;border:0;border-radius:13px;background:none;color:var(--ink);font-weight:700;font-size:15px;box-shadow:none}
-html #app#app .fxsw [aria-pressed=true]{background:#006649;color:#fff}
 html #app#app .fxoff{display:none!important}
 
 /* карточкалар ранги: яшил, сариқ, қизил, тўқ қизил; ҳужжат бўлса кўк */
@@ -203,8 +74,7 @@ html #app#app .fxset i{flex:none;width:50px;height:30px;border-radius:99px;backg
 html #app#app .fxset i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s var(--e)}
 html #app#app .fxset [aria-pressed=true] i{background:#0c8a63}html #app#app .fxset [aria-pressed=true] i:after{transform:translateX(20px)}
 
-@media(prefers-reduced-motion:reduce){.fxc,.fxc *,.fxl i,.fxg *,#fxp *,#fxn{animation:none!important;transition:none!important}}
-html #app#app .fxg .fi .hd{background:none;border:0;padding:0;margin:0 0 4px;box-shadow:none;border-radius:0}
+@media(prefers-reduced-motion:reduce){.fxc,.fxc *,.fxl i,#fxp *,#fxn{animation:none!important;transition:none!important}}
 /* карточка ўзи кичраяди */
 :root{--fx-pin:6px}
 html.authed[data-pg] #app#app .fxm.fxc{position:sticky;top:var(--fx-pin);z-index:19}
@@ -244,13 +114,6 @@ html #app#app .fxc:has(>.nf){padding:16px 16px 9px!important}
 /* йиғилганда радар ва ёзув яширинади, рамка қолади */
 html #app#app .fxm>:is(.ns,.nr){opacity:calc(1 - 2.4*var(--p,0))}
 html #app#app .fxm.mv>.nb,html #app#app .fxm.slim>:is(.ns,.nr){visibility:hidden}
-/* тўр */
-html #app#app .fxg .nf{z-index:4;border-radius:22px;box-shadow:inset 0 0 0 6px #0a0d14}
-html #app#app .fxg .nf i{border-radius:20px}
-html #app#app .fxg .t>.ns{position:absolute;z-index:3;left:8px;right:8px;top:52px;padding:3px 6px}
-html #app#app .fxg .t>.ns strong{font-size:14px}
-html #app#app .fxg .nr{right:9px;top:9px;width:34px}
-html #app#app .fxg .hr .b2{right:48px}html #app#app .fxg .hr.on .b2{right:52px;top:14px}
 @media(prefers-reduced-motion:reduce){.nf i,.nst,.led,.nb{animation:none!important}.nf i+i{opacity:0}}
 /* тузатишлар: рамка ва радар катакка эмас, карточкага боғланади */
 html #app#app .fxc>:is(.nf,.nr,.nb,.fxl){grid-area:auto!important;margin:0!important}
@@ -261,8 +124,6 @@ html #app#app .fxc.slim>.nf i{inset:0;border-width:2.5px}
 html #app#app .dhero.fxc .dhero-r.nrw{padding-left:58px!important;justify-content:flex-start!important}
 html #app#app .dhero-r>.nr{left:12px;right:auto;top:50%;margin-top:-22px;width:38px;transform:scaleX(-1)}
 html #app#app .fxm.slim .dhero-r :is(.nr,.nb){visibility:hidden}
-html #app#app .fxg .nb{z-index:2}
-html #app#app .fxg .t:not(.on) .b2{right:7px;top:84px}
 #fxk{position:fixed;inset:0;width:100%;height:100%;z-index:340;pointer-events:none}
 #fxt{position:fixed;z-index:345;left:50%;top:38%;transform:translate(-50%,16px) scale(.9);background:#10261e;color:#ffd65a;border-radius:18px;padding:12px 20px;font:800 24px "Golos Text",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:.3s}#fxt.u{opacity:1;transform:translate(-50%,0)}
 html #app#app .fxc .fxq u{white-space:nowrap;font-size:12px;padding:1px 6px}
@@ -300,10 +161,22 @@ html #app#app .fxbk .dh-docs{display:flex!important;flex:none!important;flex-wra
 html #app#app .fxf:not(.bk) .fxbk .dh-docs{visibility:hidden!important}
 html #app#app .fxf.bk .fxbk .dh-docs{visibility:visible!important}
 html.rp-quiet .nf i+i{opacity:0}
-/* тўрда давлат рақами рамкада */
-html #app#app .fxg .nm .plate{zoom:.5;margin:5px 0 0!important;display:flex!important;width:max-content}
-html #app#app .fxg .on .nm .plate{zoom:.72}
 html #app#app .fxbk .rm-chip .e3d{display:none!important}
 html #app#app .fxbk .rm-chip{flex:0 1 auto;width:auto;margin:0;padding:5px 9px;font-size:13px;line-height:1.2;white-space:normal;text-align:left}
 @media(max-width:380px){html #app#app .dhero.fxc .dhero-r.nrw{padding-left:50px!important;gap:6px!important}html #app#app .dhero.fxc .dhero-r.nrw .dpic-v{width:68px!important}html #app#app .dhero.fxc .dhero-r.nrw .plate{zoom:.6}}
 @media(max-width:340px){html #app#app .fxbk .bi :is(small,span){font-size:11.5px}html #app#app .fxbk .bi :is(b,b *,strong){font-size:12px}}
+
+/* машиналар рўйхати: ранг ўзгармайди, фақат чеккаси неон */
+.n-g{--n1:#19f08a}
+html #app#app .ne{position:relative;isolation:isolate}
+html #app#app .ne>.nf{z-index:3;box-shadow:none}
+html #app#app .ne>.nf i{inset:0;border-width:3px}
+.nf.st i{animation:none;will-change:auto}
+html #app#app .rp-listing.ne{border-color:transparent!important;overflow:visible}
+html #app#app .rp-listing.ne>.nf{inset:-1px}
+html[data-theme=light] #app#app .rp-listing.ne .n-g{--n1:#00c46a}
+html #app#app .rp-listing.ne>.nf i{box-shadow:0 0 9px var(--n1),inset 0 0 6px var(--n1)}
+html #app#app .rp-listing.ne>.nf i+i{box-shadow:0 0 9px var(--n2),inset 0 0 6px var(--n2)}
+html #app#app .ne .ns{grid-column:1/-1;margin:4px 0}
+html #app#app .nef{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.3;color:var(--ink)}
+html #app#app .nef svg{flex:none;width:26px;height:28px}

@@ -5,19 +5,11 @@
     t.innerHTML = h.trim();
     return t.content.firstElementChild;
   };
-  const app = document.getElementById("app"), still = () => rpReduce(), E = "cubic-bezier(.2,.85,.25,1)";
+  const app = document.getElementById("app"), still = () => rpReduce();
   const LAMP = { "01B497GD": [[50.5, 48, 21, -12], [2.5, 42, 6, -60]], "01A188UB": [[41, 45.5, 20, -12], [3.5, 42.5, 7, 30]], "01Y358ED": [[47, 41.5, 15, -16], [46, 60, 9, -20], [2, 42, 6, -60]], "01A332QC": [[43, 42.5, 15, -18], [7, 43, 8, 10]], "01Z056QY": [[47, 45.5, 21, -14], [2.5, 42, 6, -60]], "01V260ED": [[38, 44.5, 18, -14], [2, 46, 5, 20]], "01B509GD": [[44.5, 46.5, 18, -13], [3.5, 47, 6, 20]], "01E808RB": [[42.5, 43.5, 16, -14], [7.5, 43.5, 8, 20]], "01T008PB": [[43.5, 46.5, 14, -22], [7, 47.5, 7, 25]], "01X738FD": [[44.5, 46.5, 18, -13], [3.5, 47, 6, 20]], "01X821FD": [[43, 49, 16, -14], [3, 51, 6, -50]], "01Y285ED": [[46, 43.5, 17, -14], [46, 61, 9, -20], [2.5, 44, 5, -55]], "01Y889KC": [[46, 43.5, 17, -14], [46, 60, 9, -20], [2.5, 44, 5, -55]] };
   const lamps = (v) => LAMP[String((v == null ? void 0 : v.plate) || "").replace(/\s/g, "")] || [];
   const DN = { insuranceUntil: "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", liabilityUntil: "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", proxyUntil: "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430", inspectionUntil: "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A", licenseUntil: "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", passportUntil: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442", fine: "\u0416\u0430\u0440\u0438\u043C\u0430", rent: "\u0422\u045E\u043B\u043E\u0432" };
-  const SH = '<path d="M12 2l8 3v6c0 5.2-3.3 9-8 11-4.7-2-8-5.8-8-11V5z" fill="currentColor"/>', DC = '<path d="M5 2h10l5 5v15H5z" fill="currentColor"/>';
-  const I = { insuranceUntil: SH, liabilityUntil: '<g fill="currentColor"><circle cx="12" cy="8" r="4.6"/><path d="M3 21c.600-5 4-7 9-7s8.4 2 9 7z"/></g>', proxyUntil: DC, licenseUntil: DC, passportUntil: DC, inspectionUntil: '<path d="M20.5 6.5a5.5 5.5 0 0 1-7.3 6.2L6 20a2.5 2.5 0 0 1-3.5-3.5l7.3-7.2A5.5 5.5 0 0 1 16 2l-3 3 .700 3.3L17 9z" fill="currentColor"/>', fine: '<path fill-rule="evenodd" d="M5 2h14v20l-3.5-2.2L12 22l-3.5-2.2L5 22zM10.8 6h2.4v7h-2.4zM10.8 15h2.4v2.4h-2.4z" fill="currentColor"/>', rent: '<path d="M12 3L2 11.5h3V21h5v-6h4v6h5v-9.5h3z" fill="currentColor"/>' };
-  const ic = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">'.concat(I[k], "</svg>"), dmy = (d) => String(d || "").split("-").reverse().join(".");
   const lv = (n) => n < 0 ? "x" : n < 7 ? "r" : n < 15 ? "o" : "y", left = (n) => n < 0 ? "".concat(-n, " \u043A\u0443\u043D \u045E\u0442\u0434\u0438") : n ? "".concat(n, " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438") : "\u0411\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438";
-  const S = { grid: true };
-  try {
-    S.grid = localStorage.getItem("rp-grid") !== "0";
-  } catch (e) {
-  }
   const fineIs = (L) => L.filter((x) => !x.void && !x.paid).map((x) => {
     const f = fineNow(x), n = f.last ? dleft(f.last) : 30 - f.day;
     return { k: "fine", n, pay: f.pay, pct: f.pct, base: f.base, day: f.day, last: f.last, id: x.id, s: f.pct === 50 ? n <= 3 ? "h" : "y" : f.pct === 70 ? "l" : "x" };
@@ -27,7 +19,6 @@
   const carIs = (v) => srt([...docIs(v, ["insuranceUntil", "liabilityUntil", "proxyUntil", "inspectionUntil"]), ...fineIs(list("fines").filter((x) => x.vehicle === v.id))]);
   const drvIs = (d) => srt([...docIs(d, ["licenseUntil", "passportUntil"]), ...fineIs(drvBal(d).Fi)]);
   const cls = (m) => m ? (m.doc ? "d-" : "s-") + m.s : "s-g";
-  const rentOf = (v) => list("rentals").find((r) => r.vehicle === v.id && r.from <= today && ropen(r));
   const ring = (m, max) => '<span class="rg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="'.concat(m.n < 0 ? "3 5" : Math.max(3, Math.min(100, m.n / max * 100)) + " 100", '"/></svg><i style="font-style:normal;position:relative">').concat(m.n < 0 ? "!" : m.n, "</i></span>"), mx = (m) => m.k === "fine" ? 15 : 30;
   const q = (a) => {
     const m = a[0], v = a[1];
@@ -113,98 +104,26 @@
       buzz(15);
     }
   }
-  let openV = "", fresh = "";
-  const SC = (u) => '<svg class="sc" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fg'.concat(u, '" x2="0" y2="1"><stop stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><rect width="360" height="200" fill="url(#fg').concat(u, ')"/><g fill="var(--c4)"><path d="M70-10h26l74 170H30z" opacity=".16"/><path d="M176-10h26l72 170H112z" opacity=".22"/><path d="M286-10h26l66 170H212z" opacity=".16"/></g><path d="M0 146h360v54H0z" fill="var(--c1)"/><ellipse cx="190" cy="168" rx="180" ry="27" fill="var(--c2)"/><ellipse cx="190" cy="164" rx="164" ry="22" fill="var(--c3)" opacity=".55"/><ellipse cx="190" cy="164" rx="164" ry="22" fill="none" stroke="var(--c4)" stroke-width="2"/><g stroke="var(--c4)" stroke-width="4" stroke-linecap="round"><path d="M72 4h22M178 4h22M288 4h22"/></g></svg>');
-  const tring = (m, sub) => '<span class="q">'.concat(ring(m, mx(m)), "<span>").concat(DN[m.k], "<b>").concat(sub, "</b></span></span>");
-  const face = (d) => {
-    const p = d && dPicI(d);
-    return p ? '<img alt="" src="'.concat(esc(p.src), '">') : esc(String((d == null ? void 0 : d.name) || "?").split(" ").map((x) => x[0]).slice(0, 2).join(""));
-  };
-  const bdg = (v) => v ? '<span class="b2" style="background:'.concat({ y: "#ffc62e", o: "#ff9a3d" }[v.s] || "#ff3b45", ";color:").concat(/[yo]/.test(v.s) ? "#2b1d00" : "#fff", '" aria-label="').concat(DN[v.k], ": ").concat(left(v.n), '">').concat(ic(v.k)).concat(v.n < 0 ? "!" : v.n, "</span>") : "";
-  function tile(v) {
-    var _a2;
-    const a = carIs(v), m = a[0], r = rentOf(v), d = r && D.drivers[r.driver] && { ...D.drivers[r.driver], id: r.driver }, on = openV === v.id, L = lamps(v), p = vPicI(v.id);
-    return '<article class="t '.concat(cls(tint(a))).concat(fineOf(a) ? " hr" : "").concat(r ? "" : " nd").concat(on ? " on" : "", '" data-i="').concat(esc(v.id), '">').concat(SC(v.id), '<button type="button" class="h" data-fxt="').concat(esc(v.id), '" aria-expanded="').concat(on, '">').concat(m ? tring(m, m.n < 0 ? "\u0422\u0443\u0433\u0430\u0433\u0430\u043D" : a[1] || fineOf(a) ? "\u043A\u0443\u043D" : "\u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438") : '<span class="ok">'.concat(esc(r ? "\u0418\u0436\u0430\u0440\u0430\u0434\u0430" : v.status || "\u0411\u045E\u0448"), "</span>")).concat(bdg(((_a2 = a[0]) == null ? void 0 : _a2.doc) && fineOf(a) || a[1]), '<span class="cr">').concat(p ? '<img alt="" src="'.concat(esc(p.src), '">') : "").concat(L.map(([x, y, w, q2]) => '<i class="L" style="left:'.concat(x, "%;top:").concat(y, "%;width:").concat(w, "%;--r:").concat(q2, 'deg"></i><i class="F" style="left:').concat(x, "%;top:").concat(y, "%;width:").concat(w * 2.7, '%"></i>')).join(""), '</span><span class="nm">').concat(esc(v.name)).concat(plateH(v.plate), '</span><span class="cl">\u0401\u043F\u0438\u0448</span></button>').concat(on ? "" : sign(a)).concat(d ? '<button type="button" class="dv" data-dopen="'.concat(esc(d.id), '" aria-label="\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438: ').concat(esc(d.name), '"><span class="av">').concat(face(d), "</span><b>").concat(esc(d.name), "<small>").concat(dmy(r.from), " \u0434\u0430\u043D</small></b></button>") : "", '<div class="fo"><div>').concat(on ? more(v, a, r) : "", "</div></div>").concat(frame(a)).concat(radar(a), "</article>");
-  }
-  function more(v, a, r) {
-    let j = 0;
-    const w = () => 'style="--i:'.concat(j++), TX = { y: "#7a4b00", o: "#a33e00" }, debt = r ? rdebt(r) : 0;
-    return a.map((x) => x.k === "fine" ? '<div class="fi k" '.concat(w(), ";--b:").concat(x.s === "y" ? "#7a4b00" : "#b80009", '"><div class="hd">').concat(ic("fine"), "\u0416\u0430\u0440\u0438\u043C\u0430, ").concat(left(x.n), "</div><strong>").concat(num(x.pay), " \u0441\u045E\u043C</strong><small>\u0416\u0430\u0440\u0438\u043C\u0430 ").concat(num(x.base), ", \u04B3\u043E\u0437\u0438\u0440 ").concat(x.pct, "% \u0442\u045E\u043B\u0430\u043D\u0430\u0434\u0438.").concat(x.last ? " " + dmy(x.last) + " \u0433\u0430\u0447\u0430." : "", '</small><div class="tl">').concat(Array.from({ length: 15 }, (_, z) => '<i class="'.concat(z < 15 - x.n ? "u" : "", '"></i>')).join(""), '</div><div class="ac one"><button type="button" data-fxf="').concat(esc(v.id), '">\u041A\u0438\u043C \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0438\u043D\u0438 \u0431\u0435\u043B\u0433\u0438\u043B\u0430\u0448 \u203A</button></div></div>') : '<div class="fi k" '.concat(w(), ";--b:").concat(TX[x.s] || "#b80009", '"><div class="hd">').concat(ic(x.k)).concat(DN[x.k], "</div><strong>").concat(x.n < 0 ? -x.n + " \u043A\u0443\u043D \u043E\u043B\u0434\u0438\u043D \u0442\u0443\u0433\u0430\u0433\u0430\u043D" : left(x.n), "</strong><small>").concat(dmy(x.last), " ").concat(x.n < 0 ? "\u0434\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D" : "\u0433\u0430\u0447\u0430 \u0430\u043C\u0430\u043B \u049B\u0438\u043B\u0430\u0434\u0438", '</small><div class="mt"><i style="width:').concat(x.n < 0 ? 0 : Math.max(4, x.n / 30 * 100), '%"></i></div><div class="ac one"><button type="button" data-edit="vehicles:').concat(esc(v.id), '">\u042F\u043D\u0433\u0438 \u0441\u0430\u043D\u0430\u043D\u0438 \u0451\u0437\u0438\u0448 \u203A</button></div></div>')).join("") + (r ? [["\u049A\u0430\u0440\u0437\u0438", debt ? num(debt) + " \u0441\u045E\u043C" : "\u0419\u045E\u049B"], ["\u041A\u0443\u043D\u0438\u0433\u0430", num(+r.daily || 0) + " \u0441\u045E\u043C"]] : [["\u041A\u0443\u043D\u0438\u0433\u0430", num(+v.price || 0) + " \u0441\u045E\u043C"]]).map(([p, q2]) => '<div class="ro k" '.concat(w(), '"><span>').concat(p, "</span><b>").concat(q2, "</b></div>")).join("") + '<div class="go k" '.concat(w(), '">').concat(r ? '<button type="button" data-goform="vehicles:carpay:'.concat(esc(r.id), '">\u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : '<button type="button" data-goform="vehicles:rentals:'.concat(esc(v.id), '">\u0418\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0438\u0448</button>'), '<button type="button" data-goform="vehicles:carex:').concat(esc(v.id), '">\u0425\u0430\u0440\u0430\u0436\u0430\u0442</button><button type="button" class="w" data-vopen="').concat(esc(v.id), '">\u041C\u0430\u0448\u0438\u043D\u0430 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0441\u0438 \u203A</button></div>');
-  }
-  const sw = () => el('<div class="fxsw" role="group" aria-label="\u041A\u045E\u0440\u0438\u043D\u0438\u0448"><button type="button" data-fxg="1" aria-pressed="'.concat(S.grid, '">\u0420\u0430\u043D\u0433\u043B\u0438 \u0442\u045E\u0440</button><button type="button" data-fxg="0" aria-pressed="').concat(!S.grid, '">\u04B2\u043E\u0437\u0438\u0440\u0433\u0438 \u0440\u045E\u0439\u0445\u0430\u0442</button></div>'));
-  function grids() {
-    var _a2;
-    if (page === "vehicles" && !vsel && !dsel && !actNew && !doc && !asel) {
-      const row = app.querySelector(".rp-listing");
-      if (!row || app.querySelector(".fxsw")) return;
-      const slide = app.querySelector(".fleet"), box = (slide == null ? void 0 : slide.closest(".k1sw")) || slide, cardE = row.closest("section,.c,.card") || row.parentElement;
-      const g = el('<div class="fxg"></div>'), V = (CARF || []).map((id) => D.vehicles[id] && { ...D.vehicles[id], id }).filter(Boolean).map((v) => {
-        var _a3, _b;
-        return { v, n: (_b = (_a3 = carIs(v)[0]) == null ? void 0 : _a3.n) != null ? _b : 999 };
-      }).sort((a, b) => a.n - b.n);
-      const an = fresh !== "v";
-      fresh = "v";
-      g.innerHTML = V.map((x) => tile(x.v)).join("");
-      if (!an) g.querySelectorAll(".on").forEach((e) => e.classList.add("nk"));
-      (box || cardE).before(sw());
-      (box || cardE).before(g);
-      if (S.grid) {
-        box == null ? void 0 : box.classList.add("fxoff");
-        ((_a2 = box == null ? void 0 : box.nextElementSibling) == null ? void 0 : _a2.matches(".k1dots")) && box.nextElementSibling.classList.add("fxoff");
-        cardE.classList.add("fxoff");
-      } else g.classList.add("fxoff");
-      aims();
-      g.querySelectorAll(".cr img").forEach((i) => i.complete || i.addEventListener("load", () => aims(), { once: true }));
-      if (an && S.grid && !still()) [...g.children].slice(0, 6).forEach((e, i) => e.animate([{ opacity: 0, transform: "translateY(40px) scale(.93)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: i * 55, easing: E, fill: "backwards" }));
-    } else {
-      fresh = "";
-    }
-  }
-  const move = (fn) => {
-    const g = app.querySelector(".fxg"), T = [...g.children], pic = ".cr,.rm", rq = (e) => {
-      var _a2;
-      return [e.getBoundingClientRect(), (_a2 = e.querySelector(pic)) == null ? void 0 : _a2.getBoundingClientRect()];
-    }, a = T.map(rq), ids = T.map((e) => e.dataset.i);
-    fn();
-    if (still()) return;
-    const N = [...g.children];
-    N.forEach((e) => {
-      var _a2;
-      const i = ids.indexOf(e.dataset.i);
-      if (i < 0) return;
-      const b = rq(e), [r, c] = a[i], dx = r.left - b[0].left, dy = r.top - b[0].top, o = { duration: 520, easing: E };
-      if (Math.abs(r.width - b[0].width) > 2) {
-        const d = b[0].width - r.width, L = Math.max(0, dx);
-        e.animate([{ clipPath: "inset(0 ".concat(Math.max(0, d - L), "px 0 ").concat(L, "px round 22px)"), transform: "translateY(".concat(dy, "px)") }, { clipPath: "inset(0 0 0 0 round 22px)", transform: "none" }], o);
-        if ((c == null ? void 0 : c.width) && ((_a2 = b[1]) == null ? void 0 : _a2.width)) e.querySelector(pic).animate([{ transformOrigin: "0 0", transform: "translate(".concat(c.left - b[1].left, "px,").concat(c.top - r.top - (b[1].top - b[0].top), "px) scale(").concat(c.width / b[1].width, ")") }, { transformOrigin: "0 0", transform: "none" }], { ...o, duration: 620 });
-      } else if (dx || dy) e.animate([{ transform: "translate(".concat(dx, "px,").concat(dy, "px)") }, { transform: "none" }], o);
+  const edge = (a) => frame(a) || '<span class="nf st n-'.concat(!a.length ? "g" : fineOf(a) && fineOf(a).s !== "y" ? "r" : "y", '" aria-hidden="true"><i></i></span>');
+  function edges() {
+    if (page !== "vehicles" || vsel) return;
+    $$(".fleet>.k1s:not([data-ne]),.rp-listing:not([data-ne])", app).forEach((c) => {
+      var _a2, _b;
+      const id = (_a2 = c.querySelector("[data-vopen]")) == null ? void 0 : _a2.dataset.vopen, v = D.vehicles[id];
+      if (!v) return;
+      const a = carIs({ ...v, id }), f = fineOf(a), row = c.matches(".rp-listing");
+      c.dataset.ne = "1";
+      c.classList.add("ne");
+      if (row && f) c.append(el('<div class="nef">'.concat(RADAR, "<b>\u0416\u0430\u0440\u0438\u043C\u0430 ").concat(num(f.pay), " \u0441\u045E\u043C, ").concat(left(f.n), "</b></div>")));
+      if (sign(a)) row ? c.append(el(sign(a))) : (_b = c.querySelector(".rp-foot")) == null ? void 0 : _b.before(el(sign(a)));
+      c.append(el(edge(a)));
+      watch(c);
     });
-  };
-  const show = (e) => {
-    const r = e.getBoundingClientRect(), h = innerHeight - 96, y = r.height > h - 10 || r.top < 10 ? r.top - 10 : r.bottom > h ? r.bottom - h : 0;
-    if (y) scrollTo({ top: scrollY + y, behavior: still() ? "auto" : "smooth" });
-  };
-  function toggle(id) {
-    const g = app.querySelector(".fxg"), was = openV, now = was === id ? "" : id;
-    openV = now;
-    move(() => [was, id].filter((x, i, A) => x && A.indexOf(x) === i).forEach((x) => {
-      const e = [...g.children].find((e2) => e2.dataset.i === x);
-      if (e) e.replaceWith(el(tile({ ...D.vehicles[x], id: x })));
-    }));
-    aims();
-    if (now) {
-      const e = [...g.children].find((e2) => e2.dataset.i === now);
-      e.classList.add("op", "fl");
-      setTimeout(() => e.classList.remove("fl", "op"), 1200);
-      buzz(12);
-      setTimeout(() => e.isConnected && show(e), 380);
-    }
   }
-  const aims = () => $$(".fxg .t").forEach((t) => {
-    const c = t.querySelector(".cr"), v = D.vehicles[t.dataset.i], [x, y] = lamps(v)[0] || [45, 46];
-    if (c) aim(t, ...at(t, c, x / 100, (y + 14) / 100));
-    watch(t);
-  });
+  window.carUrg = (L) => L.map((v) => {
+    var _a2, _b;
+    return [v, (_b = (_a2 = carIs(v)[0]) == null ? void 0 : _a2.n) != null ? _b : 999];
+  }).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
   const byId = (t, id) => {
     var _a2;
     return ((_a2 = D[t]) == null ? void 0 : _a2[id]) && { ...D[t][id], id };
@@ -237,7 +156,7 @@
       $$(".dhero:not([data-fx])").forEach((h) => hero(h, "d"));
       if (!vsel) blinkId = "";
       if (turned !== "v" + vsel && turned !== "d" + dsel) turned = "";
-      grids();
+      edges();
       soundRow();
       bar2();
     } catch (e) {
@@ -261,21 +180,10 @@
   }).observe(document.body, { childList: true, subtree: true });
   addEventListener("click", (e) => {
     var _a2, _b;
-    const b = (_b = (_a2 = e.target).closest) == null ? void 0 : _b.call(_a2, "[data-fxt],[data-fxg],[data-fxf]");
+    const b = (_b = (_a2 = e.target).closest) == null ? void 0 : _b.call(_a2, "[data-fxf]");
     if (!b) return;
     const x = b.dataset;
     e.stopPropagation();
-    if (x.fxt) return toggle(x.fxt);
-    if (x.fxg) {
-      S.grid = x.fxg === "1";
-      try {
-        localStorage.setItem("rp-grid", x.fxg);
-      } catch (e2) {
-      }
-      const y = scrollY;
-      render();
-      return scrollTo(0, y);
-    }
     if (x.fxf) {
       tap({ vopen: x.fxf });
       setTimeout(() => {
@@ -388,8 +296,8 @@
   for (const n of ["save", "saveNew"]) {
     const f = window[n];
     window[n] = async function(t, id, v, ...r) {
-      const fresh2 = t === "ops" && (v == null ? void 0 : v.kind) === "in" && !v.void && !D.ops[id], x = await f.call(this, t, id, v, ...r);
-      if (fresh2) setTimeout(() => v.usd && v.contract ? (coins(v.amount), fxSay("+$" + num(v.usd))) : coins(v.amount), 60);
+      const fresh = t === "ops" && (v == null ? void 0 : v.kind) === "in" && !v.void && !D.ops[id], x = await f.call(this, t, id, v, ...r);
+      if (fresh) setTimeout(() => v.usd && v.contract ? (coins(v.amount), fxSay("+$" + num(v.usd))) : coins(v.amount), 60);
       return x;
     };
   }

@@ -1,4 +1,4 @@
-// v310: неон карточкалар (рангли тўр, неон рамка ва ёзув, радар, айланиш, ўзи кичрайиш, тангалар). Ўйлаб топилган маълумот. Ишга тушириш: node tests/cards.cjs
+// v310: неон карточкалар (неон чекка, рамка ва ёзув, радар, айланиш, ўзи кичрайиш, тангалар). Ўйлаб топилган маълумот. Ишга тушириш: node tests/cards.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),DATA=require('./fixture.js');
@@ -26,18 +26,21 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
 
   // Рўйхат
   await go('vehicles');
-  const G=await ev(()=>[...document.querySelectorAll('.fxg .t')].map(t=>[t.dataset.i,['.nf','.ns','.nr'].map(s=>+!!t.querySelector(s)).join('')]));
+  const G=await ev(()=>[...document.querySelectorAll('.rp-listing')].map(t=>[t.querySelector('[data-vopen]').dataset.vopen,['.nf:not(.st)','.ns','.nef'].map(s=>+!!t.querySelector(s)).join('')]));
   const M=Object.fromEntries(G);
-  ok(G.length===9&&G[0][0]==='gone'&&G.findIndex(x=>x[0]==='both')===1&&G.findIndex(x=>x[0]==='d3')===2&&G.slice(-2).every(x=>['clean','paid'].includes(x[0])),'шошилинчи тепада, тозаси пастда: '+G.map(x=>x[0]));
-  ok(M.d15==='100'&&M.d16==='000'&&M.d4==='100'&&M.d3==='110'&&M.gone==='110','рамка 15 кундан, ёзув 3 кундан ва муддати ўтганда '+JSON.stringify(M));
-  ok(M.fine==='001'&&M.both==='111'&&M.paid==='000'&&M.clean==='000','радар фақат тўланмаган жаримада (тўлангани ва бекор қилингани йўқ)');
-  ok(await ev(()=>/Суғурта: 3 кун/.test(document.querySelector('.t[data-i=d3] .ns').textContent)&&/Ишончнома тугаган/.test(document.querySelector('.t[data-i=gone] .ns').textContent)),'неон ёзув ҳужжат номини айтади');
-  ok(await ev(()=>{const e=document.querySelector('.t[data-i=paid]');return e.getBoundingClientRect().top<890||!e.querySelector('.nf')})&&await ev(()=>[...document.querySelectorAll('.fxg .t')].filter(t=>t.querySelector('.nf')&&t.getBoundingClientRect().top>900).every(t=>t.classList.contains('noff'))),'экрандан ташқаридагиси милтилламайди');
-  await p.tap('[data-fxt=both]');await w(800);
-  ok(await ev(()=>{const t=document.querySelector('.t.on');return t.dataset.i==='both'&&page==='vehicles'&&!vsel&&t.textContent.includes(num(fineNow(D.fines.f2).pay)+' сўм')&&t.textContent.includes(num(fineNow(D.fines.f3).pay)+' сўм')}),'карточкага кирмасдан очилади, жарима суммаси илова ҳисобидан (fineNow)');
-  await p.tap('[data-fxg="0"]');await w(300);
-  ok(await ev(()=>!document.querySelector('.fxg').offsetWidth&&!!document.querySelector('.fleet .rp-open').offsetWidth&&localStorage.getItem('rp-grid')==='0'),'«Ҳозирги рўйхат» қайтади ва эслаб қолинади');
-  await p.tap('[data-fxg="1"]');await w(300);
+  ok(G.length===9&&G[0][0]==='gone'&&G[1][0]==='both'&&G[2][0]==='d3'&&G.slice(-2).every(x=>['clean','paid'].includes(x[0])),'шошилинчи тепада, тозаси пастда: '+G.map(x=>x[0]));
+  ok(await ev(()=>CARF[0]==='gone'&&document.querySelector('.fleet .k1s [data-vopen]').dataset.vopen==='gone'),'катта расмлар ва ёнга суриш ҳам шу тартибда');
+  ok(M.d15==='100'&&M.d16==='000'&&M.d4==='100'&&M.d3==='110'&&M.gone==='110','рамка 15 кундан милтиллайди, ёзув 3 кундан ва муддати ўтганда '+JSON.stringify(M));
+  ok(M.fine==='001'&&M.both==='111'&&M.paid==='000'&&M.clean==='000','жарима белгиси фақат тўланмаган жаримада (тўлангани ва бекор қилингани йўқ)');
+  ok(await ev(()=>[...document.querySelectorAll('.rp-listing,.fleet>.k1s')].every(t=>t.querySelectorAll(':scope>.nf').length===1)),'ҳар бир карточкада битта неон чекка');
+  ok(await ev(()=>{const q=id=>document.querySelector('.rp-listing [data-vopen='+id+']').closest('.rp-listing').querySelector('.nf').className;return q('clean')==='nf st n-g'&&q('paid')==='nf st n-g'&&q('d16')==='nf st n-y'&&/nf st n-/.test(q('fine'))&&getComputedStyle(document.querySelector('.nf.st i')).animationName==='none'}),'муаммоси йўғида яшил неон тинч ёниб туради');
+  ok(await ev(()=>/Суғурта: 3 кун/.test(document.querySelectorAll('.rp-listing')[2].querySelector('.ns').textContent)&&/Ишончнома тугаган/.test(document.querySelector('.rp-listing .ns').textContent)),'неон ёзув ҳужжат номини айтади');
+  ok(await ev(()=>{const t=document.querySelectorAll('.rp-listing')[1].querySelector('.nef').textContent,f=carUrg&&['f2','f3'].map(i=>num(fineNow(D.fines[i]).pay)+' сўм');return f.some(x=>t.includes(x))}),'жарима суммаси илова ҳисобидан (fineNow)');
+  ok(await ev(()=>!document.querySelector('.fxg,.fxsw,[data-fxg]')&&!/Рангли тўр/.test(app.innerText)),'рангли тўр йўқ');
+  ok(await ev(()=>{const c=[...document.querySelectorAll('.rp-listing')].map(e=>getComputedStyle(e).backgroundColor);return new Set(c).size===1}),'карточкаларнинг фони бир хил, фақат чеккаси рангли');
+  ok(await ev(()=>[...document.querySelectorAll('.ne')].filter(t=>t.querySelector('.nf:not(.st)')&&t.getBoundingClientRect().top>950).every(t=>t.classList.contains('noff'))),'экрандан ташқаридагиси милтилламайди');
+  await ev(()=>render());ok(await ev(()=>[...document.querySelectorAll('.rp-listing')].every(t=>t.querySelectorAll('.nf').length===1)),'саҳифа янгиланса ҳам чекка битта');
+  await p.tap('.rp-listing [data-vopen=both]');await w(700);ok(await ev(()=>vsel==='both'),'босилса машина карточкаси очилади');
 
   // Машина карточкаси
   await ev(()=>{vsel='both';render()});await w(500);
