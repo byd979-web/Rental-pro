@@ -415,6 +415,8 @@ async function tidyAdd(chat: number, ids: unknown[]) {
   a.push(...ids.map(Number).filter((x) => x > 0));
   await admin.from("rp_config").upsert({ key: k, value: JSON.stringify(a.slice(-40)) });
 }
+// Эга танлади (23.12): тўланмаган жарима қарзда ҳозир тўланадиган чегирмали сумма билан туради (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, кейин 100%
+const finePay = (f: Doc, T: string) => { const r = Math.round((Date.parse(T) - Date.parse(f.date || T)) / 864e5), day = (r > 0 ? r : 0) + 1; return Math.round(Math.round(+f.amount || 0) * (day <= 15 ? 50 : day <= 30 ? 70 : 100) / 100); };
 const fineOwe = (f: Doc, ops: Doc[]) => !f.paid || f.payer !== "owner" ? 0 : Math.max(0, (+f.paidAmount || 0) - ops.filter((o) => !o.void && o.fine === f.id && o.kind === "in" && o.type !== "Депозит").reduce((a, o) => a + (+o.amount || 0), 0));
 // База бир сўровга энг кўпи 1000 та ёзув беради: ҳаммаси саҳифалаб ўқилади, хато чиқса чала рақам ўрнига хато қайтади.
 async function docsOf(uid: string, colls: string[]): Promise<Doc[]> {
@@ -450,14 +452,14 @@ async function balance(chat: number, dry?: Doc, reqMid = 0): Promise<string> {
   // v303: биз тўлаб берган жарима (payer «owner») қайтарилгунча қарз; ҳайдовчи ўзи тўлагани қарз эмас
   const mine = by("fines").filter((f: Doc) => (dIds.has(f.driver) || tn.has(nrm(f.driverName || fineOwner(f)))));
   const Fi = mine.filter((f: Doc) => !f.paid);
-  const fu = Fi.reduce((a: number, f: Doc) => a + (+f.amount || 0), 0);
+  const fu = Fi.reduce((a: number, f: Doc) => a + finePay(f, td), 0);
   const O = by("ops"), fo = mine.reduce((a: number, f: Doc) => a + fineOwe(f, O), 0);
   const open = R.filter((r: Doc) => !r.end && r.daily);
   const bal = paid - acc - fu - fo;
   const L = [`💰 <b>Балансингиз</b> (${dmy(td)})`, ""];
   for (const r of open) L.push(`🚗 ${esc(V[r.vehicle]?.plate || "")} · ${dmy(r.from)} дан · ${num(rdailyNow(r, today()))} сўм/кун`);
   L.push(`Ижара ҳисобланди: ${num(acc)} сўм`, `Тўладингиз: ${num(paid)} сўм`);
-  if (Fi.length) L.push(`Тўланмаган штрафлар: ${Fi.length} та, ${num(fu)} сўм`);
+  if (Fi.length) L.push(`Тўланмаган штрафлар: ${Fi.length} та, ҳозир ${num(fu)} сўм`);
   if (fo) L.push(`Сиз учун тўланган жарима: ${num(fo)} сўм`);
   L.push("", bal < 0 ? `❗ <b>Қарзингиз: ${num(-bal)} сўм</b>` : `✅ <b>Қарзингиз йўқ</b>${bal > 0 ? ` (олдиндан тўланган: ${num(bal)} сўм)` : ""}`);
   L.push("", "Тўлов чекини шу ботга юборсангиз, текширилиб ҳисобга олинади.");

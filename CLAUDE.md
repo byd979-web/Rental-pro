@@ -122,7 +122,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
   - **16–30-kun:** 30% chegirma — jarimaning 70% i to'lanadi.
   - **30 kundan keyin:** chegirmasiz, 100%.
 - Kunlar **qaror sanasidan** (skrinshotdagi sana) kalendar kun bilan sanaladi (egasi tasdiqladi).
-- Haydovchi balansida jarima **to'liq summa** bilan qarz bo'lib qoladi (egasi 15.12 05:12: "To'liq summa qolsin"). Chegirma faqat kassa uchun ko'rsatiladi.
+- Haydovchi balansida to'lanmagan jarima **hozirgi chegirmali summa** bilan turadi, ilova va botda bir xil (egasi 23.12 da tanladi: «Чегирмали сумма», 15.12 dagi "To'liq summa qolsin" o'rniga): 1–15-kun 50%, 16–30-kun 70%, keyin 100%. Ilovada `fineNow`, `rp-bot` va `rp-hook2` da `finePay`: birga o'zgartiriladi.
 - To'lov kiritilganda 15 kun ichida to'langanmi yoki yo'q — avtomatik belgilanadi, kassa va haydovchi hisobida xatosiz aks etadi.
 
 ---
@@ -219,7 +219,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - `aptMonths(c)` ойларни `state` билан бир хил ёпади (энг эскисидан), ҳар ойда қайси тўловдан ёпилгани кўринади. Квартирада 30 дақиқалик такрор текшируви санани ҳам солиштиради, акс ҳолда ўтган ойларни кетма-кет ёзиб бўлмасди.
 - v300 даги қолган хато тузатилди: Квартиралар рўйхатида нарх «150 сўм» деб чиқарди.
 
-## Ҳайдовчи карточкасини ёнга суриш (v304, 23.12)
+## Ҳайдовчи карточкасини ёнга суриш (v305, 23.12)
 - Эга сўради: карточка очиқ турганда чапга суриш кейинги, ўнгга суриш олдинги ҳайдовчи карточкасини очади, кейингиси бармоқ билан бирга кўриниб келади (`dsPane`). Фақат кўриниш, ҳисоб ўзгармайди.
 - Тартиб карточка очилган рўйхатники (`DSO`, фильтр ва қидирув билан), бошқа жойдан очилса ҳамма ҳайдовчилар (`drvSort`). «Орқага» бир босишда рўйхатга қайтаради (nav.js, `navSame`).
 - Ёнга айланадиган қаторлар, экран чети (20px) ва сақланмаган форма устида суриш карточкани алмаштирмайди (`dsSkip`). Тест: `node tests/drvswipe.cjs`.
@@ -234,3 +234,7 @@ Oldingi kunlardagi qo'shimcha qoidalar (egasining so'zi):
 - Сабаб: база бир сўровга энг кўпи 1000 та ёзув беради, `rp-hook2` саҳифаламасдан ўқирди. Пул ёзувлари 1000 дан ошгач «💰 Баланс» ва ходим саволлари нотўғри рақам берган. Қоида: `ops` бор ҳар қандай ўқиш `.order("coll").order("id").range()` билан саҳифаланади, хато чиқса рақам эмас, «ҳисоблаб бўлмади» чиқади (`docsOf`).
 - `qa.js` да алоҳида қарз формуласи йўқ, `rtotal` ва `rentPayment` `index.ts` дан берилади (`calc`). Жами қарзга ижараси тугаганлар ҳам киради.
 - Тест: `node tests/formulas.mjs` — баланс, ходим саволлари, MCP, PDF ва эслатма қарзини ҳар кунни алоҳида санаб чиққан натижа билан солиштиради, база 1000 чегараси билан.
+
+## Жами қарз ва инвестор панели (v304, 23.12)
+- Жами қарзга кирадиган ижара `rDue` билан танланади: кунлик, ёки жами суммага берилган ва тугаган (`to` ёки `end`). Олдин `to` ёзилмаган иккита эски ижара қарзи жамидан тушиб қолган эди.
+- `carEcon.debt` ҳар ижара бўйича (`rdebt`), бош саҳифадаги, PDF ва ботдаги жами билан бир хил. `carEcon.earned` = ҳисобланган ҳақ + нархи ёзилмаган эски ижаралар тушуми. Тест: `node tests/app-debt.cjs`.
