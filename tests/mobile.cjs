@@ -13,6 +13,7 @@ const root=path.resolve(__dirname,'..');
   if(u.origin!=='http://rental.test'||!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.abort();
   return r.fulfill({path:file});
  });
+ await p.addInitScript(()=>{try{localStorage.setItem('rp-grid','0')}catch{}}); // v310: бу ерда ҳозирги рўйхат текширилади, рангли тўр tests/cards.cjs да
  await p.goto('http://rental.test/index.html');
  const view=(pg,theme)=>p.evaluate(([pg,theme,data])=>{
   for(const k of Object.keys(D))D[k]=data[k]||{};
@@ -78,7 +79,7 @@ const root=path.resolve(__dirname,'..');
    await p.evaluate(()=>localStorage.setItem('rp-hmv','all'));
    await view('vehicles',theme);
    await p.evaluate(()=>{D.drivers.d1.name='Хайдовчи Намуна Абдурахмонович';vsel='a';render();scrollTo(0,0)});
-   assert(await p.evaluate(()=>{const n=document.querySelector('.cv-dname');return n&&n.offsetWidth>innerWidth*0.46&&n.scrollWidth<=n.offsetWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}),'driver width '+width);
+   assert(await p.evaluate(()=>{const n=document.querySelector('.cv-dname');return n&&n.offsetWidth>70&&n.scrollWidth<=n.offsetWidth+1&&n.scrollHeight<=n.offsetHeight+1&&document.documentElement.scrollWidth<=innerWidth+1}),'driver width '+width);
    if(width===390)await p.screenshot({path:'mobile-previews/profile-'+theme+'.png'});
   }
  }

@@ -55,6 +55,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  ok(await txt('#hd .pr b')===r.pct+'%'&&r.pct<=100,'фоиз: '+r.pct+'%');
  ok(await p.locator('.bh-w').count()===r.none,'тўлов кутилаётган ҳар машина кўринади');
  ok(!/[Дд]епозит|[Зз]алог/.test(await txt('#hd')),'залог тушумга аралашмаган');
+ ok(await p.evaluate(()=>{const y=q=>document.querySelector(q).getBoundingClientRect().top;return y('.hm-vw')<y('#hd')&&y('#hd')<y('.bh-mo')&&y('.bh-mo')<y('.bh-ws')&&!document.querySelector('.bh-mo summary')&&!!document.querySelector('.bh-mo .rp-grid').offsetHeight}),'v310: бўлимлар тепада, ойлик дашборд яшил блок тагида доим очиқ');
  // 2. Чеклар: фақат ҳайдовчиники саналади, тушумга қўшилмайди
  ok(/^2 та чек/.test(await txt('.bh-rc')),'2 та ҳайдовчи чеки, инвестор чеклари саналмаган');
  ok(await p.locator('.bh-w .st.c').count()===1,'чеки келган машинада «Чек келди»');

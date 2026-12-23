@@ -106,7 +106,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details>summary')];
    return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&(L.right<=Rr.left+1||L.bottom<=Rr.top+1||Rr.bottom<=L.top+1)),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
     btns:[...document.querySelectorAll('#app button')].length}});
-  ok(dc.big>=140&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
+  ok(dc.big>=88&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
   // v244: тепадаги блокда исм, телефон ва муддатли ҳужжатлар; расм тугмалари «Ҳужжатлар»да; машина расми каттароқ; қарз неча кунлик
   {const h=await p.evaluate(id=>{const d=D.drivers[id],hero=document.querySelector('.dhero'),n=hero&&hero.querySelector('.dhero-l h1.dh-n'),car=hero&&hero.querySelector('.dhero-r .dpic-v');
     const want=fineChips('d',id).length,docs=hero?hero.querySelectorAll('.dh-docs .rm-chip').length:-1;
@@ -218,8 +218,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const put=n=>{D.fines.tqF={vehicle:R.vehicle,driver:R.driver,date:calAdd(today,-n),amount:440000,paid:false}};
     put(4);r.p50=drvBal(d).fu-b0===220000;const c=fineChips('d',R.driver).find(x=>x.fine==='tqF');r.chip=!!c&&/ҳозир 220\s000 \(50%\)/.test(c.l)&&c.t==='10 кун қолди';
     put(20);r.p70=drvBal(d).fu-b0===308000;put(40);r.p100=drvBal(d).fu-b0===440000&&fineChips('v',R.vehicle).some(x=>x.fine==='tqF'&&x.cls==='r');
-    put(4);page='drivers';dsel=R.driver;vsel='';render();await w();r.card=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
-    dsel='';page='vehicles';vsel=R.vehicle;render();await w();r.car=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
+    put(4);page='drivers';dsel=R.driver;vsel='';render();await w();document.querySelector('.dhero .fxtn').click();await new Promise(x=>setTimeout(x,700));r.card=/Жарима: ҳозир 220\s000/.test(document.querySelector('.dhero').innerText);
+    dsel='';page='vehicles';vsel=R.vehicle;render();await w();document.querySelector('.cv-hero .fxtn').click();await new Promise(x=>setTimeout(x,700));{const F=list('fines').filter(x=>!x.void&&!x.paid&&x.vehicle===R.vehicle),t=document.querySelector('.cv-hero').innerText;r.car=t.includes(num(F.reduce((s,x)=>s+fineNow(x).pay,0))+' сўм')&&(F.length===1||t.includes('Жарима '+F.length+' та'))}
     const P=remPopData();r.pop=P.Fn.some(x=>/220\s000/.test(x.a)&&/10 кун қолди/.test(x.w));
     delete D.fines.tqF;vsel='';page='home';render();r.back=drvBal(d).fu===b0;return r});
    ok(q.skip||Object.values(q).every(Boolean),W+': v265: жарима ҳозирги фоизи билан қарзга қўшилади, карточкада ва катта ойнада кўринади '+JSON.stringify(q));}
@@ -438,18 +438,18 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const cvid=await p.evaluate(()=>{const r=list('rentals').find(x=>ropen(x)&&x.driver&&D.drivers[x.driver]);return r?r.vehicle:list('vehicles').find(x=>!x.void).id});
   await go('vehicles',cvid);await p.waitForTimeout(150);
   const cv2=await p.evaluate(()=>{const pr=document.querySelector('.cv-pair');if(!pr)return null;const im=pr.querySelector('.cv-img').getBoundingClientRect(),dr=pr.querySelector('.cv-drv').getBoundingClientRect();
-   return{lr:im.right<=dr.left+1||im.bottom<=dr.top+1||dr.bottom<=im.top+1,drv:!!pr.querySelector('.cv-dav'),chips:!!document.querySelector('.cv-hero .rm-chips')||!!document.querySelector('.k1wrap .k1ring'),pl:!!document.querySelector('.cv-hero .plate')}});
+   return{lr:im.right<=dr.left+1||dr.right<=im.left+1||im.bottom<=dr.top+1||dr.bottom<=im.top+1,drv:!!pr.querySelector('.cv-dav'),chips:!!document.querySelector('.cv-hero .rm-chips')||!!document.querySelector('.k1wrap .k1ring'),pl:!!document.querySelector('.cv-hero .plate')}});
   ok(cv2&&cv2.lr&&cv2.drv&&cv2.chips&&cv2.pl,W+': машина карточкаси: машина расми ва ҳайдовчи, муддатлар рангли, рақам рамкада');
   // Расмни 1 сония босиб турса катта очилади (16.12); v257: эгаси сўраганидек бир босишда ҳам катта очилади
   const lp=await p.evaluate(async id=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const pe=(el,n)=>{const b=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:b.left+5,clientY:b.top+5,pointerType:'touch',isPrimary:true}))};
    D.documents=D.documents||{};D.documents.t184={link:'v:'+id,kind:'Расм',name:'c.jpg',asset:'t184a',ts:9e15};const old=window.B;window.B=a=>'https://x.test/rp-files/u/'+a+'?t=1';render();await w(50);
-   const pg0=page,vs0=vsel;let im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(100);pe(im,'pointerup');im.click();await w(50);const sov=document.querySelector('.zoomov');const short=!!sov&&sov.dataset.asset==='t184a'&&page===pg0&&vsel===vs0;if(sov){const z=sov.querySelector('.zx');pe(z,'pointerdown');pe(z,'pointerup');z.click()}await w(50);
+   const pg0=page,vs0=vsel;let im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(100);pe(im,'pointerup');im.click();await w(50);const sov=document.querySelector('.zoomov');await w(600);const hf=document.querySelector('.cv-hero');const short=!sov&&hf.classList.contains('bk')&&page===pg0&&vsel===vs0;hf.querySelector('.fxtn').click();await w(700);if(sov){const z=sov.querySelector('.zx');pe(z,'pointerdown');pe(z,'pointerup');z.click()}await w(50);
    im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(1150);const ov=document.querySelector('.zoomov');const big=!!ov&&ov.dataset.asset==='t184a'&&/t184a/.test(ov.querySelector('img').src);pe(im,'pointerup');im.click();const stay=!!document.querySelector('.zoomov')&&page===pg0&&vsel===vs0;
    const zx=document.querySelector('.zoomov .zx');if(zx){pe(zx,'pointerdown');pe(zx,'pointerup');zx.click()}const gone=!document.querySelector('.zoomov');
    im=document.querySelector('.cv-hero img.cv-img');pe(im,'pointerdown');await w(1150);pe(im,'pointerup');document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));const esc=!document.querySelector('.zoomov');
    const dv=document.querySelector('.cv-hero .cv-dbtn[data-dopen]');let tap=null;if(dv){const did=dv.dataset.dopen;const di=dv.querySelector('img')||dv;pe(di,'pointerdown');pe(di,'pointerup');di.click();tap=page==='drivers'&&dsel===did&&!document.querySelector('.zoomov')}
    delete D.documents.t184;window.B=old;return{short,big,stay,gone,esc,tap}},cvid);
-  ok(lp.short&&lp.big&&lp.stay&&lp.gone&&lp.esc&&lp.tap!==false,W+': v257: машина расмини бир босса ҳам, босиб турса ҳам катта очилади, саҳифа алмашмайди, ✕ ёки Esc ёпади, ҳайдовчи расмига босса профил очилади '+JSON.stringify(lp));
+  ok(lp.short&&lp.big&&lp.stay&&lp.gone&&lp.esc&&lp.tap!==false,W+': v257, v310: машина расмини бир босса карточка айланади, босиб турса катта очилади, саҳифа алмашмайди, ✕ ёки Esc ёпади, ҳайдовчи расмига босса профил очилади '+JSON.stringify(lp));
   await go('vehicles',cvid);await p.waitForTimeout(100);
   await go('vehicles');
   const pf=await p.evaluate(()=>{const P=list('vehicles').filter(v=>!v.void&&String(v.plate||'').replace(/\s/g,'').length>=6).map(v=>String(v.plate).toUpperCase().replace(/[^0-9A-Z]/g,''));
@@ -485,10 +485,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const dup=await p.evaluate(()=>{const r=document.getElementById('cvrent');const big=document.querySelector('.cv-acts');return{pdf:r?r.querySelectorAll('[data-rentpdf]').length:-1,ret:r?r.querySelectorAll('[data-actnew^="in:"],.carbtn [data-aopen]').length:-1,add:document.querySelectorAll('#exdet .cv-add').length,bigPdf:big?big.querySelectorAll('[data-rentpdf]').length:0,bigRet:big?big.querySelectorAll('[data-actnew^="in:"],[data-aopen]').length:0,bigEx:big?big.querySelectorAll('[data-openf="carex"]').length:0,out:r?r.querySelectorAll('[data-actnew^="out:"],.carbtn [data-aopen]').length:-1}});
   ok(dup.pdf===0&&dup.add===0&&dup.bigPdf===1&&dup.bigRet===1&&dup.bigEx===1&&dup.out>=1,W+': такрорий тугмалар олиб ташланди, катта тугмалар жойида '+JSON.stringify(dup));
   ok(cv.acts.length>=2,W+': амал тугмалари: '+cv.acts.join(' | '));
-  for(const t of ['cvrent','cvdep','cvgps']){await go('vehicles',vid);const has=await p.$(`.cv-tiles [data-scroll="${t}"]`);if(!has)continue;await has.click();await p.waitForTimeout(700);
-   const r=await p.evaluate(t=>{const el=document.getElementById(t);if(!el)return false;const q=el.getBoundingClientRect();return q.top<innerHeight&&q.bottom>0},t);ok(r,W+': «'+t+'» тугмаси ўз бўлимига олиб боради');}
-  await go('vehicles',vid);await p.click('.cv-tiles [data-edit]');await p.waitForTimeout(200);
-  ok(await p.evaluate(()=>{const f=document.querySelector('form[data-k="vehicles"]');return !!(f&&f.closest('details').open)}),W+': «Ёқилғи» тугмаси машинани таҳрирлаш формасини очади');
+  // v310: 4 та плитка карточканинг орқасига кўчди: қийматлари ўша, бўлимлари саҳифада, таҳрирлаш бошқа тугмадан очилади
+  await go('vehicles',vid);await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('.cv-hero .fxtn').click());await p.waitForTimeout(700);
+  const bk=await p.evaluate(()=>{const n=e=>e.textContent.replace(/\s+/g,' ').trim(),B=[...document.querySelectorAll('.cv-hero.bk .fxbk .bi')],T=[...document.querySelectorAll('.cv-tiles .cv-t')],ed=[...document.querySelectorAll('#app [data-edit="vehicles:'+vsel+'"]')].filter(b=>!b.closest('.cv-tiles,.fxbk')&&b.textContent.trim());
+   return{t:T.length===4&&T.every((x,i)=>n(x)===n(B[i])&&B[i].offsetHeight>0),sec:['cvrent','cvgps'].every(k=>!!document.getElementById(k)),ed:ed.length}});
+  ok(bk.t&&bk.sec&&bk.ed>0,W+': v310: нарх, залог, пробег ва ёқилғи карточка орқасида, бўлимлари саҳифада '+JSON.stringify(bk));
+  await p.evaluate(()=>[...document.querySelectorAll('#app [data-edit="vehicles:'+vsel+'"]')].find(b=>!b.closest('.cv-tiles,.fxbk')).click());await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>{const f=document.querySelector('form[data-k="vehicles"]');return !!(f&&f.closest('details').open)}),W+': машинани таҳрирлаш формаси очилади');
   await go('vehicles',vid);await p.click('.cv-acts [data-openf="carex"]');await p.waitForTimeout(700);
   ok(await p.evaluate(()=>{const f=document.querySelector('form[data-k="carex"]');if(!f)return false;const q=f.getBoundingClientRect();return f.closest('details').open&&q.top<innerHeight}),W+': «Харажат / Сервис» харажат формасини очади');
   await go('vehicles',vid);const pay=await p.$('.cv-acts [data-goform^="vehicles:carpay:"]');

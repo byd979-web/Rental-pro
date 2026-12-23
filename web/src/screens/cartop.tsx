@@ -7,7 +7,7 @@ type Drv = { id: string; av: Av; ini: string; name: string } | null;
 type Odo = { id: string; km: string; buy: string; gps: string; ltd: string; y: string } | null;
 type Tile = { cl: string; ic: string; l: string; val: string; lkm: string; gk: string; gv: string };
 type CT = {
-  st: string; on: boolean; img: string; imgStk?: boolean; imgZoom?: string; rented: boolean; drv: Drv; tenantIni: string; tenant: string; since: string;
+  id: string; st: string; on: boolean; img: string; imgStk?: boolean; imgZoom?: string; rented: boolean; drv: Drv; tenantIni: string; tenant: string; since: string;
   sw: { bg: string; title: string } | null; title: string; plate: string; owner: string; odo: Odo;
   extra: string; last: string; chips: { cls: string; t: string }[]; tiles: Tile[];
 };
@@ -26,7 +26,7 @@ export function CarTop(props: Record<string, unknown>) {
   const d = x.drv;
   return (
     <>
-      <section className="cv-hero">
+      <section className="cv-hero" data-cid={x.id}>
         <span className={'cv-st ' + (x.on ? 'on' : '')}>{'● ' + x.st}</span>
         <div className="cv-pair">
           {x.img ? <img className={x.imgStk ? 'cv-img stk' : 'cv-img'} src={x.img} alt="" data-zoom={x.imgZoom || undefined} /> : <div className="cv-img cv-ph">🚗</div>}
