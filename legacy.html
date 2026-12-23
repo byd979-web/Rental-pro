@@ -1262,17 +1262,18 @@ html #app :is(.bh,.bh-d) button{margin:0;box-shadow:none;min-width:0}
 #app#app .bh-h .r2 button b{font-size:19px}
 #app#app .bh-h .r2 button+button{padding-left:12px;box-shadow:inset 1px 0 #ffffff3d}
 #app#app .bh-h .r2 small{display:block;font-size:12px;font-weight:600;color:#d9f2e6}
-#app#app .bh-h .bh-ap{display:flex;align-items:center;gap:10px;min-height:50px;border-top:1px solid #ffffff3d}
-#app#app .bh-ap .n{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:10px}
+#app#app .bh-h .bh-ap{display:flex;align-items:center;gap:8px;min-height:50px;border-top:1px solid #ffffff3d}
+#app#app .bh-ap .n{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:8px}
 #app#app .bh-ap .n span{min-width:0;display:grid}
 #app#app .bh-ap .n b,#app#app .bh-ap .n small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app#app .bh-ap .n b{font-size:15px}
 #app#app .bh-ap .n small{font-size:12.5px;color:#d9f2e6}
 #app#app .bh-ap .bh-i{flex:0 0 24px;color:#a5f47a}
 html.ro #app .bh-ap .ok{display:none!important}
-@media(max-width:350px){#app#app .bh-ap .bh-i{display:none}#app#app .bh-h .bh-ap{gap:7px}#app#app .bh-ap .ok{padding:0 9px}}
-#app#app .bh-ap strong{font-size:17px;white-space:nowrap}
-#app#app .bh-ap .ok{min-height:44px;padding:0 13px;border-radius:13px;background:#fff!important;color:#00563f!important;font-weight:800;font-size:14px}
+@media(max-width:370px){#app#app .bh-ap .bh-i{display:none}#app#app .bh-h .bh-ap{gap:7px}#app#app .bh-ap .ok{padding:0 9px}}
+#app#app .bh-ap strong{font-size:16px;line-height:1.2;white-space:nowrap;text-align:right}
+#app#app .bh-ap strong small{display:block;font-size:12.5px;font-weight:700;color:#d9f2e6}
+#app#app .bh-ap .ok{min-height:44px;padding:0 11px;border-radius:13px;background:#fff!important;color:#00563f!important;font-weight:800;font-size:14px}
 #app#app .bh-rc{width:100%;min-height:54px;margin:10px 0 0;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font-size:16px;text-align:left;box-shadow:0 3px 12px #00331a12}
 #app#app .bh-rc b{flex:1}
 #app#app .bh-rc .bh-i{color:#d47a0b}
@@ -2206,8 +2207,8 @@ function bhApts(S, o) {
     const left = W.reduce((n, x2) => n + cents(x2.left), 0) / 100;
     return '<div class="bh-ap"><button type="button" class="n" data-bh="list:' + (W.length ? "none" : "paid") + '">' + bhI("flat") + "<span><b>" + L.length + " \u0442\u0430 \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430</b><small>" + (W.length ? W.length + (fut ? " \u0442\u0430\u0441\u0438 \u0442\u045E\u043B\u0430\u0439\u0434\u0438" : o ? " \u0442\u0430\u0441\u0438 \u0442\u045E\u043B\u0430\u043C\u0430\u0434\u0438" : " \u0442\u0430\u0441\u0438 \u0431\u0443\u0433\u0443\u043D \u0442\u045E\u043B\u0430\u0439\u0434\u0438") : "\u04B3\u0430\u043C\u043C\u0430\u0441\u0438 \u0442\u045E\u043B\u0430\u0434\u0438") + "</small></span></button><strong>" + (W.length ? sm(left) : "\u2713") + "</strong></div>";
   }
-  const x = L[0], st = !x.left ? "\u2713 \u0442\u045E\u043B\u0430\u0434\u0438" : x.got ? "\u049B\u043E\u043B\u0434\u0438\u049B, " + sm(x.got) + " \u0442\u045E\u043B\u0430\u0433\u0430\u043D" : fut ? "\u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438" : o ? "\u0442\u045E\u043B\u0430\u043C\u0430\u0434\u0438" : "\u0431\u0443\u0433\u0443\u043D \u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438";
-  return '<div class="bh-ap"><button type="button" class="n" ' + ncAttr("hopen", x.c.id) + ">" + bhI("flat") + "<span><b>" + esc(pname(x.c.property)) + "</b><small>" + st + " \xB7 " + esc(x.c.tenant || "\u2014") + "</small></span></button><strong>" + sm(x.left || x.due) + "</strong>" + (x.left && !fut ? '<button type="button" class="ok" data-aptpay="' + esc(x.c.id) + '">\u0422\u045E\u043B\u0430\u043D\u0434\u0438</button>' : "") + "</div>";
+  const x = L[0], st = !x.left ? "\u2713 \u0442\u045E\u043B\u0430\u0434\u0438" : x.got ? "\u049B\u043E\u043B\u0434\u0438\u049B" : fut ? "\u0442\u045E\u043B\u0430\u0439\u0434\u0438" : o ? "\u0442\u045E\u043B\u0430\u043C\u0430\u0434\u0438" : "\u0431\u0443\u0433\u0443\u043D";
+  return '<div class="bh-ap"><button type="button" class="n" ' + ncAttr("hopen", x.c.id) + ">" + bhI("flat") + "<span><b>" + esc(pname(x.c.property)) + "</b><small>" + esc(x.c.tenant || "\u2014") + "</small></span></button><strong>" + sm(x.left || x.due) + "<small>" + st + "</small></strong>" + (x.left && !fut ? '<button type="button" class="ok" data-aptpay="' + esc(x.c.id) + '">\u0422\u045E\u043B\u0430\u043D\u0434\u0438</button>' : "") + "</div>";
 }
 function bhProbs() {
   return [["ins", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["resp", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A"], ["insp", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A"], ["fine", "\u0416\u0430\u0440\u0438\u043C\u0430"], ["proxy", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"]].map(([k, t]) => ({ k, t, L: ncItems().filter((x) => x.cat === k && (k === "fine" || x.n <= 30)) })).filter((x) => x.L.length).sort((a, b) => a.L[0].n - b.L[0].n).map(({ k, t, L }) => {
