@@ -45,6 +45,11 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  const total=()=>p.evaluate(()=>cashData(today,today).car);
  const click=s=>p.locator(s).first().click();
 
+ // v297: қўнғироқ тугмаси режим тугмаси билан бир қаторда, пастки меню ёзуви бир қаторда, қоплаш манбаси ёзилган
+ for(const w of [320,360,400]){await p.setViewportSize({width:w,height:844});await view('home',{mode:'all'});
+  const m=await p.evaluate(()=>{const y=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2},b=document.querySelector('#bell'),t=document.querySelector('#app [data-thm]');return{d:Math.abs(y(b)-y(t)),gap:b.getBoundingClientRect().left-t.getBoundingClientRect().right,nav:[...document.querySelectorAll('#nav button span')].every(e=>e.getBoundingClientRect().height<20&&e.getBoundingClientRect().width<=e.parentElement.getBoundingClientRect().width)}});
+  ok(m.d<=2&&m.gap>=0&&m.nav,w+' px: қўнғироқ қаторда, меню ёзуви бўлинмаган')}
+ await p.setViewportSize({width:390,height:844});let h=await st();ok(/Шундан аввалги тўловлардан: 300.000 сўм/.test(h.txt)&&/Эртадан бошлаб кунларга аванс: 300.000 сўм/.test(h.txt),'қоплаш қайси пулдан экани ёзилган');
  // 1. Бош саҳифа карточкаси
  await view('home',{mode:'all'});let s=await st();const g=await total();
  ok(g.sum===1300000&&g.cars===3&&g.n===4&&/1.300.000/.test(s.txt)&&s.txt.includes('3 та машина · 4 та тўлов'),'карточка: 1 300 000 сўм, 3 та машина, 4 та тўлов');

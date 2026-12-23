@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v296"></script>
+<script src="backend.js?v297"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1026,7 +1026,7 @@ html.ow-on #ow-more summary,html.ow-on #app details.ow summary{min-height:44px;p
 html.ow-on #app .ow .ow-main .e3d{color:white!important}
 html.ow-on #app .fleet .k1sd{white-space:normal;line-height:1.45}
 html.ow-on #app .fleet .k1sd b{color:white!important}
-html.ow-on #nav button span{font-size:clamp(10px,2.9vw,13px)!important;overflow-wrap:anywhere}
+html.ow-on #nav button span{font-size:clamp(10px,2.9vw,13px)!important;white-space:nowrap;overflow-wrap:normal}
 html.ow-on #app .nh-bell{display:none}
 html.ow-on #app .ow-title.rp-links{display:flex!important}
 html.ow-on #app .ow .rp-dates{padding-bottom:6px}
@@ -1109,7 +1109,8 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v296 календар изоҳи */
+</style><style>/* v297 */html.ow-on #app .ow-pre{display:block;margin-top:8px;color:var(--mut)}html.authed.ow-on:is([data-pg=home],[data-pg=money],[data-pg=control],[data-pg=vehicles]) #bell{top:calc(24px + env(safe-area-inset-top,0px))!important;right:16px!important}
+/* v296 календар изоҳи */
 .cal .cnt{display:block;font-size:10px;line-height:1.1;font-weight:700;white-space:nowrap}
 .cal-nt{margin-top:12px}.cal-nt ul{list-style:none;margin:8px 0 0;padding:0}.cal-nt li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:8px 0;border-top:1px solid rgba(100,116,139,.25);font-size:14px;line-height:1.4}.cal-nt li small{display:block;margin-top:3px}
 </style><style>/* v295 тушум саҳифаси */
@@ -1205,7 +1206,9 @@ function dayItem(r){
  const due=paused||rest?0:rate,debt=rdebt(r),left=Math.min(due,debt),old=debt-left;
  const paid=sum(rentalPayments(r.id).filter(o=>o.date===today));
  const state=paused?'pause':rest?'off':!left?'paid':left<due?'part':'due';
- return {r,paid,due,left,old,state,label:{pause:'Пассив',off:'Дам олиш',paid:'Тўланган',part:'Қисман',due:'Тўланмаган'}[state]};
+ // pre — бугунги ҳақнинг олдинги тўловдан ёпилган қисми, adv — бугундан кейинги кунларга қолган пул. Фақат изоҳ учун.
+ const all=sum(rentalPayments(r.id)),tot=rtotal(r),pre=Math.max(0,Math.min(due,all-paid-(tot-due))),adv=Math.max(0,all-tot);
+ return {r,paid,due,left,old,pre,adv,state,label:{pause:'Пассив',off:'Дам олиш',paid:'Тўланган',part:'Қисман',due:'Тўланмаган'}[state]};
 }
 function ownerDay(){
  if(rpFrame?.ownerDay)return rpFrame.ownerDay;
@@ -1218,7 +1221,7 @@ function ownerDay(){
  const oldClosed=closed.reduce((a,r)=>a+rdebt(r),0);
  // paid — кассага шу куни тушган пул (операциялардан). due−left — ҳақнинг қопланиши: олдинги тўловдан ҳам ёпилади.
  const data={rows,due,left,old,closed,oldClosed,oldAll:old+oldClosed,cash:cash.car,paid:cash.car.sum,rentPaid:paid,covered:due-left,full:n('paid'),part:n('part'),unpaid:n('due'),
-  prepaid:rows.reduce((a,x)=>a+Math.max(0,sum(rentalPayments(x.r.id))-rtotal(x.r)),0),pct:due?Math.round((due-left)*100/due):0};
+  prepaid:total('adv'),pre:total('pre'),pct:due?Math.round((due-left)*100/due):0};
  if(rpFrame)rpFrame.ownerDay=data;
  return data
 }
@@ -1229,7 +1232,7 @@ const cashLine=(c,unit='та машина')=>c.cars+' '+unit+' · '+c.n+' та �
 function ownerTotal(a){
  return '<div class="rp-total">'+oBtn('data-cash="today:car:cars"','<span>Бугун тушди</span><b data-rp-number>'+num(a.paid)+' сўм</b><span class="ow-pct">'+cashLine(a.cash)+' ›</span>')+'</div>'+
  '<div class="cs-due">'+oBtn('data-owner-day="due"','Бугунги ҳақ<strong>'+num(a.due)+'</strong>')+oBtn('data-owner-day="paid"','Қопланди<strong class="g">'+num(a.covered)+'</strong>')+oBtn('data-owner-day="left"','Қолди<strong class="'+(a.left?'r':'g')+'">'+num(a.left)+'</strong>')+
- '<span class="ow-progress"><i style="width:'+a.pct+'%"></i></span><small>'+(a.due?'Бугунги ижара ҳақининг '+a.pct+'% қопланган'+(a.prepaid?' · олдиндан тўланган: '+num(a.prepaid)+' сўм':''):'Бугун ижара ҳақи ҳисобланмади')+'</small></div>'
+ '<span class="ow-progress"><i style="width:'+a.pct+'%"></i></span><small>'+(a.due?'Бугунги ижара ҳақининг '+a.pct+'% қопланган'+(a.pre?'<br>Шундан аввалги тўловлардан: '+num(a.pre)+' сўм':'')+(a.prepaid?'<br>Эртадан бошлаб кунларга аванс: '+num(a.prepaid)+' сўм':''):'Бугун ижара ҳақи ҳисобланмади')+'</small></div>'
 }
 // v295: ҳақиқий тушум. Манба фақат бекор қилинмаган кирим операциялари, фаол ижаралар рўйхати эмас.
 // Депозит, харажат ва инвесторга берилган пул (payouts) бу ерга кирмайди. Санаси = кирим санаси.
@@ -1307,7 +1310,7 @@ function cashPage(){
  const byCar=CASHG==='car'&&CASHV==='cars',N=byCar?cashCars(g.ops):g.ops,L=N.slice(0,PAYN);
  let due='';
  if(CASHG==='car'){const k=cashDays(from,to),a=CASHP==='today'?ownerDay():null;
-  due='<section class="cs-info"><h2>Ижара ҳақи қандай қопланган</h2><p>Бу тушум эмас: олдинроқ тўланган пул ҳам бугунги кунни ёпади.</p><div class="cs-kv">'+(a?'<span>Кутилган<b>'+num(a.due)+'</b></span><span>Қопланган<b class="g">'+num(a.covered)+'</b></span><span>Бугунги қолдиқ<b class="'+(a.left?'r':'g')+'">'+num(a.left)+'</b></span><span>Аввалги қарз<b class="'+(a.oldAll?'r':'g')+'">'+num(a.oldAll)+'</b></span><span>Олдиндан тўлов<b>'+num(a.prepaid)+'</b></span>':'')+'<span>Тўлиқ тўланган кун<b class="g">'+k.paid+'</b></span><span>Қисман тўланган кун<b class="y">'+k.part+'</b></span><span>Тўланмаган кун<b class="r">'+k.due+'</b></span></div></section>'}
+  due='<section class="cs-info"><h2>Ижара ҳақи қандай қопланган</h2><p>Бу тушум эмас: олдинроқ тўланган пул ҳам бугунги кунни ёпади.</p><div class="cs-kv">'+(a?'<span>Кутилган<b>'+num(a.due)+'</b></span><span>Қопланган<b class="g">'+num(a.covered)+'</b></span><span>Бугунги қолдиқ<b class="'+(a.left?'r':'g')+'">'+num(a.left)+'</b></span><span>Аввалги қарз<b class="'+(a.oldAll?'r':'g')+'">'+num(a.oldAll)+'</b></span><span>Аввалги тўловлардан қопланди<b>'+num(a.pre)+'</b></span><span>Кейинги кунларга аванс<b>'+num(a.prepaid)+'</b></span>':'')+'<span>Тўлиқ тўланган кун<b class="g">'+k.paid+'</b></span><span>Қисман тўланган кун<b class="y">'+k.part+'</b></span><span>Тўланмаган кун<b class="r">'+k.due+'</b></span></div></section>'}
  return '<div class="ow cs">'+(classic?'<h1>Тушум</h1>':oHead('Тушум'))+
  '<div class="cs-chips">'+Object.entries(CASHPS).map(([k,t])=>chip('cashp',k,t,k===CASHP)).join('')+'</div>'+
  (CASHP==='date'?'<div class="cs-dates"><label>Сана<input type="date" data-f="cashd" max="'+today+'" value="'+esc(from)+'"></label></div>':CASHP==='range'?'<div class="cs-dates"><label>Санадан<input type="date" data-f="cash1" max="'+today+'" value="'+esc(from)+'"></label><label>Санагача<input type="date" data-f="cash2" max="'+today+'" value="'+esc(to)+'"></label></div>':'')+
@@ -1582,9 +1585,9 @@ function ownerPayments(){
   const rate=rdaily(x.r),days=rate>0?x.old/rate:0;
   const tier=days>10?'critical':days>5?'high':days>2?'medium':'low';
   const r=x.r,v=D.vehicles[r.vehicle],name=D.drivers[r.driver]?.name||r.tenant||'—';
-  return oBtn(document.documentElement.classList.contains('ro')?'data-vopen="'+esc(r.vehicle)+'"':'data-goform="vehicles:carpay:'+esc(r.id)+'"', '<span class="ow-row">'+vImg(r.vehicle,'nh-car')+'<span><strong>'+esc(v.name||'Авто')+'</strong>'+esc(v.plate||'')+'<br>'+esc(name)+'</span><b class="ow-'+x.state+'">'+x.label+'</b></span><span class="ow-cash">Тушди '+num(x.paid)+'<b>Қолдиқ '+num(x.left)+'</b></span>'+(x.old?'<span class="ow-old">Аввалги қарз '+num(x.old)+' сўм'+(days?' · ≈ '+(days<0.1?'&lt;0,1':days.toFixed(1).replace('.',','))+' кунлик':'')+'</span>':''),'ow-item'+(x.old?' risk-'+tier:''))+owCall(x)
+  return oBtn(document.documentElement.classList.contains('ro')?'data-vopen="'+esc(r.vehicle)+'"':'data-goform="vehicles:carpay:'+esc(r.id)+'"', '<span class="ow-row">'+vImg(r.vehicle,'nh-car')+'<span><strong>'+esc(v.name||'Авто')+'</strong>'+esc(v.plate||'')+'<br>'+esc(name)+'</span><b class="ow-'+x.state+'">'+x.label+'</b></span><span class="ow-cash">Тушди '+num(x.paid)+'<b>Қолдиқ '+num(x.left)+'</b></span>'+(x.pre||x.adv?'<span class="ow-pre">'+[x.pre?'Аввалги тўловдан қопланди '+num(x.pre)+' сўм':'',x.adv?'кейинги кунларга аванс '+num(x.adv)+' сўм':''].filter(Boolean).join(' · ')+'</span>':'')+(x.old?'<span class="ow-old">Аввалги қарз '+num(x.old)+' сўм'+(days?' · ≈ '+(days<0.1?'&lt;0,1':days.toFixed(1).replace('.',','))+' кунлик':'')+'</span>':''),'ow-item'+(x.old?' risk-'+tier:''))+owCall(x)
  };
- return '<div class="ow">'+oHead('Тўловлар')+ownerTotal(a)+'<div class="ow-actions">'+oBtn('data-ledger="1"','Барча операциялар ›')+oBtn('data-goform="money:in"','＋ Кирим','ow-main')+'</div><div class="ow-tabs">'+Object.entries(filters).map(([k,t])=>oBtn('data-owner-day="'+k+'" aria-pressed="'+(k===ownerFilter)+'"',t)).join('')+'</div><h2>Кунлик ижара · '+rows.length+'</h2>'+ (rows.map(item).join('')||empty('Бу гуруҳда ижара йўқ.'))+(closed?'<h2>Ижараси ёпилган, қарзи қолган · '+a.closed.length+'</h2>'+closed:'')+'</div>'
+ return '<div class="ow">'+oHead('Тўловлар')+ownerTotal(a)+'<div class="ow-actions">'+oBtn('data-ledger="1"','Барча операциялар ›')+oBtn('data-goform="money:in"','＋ Кирим','ow-main')+'</div><div class="ow-tabs">'+Object.entries(filters).map(([k,t])=>oBtn('data-owner-day="'+k+'" aria-pressed="'+(k===ownerFilter)+'"',t)).join('')+'</div><h2>'+(ownerFilter==='old'?'Ҳозирги ижаралар · '+rows.length+' · '+num(a.old)+' сўм':'Кунлик ижара · '+rows.length)+'</h2>'+ (rows.map(item).join('')||empty('Бу гуруҳда ижара йўқ.'))+(closed?'<h2>Ижараси ёпилган, қарзи қолган · '+a.closed.length+' · '+num(a.oldClosed)+' сўм</h2>'+closed:'')+'</div>'
 }
 // v287: тўламаганлар ёнида тез алоқа: 📞 қўнғироқ ва Telegram (телефон рақами бўлса)
 function owPhone(r){const d=D.drivers[r.driver]||{};let p=String(d.phone||r.phone||'').replace(/[^\d]/g,'');if(p.length===9)p='998'+p;return p.length>=11?p:''}
@@ -4565,10 +4568,10 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v296"></script>
+<script src="notif.js?v297"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v296"></script>
-<script src="r/rp-react.js?v296"></script>
+<script src="nav.js?v297"></script>
+<script src="r/rp-react.js?v297"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
