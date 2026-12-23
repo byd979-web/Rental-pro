@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v301"></script>
+<script src="backend.js?v302"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1109,7 +1109,7 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
+</style><style>/* v302 */html[data-pg="drivers-one"] #app{touch-action:pan-y pinch-zoom;position:relative}html.ds-on{overflow-x:hidden}html.ds-on #app{overflow:visible;will-change:transform}.ds-pane{position:absolute;pointer-events:none}#app .ds-pane>:first-child{margin-top:0!important}</style><style>/* v301 */#app .apt-ok{background:#15803d!important;border-color:#15803d!important;color:#fff!important;font-weight:800;min-height:44px}#app .apt-big{width:100%;min-height:52px;font-size:17px;margin:0 0 8px}.apt-m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.apt-m small{display:block}.apt-m>b{flex:none;text-align:right}.apt-pay p small{display:block}.apt-pay{margin-bottom:12px}.apt-pay:has(option[value=USD]:checked) .apt-rt{display:none}.hd-ap{border-top:1px solid var(--line);padding-bottom:8px}html.ow-on #app .hd-ap .hd-i{border-top:0!important}#app .hd-ap .apt-ok,#app .nh-ok{width:100%;margin:2px 0 4px}
 /* v300 */.apt-usd{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:-4px 0 10px}
 /* v298 кунлик плитка */
 .hd{touch-action:pan-y;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 8px 8px;margin:0 0 10px}
@@ -3243,6 +3243,71 @@ function drivers(){
  const L=drvLF();
  return `<h1>Ҳайдовчилар</h1>${search()}${drvBar()}${driverCards(L)}${driverActions()}<div class="two">${formR('drivers','Янги ҳайдовчи',DFX())}${card('Рўйхат ('+L.length+')',drvListScreen(L))}</div>`;
 }
+// v302: ҳайдовчи карточкаси очиқ турганда ёнга суриш: чапга — кейинги ҳайдовчи, ўнгга — олдингиси. Кейинги карточка бармоқ билан бирга кўриниб келади.
+// Тартиб эга карточкани очган рўйхатники (фильтр ва қидирув билан), бошқа жойдан очилса ҳамма ҳайдовчилар (drvSort). Фақат кўриниш, ҳисоб ўзгармайди.
+let DSO=null,dsT=null,dsEnd=null;
+const DSG=16; // икки карточка ораси, px
+function dsFrom(){ // карточка очилишидан олдин рўйхат тартибини эслаб қолади
+ if(dsel||vsel||sel||doc||actNew||asel)return null;
+ if(page==='drivers')return drvSort(drvLF()).map(x=>x.d.id);
+ if(page==='hs_drv')return [...new Set([...document.querySelectorAll('#app [data-dopen]')].map(b=>b.dataset.dopen))];
+ return null
+}
+function dsIds(){
+ if(!DSO||!DSO.includes(dsel))DSO=drvSort(list('drivers').filter(d=>!d.void)).map(x=>x.d.id);
+ return DSO.filter(id=>id===dsel||D.drivers[id]&&!D.drivers[id].void)
+}
+const dsNext=n=>{const L=dsIds(),i=L.indexOf(dsel);return i<0?'':L[i+n]||''};
+const dsOpen=()=>page==='drivers'&&!!dsel&&!!D.drivers[dsel]&&!vsel&&!doc&&!asel&&!actNew&&!edit;
+// Ёнга айланадиган жой (плиткалар қатори, календар жадвали) ва ёзилаётган форма устида суриш карточкани алмаштирмайди
+function dsSkip(t){
+ if(!t.closest||!t.closest('#app')||t.closest('input,textarea,select,iframe,canvas'))return true;
+ for(let e=t;e&&e.id!=='app';e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;
+ return [...document.querySelectorAll('#app form input,#app form textarea')].some(e=>e===document.activeElement||!/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type)&&e.value!==e.defaultValue)
+}
+// Қўшни карточканинг юқори қисми: ўша driver() чизади, React'сиз; тўлиғи бармоқ қўйиб юборилганда render() билан очилади
+function dsPane(id,n){
+ const app=$('#app'),was=dsel,R=window.RPR,box=document.createElement('div');let h='';
+ try{dsel=id;window.RPR=null;h=rpBuild(driver)}catch(e){console.error(e)}finally{dsel=was;window.RPR=R}
+ box.innerHTML=h;for(const e of [...box.children])if(!e.matches('.dhero,.dtop,.k1wrap'))e.remove();
+ box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ try{plateify(box);e3dDom(box)}catch(e){console.error(e)}
+ box.className='ds-pane';box.inert=true;box.setAttribute('aria-hidden','true');
+ const r=app.getBoundingClientRect();box.style.top=scrollY+'px';box.style.left=n*(r.width+DSG)+'px';box.style.width=r.width+'px';
+ app.append(box)
+}
+const dsMove=(x,ms)=>{const s=$('#app').style;s.transition=ms?'transform '+ms+'ms cubic-bezier(.22,.68,.18,1)':'none';s.transform=x?'translateX('+x+'px)':ms?'translateX(0)':'none'};
+function dsClear(){const a=$('#app');a.style.transition=a.style.transform='';a.querySelectorAll('.ds-pane').forEach(e=>e.remove());document.documentElement.classList.remove('ds-on')}
+function dsGo(id){ // орқага қайтиш ҳамма кўрилган ҳайдовчидан эмас, тўғри рўйхатга олиб боради (nav.js: navSame)
+ dsel=id;fix=armed='';dnEdit='';window.navSame=true;try{render()}finally{window.navSame=false}
+ dsClear();$('#app').classList.remove('pg-r','pg-l');scrollTo(0,0)
+}
+function dsSettle(id,x){
+ const done=()=>{if(dsEnd!==done)return;clearTimeout(tm);dsEnd=null;if(id&&dsOpen()&&D.drivers[id])dsGo(id);else dsClear()};
+ const ms=rpReduce()?0:200,tm=setTimeout(done,ms);dsEnd=done;if(ms)dsMove(x,ms)
+}
+document.addEventListener('touchstart',e=>{
+ if(dsT){dsT.off();dsT=null;dsClear();return} // иккинчи бармоқ: масштаб
+ if(e.touches.length!==1||!dsOpen()||picking())return;
+ const el=e.target,t=e.touches[0];if(t.clientX<20||document.querySelector('.zoomov')||dsSkip(el))return;
+ if(dsEnd)dsEnd(); // тез-тез сурилса аввалгиси дарров тугайди
+ const g=dsT={x:t.clientX,y:t.clientY,dx:0,dy:0,at:Date.now(),on:false,id:'',n:0,from:dsel};
+ const move=ev=>{
+  if(dsT!==g||ev.touches.length!==1)return;const p=ev.touches[0];g.dx=p.clientX-g.x;g.dy=p.clientY-g.y;
+  if(!g.on){if(Math.abs(g.dx)<10&&Math.abs(g.dy)<10)return;if(Math.abs(g.dx)<Math.abs(g.dy)*1.3){stop();dsT=null;return}g.on=true;document.documentElement.classList.add('ds-on')}
+  if(!dsOpen()||dsel!==g.from){stop();dsT=null;dsClear();return}
+  const n=g.dx<0?1:-1;if(n!==g.n||g.id&&!document.querySelector('.ds-pane')){g.n=n;g.id=dsNext(n);document.querySelectorAll('.ds-pane').forEach(b=>b.remove());if(g.id)dsPane(g.id,n)}
+  dsMove(g.id?g.dx:g.dx*.25,0)
+ };
+ const up=()=>{
+  stop();if(dsT!==g)return;dsT=null;if(!g.on)return;
+  const w=$('#app').getBoundingClientRect().width+DSG,a=Math.abs(g.dx),ok=g.id&&dsOpen()&&dsel===g.from&&(a>w*.25||a>35&&Date.now()-g.at<300);
+  dsSettle(ok?g.id:'',ok?-g.n*w:0)
+ };
+ // Тингловчилар бармоқ теккан элементда: саҳифа қайта чизилса ҳам ҳаракат йўқолмайди
+ const stop=g.off=()=>{el.removeEventListener('touchmove',move);el.removeEventListener('touchend',up);el.removeEventListener('touchcancel',up)};
+ el.addEventListener('touchmove',move,{passive:true});el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true});
+},{passive:true});
 function drvRents(d){return list('rentals').filter(r=>!r.void&&(r.driver===d.id||(!r.driver&&((d.passport&&norm(r.passport)===norm(d.passport))||norm(r.tenant)===norm(d.name)))))}
 function drvBal(d){const R=drvRents(d),ids=new Set(R.map(r=>r.id)),acc=R.reduce((a,r)=>a+(+rtotal(r)||0),0),paid=sum(ops().filter(o=>ids.has(o.rental)&&rentPayment(o))),nm=norm(d.name),
  Fi=list('fines').filter(x=>!x.void&&(x.driver===d.id||norm(fineWho(x))===nm)),fu=Fi.filter(x=>!x.paid).reduce((a,x)=>a+(+fineNow(x).pay||0),0),
@@ -4472,7 +4537,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.dblackoff){const di=b.dataset.dblackoff;if(armed!=='bl'+di){armed='bl'+di;return render()}armed='';const d=D.drivers[di];if(d){try{await save('drivers',di,{...d,black:{...(d.black||{}),on:false,off:today}});msg('Қора рўйхатдан чиқарилди',true)}catch{msg('Сақланмади. Қайта уриниб кўринг.')}}render();return}
   if(b.dataset.dnedit!=null){dnEdit=b.dataset.dnedit;OPEN.dnotes=true;const y=scrollY;render();scrollTo(0,y);return}
   if(b.dataset.dndel){const[di,ni]=b.dataset.dndel.split('|');if(armed!=='dn'+ni){armed='dn'+ni;return render()}armed='';const d=D.drivers[di];if(d){try{await save('drivers',di,{...d,ownerNotes:(d.ownerNotes||[]).filter(x=>x.id!==ni)});msg('Изоҳ ўчирилди',true)}catch{msg('Ўчмади. Қайта уриниб кўринг.')}}render();return}
- if(b.dataset.dopen){asel='';actNew=null;doc='';sel='';vsel='';edit=null;dsel=b.dataset.dopen;page='drivers';render();scrollTo(0,0);return}
+ if(b.dataset.dopen){DSO=dsFrom();asel='';actNew=null;doc='';sel='';vsel='';edit=null;dsel=b.dataset.dopen;page='drivers';render();scrollTo(0,0);return}
  if(b.dataset.goform){const[pg,k,pre]=b.dataset.goform.split(':');doc='';sel='';dsel='';vsel='';asel='';actNew=null;fix='';armed='';edit=null;q='';page=pg;render();const f=$(`form[data-k="${k}"]`);if(f){let d=f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(pre){const el=f.elements.rental||f.elements.vehicle;if(!classic&&(!el||![...el.options||[]].some(o=>o.value===pre))){f.closest('details').open=false;msg('Танланган ёзув топилмади.');return}if(el&&[...el.options||[]].some(o=>o.value===pre)){el.value=pre;el.dispatchEvent(new Event('change',{bubbles:true}))}}if(!rpReduce())f.classList.add('rp-fx-lift');f.scrollIntoView({block:'start'})}return}  if(b.dataset.newd){doc='';sel='';dsel='';edit=null;q='';page='drivers';render();const f=$('form[data-k="drivers"]');if(f){f.closest('details').open=true;f.scrollIntoView();f.elements.name?.focus()}return}
  if(b.dataset.logout){window.RP&&RP.logout();return}
  if(b.dataset.back){doc='';render();scrollTo(0,0);return}
@@ -4739,10 +4804,10 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v301"></script>
+<script src="notif.js?v302"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v301"></script>
-<script src="r/rp-react.js?v301"></script>
+<script src="nav.js?v302"></script>
+<script src="r/rp-react.js?v302"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
