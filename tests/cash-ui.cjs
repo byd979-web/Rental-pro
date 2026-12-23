@@ -49,34 +49,34 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  for(const w of [320,360,400]){await p.setViewportSize({width:w,height:844});await view('home',{mode:'all'});
   const m=await p.evaluate(()=>{const y=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2},b=document.querySelector('#bell'),t=document.querySelector('#app [data-thm]');return{d:Math.abs(y(b)-y(t)),gap:b.getBoundingClientRect().left-t.getBoundingClientRect().right,nav:[...document.querySelectorAll('#nav button span')].every(e=>e.getBoundingClientRect().height<20&&e.getBoundingClientRect().width<=e.parentElement.getBoundingClientRect().width)}});
   ok(m.d<=2&&m.gap>=0&&m.nav,w+' px: қўнғироқ қаторда, меню ёзуви бўлинмаган')}
- await p.setViewportSize({width:390,height:844});let h=await st();ok(/Шундан аввалги тўловлардан: 300.000 сўм/.test(h.txt)&&/Эртадан бошлаб кунларга аванс: 300.000 сўм/.test(h.txt),'қоплаш қайси пулдан экани ёзилган');
+ await p.setViewportSize({width:390,height:844});await click('.bh-mo summary');let h=await st();await click('.bh-mo summary');ok(/Шундан аввалги тўловлардан: 300.000 сўм/.test(h.txt)&&/Эртадан бошлаб кунларга аванс: 300.000 сўм/.test(h.txt),'қоплаш қайси пулдан экани ёзилган');
  // v298: кунлик плитка: сонлар, кунларни суриш, рўйхат, квартира
  await p.evaluate(()=>{const e=day(1);D.properties.p9={name:'Намуна хонадон'};D.contracts.k9={property:'p9',tenant:'Намуна Ижарачи',rent:400,start:calAdd(e,-59),day:+e.slice(8)};HDO=0});
  await view('home',{mode:'all'});
  const same=await p.evaluate(()=>{const a=ownerDay(),b=dayStat(today);return a.due===b.due&&a.left===b.left&&a.covered===b.got&&a.rows.length===b.cars.length&&b.need===b.n.paid+b.n.adv+b.n.late+b.n.part+b.n.none});ok(same,'плитка: бугунги сонлар ҳисоб билан бир хил');
  const all=await p.evaluate(()=>{const bad=[];for(let i=-30;i<=20;i++){const d=day(i),b=dayStat(d);for(const x of b.cars){const st=(rentDays(x.r).st[d]||'').split(' ')[0];if(st&&({paid:['paid','adv','late'],part:['part'],due:['none'],off:['rest'],pause:['rest']})[st].indexOf(x.k)<0)bad.push(d+x.r.id)}}return bad});assert.deepEqual(all,[]);ok(true,'51 кун: ҳолатлар календар билан бир хил');
- const swipe=(dx,dy=0,sel='#hd .hd-g')=>p.evaluate(([dx,dy,sel])=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+10,ev=(n,a,b)=>{const t=new Touch({identifier:1,target:el,clientX:a,clientY:b});el.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[t],changedTouches:[t]}))};ev('touchstart',x,y);ev('touchmove',x+dx/2,y+dy/2);ev('touchmove',x+dx,y+dy);ev('touchend',x+dx,y+dy);return{o:HDO,m:hmv(),t:document.querySelector('#hd').innerText.replace(/[\u00a0\u202f]/g,' ')}},[dx,dy,sel]);
- let w=await swipe(120);ok(w.o===-1&&w.m==='all'&&/Кеча/.test(w.t)&&/Тушди/.test(w.t)&&/600 000/.test(w.t),'ўнгга суриш: кеча, 600 000 сўм');
+ const swipe=(dx,dy=0,sel='#hd .hd-body')=>p.evaluate(([dx,dy,sel])=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+10,ev=(n,a,b)=>{const t=new Touch({identifier:1,target:el,clientX:a,clientY:b});el.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[t],changedTouches:[t]}))};ev('touchstart',x,y);ev('touchmove',x+dx/2,y+dy/2);ev('touchmove',x+dx,y+dy);ev('touchend',x+dx,y+dy);return{o:HDO,m:hmv(),t:document.querySelector('#hd').innerText.replace(/[\u00a0\u202f]/g,' ')}},[dx,dy,sel]);
+ let w=await swipe(120);ok(w.o===-1&&w.m==='all'&&/Кеча/.test(w.t)&&/Тушум/.test(w.t)&&/600 000/.test(w.t),'ўнгга суриш: кеча, 600 000 сўм');
  w=await swipe(120);ok(w.o===-2,'яна ўнгга: ундан олдинги кун');await p.waitForTimeout(400);
- await click('#hd .hd-day');ok(await p.evaluate(()=>HDO===0),'бугунга қайтиш');
- w=await swipe(-120);ok(w.o===1&&/Эртага/.test(w.t)&&/Кутилади/.test(w.t)&&/1\s*Квартира/.test(w.t),'чапга суриш: эртага, квартира тўлов куни кўринади');
+ await click('#hd [data-hd="0"]');ok(await p.evaluate(()=>HDO===0),'бугунга қайтиш');
+ w=await swipe(-120);ok(w.o===1&&/Эртага/.test(w.t)&&/Кутилади/.test(w.t)&&await p.locator('#app .bh-row[data-hopen="k9"]').count()===1,'чапга суриш: эртага, квартира тўлов куни кўринади');
  w=await swipe(20,150);ok(w.o===1,'пастга айлантириш кунни алмаштирмайди');await p.waitForTimeout(400);
- ok(/Намуна хонадон[\s\S]*\$ 400/.test((await p.locator('#hdl').innerText()).replace(/[\u00a0\u202f]/g,' ')),'квартира рўйхатда, нархи долларда');
- ok(await p.evaluate(()=>{const h=document.querySelector('#hd').getBoundingClientRect().height;return h<=250&&!/Аввалги қарз/.test(document.querySelector('#hdl').innerText)}),'плитка ихчам, рўйхатда эски қарз йўқ');
- await click('#hd [data-hopen="k9"]');ok(await p.evaluate(()=>page==='contracts'&&sel==='k9'),'квартира босилса ўша квартира очилади');await view('home',{mode:'all'});
- await p.evaluate(()=>{hdGo(-1,0)});await click('#hd [data-hdl="need"]');ok(await p.locator('#hdl .hd-i').count()===await p.evaluate(()=>dayStat(day(-1)).need),'сон босилса машиналар рўйхати очилади');
- await click('#hd .rp-total button');ok(await p.evaluate(()=>page==='cash'&&CASHD===day(-1)),'ўтган кун тушуми ўз санасида очилади');
+ ok(/Намуна хонадон[\s\S]*\$ 400/.test((await p.locator('#app .bh-row[data-hopen="k9"]').innerText()).replace(/[\u00a0\u202f]/g,' ')),'квартира рўйхатда, нархи долларда');
+ ok(await p.evaluate(()=>{const h=document.querySelector('#hd').getBoundingClientRect().height;return h<=250&&!/[Ққ]арз/.test(document.querySelector('#hd').innerText)}),'плитка ихчам, унда эски қарз йўқ');
+ await click('#app .bh-row[data-hopen="k9"]');ok(await p.evaluate(()=>page==='contracts'&&sel==='k9'),'квартира босилса ўша квартира очилади');await view('home',{mode:'all'});
+ await p.evaluate(()=>{hdGo(-1,0)});{let n=0;for(const k of['paid','none']){await view('home',{mode:'all'});await p.evaluate(()=>{hdGo(-1,0)});const shown=+await p.locator('#hd [data-bh="list:'+k+'"] b').innerText();await click('#hd [data-bh="list:'+k+'"]');const c=await p.locator('#app .bh-r').count();ok(c===shown&&await p.evaluate(()=>page==='hs_day'&&BHD.o===-1),'рўйхат '+k+': плиткадаги сон билан бир хил, '+c);n+=c}ok(n===await p.evaluate(()=>dayStat(day(-1)).need),'тўлади ва кутилмоқда бирга: ҳамма тўлаши керак бўлганлар');await view('home',{mode:'all'});await p.evaluate(()=>{hdGo(-1,0)})}
+ await click('#hd .sum');ok(await p.evaluate(()=>page==='cash'&&CASHD===day(-1)),'ўтган кун тушуми ўз санасида очилади');
  // v299: бошқа бўлимга ўтиб қайтса, плитка яна бугунда
- {const at=()=>p.evaluate(()=>[HDO,document.querySelector('#hd .hd-day b')?.textContent]),back=async(go,t)=>{await view('home',{mode:'all'});await p.evaluate(()=>hdGo(-2,-1));assert((await at())[0]===-2);await go();await p.waitForTimeout(80);const x=await at();ok(x[0]===0&&x[1]==='Бугун','плитка бугунга қайтди: '+t)};
+ {const at=()=>p.evaluate(()=>[HDO,document.querySelector('#hd [data-hd][aria-pressed=true]')?.textContent]),back=async(go,t)=>{await view('home',{mode:'all'});await p.evaluate(()=>hdGo(-2,-1));assert((await at())[0]===-2);await go();await p.waitForTimeout(80);const x=await at();ok(x[0]===0&&x[1]==='Бугун','плитка бугунга қайтди: '+t)};
  for(const m of['apt','car'])await back(async()=>{await click('[data-hmv="'+m+'"]');await click('[data-hmv="all"]')},m+' бўлимидан');
  await back(async()=>{await click('#nav [data-p="vehicles"], nav [data-p="vehicles"]');await p.evaluate(()=>history.back());await p.waitForTimeout(250)},'«Машиналар»дан орқага');
- await back(async()=>{await click('#hdl [data-vopen]');await p.evaluate(()=>{vsel='';page='home';render()})},'рўйхатдаги машинадан');
+ await back(async()=>{await click('#app .bh-ws [data-vopen], #app .bh-ls [data-vopen]');await p.evaluate(()=>{vsel='';page='home';render()})},'рўйхатдаги машинадан');
  await back(async()=>p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange'))),'илова қайта очилганда')}
  await p.evaluate(()=>{HDO=0;HDL='';CASHP='today';CASHD='';delete D.contracts.k9;delete D.properties.p9});
  // 1. Бош саҳифа карточкаси
  await view('home',{mode:'all'});let s=await st();const g=await total();
- ok(g.sum===1300000&&g.cars===3&&g.n===4&&/1.300.000/.test(s.txt)&&s.txt.includes('3 та машина · 4 та тўлов'),'карточка: 1 300 000 сўм, 3 та машина, 4 та тўлов');
- await click('.rp-total button');s=await st();ok(s.page==='cash'&&s.CASHP==='today'&&s.CASHG==='car','карточкадан тушум саҳифаси очилди');
+ ok(g.sum===1300000&&g.cars===3&&g.n===4&&/1.300.000/.test(s.txt),'карточка: 1 300 000 сўм, 3 та машина, 4 та тўлов');
+ await click('#hd .sum');s=await st();ok(s.txt.includes('3 та машина · 4 та тўлов')&&s.page==='cash'&&s.CASHP==='today'&&s.CASHG==='car','карточкадан тушум саҳифаси очилди');
  ok(await p.locator('.cs-row').count()===3&&!s.txt.includes('Chevrolet'),'3 та қатор, кеча тўлаган машина йўқ');
  await click('.cs-row [data-cash-open]');ok(await p.locator('.cs-op').count()===2,'сумма босилса операциялар очилади');
  await click('.cs-op [data-rcpt]');await p.locator('#rcv img').waitFor();ok(true,'асл чек очилди');await click('#rcv [data-rcx]');
@@ -141,17 +141,17 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await view('home',{mode:'all'});await p.evaluate(()=>ncOpen());for(const k of ['tom','d30','week','late','now','all']){await click('.nc-panel [data-nc-period="'+k+'"]');ok(await p.evaluate(k=>page==='control'&&ncPeriod===k&&document.querySelectorAll('.nc-row').length>0,k),'назорат фильтри '+k)}
  await p.selectOption('[data-f="nccat"]','ins');ok(await p.locator('.nc-row').count()===1,'тур фильтри: фақат суғурта');await click('.nc-row');ok(await p.evaluate(()=>vsel==='c0'),'эслатма ўз машинасига олиб борди');
  // 8. Ўлчамлар
- for(const width of [320,360,390,430]){await p.setViewportSize({width,height:844});for(const theme of ['light','dark'])for(const pg of ['home','home-car','cash','investors','control','money']){
+ for(const width of [320,360,390,430]){await p.setViewportSize({width,height:844});for(const theme of ['light','dark'])for(const pg of ['home','hs_day','hs_add','home-car','cash','investors','control','money']){
   await view(pg.split('-')[0],{theme,mode:pg==='home-car'?'car':'all'});await p.waitForTimeout(20);if(pg==='cash')await p.evaluate(()=>{CASHP='today';CASHG='car';CASHV='cars';CASHO='v:c0';render()});if(pg==='control')await p.evaluate(()=>{ncCat=ncPeriod=ncScope='all';render()});
   const bad=await p.evaluate(()=>{const out=[];if(document.documentElement.scrollWidth>innerWidth+1)out.push('кенглик '+document.documentElement.scrollWidth);
    const lum=c=>{const a=c.match(/[\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
-   for(const b of document.querySelectorAll('.rp-total button,#hd button:not(:disabled),#hdl button,.cs-due button,.cs button,.inv-arc button,.inv-arc select,.nc-panel button,.nc-panel select,.nh-ts button')){const r=b.getBoundingClientRect();if(!r.width)continue;if(r.height<43.5||r.width<43.5)out.push('кичик '+Math.round(r.width)+'x'+Math.round(r.height)+' '+b.innerText.slice(0,30));if(b.scrollWidth>b.clientWidth+2&&b.tagName!=='SELECT')out.push('сиғмаган '+b.innerText.slice(0,30));
+   for(const b of document.querySelectorAll('.rp-total button,#hd button,.bh-rc,.bh-row,.bh-w button,.bh-in,.bh-r button,.bh-ad,.bh-sg button,.cs-due button,.cs button,.inv-arc button,.inv-arc select,.nc-panel button,.nc-panel select,.nh-ts button')){const r=b.getBoundingClientRect();if(!r.width)continue;if(r.height<43.5||r.width<43.5)out.push('кичик '+Math.round(r.width)+'x'+Math.round(r.height)+' '+b.innerText.slice(0,30));if(b.scrollWidth>b.clientWidth+2&&b.tagName!=='SELECT')out.push('сиғмаган '+b.innerText.slice(0,30));
     let e=b,bg='';while(e&&!bg){const s=getComputedStyle(e);if(s.backgroundImage!=='none')break;if(!/rgba\(.*, 0\)|transparent/.test(s.backgroundColor))bg=s.backgroundColor;e=e.parentElement}if(bg&&!/color|rgba/.test(bg)){const x=lum(getComputedStyle(b).color),y=lum(bg),k=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(k<4.5)out.push('хира '+k.toFixed(1)+' '+b.innerText.slice(0,30))}}
    return out});
   assert.deepEqual(bad,[],pg+' '+theme+' '+width);
   if(SHOTS&&await p.evaluate(()=>{document.querySelector('#flt')?.classList.remove('on');return true})&&(width===390||width===320&&pg==='cash')){fs.mkdirSync(SHOTS,{recursive:true});await p.waitForTimeout(150);await p.screenshot({path:path.join(SHOTS,pg+'-'+theme+'-'+width+'.png'),fullPage:false});if(pg==='investors'){await p.evaluate(()=>document.querySelector('.inv-k')?.scrollIntoView());await p.screenshot({path:path.join(SHOTS,'investor-hisob-'+theme+'.png')});await p.evaluate(()=>{INVT='all';render();document.querySelector('.inv-arc').scrollIntoView()});await p.screenshot({path:path.join(SHOTS,'investor-cheklar-'+theme+'.png')})}}
  }}
- ok(true,'6 саҳифа, 4 кенглик, 2 режим: сиғади, тугмалар 44px, ёзув ўқилади');
+ ok(true,'8 саҳифа, 4 кенглик, 2 режим: сиғади, тугмалар 44px, ёзув ўқилади');
  assert.deepEqual(errors,[]);console.log('\n✅ Тушум экранлари: ҳаммаси жойида');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

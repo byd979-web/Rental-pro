@@ -107,8 +107,8 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  if(SHOTS){await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/oylar.png'})}
  await click('.apt-big');await p.locator('[data-aptpay=""]').click();ok(!await p.locator(A).count(),'«Бекор қилиш» формани ёпади');
  await click('.apt-big');await view('home',{mode:'all'});await p.evaluate(()=>{page='contracts';sel='k1';render()});ok(!await p.locator(A).count(),'бошқа саҳифадан қайтганда форма ёпиқ');
- await p.evaluate(()=>{HDO=0;page='home';sel='';localStorage.setItem('rp-hmv','all');render();const e=today;D.contracts.k1.day=+e.slice(8);render()});ok(await p.locator('#hdl .hd-ap .apt-ok').count()===1,'кунлик рўйхатда «Тўланди» бор');
- if(SHOTS){await p.locator('#hdl').scrollIntoViewIfNeeded();await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/kun.png'})}
+ await p.evaluate(()=>{HDO=0;page='home';sel='';localStorage.setItem('rp-hmv','all');render();const e=today;D.contracts.k1.day=+e.slice(8);render()});await click('#hd [data-bh="list:none"]');ok(await p.locator('.bh-d .hd-ap .apt-ok').count()===1,'кунлик рўйхатда «Тўланди» бор');
+ if(SHOTS){await p.locator('.bh-d .hd-ap').scrollIntoViewIfNeeded();await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/kun.png'})}
  for(const w of[320,390,430])for(const pg of['home','contracts','money','properties']){await p.setViewportSize({width:w,height:844});await view(pg,{mode:'apt'});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+' px '+pg+': сиғади')}
  assert.deepEqual(errors,[]);console.log('\n✅ Квартиралар долларда: ҳаммаси жойида');
  }finally{await browser.close()}
