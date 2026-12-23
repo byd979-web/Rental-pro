@@ -77,6 +77,25 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await click('#hd [data-hd="0"]');ok((await at()).HDO===0,'«Бугун»');
  // 6. Кўз: сумма яширилади, ёзув ўзгармайди
  await click('[data-bh="eye"]');ok(!/\d/.test(await txt('#hd .sum b'))&&!/\d/.test(await txt('.bh-ls .bh-row em')),'суммалар яширилди');await click('[data-bh="eye"]');ok(/\d/.test(await txt('#hd .sum b')),'қайта кўринди');
+ // 6б. v309: квартира тўлов куни шу кун блокида, долларда, сўмга қўшилмайди
+ {const n0=+(await txt('#hd [data-bh="list:none"] b')),p0=+(await txt('#hd [data-bh="list:paid"] b')),sum0=await txt('#hd .sum b');
+ ok(await p.locator('.bh-ap').count()===0,'тўлов куни бўлмаса квартира қатори йўқ, эски қарз ҳам блокда эмас');
+ const apt=(id,x)=>p.evaluate(([id,x])=>{D.properties['p_'+id]={name:'Хонадон '+id};D.contracts[id]={property:'p_'+id,tenant:'Намуна '+id,rent:200,start:day(0),day:+today.slice(8),...x};render()},[id,x||{}]);
+ await apt('a1');ok(/Хонадон a1[\s\S]*бугун тўлов куни[\s\S]*\$ ?200/.test(await txt('.bh-ap'))&&+(await txt('#hd [data-bh="list:none"] b'))===n0+1,'бугун тўлов куни: квартира блокда ва кутилаётганлар сонида');
+ ok(await txt('#hd .sum b')===sum0&&await txt('#hd .pr b')===r.pct+'%','сўмдаги тушум ва фоиз ўзгармади');
+ ok(await p.evaluate(()=>document.querySelector('#hd .bh-h').offsetHeight<=250&&document.documentElement.scrollWidth<=innerWidth),'блок 250px дан ошмади');
+ for(const w of[320,360]){await p.setViewportSize({width:w,height:780});ok(await p.evaluate(()=>{const b=document.querySelector('.bh-ap .ok').getBoundingClientRect(),h=document.querySelector('.bh-h').getBoundingClientRect(),n=document.querySelector('.bh-ap .n span');return b.right<=h.right-8&&n.offsetWidth>70&&document.documentElement.scrollWidth<=innerWidth}),'квартира қатори '+w+'px га сиғди')}await p.setViewportSize({width:390,height:844});
+ ok(await p.evaluate(()=>ncItems().some(x=>x.key==='rent:a1'&&x.n===0&&x.period==='now')),'қўнғироқчада бугунги эслатма');
+ await click('#hd [data-bh="list:none"]');ok(await p.locator('.hd-ap').count()===1&&/Квартирадан қолган[\s\S]*\$ ?200/.test(await txt('.bh-d'))&&+(await txt('.bh-d [aria-pressed=true]')).match(/\d+/)[0]===n0+1,'рўйхатда ҳам бор, сони бир хил');await click('.bh-d [data-p="home"]');
+ await click('.bh-ap .ok');ok(await p.evaluate(()=>page==='contracts'&&sel==='a1'&&document.querySelector('form.apt-pay').elements.amount.value==='200'),'«Тўланди» тўлов формасини очди');await home();
+ await click('.bh-ap .n');ok((await at()).sel==='a1','номи квартирани очди');await home();
+ await p.evaluate(()=>{D.ops.q1={kind:'in',type:'Ижара',contract:'a1',date:today,amount:600000,usd:50,usdRate:12000};render()});ok(/қолдиқ/.test(await txt('.bh-ap'))&&/\$ ?150/.test(await txt('.bh-ap strong')),'қисман: қолгани $150');
+ await p.evaluate(()=>{D.ops.q2={kind:'in',type:'Ижара',contract:'a1',date:today,amount:1800000,usd:150,usdRate:12000};render()});ok(/✓ тўлади/.test(await txt('.bh-ap'))&&await p.locator('.bh-ap .ok').count()===0&&+(await txt('#hd [data-bh="list:paid"] b'))===p0+1&&+(await txt('#hd [data-bh="list:none"] b'))===n0,'тўлагач «Тўлади» сонига ўтди');
+ ok(await p.evaluate(()=>!ncItems().some(x=>x.key==='rent:a1'&&x.n===0)),'тўлагач эслатма кетди');
+ await apt('a2',{start:await p.evaluate(()=>day(-1)),day:await p.evaluate(()=>+day(-1).slice(8))});ok(!/a2/.test(await txt('.bh-ap')),'кечаги тўланмаган квартира бугунги блокда эмас');
+ await click('#hd [data-hd="-1"]');ok(/Хонадон a2[\s\S]*тўламади/.test(await txt('.bh-ap')),'«Кеча»да кўринади');await click('#hd [data-hd="0"]');ok(/Квартира қарзи/.test(await txt('.bh-ls')),'муаммоларда қарзи билан');
+ await apt('a3');ok(/2 та квартира[\s\S]*1 таси бугун тўлайди[\s\S]*\$ ?200/.test(await txt('.bh-ap')),'бир нечта квартира битта қаторда');await click('.bh-ap .n');ok((await at()).page==='hs_day','рўйхати очилади');
+ await p.evaluate(()=>{for(const k of['a1','a2','a3'])delete D.contracts[k];delete D.ops.q1;delete D.ops.q2});await home()}
  // 7. Муаммолар
  const t=await txt('.bh-ls');ok(/Қарздорлик/.test(t)===r.old>0&&/Квартира қарзи[\s\S]*\$/.test(t)&&/Суғурта/.test(t)&&/Техкўрик/.test(t),'қарз, квартира қарзи ($), суғурта ва техкўрик кўринади');
  await p.evaluate(()=>{D.vehicles.c2.insuranceUntil=day(9);D.fines.f1={vehicle:'c1',amount:400000,date:day(-2),decisionDate:day(-2)};render()});ok(/Жарима/.test(await txt('.bh-ls')),'жарима кўринади');
