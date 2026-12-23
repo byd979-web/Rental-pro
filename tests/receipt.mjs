@@ -44,7 +44,7 @@ function q(t) {
     eq(k, v) { f.push((r) => String(r[k]) === String(v)); return b; }, in(k, v) { f.push((r) => v.includes(r[k])); return b; }, gte(k, v) { f.push((r) => r[k] >= v); return b; },
     contains(k, v) { f.push((r) => Object.entries(v).every(([a, c]) => r[k]?.[a] === c)); return b; },
     insert(v) { mode = 'insert'; val = v; return b; }, update(v) { mode = 'update'; val = v; return b; },
-    upsert(x) { const i = (T[t] ||= []).findIndex((y) => t === 'rp_config' ? y.key === x.key : y.id === x.id && y.coll === x.coll); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push(x); return Promise.resolve({ error: null }); },
+    upsert(xs) { for (const x of [].concat(xs)) { const i = (T[t] ||= []).findIndex((y) => t === 'rp_config' ? y.key === x.key : y.id === x.id && y.coll === x.coll); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push(x); } return Promise.resolve({ error: null }); },
     single: one, maybeSingle: one, then: (a, c) => Promise.resolve(run()).then(a, c),
   };
   return b;
@@ -112,6 +112,25 @@ s = await send('D', hamkor());
 const got = /Қарзингиз: ([\d\s]+) сўм/.exec(toDrv(s))?.[1].trim().replace(/\s/g, ' ');
 ok(bal && bal === got && bal === '920 000', `қарз «Баланс» билан бир хил: ${bal} = ${got}`);
 ok(/жарима: 220 000/.test(toDrv(s)) && /Яна тўлашингиз керак: 620 000/.test(toDrv(s)), 'жарима алоҳида кўрсатилди, яна 620 000');
+
+// v303: жаримани ким тўлади. Ҳайдовчи ўзи тўласа қарз йўқ, биз тўласак тўланган сумма қарз; қайтарган пули ижарага кирмайди
+const fdoc = (id, x) => doc('fines', id, { vehicle: 'v1', driver: 'd1', date: iso(2), amount: 220000, paid: true, paidDate: iso(1), paidAmount: 110000, ...x });
+const balOf = async () => { const t = (await post({ message: { message_id: mid++, from: { id: +DRV }, chat: { id: +DRV, type: 'private' }, text: '💰 Баланс' } }, hook2)).map((x) => x.text || '').join('\n'); return { t, v: /Қарзингиз: ([\d\s]+) сўм/.exec(t)?.[1].replace(/\D/g, '') }; };
+const botDebt = async (id) => { const { driverDebt, loadUser, targetsFor } = globalThis.__p, uid = T.rp_docs[0].user_id, u = await loadUser(uid), row = targetsFor(u, iso(0), null).find((x) => x.id === 'r1'); return driverDebt(u, iso(0), ['901112233'], row); };
+reset(); fdoc('f1', { payer: 'driver' });
+let b1 = await balOf(); ok(b1.v === '500000' && !/жарима/.test(b1.t) && (await botDebt()).debt === 500000, 'ҳайдовчи ўзи тўлаган жарима қарз эмас');
+reset(); fdoc('f1', { payer: 'owner' });
+b1 = await balOf(); ok(b1.v === '610000' && /Сиз учун тўланган жарима: 110\s000/.test(b1.t) && (await botDebt()).debt === 610000, 'биз тўлаган жарима: тўланган 110 000 қарз, иккала ботда бир хил');
+s = await send('F1', hamkor({ sum: '110 000' }));
+ok(btns(toOwn(s)).some((x) => x.startsWith('rc:fine:')) && /Жарима пули/.test(toOwn(s).caption), 'чек келганда «Жарима пули» тугмаси бор');
+await press('rc:fine:' + last().id);
+ok(ops().length === 1 && ops()[0].data.fine === 'f1' && !ops()[0].data.rental && ops()[0].data.amount === 110000 && (await botDebt()).debt === 500000 && (await balOf()).v === '500000', '«Жарима пули»: жарима қарзи ёпилди, ижарага ёзилмади');
+await press('rc:fine:' + last().id); ok(ops().length === 1, 'икки марта босилса ҳам битта ёзув');
+reset(); fdoc('f1', { payer: 'owner' }); await send('F2', hamkor()); await press('rc:fine:' + last().id);
+ok(ops().length === 2 && ops().find((o) => o.data.fine)?.data.amount === 110000 && ops().find((o) => o.data.rental === 'r1')?.data.amount === 190000, 'ортиқча пул ижарага ёзилади: 110 000 + 190 000');
+reset(); fdoc('f1', { payer: 'owner' }); await send('F3', hamkor({ sum: '110 000' })); doc('ops', 'fineb_f1_0', { kind: 'in', type: 'Жарима қайтими', vehicle: 'v1', fine: 'f1', amount: 110000, date: iso(0) });
+await press('rc:ok:' + last().id); ok(ops().length === 1, 'иловада ёзилган жарима пули чекдан иккинчи марта ёзилмайди');
+reset(); fdoc('f1', { paid: true }); ok(!btns(toOwn(await send('F4', hamkor()))).some((x) => x.startsWith('rc:fine:')) && (await botDebt()).debt === 500000, 'эски, белгиланмаган тўланган жарима аввалгидек қарз эмас');
 
 // ---- 3) эски чек қайта юборилди
 reset(); await send('E', hamkor({ clock: '17:40' })); await press('rc:ok:' + last().id);

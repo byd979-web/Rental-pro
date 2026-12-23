@@ -185,6 +185,11 @@ export function makeCalc(D: Data, today: string) {
       pct = day <= 15 ? 50 : day <= 30 ? 70 : 100;
     return { pay: Math.round((base * pct) / 100) };
   };
+  // v303: биз тўлаб берган жарима учун ҳайдовчи қарзи (иловадаги fineOwe билан бир хил)
+  const fineOwe = (x: Doc) =>
+    x.void || !x.paid || x.payer !== 'owner'
+      ? 0
+      : Math.max(0, (+x.paidAmount || 0) - ops().filter((o) => o.fine === x.id && o.kind === 'in' && o.type !== 'Депозит').reduce((n, o) => n + (+o.amount || 0), 0));
   const active = (c: Doc) => c.start <= today && (!c.end || c.end >= today);
 
   // Депозит (залог) ҳисоби
@@ -194,9 +199,9 @@ export function makeCalc(D: Data, today: string) {
       st = ch && ch.from < r.from ? ch.from : r.from;
     const debt = CR.reduce((a, x) => a + rdebt(x), 0),
       Fi = list('fines').filter(
-        (x) => !x.void && !x.paid && x.vehicle === r.vehicle && x.date >= st && x.date <= (r.end || today),
+        (x) => !x.void && (!x.paid || fineOwe(x) > 0) && x.vehicle === r.vehicle && x.date >= st && x.date <= (r.end || today),
       ),
-      fu = Fi.reduce((a, x) => a + (+fineNow(x).pay || 0), 0),
+      fu = Fi.reduce((a, x) => a + (x.paid ? fineOwe(x) : +fineNow(x).pay || 0), 0),
       dmg = list('acts')
         .filter((a) => !a.void && a.rental === r.id && a.type === 'in')
         .reduce((a, x) => a + (+x.damageSum || 0), 0);

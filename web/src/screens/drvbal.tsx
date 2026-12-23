@@ -4,8 +4,8 @@ import { Mini, type MiniD } from './mini';
 import type { ReactNode } from 'react';
 
 type M = { s: string; u: string };
-type Fi = { a: string; b: string; paid: boolean; amt: string };
-type Bal = { neg: boolean; abs: string; days?: string; acc: M; paid: M; fiN: number; fu: string; dep: string; fis: Fi[] };
+type Fi = { a: string; b: string; paid: boolean; st: string; amt: string };
+type Bal = { neg: boolean; abs: string; days?: string; acc: M; paid: M; fiN: number; fu: string; fo: string; dep: string; fis: Fi[] };
 type Sc = { sc: number; stars: number; cls: string; payB: string; pPay: number; fineB: string; pFine: number; dmgB: string; pDmg: number; days: number };
 
 function Money({ m }: { m: M }) {
@@ -50,13 +50,19 @@ export function DrvBal(props: Record<string, unknown>) {
       <Row a="Ижара ҳисобланди" b="" c={<Money m={b.acc} />} />
       <Row a="Тўлади" b="" c={<Money m={b.paid} />} />
       <Row a="Тўланмаган штрафлар" b={b.fiN + ' та штраф'} c={b.fu ? <span className="r">{b.fu + ' сўм'}</span> : 'йўқ'} />
+      {b.fo ? <Row a="Жарима учун қарзи" b="биз тўлаб берганмиз, ижара қарзидан алоҳида" c={<span className="r">{b.fo + ' сўм'}</span>} /> : null}
       <Row a="Депозит (бизда турибди)" b="қайтарилади ёки қарзга ўтказилади" c={b.dep ? b.dep : 'йўқ'} />
       {b.fis.length ? (
         <details className="morea">
           <summary>Штрафлар рўйхати</summary>
           {b.fis.map((x, i) => (
-            <Row key={i} a={x.a} b={x.b} c={<span className={x.paid ? 'g' : 'r'}>{x.amt}</span>} d={x.paid ? 'тўланган' : 'тўланмаган'} />
+            <Row key={i} a={x.a} b={x.b} c={<span className={x.paid ? 'g' : 'r'}>{x.amt}</span>} d={x.st} />
           ))}
+          <p>
+            <button type="button" data-p="fines">
+              Жарималар бўлими ›
+            </button>
+          </p>
         </details>
       ) : null}
     </section>

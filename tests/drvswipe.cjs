@@ -1,4 +1,4 @@
-// v302: ҳайдовчи карточкаси очиқ турганда ёнга суриш. Ҳақиқий бармоқ ҳаракати (CDP), ўйлаб топилган маълумот. Ишга тушириш: node tests/drvswipe.cjs
+// v304: ҳайдовчи карточкаси очиқ турганда ёнга суриш. Ҳақиқий бармоқ ҳаракати (CDP), ўйлаб топилган маълумот. Ишга тушириш: node tests/drvswipe.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'',DATA=require('./fixture.js');
