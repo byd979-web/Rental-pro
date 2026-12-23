@@ -90,7 +90,7 @@ const pick = (s, re) => { const m = nums(s).match(re); return m ? +m[1].replace(
 // 1) Ҳайдовчи «💰 Баланс»
 const hook2 = await load('rp-hook2'); let bad = [];
 for (const [i, r] of R.entries()) {
-  const t = (await job(hook2, { job: 'balance', user_id: 'u1', phone9: '90' + (1000000 + i) })).text, want = bal(r) + (r.driver === FINE.driver ? FINE.amount : 0);
+  const t = (await job(hook2, { job: 'balance', user_id: 'u1', phone9: '90' + (1000000 + i) })).text, want = bal(r) + (r.driver === FINE.driver ? FINE.amount / 2 : 0 /* 2-кун: 50% (эга 23.12 да танлади) */);
   const got = pick(t, /Қарзингиз: ([\d ]+) сўм/) - pick(t, /олдиндан тўланган: ([\d ]+) сўм/);
   if (got !== want || pick(t, /Тўладингиз: ([\d ]+) сўм/) !== paid(r)) bad.push(`${r.id}: ${got} ≠ ${want}`);
 }

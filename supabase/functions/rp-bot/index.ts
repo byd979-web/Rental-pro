@@ -699,6 +699,8 @@ function targetsFor(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
   return out;
 }
 // v303: биз тўлаб берган жарима бўйича ҳайдовчининг қолган қарзи (илова ва rp-hook2 билан бир хил)
+// Эга танлади (23.12): тўланмаган жарима қарзда ҳозир тўланадиган чегирмали сумма билан туради (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, кейин 100%
+const finePay = (f: Doc, T: string) => { const r = Math.round((Date.parse(T) - Date.parse(f.date || T)) / 864e5), day = (r > 0 ? r : 0) + 1; return Math.round(Math.round(+f.amount || 0) * (day <= 15 ? 50 : day <= 30 ? 70 : 100) / 100); };
 const fineOwe = (f: Doc, ops: Doc[]) => !f.paid || f.payer !== "owner" ? 0 : Math.max(0, (+f.paidAmount || 0) - ops.filter((o) => !o.void && o.fine === f.id && o.kind === "in" && o.type !== "Депозит").reduce((a, o) => a + (+o.amount || 0), 0));
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
 // Ҳайдовчининг умумий ҳисоби: ҳамма ижараси + тўланмаган жарималар − тўловлари. rp-hook2 даги «💰 Баланс» билан айнан бир хил (тест солиштиради).
@@ -716,7 +718,7 @@ function driverDebt(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
   // owed: биз тўлаб берган жарималар, эскисидан бошлаб
   const owed = mine.map((f) => ({ f, left: fineOwe(f, u.ops) })).filter((x) => x.left > 0).sort((a, b) => String(a.f.date).localeCompare(String(b.f.date)));
   const fo = owed.reduce((a, x) => a + x.left, 0);
-  const fine = mine.filter((f) => !f.paid).reduce((a, f) => a + (+f.amount || 0), 0) + fo;
+  const fine = mine.filter((f) => !f.paid).reduce((a, f) => a + finePay(f, today), 0) + fo;
   return { debt: Math.max(0, acc + fine - paid), fine, fo, owed, rentals: new Set([...ids, ...mine.map((f) => "f:" + f.id)]) };
 }
 // шу чек олдин келганми? Эски чеклар ҳам янги усулда қайта ўқилади (ocr матни сақланган)

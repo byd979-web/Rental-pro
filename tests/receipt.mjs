@@ -110,8 +110,14 @@ s = await post({ message: { message_id: mid++, from: { id: +DRV }, chat: { id: +
 const bal = /Қарзингиз: ([\d\s]+) сўм/.exec(s.map((x) => x.text || '').join('\n'))?.[1].trim().replace(/\s/g, ' ');
 s = await send('D', hamkor());
 const got = /Қарзингиз: ([\d\s]+) сўм/.exec(toDrv(s))?.[1].trim().replace(/\s/g, ' ');
-ok(bal && bal === got && bal === '920 000', `қарз «Баланс» билан бир хил: ${bal} = ${got}`);
-ok(/жарима: 220 000/.test(toDrv(s)) && /Яна тўлашингиз керак: 620 000/.test(toDrv(s)), 'жарима алоҳида кўрсатилди, яна 620 000');
+ok(bal && bal === got && bal === '810 000', `қарз «Баланс» билан бир хил: ${bal} = ${got}`);
+ok(/жарима: 110 000/.test(toDrv(s)) && /Яна тўлашингиз керак: 510 000/.test(toDrv(s)), 'жарима чегирмаси билан (50%: 110 000) алоҳида кўрсатилди, яна 510 000');
+for (const [n, w] of [[14, 110000], [15, 154000], [29, 154000], [30, 220000]]) { // 15-, 16-, 30-, 31-кун: иловадаги fineNow билан бир хил
+  reset(); doc('fines', 'f1', { vehicle: 'v1', driver: 'd1', date: iso(n), amount: 220000 });
+  const { driverDebt, loadUser, targetsFor } = globalThis.__p, u = await loadUser(T.rp_docs[0].user_id), d = driverDebt(u, iso(0), ['901112233'], targetsFor(u, iso(0), null).find((x) => x.id === 'r1'));
+  const t = (await post({ message: { message_id: mid++, from: { id: +DRV }, chat: { id: +DRV, type: 'private' }, text: '💰 Баланс' } }, hook2)).map((x) => x.text || '').join('\n');
+  ok(d.fine === w && d.debt === 500000 + w && t.replace(/\s/g, '').includes('Қарзингиз:' + (500000 + w) + 'сўм'), `жарима ${n + 1}-куни: ${w}, иккала ботда бир хил`);
+}
 
 // v303: жаримани ким тўлади. Ҳайдовчи ўзи тўласа қарз йўқ, биз тўласак тўланган сумма қарз; қайтарган пули ижарага кирмайди
 const fdoc = (id, x) => doc('fines', id, { vehicle: 'v1', driver: 'd1', date: iso(2), amount: 220000, paid: true, paidDate: iso(1), paidAmount: 110000, ...x });
