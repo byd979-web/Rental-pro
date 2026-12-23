@@ -1,6 +1,6 @@
 // Тўлов календаридаги кунлар тўри (ҳафта кунлари, бўш жойлар ва кун тугмалари).
 // Маълумот эски коддан келади (calView ичидаги cells), бу ер фақат чизади. Кўриниши эски тўр билан бир хил.
-type C = { k: number; day: string; cls: string; title: string; sm: string; cash: boolean; amt?: string; ex: boolean };
+type C = { k: number; day: string; cls: string; title: string; sm: string; cash: boolean; amt?: string; nt?: string; ex: boolean };
 const WD = ['Ду', 'Се', 'Чо', 'Па', 'Жу', 'Ша', 'Як'];
 
 export function CalGrid(props: Record<string, unknown>) {
@@ -19,6 +19,7 @@ export function CalGrid(props: Record<string, unknown>) {
           {c.k}
           <small>{c.sm}</small>
           {c.amt ? <span className="cash amt">{c.amt}</span> : c.cash ? <span className="cash">💵</span> : null}
+          {c.nt ? <span className="cnt">{c.nt}</span> : null}
           {c.ex ? <span className="exm">🧾</span> : null}
         </button>
       ))}
