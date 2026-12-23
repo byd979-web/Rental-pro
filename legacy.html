@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v296"></script>
+<script src="legacy/backend.js?v298"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1145,7 +1145,7 @@ html.ow-on #ow-more summary,html.ow-on #app details.ow summary{min-height:44px;p
 html.ow-on #app .ow .ow-main .e3d{color:white!important}
 html.ow-on #app .fleet .k1sd{white-space:normal;line-height:1.45}
 html.ow-on #app .fleet .k1sd b{color:white!important}
-html.ow-on #nav button span{font-size:clamp(10px,2.9vw,13px)!important;overflow-wrap:anywhere}
+html.ow-on #nav button span{font-size:clamp(10px,2.9vw,13px)!important;white-space:nowrap;overflow-wrap:normal}
 html.ow-on #app .nh-bell{display:none}
 html.ow-on #app .ow-title.rp-links{display:flex!important}
 html.ow-on #app .ow .rp-dates{padding-bottom:6px}
@@ -1228,7 +1228,28 @@ html.ro #app button[data-nc-tomorrow]{display:none!important}
 html.ow-on #app .ow.nc-panel .ow-title h1{font-size:clamp(20px,5.3vw,24px)}
 html.ow-on #app .ow.nc-panel .ow-title .ow-btn{font-size:13px;flex-shrink:0}
 html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:var(--ink)!important}
-</style><style>/* v296 календар изоҳи */
+</style><style>/* v298 кунлик плитка */
+.hd{touch-action:pan-y;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 8px 8px;margin:0 0 10px}
+.hd-nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
+html.ow-on #app .hd .hd-nav button{min-height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font-size:28px;line-height:1;opacity:1}
+html.ow-on #app .hd .hd-day{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+html.ow-on #app .hd .hd-day b{font-size:17px}html.ow-on #app .hd .hd-day small{font-size:14px;color:var(--mut)}
+.hd-body{transition:transform .15s}
+html.ow-on #app .ow .hd .rp-total .ow-btn{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;min-height:52px;margin:0 0 6px;padding:10px 14px;border-radius:14px;font-size:14px}
+html.ow-on #app .ow .hd .rp-total .ow-btn b{margin:0;font-size:clamp(19px,5.6vw,24px)}
+html.ow-on #app .ow .hd .rp-total small{flex:1 0 100%;font-size:13px;color:#fff!important;opacity:1}.hd-g{display:flex;flex-wrap:wrap;gap:6px}
+html.ow-on #app .hd .hd-c{flex:1 1 30%;min-width:0;min-height:50px;margin:0;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line)!important;border-radius:12px;background:var(--card)!important;color:var(--ink)!important;box-shadow:none!important;opacity:1}
+html.ow-on #app .hd .hd-c b{font-size:19px;line-height:1}html.ow-on #app .hd .hd-c span{font-size:clamp(11px,3.2vw,13px);line-height:1.15;text-align:center;font-weight:600;color:var(--ink);white-space:nowrap}
+.hd .hd-c.g:not(:disabled) b{color:var(--g)}.hd .hd-c.r:not(:disabled) b{color:var(--r)}
+html.ow-on #app .hd [aria-pressed=true]{outline:2px solid var(--sky);outline-offset:-2px}
+.hd-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin:10px 0;scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}html.authed.ow-on[data-pg=home] #bell{position:absolute}
+html.ow-on #app .hd-box h2{font-size:16px;margin:10px 0}.hd-no{margin:4px 0 12px;font-size:14px;color:var(--mut)}
+html.ow-on #app .hd-box .hd-i{width:100%;min-height:58px;margin:0;padding:6px 0;display:flex;align-items:center;gap:10px;text-align:left;border:0!important;border-top:1px solid var(--line)!important;border-radius:0;background:none!important;color:var(--ink)!important;box-shadow:none!important}
+.hd-i .nh-car{flex:0 0 52px;width:52px;height:40px;object-fit:contain}.hd-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}.hd-n strong{font-size:15px}
+html.ow-on #app .hd-n .plate{font-size:11px!important;margin:0;padding:1px 5px;border-width:2px}
+.hd-n small,.hd-r small{font-size:13px;color:var(--mut)}.hd-r{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:3px;font-size:14px;max-width:42%}
+/* v297 */html.ow-on #app .ow-pre{display:block;margin-top:8px;color:var(--mut)}html.authed.ow-on:is([data-pg=home],[data-pg=money],[data-pg=control],[data-pg=vehicles]) #bell{top:calc(24px + env(safe-area-inset-top,0px))!important;right:16px!important}
+/* v296 календар изоҳи */
 .cal .cnt{display:block;font-size:10px;line-height:1.1;font-weight:700;white-space:nowrap}
 .cal-nt{margin-top:12px}.cal-nt ul{list-style:none;margin:8px 0 0;padding:0}.cal-nt li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:8px 0;border-top:1px solid rgba(100,116,139,.25);font-size:14px;line-height:1.4}.cal-nt li small{display:block;margin-top:3px}
 </style><style>/* v295 тушум саҳифаси */
@@ -1394,7 +1415,8 @@ function dayItem(r) {
   const due = paused || rest ? 0 : rate2, debt = rdebt(r), left = Math.min(due, debt), old = debt - left;
   const paid = sum(rentalPayments(r.id).filter((o) => o.date === today));
   const state2 = paused ? "pause" : rest ? "off" : !left ? "paid" : left < due ? "part" : "due";
-  return { r, paid, due, left, old, state: state2, label: { pause: "\u041F\u0430\u0441\u0441\u0438\u0432", off: "\u0414\u0430\u043C \u043E\u043B\u0438\u0448", paid: "\u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D", part: "\u049A\u0438\u0441\u043C\u0430\u043D", due: "\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D" }[state2] };
+  const all = sum(rentalPayments(r.id)), tot = rtotal(r), pre = Math.max(0, Math.min(due, all - paid - (tot - due))), adv = Math.max(0, all - tot);
+  return { r, paid, due, left, old, pre, adv, state: state2, label: { pause: "\u041F\u0430\u0441\u0441\u0438\u0432", off: "\u0414\u0430\u043C \u043E\u043B\u0438\u0448", paid: "\u0422\u045E\u043B\u0430\u043D\u0433\u0430\u043D", part: "\u049A\u0438\u0441\u043C\u0430\u043D", due: "\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D" }[state2] };
 }
 function ownerDay() {
   if (rpFrame == null ? void 0 : rpFrame.ownerDay) return rpFrame.ownerDay;
@@ -1419,7 +1441,8 @@ function ownerDay() {
     full: n("paid"),
     part: n("part"),
     unpaid: n("due"),
-    prepaid: rows.reduce((a, x) => a + Math.max(0, sum(rentalPayments(x.r.id)) - rtotal(x.r)), 0),
+    prepaid: total("adv"),
+    pre: total("pre"),
     pct: due ? Math.round((due - left) * 100 / due) : 0
   };
   if (rpFrame) rpFrame.ownerDay = data;
@@ -1429,8 +1452,8 @@ const oBtn = (attrs, txt, c = "") => '<button type="button" class="ow-btn ' + c 
 const oLink = (key, title) => oBtn('data-p="' + key + '"', title || esc(pages[key][0]));
 const oHead = (title) => '<div class="rp-brand">Rental Pro<button data-thm="1" aria-label="\u0420\u0435\u0436\u0438\u043C\u043D\u0438 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448">' + (document.documentElement.dataset.theme === "dark" ? "\u263E" : "\u2600") + '</button></div><div class="ow-title"><h1>' + title + "</h1>" + oLink("calendar", "\u{1F4C5} " + esc(fdt(today))) + "</div>";
 const cashLine = (c, unit = "\u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430") => c.cars + " " + unit + " \xB7 " + c.n + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432";
-function ownerTotal(a) {
-  return '<div class="rp-total">' + oBtn('data-cash="today:car:cars"', "<span>\u0411\u0443\u0433\u0443\u043D \u0442\u0443\u0448\u0434\u0438</span><b data-rp-number>" + num(a.paid) + ' \u0441\u045E\u043C</b><span class="ow-pct">' + cashLine(a.cash) + " \u203A</span>") + '</div><div class="cs-due">' + oBtn('data-owner-day="due"', "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u04B3\u0430\u049B<strong>" + num(a.due) + "</strong>") + oBtn('data-owner-day="paid"', '\u049A\u043E\u043F\u043B\u0430\u043D\u0434\u0438<strong class="g">' + num(a.covered) + "</strong>") + oBtn('data-owner-day="left"', '\u049A\u043E\u043B\u0434\u0438<strong class="' + (a.left ? "r" : "g") + '">' + num(a.left) + "</strong>") + '<span class="ow-progress"><i style="width:' + a.pct + '%"></i></span><small>' + (a.due ? "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0438\u0436\u0430\u0440\u0430 \u04B3\u0430\u049B\u0438\u043D\u0438\u043D\u0433 " + a.pct + "% \u049B\u043E\u043F\u043B\u0430\u043D\u0433\u0430\u043D" + (a.prepaid ? " \xB7 \u043E\u043B\u0434\u0438\u043D\u0434\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D: " + num(a.prepaid) + " \u0441\u045E\u043C" : "") : "\u0411\u0443\u0433\u0443\u043D \u0438\u0436\u0430\u0440\u0430 \u04B3\u0430\u049B\u0438 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0434\u0438") + "</small></div>";
+function ownerTotal(a, due) {
+  return (due ? "" : '<div class="rp-total">' + oBtn('data-cash="today:car:cars"', "<span>\u0411\u0443\u0433\u0443\u043D \u0442\u0443\u0448\u0434\u0438</span><b data-rp-number>" + num(a.paid) + ' \u0441\u045E\u043C</b><span class="ow-pct">' + cashLine(a.cash) + " \u203A</span>") + "</div>") + '<div class="cs-due">' + oBtn('data-owner-day="due"', "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u04B3\u0430\u049B<strong>" + num(a.due) + "</strong>") + oBtn('data-owner-day="paid"', '\u049A\u043E\u043F\u043B\u0430\u043D\u0434\u0438<strong class="g">' + num(a.covered) + "</strong>") + oBtn('data-owner-day="left"', '\u049A\u043E\u043B\u0434\u0438<strong class="' + (a.left ? "r" : "g") + '">' + num(a.left) + "</strong>") + '<span class="ow-progress"><i style="width:' + a.pct + '%"></i></span><small>' + (a.due ? "\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0438\u0436\u0430\u0440\u0430 \u04B3\u0430\u049B\u0438\u043D\u0438\u043D\u0433 " + a.pct + "% \u049B\u043E\u043F\u043B\u0430\u043D\u0433\u0430\u043D" + (a.pre ? "<br>\u0428\u0443\u043D\u0434\u0430\u043D \u0430\u0432\u0432\u0430\u043B\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440\u0434\u0430\u043D: " + num(a.pre) + " \u0441\u045E\u043C" : "") + (a.prepaid ? "<br>\u042D\u0440\u0442\u0430\u0434\u0430\u043D \u0431\u043E\u0448\u043B\u0430\u0431 \u043A\u0443\u043D\u043B\u0430\u0440\u0433\u0430 \u0430\u0432\u0430\u043D\u0441: " + num(a.prepaid) + " \u0441\u045E\u043C" : "") : "\u0411\u0443\u0433\u0443\u043D \u0438\u0436\u0430\u0440\u0430 \u04B3\u0430\u049B\u0438 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0434\u0438") + "</small></div>";
 }
 let CASHP = "today", CASHG = "car", CASHV = "cars", CASHD = "", CASH1 = "", CASH2 = "", CASHO = "";
 const CASHPS = { today: "\u0411\u0443\u0433\u0443\u043D", yesterday: "\u041A\u0435\u0447\u0430", week: "7 \u043A\u0443\u043D", month: "\u041E\u0439", date: "\u0421\u0430\u043D\u0430", range: "\u0414\u0430\u0432\u0440" }, CASHGS = { all: "\u0416\u0430\u043C\u0438", car: "\u{1F697} \u0410\u0432\u0442\u043E", apt: "\u{1F3E2} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430", other: "\u0411\u043E\u0448\u049B\u0430" };
@@ -1538,7 +1561,7 @@ function cashPage() {
   let due = "";
   if (CASHG === "car") {
     const k = cashDays(from, to), a = CASHP === "today" ? ownerDay() : null;
-    due = '<section class="cs-info"><h2>\u0418\u0436\u0430\u0440\u0430 \u04B3\u0430\u049B\u0438 \u049B\u0430\u043D\u0434\u0430\u0439 \u049B\u043E\u043F\u043B\u0430\u043D\u0433\u0430\u043D</h2><p>\u0411\u0443 \u0442\u0443\u0448\u0443\u043C \u044D\u043C\u0430\u0441: \u043E\u043B\u0434\u0438\u043D\u0440\u043E\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u043F\u0443\u043B \u04B3\u0430\u043C \u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u043A\u0443\u043D\u043D\u0438 \u0451\u043F\u0430\u0434\u0438.</p><div class="cs-kv">' + (a ? "<span>\u041A\u0443\u0442\u0438\u043B\u0433\u0430\u043D<b>" + num(a.due) + '</b></span><span>\u049A\u043E\u043F\u043B\u0430\u043D\u0433\u0430\u043D<b class="g">' + num(a.covered) + '</b></span><span>\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u049B\u043E\u043B\u0434\u0438\u049B<b class="' + (a.left ? "r" : "g") + '">' + num(a.left) + '</b></span><span>\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u049B\u0430\u0440\u0437<b class="' + (a.oldAll ? "r" : "g") + '">' + num(a.oldAll) + "</b></span><span>\u041E\u043B\u0434\u0438\u043D\u0434\u0430\u043D \u0442\u045E\u043B\u043E\u0432<b>" + num(a.prepaid) + "</b></span>" : "") + '<span>\u0422\u045E\u043B\u0438\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u043A\u0443\u043D<b class="g">' + k.paid + '</b></span><span>\u049A\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u043A\u0443\u043D<b class="y">' + k.part + '</b></span><span>\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D \u043A\u0443\u043D<b class="r">' + k.due + "</b></span></div></section>";
+    due = '<section class="cs-info"><h2>\u0418\u0436\u0430\u0440\u0430 \u04B3\u0430\u049B\u0438 \u049B\u0430\u043D\u0434\u0430\u0439 \u049B\u043E\u043F\u043B\u0430\u043D\u0433\u0430\u043D</h2><p>\u0411\u0443 \u0442\u0443\u0448\u0443\u043C \u044D\u043C\u0430\u0441: \u043E\u043B\u0434\u0438\u043D\u0440\u043E\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u043F\u0443\u043B \u04B3\u0430\u043C \u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u043A\u0443\u043D\u043D\u0438 \u0451\u043F\u0430\u0434\u0438.</p><div class="cs-kv">' + (a ? "<span>\u041A\u0443\u0442\u0438\u043B\u0433\u0430\u043D<b>" + num(a.due) + '</b></span><span>\u049A\u043E\u043F\u043B\u0430\u043D\u0433\u0430\u043D<b class="g">' + num(a.covered) + '</b></span><span>\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u049B\u043E\u043B\u0434\u0438\u049B<b class="' + (a.left ? "r" : "g") + '">' + num(a.left) + '</b></span><span>\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u049B\u0430\u0440\u0437<b class="' + (a.oldAll ? "r" : "g") + '">' + num(a.oldAll) + "</b></span><span>\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440\u0434\u0430\u043D \u049B\u043E\u043F\u043B\u0430\u043D\u0434\u0438<b>" + num(a.pre) + "</b></span><span>\u041A\u0435\u0439\u0438\u043D\u0433\u0438 \u043A\u0443\u043D\u043B\u0430\u0440\u0433\u0430 \u0430\u0432\u0430\u043D\u0441<b>" + num(a.prepaid) + "</b></span>" : "") + '<span>\u0422\u045E\u043B\u0438\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u043A\u0443\u043D<b class="g">' + k.paid + '</b></span><span>\u049A\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D \u043A\u0443\u043D<b class="y">' + k.part + '</b></span><span>\u0422\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D \u043A\u0443\u043D<b class="r">' + k.due + "</b></span></div></section>";
   }
   return '<div class="ow cs">' + (classic ? "<h1>\u0422\u0443\u0448\u0443\u043C</h1>" : oHead("\u0422\u0443\u0448\u0443\u043C")) + '<div class="cs-chips">' + Object.entries(CASHPS).map(([k, t]) => chip("cashp", k, t, k === CASHP)).join("") + "</div>" + (CASHP === "date" ? '<div class="cs-dates"><label>\u0421\u0430\u043D\u0430<input type="date" data-f="cashd" max="' + today + '" value="' + esc(from) + '"></label></div>' : CASHP === "range" ? '<div class="cs-dates"><label>\u0421\u0430\u043D\u0430\u0434\u0430\u043D<input type="date" data-f="cash1" max="' + today + '" value="' + esc(from) + '"></label><label>\u0421\u0430\u043D\u0430\u0433\u0430\u0447\u0430<input type="date" data-f="cash2" max="' + today + '" value="' + esc(to) + '"></label></div>' : "") + '<section class="cs-hero"><small>' + cap + " \xB7 " + (CASHG === "all" ? "\u0431\u0430\u0440\u0447\u0430\u0441\u0438" : CASHGS[CASHG].replace(/^\S+ /, "").toLowerCase()) + "</small><b data-rp-number>" + num(g.sum) + " \u0441\u045E\u043C</b><small>" + (CASHG === "car" ? cashLine(g) : g.n + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432") + " \xB7 " + esc(span) + '</small></section><div class="cs-groups">' + Object.entries(CASHGS).map(([k, t]) => chip("cashg", k, t + "<b>" + num(X[k].sum) + "</b>", k === CASHG)).join("") + "</div>" + (CASHG === "car" ? '<div class="cs-chips cs-two">' + chip("cashv", "cars", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", CASHV === "cars") + chip("cashv", "ops", "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", CASHV === "ops") + "</div>" : "") + (L.map(byCar ? cashCarRow : cashOpRow).join("") || empty("\u0411\u0443 \u0434\u0430\u0432\u0440\u0434\u0430 \u0442\u0443\u0448\u0443\u043C \u0439\u045E\u049B.")) + (N.length > L.length ? '<button type="button" class="pay-more" data-paymore="1">\u042F\u043D\u0430 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0448 (' + (N.length - L.length) + " \u0442\u0430)</button>" : "") + due + "</div>";
 }
@@ -1867,10 +1890,155 @@ async function ncBackup(button) {
     button.disabled = false;
   }
 }
+let HDO = 0, HDL = "", hdX = null, hdMoved = 0;
+const HDMIN = -365, HDMAX = 60;
+const HDK = { paid: "\u0422\u045E\u043B\u0430\u0434\u0438", adv: "\u0410\u0432\u0430\u043D\u0441 \u0431\u0438\u043B\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D", late: "\u041A\u0435\u0439\u0438\u043D \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D", part: "\u049A\u0438\u0441\u043C\u0430\u043D", none: "\u0422\u045E\u043B\u0430\u043C\u0430\u0434\u0438", rest: "\u0414\u0430\u043C \u0451\u043A\u0438 \u043F\u0430\u0443\u0437\u0430" };
+function dayCar(r, d) {
+  const x = rentDays(r), rate2 = rdaily(r, d);
+  let k = (x.st[d] || "").split(" ")[0], al = x.al[d] || [];
+  if (!x.st[d]) {
+    const OS = offSet(r), off = offD(r), PM = pauseMap(r, "9999-12-31");
+    const rest = (q2) => OS ? OS.has(q2) : off && Math.round((Date.parse(q2) - Date.parse(r.from)) / 864e5) % 30 >= 30 - off;
+    if (rest(d) || PM.has(d)) k = "off";
+    else {
+      const P = Object.entries(x.pays).sort((a, b) => a[0].localeCompare(b[0])), used = Object.values(x.al).flat().reduce((a, q3) => a + q3[1], 0);
+      let q2 = calAdd(Object.keys(x.st).sort().pop() || calAdd(r.from, -1), 1);
+      while (q2 < d && (rest(q2) || PM.has(q2))) q2 = calAdd(q2, 1);
+      const left = P.reduce((a, q3) => a + q3[1], 0) - used;
+      if (q2 === d && left > 0) al = [[P[P.length - 1][0], left]];
+    }
+  }
+  if (k === "off" || k === "pause") return { r, k: "rest", due: 0, got: 0, left: 0 };
+  const got2 = Math.min(rate2, al.reduce((a, q2) => a + q2[1], 0)), last = al.length ? al[al.length - 1][0] : "";
+  return { r, due: rate2, got: got2, left: rate2 - got2, k: !got2 ? "none" : got2 < rate2 ? "part" : last > d ? "late" : last < d ? "adv" : "paid" };
+}
+function dayApt(c, d) {
+  if (!c.start || !(+c.rent > 0) || d < c.start || c.end && d > c.end) return null;
+  const at = (y2, m2) => iso(new Date(y2, m2 - 1, Math.min(+c.day, new Date(y2, m2, 0).getDate())));
+  let [y, m] = c.start.split("-").map(Number), n = 0;
+  for (let i = 0; i < 600; i++, m++) {
+    const q2 = at(y, m);
+    if (q2 < c.start) continue;
+    if (q2 > d) return null;
+    n++;
+    if (q2 === d) break;
+  }
+  const got2 = Math.max(0, Math.min(+c.rent, state(c).paid - c.rent * (n - 1)));
+  return { c, due: +c.rent, got: got2, left: c.rent - got2, k: got2 >= c.rent ? "paid" : got2 ? "part" : "none" };
+}
+function dayStat(d) {
+  const key = "dayStat:" + d;
+  if (rpFrame == null ? void 0 : rpFrame[key]) return rpFrame[key];
+  const cars2 = list("rentals").filter((r) => +r.daily > 0 && r.from && r.from <= d && (!r.end || r.end > d) && D.vehicles[r.vehicle] && !D.vehicles[r.vehicle].void).map((r) => dayCar(r, d));
+  const apts = list("contracts").map((c) => dayApt(c, d)).filter(Boolean), t = (k) => cars2.reduce((a, x) => a + x[k], 0), n = {};
+  for (const k in HDK) n[k] = cars2.filter((x) => x.k === k).length;
+  const res = { d, cars: cars2, apts, n, need: cars2.length - n.rest, due: t("due"), got: t("got"), left: t("left"), cash: cashData(d, d) };
+  if (rpFrame) rpFrame[key] = res;
+  return res;
+}
+const hdWeek = ["\u044F\u043A\u0448\u0430\u043D\u0431\u0430", "\u0434\u0443\u0448\u0430\u043D\u0431\u0430", "\u0441\u0435\u0448\u0430\u043D\u0431\u0430", "\u0447\u043E\u0440\u0448\u0430\u043D\u0431\u0430", "\u043F\u0430\u0439\u0448\u0430\u043D\u0431\u0430", "\u0436\u0443\u043C\u0430", "\u0448\u0430\u043D\u0431\u0430"];
+const hdName = (o) => o === 0 ? "\u0411\u0443\u0433\u0443\u043D" : o === -1 ? "\u041A\u0435\u0447\u0430" : o === 1 ? "\u042D\u0440\u0442\u0430\u0433\u0430" : hdWeek[new Date(Date.parse(day(o) + "T00:00:00Z")).getUTCDay()];
+const hdLbl = (k, d) => d > today ? { none: "\u0422\u045E\u043B\u0430\u0448\u0438 \u043A\u0443\u0442\u0438\u043B\u0430\u0434\u0438", part: "\u049A\u0438\u0441\u043C\u0430\u043D \u0430\u0432\u0430\u043D\u0441", adv: "\u0410\u0432\u0430\u043D\u0441 \u0431\u043E\u0440" }[k] || HDK[k] : HDK[k];
+const aptSum = (n) => +n < 1e4 ? num(n) + " $" : num(n) + " \u0441\u045E\u043C";
+const HDF = { rent: () => true, need: (x) => x.k !== "rest", paid: (x) => x.k === "paid" || x.k === "late", adv: (x) => x.k === "adv", none: (x) => x.k === "none" || x.k === "part" };
+function dayTile() {
+  const d = day(HDO), S = dayStat(d), fut = d > today, nm = hdName(HDO), cap = nm[0].toUpperCase() + nm.slice(1), A = S.apts, cnt = (k) => S.cars.filter(HDF[k]).length;
+  const c = (k, l, v, cls = "", at = "") => '<button type="button" class="hd-c ' + cls + '" ' + (at || 'data-hdl="' + k + '"') + ' aria-pressed="' + (HDL === k) + '"' + (v ? "" : " disabled") + "><b>" + v + "</b><span>" + l + "</span></button>";
+  const top = "<span>" + (fut ? "\u041A\u0443\u0442\u0438\u043B\u0430\u0434\u0438" : HDO ? "\u0422\u0443\u0448\u0434\u0438" : "\u0411\u0443\u0433\u0443\u043D \u0442\u0443\u0448\u0434\u0438") + "</span><b" + (HDO ? "" : " data-rp-number") + ">" + num(fut ? S.left : S.cash.car.sum) + " \u0441\u045E\u043C</b><small>" + (fut ? "\u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u0434\u0430\u043D, \u0430\u0432\u0430\u043D\u0441 \u0430\u0439\u0438\u0440\u0438\u043B\u0433\u0430\u043D" : cashLine(S.cash.car) + " \u203A") + "</small>";
+  return '<section class="hd" id="hd" aria-label="\u041A\u0443\u043D\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440"><div class="hd-nav"><button type="button" data-hd="-1" aria-label="\u041E\u043B\u0434\u0438\u043D\u0433\u0438 \u043A\u0443\u043D"' + (HDO <= HDMIN ? " disabled" : "") + '>\u2039</button><button type="button" data-hd="0" class="hd-day" aria-label="\u0411\u0443\u0433\u0443\u043D\u0433\u0430 \u049B\u0430\u0439\u0442\u0438\u0448"' + (HDO ? "" : " disabled") + "><b>" + cap + "</b><small>" + fdt(d) + '</small></button><button type="button" data-hd="1" aria-label="\u041A\u0435\u0439\u0438\u043D\u0433\u0438 \u043A\u0443\u043D"' + (HDO >= HDMAX ? " disabled" : "") + '>\u203A</button></div><div class="hd-body"><div class="rp-total">' + (fut ? '<div class="ow-btn hd-fut">' + top + "</div>" : oBtn(HDO ? 'data-hd-cash="' + d + '"' : 'data-cash="today:car:cars"', top)) + '</div><div class="hd-g">' + c("rent", "\u0418\u0436\u0430\u0440\u0430\u0434\u0430", S.cars.length) + c("need", "\u0422\u045E\u043B\u0430\u0448\u0438 \u043A\u0435\u0440\u0430\u043A", S.need) + c("apt", "\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430", A.length, "", A.length === 1 ? 'data-hopen="' + esc(A[0].c.id) + '"' : "") + (fut ? "" : c("paid", "\u0422\u045E\u043B\u0430\u0434\u0438", cnt("paid"), "g")) + c("adv", fut ? "\u0410\u0432\u0430\u043D\u0441 \u0431\u043E\u0440" : "\u0410\u0432\u0430\u043D\u0441", cnt("adv"), "g") + c("none", fut ? "\u041A\u0443\u0442\u0438\u043B\u0430\u0434\u0438" : "\u0422\u045E\u043B\u0430\u043C\u0430\u0434\u0438", cnt("none"), fut ? "" : "r") + "</div></div></section>";
+}
+function hdList() {
+  const d = day(HDO), S = dayStat(d), o = { none: 0, part: 1, paid: 2, late: 3, adv: 4, rest: 5 }, cars2 = HDL === "apt" ? [] : S.cars.filter(HDF[HDL || "need"]).sort((a, b) => o[a.k] - o[b.k]), apts = HDL && HDL !== "apt" ? [] : S.apts;
+  const t = { rent: "\u0438\u0436\u0430\u0440\u0430\u0434\u0430\u0433\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440", need: "\u0442\u045E\u043B\u0430\u0448\u0438 \u043A\u0435\u0440\u0430\u043A \u0431\u045E\u043B\u0433\u0430\u043D\u043B\u0430\u0440", paid: "\u0442\u045E\u043B\u0430\u0433\u0430\u043D\u043B\u0430\u0440", adv: "\u0430\u0432\u0430\u043D\u0441 \u0431\u0438\u043B\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D\u043B\u0430\u0440", none: d > today ? "\u0442\u045E\u043B\u043E\u0432\u0438 \u043A\u0443\u0442\u0438\u043B\u0430\u0451\u0442\u0433\u0430\u043D\u043B\u0430\u0440" : "\u0442\u045E\u043B\u0430\u043C\u0430\u0433\u0430\u043D\u043B\u0430\u0440", apt: "\u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440" }[HDL] || "\u043C\u0430\u0448\u0438\u043D\u0430 \u0432\u0430 \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440";
+  return '<section class="hd-box" id="hdl"><div class="ow-title"><h2>' + hdName(HDO)[0].toUpperCase() + hdName(HDO).slice(1) + " \xB7 " + t + " \xB7 " + (cars2.length + apts.length) + "</h2>" + (HDL ? '<button type="button" class="ow-btn" data-hdl="">\u04B2\u0430\u043C\u043C\u0430\u0441\u0438</button>' : "") + "</div>" + (apts.map(hdApt).join("") + cars2.map((x) => hdCar(x, d)).join("") || '<p class="hd-no">\u0411\u0443 \u043A\u0443\u043D \u0443\u0447\u0443\u043D \u0442\u045E\u043B\u043E\u0432 \u0439\u045E\u049B</p>') + "</section>";
+}
+const hdSt = (x, d, m) => '<span class="hd-r"><b class="' + { paid: "g", adv: "g", late: "y", part: "y", none: d > today ? "" : "r" }[x.k] + '">' + hdLbl(x.k, d) + "</b><small>" + (x.k === "rest" ? "\u04B3\u0430\u049B \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u043C\u0430\u0439\u0434\u0438" : x.left ? (d > today ? "\u0442\u045E\u043B\u0430\u0439\u0434\u0438 " : "\u049B\u043E\u043B\u0434\u0438\u049B ") + m(x.left) : m(x.due)) + "</small></span>";
+const hdCar = (x, d) => {
+  const v = D.vehicles[x.r.vehicle];
+  return '<button type="button" class="hd-i" data-vopen="' + esc(x.r.vehicle) + '">' + vImg(x.r.vehicle, "nh-car") + '<span class="hd-n"><strong>' + esc(v.name || "\u0410\u0432\u0442\u043E") + "</strong>" + plateH(v.plate) + "<small>" + esc(cashWho(x.r).name) + "</small></span>" + hdSt(x, d, (n) => num(n) + " \u0441\u045E\u043C") + "</button>";
+};
+const hdApt = (x) => '<button type="button" class="hd-i" data-hopen="' + esc(x.c.id) + '"><span class="nh-car nh-hico">\u{1F3E2}</span><span class="hd-n"><strong>' + esc(pname(x.c.property)) + "</strong><small>" + esc(x.c.tenant || "\u2014") + "</small></span>" + hdSt(x, day(HDO), aptSum) + "</button>";
+function hdGo(n, dir) {
+  var _a;
+  n = Math.max(HDMIN, Math.min(HDMAX, n));
+  if (n === HDO) return hdPull(0);
+  HDO = n;
+  HDL = "";
+  const y = scrollY;
+  render();
+  scrollTo(0, y);
+  if (dir && !rpReduce()) (_a = document.querySelector("#hd .hd-body")) == null ? void 0 : _a.classList.add(dir > 0 ? "hm-in-r" : "hm-in-l");
+}
+const hdPull = (x) => {
+  const b = document.querySelector("#hd .hd-body");
+  if (b) b.style.transform = x ? "translateX(" + x + "px)" : "";
+};
+document.addEventListener("touchstart", (e) => {
+  var _a, _b;
+  hdX = null;
+  const t = e.touches[0];
+  if (page === "home" && e.touches.length === 1 && ((_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, "#hd"))) hdX = [t.clientX, t.clientY, 0, 0];
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (!hdX || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  hdX[2] = t.clientX - hdX[0];
+  hdX[3] = t.clientY - hdX[1];
+  if (Math.abs(hdX[2]) > 12 && Math.abs(hdX[2]) > Math.abs(hdX[3])) hdPull(hdX[2] * 0.6);
+}, { passive: true });
+const hdEnd = () => {
+  if (!hdX) return;
+  const [, , x, y] = hdX;
+  hdX = null;
+  if (Math.abs(x) < 45 || Math.abs(y) > Math.abs(x) * 0.75) {
+    hdPull(0);
+    return;
+  }
+  hdMoved = Date.now();
+  hdGo(HDO + (x < 0 ? 1 : -1), x < 0 ? 1 : -1);
+};
+document.addEventListener("touchend", hdEnd, { passive: true });
+document.addEventListener("touchcancel", hdEnd, { passive: true });
+document.addEventListener("click", (e) => {
+  var _a, _b, _c;
+  const b = (_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, "#hd button,#hdl [data-hdl]");
+  if (!b) return;
+  if (Date.now() - hdMoved < 350) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (b.dataset.hd != null) {
+    const n = +b.dataset.hd;
+    e.stopImmediatePropagation();
+    hdGo(n ? HDO + n : 0, n || (HDO > 0 ? -1 : 1));
+    return;
+  }
+  if (b.dataset.hdl != null) {
+    e.stopImmediatePropagation();
+    HDL = HDL === b.dataset.hdl ? "" : b.dataset.hdl;
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    if (HDL) (_c = document.getElementById("hdl")) == null ? void 0 : _c.scrollIntoView({ block: "start", behavior: rpReduce() ? "auto" : "smooth" });
+    return;
+  }
+  if (b.dataset.hdCash) {
+    e.stopImmediatePropagation();
+    CASHP = "date";
+    CASHD = b.dataset.hdCash;
+    CASHG = "car";
+    CASHV = "cars";
+    CASHO = "";
+    page = "cash";
+    render();
+    scrollTo(0, 0);
+  }
+}, true);
 function ownerHome() {
   const a = ownerDay(), F2 = rpFleet(), dates = rpDates(F2), h = homeData();
   const metric = (k, label, val) => oBtn('data-rp-view="' + k + '"', label + "<strong>" + num(val) + "</strong>");
-  return '<div class="ow">' + oHead("\u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430") + hmVw("all") + '<div class="hm-view rp-summary">' + ownerTotal(a) + oBtn('data-owner-day="old"', "\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u049B\u0430\u0440\u0437 \xB7 \u0430\u0432\u0442\u043E <b>" + num(a.oldAll) + " \u0441\u045E\u043C \u203A</b>", "ow-line") + '<div class="ow-actions">' + oBtn('data-goform="vehicles:carpay"', "\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448", "ow-main") + oBtn('data-goform="money:out"', "\u2197 \u0425\u0430\u0440\u0430\u0436\u0430\u0442") + "</div>" + ncHome(h, F2) + '<div class="ow-title rp-links"><h2>\u0410\u0432\u0442\u043E\u043F\u0430\u0440\u043A</h2>' + oLink("find", "\u049A\u0438\u0434\u0438\u0440\u0438\u0448 \u203A") + '</div><div class="ow-count">' + ["live", "rent", "free", "idle"].map((k) => metric(k, rpSections[k], F2.filter((o) => rpInGroup(o, k)).length)).join("") + '</div><div class="ow-title"><h2>\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \xB7 ' + dates.length + "</h2>" + oBtn('data-rp-view="dates"', "\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u203A") + '</div><div class="rp-dates">' + (dates.map(rpRing).join("") || "\u041C\u0443\u0434\u0434\u0430\u0442 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D") + '</div><div class="ow-title"><h2>\u0428\u0443 \u043E\u0439 \xB7 \u0431\u0430\u0440\u0447\u0430\u0441\u0438</h2>' + oLink("reports", "\u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u203A") + '</div><div class="rp-grid">' + metric("received", "\u041A\u0438\u0440\u0438\u043C", h.inc) + metric("spent", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442", h.out) + metric("net", "\u0421\u043E\u0444 \u043F\u0443\u043B \u043E\u049B\u0438\u043C\u0438", h.inc - h.out) + oLink("debts", "\u0416\u0430\u043C\u0438 \u049B\u0430\u0440\u0437<strong>" + num(h.debt) + "</strong>") + "</div>" + hmMoneyH(h) + "</div></div>";
+  return '<div class="ow">' + oHead("\u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430") + hmVw("all") + '<div class="hm-view rp-summary">' + dayTile() + (HDO ? "" : ownerTotal(a, 1)) + oBtn('data-owner-day="old"', "\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u049B\u0430\u0440\u0437 \xB7 \u0430\u0432\u0442\u043E <b>" + num(a.oldAll) + " \u0441\u045E\u043C \u203A</b>", "ow-line") + '<div class="ow-actions">' + oBtn('data-goform="vehicles:carpay"', "\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448", "ow-main") + oBtn('data-goform="money:out"', "\u2197 \u0425\u0430\u0440\u0430\u0436\u0430\u0442") + "</div>" + hdList() + ncHome(h, F2) + '<div class="ow-title rp-links"><h2>\u0410\u0432\u0442\u043E\u043F\u0430\u0440\u043A</h2>' + oLink("find", "\u049A\u0438\u0434\u0438\u0440\u0438\u0448 \u203A") + '</div><div class="ow-count">' + ["live", "rent", "free", "idle"].map((k) => metric(k, rpSections[k], F2.filter((o) => rpInGroup(o, k)).length)).join("") + '</div><div class="ow-title"><h2>\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \xB7 ' + dates.length + "</h2>" + oBtn('data-rp-view="dates"', "\u0411\u0430\u0440\u0447\u0430\u0441\u0438 \u203A") + '</div><div class="rp-dates">' + (dates.map(rpRing).join("") || "\u041C\u0443\u0434\u0434\u0430\u0442 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D") + '</div><div class="ow-title"><h2>\u0428\u0443 \u043E\u0439 \xB7 \u0431\u0430\u0440\u0447\u0430\u0441\u0438</h2>' + oLink("reports", "\u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u203A") + '</div><div class="rp-grid">' + metric("received", "\u041A\u0438\u0440\u0438\u043C", h.inc) + metric("spent", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442", h.out) + metric("net", "\u0421\u043E\u0444 \u043F\u0443\u043B \u043E\u049B\u0438\u043C\u0438", h.inc - h.out) + oLink("debts", "\u0416\u0430\u043C\u0438 \u049B\u0430\u0440\u0437<strong>" + num(h.debt) + "</strong>") + "</div>" + hmMoneyH(h) + "</div></div>";
 }
 function ownerAudit() {
   const entries = Object.values(D.ops || {}).flatMap((o) => (Array.isArray(o.history) ? o.history : []).filter(Boolean).map((h) => ({ h, o })));
@@ -1892,9 +2060,9 @@ function ownerPayments() {
     const rate2 = rdaily(x.r), days = rate2 > 0 ? x.old / rate2 : 0;
     const tier = days > 10 ? "critical" : days > 5 ? "high" : days > 2 ? "medium" : "low";
     const r = x.r, v = D.vehicles[r.vehicle], name = ((_a = D.drivers[r.driver]) == null ? void 0 : _a.name) || r.tenant || "\u2014";
-    return oBtn(document.documentElement.classList.contains("ro") ? 'data-vopen="' + esc(r.vehicle) + '"' : 'data-goform="vehicles:carpay:' + esc(r.id) + '"', '<span class="ow-row">' + vImg(r.vehicle, "nh-car") + "<span><strong>" + esc(v.name || "\u0410\u0432\u0442\u043E") + "</strong>" + esc(v.plate || "") + "<br>" + esc(name) + '</span><b class="ow-' + x.state + '">' + x.label + '</b></span><span class="ow-cash">\u0422\u0443\u0448\u0434\u0438 ' + num(x.paid) + "<b>\u049A\u043E\u043B\u0434\u0438\u049B " + num(x.left) + "</b></span>" + (x.old ? '<span class="ow-old">\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u049B\u0430\u0440\u0437 ' + num(x.old) + " \u0441\u045E\u043C" + (days ? " \xB7 \u2248 " + (days < 0.1 ? "&lt;0,1" : days.toFixed(1).replace(".", ",")) + " \u043A\u0443\u043D\u043B\u0438\u043A" : "") + "</span>" : ""), "ow-item" + (x.old ? " risk-" + tier : "")) + owCall(x);
+    return oBtn(document.documentElement.classList.contains("ro") ? 'data-vopen="' + esc(r.vehicle) + '"' : 'data-goform="vehicles:carpay:' + esc(r.id) + '"', '<span class="ow-row">' + vImg(r.vehicle, "nh-car") + "<span><strong>" + esc(v.name || "\u0410\u0432\u0442\u043E") + "</strong>" + esc(v.plate || "") + "<br>" + esc(name) + '</span><b class="ow-' + x.state + '">' + x.label + '</b></span><span class="ow-cash">\u0422\u0443\u0448\u0434\u0438 ' + num(x.paid) + "<b>\u049A\u043E\u043B\u0434\u0438\u049B " + num(x.left) + "</b></span>" + (x.pre || x.adv ? '<span class="ow-pre">' + [x.pre ? "\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u0434\u0430\u043D \u049B\u043E\u043F\u043B\u0430\u043D\u0434\u0438 " + num(x.pre) + " \u0441\u045E\u043C" : "", x.adv ? "\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u043A\u0443\u043D\u043B\u0430\u0440\u0433\u0430 \u0430\u0432\u0430\u043D\u0441 " + num(x.adv) + " \u0441\u045E\u043C" : ""].filter(Boolean).join(" \xB7 ") + "</span>" : "") + (x.old ? '<span class="ow-old">\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u049B\u0430\u0440\u0437 ' + num(x.old) + " \u0441\u045E\u043C" + (days ? " \xB7 \u2248 " + (days < 0.1 ? "&lt;0,1" : days.toFixed(1).replace(".", ",")) + " \u043A\u0443\u043D\u043B\u0438\u043A" : "") + "</span>" : ""), "ow-item" + (x.old ? " risk-" + tier : "")) + owCall(x);
   };
-  return '<div class="ow">' + oHead("\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440") + ownerTotal(a) + '<div class="ow-actions">' + oBtn('data-ledger="1"', "\u0411\u0430\u0440\u0447\u0430 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440 \u203A") + oBtn('data-goform="money:in"', "\uFF0B \u041A\u0438\u0440\u0438\u043C", "ow-main") + '</div><div class="ow-tabs">' + Object.entries(filters).map(([k, t]) => oBtn('data-owner-day="' + k + '" aria-pressed="' + (k === ownerFilter) + '"', t)).join("") + "</div><h2>\u041A\u0443\u043D\u043B\u0438\u043A \u0438\u0436\u0430\u0440\u0430 \xB7 " + rows.length + "</h2>" + (rows.map(item).join("") || empty("\u0411\u0443 \u0433\u0443\u0440\u0443\u04B3\u0434\u0430 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")) + (closed ? "<h2>\u0418\u0436\u0430\u0440\u0430\u0441\u0438 \u0451\u043F\u0438\u043B\u0433\u0430\u043D, \u049B\u0430\u0440\u0437\u0438 \u049B\u043E\u043B\u0433\u0430\u043D \xB7 " + a.closed.length + "</h2>" + closed : "") + "</div>";
+  return '<div class="ow">' + oHead("\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440") + ownerTotal(a) + '<div class="ow-actions">' + oBtn('data-ledger="1"', "\u0411\u0430\u0440\u0447\u0430 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440 \u203A") + oBtn('data-goform="money:in"', "\uFF0B \u041A\u0438\u0440\u0438\u043C", "ow-main") + '</div><div class="ow-tabs">' + Object.entries(filters).map(([k, t]) => oBtn('data-owner-day="' + k + '" aria-pressed="' + (k === ownerFilter) + '"', t)).join("") + "</div><h2>" + (ownerFilter === "old" ? "\u04B2\u043E\u0437\u0438\u0440\u0433\u0438 \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440 \xB7 " + rows.length + " \xB7 " + num(a.old) + " \u0441\u045E\u043C" : "\u041A\u0443\u043D\u043B\u0438\u043A \u0438\u0436\u0430\u0440\u0430 \xB7 " + rows.length) + "</h2>" + (rows.map(item).join("") || empty("\u0411\u0443 \u0433\u0443\u0440\u0443\u04B3\u0434\u0430 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B.")) + (closed ? "<h2>\u0418\u0436\u0430\u0440\u0430\u0441\u0438 \u0451\u043F\u0438\u043B\u0433\u0430\u043D, \u049B\u0430\u0440\u0437\u0438 \u049B\u043E\u043B\u0433\u0430\u043D \xB7 " + a.closed.length + " \xB7 " + num(a.oldClosed) + " \u0441\u045E\u043C</h2>" + closed : "") + "</div>";
 }
 function owPhone(r) {
   const d = D.drivers[r.driver] || {};
@@ -3308,7 +3476,7 @@ const hmSwEnd = (x, y) => {
 document.addEventListener("touchstart", (e) => {
   hmTX = null;
   if (page !== "home" || e.touches.length !== 1) return;
-  if (e.target.closest && e.target.closest(".hm-sw,.rp-dates,.sec-bar,input,textarea,select,.hps,.hm-chart")) return;
+  if (e.target.closest && e.target.closest("#hd,.hm-sw,.rp-dates,.sec-bar,input,textarea,select,.hps,.hm-chart")) return;
   const t = e.touches[0];
   hmTX = [t.clientX, t.clientY, Date.now(), t.clientX, t.clientY];
 }, { passive: true });
@@ -9617,10 +9785,10 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v296"></script>
+<script src="legacy/notif.js?v298"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v296"></script>
-<script src="r/rp-react.js?v296"></script>
+<script src="legacy/nav.js?v298"></script>
+<script src="r/rp-react.js?v298"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
