@@ -11,7 +11,7 @@ export function HomeMoney(props: Record<string, unknown>) {
         <b>{d.dep} ›</b>
       </button>
       <div className="hm-trk">
-        <small>Ижара тушуми: {d.got} / {d.plan} сўм</small>
+        <small>Квартира ижараси: {d.got} / {d.plan}</small>
         <div className="track"><i style={{ width: d.w + '%' }}></i></div>
         <small className="hm-rate">💵 1 $ = {d.rate} сўм</small>
       </div>

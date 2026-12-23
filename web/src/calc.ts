@@ -137,8 +137,16 @@ export function makeCalc(D: Data, today: string) {
   };
 
   // Квартира шартномаси
+  // v300: квартира долларда. Тўлов ёзувдаги usd ёки ўша кунги курс билан, центда (index.html aptC билан бир хил)
+  const cents = (n: unknown) => Math.round((+(n as number) || 0) * 100);
+  const aptC = (o: Doc) => {
+    if (+o.usd > 0) return cents(o.usd);
+    const r = +o.usdRate || rate(o.date);
+    return r > 0 ? Math.round(((+o.amount || 0) * 100) / r) : 0;
+  };
   const state = (c: Doc) => {
-    const paid = sum(ops().filter((o) => o.contract === c.id && o.type === 'Ижара'));
+    const R = cents(c.rent),
+      paid = ops().filter((o) => o.contract === c.id && o.type === 'Ижара').reduce((n, o) => n + aptC(o), 0);
     let [y, m] = c.start.split('-').map(Number);
     const due: string[] = [];
     let next: string | undefined;
@@ -148,7 +156,7 @@ export function makeCalc(D: Data, today: string) {
       if (d < c.start) continue;
       if (c.end && d > c.end) break;
       if (d < today) due.push(d);
-      const covered = paid >= c.rent * (due.length + (d >= today ? 1 : 0));
+      const covered = paid >= R * (due.length + (d >= today ? 1 : 0));
       if (d >= today) {
         if (!covered) {
           next = d;
@@ -158,14 +166,14 @@ export function makeCalc(D: Data, today: string) {
       }
     }
     const past = due.filter((d) => d < today),
-      debt = Math.max(0, past.length * c.rent - paid);
-    const since = debt ? past[Math.floor(paid / c.rent)] : null;
+      debt = Math.max(0, past.length * R - paid);
+    const since = debt ? past[Math.floor(paid / R)] : null;
     return {
-      paid,
-      debt,
+      paid: paid / 100,
+      debt: debt / 100,
       since,
       next,
-      left: next ? Math.min(c.rent, c.rent * (due.length + 1) - paid) : 0,
+      left: next ? Math.min(R, R * (due.length + 1) - paid) / 100 : 0,
       days: since ? Math.round((+new Date(today) - +new Date(since)) / 864e5) : 0,
     };
   };
@@ -213,17 +221,17 @@ export function makeCalc(D: Data, today: string) {
     const inc = sum(M.filter(isIn)),
       out = sum(M.filter((o) => o.kind === 'out'));
     const busy = P.filter((p) => C.some((c) => c.property === p.id && active(c))).length;
-    const debt =
-      C.map((c) => state(c)).reduce((s, x) => s + x.debt, 0) +
-      list('rentals')
+    // қарз: машиналар сўмда; квартиралар алоҳида, долларда
+    const debt = list('rentals')
         .filter((r) => r.daily || r.to < today)
-        .reduce((s, r) => s + rdebt(r), 0);
+        .reduce((s, r) => s + rdebt(r), 0),
+      debtUsd = C.map((c) => state(c)).reduce((s, x) => s + cents(x.debt), 0) / 100;
     const V = list('vehicles'),
       oR = list('rentals').filter((r) => r.from <= today && ropen(r)),
       dep = oR.reduce((a, r) => a + depSom(r, today), 0),
       tot = V.length + P.length,
       occ = tot ? Math.round(((oR.length + busy) / tot) * 100) : 0;
-    return { daromad: inc, xarajat: out, sof_foyda: inc - out, zalog: dep, qarz: debt, bandlik: occ };
+    return { daromad: inc, xarajat: out, sof_foyda: inc - out, zalog: dep, qarz: debt, qarz_usd: debtUsd, bandlik: occ };
   };
 
   return {

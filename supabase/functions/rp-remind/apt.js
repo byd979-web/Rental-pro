@@ -5,7 +5,14 @@ const f = (n) => Math.round(n).toLocaleString("ru-RU");
 const fd = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function contractState(c, paid, T) {
+// v300: квартиралар долларда. Тўлов ёзувдаги usd ёки ўша кунги курс билан, центда. Иловадаги aptC ва state билан бир хил.
+const cents = (n) => Math.round((+(n) || 0) * 100);
+export const rateOn = (st, d) => { const m = { "2026-12-08": 12101.96 }; for (const [k, v] of Object.entries(st || {})) if (k.startsWith("rate-") && +v?.rate > 0) m[k.slice(5)] = +v.rate; const ks = Object.keys(m).sort(); return m[ks.filter((x) => x <= d).pop() || ks[0]]; };
+export const aptC = (o, st) => { if (+o.usd > 0) return cents(o.usd); const r = +o.usdRate || rateOn(st, o.date || ""); return r > 0 ? Math.round((+o.amount || 0) * 100 / r) : 0; };
+export const aptPaid = (ops, id, st) => ops.filter((o) => o.contract === id && o.type === "Ижара").reduce((n, o) => n + aptC(o, st), 0) / 100;
+const usdT = (n) => "$ " + n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+export function contractState(c, paidUsd, T) {
+  const paid = cents(paidUsd), R = cents(c.rent);
   let [y, m] = String(c.start).split("-").map(Number);
   const due = [];
   let next;
@@ -15,15 +22,15 @@ export function contractState(c, paid, T) {
     if (d < c.start) continue;
     if (c.end && d > c.end) break;
     if (d < T) due.push(d);
-    const covered = paid >= c.rent * (due.length + (d >= T ? 1 : 0));
+    const covered = paid >= R * (due.length + (d >= T ? 1 : 0));
     if (d >= T) { if (!covered) { next = d; break; } due.push(d); }
   }
   const past = due.filter((d) => d < T);
-  const debt = Math.max(0, past.length * c.rent - paid);
-  const since = debt ? past[Math.floor(paid / c.rent)] : null;
+  const debt = Math.max(0, past.length * R - paid);
+  const since = debt ? past[Math.floor(paid / R)] : null;
   const days = since ? Math.round((Date.parse(T) - Date.parse(since)) / 864e5) : 0;
-  const left = next ? Math.min(c.rent, c.rent * (due.length + 1) - paid) : 0;
-  return { paid, debt, since, next, days, left };
+  const left = next ? Math.min(R, R * (due.length + 1) - paid) / 100 : 0;
+  return { paid: paid / 100, debt: debt / 100, since, next, days, left };
 }
 
 // Квартиралар бўйича эслатма матни (бўш бўлса "").
@@ -31,16 +38,16 @@ export function aptText(D, T) {
   const live = (t) => Object.entries(D[t] || {}).filter(([, v]) => !v.void).map(([id, v]) => ({ ...v, id }));
   const ops = live("ops"), lim = addDays(T, 2);
   const rows = live("contracts").filter((c) => c.start <= T && (!c.end || c.end >= T) && +c.rent > 0)
-    .map((c) => ({ c, s: contractState(c, sum(ops.filter((o) => o.contract === c.id && o.type === "Ижара")), T) }))
+    .map((c) => ({ c, s: contractState(c, aptPaid(ops, c.id, D.settings), T) }))
     .filter((x) => x.s.debt > 0 || (x.s.next && x.s.next <= lim))
     .sort((a, b) => b.s.debt - a.s.debt || String(a.s.next).localeCompare(String(b.s.next)));
   if (!rows.length) return "";
   const pn = (id) => D.properties?.[id]?.name || "—";
   const L = rows.map(({ c, s }) => {
     const head = `🏠 <b>${esc(c.tenant || "—")}</b> · ${esc(pn(c.property))}`;
-    if (s.debt > 0) return `${head}\n🔴 Кечикди ${s.days} кун · қарз <b>${f(s.debt)}</b> сўм`;
+    if (s.debt > 0) return `${head}\n🔴 Кечикди ${s.days} кун · қарз <b>${usdT(s.debt)}</b>`;
     const n = Math.round((Date.parse(s.next) - Date.parse(T)) / 864e5);
-    return `${head}\n📅 ${n === 0 ? "Бугун тўлов куни" : fd(s.next) + " тўлов куни · " + n + " кун қолди"} · <b>${f(s.left)}</b> сўм`;
+    return `${head}\n📅 ${n === 0 ? "Бугун тўлов куни" : fd(s.next) + " тўлов куни · " + n + " кун қолди"} · <b>${usdT(s.left)}</b>`;
   });
   return `🔔 <b>Квартира тўловлари · ${fd(T)}</b>\n\n${L.join("\n\n")}`;
 }

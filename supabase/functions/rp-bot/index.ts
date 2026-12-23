@@ -62,8 +62,14 @@ const allPhones = (c: Record<string, any>) => [c?.phone, c?.phone2, c?.phone3, c
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
 
-// Иловадаги state() билан бир хил ҳисоб
-function contractState(c: Doc, paid: number, today: string) {
+// v300: квартиралар долларда. Тўлов ёзувдаги usd ёки ўша кунги курс билан, центда. Иловадаги aptC ва state билан бир хил.
+const cents = (n: unknown) => Math.round((+(n as number) || 0) * 100);
+const rateOn = (st: Doc, d: string) => { const m: Record<string, number> = { "2026-12-08": 12101.96 }; for (const [k, v] of Object.entries(st || {})) if (k.startsWith("rate-") && +v?.rate > 0) m[k.slice(5)] = +v.rate; const ks = Object.keys(m).sort(); return m[ks.filter((x) => x <= d).pop() || ks[0]]; };
+const aptC = (o: Doc, st: Doc) => { if (+o.usd > 0) return cents(o.usd); const r = +o.usdRate || rateOn(st, o.date || ""); return r > 0 ? Math.round((+o.amount || 0) * 100 / r) : 0; };
+const aptPaid = (ops: Doc[], id: string, st: Doc) => ops.filter((o) => o.contract === id && o.type === "Ижара").reduce((n, o) => n + aptC(o, st), 0) / 100;
+const usdT = (n: number) => "$ " + n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+function contractState(c: Doc, paidUsd: number, today: string) {
+  const paid = cents(paidUsd), R = cents(c.rent);
   // deno-lint-ignore prefer-const
   let [y, m] = String(c.start).split("-").map(Number);
   const due: string[] = [];
@@ -74,15 +80,15 @@ function contractState(c: Doc, paid: number, today: string) {
     if (d < c.start) continue;
     if (c.end && d > c.end) break;
     if (d < today) due.push(d);
-    const covered = paid >= c.rent * (due.length + (d >= today ? 1 : 0));
+    const covered = paid >= R * (due.length + (d >= today ? 1 : 0));
     if (d >= today) { if (!covered) { next = d; break; } due.push(d); }
   }
   const past = due.filter((d) => d < today);
-  const debt = Math.max(0, past.length * c.rent - paid);
-  const since = debt ? past[Math.floor(paid / c.rent)] : null;
+  const debt = Math.max(0, past.length * R - paid);
+  const since = debt ? past[Math.floor(paid / R)] : null;
   const days = since ? Math.round((Date.parse(today) - Date.parse(since)) / 864e5) : 0;
-  const left = next ? Math.min(c.rent, c.rent * (due.length + 1) - paid) : 0;
-  return { paid, debt, since, next, left, days };
+  const left = next ? Math.min(R, R * (due.length + 1) - paid) / 100 : 0;
+  return { paid: paid / 100, debt: debt / 100, since, next, left, days };
 }
 
 async function loadUser(uid: string) {
@@ -102,7 +108,7 @@ type Brief = ReturnType<typeof brief>;
 function brief(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
   const pname = (id: string) => u.properties.find((p) => p.id === id)?.name || "—";
   const rows = u.contracts.map((c) => {
-    const paid = u.ops.filter((o) => o.contract === c.id && o.type === "Ижара").reduce((s, o) => s + (+o.amount || 0), 0);
+    const paid = aptPaid(u.ops, String(c.id), u.settings);
     return { c, s: contractState(c, paid, today), place: pname(c.property) };
   });
   const dueToday = rows.filter((r) => r.s.next === today && r.s.left > 0);
@@ -136,20 +142,20 @@ function briefText(b: Brief, today: string, extra: string[] = []) {
   const L: string[] = [`📋 <b>Бугунги ҳисобот · ${niceDate(today)}</b>`];
   if (b.dueToday.length) {
     L.push("", `💰 <b>Бугун тўлов куни (${b.dueToday.length}):</b>`);
-    for (const r of b.dueToday.slice(0, 15)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · ${money(r.s.left)} сўм`);
+    for (const r of b.dueToday.slice(0, 15)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · ${usdT(r.s.left)}`);
   }
   if (b.dueTomorrow.length) {
     L.push("", `🗓 <b>Эртага тўлов куни (${b.dueTomorrow.length}):</b>`);
-    for (const r of b.dueTomorrow.slice(0, 10)) L.push(`• ${esc(r.c.tenant)} · ${money(r.s.left)} сўм`);
+    for (const r of b.dueTomorrow.slice(0, 10)) L.push(`• ${esc(r.c.tenant)} · ${usdT(r.s.left)}`);
   }
   if (b.dueIn2.length) {
     L.push("", `🔔 <b>2 кундан кейин тўлов куни (${b.dueIn2.length}):</b>`);
-    for (const r of b.dueIn2.slice(0, 10)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · ${niceDate(r.s.next!)} · ${money(r.s.left)} сўм`);
+    for (const r of b.dueIn2.slice(0, 10)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · ${niceDate(r.s.next!)} · ${usdT(r.s.left)}`);
   }
   if (b.debtors.length) {
-    const total = b.debtors.reduce((s, r) => s + r.s.debt, 0);
-    L.push("", `⚠️ <b>Қарздорлар (${b.debtors.length}), жами ${money(total)} сўм:</b>`);
-    for (const r of b.debtors.slice(0, 15)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${money(r.s.debt)}</b> сўм · ${r.s.days} кун`);
+    const total = b.debtors.reduce((s, r) => s + cents(r.s.debt), 0) / 100;
+    L.push("", `⚠️ <b>Қарздорлар (${b.debtors.length}), жами ${usdT(total)}:</b>`);
+    for (const r of b.debtors.slice(0, 15)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`);
   }
   if (b.expiries.length) {
     L.push("", `⏰ <b>Яқин муддатлар (7 кун):</b>`);
@@ -188,8 +194,8 @@ async function remindTenant(uid: string, r: Brief["rows"][number], kind: "debt" 
     if (data && data.length) return "recent";
   }
   const text = kind === "debt"
-    ? `Ассалому алайкум, <b>${esc(r.c.tenant)}</b>!\n${esc(r.place)} бўйича ижара қарзингиз: <b>${money(r.s.debt)} сўм</b> (${r.s.days} кун).\nИлтимос, тўловни амалга оширинг. Раҳмат!\n<i>${FIRM}</i>`
-    : `Ассалому алайкум, <b>${esc(r.c.tenant)}</b>!\n${niceDate(r.s.next!)} (${r.s.next === addDays(tashkentToday(), 1) ? "эртага" : "2 кундан кейин"}) ${esc(r.place)} бўйича ижара тўлови куни: <b>${money(r.s.left)} сўм</b>.\nИлтимос, ўз вақтида тўланг. Раҳмат!\n<i>${FIRM}</i>`;
+    ? `Ассалому алайкум, <b>${esc(r.c.tenant)}</b>!\n${esc(r.place)} бўйича ижара қарзингиз: <b>${usdT(r.s.debt)}</b> (${r.s.days} кун).\nИлтимос, тўловни амалга оширинг. Раҳмат!\n<i>${FIRM}</i>`
+    : `Ассалому алайкум, <b>${esc(r.c.tenant)}</b>!\n${niceDate(r.s.next!)} (${r.s.next === addDays(tashkentToday(), 1) ? "эртага" : "2 кундан кейин"}) ${esc(r.place)} бўйича ижара тўлови куни: <b>${usdT(r.s.left)}</b>.\nИлтимос, ўз вақтида тўланг. Раҳмат!\n<i>${FIRM}</i>`;
   let ok = false;
   for (const ch of chats) { const j = await tg("sendMessage", { chat_id: ch, text, parse_mode: "HTML" }); ok = ok || !!j.ok; }
   if (ok) await admin.from("rp_remind_log").insert({ user_id: uid, contract_id: r.c.id, kind });
@@ -668,6 +674,17 @@ function pauseLess(r: any, last: string): number {
 }
 const rtotal = (r: Doc, today: string) => { const t = rtotal0(r, today); return !r.daily || r.from > today ? t : Math.max(0, t - pauseLess(r, r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today)); };
 const rtotal0 = (r: Doc, today: string) => { if (!r.daily) return +r.total || 0; if (r.from > today) return 0; const n = Math.round((Date.parse(r.end || today) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : today; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : autoOff(n, offD(r)); return Math.max(0, n - off) * r.daily - d2Less(r, today, n, off, L, last, offD(r)); };
+// квартира қарзи $ да, чек эса сўмда: солиштириш учун чек кунги курс билан сўмга ўтади
+const inSom = (t: Tgt, u: { settings: Doc }) => t.kind === "c" ? Math.round(t.debt * rateOn(u.settings, tashkentToday())) : t.debt;
+// Тўлов кунининг Марказий банк курси: иловада сақлангани, бўлмаса cbu.uz, у ҳам бўлмаса энг яқин олдинги кун (exact=false)
+async function dayRate(st: Doc, d: string): Promise<{ r: number; exact: boolean }> {
+  if (+st?.["rate-" + d]?.rate > 0) return { r: +st["rate-" + d].rate, exact: true };
+  try {
+    const j = await (await fetch(`https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/${d}/`, { signal: AbortSignal.timeout(6000) })).json();
+    const r = +j?.[0]?.Rate; if (r > 0) return { r, exact: true };
+  } catch (e) { console.error("cbu", d, String(e)); }
+  return { r: rateOn(st, d), exact: false };
+}
 function targetsFor(u: Awaited<ReturnType<typeof loadUser>>, today: string, phones: string[] | null): Tgt[] {
   const out: Tgt[] = [];
   for (const r of brief(u, today).rows) if (!phones || allPhones(r.c).some((p) => phones.includes(last9(p)))) out.push({ key: String(r.c.id), kind: "c", id: String(r.c.id), tenant: r.c.tenant, place: r.place, debt: r.s.debt, days: r.s.days, next: r.s.next, left: r.s.left, doc: r.c });
@@ -773,7 +790,7 @@ async function handleReceipt(m: any) {
       nTargets++;
       const need = t.debt > 0 ? 2 : t.left > 0 ? 1 : 0;
       const cur = best ? (best.row.debt > 0 ? 2 : best.row.left > 0 ? 1 : 0) : -1;
-      if (!best || need > cur || (need === cur && t.debt > best.row.debt)) best = { uid: l.user_id, row: t, u };
+      if (!best || need > cur || (need === cur && inSom(t, u) > inSom(best.row, best.u))) best = { uid: l.user_id, row: t, u };
     }
   }
   if (!best) return say(`Шартнома топилмади. ${FIRM} га хабар беринг.`);
@@ -781,8 +798,12 @@ async function handleReceipt(m: any) {
   const owner = await ownerChat(uid);
   if (!owner) return say(`${FIRM} ҳали ботга уланмаган. Унга ўзингиз хабар беринг.`);
   // қарз: ҳайдовчида «💰 Баланс» билан бир хил (ҳамма ижараси ва жарималар), квартирада шартнома қарзи
-  const bal = row.kind === "r" ? driverDebt(u, today, phones, row) : { debt: row.debt, fine: 0, rentals: new Set([row.id]) };
-  const expected = bal.debt > 0 ? bal.debt : row.left;
+  const bal = row.kind === "r" ? driverDebt(u, today, phones, row) : { debt: 0, fine: 0, rentals: new Set([row.id]) };
+  const apt = row.kind === "c", kurs = apt ? (await dayRate(u.settings, P.date && P.date <= today ? P.date : today)).r : 0;
+  if (apt) bal.debt = Math.round(row.debt * kurs);
+  const left = apt ? Math.round(row.left * kurs) : row.left;
+  const sm = (n: number) => apt ? `${usdT(Math.round(n * 100 / kurs) / 100)} (${money(n)} сўм)` : `${money(n)} сўм`;
+  const expected = bal.debt > 0 ? bal.debt : left;
   const who = `${esc(row.tenant)} · ${esc(row.place)}`;
   const fp = P.amount && P.date ? [P.amount, P.date, P.time || "", P.card || ""].join("|") : null;
   const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
@@ -822,6 +843,7 @@ async function handleReceipt(m: any) {
     if (inApp) L.push(`🔴 <b>Бу тўлов иловада аввал ёзилган</b>: ${money(P.amount)} сўм, ${dmy(inApp.date)}. Қўшилса, икки марта ҳисобланади`);
     if (expected > 0) L.push(P.amount === expected ? `✅ Қарз/тўлов суммасига тенг (${money(expected)})` : P.amount < expected ? `⚠️ Кам: керак ${money(expected)}, қолган ${money(expected - P.amount)}` : `⚠️ Ортиқча: керак ${money(expected)}, +${money(P.amount - expected)}`);
     else L.push("ℹ️ Ҳозир қарз йўқ, бу олдиндан тўлов бўлади");
+    if (apt) L.push(`💵 ${money(P.amount)} сўм = <b>${usdT(Math.round(P.amount * 100 / kurs) / 100)}</b> (курс ${kurs.toLocaleString("ru-RU")})`);
   }
   if (!P.date) L.push("⚠️ Сана ўқилмади");
   else {
@@ -843,7 +865,7 @@ async function handleReceipt(m: any) {
   const sure = P.amount != null && P.conf === "high" && !failed && !same && !fineWord;
   const rec = await save("pending", { lines: L, sure, ...(inApp ? { inApp: inApp.id } : {}), ...(failed ? { failed: true } : {}) });
   if (!rec) return; // айнан шу расм параллел келган: биринчиси ишлаяпти
-  const head = `💸 <b>Янги тўлов чеки</b>${P.provider ? " · " + P.provider : ""}\n👤 ${who}\n${bal.debt > 0 ? `Қарзи: ${money(bal.debt)} сўм` : `Кейинги тўлов: ${row.next ? niceDate(row.next) : "—"}`}\n\n`;
+  const head = `💸 <b>Янги тўлов чеки</b>${P.provider ? " · " + P.provider : ""}\n👤 ${who}\n${bal.debt > 0 ? `Қарзи: ${sm(bal.debt)}` : `Кейинги тўлов: ${row.next ? niceDate(row.next) : "—"}`}\n\n`;
   const no = [{ text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }];
   const kb = ready && inApp ? addKb(rec.id) : { inline_keyboard: ready ? [[{ text: "✅ Қабул қилинди", callback_data: `rc:ok:${rec.id}` }, ...no]] : [no, [{ text: "📱 Иловада қўлда киритиш", web_app: { url: APP_URL } }]] };
   const sent = await toOwner(head + L.join("\n") + "\n\nПулнинг картангизга тушганини текширинг:", kb);
@@ -854,11 +876,11 @@ async function handleReceipt(m: any) {
   const old = P.date ? Math.round((Date.parse(today) - Date.parse(P.date)) / 864e5) : 0;
   if (failed) T.push("❌ Чекда тўлов ўтмагани ёки кутилаётгани ёзилган. Тўлов ўтгандан кейинги чекни юборинг.");
   else if (P.amount == null) T.push(ocr.err ? `✅ Чек ${FIRM}га юборилди. Бот расмни ўқий олмади, уни админ текширади.` : P.foreign ? "⚠️ Чекдаги сумма сўмда эмас. Чекни админ текширади." : "⚠️ Чекдаги сумма ўқилмади. Сумма, сана ва «Успешно» ёзуви кўринган тиниқ скриншотни юборинг.");
-  else if (inApp) T.push(`ℹ️ ${dmy(inApp.date)} кунги ${money(P.amount)} сўм тўловингиз аввал ҳисобга олинган.`, bal.debt > 0 ? `Қарзингиз: <b>${money(bal.debt)} сўм</b>` : "Қарзингиз йўқ.", "Агар бу бошқа тўлов бўлса, админ қўшиб қўяди.");
+  else if (inApp) T.push(`ℹ️ ${dmy(inApp.date)} кунги ${money(P.amount)} сўм тўловингиз аввал ҳисобга олинган.`, bal.debt > 0 ? `Қарзингиз: <b>${sm(bal.debt)}</b>` : "Қарзингиз йўқ.", "Агар бу бошқа тўлов бўлса, админ қўшиб қўяди.");
   else if (!sure) T.push("✅ Чек юборилди. Уни админ текширади.");
   else {
-    const need = bal.debt > 0 ? bal.debt : row.kind === "c" ? row.left : 0, rest = need - waiting - P.amount;
-    if (need > 0 && rest > 0) T.push(bal.debt > 0 ? "⚠️ <b>Кам тўладингиз</b>" : `ℹ️ Кейинги тўловга${row.next ? ` (${niceDate(row.next)})` : ""} кам тўланди`, "", `Чекда: ${money(P.amount)} сўм`, `${bal.debt > 0 ? "Қарзингиз" : "Тўлов"}: ${money(need)} сўм`, bal.fine > 0 ? `(шундан жарима: ${money(bal.fine)} сўм)` : "", waiting > 0 ? `Олдинги текширилаётган чекларингиз: ${money(waiting)} сўм` : "", `<b>Яна тўлашингиз керак: ${money(rest)} сўм</b>`, "", LATER);
+    const need = bal.debt > 0 ? bal.debt : apt ? left : 0, rest = need - waiting - P.amount;
+    if (need > 0 && rest > 0) T.push(bal.debt > 0 ? "⚠️ <b>Кам тўладингиз</b>" : `ℹ️ Кейинги тўловга${row.next ? ` (${niceDate(row.next)})` : ""} кам тўланди`, "", `Чекда: ${money(P.amount)} сўм`, `${bal.debt > 0 ? "Қарзингиз" : "Тўлов"}: ${sm(need)}`, bal.fine > 0 ? `(шундан жарима: ${money(bal.fine)} сўм)` : "", waiting > 0 ? `Олдинги текширилаётган чекларингиз: ${money(waiting)} сўм` : "", `<b>Яна тўлашингиз керак: ${sm(rest)}</b>`, "", LATER);
     else T.push("✅ Чек юборилди.");
   }
   if (P.date && (old > 3 || old < 0)) T.push(old < 0 ? `⚠️ Чекдаги сана келажакда: ${dmy(P.date)}. Чекни текшириб кўринг.` : `⚠️ Чек эски: ${dmy(P.date)} (${old} кун олдин). Янги тўлов қилган бўлсангиз, унинг чекини юборинг.`);
@@ -907,9 +929,10 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     const pd = r.paid_date && r.paid_date <= today ? r.paid_date : today;
     const note = `${r.provider || "Чек"} орқали (бот)${r.txn ? " №" + r.txn : ""}`;
     const base = { kind: "in", amount: Number(r.amount), date: pd, method: "Банк картаси", note, usdRate: 0, receipt: r.id, ...(r.paid_time ? { time: String(r.paid_time).slice(0, 5) } : {}) };
+    const kr = tg0.kind === "c" ? await dayRate(u0.settings, pd) : null; // квартира: $ суммаси ва курс ёзувда қотади
     const opData = tg0.kind === "r"
       ? { ...base, type: "Автомобиль ижараси", rental: tg0.id, vehicle: tg0.doc.vehicle }
-      : { ...base, type: "Ижара", contract: tg0.id, property: tg0.doc.property };
+      : { ...base, type: "Ижара", contract: tg0.id, property: tg0.doc.property, usdRate: kr!.r, usd: Math.round(Number(r.amount) * 100 / kr!.r) / 100 };
     const { error: opErr } = await admin.from("rp_docs").upsert({ user_id: uid, coll: "ops", id: `rc_${r.id}`, data: opData });
     if (opErr) { // ёзилмаган тўлов «қабул қилинди» бўлиб қолмасин: чек яна кутилаётганга қайтади, тугмалар жойида
       await admin.from("rp_receipts").update({ status: "pending", decided_at: null }).eq("id", id).eq("status", "approved");
@@ -917,12 +940,12 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     }
     const u1 = await loadUser(uid);
     const row = targetsFor(u1, today, null).find((x) => x.key === r.contract_id)!;
-    const left = debtOf(u1, row).debt;
-    const tail = left > 0 ? `Қолган қарз: <b>${money(left)} сўм</b>` : `Қарз йўқ ✅${row.next ? `\nКейинги тўлов: ${niceDate(row.next)} — ${money(row.left)} сўм` : ""}`;
+    const left = debtOf(u1, row).debt, m2 = (n: number) => kr ? usdT(n) : `${money(n)} сўм`;
+    const tail = left > 0 ? `Қолган қарз: <b>${m2(left)}</b>` : `Қарз йўқ ✅${row.next ? `\nКейинги тўлов: ${niceDate(row.next)} — ${m2(row.left)}` : ""}`;
     // ҳайдовчига хабар юборилмайди (15.12): баланс ва чек ҳақидаги хабарлар ўчади
     await tidyClear(r.chat_id);
     await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Тўлов иловага ёзилди" });
-    return edit(`\nИловага ёзилди: ${money(Number(r.amount))} сўм\n${tail.replace(/<\/?b>/g, "")}`);
+    return edit(`\nИловага ёзилди: ${money(Number(r.amount))} сўм${kr ? ` = ${usdT((opData as Doc).usd)} (курс ${kr.r.toLocaleString("ru-RU")}${kr.exact ? "" : ", шу куннинг курси олинмади, энг яқин олдинги курс"})` : ""}\n${tail.replace(/<\/?b>/g, "")}`);
   }
   // рад этилса ҳам ҳайдовчига хабар бормайди (15.12)
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рад этилди" });
@@ -1414,7 +1437,7 @@ async function onMessage(m: any) {
     if (!uid) return tg("sendMessage", { chat_id: chat, text: "Аввал иловани очинг.", reply_markup: openKb });
     const b = brief(await loadUser(uid), tashkentToday());
     if (text === "/qarz") {
-      const t = b.debtors.length ? ["⚠️ <b>Қарздорлар:</b>", ...b.debtors.map((r) => `• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${money(r.s.debt)}</b> сўм · ${r.s.days} кун`)].join("\n") : "✅ Қарздор йўқ.";
+      const t = b.debtors.length ? ["⚠️ <b>Қарздорлар:</b>", ...b.debtors.map((r) => `• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`)].join("\n") : "✅ Қарздор йўқ.";
       return tg("sendMessage", { chat_id: chat, text: t.slice(0, 3900), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
     }
     return tg("sendMessage", { chat_id: chat, text: briefText(b, tashkentToday()), parse_mode: "HTML", reply_markup: briefKeyboard(b) });

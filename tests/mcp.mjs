@@ -27,7 +27,7 @@ const T = {
     { user_id: OUID, coll: 'vehicles', id: 'v1', data: { name: 'Cobalt', plate: '01 A 100 AA', buyPrice: 100000000, price: 250000, status: 'ижарада' } },
     { user_id: OUID, coll: 'drivers', id: 'd1', data: { name: 'Bobur Aliyev', phone: '+998900000001' } },
     { user_id: OUID, coll: 'rentals', id: 'r1', data: { vehicle: 'v1', driver: 'd1', daily: 250000, from: '2026-12-01' } },
-    { user_id: OUID, coll: 'contracts', id: 'c1', data: { tenant: 'Laylo Saidova', phone: '+998900000002', start: '2026-10-05', day: 5, rent: 4000000 } },
+    { user_id: OUID, coll: 'contracts', id: 'c1', data: { tenant: 'Laylo Saidova', phone: '+998900000002', start: '2026-10-05', day: 5, rent: 300 } },
     { user_id: OUID, coll: 'investors', id: 'i1', data: { name: 'Ака', share: 50, basis: 'net', since: '2026-11-01' } },
     { user_id: OUID, coll: 'payouts', id: 'p1', data: { investor: 'i1', amount: 1000000, date: '2026-12-02' } },
     { user_id: OUID, coll: 'ops', id: 'o1', data: { kind: 'in', amount: 2000000, type: 'Ижара', date: '2026-12-03', rental: 'r1', vehicle: 'v1' } },
@@ -198,14 +198,19 @@ if (v3) {
     if (n === 'list_debts') {
       // 22 × 250000 − 2000000. v3 also deducted the 999 deposit.
       const car = result => result.royxat.find(row => row.tur === 'авто');
-      ok(car(x).qarz === 3499001 && car(y).qarz === 3500000 && y.jami === x.jami + 999, 'депозит авто қарзини камайтирмайди');
+      ok(car(x).qarz === 3499001 && car(y).qarz === 3500000 && y.jami === car(y).qarz, 'депозит авто қарзини камайтирмайди');
       const deposit = T.rp_docs.find(row => row.id === 'o5');
       const previous = deposit.data;
       try {
         deposit.data = {...previous, rental: ''};
         const baseline = await tool(v3, 'CMP-KEY', n, a);
         const current = await tool(v4, 'CMP-KEY', n, a);
-        ok(JSON.stringify(baseline) === JSON.stringify(current) && JSON.stringify(current) === JSON.stringify(y), 'депозитсиз барча қарзлар v3 билан тенг');
+        // v300: квартира қарзи энди долларда ва алоҳида, шунинг учун v3 билан фақат машиналар солиштирилади
+        const cars = r => JSON.stringify(r.royxat.filter(row => row.tur === 'авто'));
+        ok(cars(baseline) === cars(current) && JSON.stringify(current) === JSON.stringify(y), 'депозитсиз машина қарзлари v3 билан тенг');
+        // 3 ой × $ 300 − 4 000 000 сўм / 12 101,96 ($ 330,52) = $ 569,48
+        const home = y.royxat.find(row => row.tur === 'уй');
+        ok(home?.valyuta === 'USD' && home.qarz === y.jami_uy_usd && home.qarz === 569.48, 'квартира қарзи долларда ва алоҳида ' + JSON.stringify([home?.qarz, y.jami_uy_usd]));
         deposit.data = {...previous, kind: 'out', type: 'Ремонт'};
         ok(JSON.stringify(await tool(v4, 'CMP-KEY', n, a)) === JSON.stringify(y), 'харажат ҳам қарзни ёпмайди');
       } finally { deposit.data = previous; }

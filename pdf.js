@@ -34,10 +34,10 @@ function pages(d){
  const ds=d.days,many=ds.length>1,gps=d.vehicles.some(v=>v.gps);
  const sumKm=v=>v.km.reduce((s,x)=>s+(x||0),0);
  const T={inc:0,out:0,km:0};d.vehicles.forEach(v=>{T.inc+=v.inc;T.out+=v.out;T.km+=sumKm(v)});
- const debt=d.debts.reduce((s,x)=>s+x.amt,0);
+ const debt=d.debts.filter(x=>!x.u).reduce((s,x)=>s+x.amt,0),debtU=d.debts.filter(x=>x.u).reduce((s,x)=>s+Math.round(x.amt*100),0)/100,uT=n=>'$ '+n.toLocaleString('ru-RU'); // квартира қарзи долларда
  // 1. Умумий саҳифа
  add('🏠 Rent Manzul — Ҳисобот',`Давр: ${dm(d.from)}${many?' — '+dm(d.to):''}  ·  1 $ = ${num(d.rate)} сўм`,
- `<div class="kp"><div class="k g"><span>💰 КИРИМ</span><b>${num(T.inc)}</b></div><div class="k r"><span>💸 ЧИҚИМ</span><b>${num(T.out)}</b></div><div class="k b"><span>📈 СОФ ФОЙДА</span><b>${num(T.inc-T.out)}</b></div><div class="k ${debt?'r':'g'}"><span>⚠️ ҚАРЗДОРЛИК</span><b>${num(debt)}</b></div></div>
+ `<div class="kp"><div class="k g"><span>💰 КИРИМ</span><b>${num(T.inc)}</b></div><div class="k r"><span>💸 ЧИҚИМ</span><b>${num(T.out)}</b></div><div class="k b"><span>📈 СОФ ФОЙДА</span><b>${num(T.inc-T.out)}</b></div><div class="k ${debt||debtU?'r':'g'}"><span>⚠️ ҚАРЗДОРЛИК</span><b>${num(debt)}${debtU?' + '+uT(debtU):''}</b></div></div>
  <div class="kp"><div class="k s"><span>🚗 АВТОЛАР</span><b>${d.vehicles.length}</b></div><div class="k g"><span>🔑 ИЖАРАДА</span><b>${d.vehicles.filter(v=>v.busy).length}</b></div><div class="k y"><span>🛣 ЮРГАН МАСОФА</span><b>${gps?num(T.km)+' км':'—'}</b></div><div class="k s"><span>🏢 КВАРТИРАЛАР</span><b>${d.props}</b></div></div>
  <h2>🚗 Автолар хулосаси</h2>
  <table><tr><th>Авто</th><th>Рақами</th><th>Ҳолат</th><th>Юрган, км</th><th>Даромад</th><th>Харажат</th><th>Соф</th><th>Умумий пробег</th></tr>${d.vehicles.map(v=>`<tr><td><b>${esc(v.name)}</b></td><td class="c">${esc(v.plate)}</td><td class="c">${v.busy?'🟢 Ижарада':'⚪ Бўш'}</td><td class="n"><b>${v.gps?num(sumKm(v)):'—'}</b></td><td class="n">${num(v.inc)}</td><td class="n">${num(v.out)}</td><td class="n">${sgn(v.inc-v.out)}</td><td class="n">${v.odo?num(v.odo):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="c mut">Автомобиль йўқ</td></tr>'}</table>
@@ -62,7 +62,7 @@ function pages(d){
  }
  // 3. Қарзлар
  add('⚠️ Қарздорлик','Тўланмаган ижаралар ва яқин муддатлар',
-  `${d.debts.length?`<table><tr><th>Ижарачи</th><th>Телефон</th><th>Объект / авто</th><th>Қарз, сўм</th><th>Кун</th></tr>${d.debts.map(x=>`<tr><td><b>${esc(x.who)}</b></td><td>${esc(x.phone||'')}</td><td>${esc(x.what)}</td><td class="n neg">${num(x.amt)}</td><td class="c">${x.days||'–'}</td></tr>`).join('')}</table>`:'<p class="pos">✅ Қарздор йўқ</p>'}
+  `${d.debts.length?`<table><tr><th>Ижарачи</th><th>Телефон</th><th>Объект / авто</th><th>Қарз</th><th>Кун</th></tr>${d.debts.map(x=>`<tr><td><b>${esc(x.who)}</b></td><td>${esc(x.phone||'')}</td><td>${esc(x.what)}</td><td class="n neg">${x.u?uT(x.amt):num(x.amt)+' сўм'}</td><td class="c">${x.days||'–'}</td></tr>`).join('')}</table>`:'<p class="pos">✅ Қарздор йўқ</p>'}
   ${(d.fines||[]).length?`<h2>🚨 Тўланмаган штрафлар (${d.fines.length} та, ${num(d.fines.reduce((a,x)=>a+x.amt,0))} сўм)</h2><table><tr><th>Сана</th><th>Авто</th><th>Ҳайдовчи</th><th>Қаерда</th><th>Сумма, сўм</th></tr>${d.fines.map(x=>`<tr><td>${dm(x.date)}</td><td>${esc(x.veh)}</td><td>${esc(x.who||'—')}</td><td>${esc(x.place)}</td><td class="n neg">${num(x.amt)}</td></tr>`).join('')}</table>`:''}
   <h2>⏰ Яқин муддатлар</h2>${d.alerts.length?`<table><tr><th>Нима</th><th>Қайси</th><th>Сана</th><th>Ҳолат</th></tr>${d.alerts.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.who)}</td><td class="c">${dm(a.d)}</td><td class="c">${light(a.d,d.today)}</td></tr>`).join('')}</table>`:'<p class="mut">Муддатлар киритилмаган.</p>'}`);
  return P;

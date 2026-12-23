@@ -14,8 +14,9 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   if(today!=='2026-12-22'||ym!=='2026-12')throw Error('Tashkent business day mismatch '+today);
   const P=list('properties'),C=list('contracts'),O=ops(),M=O.filter(o=>o.date.startsWith(ym));
   const inc=sum(M.filter(isIn)),out=sum(M.filter(o=>o.kind==='out'));
+  // v300: квартира қарзи долларда ва алоҳида (tests/apt-usd.cjs), бу ерда фақат сўмдаги машина қарзи
   const busy=P.filter(p=>C.some(c=>c.property===p.id&&active(c))).length;
-  const S=C.map(c=>({c,...state(c)})),debt=S.reduce((s,x)=>s+x.debt,0)+list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
+  const debt=list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
   const V=list('vehicles'),oR=list('rentals').filter(r=>r.from<=today&&ropen(r)),dep=oR.reduce((a,r)=>a+depSom(r,today),0),tot=V.length+P.length,occ=tot?Math.round((oR.length+busy)/tot*100):0;
   return {daromad:inc,xarajat:out,sof_foyda:inc-out,zalog:dep,qarz:debt,bandlik:occ}},DATA);
  console.log(JSON.stringify(r));await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -156,9 +156,13 @@ await press('rc:add:' + last().id); ok(ops().length === 2 && last().status === '
 
 // ---- 6) квартира
 reset(); T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'rentals' && r.coll !== 'drivers'); doc('properties', 'p1', { name: 'Uy' });
-doc('contracts', 'c1', { property: 'p1', tenant: 'Sinov Ijarachi', phone: '901112233', start: iso(5), rent: 3000000, day: +iso(5).slice(8) });
-s = await send('S', click({ sum: '1 000 000' }));
-ok(/Яна тўлашингиз керак: 2 000 000/.test(toDrv(s)), 'квартира ижарачисига ҳам «яна 2 000 000»');
+doc('contracts', 'c1', { property: 'p1', tenant: 'Sinov Ijarachi', phone: '901112233', start: iso(5), rent: 200, day: +iso(5).slice(8) });
+doc('settings', 'rate-' + iso(0), { rate: 12000 });
+s = await send('S', click({ sum: '1 200 000' }));
+ok(/Яна тўлашингиз керак: \$ 100 \(1 200 000 сўм\)/.test(toDrv(s)), 'квартира: $ 200 дан $ 100 тўланди, яна $ 100 (1 200 000 сўм)');
+s = await press('rc:ok:' + last().id);
+{ const o = ops().at(-1).data; ok(o.amount === 1200000 && o.usd === 100 && o.usdRate === 12000 && o.contract === 'c1', 'тасдиқда сўм, курс ва $ ёзувда қолади ' + JSON.stringify([o.amount, o.usd, o.usdRate])); }
+ok(s.some((x) => /= \$ 100 \(курс 12.000\)/.test(x.caption || '') && /Қолган қарз: \$ 100/.test(x.caption)), 'эгага: $ 100, курс, қолган қарз $ 100');
 
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);

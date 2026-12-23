@@ -56,7 +56,14 @@ async function sendFile(token: string, chat: string, name: string, bytes: Uint8A
   if (!j.ok) console.error("send", chat, JSON.stringify(j).slice(0, 200));
   return !!j.ok;
 }
-function contractState(c: Doc, paid: number, T: string) {
+// v300: квартиралар долларда. Тўлов ёзувдаги usd ёки ўша кунги курс билан, центда. Иловадаги aptC ва state билан бир хил.
+const cents = (n: unknown) => Math.round((+(n as number) || 0) * 100);
+const rateOn = (st: Doc, d: string) => { const m: Record<string, number> = { "2026-12-08": 12101.96 }; for (const [k, v] of Object.entries(st || {})) if (k.startsWith("rate-") && +v?.rate > 0) m[k.slice(5)] = +v.rate; const ks = Object.keys(m).sort(); return m[ks.filter((x) => x <= d).pop() || ks[0]]; };
+const aptC = (o: Doc, st: Doc) => { if (+o.usd > 0) return cents(o.usd); const r = +o.usdRate || rateOn(st, o.date || ""); return r > 0 ? Math.round((+o.amount || 0) * 100 / r) : 0; };
+const aptPaid = (ops: Doc[], id: string, st: Doc) => ops.filter((o) => o.contract === id && o.type === "Ижара").reduce((n, o) => n + aptC(o, st), 0) / 100;
+const usdT = (n: number) => "$ " + n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+function contractState(c: Doc, paidUsd: number, T: string) {
+  const paid = cents(paidUsd), R = cents(c.rent);
   let [y, m] = String(c.start).split("-").map(Number);
   const due: string[] = [];
   let next: string | undefined;
@@ -66,14 +73,14 @@ function contractState(c: Doc, paid: number, T: string) {
     if (d < c.start) continue;
     if (c.end && d > c.end) break;
     if (d < T) due.push(d);
-    const covered = paid >= c.rent * (due.length + (d >= T ? 1 : 0));
+    const covered = paid >= R * (due.length + (d >= T ? 1 : 0));
     if (d >= T) { if (!covered) { next = d; break; } due.push(d); }
   }
   const past = due.filter((d) => d < T);
-  const debt = Math.max(0, past.length * c.rent - paid);
-  const since = debt ? past[Math.floor(paid / c.rent)] : null;
+  const debt = Math.max(0, past.length * R - paid);
+  const since = debt ? past[Math.floor(paid / R)] : null;
   const days = since ? Math.round((Date.parse(T) - Date.parse(since)) / 864e5) : 0;
-  return { paid, debt, since, next, days };
+  return { paid: paid / 100, debt: debt / 100, since, next, days };
 }
 
 Deno.serve(async (req) => {
@@ -148,9 +155,9 @@ Deno.serve(async (req) => {
         inc: sum(op.filter(isIn)), out: sum(op.filter((x) => x.kind === "out" && !x.capex)), ops: op, buy, capex: capx, cost, incAll, outAll, roi: cost ? (incAll - outAll) / cost : null };
     });
     const debts: Doc[] = [];
-    for (const c of live("contracts")) { const s = contractState(c, sum(ops.filter((o) => o.contract === c.id && o.type === "Ижара")), T); if (s.debt > 0) debts.push({ who: c.tenant, phone: c.phone, what: D.properties[c.property]?.name || "", amt: s.debt, days: s.days }); }
+    for (const c of live("contracts")) { const s = contractState(c, aptPaid(ops, String(c.id), D.settings), T); if (s.debt > 0) debts.push({ who: c.tenant, phone: c.phone, what: D.properties[c.property]?.name || "", amt: s.debt, u: true, days: s.days }); }
     for (const r of rentals) { const x = Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id && o.kind !== "out" && o.type !== "Депозит"))); if (x > 0) debts.push({ who: r.tenant, phone: r.phone, what: vn(r.vehicle), amt: x, days: Math.max(0, Math.round((Date.parse(T) - Date.parse(r.from)) / 864e5)) }); }
-    debts.sort((a, b) => b.amt - a.amt);
+    debts.sort((a, b) => +!!a.u - +!!b.u || b.amt - a.amt);
     const alerts: Doc[] = [];
     for (const v of vehicles) for (const [kk, l] of [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"], ["proxyUntil", "Ишончнома"], ["oilDate", "Мой алмаштириш"]]) {
       if (!v[kk]) continue;
@@ -165,7 +172,7 @@ Deno.serve(async (req) => {
     const f = (n: number) => Math.round(n).toLocaleString("ru");
     const inc = vs.reduce((s, v) => s + v.inc, 0), out = vs.reduce((s, v) => s + v.out, 0);
     const cap = monthly
-      ? `📊 Rent Manzul · ОЙЛИК ҲИСОБОТ: ${mName}\nКирим ${f(inc)}, чиқим ${f(out)}, соф ${f(inc - out)} сўм${rate ? ` (~$${f((inc - out) / rate)})` : ""}\n🚗 ${vs.length} та авто, ижарада ${vs.filter((v) => v.busy).length} та\nҚарздорлик: ${f(debts.reduce((s, x) => s + x.amt, 0))} сўм`
+      ? `📊 Rent Manzul · ОЙЛИК ҲИСОБОТ: ${mName}\nКирим ${f(inc)}, чиқим ${f(out)}, соф ${f(inc - out)} сўм${rate ? ` (~$${f((inc - out) / rate)})` : ""}\n🚗 ${vs.length} та авто, ижарада ${vs.filter((v) => v.busy).length} та\nҚарздорлик: авто ${f(debts.filter((x) => !x.u).reduce((s, x) => s + x.amt, 0))} сўм, квартира ${usdT(debts.filter((x) => x.u).reduce((s, x) => s + cents(x.amt), 0) / 100)}`
       : `📄 Rent Manzul · PDF ҳисобот ${T}\nДавр: ${from} — ${T}\nКирим ${f(inc)}, чиқим ${f(out)} сўм\n🚗 ${vs.length} та авто`;
     const fname = monthly ? `rent-manzul-oylik-${from.slice(0, 7)}.pdf` : `rent-manzul-${T}.pdf`;
     for (const r of to) if (await sendFile(token, String(r.tg_id), fname, buf, cap)) sent++;

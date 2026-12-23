@@ -7,10 +7,10 @@ const D = { properties: { p1: { name: "Уй 1" }, p2: { name: "Уй 2" }, p3: { 
   b: { tenant: "Вали", property: "p2", rent: 500, day: 10, start: "2026-11-10" },
   c: { tenant: "Гани", property: "p3", rent: 700, day: 25, start: "2026-11-25" },
   z: { tenant: "Ўчган", property: "p3", rent: 700, day: 19, start: "2026-11-19", void: true } } };
-D.ops = { o1: { contract: "a", type: "Ижара", amount: 2000 }, o2: { contract: "c", type: "Ижара", amount: 700 } };
+D.ops = { o1: { contract: "a", type: "Ижара", usd: 2000, amount: 24000000, date: "2026-11-01" }, o2: { contract: "c", type: "Ижара", amount: 8400000, usdRate: 12000, date: "2026-11-26" } };
 const t = aptText(D, T);
-ok(/Али/.test(t) && /20\.12\.2026 тўлов куни · 2 кун қолди/.test(t) && /1\s000/.test(t), "2 кун қолганда эслатади");
-ok(/Вали/.test(t) && /Кечикди 38 кун/.test(t) && /қарз <b>1\s000<\/b>/.test(t), "кечикканни кўрсатади");
+ok(/Али/.test(t) && /20\.12\.2026 тўлов куни · 2 кун қолди/.test(t) && /<b>\$ 1\s000<\/b>/.test(t), "2 кун қолганда эслатади");
+ok(/Вали/.test(t) && /Кечикди 38 кун/.test(t) && /қарз <b>\$ 1\s000<\/b>/.test(t), "кечикканни кўрсатади");
 ok(!/Гани/.test(t) && !/Ўчган/.test(t), "узоқ ва ўчирилганлар йўқ");
 ok(t.indexOf("Вали") < t.indexOf("Али"), "кечикканлар тепада");
 ok(aptText({ ...D, contracts: { c: D.contracts.c } }, T) === "", "эслатадиган нарса бўлмаса бўш");

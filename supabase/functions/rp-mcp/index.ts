@@ -99,7 +99,14 @@ function rtotal0(r: Doc, td: string) {
   return Math.max(0, n - off) * r.daily - d2Less(r, td, n, off, L, last, offD(r));
 }
 
-function contractState(c: Doc, paid: number, t: string) {
+// v300: квартиралар долларда. Тўлов ёзувдаги usd ёки ўша кунги курс билан, центда. Иловадаги aptC ва state билан бир хил.
+const cents = (n: unknown) => Math.round((+(n as number) || 0) * 100);
+const rateOn = (st: Doc, d: string) => { const m: Record<string, number> = { "2026-12-08": 12101.96 }; for (const [k, v] of Object.entries(st || {})) if (k.startsWith("rate-") && +v?.rate > 0) m[k.slice(5)] = +v.rate; const ks = Object.keys(m).sort(); return m[ks.filter((x) => x <= d).pop() || ks[0]]; };
+const aptC = (o: Doc, st: Doc) => { if (+o.usd > 0) return cents(o.usd); const r = +o.usdRate || rateOn(st, o.date || ""); return r > 0 ? Math.round((+o.amount || 0) * 100 / r) : 0; };
+const aptPaid = (ops: Doc[], id: string, st: Doc) => ops.filter((o) => o.contract === id && o.type === "Ижара").reduce((n, o) => n + aptC(o, st), 0) / 100;
+const usdT = (n: number) => "$ " + n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+function contractState(c: Doc, paidUsd: number, t: string) {
+  const paid = cents(paidUsd), R = cents(c.rent);
   // deno-lint-ignore prefer-const
   let [y, m] = String(c.start).split("-").map(Number);
   const due: string[] = []; let next: string | undefined;
@@ -109,12 +116,12 @@ function contractState(c: Doc, paid: number, t: string) {
     if (d < c.start) continue;
     if (c.end && d > c.end) break;
     if (d < t) due.push(d);
-    const covered = paid >= c.rent * (due.length + (d >= t ? 1 : 0));
+    const covered = paid >= R * (due.length + (d >= t ? 1 : 0));
     if (d >= t) { if (!covered) { next = d; break; } due.push(d); }
   }
   const past = due.filter((d) => d < t);
-  const debt = Math.max(0, past.length * c.rent - paid);
-  return { debt, next };
+  const debt = Math.max(0, past.length * R - paid);
+  return { debt: debt / 100, next };
 }
 
 async function ownerUid(): Promise<string> {
@@ -132,7 +139,7 @@ async function load(uid: string) {
     if (!data || data.length < 1000) break;
   }
   const by = (c: string) => all.filter((r) => r.coll === c && !r.data?.void).map((r) => ({ ...r.data, id: r.id }));
-  return { all, ops: by("ops"), vehicles: by("vehicles"), rentals: by("rentals"), drivers: by("drivers"), contracts: by("contracts"), properties: by("properties"), investors: by("investors"), payouts: by("payouts") };
+  return { all, settings: Object.fromEntries(all.filter((r) => r.coll === "settings").map((r) => [r.id, r.data])) as Doc, ops: by("ops"), vehicles: by("vehicles"), rentals: by("rentals"), drivers: by("drivers"), contracts: by("contracts"), properties: by("properties"), investors: by("investors"), payouts: by("payouts") };
 }
 
 const COLLS = ["vehicles", "rentals", "drivers", "contracts", "properties"];
@@ -252,9 +259,9 @@ async function call(name: string, a: Doc, who: Doc): Promise<any> {
   if (name === "list_debts") {
     const out: Doc[] = [];
     for (const c of U.contracts) {
-      const paid = sum(U.ops.filter((o) => o.contract === c.id && o.type === "Ижара"));
+      const paid = aptPaid(U.ops, String(c.id), U.settings);
       const s = contractState(c, paid, t);
-      if (s.debt > 0) out.push({ tur: "уй", ijarachi: c.tenant, telefon: c.phone, qarz: s.debt });
+      if (s.debt > 0) out.push({ tur: "уй", ijarachi: c.tenant, telefon: c.phone, qarz: s.debt, valyuta: "USD" });
     }
     for (const r of U.rentals) {
       if (!r.daily || r.from > t || (r.end && r.end < t)) continue;
@@ -262,7 +269,7 @@ async function call(name: string, a: Doc, who: Doc): Promise<any> {
       const debt = rtotal(r, t) - paid;
       if (debt > 0) { const d = U.drivers.find((x) => x.id === r.driver); out.push({ tur: "авто", haydovchi: d?.name || r.tenant, telefon: d?.phone || r.phone, avtomobil: vname(r.vehicle), qarz: debt }); }
     }
-    return { jami: out.reduce((s, x) => s + x.qarz, 0), royxat: out };
+    return { jami: out.filter((x) => !x.valyuta).reduce((s, x) => s + x.qarz, 0), jami_uy_usd: out.filter((x) => x.valyuta).reduce((s, x) => s + cents(x.qarz), 0) / 100, royxat: out };
   }
   if (name === "list_operations") {
     const lim = Math.min(Math.max(+a.limit || 50, 1), 200);
