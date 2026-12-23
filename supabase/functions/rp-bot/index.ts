@@ -698,6 +698,8 @@ function targetsFor(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
   }
   return out;
 }
+// v303: биз тўлаб берган жарима бўйича ҳайдовчининг қолган қарзи (илова ва rp-hook2 билан бир хил)
+const fineOwe = (f: Doc, ops: Doc[]) => !f.paid || f.payer !== "owner" ? 0 : Math.max(0, (+f.paidAmount || 0) - ops.filter((o) => !o.void && o.fine === f.id && o.kind === "in" && o.type !== "Депозит").reduce((a, o) => a + (+o.amount || 0), 0));
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
 // Ҳайдовчининг умумий ҳисоби: ҳамма ижараси + тўланмаган жарималар − тўловлари. rp-hook2 даги «💰 Баланс» билан айнан бир хил (тест солиштиради).
 function driverDebt(u: Awaited<ReturnType<typeof loadUser>>, today: string, phones: string[], row: Tgt) {
@@ -708,10 +710,14 @@ function driverDebt(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
   const ids = new Set(R.map((r) => r.id)), tn = new Set(R.map((r) => nrm(r.tenant)));
   const acc = R.reduce((a, r) => a + rtotal(r, today), 0);
   const paid = u.ops.filter((o) => ids.has(o.rental) && rentPayment(o)).reduce((a, o) => a + (+o.amount || 0), 0);
-  const fines = u.all.filter((x) => x.coll === "fines" && !x.data?.void && !x.data?.paid).map((x) => x.data);
+  const fines = u.all.filter((x) => x.coll === "fines" && !x.data?.void).map((x) => ({ ...x.data, id: String(x.id) }) as Doc);
   const fineOwner = (f: Doc) => { const r = u.rentals.find((r) => r.vehicle === f.vehicle && r.from <= f.date && (!r.end || r.end >= f.date)); return r ? nrm(r.tenant) : ""; };
-  const fine = fines.filter((f) => dIds.has(f.driver) || tn.has(nrm(f.driverName || fineOwner(f)))).reduce((a, f) => a + (+f.amount || 0), 0);
-  return { debt: Math.max(0, acc + fine - paid), fine, rentals: ids };
+  const mine = fines.filter((f) => dIds.has(f.driver) || tn.has(nrm(f.driverName || fineOwner(f))));
+  // owed: биз тўлаб берган жарималар, эскисидан бошлаб
+  const owed = mine.map((f) => ({ f, left: fineOwe(f, u.ops) })).filter((x) => x.left > 0).sort((a, b) => String(a.f.date).localeCompare(String(b.f.date)));
+  const fo = owed.reduce((a, x) => a + x.left, 0);
+  const fine = mine.filter((f) => !f.paid).reduce((a, f) => a + (+f.amount || 0), 0) + fo;
+  return { debt: Math.max(0, acc + fine - paid), fine, fo, owed, rentals: new Set([...ids, ...mine.map((f) => "f:" + f.id)]) };
 }
 // шу чек олдин келганми? Эски чеклар ҳам янги усулда қайта ўқилади (ocr матни сақланган)
 // deno-lint-ignore no-explicit-any
@@ -732,7 +738,7 @@ async function findSame(uid: string, P: Key, skip = ""): Promise<{ hit: Record<s
 }
 // шу тўлов иловада чексиз (Hisobchi, Excel ёки қўлда) ёзилганми: худди шу ижара(лар), сумма ва сана
 const opAlready = (u: Awaited<ReturnType<typeof loadUser>>, ids: Set<string>, kind: "c" | "r", amount: number, date: string | null) =>
-  date ? u.ops.find((o) => !o.receipt && ids.has(String(kind === "r" ? o.rental : o.contract)) && rentPayment(o) && +o.amount === amount && o.date === date) : undefined;
+  date ? u.ops.find((o) => !o.receipt && (ids.has(String(kind === "r" ? o.rental : o.contract)) || (kind === "r" && o.fine && ids.has("f:" + o.fine))) && rentPayment(o) && +o.amount === amount && o.date === date) : undefined;
 const addKb = (id: string) => ({ inline_keyboard: [[{ text: "✅ Аввал ёзилган, такрор ёзилмасин", callback_data: `rc:was:${id}` }], [{ text: "➕ Бу бошқа тўлов, қўшилсин", callback_data: `rc:add:${id}` }], [{ text: "❌ Рад этиш", callback_data: `rc:no:${id}` }]] });
 const DUP_SAY = `⚠️ Бу чек аввал юборилган, янги тўлов деб ҳисобланмайди. ${FIRM}га хабар берилди.\nЯнги тўлов қилган бўлсангиз, ўша тўловнинг чекини юборинг.`;
 const NOT_SAY = { empty: "❌ Расмда ёзув ўқилмади. Чекнинг тиниқ скриншотини юборинг.", fine: "❌ Бу ижара тўлови чеки эмас, жарима қарори. Ижара тўловининг чекини юборинг.", other: "❌ Бу расм тўлов чекига ўхшамайди. Click, Payme ёки банк иловасидаги чекнинг скриншотини юборинг: сумма, сана ва «Успешно» ёзуви кўринсин." } as Record<string, string>;
@@ -798,7 +804,7 @@ async function handleReceipt(m: any) {
   const owner = await ownerChat(uid);
   if (!owner) return say(`${FIRM} ҳали ботга уланмаган. Унга ўзингиз хабар беринг.`);
   // қарз: ҳайдовчида «💰 Баланс» билан бир хил (ҳамма ижараси ва жарималар), квартирада шартнома қарзи
-  const bal = row.kind === "r" ? driverDebt(u, today, phones, row) : { debt: 0, fine: 0, rentals: new Set([row.id]) };
+  const bal = row.kind === "r" ? driverDebt(u, today, phones, row) : { debt: 0, fine: 0, fo: 0, rentals: new Set([row.id]) };
   const apt = row.kind === "c", kurs = apt ? (await dayRate(u.settings, P.date && P.date <= today ? P.date : today)).r : 0;
   if (apt) bal.debt = Math.round(row.debt * kurs);
   const left = apt ? Math.round(row.left * kurs) : row.left;
@@ -855,7 +861,8 @@ async function handleReceipt(m: any) {
   if (P.card) L.push(`💳 Карта: …${P.card}`);
   if (nTargets > 1) L.push(`⚠️ Бу рақамда ${nTargets} та ижара бор. Энг катта қарзлиси танланди, текширинг.`);
   if (same) L.unshift(same.sure ? "🔴 <b>Шу чек аввал РАД ЭТИЛГАН, яна юборилди</b>" : `⚠️ <b>Такрорий бўлиши мумкин</b>: шу сана ва суммада чек бор (${STATUS_UZ[same.hit.status]})`);
-  if (bal.fine > 0) L.push(`ℹ️ Қарз ичида тўланмаган жарима: ${money(bal.fine)} сўм`);
+  if (bal.fo > 0) L.push(`🚓 Биз тўлаб берган жарима бўйича қарзи: ${money(bal.fo)} сўм. Бу пул шу жарима учун бўлса, «Жарима пули»ни босинг, ижарага қўшилмайди`);
+  if (bal.fine > bal.fo) L.push(`ℹ️ Қарз ичида тўланмаган жарима: ${money(bal.fine - bal.fo)} сўм`);
   const ready = P.amount != null && !failed;
   // шу одамнинг ҳали тасдиқланмаган олдинги чеклари
   const { data: pend } = await admin.from("rp_receipts").select("amount,contract_id,flags").eq("chat_id", chat).eq("user_id", uid).eq("status", "pending");
@@ -867,7 +874,7 @@ async function handleReceipt(m: any) {
   if (!rec) return; // айнан шу расм параллел келган: биринчиси ишлаяпти
   const head = `💸 <b>Янги тўлов чеки</b>${P.provider ? " · " + P.provider : ""}\n👤 ${who}\n${bal.debt > 0 ? `Қарзи: ${sm(bal.debt)}` : `Кейинги тўлов: ${row.next ? niceDate(row.next) : "—"}`}\n\n`;
   const no = [{ text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }];
-  const kb = ready && inApp ? addKb(rec.id) : { inline_keyboard: ready ? [[{ text: "✅ Қабул қилинди", callback_data: `rc:ok:${rec.id}` }, ...no]] : [no, [{ text: "📱 Иловада қўлда киритиш", web_app: { url: APP_URL } }]] };
+  const kb = ready && inApp ? addKb(rec.id) : { inline_keyboard: ready ? [[{ text: "✅ Қабул қилинди", callback_data: `rc:ok:${rec.id}` }, ...no], ...(bal.fo > 0 ? [[{ text: `🚓 Жарима пули (қарзи ${money(bal.fo)})`, callback_data: `rc:fine:${rec.id}` }]] : [])] : [no, [{ text: "📱 Иловада қўлда киритиш", web_app: { url: APP_URL } }]] };
   const sent = await toOwner(head + L.join("\n") + "\n\nПулнинг картангизга тушганини текширинг:", kb);
   if (!sent.ok) return say(`${FIRM}га юбориб бўлмади. Кейинроқ қайта уриниб кўринг.`);
   // 3) юборганга жавоб: хато бўлса сабаби, кам бўлса яна қанча кераклиги
@@ -901,16 +908,18 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   if (r.status !== "pending") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади ёки рад этади
   if ((await allowedRow(from))?.role !== "owner") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чекни фақат эгаси қабул қилади" });
-  if (!["ok", "add", "was", "no"].includes(act)) return tg("answerCallbackQuery", { callback_query_id: q.id });
+  if (!["ok", "add", "was", "no", "fine"].includes(act)) return tg("answerCallbackQuery", { callback_query_id: q.id });
   if (act !== "no" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
   const today = tashkentToday();
   const u0 = await loadUser(uid);
   const tg0 = targetsFor(u0, today, null).find((x) => x.key === r.contract_id);
   const { data: lk } = await admin.from("rp_tenant_chats").select("phone9").eq("chat_id", r.chat_id);
   const phones = [...new Set((lk || []).map((l) => String(l.phone9)))];
-  const debtOf = (u: typeof u0, t: Tgt) => t.kind === "r" ? driverDebt(u, today, phones, t) : { debt: t.debt, fine: 0, rentals: new Set([t.id]) };
+  const debtOf = (u: typeof u0, t: Tgt) => t.kind === "r" ? driverDebt(u, today, phones, t) : { debt: t.debt, fine: 0, fo: 0, owed: [], rentals: new Set([t.id]) };
   // тасдиқлаш пайтида яна текшириш: чек келгандан кейин шу тўлов Hisobchi/Excel'дан ёзилган ёки шу чек қабул қилинган бўлиши мумкин
-  if (act === "ok" && tg0) {
+  const owed = act === "fine" && tg0 ? debtOf(u0, tg0).owed : [];
+  if (act === "fine" && !owed.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Жарима қарзи қолмаган. «Қабул қилинди»ни босинг.", show_alert: true });
+  if ((act === "ok" || act === "fine") && tg0) {
     const twin = await findSame(uid, { amount: Number(r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id);
     if ((twin?.sure && twin.hit.status === "approved") || opAlready(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date)) {
       await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: addKb(r.id) });
@@ -925,7 +934,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   const brand = brandOf(u0);
   const no = `${(r.paid_date || today).slice(5, 7)}${(r.paid_date || today).slice(8)}-${String(r.id).slice(0, 5).toUpperCase()}`;
   if (act === "was") { await tidyClear(r.chat_id); await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Такрор ёзилмади" }); return edit(""); }
-  if (act === "ok" || act === "add") {
+  if (act === "ok" || act === "add" || act === "fine") {
     const pd = r.paid_date && r.paid_date <= today ? r.paid_date : today;
     const note = `${r.provider || "Чек"} орқали (бот)${r.txn ? " №" + r.txn : ""}`;
     const base = { kind: "in", amount: Number(r.amount), date: pd, method: "Банк картаси", note, usdRate: 0, receipt: r.id, ...(r.paid_time ? { time: String(r.paid_time).slice(0, 5) } : {}) };
@@ -933,7 +942,17 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     const opData = tg0.kind === "r"
       ? { ...base, type: "Автомобиль ижараси", rental: tg0.id, vehicle: tg0.doc.vehicle }
       : { ...base, type: "Ижара", contract: tg0.id, property: tg0.doc.property, usdRate: kr!.r, usd: Math.round(Number(r.amount) * 100 / kr!.r) / 100 };
-    const { error: opErr } = await admin.from("rp_docs").upsert({ user_id: uid, coll: "ops", id: `rc_${r.id}`, data: opData });
+    // «Жарима пули»: аввал жарима қарзи (эскисидан) ёпилади, ортгани ижарага ёзилади. Ҳаммаси битта сўровда, қисман ёзилиб қолмайди.
+    const rows: Doc[] = [];
+    let rest = Number(r.amount);
+    for (const x of owed) {
+      const a = Math.min(rest, x.left);
+      if (a <= 0) break;
+      rows.push({ user_id: uid, coll: "ops", id: `rc_${r.id}_f_${x.f.id}`, data: { ...base, amount: a, type: "Жарима қайтими", vehicle: x.f.vehicle, fine: x.f.id, note: `Ҳайдовчи қайтарган жарима пули, ${note}` } });
+      rest -= a;
+    }
+    if (rest > 0) rows.push({ user_id: uid, coll: "ops", id: `rc_${r.id}`, data: { ...opData, amount: rest } });
+    const { error: opErr } = await admin.from("rp_docs").upsert(rows);
     if (opErr) { // ёзилмаган тўлов «қабул қилинди» бўлиб қолмасин: чек яна кутилаётганга қайтади, тугмалар жойида
       await admin.from("rp_receipts").update({ status: "pending", decided_at: null }).eq("id", id).eq("status", "approved");
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "⚠️ Сақланмади. Бироздан кейин «Қабул» тугмасини яна босинг.", show_alert: true });
@@ -945,7 +964,8 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     // ҳайдовчига хабар юборилмайди (15.12): баланс ва чек ҳақидаги хабарлар ўчади
     await tidyClear(r.chat_id);
     await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Тўлов иловага ёзилди" });
-    return edit(`\nИловага ёзилди: ${money(Number(r.amount))} сўм${kr ? ` = ${usdT((opData as Doc).usd)} (курс ${kr.r.toLocaleString("ru-RU")}${kr.exact ? "" : ", шу куннинг курси олинмади, энг яқин олдинги курс"})` : ""}\n${tail.replace(/<\/?b>/g, "")}`);
+    const split = act === "fine" ? ` (жарима қарзига ${money(Number(r.amount) - rest)}${rest > 0 ? `, ижарага ${money(rest)}` : ""})` : "";
+    return edit(`\nИловага ёзилди: ${money(Number(r.amount))} сўм${split}${kr ? ` = ${usdT((opData as Doc).usd)} (курс ${kr.r.toLocaleString("ru-RU")}${kr.exact ? "" : ", шу куннинг курси олинмади, энг яқин олдинги курс"})` : ""}\n${tail.replace(/<\/?b>/g, "")}`);
   }
   // рад этилса ҳам ҳайдовчига хабар бормайди (15.12)
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рад этилди" });
