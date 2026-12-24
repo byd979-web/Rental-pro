@@ -43,6 +43,7 @@ jobs:
       - run: node tests/sw.mjs
       - run: node tests/refresh.mjs
       - run: node tests/sync.cjs
+      - run: node tests/gps.cjs
       - run: node tests/check.js
       - run: node tests/zalog.js
       - run: node tests/contract.js
