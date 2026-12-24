@@ -53,6 +53,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  ok(N(await txt('#hd .sum b')).replace(/\D/g,'')===String(r.sum),'тушум кассадаги сон билан бир хил: '+r.sum);
  ok(+(await txt('#hd [data-bh="list:paid"] b'))===r.ok&&+(await txt('#hd [data-bh="list:none"] b'))===r.none&&r.ok+r.none===r.need&&r.none>0,'тўлади '+r.ok+' + кутилмоқда '+r.none+' = тўлаши керак '+r.need);
  ok(await txt('#hd .pr b')===r.pct+'%'&&r.pct<=100,'фоиз: '+r.pct+'%');
+ ok(await p.evaluate(()=>ownerDay().pct)===r.pct,'дашборддаги фоиз ҳам шу сон');
  ok(await p.locator('.bh-w').count()===r.none,'тўлов кутилаётган ҳар машина кўринади');
  ok(!/[Дд]епозит|[Зз]алог/.test(await txt('#hd')),'залог тушумга аралашмаган');
  ok(await p.evaluate(()=>{const y=q=>document.querySelector(q).getBoundingClientRect().top;return y('.hm-vw')<y('#hd')&&y('#hd')<y('.bh-mo')&&y('.bh-mo')<y('.bh-ws')&&!document.querySelector('.bh-mo summary')&&!!document.querySelector('.bh-mo .rp-grid').offsetHeight}),'v310: бўлимлар тепада, ойлик дашборд яшил блок тагида доим очиқ');

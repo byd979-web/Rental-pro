@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v315"></script>
+<script src="legacy/backend.js?v316"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1318,6 +1318,7 @@ html.ro #app .bh-ap .ok{display:none!important}
 #app#app .kp .v.no{font-size:20px;letter-spacing:0}
 #app#app .kp .l{padding-top:8px;margin-top:6px;border-top:1px solid var(--line)}
 #app#app .kp .l b{white-space:nowrap}
+#app#app .kp-a{display:flex;gap:8px;margin:2px 0 10px}#app#app .kp-a button{flex:1;min-height:44px;margin:0}
 #app#app .kpp .big{padding:16px;border-radius:22px;background:linear-gradient(135deg,#00785a,#00472f);color:#fff}
 #app#app .kpp .big b{display:block;font-size:clamp(23px,7.6vw,30px);font-weight:850;color:#fff}
 #app#app .kpp .big small{color:#d9f2e6;font-size:14px}
@@ -1360,14 +1361,14 @@ html.cb-on{overflow-anchor:none;scroll-padding-top:76px}
 html.authed[data-pg] #app#app .cb{position:sticky;top:var(--cb-pin);z-index:19}
 html #app#app .cb.mv :is(.cv-img,.dphoto,h1,.plate){transform-origin:0 0!important;transition:none!important;animation:none!important}
 html #app#app .cb.mv :is(.cv-img,.dphoto,h1),html #app#app .cb.mv>.plate{will-change:transform}
-html #app#app .cb.mv :is(.cv-drv,.cv-st,.cv-meta,.rm-chips,.lastby,.dhero-r,.dh-t,.k1dhh>.plate){opacity:calc(1 - 2.4*var(--p,0))!important}
+html #app#app .cb.mv :is(.cv-drv,.cv-st,.cv-meta,.rm-chips,.lastby,.dhero-r,.dh-t,.k1dhh>.plate){opacity:calc(1 - 5*var(--p,0))!important}
 html #app#app .cb.slim :is(.cv-drv,.cv-st,.cv-meta,.rm-chips,.lastby,.dhero-r,.dh-t,.k1dhh>.plate){visibility:hidden!important}
-html #app#app .cb.mv>.plate{opacity:max(1 - 5*var(--p,0),2.5*var(--p,0) - 1.5)!important}html #app#app .cb.mv>.cb-l{visibility:hidden}
+html #app#app .cb.mv>.plate{opacity:max(1 - 5*var(--p,0),14*var(--p,0) - 13)!important}html #app#app .cb.mv>.cb-l{visibility:hidden}
 html #app#app .cb.slim .dph>:not(.dphoto){visibility:hidden!important}
 html #app#app .cb.nw h1{white-space:nowrap}
 html #app#app .cb>.cb-py{position:absolute!important;grid-area:auto!important;z-index:6;top:7px;right:8px;height:44px;min-height:0;width:auto;margin:0;padding:0 11px;border:0;border-radius:14px;background:#fff!important;color:#0d3327!important;font:800 15px "Golos Text",sans-serif;white-space:nowrap;box-shadow:none;opacity:calc(2.4*var(--p,0) - 1.4);transform:none;pointer-events:none;visibility:hidden}
 html #app#app .cb.slim>.cb-py{visibility:visible;pointer-events:auto}
-html #app#app .cb>.cb-s{position:absolute;top:35px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:13px;line-height:1.2;color:inherit;opacity:calc(2.4*var(--p,0) - 1.4);visibility:hidden}
+html #app#app .cb>.cb-s{position:absolute;top:35px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:13px;line-height:1.2;color:inherit;opacity:calc(14*var(--p,0) - 13);visibility:hidden}
 html #app#app .cb.slim>.cb-s{visibility:visible}
 body #bell{transition:opacity .25s}body.cb-sl #bell{opacity:0!important;pointer-events:none}
 html #app#app .cb-l{position:absolute;grid-area:auto!important;margin:0;z-index:4;pointer-events:none}
@@ -1616,7 +1617,7 @@ function ownerDay() {
     unpaid: n("due"),
     prepaid: total("adv"),
     pre: total("pre"),
-    pct: due ? Math.round((due - left) * 100 / due) : 0
+    pct: due ? Math.floor((due - left) * 100 / due) : 0
   };
   if (rpFrame) rpFrame.ownerDay = data;
   return data;
@@ -1695,21 +1696,43 @@ function holdCounts() {
 }
 const holdAfter = (o, c) => {
   if (o.date !== c.date) return o.date > c.date;
+  if (c.id && o.inCash === c.id) return false;
   const t = String(o.time || "").slice(0, 5);
   return t && t !== c.time ? t > c.time : (+o.ts || 0) > (+c.ts || 0);
 };
+const holdDoubt = (o, c) => o.date === c.date && !o.time && (+o.ts || 0) > (+c.ts || 0) && o.inCash !== c.id && o.notCash !== c.id;
+const HOLD_BUY = /(машина|авто(мобиль)?|mashina|avto(mobil)?)(ни|ni)?\s+(сотиб\s+ол|sotib\s+ol|харид|xarid)|(покупка|купля)\s+(авто|машин)/i;
+const holdBuy = (o) => o.kind === "out" && !!o.capex && HOLD_BUY.test((o.type || "") + " \xB7 " + (o.note || ""));
 function holdCalc(c = holdCounts()[0]) {
   if (!c) return null;
-  const ok = (o) => +o.amount > 0 && o.date <= today && holdAfter(o, c), O = ops().filter((o) => o.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && ok(o));
+  const ok = (o) => +o.amount > 0 && o.date <= today && holdAfter(o, c), O = ops().filter((o) => o.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && !holdBuy(o) && ok(o));
   const inc = O.filter((o) => o.kind === "in"), out = O.filter((o) => o.kind === "out"), pay2 = list("payouts").filter((p) => !p.void && ok(p));
-  return { c, inc, out, pay: pay2, sum: (+c.amount || 0) + sum(inc) - sum(out) - sum(pay2) };
+  return { c, inc, out, pay: pay2, ask: [...O.map((o) => ({ ...o, t: "ops" })), ...pay2.map((o) => ({ ...o, t: "payouts", type: o.what || "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u043F\u0443\u043B" }))].filter((o) => holdDoubt(o, c)), sum: (+c.amount || 0) + sum(inc) - sum(out) - sum(pay2) };
 }
-const paidTwin = (a, d) => list("payouts").find((p) => !p.void && +p.amount === +a && Math.abs(Date.parse(p.date) - Date.parse(d)) <= 864e5);
+const paidTwin = (a, d, fine) => list("payouts").find((p) => !p.void && +p.amount === +a && Math.abs(Date.parse(p.date) - Date.parse(d)) <= 864e5 * (fine && p.what === "\u0416\u0430\u0440\u0438\u043C\u0430" ? 45 : 1));
 const holdSaid = (p) => String(p.reason || (p.receipt || /^po_/.test(p.id) ? "" : p.note) || "").trim();
 const holdNow = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(11, 16);
 function holdTile(o) {
   const h = holdCalc(), d = day(o), pd = sum(list("payouts").filter((p) => !p.void && p.date === d));
-  return '<button type="button" class="kp" data-p="hs_cash"><span class="h"><span>' + HOLDER + "\u0434\u0430 \u04B3\u043E\u0437\u0438\u0440</span><span>\u0411\u0430\u0442\u0430\u0444\u0441\u0438\u043B \u203A</span></span>" + (h ? '<b class="v' + (h.sum < 0 ? " r" : "") + '">' + bhSum(h.sum) + "</b>" : '<b class="v no">\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</b><small>\u041F\u0443\u043B\u043D\u0438 \u0441\u0432\u0435\u0440\u043A\u0430 \u049B\u0438\u043B\u0438\u0431, \u0441\u0443\u043C\u043C\u0430\u0441\u0438\u043D\u0438 \u0431\u0438\u0440 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043D\u0433</small>') + (o > 0 ? "" : '<span class="l"><span>' + bhCap(o) + " \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0434\u0438</span><b>" + bhSum(pd) + "</b></span>") + "</button>";
+  return '<button type="button" class="kp" data-p="hs_cash"><span class="h"><span>' + HOLDER + "\u0434\u0430 \u04B3\u043E\u0437\u0438\u0440</span><span>\u0411\u0430\u0442\u0430\u0444\u0441\u0438\u043B \u203A</span></span>" + (h ? '<b class="v' + (h.sum < 0 ? " r" : "") + '">' + bhSum(h.sum) + "</b>" : '<b class="v no">\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</b><small>\u041F\u0443\u043B\u043D\u0438 \u0441\u0432\u0435\u0440\u043A\u0430 \u049B\u0438\u043B\u0438\u0431, \u0441\u0443\u043C\u043C\u0430\u0441\u0438\u043D\u0438 \u0431\u0438\u0440 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043D\u0433</small>') + (h && h.ask.length ? '<small class="r">\u26A0\uFE0F ' + h.ask.length + " \u0442\u0430 \u0451\u0437\u0443\u0432\u043D\u0438 \u0430\u043D\u0438\u049B\u043B\u0430\u043D\u0433: \u0441\u0430\u043D\u0430\u0448\u0434\u0430 \u0431\u043E\u0440\u043C\u0438\u0434\u0438?</small>" : "") + (o > 0 ? "" : '<span class="l"><span>' + bhCap(o) + " \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0434\u0438</span><b>" + bhSum(pd) + "</b></span>") + "</button>";
+}
+function holdAskH(h) {
+  const A = h.ask;
+  if (!A.length) return "";
+  const ro = document.documentElement.classList.contains("ro");
+  const b = (v) => ro ? "" : '<div class="kp-a"><button type="button" data-hin="in:' + v + '">\u04B2\u0430, \u0438\u0447\u0438\u0434\u0430 \u044D\u0434\u0438</button><button type="button" data-hin="no:' + v + '">\u0419\u045E\u049B, \u043A\u0435\u0439\u0438\u043D</button></div>';
+  return '<h2>\u0411\u0443 \u043F\u0443\u043B \u0441\u0430\u043D\u0430\u0448\u0434\u0430 \u0431\u043E\u0440\u043C\u0438\u0434\u0438?</h2><div class="bx"><p><small>' + esc(h.c.time) + " \u0434\u0430 \u0441\u0430\u043D\u0430\u0433\u0430\u043D\u0438\u043D\u0433\u0438\u0437\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u0433\u0430\u043D, \u0432\u0430\u049B\u0442\u0438 \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D. \u0421\u0430\u043D\u0430\u0448\u0434\u0430\u043D \u043E\u043B\u0434\u0438\u043D \u0431\u045E\u043B\u0433\u0430\u043D \u0431\u045E\u043B\u0441\u0430, \xAB\u04B2\u0430\xBB\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433, \u0430\u043A\u0441 \u04B3\u043E\u043B\u0434\u0430 \u0438\u043A\u043A\u0438 \u043C\u0430\u0440\u0442\u0430 \u0441\u0430\u043D\u0430\u043B\u0430\u0434\u0438.</small></p>" + A.map((o) => '<div class="q"><span>' + esc(o.type || "") + "<small>" + esc([opWho(o), o.note].filter(Boolean).join(" \xB7 ")) + '</small></span><b class="' + (o.kind === "in" ? 'g">+' : 'r">\u2212') + num(o.amount) + "</b></div>" + b(o.t + ":" + esc(o.id))).join("") + (A.length > 1 ? "<p><b>\u04B2\u0430\u043C\u043C\u0430\u0441\u0438 \u0431\u0438\u0440\u0434\u0430\u043D\u0438\u0433\u0430</b></p>" + b("all") : "") + "</div>";
+}
+async function holdMark(v) {
+  const h = holdCalc();
+  if (!h) return;
+  const [k, t, ...r] = v.split(":"), id = r.join(":");
+  for (const o of h.ask.filter((o2) => t === "all" || o2.t === t && o2.id === id)) {
+    const { id: _i, ...y } = { ...D[o.t][o.id] };
+    delete y.inCash;
+    delete y.notCash;
+    await save(o.t, o.id, { ...y, [k === "in" ? "inCash" : "notCash"]: h.c.id });
+  }
 }
 function holdPage() {
   const h = holdCalc(), L = holdCounts(), A = list("payouts").filter((p) => !p.void), by = (a, b) => b.date.localeCompare(a.date) || (+b.ts || 0) - (+a.ts || 0);
@@ -1721,7 +1744,7 @@ function holdPage() {
     const w = holdSaid(p), ck = p.receipt || /^po_[0-9a-f]{8}$/.test(p.id);
     return '<div class="q"><span>' + fdt(p.date) + (p.time ? " " + esc(p.time) : "") + "<small>" + esc([many && ((_a = D.investors[p.investor]) == null ? void 0 : _a.name), p.what || "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u043F\u0443\u043B", p.for, p.provider || p.method].filter(Boolean).join(" \xB7 ")) + "</small>" + (w ? '<span class="say">\xAB' + esc(w) + "\xBB</span>" : (p.what || "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u043F\u0443\u043B") === "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u043F\u0443\u043B" ? "<small>\u0421\u0430\u0431\u0430\u0431\u0438 \u0430\u0439\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small>" : "") + (ck ? '<button type="button" data-rcpt="' + esc(p.receipt || p.id.slice(3)) + '">\u0427\u0435\u043A\u043D\u0438 \u043E\u0447\u0438\u0448</button>' : "") + '</span><b class="r">\u2212' + num(p.amount) + "</b></div>";
   }).join("");
-  return '<div class="ow bh bh-d kpp">' + oBtn('data-p="home"', "\u2039 \u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430") + "<h1>" + HOLDER + "\u0434\u0430\u0433\u0438 \u043F\u0443\u043B</h1>" + (h ? '<div class="big"><small>\u04B2\u043E\u0437\u0438\u0440 \u043A\u0430\u0440\u0442\u0430\u0441\u0438\u0434\u0430 \u0432\u0430 \u049B\u045E\u043B\u0438\u0434\u0430</small><b>' + num(h.sum) + " \u0441\u045E\u043C</b><small>\u041E\u0445\u0438\u0440\u0433\u0438 \u0441\u0430\u043D\u0430\u0448: " + fdt(h.c.date) + " " + esc(h.c.time) + "</small></div>" + (h.sum < 0 ? '<p class="r">\u041C\u0438\u043D\u0443\u0441 \u0447\u0438\u049B\u0434\u0438: \u043A\u0438\u0440\u0438\u043C \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D \u0451\u043A\u0438 \u0441\u0430\u043D\u0430\u0448 \u043D\u043E\u0442\u045E\u0493\u0440\u0438. \u0422\u0435\u043A\u0448\u0438\u0440\u0438\u043D\u0433.</p>' : "") + '<div class="bx">' + q2("\u0421\u0430\u043D\u0430\u0431 \u0451\u0437\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B", fdt(h.c.date) + " " + esc(h.c.time) + (h.c.by ? " \xB7 " + esc(h.c.by) : ""), num(h.c.amount)) + fold2("\u0422\u0443\u0448\u0434\u0438", h.inc, "+", "g") + fold2("\u0425\u0430\u0440\u0430\u0436\u0430\u0442", h.out, "\u2212", "r") + q2("\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0434\u0438", h.pay.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", (h.pay.length ? "\u2212" : "") + num(sum(h.pay)), "r") + "</div>" : '<div class="big"><small>\u04B2\u043E\u0437\u0438\u0440 \u043A\u0430\u0440\u0442\u0430\u0441\u0438\u0434\u0430 \u0432\u0430 \u049B\u045E\u043B\u0438\u0434\u0430</small><b>\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</b><small>\u0421\u0432\u0435\u0440\u043A\u0430\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u0441\u0443\u043C\u043C\u0430\u043D\u0438 \u043F\u0430\u0441\u0442\u0434\u0430 \u0451\u0437\u0438\u043D\u0433. \u0428\u0443\u043D\u0434\u0430\u043D \u0431\u043E\u0448\u043B\u0430\u0431 \u04B3\u0438\u0441\u043E\u0431 \u045E\u0437\u0438 \u044E\u0440\u0430\u0434\u0438.</small></div>') + '<h2 class="kpf-h">' + (h ? "\u041F\u0443\u043B\u043D\u0438 \u049B\u0430\u0439\u0442\u0430 \u0441\u0430\u043D\u0430\u0448" : "\u0421\u0430\u043D\u0430\u0431 \u0447\u0438\u049B\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B") + '</h2><form data-k="cashcount" class="bx kpf"><label>\u041A\u0430\u0440\u0442\u0430 \u0432\u0430 \u043D\u0430\u049B\u0434\u0434\u0430 \u0436\u0430\u043C\u0438 (\u0441\u045E\u043C)<input name="amount" type="number" inputmode="numeric" min="0" step="1" required></label><div class="kp2"><label>\u0421\u0430\u043D\u0430<input name="date" type="date" required max="' + today + '" value="' + today + '"></label><label>\u0421\u043E\u0430\u0442<input name="time" type="time" required value="' + holdNow() + '"></label></div><small>\u0428\u0443 \u0432\u0430\u049B\u0442\u0433\u0430\u0447\u0430 \u0431\u045E\u043B\u0433\u0430\u043D \u043A\u0438\u0440\u0438\u043C \u0432\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0441\u0443\u043C\u043C\u0430\u043D\u0438\u043D\u0433 \u0438\u0447\u0438\u0434\u0430 \u0434\u0435\u0431 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u0430\u0434\u0438. \u0417\u0430\u043B\u043E\u0433 \u0431\u0443 \u0435\u0440\u0433\u0430 \u043A\u0438\u0440\u043C\u0430\u0439\u0434\u0438.</small><button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button></form><h2>\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B\u043B\u0430\u0440</h2>' + (paid ? '<div class="bx">' + paid + "</div>" : '<p class="bh-no">\u04B2\u0430\u043B\u0438 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D</p>') + "<p><small>\u0427\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043D\u0433: \u0431\u043E\u0442 \u043D\u0438\u043C\u0430 \u0443\u0447\u0443\u043D\u043B\u0438\u0433\u0438\u043D\u0438 \u0447\u0435\u043A\u0434\u0430\u043D \u045E\u0437\u0438 \u045E\u049B\u0438\u0439\u0434\u0438, \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433\u0430\u043D\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u0431\u0443 \u0435\u0440\u0433\u0430 \u0451\u0437\u0438\u043B\u0430\u0434\u0438.</small></p>" + (L.length ? '<details class="bx"><summary>' + q2("\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u0441\u0430\u043D\u0430\u0448\u043B\u0430\u0440", "", L.length + " \u203A") + "</summary>" + L.map((c) => q2(fdt(c.date) + " " + esc(c.time), esc([c.by, c.was == null ? "" : "\u04B3\u0438\u0441\u043E\u0431\u0434\u0430 " + num(c.was) + (c.amount === c.was ? ", \u0442\u045E\u0493\u0440\u0438 \u0447\u0438\u049B\u0434\u0438" : ", \u0444\u0430\u0440\u049B " + (c.amount > c.was ? "+" : "\u2212") + num(Math.abs(c.amount - c.was)))].filter(Boolean).join(" \xB7 ")), num(c.amount))).join("") + "</details>" : "") + "</div>";
+  return '<div class="ow bh bh-d kpp">' + oBtn('data-p="home"', "\u2039 \u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430") + "<h1>" + HOLDER + "\u0434\u0430\u0433\u0438 \u043F\u0443\u043B</h1>" + (h ? '<div class="big"><small>\u04B2\u043E\u0437\u0438\u0440 \u043A\u0430\u0440\u0442\u0430\u0441\u0438\u0434\u0430 \u0432\u0430 \u049B\u045E\u043B\u0438\u0434\u0430</small><b>' + num(h.sum) + " \u0441\u045E\u043C</b><small>\u041E\u0445\u0438\u0440\u0433\u0438 \u0441\u0430\u043D\u0430\u0448: " + fdt(h.c.date) + " " + esc(h.c.time) + "</small></div>" + (h.sum < 0 ? '<p class="r">\u041C\u0438\u043D\u0443\u0441 \u0447\u0438\u049B\u0434\u0438: \u043A\u0438\u0440\u0438\u043C \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D \u0451\u043A\u0438 \u0441\u0430\u043D\u0430\u0448 \u043D\u043E\u0442\u045E\u0493\u0440\u0438. \u0422\u0435\u043A\u0448\u0438\u0440\u0438\u043D\u0433.</p>' : "") + holdAskH(h) + '<div class="bx">' + q2("\u0421\u0430\u043D\u0430\u0431 \u0451\u0437\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B", fdt(h.c.date) + " " + esc(h.c.time) + (h.c.by ? " \xB7 " + esc(h.c.by) : ""), num(h.c.amount)) + fold2("\u0422\u0443\u0448\u0434\u0438", h.inc, "+", "g") + fold2("\u0425\u0430\u0440\u0430\u0436\u0430\u0442", h.out, "\u2212", "r") + q2("\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0434\u0438", h.pay.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", (h.pay.length ? "\u2212" : "") + num(sum(h.pay)), "r") + (ops().some(holdBuy) ? "<p><small>\u041C\u0430\u0448\u0438\u043D\u0430 \u0441\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448 \u043F\u0443\u043B\u0438 \u0431\u0443 \u0435\u0440\u0434\u0430\u043D \u0430\u0439\u0440\u0438\u043B\u043C\u0430\u0439\u0434\u0438: \u0443\u043D\u0438 \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440 \u045E\u0437\u0438 \u0442\u045E\u043B\u0430\u0439\u0434\u0438.</small></p>" : "") + "</div>" : '<div class="big"><small>\u04B2\u043E\u0437\u0438\u0440 \u043A\u0430\u0440\u0442\u0430\u0441\u0438\u0434\u0430 \u0432\u0430 \u049B\u045E\u043B\u0438\u0434\u0430</small><b>\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</b><small>\u0421\u0432\u0435\u0440\u043A\u0430\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u0441\u0443\u043C\u043C\u0430\u043D\u0438 \u043F\u0430\u0441\u0442\u0434\u0430 \u0451\u0437\u0438\u043D\u0433. \u0428\u0443\u043D\u0434\u0430\u043D \u0431\u043E\u0448\u043B\u0430\u0431 \u04B3\u0438\u0441\u043E\u0431 \u045E\u0437\u0438 \u044E\u0440\u0430\u0434\u0438.</small></div>') + '<h2 class="kpf-h">' + (h ? "\u041F\u0443\u043B\u043D\u0438 \u049B\u0430\u0439\u0442\u0430 \u0441\u0430\u043D\u0430\u0448" : "\u0421\u0430\u043D\u0430\u0431 \u0447\u0438\u049B\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B") + '</h2><form data-k="cashcount" class="bx kpf"><label>\u041A\u0430\u0440\u0442\u0430 \u0432\u0430 \u043D\u0430\u049B\u0434\u0434\u0430 \u0436\u0430\u043C\u0438 (\u0441\u045E\u043C)<input name="amount" type="number" inputmode="numeric" min="0" step="1" required></label><div class="kp2"><label>\u0421\u0430\u043D\u0430<input name="date" type="date" required max="' + today + '" value="' + today + '"></label><label>\u0421\u043E\u0430\u0442<input name="time" type="time" required value="' + holdNow() + '"></label></div><small>\u0428\u0443 \u0432\u0430\u049B\u0442\u0433\u0430\u0447\u0430 \u0431\u045E\u043B\u0433\u0430\u043D \u043A\u0438\u0440\u0438\u043C \u0432\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0441\u0443\u043C\u043C\u0430\u043D\u0438\u043D\u0433 \u0438\u0447\u0438\u0434\u0430 \u0434\u0435\u0431 \u04B3\u0438\u0441\u043E\u0431\u043B\u0430\u043D\u0430\u0434\u0438. \u0417\u0430\u043B\u043E\u0433 \u0431\u0443 \u0435\u0440\u0433\u0430 \u043A\u0438\u0440\u043C\u0430\u0439\u0434\u0438.</small><button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button></form><h2>\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B\u043B\u0430\u0440</h2>' + (paid ? '<div class="bx">' + paid + "</div>" : '<p class="bh-no">\u04B2\u0430\u043B\u0438 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D</p>') + "<p><small>\u0427\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043D\u0433: \u0431\u043E\u0442 \u043D\u0438\u043C\u0430 \u0443\u0447\u0443\u043D\u043B\u0438\u0433\u0438\u043D\u0438 \u0447\u0435\u043A\u0434\u0430\u043D \u045E\u0437\u0438 \u045E\u049B\u0438\u0439\u0434\u0438, \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433\u0430\u043D\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D \u0431\u0443 \u0435\u0440\u0433\u0430 \u0451\u0437\u0438\u043B\u0430\u0434\u0438.</small></p>" + (L.length ? '<details class="bx"><summary>' + q2("\u0410\u0432\u0432\u0430\u043B\u0433\u0438 \u0441\u0430\u043D\u0430\u0448\u043B\u0430\u0440", "", L.length + " \u203A") + "</summary>" + L.map((c) => q2(fdt(c.date) + " " + esc(c.time), esc([c.by, c.was == null ? "" : "\u04B3\u0438\u0441\u043E\u0431\u0434\u0430 " + num(c.was) + (c.amount === c.was ? ", \u0442\u045E\u0493\u0440\u0438 \u0447\u0438\u049B\u0434\u0438" : ", \u0444\u0430\u0440\u049B " + (c.amount > c.was ? "+" : "\u2212") + num(Math.abs(c.amount - c.was)))].filter(Boolean).join(" \xB7 ")), num(c.amount))).join("") + "</details>" : "") + "</div>";
 }
 function cashRange() {
   if (CASHP === "yesterday") {
@@ -2276,7 +2299,10 @@ const bhEye = () => {
   }
 }, bhSum = (n) => bhEye() ? num(n) + " \u0441\u045E\u043C" : "\u2022\u2022\u2022 \u2022\u2022\u2022";
 const bhDay = (d) => mDay(d).split(" ").slice(0, 2).join(" "), bhCap = (o) => hdName(o)[0].toUpperCase() + hdName(o).slice(1);
-const bhOk = (x) => x.k !== "rest" && !HDF.none(x), bhLeft = (n) => n < 0 ? -n + " \u043A\u0443\u043D \u045E\u0442\u0434\u0438" : n ? n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : "\u0411\u0443\u0433\u0443\u043D";
+const bhOk = (x) => x.k !== "rest" && !HDF.none(x), bhLeft = (n) => n < 0 ? -n + " \u043A\u0443\u043D \u045E\u0442\u0434\u0438" : n ? n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : "\u0411\u0443\u0433\u0443\u043D", bhFine = (x, n) => {
+  const l = x && !x.paid ? fineNow(x).left : 0;
+  return l > 1 ? l + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : l ? "\u0411\u0443\u0433\u0443\u043D \u043E\u0445\u0438\u0440\u0433\u0438 \u043A\u0443\u043D" : x && !x.paid ? "\u0427\u0435\u0433\u0438\u0440\u043C\u0430 \u0442\u0443\u0433\u0430\u0433\u0430\u043D" : bhLeft(n);
+};
 const bhPic = (h) => h.replace(/ data-zoom="[^"]*"/g, "");
 const bhRcs = () => ncReceipts.filter((c) => !isPayRc(c)), bhRc = (r, o) => o ? null : bhRcs().find((c) => c.contract_id === "r:" + r.id);
 const bhFace = (r) => {
@@ -2306,7 +2332,7 @@ function bhProbs() {
   return [["ins", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["resp", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A"], ["insp", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A"], ["fine", "\u0416\u0430\u0440\u0438\u043C\u0430"], ["proxy", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"]].map(([k, t]) => ({ k, t, L: ncItems().filter((x) => x.cat === k && !x.key.startsWith("fowe:") && (k === "fine" || x.n <= 30)) })).filter((x) => x.L.length).sort((a, b) => a.L[0].n - b.L[0].n).map(({ k, t, L }) => {
     var _a, _b;
     const c = L[0], id = c.key.split(":")[1], v = k === "fine" ? (_a = D.fines[id]) == null ? void 0 : _a.vehicle : id;
-    return bhRow(L.length > 1 || !D.vehicles[v] ? 'data-bh="cat:' + k + '"' : ncAttr("vopen", v), k, t, (plateH((_b = D.vehicles[v]) == null ? void 0 : _b.plate) || esc(c.who)) + (L.length > 1 ? ' <i class="n">+' + (L.length - 1) + "</i>" : ""), bhLeft(c.n), c.n < 7 ? "r" : c.n < 15 ? "o" : "y");
+    return bhRow(L.length > 1 || !D.vehicles[v] ? 'data-bh="cat:' + k + '"' : ncAttr("vopen", v), k, t, (plateH((_b = D.vehicles[v]) == null ? void 0 : _b.plate) || esc(c.who)) + (L.length > 1 ? ' <i class="n">+' + (L.length - 1) + "</i>" : ""), k === "fine" ? bhFine(D.fines[id], c.n) : bhLeft(c.n), c.n < 7 ? "r" : c.n < 15 ? "o" : "y");
   }).join("");
 }
 function bhFines() {
@@ -3361,8 +3387,8 @@ function remPopData() {
     return { t: x.kind === "v" ? vname(x.id) : String(((_a = D.drivers[x.id]) == null ? void 0 : _a.name) || "\u2014"), s: String(x.l), a: "", w: String(x.t), red: true };
   });
   const Fn = list("fines").filter((x) => !x.void && !x.paid && D.vehicles[x.vehicle]).map((x) => {
-    const f = fineNow(x), n = f.pct < 100 ? dleft(f.last) : 0;
-    return { t: String(x.needsCheck ? vname(x.vehicle) : fineWho(x) || vname(x.vehicle)), s: vname(x.vehicle), a: num(f.pay) + " \u0441\u045E\u043C", w: f.pct < 100 ? f.pct + "% \xB7 " + (n <= 0 ? "\u0431\u0443\u0433\u0443\u043D \u043E\u0445\u0438\u0440\u0433\u0438 \u043A\u0443\u043D" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438") : "\u0442\u045E\u043B\u0438\u049B, \u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u0442\u0443\u0433\u0430\u0433\u0430\u043D", red: true, n };
+    const f = fineNow(x), n = f.left;
+    return { t: String(x.needsCheck ? vname(x.vehicle) : fineWho(x) || vname(x.vehicle)), s: vname(x.vehicle), a: num(f.pay) + " \u0441\u045E\u043C", w: f.pct < 100 ? f.pct + "% \xB7 " + (n <= 1 ? "\u0431\u0443\u0433\u0443\u043D \u043E\u0445\u0438\u0440\u0433\u0438 \u043A\u0443\u043D" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438") : "\u0442\u045E\u043B\u0438\u049B, \u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u0442\u0443\u0433\u0430\u0433\u0430\u043D", red: true, n };
   }).sort((a, b) => a.n - b.n);
   const Fo = fineOwes().map((x) => ({ t: String(fineWho(x) || "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438"), s: vname(x.vehicle), a: num(fineOwe(x)) + " \u0441\u045E\u043C", w: "\u0431\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u043C\u0438\u0437, " + fdt(x.paidDate || x.date), red: true, id: x.id }));
   return { A, Dr, Dc, Fn, Fo, n: A.length + Dr.length + Dc.length + Fn.length + Fo.length };
@@ -3982,8 +4008,8 @@ function fineChips(kind, id) {
   var _a;
   const nm = kind === "d" ? norm((_a = D.drivers[id]) == null ? void 0 : _a.name) : "";
   return list("fines").filter((x) => !x.void && !x.paid && (kind === "v" ? x.vehicle === id : x.driver === id || nm && norm(fineWho(x)) === nm)).map((x) => {
-    const f = fineNow(x), n = f.pct < 100 ? dleft(f.last) : -(f.day - 30);
-    return { kind, id, fine: x.id, l: f.pct < 100 ? "\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430: \u04B3\u043E\u0437\u0438\u0440 " + num(f.pay) + " (" + f.pct + "%)" : "\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430: " + num(f.pay) + " (\u0442\u045E\u043B\u0438\u049B)", n, cls: f.pct === 50 && n > 3 ? "y" : "r", t: f.pct < 100 ? n <= 0 ? "\u0431\u0443\u0433\u0443\u043D \u043E\u0445\u0438\u0440\u0433\u0438 \u043A\u0443\u043D" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : "\u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u0442\u0443\u0433\u0430\u0433\u0430\u043D" };
+    const f = fineNow(x), n = f.pct < 100 ? f.left : -(f.day - 30);
+    return { kind, id, fine: x.id, l: f.pct < 100 ? "\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430: \u04B3\u043E\u0437\u0438\u0440 " + num(f.pay) + " (" + f.pct + "%)" : "\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430: " + num(f.pay) + " (\u0442\u045E\u043B\u0438\u049B)", n, cls: f.pct === 50 && n > 3 ? "y" : "r", t: f.pct < 100 ? n <= 1 ? "\u0431\u0443\u0433\u0443\u043D \u043E\u0445\u0438\u0440\u0433\u0438 \u043A\u0443\u043D" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : "\u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u0442\u0443\u0433\u0430\u0433\u0430\u043D" };
   });
 }
 const remChips = (a) => a.length ? '<div class="rm-chips">'.concat(a.slice().sort((x, y) => ({ r: 0, y: 1, g: 2 })[x.cls] - { r: 0, y: 1, g: 2 }[y.cls] || x.n - y.n).map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.t), "</span>")).join(""), "</div>") : "";
@@ -8469,7 +8495,7 @@ async function fineOne(k, id) {
     return;
   }
   const who = fineWho(x), d = x.paid && k !== "back" ? x.paidDate || today : today, a = k === "back" ? fineOwe(x) : x.paid ? fineCost(x) : fineNow(x, d).pay;
-  if (k === "owner" && (x.paid || !who || fineExp(x, a, d) || paidTwin(a, d))) {
+  if (k === "owner" && (x.paid || !who || fineExp(x, a, d) || paidTwin(a, d, 1))) {
     FPAY = { k, id };
     msg("\u0422\u0435\u043A\u0448\u0438\u0440\u0438\u0431 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433.");
     return;
@@ -8503,8 +8529,13 @@ async function fineWrite(x, k, { a, d, m, exp, box }) {
   if (x.paid && x.payer) return bad("\u0411\u0443 \u0436\u0430\u0440\u0438\u043C\u0430 \u0430\u043B\u043B\u0430\u049B\u0430\u0447\u043E\u043D \u0431\u0435\u043B\u0433\u0438\u043B\u0430\u043D\u0433\u0430\u043D.");
   if (a > Math.round(base2 * 1.05)) return bad("\u0421\u0443\u043C\u043C\u0430 \u0436\u0430\u0440\u0438\u043C\u0430\u0434\u0430\u043D \u043A\u0430\u0442\u0442\u0430: \u0436\u0430\u0440\u0438\u043C\u0430 " + num(base2) + " \u0441\u045E\u043C.");
   let payOp = "";
+  if (k === "driver" && !x.paid) for (const o of list("ops", true).filter((o2) => !o2.void && o2.kind === "out" && o2.id.startsWith("finex_" + id + "_"))) {
+    if (o.receipt) return bad("\u0411\u0443 \u0436\u0430\u0440\u0438\u043C\u0430 \u0443\u0447\u0443\u043D \u0431\u043E\u0442\u0434\u0430\u0433\u0438 \u0447\u0435\u043A \u0431\u0438\u043B\u0430\u043D \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \u0451\u0437\u0438\u043B\u0433\u0430\u043D. \xAB\u041C\u0435\u043D \u0442\u045E\u043B\u0430\u0434\u0438\u043C\xBB\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433.");
+    const { id: oi, ...y2 } = o;
+    await save("ops", oi, { ...y2, void: true });
+  }
   if (k === "owner" && exp) {
-    const tw = paidTwin(a, d), k2 = tw && tw.id + "|" + a;
+    const tw = paidTwin(a, d, 1), k2 = tw && tw.id + "|" + a;
     if (tw && box && box._twin !== k2) {
       box._twin = k2;
       return bad("\u0428\u0443 \u0441\u0443\u043C\u043C\u0430 \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u0434\u0435\u0431 \u0451\u0437\u0438\u043B\u0433\u0430\u043D (" + fdt(tw.date) + (tw.what ? ", " + tw.what : "") + "). \u0411\u043E\u0448\u049B\u0430 \u043F\u0443\u043B \u0431\u045E\u043B\u0441\u0430, \u044F\u043D\u0430 \u0431\u043E\u0441\u0438\u043D\u0433.");
@@ -8513,7 +8544,7 @@ async function fineWrite(x, k, { a, d, m, exp, box }) {
     while ((_a = D.ops["finex_" + id + "_" + n]) == null ? void 0 : _a.void) n++;
     payOp = "finex_" + id + "_" + n;
     const v = { kind: "out", type: "\u0416\u0430\u0440\u0438\u043C\u0430", capex: false, vehicle: x.vehicle, fine: id, amount: a, date: d, method: m, note: "\u0416\u0430\u0440\u0438\u043C\u0430 \u0442\u045E\u043B\u0430\u043D\u0434\u0438: " + (fineWho(x) || "\u2014") + ", " + fdt(x.date), usdRate: RATES()[d] || 0, ts: Date.now(), by };
-    if (D.ops[payOp]) await save("ops", payOp, v);
+    if (D.ops[payOp]) await save("ops", payOp, D.ops[payOp].receipt ? { ...D.ops[payOp] } : v);
     else await saveNew("ops", payOp, v);
   }
   const f = fineNow(x, d), { id: _i, ...y } = x;
@@ -9361,6 +9392,18 @@ document.addEventListener("click", async (e) => {
       render();
       scrollTo(0, y);
     }
+    return;
+  }
+  if (b.dataset.hin) {
+    const y = scrollY;
+    b.disabled = true;
+    try {
+      await holdMark(b.dataset.hin);
+    } catch (e2) {
+      msg("\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u043D\u0433.");
+    }
+    render();
+    scrollTo(0, y);
     return;
   }
   if (b.dataset.fundo) {
@@ -10691,11 +10734,11 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v315"></script>
+<script src="legacy/notif.js?v316"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v315"></script>
-<script src="r/rp-react.js?v315"></script>
-<script src="legacy/cardbar.js?v315"></script>
+<script src="legacy/nav.js?v316"></script>
+<script src="r/rp-react.js?v316"></script>
+<script src="legacy/cardbar.js?v316"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
