@@ -59,6 +59,7 @@ jobs:
       - run: node tests/apt-util.cjs
       - run: node tests/drvswipe.cjs
       - run: node tests/cardbar.cjs
+      - run: node tests/calendar.cjs
       - run: node tests/cleanup.cjs
       - run: node tests/app-debt.cjs
       - run: node tests/fine-payer.cjs

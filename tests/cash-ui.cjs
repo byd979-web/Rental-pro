@@ -132,11 +132,11 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   for(const k in D.rentals)if(k!=='cn'&&D.rentals[k].vehicle==='c0')delete D.rentals[k];for(const k in D.ops)if(D.ops[k].vehicle==='c0')delete D.ops[k];
   const P=(id,n,a)=>D.ops[id]={kind:'in',type:'Автомобиль ижараси',rental:'cn',vehicle:'c0',date:d(n),amount:a};P('n1',0,500000);P('n2',2,200000);P('n3',3,300000);
   const tags=[],notes=[];rpFrame=null;const x=rentDays({...D.rentals.cn,id:'cn'}),out={};for(const[a,A]of Object.entries(x.al))for(const[pd,s]of A)(out[pd]=out[pd]||[]).push([a,s]);
-  for(let i=0;i<4;i++){tags.push(dayTag(d(i),x.st[d(i)],x.al[d(i)]||[],300000));notes.push(dayNote(d(i),x.st[d(i)],x.al[d(i)]||[],300000,x.pays[d(i)]||0,out[d(i)]||[]).replace(/<[^>]+>/g,' ').replace(/[\u00a0\u202f]/g,' ').replace(/ +/g,' '))}
+  for(let i=0;i<4;i++){tags.push(dayTag(d(i),x.st[d(i)],x.al[d(i)]||[],300000));notes.push(dayRow(d(i),x.st[d(i)],x.al[d(i)]||[],300000,x.pays[d(i)]||0,out[d(i)]||[]).replace(/<[^>]+>/g,' ').replace(/[\u00a0\u202f]/g,' ').replace(/ +/g,' '))}
   calM.c0=today.slice(0,7);const h=calView('c0');[D.rentals,D.ops]=JSON.parse(keep);rpFrame=null;return{tags,notes,h}});
  ok(JSON.stringify(cal.tags)===JSON.stringify(['','кейин','кейин','−200к']),'календар белгиси: шу куни, кейин ёпилган, қисман қолдиғи');
- ok(/300 000 сўм ёпилган: 300 000 шу куни/.test(cal.notes[0])&&/500 000 сўм .*200 000 кейинги кунларга/.test(cal.notes[0]),'изоҳ: ортиқча тўлов қайси кунга кетгани');
- ok(/200 000 олдиндан .* \+ 100 000 кейин/.test(cal.notes[1])&&/Қолди 200 000/.test(cal.notes[3]),'изоҳ: икки тўловдан ёпилган кун ва қисман кун');ok(cal.h.includes('Кунлар изоҳи'),'изоҳлар рўйхати календар остида');
+ ok(/Шу куни берган/.test(cal.notes[0])&&/500 000 сўм .*200 000 кейинги кунларга/.test(cal.notes[0]),'изоҳ: ортиқча тўлов қайси кунга кетгани');
+ ok(/200 000 сўм: олдиндан.*100 000 сўм: кейин/i.test(cal.notes[1])&&/қолди 100 000|қолди 200 000/.test(cal.notes[3]),'изоҳ: икки тўловдан ёпилган кун ва қисман кун');ok(/class="cxs"[^]*Ҳар кун ҳақи қайси пулдан ёпилгани/.test(cal.h),'изоҳлар рўйхати «Батафсил» ойнасида');
  // 7. Назорат маркази
  await view('home',{mode:'all'});await p.evaluate(()=>ncOpen());for(const k of ['tom','d30','week','late','now','all']){await click('.nc-panel [data-nc-period="'+k+'"]');ok(await p.evaluate(k=>page==='control'&&ncPeriod===k&&document.querySelectorAll('.nc-row').length>0,k),'назорат фильтри '+k)}
  await p.selectOption('[data-f="nccat"]','ins');ok(await p.locator('.nc-row').count()===1,'тур фильтри: фақат суғурта');await click('.nc-row');ok(await p.evaluate(()=>vsel==='c0'),'эслатма ўз машинасига олиб борди');

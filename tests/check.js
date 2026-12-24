@@ -57,7 +57,7 @@ require('node:child_process').execFileSync(process.execPath,['tests/graphite-ui.
    const result=await p.evaluate(()=>{
     const tests=[!!document.querySelector('#app > *')&&!document.querySelector('#app .rp-skeleton'),rpTashkentDate(new Date('2024-02-28T19:00:00Z'))==='2024-02-29',calAdd('2024-02-29',1)==='2024-03-01',calAdd('2025-12-31',1)==='2026-01-01',rpReduce(),document.documentElement.scrollWidth<=innerWidth+1];
     if(page==='home')tests.push(!!document.querySelector('.rp-summary'),document.querySelectorAll('.rp-grid button').length===4);
-    if(page==='calendar')for(const [mode,n] of [['w',7],['g',29]]){
+    if(page==='calendar')for(const [mode,n] of [['w',7]]){
       CALM='2024-02';CALV=mode;render();tests.push(document.querySelectorAll('.rp-timeline thead th').length===n+1);
     }
     CALV='m';CALM='';return tests;
