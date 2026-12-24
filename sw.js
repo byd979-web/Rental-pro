@@ -1,8 +1,8 @@
 // Rental Pro — service worker: илова қобиғи интернетсиз ҳам очилади.
 // Маълумотлар (Supabase) ва Telegram сўровлари кэшланмайди.
 // v234: илова телефондаги нусхадан дарров очилади, янгиси орқада юкланади (кейинги очилишда кўринади).
-const V = 'rp-v319';
-const SHELL = ['./', 'index.html', 'mrz.js', 'pdf.js?v233', 'report.js', 'notif.js?v319', 'camera.js', 'vdoc.js', 'nav.js?v319', 'r/rp-react.js', 'cardbar.js?v319', 'lock.js', 'backend.js?v319', 'config.js', 'icon.svg', 'manifest.webmanifest',
+const V = 'rp-v320';
+const SHELL = ['./', 'index.html', 'mrz.js', 'pdf.js?v233', 'report.js', 'notif.js?v320', 'camera.js', 'vdoc.js', 'nav.js?v320', 'r/rp-react.js', 'cardbar.js?v320', 'lock.js', 'backend.js?v320', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'car979.jpg', 'cars/01V260ED-stk.webp', 'cars/01Z056QY-stk.webp', 'cars/01B497GD-stk.webp', 'cars/01X738FD-stk.webp', 'cars/01B509GD-stk.webp', 'cars/01X821FD-stk.webp', 'cars/01A188UB-stk.webp', 'cars/01A332QC-stk.webp', 'cars/01E808RB-stk.webp', 'cars/01T008PB-stk.webp', 'cars/01Y358ED-stk.webp', 'cars/01Y889KC-stk.webp', 'cars/01Y285ED-stk.webp', 'cars/car979-stk.webp', 'rent-manzil-emblem.png', 'hm-house.png', 'fonts/playfair-cyrillic-800i.woff2', 'fonts/playfair-latin-800i.woff2', 'fonts/golos-text-latin-400-normal.woff2', 'fonts/golos-text-latin-600-normal.woff2', 'fonts/golos-text-latin-700-normal.woff2', 'fonts/golos-text-cyrillic-400-normal.woff2', 'fonts/golos-text-cyrillic-600-normal.woff2', 'fonts/golos-text-cyrillic-700-normal.woff2', 'fonts/golos-text-cyrillic-ext-400-normal.woff2', 'fonts/golos-text-cyrillic-ext-600-normal.woff2', 'fonts/golos-text-cyrillic-ext-700-normal.woff2', 'vendor/supabase.js'];
 self.addEventListener('install', (e) => {
   // cache:'reload' — браузернинг ўз кэшидан эмас, сайтдан янгисини олади
