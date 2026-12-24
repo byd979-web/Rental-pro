@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 function build(name, tail = '') {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rprc-')), fn = path.join(root, 'supabase', 'functions', name);
-  let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
+  let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href))
     .replace(/^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m, (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '')) + tail;
   for (const f of ['parse.js', 'qa.js']) src = src.replace(`"./${f}"`, JSON.stringify(pathToFileURL(path.join(fn, f)).href));
   fs.writeFileSync(path.join(tmp, 'bot.ts'), src);

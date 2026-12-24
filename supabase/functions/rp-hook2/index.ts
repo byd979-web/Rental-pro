@@ -9,6 +9,8 @@ import { errText } from "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
+import { docType } from "../_shared/doctype.js";
+import { pdfText } from "../_shared/pdf.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
@@ -899,9 +901,10 @@ async function handle(req: Request): Promise<Response> {
           const orig = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
           const prep = await prepForOcr(orig, mime);
           const big = isPdf && orig.length > 1000000; // OCR лимити 1 МБ
-          let t2 = big ? "" : await ocrText(prep.bytes, prep.mime, "2");
-          let p = parseDriverDoc(t2, hint);
-          if (!p && !big && (hint || !t2.trim())) { const t1 = await ocrText(prep.bytes, prep.mime, "1"); if (t1.trim()) { const p1 = parseDriverDoc(t1, hint); if (p1) { p = p1; t2 = t1; } else if (!t2.trim()) t2 = t1; } }
+          let t2 = big ? (await pdfText(orig, await cfg("webhook_secret"))).text : await ocrText(prep.bytes, prep.mime, "2");
+          const paper = !hint && !!docType(t2); // ишончнома, лицензия, жавобгарлик, полис: ичида одам исми ва ЖШШИР бор, лекин ҳайдовчининг ҳужжати эмас
+          let p = paper ? null : parseDriverDoc(t2, hint);
+          if (!p && !paper && !big && (hint || !t2.trim())) { const t1 = await ocrText(prep.bytes, prep.mime, "1"); if (t1.trim()) { const p1 = parseDriverDoc(t1, hint); if (p1) { p = p1; t2 = t1; } else if (!t2.trim()) t2 = t1; } }
           // гувоҳнома ёки паспорт рақами ўқилмаган бўлса, иккинчи усул билан яна ўқиб, етишмаганини тўлдирамиз
           let t1x = "";
           if (p && !big && ((p.kind === "lic" && !p.license) || (p.kind === "id" && !p.passport))) {

@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
 const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
 let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
-  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN)
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
   .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
   .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
@@ -151,6 +151,9 @@ ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-0
   ok(g.length === 0 && forwarded === 0, 'гуруҳ: рухсати йўқ одам ташлаган ҳужжат ўқилмади');
 }
 
+// 4б) Ишончнома: ичида исм ва ЖШШИР бор, лекин ҳайдовчи ҳужжати эмас, кейинги қатламга ўтади
+{ const o = OCR, n = docs('drivers').length; OCR = PASS + "\nISHONCHNOMA avtotransport vositasini boshqarish uchun berildi"; await call(photo(OWNER)); ok(forwarded === 1 && docs('drivers').length === n, 'ишончнома ҳайдовчи паспорти деб олинмайди'); OCR = o; }
+
 // 5) VIN назорат рақами (rp-hook): хато ўқилган VIN ёзилмайди
 const hook = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8');
 const seg = hook.slice(hook.indexOf('const VIN_W'), hook.indexOf('// «Byd Byd E2»'));
@@ -208,7 +211,7 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
 
 // 7) Олдин ташланган техпаспортлардан (rp-hook): VIN, двигател; хато VIN рухсатсиз алмашмайди
 {
-  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN);
+  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN);
   fs.writeFileSync(path.join(tmp, 'hook.ts'), hsrc);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'hook.ts')]);
   const prev = handler;

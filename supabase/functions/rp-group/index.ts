@@ -5,7 +5,9 @@
 // rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grf:<хабар> (ўқилиш навбатидаги файл), gfi:<файл> (Telegram'даги нусхаси, дарров очилади), grt:<гуруҳ>:<мавзу> (гуруҳда олдиндан бор мавзу кимники).
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { UNK, carMain, carView, esc, expText, fineCopy, homeMain, homeView, NEED, invText, isPerson, kbMain, kbView, keyFrom, kindFrom, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
+import { docType, docUntil, isPaper } from "../_shared/doctype.js";
+import { pdfJpeg, pdfText } from "../_shared/pdf.js";
+import { SHELF, UNK, kbShelf, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, NEED, invText, isPerson, kbMain, kbView, keyFrom, kindFrom, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -191,7 +193,7 @@ async function run(force: boolean): Promise<Doc> {
   if (g.hold) return { hold: true }; // эга бор мавзуларни улаб бўлмагунча гуруҳга ҳеч нарса ёзилмайди
   if (g.wait > t0) return { wait: true };
   const V = await many("grv:"), stale = V.filter((v) => t0 - (+v.at || 0) > 600000);
-  const [sig, R, U] = await Promise.all([signature(g.uid), receipts(g.uid, !!g.first), many("gra:")]);
+  const [sig, R, U] = await Promise.all([signature(g.uid), receipts(g.uid, !!g.first || !g.slim), many("gra:")]);
   const rsig = hash(JSON.stringify(R.map((r) => [r.id, r.status, r.contract_id, r.amount, r.paid_date, r.flags?.kind, r.flags?.util])));
   if (!force && !g.more && !stale.length && U.every((u) => u.pm) && g.sig === sig && g.rsig === rsig && g.day === T && t0 - (+g.at || 0) < 3600000) return { same: true };
   const D = await load(g.uid), W = await names(), TP = topicsOf(D) as Topic[];
@@ -254,14 +256,14 @@ async function run(force: boolean): Promise<Doc> {
     for (const u of U.filter((u) => !u.pm)) {
       const s = g.topics.unk; if (!s) break; const id = u.key.slice(4);
       const B = TP.filter((t) => t.kind === "car" || t.kind === "home").map((t) => ({ text: t.name, callback_data: `gp:a:${id}:${t.key}` })).filter((b) => b.callback_data.length <= 64), rows = []; for (let i = 0; i < B.length; i += 2) rows.push(B.slice(i, i + 2));
-      const r = await call(u.t === "photo" ? "sendPhoto" : "sendDocument", { chat_id: g.chat, message_thread_id: s.th, [u.t]: u.fid, caption: `❓ <b>Бу қайси машина ёки уйники?</b>\nЭски ҳужжат, ҳисобга ёзилмайди.${u.cap ? "\nИзоҳ: " + esc(u.cap) : ""}`, disable_notification: true, ...HTML, reply_markup: { inline_keyboard: rows } });
+      const r = await call(u.t === "photo" ? "sendPhoto" : "sendDocument", { chat_id: g.chat, message_thread_id: s.th, [u.t]: u.fid, caption: `❓ <b>Бу қайси машина ёки уйники?</b>\nҲужжат, ҳисобга ёзилмайди.${u.cap ? "\nИзоҳ: " + esc(u.cap) : ""}`, disable_notification: true, ...HTML, reply_markup: { inline_keyboard: rows } });
       if (lost(r)) { await gone("unk"); break; }
       const { key, ...rest } = u; if (r.ok) await put(key, { ...rest, pm: r.result.message_id });
     }
   } catch (e) { if (!(e instanceof Stop)) { more = true; g.more = true; await save(); throw e; } }
   for (const a of await many("grm:")) if (Date.now() - (+a.at || 0) > 864e5) await drop(a.key);
   // Ҳаммаси ёзиб бўлинди: кейинги айланиш фақат ўзгариш бўлса ишлайди
-  g.more = more; if (!more) { g.first = false; delete g.err; } g.sig = sig; g.rsig = rsig; g.day = T; g.at = t0; await save();
+  g.more = more; if (!more) { g.first = false; g.slim = 1; delete g.err; } g.sig = sig; g.rsig = rsig; g.day = T; g.at = t0; await save();
   return { ok: true, calls: n, more };
 }
 type Card = { text: string; kb: Doc; h: string; pi: string; photo?: { url?: string; asset?: string } };
@@ -296,16 +298,25 @@ async function editCard(g: Doc, s: Doc, c: Card, call: Call, media: boolean): Pr
 }
 // Чек, харажат ва жарима нусхалари: ҳар бирига битта хабар, ҳолати ўзгарса шу хабарнинг ўзи ўзгаради
 async function copies(D: Doc, R: Doc[], W: Record<string, string>, g: Doc, call: Call, gone: (k: string) => Promise<void>, lost: (r: Doc) => boolean) {
-  type C = { id: string; k: string; text: string; fid?: string; path?: string; skip?: boolean };
-  const lim = Date.now() - 14 * 864e5, L: C[] = R.map((r) => ({ id: String(r.id), k: rcptKey(D, r), text: rcptText(D, r, W[String(r.chat_id)] || ""), fid: r.tg_file_id || "", path: `${g.uid}/receipts/${r.id}.${r.flags?.ext || "jpg"}`, skip: r.status === "rejected" }));
-  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && x.asset && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), path: `${g.uid}/${x.asset}`, skip: x.done === "no" });
-  for (const [id, f] of Object.entries(D.fines as Record<string, Doc>)) if (D.vehicles[f.vehicle]) L.push({ id: "f_" + id, k: "c:" + f.vehicle, text: f.void ? "⚪ <b>Жарима бекор қилинган</b>" : fineCopy(D, f), skip: !!(f.paid || f.void) });
+  // Машина ва уй мавзусида фақат карточка туради: чек тасдиқ кутаётганда кўринади, қарор чиққач «Квитанциялар»да қолади, хабари олинади (эга, 25.12)
+  type C = { id: string; k: string; text: string; fid?: string; path?: string; skip?: boolean; done?: boolean };
+  const box = (k: string) => /^[ch]:/.test(k);
+  const lim = Date.now() - 14 * 864e5, L: C[] = R.map((r) => ({ id: String(r.id), k: rcptKey(D, r), text: rcptText(D, r, W[String(r.chat_id)] || ""), fid: r.tg_file_id || "", path: `${g.uid}/receipts/${r.id}.${r.flags?.ext || "jpg"}`, skip: r.status === "rejected", done: !["pending", "error"].includes(r.status) }));
+  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && x.asset && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), path: `${g.uid}/${x.asset}`, skip: x.done === "no", done: !!x.done });
+  for (const [id, f] of Object.entries(D.fines as Record<string, Doc>)) if (D.vehicles[f.vehicle]) L.push({ id: "f_" + id, k: "c:" + f.vehicle, text: f.void ? "⚪ <b>Жарима бекор қилинган</b>" : fineCopy(D, f), skip: true, done: true }); // жарима карточканинг ўзида турибди
   const S = new Map<string, Doc>(), keys = L.map((x) => "grc:" + x.id);
   for (let i = 0; i < keys.length; i += 80) for (const r of must(await admin.from("rp_config").select("key,value").in("key", keys.slice(i, i + 80))).data || []) S.set(r.key.slice(4), parse(r.value) || {});
   for (const x of L) {
     const t = g.topics[x.k], h = hash(x.text), s = S.get(x.id), was = s && g.topics[s.k]?.th === s.th ? s : null;
-    if (!t || t.closed || (!was && x.skip) || (was && was.k === x.k && was.h === h)) continue;
-    if (was && was.k === x.k) {
+    const hide = x.done && box(x.k);
+    if (!t || t.closed || (!was && (x.skip || hide)) || (was && was.k === x.k && was.h === h && !hide)) continue;
+    if (hide && was) {
+      if (was.del) continue;
+      // Расми сақланганига ишонч бўлгандан кейингина хабар олинади
+      if (!x.path || (await FILES().createSignedUrl(x.path, 60)).data?.signedUrl) { const d = await call("deleteMessage", { chat_id: g.chat, message_id: was.mid }); if (d.ok || NO_MSG.test(String(d.description))) { await put("grc:" + x.id, { k: x.k, th: t.th, mid: was.mid, h, del: 1 }); continue; } }
+      if (was.h === h) continue;
+    }
+    if (was && was.k === x.k && !was.del) {
       const r = await call(was.t ? "editMessageText" : "editMessageCaption", { chat_id: g.chat, message_id: was.mid, ...HTML, [was.t ? "text" : "caption"]: x.text });
       if (r.ok || SAME.test(String(r.description)) || NO_MSG.test(String(r.description))) await put("grc:" + x.id, { ...was, h }); // одам ўчирган нусха қайта ёзилмайди
       continue;
@@ -321,7 +332,7 @@ async function copies(D: Doc, R: Doc[], W: Record<string, string>, g: Doc, call:
     if (lost(r)) { await gone(x.k); continue; }
     if (!r.ok) continue;
     await put("grc:" + x.id, { k: x.k, th: t.th, mid: r.result.message_id, h, ...(txt ? { t: 1 } : {}) });
-    if (was) { const d = await call("deleteMessage", { chat_id: g.chat, message_id: was.mid }); if (!d.ok) await call(was.t ? "editMessageText" : "editMessageCaption", { chat_id: g.chat, message_id: was.mid, [was.t ? "text" : "caption"]: "↪️ Ўз мавзусига ўтди" }); }
+    if (was && !was.del) { const d = await call("deleteMessage", { chat_id: g.chat, message_id: was.mid }); if (!d.ok) await call(was.t ? "editMessageText" : "editMessageCaption", { chat_id: g.chat, message_id: was.mid, [was.t ? "text" : "caption"]: "↪️ Ўз мавзусига ўтди" }); }
   }
 }
 async function upload(method: string, body: Doc, field: string, f: { blob: Blob; name: string }, call: Call): Promise<Doc> {
@@ -340,6 +351,7 @@ async function button(cq: Doc): Promise<void> {
   if (!g || String(cq.message?.chat?.id) !== String(g.chat)) { await say("Эскирган тугма"); return; }
   if (!who) { await say("Рухсат йўқ", true); return; }
   if (d.startsWith("gp:a:")) { await assign(g, cq, d.slice(5, 13), d.slice(14), say); return; }
+  if (d.startsWith("gp:k:")) { await shelve(g, cq, d.split(":"), say); return; }
   const [, , n, i] = d.split(":"), key = Object.keys(g.topics).find((k) => g.topics[k].card === mid);
   if (d === "gp:no" || !key) { await say(key ? "" : "Эскирган карточка"); return; }
   // Телефондаги «кутиш» белгиси узоқ турмасин: 1,5 сонияда тугамаса, жавоб олдинроқ берилади
@@ -358,21 +370,24 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
   }
   // Аввал белгилаб қўйилади: шу пайтда синхронлаш карточкани бошига қайтариб юбормайди
   const b = was ? was.b : m.caption ? { caption: m.caption, entities: m.caption_entities || [] } : undefined, mark = (media: boolean) => put("grv:" + mid, { at: Date.now(), m: media, ...(b ? { b } : {}) });
-  const [D] = await Promise.all([load(g.uid, n === "m" ? COLLS : ["vehicles", "properties", ...(NEED[kind][+n] || [])]), n === "m" ? null : mark(!!was?.m)]);
+  const need: string[] = n === "m" ? COLLS : ["vehicles", "properties", ...(NEED[kind][+n] || [])], rc = need.includes("receipts");
+  const [D, RC, W] = await Promise.all([load(g.uid, need.filter((x) => x !== "receipts")), rc ? admin.from("rp_receipts").select(RCOLS).eq("user_id", g.uid).order("created_at", { ascending: false }).limit(1000) : null, rc ? names() : {}, n === "m" ? null : mark(!!was?.m)]);
+  if (RC) { D.receipts = must(RC as { data: Doc[]; error: unknown }).data || []; D.who = W; }
   const t = (topicsOf(D) as Topic[]).find((t) => t.key === key), T = today();
   if (!t) return "Топилмади";
   if (n === "m") { const r = await editCard(g, s, card(D, t, T, []), (x, y) => tg(x, y), !!was?.m); if (good(r)) await drop("grv:" + mid); return good(r) ? "" : fail(r); }
   const v: Doc = kind === "car" ? carView(D, t.id, +n, T) : homeView(D, t, +n, T), idx = Math.min(i, Math.max(0, v.files.length - 1)), f = v.files[idx], kb = kbView(+n, idx, v.files.length);
+  if (f && +n === 6 && !f.path) kb.inline_keyboard.splice(-1, 0, ...kbShelf(kind, String(f.id).slice(0, 13)));
   let r: Doc = { ok: false };
   if (f) {
-    const text = v.text + (f.date ? `\n\n📎 ${esc(f.kind)}, ${String(f.date).split("-").reverse().join(".")}` : ""), pdf = /\.pdf$/i.test(f.name || ""), path = `${g.uid}/${f.asset}`;
+    const text = v.text + (f.text ? "\n\n" + f.text : f.date ? `\n\n${f.who ? esc(f.who) + "\n" : ""}📎 ${esc(f.kind)}, ${dmy(f.date)}${f.until ? `\nҲужжатда муддати: ${until(f.until, T)}` : ""}` : ""), pdf = /\.pdf$/i.test(f.name || ""), path = `${g.uid}/${f.asset}`;
     const media = (x: string, type: string) => ({ media: { type, media: x, caption: text, ...HTML }, reply_markup: kb });
-    const [seen, url] = await Promise.all([cfg("gfi:" + f.asset).then(parse), FILES().createSignedUrl(path, 600).then((q: Doc) => q.data?.signedUrl), mark(true)]);
+    const [seen, url] = await Promise.all([cfg("gfi:" + f.asset).then((x) => parse(x) || (f.fid ? { t: "photo", fid: f.fid } : null)), FILES().createSignedUrl(path, 600).then((q: Doc) => q.data?.signedUrl), mark(true)]);
     if (seen) r = await edit("editMessageMedia", media(seen.fid, seen.t)); // Telegram'да бор нусхаси: файл қайта юкланмайди
     if (!good(r) && r.error_code !== 429 && url) r = await edit("editMessageMedia", media(url, pdf ? "document" : "photo"));
     if (!good(r) && r.error_code !== 429) { const b = await fileOf(path); if (b) for (const type of pdf || b.name.endsWith("pdf") ? ["document"] : ["photo", "document"]) { r = await upload("editMessageMedia", { chat_id: g.chat, message_id: mid, ...media("attach://f", type) }, "f", b, (x, y) => tg(x, y)); if (r.ok) break; } }
     const p = r.result?.photo, fid = p ? p[p.length - 1].file_id : r.result?.document?.file_id;
-    if (fid && fid !== seen?.fid) await put("gfi:" + f.asset, { t: p ? "photo" : "document", fid });
+    if (fid && (fid !== seen?.fid || f.fid)) await put("gfi:" + f.asset, { t: p ? "photo" : "document", fid });
     if (r.error_code === 429) { await mark(!!was?.m); return fail(r); }
   }
   if (!f || !good(r)) {
@@ -381,6 +396,20 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
     if (r.ok) await mark(false);
   }
   return good(r) ? "" : fail(r);
+}
+
+// «Бошқа ҳужжатлар»даги файлни одам ўз тугмасига ўтказади. Файлнинг ўзи ўзгармайди, аввалги тури ёзиб қўйилади
+async function shelve(g: Doc, cq: Doc, a: string[], say: (t?: string, x?: boolean) => Promise<unknown>) {
+  const mid = cq.message?.message_id, key = Object.keys(g.topics).find((k) => g.topics[k].card === mid) || "", kind = SHELF[key.startsWith("c:") ? "car" : "home"][+a[2]];
+  const D = await load(g.uid, ["documents"]), links = key.startsWith("c:") ? [linkOf(key)] : (g.topics[key]?.rooms || []).map((x: string) => "p:" + x);
+  const L = Object.entries(D.documents as Record<string, Doc>).filter(([id, x]) => a[3]?.length >= 8 && id.startsWith(a[3]) && !x.void && links.includes(x.link));
+  if (!kind || L.length !== 1) { await say("Топилмади, «Орқага» босиб қайта очинг", true); return; }
+  await rekind(g.uid, L[0][0], L[0][1], kind);
+  await say(`«${kind}» тугмасига ўтди`);
+  await openView(g, key, mid, "6", 0, parse(await cfg("grv:" + mid)), cq.message);
+}
+async function rekind(uid: string, id: string, x: Doc, kind: string, till = "") {
+  must(await admin.from("rp_docs").update({ data: { ...x, kind, ...(x.kind !== kind ? { kindOld: x.kindOld || x.kind } : {}), ...(till ? { until: till } : {}) } }).eq("user_id", uid).eq("coll", "documents").eq("id", id));
 }
 
 // ---- архив: эски файллар. Тўлов, харажат, жарима ёки муддат ҲЕЧ ҚАЧОН ёзилмайди, фақат расм сақланади ----
@@ -399,14 +428,23 @@ async function stored(uid: string, b: Uint8Array, link = ""): Promise<boolean> {
   }
   return false;
 }
-async function keep(uid: string, link: string, kind: string, b: Uint8Array, mime: string, ts: number, arch: boolean, tgf?: Doc): Promise<"new" | "dup" | ""> {
+async function keep(uid: string, link: string, kind: string, b: Uint8Array, mime: string, ts: number, arch: boolean, tgf?: Doc, till = ""): Promise<"new" | "dup" | ""> {
   const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : /^image/.test(mime) ? "jpg" : "bin", name = `${kind}_${b.length}.${ext}`;
   if (await stored(uid, b, link)) return "dup";
   const id = crypto.randomUUID();
   if ((await FILES().upload(`${uid}/${id}`, b, { contentType: mime, upsert: false })).error) return "";
-  must(await admin.from("rp_docs").insert({ user_id: uid, coll: "documents", id, data: { link, kind, name, asset: id, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), ts, src: "bot", ...(arch ? { arch: true } : {}) } }));
+  must(await admin.from("rp_docs").insert({ user_id: uid, coll: "documents", id, data: { link, kind, name, asset: id, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), ts, src: "bot", ...(arch ? { arch: true } : {}), ...(till ? { until: till } : {}) } }));
   if (tgf && (tgf.t === "photo" || ext === "pdf")) await put("gfi:" + id, { t: tgf.t, fid: tgf.fid }); // тугмада дарров очилсин
   return "new";
+}
+// PDF: аввал ичидаги матн, бўлмаса OCR, у ҳам бўлмаса ичидаги расм (сканер қилинган катта файл)
+async function readDoc(b: Uint8Array, mime: string): Promise<{ text: string; locked: boolean }> {
+  if (!/pdf/.test(mime)) return { text: await ocr(b, mime), locked: false };
+  const p = await pdfText(b, await cfg("webhook_secret"));
+  if (p.locked || p.text.trim().length >= 40) return p;
+  let text = await ocr(b, mime);
+  if (text.trim().length < 40) { const j = pdfJpeg(b); if (j) text = await ocr(j, "image/jpeg"); }
+  return { text, locked: false };
 }
 async function ocr(b: Uint8Array, mime: string): Promise<string> {
   let x = b, mt = mime;
@@ -456,9 +494,10 @@ async function drain(): Promise<void> {
       for (let q; Date.now() - t0 < 80000 && (q = await next());) {
         const x = parse(q.value), g = parse(await cfg("grp"));
         if (!x || !g || String(g.chat) !== String(x.m.chat.id)) { await drop(q.key); continue; }
-        try { await file(x.m, g); did = true; } catch (e) {
-          console.error("rp-group file", e); const tries = (+x.tries || 0) + 1;
-          if (tries < 3) { await put(q.key, { ...x, tries }); continue; }
+        const tries = (+x.tries || 0) + 1; await put(q.key, { ...x, tries }); // сервер ўртада тўхтаб қолса ҳам уриниш саналган бўлади
+        try { if (tries > 3) throw new Error("tries"); await file(x.m, g); did = true; } catch (e) {
+          console.error("rp-group file", e);
+          if (tries < 3) continue;
           await tg("sendMessage", { chat_id: anon(x.m) ? g.owner : x.m.from.id, ...HTML, text: "⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг." });
         }
         await drop(q.key);
@@ -488,41 +527,61 @@ async function file(m: Doc, g: Doc): Promise<void> {
     await r.body?.cancel(); if (!r.ok) throw new Error("rp-hook2 " + r.status);
     if (here && await stored(g.uid, b)) await tidy(m, g);
   };
-  if (!old && !here.startsWith("h:") && !anon(m)) return await hook(); // гуруҳ номидан ташланган файлни аввалги йўл ўқимайди, у шу ерда сақланади
-  const D = await load(g.uid, ["vehicles", "properties"]), album = m.media_group_id ? "grm:" + m.media_group_id : "";
-  let key = here || keyFrom(D, cap), kind = kindFrom(cap, "", key.startsWith("h:"));
-  if (old && (!key || kind === "Ҳужжат") && /^image|pdf/.test(f.mime)) {
-    const t = await ocr(b, f.mime);
-    if (isPerson(t, cap)) { if (!anon(m)) return await hook(); await dm("🪪 Паспорт ёки гувоҳнома гуруҳ номидан ташланди, сақланмади. Уни ботнинг ўзига ташланг."); return; }
-    key ||= keyFrom(D, cap, t); kind = kindFrom(cap, t, key.startsWith("h:"));
+  const D = await load(g.uid, ["vehicles", "properties"]), album = m.media_group_id ? "grm:" + m.media_group_id : "", pdf = /pdf/.test(f.mime);
+  let key = here || keyFrom(D, cap), kind = kindFrom(cap, "", key.startsWith("h:")), t = "", till = "";
+  // PDF доим очиб ўқилади. Ишончнома, жавобгарлик ва лицензия шу ерда сақланади, қолган янги ҳужжатни аввалги йўл ўқийди
+  const p = pdf ? await readDoc(b, f.mime) : null; if (p) t = p.text;
+  const paper = isPaper(docType(t)) || isPaper(kind) || (pdf && t.trim().length < 40);
+  if (!old && !here.startsWith("h:") && !anon(m) && !paper) return await hook(); // гуруҳ номидан ташланган файлни аввалги йўл ўқимайди, у шу ерда сақланади
+  if (pdf || (old && (!key || kind === "Ҳужжат") && /^image/.test(f.mime))) {
+    if (!pdf) t = await ocr(b, f.mime);
+    if (!docType(t) && isPerson(t, cap)) { if (!anon(m)) return await hook(); await dm("🪪 Паспорт ёки гувоҳнома гуруҳ номидан ташланди, сақланмади. Уни ботнинг ўзига ташланг."); return; }
+    key ||= keyFrom(D, cap, t); kind = kindFrom(cap, t, key.startsWith("h:")); if (docType(t) === kind) till = docUntil(t);
+    // Ҳужжатнинг ичида бошқа машинамизнинг рақами аниқ ёзилган бўлса, ўша машинага сақланади
+    const real = docType(t) ? keyFrom(D, "", t) : "";
+    if (real && key.startsWith("c:") && real !== key) { const nm = (k: string) => esc((topicsOf(D) as Topic[]).find((x) => x.key === k)?.name || ""); await dm(`↪️ «${esc(kind)}» <b>${nm(key)}</b> мавзусига ташланди, лекин ичида <b>${nm(real)}</b> рақами ёзилган. Ўша машинага сақладим.`); key = real; }
+    if (p?.locked) await dm("🔒 PDF парол билан ёпилган, ичини ўқий олмадим. Файлнинг ўзи сақланди, «Бошқа ҳужжатлар»да турини танланг.");
   }
   // Бирга юборилган расмларда изоҳ фақат биттасида бўлади: қолганлари ҳам ўша машина ёки уйга тегишли
   if (key && album) await put(album, { k: key, at: Date.now() }); else if (album) key = parse(await cfg(album))?.k || "";
-  if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent, kind, cap: cap.slice(0, 200) }); await react(m, "🤔"); return; }
-  if (!(await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f))) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return; }
+  if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent || Date.now(), arch: old, kind, till, cap: cap.slice(0, 200) }); await react(m, "🤔"); return; }
+  if (!(await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f, till))) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return; }
   if (here) await tidy(m, g); else await react(m, "👍");
 }
 async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string, a?: boolean) => Promise<unknown>) {
   const u = parse(await cfg("gra:" + id));
   if (!u) { await say("Аллақачон жойланган"); return; }
   const D = await load(g.uid, ["vehicles", "properties"]), t = (topicsOf(D) as Topic[]).find((t) => t.key === key), b = t && await bytesOf(u.fid);
-  if (!t || !b || !(await keep(g.uid, linkOf(key), u.kind || "Ҳужжат", b, u.mime, u.ts, true, u))) { await say("Сақланмади, қайта босинг", true); return; }
+  if (!t || !b || !(await keep(g.uid, linkOf(key), u.kind || "Ҳужжат", b, u.mime, u.ts, u.arch !== false, u, u.till || ""))) { await say("Сақланмади, қайта босинг", true); return; }
   await drop("gra:" + id);
   await tidy(cq.message, g);
   await say(`${t.name}: сақланди`);
   bg(sync(true));
 }
 
+// {resort:true, n, from, apply}: аввал сақланган PDF ва тури номаълум расмларни қайта ўқиб, ўз тугмасига қўяди. apply бўлмаса фақат рўйхат.
+// Фақат номи аниқ ўқилган ҳужжатнинг тури ўзгаради, аввалгиси kindOld да қолади.
+async function resort(b: Doc): Promise<Doc> {
+  const g = parse(await cfg("grp")), uid = String(b.uid || g?.uid || ""), D = await load(uid, ["documents", "vehicles"]), out: Doc[] = [];
+  const L = Object.entries(D.documents as Record<string, Doc>).filter(([, x]) => !x.void && x.asset && String(x.link).startsWith("v:") && (/\.pdf$/i.test(x.name || "") || x.kind === "Ҳужжат")).sort((x, y) => x[0].localeCompare(y[0]));
+  for (const [id, x] of L.slice(+b.from || 0, (+b.from || 0) + (+b.n || 4))) {
+    const q = await fileOf(`${uid}/${x.asset}`), t = q ? (await readDoc(new Uint8Array(await q.blob.arrayBuffer()), /\.pdf$/i.test(x.name || "") ? "application/pdf" : "image/jpeg")).text : "", k = docType(t), till = k ? docUntil(t) : "", car = plateNum(D.vehicles[String(x.link).slice(2)]?.plate);
+    const real = keyFrom({ ...D, properties: {} }, "", t), odd = !!real && real !== "c:" + String(x.link).slice(2);
+    if (b.apply && k && !odd && (k !== x.kind || (till && till !== x.until))) await rekind(uid, id, x, k, till);
+    out.push({ id: id.slice(0, 8), car, was: x.kind, now: k, till, read: t.length, ...(odd ? { odd: real } : {}) });
+  }
+  return { total: L.length, out };
+}
 // {dry:true, uid}: Telegram'га ҳеч нарса юбормай, ҳамма карточка матнини қайтаради (чиқаришдан олдин текшириш учун)
 async function dry(uid: string): Promise<Doc> {
   const D = await load(uid || parse(await cfg("grp"))?.uid || ""), T = today(), R = await receipts(uid, true);
-  return { cards: (topicsOf(D) as Topic[]).map((t) => { const V = t.kind === "car" ? [0, 1, 2, 3, 4, 5, 6].map((n) => carView(D, t.id, n, T)) : t.kind === "home" ? [0, 1, 2, 3, 4, 5, 6].map((n) => homeView(D, t, n, T)) : []; return { name: t.name, text: card(D, t, T, R).text, views: V.map((v: Doc) => [v.text.length, v.files.length]) }; }), receipts: R.map((r) => [r.status, rcptKey(D, r)]) };
+  return { cards: (topicsOf(D) as Topic[]).map((t) => { const V = t.kind === "car" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => carView(D, t.id, n, T)) : t.kind === "home" ? [0, 1, 2, 3, 4, 5, 6, 7].map((n) => homeView(D, t, n, T)) : []; return { name: t.name, text: card(D, t, T, R).text, views: V.map((v: Doc) => [v.text.length, v.files.length]) }; }), receipts: R.map((r) => [r.status, rcptKey(D, r)]) };
 }
 
 let sec = "";
 Deno.serve(async (req: Request) => {
   const cron = req.headers.get("x-cron-secret");
-  if (cron) { if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 }); const b = await req.json().catch(() => ({})); if (b.dry) return Response.json(await dry(String(b.uid || ""))); bg(drain()); return Response.json(await sync(!!b.force)); }
+  if (cron) { if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 }); const b = await req.json().catch(() => ({})); if (b.dry) return Response.json(await dry(String(b.uid || ""))); if (b.resort) return Response.json(await resort(b)); bg(drain()); return Response.json(await sync(!!b.force)); }
   const got = req.headers.get("x-telegram-bot-api-secret-token"); // калит хотирада туради: ҳар босишда базадан сўралмайди
   if (!sec || got !== sec) sec = await cfg("webhook_secret");
   if (!sec || got !== sec) return new Response("forbidden", { status: 403 });

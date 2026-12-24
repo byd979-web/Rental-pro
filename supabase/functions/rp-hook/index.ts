@@ -12,6 +12,8 @@
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { docType, docUntil, isPaper } from "../_shared/doctype.js";
+import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -86,16 +88,16 @@ async function topicRemember(uid: string, plate: string) {
   if (v) await admin.from("rp_config").upsert({ key: `topic:${c.group}:${c.thread}`, value: v.id });
 }
 // Гуруҳ: изоҳдаги давлат рақами ёки мавзу бўйича машинани топиб, файлни ўша машина карточкасига сақлайди
-async function groupAttach(uid: string, chat: number, caption: string, orig: Uint8Array, mime: string): Promise<boolean> {
+async function groupAttach(uid: string, chat: number, caption: string, orig: Uint8Array, mime: string, kind = "Ҳужжат", till = ""): Promise<boolean> {
   const c = SENDER.getStore();
-  if (!c?.group) return false;
+  if (!c?.group && !isPaper(kind)) return false; // ботнинг ўзига юборилган ишончнома, лицензия ва жавобгарликда ҳам изоҳдаги рақам ишлайди
   const cars = (await userDocs(uid, ["vehicles"]))("vehicles").filter((x) => !x.void);
   const digs = [...caption.matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map((x) => x[1]);
   let car: Doc | undefined;
   if (digs.length) { const hit = cars.filter((x) => (normPlate(x.plate).match(/\d{3}/g) || []).some((d: string) => digs.includes(d))); if (hit.length === 1) car = hit[0]; }
-  if (!car && c.thread) { const { data } = await admin.from("rp_config").select("value").eq("key", `topic:${c.group}:${c.thread}`).maybeSingle(); if (data?.value) car = cars.find((x) => x.id === String(data.value)); }
+  if (!car && c?.group && c.thread) { const { data } = await admin.from("rp_config").select("value").eq("key", `topic:${c.group}:${c.thread}`).maybeSingle(); if (data?.value) car = cars.find((x) => x.id === String(data.value)); }
   if (!car) return false;
-  return !!(await attachToCar(uid, chat, String(car.plate || ""), "", "Ҳужжат", orig, mime));
+  return !!(await attachToCar(uid, chat, String(car.plate || ""), "", kind, orig, mime, till));
 }
 
 const RU_M: Record<string, string> = { января: "01", февраля: "02", марта: "03", апреля: "04", мая: "05", июня: "06", июля: "07", августа: "08", сентября: "09", октября: "10", ноября: "11", декабря: "12" };
@@ -799,7 +801,7 @@ async function saveBackNoData(uid: string, chat: number, orig: Uint8Array, mime:
 }
 
 // Расмни/PDF ни автонинг карточкасига (Ҳужжатлар) сақлаш: Storage rp-files/<uid>/<id> + rp_docs documents {link:'v:<авто>'}
-async function attachToCar(uid: string, chat: number, plate: string, compactText: string, kind: string, bytes: Uint8Array, mime: string) {
+async function attachToCar(uid: string, chat: number, plate: string, compactText: string, kind: string, bytes: Uint8Array, mime: string, till = "") {
   try {
     const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
     const np = normPlate(plate);
@@ -815,7 +817,7 @@ async function attachToCar(uid: string, chat: number, plate: string, compactText
     const aid = crypto.randomUUID();
     const up = await admin.storage.from("rp-files").upload(`${uid}/${aid}`, bytes, { contentType: mime || "image/jpeg", upsert: false });
     if (up.error) return false;
-    await admin.from("rp_docs").upsert({ user_id: uid, coll: "documents", id: aid, data: { link: "v:" + v.id, kind, name, asset: aid, date: today(), ts: Date.now(), src: "bot" } });
+    await admin.from("rp_docs").upsert({ user_id: uid, coll: "documents", id: aid, data: { link: "v:" + v.id, kind, name, asset: aid, date: today(), ts: Date.now(), src: "bot", ...(till ? { until: till } : {}) } });
     await tg("sendMessage", { chat_id: chat, text: `📎 Файл <b>${esc(v.name)} ${esc(v.plate)}</b> карточкасига сақланди (Авто → ҳужжатлар, «${esc(kind)}»).`, parse_mode: "HTML" });
     return true;
   } catch (e) { console.error("attach", e); return false; }
@@ -866,6 +868,14 @@ async function refillCars(apply: boolean, fix: boolean) {
   const out = [...W.entries()].filter(([, w]) => w.fill.size || w.fix.size);
   if (apply) for (const [id, w] of out) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id, data: w.data });
   return { apply, fix, docs, unmatched, cars: out.map(([, w]) => ({ name: w.name, fill: [...w.fill].map((k) => RV_LBL[k] || k), fix: [...w.fix].map((k) => RV_LBL[k] || k) })) };
+}
+// Машинаси аниқланмаган ҳужжат йўқолмайди: Transport гуруҳи уланган бўлса, «Аниқланмаган» мавзусида машина тугмалари билан сўралади (rp-group, gra:)
+async function askCar(m: Doc, fid: string, mime: string, kind: string, till: string): Promise<boolean> {
+  let g: Doc | null = null; try { g = JSON.parse(await cfg("grp")); } catch { /* уланмаган */ }
+  if (!g?.topics?.unk || g.hold) return false;
+  await admin.from("rp_config").upsert({ key: "gra:" + crypto.randomUUID().slice(0, 8), value: JSON.stringify({ t: m.photo ? "photo" : "document", fid, mime, ts: Date.now(), arch: false, kind, till, cap: String(m.caption || "").slice(0, 200) }) });
+  await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: `📎 ${kind === "Ҳужжат" ? "Ҳужжатни" : `«${esc(kind)}»ни`} олдим, лекин қайси машинаники эканини билмадим.\nГуруҳдаги «Аниқланмаган» мавзусида машинасини танланг, ўз жойига тушади.` });
+  return true;
 }
 async function forward(raw: string, secret: string) {
   return await fetch(BOT_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw });
@@ -941,7 +951,25 @@ async function handle(req: Request): Promise<Response> {
           const orig = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
           const prep = await prepForOcr(orig, mime);
           const tooBig = isPdf && orig.length > 1000000;
-          const [t2, t1] = tooBig ? ["", ""] : await Promise.all([ocrText(prep.bytes, prep.mime, "2"), ocrText(prep.bytes, prep.mime, "1")]);
+          let [t2, t1] = tooBig ? ["", ""] : await Promise.all([ocrText(prep.bytes, prep.mime, "2"), ocrText(prep.bytes, prep.mime, "1")]);
+          // Катта ёки OCR ўқий олмаган PDF: ичидаги матн, у ҳам бўлмаса ичидаги расм
+          let extra = "", locked = false;
+          if (isPdf && (t2 + t1).trim().length < 40) {
+            const p = await pdfText(orig, secret); extra = p.text; locked = p.locked;
+            const j = !locked && extra.trim().length < 40 ? pdfJpeg(orig) : null;
+            if (j) { const pj = await prepForOcr(j, "image/jpeg"); if (pj.bytes.length <= 1000000) extra = await ocrText(pj.bytes, pj.mime, "2"); }
+            t2 = extra;
+          }
+          // Ишончнома, жавобгарлик, лицензия: техпаспорт ёки полис деб олинмайди, машина маълумоти ўзгармайди, файлнинг ўзи сақланади
+          const paper = [t2, t1].map(docType).find(isPaper) || "";
+          if (paper && !looksPay(t2 + "\n" + t1)) {
+            const all = t2 + "\n" + t1, till = docUntil(t2) || docUntil(t1), cz = normPlate(all.toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
+            const { data: ow } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle(), who = await uidOf(String(ow?.tg_id || m.from.id));
+            await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: orig.length, kind: (isPdf ? "pdf:" : "") + "paper", t2: paper, t1: "" }); // матни сақланмайди: ичида ЖШШИР бор
+            if (who && (await attachToCar(who, m.chat.id, "", cz, paper, orig, mime, till) || await groupAttach(who, m.chat.id, String(m.caption || ""), orig, mime, paper, till) || await askCar(m, fid, mime, paper, till))) return new Response("ok");
+            await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: `⚠️ Бу «${esc(paper)}», лекин ичидаги рақамли машина рўйхатингизда топилмади. Сақланмади.\nИзоҳга машина рақамини (масалан, 188) ёзиб қайта юборинг.` });
+            return new Response("ok");
+          }
           let text = t2, res = parseAll(t2);
           if (!(res.fine || res.sig || res.pol || res.veh)) { text = t1; res = parseAll(t1); }
           if (!(res.fine || res.sig || res.pol || res.veh)) { text = t2 + "\n" + t1; res = parseAll(text); }
@@ -1011,7 +1039,8 @@ async function handle(req: Request): Promise<Response> {
             return new Response("ok");
           }
           if (uid && isPdf && !pay) {
-            await tg("sendMessage", { chat_id: m.chat.id, text: tooBig ? "⚠️ PDF 1 МБ дан катта, ўқиб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг." : "⚠️ PDF дан ҳужжат тури ва авто рақамини аниқлаб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг.\n\nЎқилган матн: " + (String(text || "").replace(/\s+/g, " ").slice(0, 300) || "бўш") });
+            if (!SENDER.getStore()?.group && await askCar(m, fid, mime, "Ҳужжат", "")) return new Response("ok");
+            await tg("sendMessage", { chat_id: m.chat.id, text: locked ? "🔒 PDF парол билан ёпилган, ўқий олмадим. Паролсиз файлини ёки скриншотини юборинг." : tooBig && !extra ? "⚠️ PDF 1 МБ дан катта, ўқиб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг." : "⚠️ PDF дан ҳужжат тури ва авто рақамини аниқлаб бўлмади. Ҳужжатни скриншот қилиб расм сифатида юборинг.\n\nЎқилган матн: " + (String(text || "").replace(/\s+/g, " ").slice(0, 300) || "бўш") });
             return new Response("ok");
           }
         }
