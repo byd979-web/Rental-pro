@@ -216,6 +216,7 @@ async function activeUserIds(): Promise<string[]> {
   const { data } = await admin.rpc("rp_user_ids");
   return (data || []) as string[];
 }
+// v317: ходимларга эрталабки хабар битта, уни rp-remind юборади (09:03). Бу ерда фақат ижарачиларнинг ўзига автоматик эслатма қолган.
 async function runDigest() {
   const today = tashkentToday();
   let sent = 0;
@@ -225,23 +226,10 @@ async function runDigest() {
     const { data: ok } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", chat).maybeSingle();
     if (!ok) continue;
     const u = await loadUser(uid);
-    if (u.settings.bot?.digest === false) continue;
+    if (u.settings.bot?.digest === false || u.settings.bot?.autoRemind === false) continue;
     const b = brief(u, today);
-    const extra: string[] = [];
-    if (u.settings.bot?.autoRemind !== false) {
-      const done: string[] = [];
-      for (const r of b.debtors) if ((await remindTenant(uid, r, "debt")) === "sent") done.push(`• ${esc(r.c.tenant)}`);
-      for (const r of b.dueIn2) if ((await remindTenant(uid, r, "due")) === "sent") done.push(`• ${esc(r.c.tenant)} (2 кундан кейин тўлов)`);
-      for (const r of b.dueTomorrow) if ((await remindTenant(uid, r, "due")) === "sent") done.push(`• ${esc(r.c.tenant)} (эртага тўлов)`);
-      if (done.length) extra.push(`🔔 <b>Ижарачиларга Telegram орқали эслатма юборилди:</b>`, ...done);
-    }
-    const hasNews = b.dueToday.length || b.dueTomorrow.length || b.dueIn2.length || b.debtors.length || b.expiries.length || extra.length;
-    if (!hasNews) continue;
-    await tg("sendMessage", { chat_id: chat, text: briefText(b, today, extra), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
-    // умумий иш майдонидаги аъзоларга ҳам (тугмасиз, фақат кўрсатиш)
-    const { data: mem } = await admin.from("rp_allowed").select("tg_id").eq("shared", true).neq("role", "owner");
-    for (const mb of mem || []) if (String(mb.tg_id) !== chat) await tg("sendMessage", { chat_id: mb.tg_id, text: briefText(b, today, extra), parse_mode: "HTML", reply_markup: openKb });
-    sent++;
+    for (const r of b.debtors) if ((await remindTenant(uid, r, "debt")) === "sent") sent++;
+    for (const r of [...b.dueIn2, ...b.dueTomorrow]) if ((await remindTenant(uid, r, "due")) === "sent") sent++;
   }
   return { sent };
 }

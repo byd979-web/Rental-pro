@@ -1,10 +1,13 @@
-// v243: кунлик эслатма (12:00 Тошкент, cron 07:00 UTC). Фақат rp_allowed.report=true бўлганларга (эгаси ва ходимлар).
-// 1-босқич: квартиралар — тўлов кунига 2 кун қолганда ва кечикканлар. 2-босқич: 2 кун ва ундан кўп тўламаган ҳайдовчилар.
+// v317: эрталабки ягона хабар (09:03 Тошкент, cron 04:03 UTC). Олдин учта алоҳида хабар эди: 09:00 (rp-bot digest), 09:05 (rp-hook2 alerts) ва 12:00 (шу функция). Фақат rp_allowed.report=true бўлганларга (эгаси ва ходимлар).
+// Квартира тўловлари (2 кун қолганда ва кечикканлар), 2 кун ва ундан кўп тўламаган ҳайдовчилар, жарималар, мой, ҳужжат муддатлари (15 кун), эслатмалар.
 // Ҳайдовчиларнинг ўзига ҳеч нарса юборилмайди.
 // Кунига бир марта: rp_remind_log (kind='apt-day', contract_id='YYYY-MM-DD'). body {"dry":true} — юбормасдан матнни қайтаради.
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { aptText, drvText, fineText } from "./apt.js";
+import { aptButtons, morning } from "./apt.js";
+
+const APP_URL = "https://byd979-web.github.io/Rental-pro/";
+const esc = (t: unknown) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
@@ -30,21 +33,29 @@ Deno.serve(async (req) => {
     if (!dry && seen?.length) { out.push({ skip: "already" }); continue; }
     const all: { coll: string; id: string; data: Doc }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles", "fines", "settings"]).order("coll").order("id").range(from, from + 999);
+      const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["contracts", "ops", "properties", "rentals", "drivers", "vehicles", "fines", "settings", "permits", "tasks"]).order("coll").order("id").range(from, from + 999);
       if (error) throw error; // чала маълумот билан эслатма юборилмайди
       all.push(...(data || []));
       if (!data || data.length < 1000) break;
     }
-    const D: Record<string, Record<string, Doc>> = { contracts: {}, ops: {}, properties: {}, rentals: {}, drivers: {}, vehicles: {}, fines: {}, settings: {} };
+    const D: Record<string, Record<string, Doc>> = { contracts: {}, ops: {}, properties: {}, rentals: {}, drivers: {}, vehicles: {}, fines: {}, settings: {}, permits: {}, tasks: {} };
     for (const r of all) D[r.coll][r.id] = r.data;
-    const text = [aptText(D, T), drvText(D, T), fineText(D, T)].filter(Boolean).join("\n\n━━━━━━━━━━\n\n");
-    if (!text) { out.push({ empty: true }); continue; }
-    if (dry) { out.push({ text, to: (to || []).length }); continue; }
+    // 09:00 да rp-bot ижарачиларнинг ўзига юборган эслатмалар
+    const { data: log } = await admin.from("rp_remind_log").select("contract_id,kind").eq("user_id", uid).in("kind", ["debt", "due"]).gte("sent_at", new Date(Date.parse(T) - 5 * 3600e3).toISOString());
+    const who = [...new Set((log || []).map((x) => D.contracts[x.contract_id]?.tenant).filter(Boolean))];
+    const parts = morning(D, T, who.length ? `🔔 <b>Ижарачиларга эслатма юборилди:</b>\n${who.map((n) => "• " + esc(n)).join("\n")}` : "");
+    const kb = { inline_keyboard: [...aptButtons(D, T), [{ text: "📱 Иловани очиш", web_app: { url: APP_URL } }]] };
+    if (!parts.length) { out.push({ empty: true }); continue; }
+    if (dry) { out.push({ text: parts.join("\n\n"), parts: parts.length, to: (to || []).length }); continue; }
     let sent = 0;
     for (const r of to || []) {
-      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: String(r.tg_id), text, parse_mode: "HTML", disable_web_page_preview: true }) });
-      const j = await res.json().catch(() => ({}));
-      if (j.ok) sent++; else console.error("send", r.tg_id, JSON.stringify(j).slice(0, 200));
+      let ok = true;
+      for (const [i, text] of parts.entries()) {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: String(r.tg_id), text, parse_mode: "HTML", disable_web_page_preview: true, ...(i === parts.length - 1 ? { reply_markup: kb } : {}) }) });
+        const j = await res.json().catch(() => ({}));
+        if (!j.ok) { ok = false; console.error("send", r.tg_id, JSON.stringify(j).slice(0, 200)); }
+      }
+      if (ok) sent++;
     }
     await admin.from("rp_remind_log").insert({ user_id: uid, contract_id: T, kind: "apt-day" });
     out.push({ sent });

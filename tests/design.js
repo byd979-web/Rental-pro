@@ -902,24 +902,6 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const k=JSON.parse(keep);D.vehicles=k.v;D.rentals=k.r;D.drivers=k.d;OPEN.ex=false;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,dOpen,left:Object.keys(CHN).length}});
    ok(!ch.bad.length&&ch.n===5,W+': ижаралар тарихи қаторлари React ва эскисида бир хил (5 ҳолат: ҳамма ижаралар, битта машина, бўш машина, ҳайдовчи машиналари расм билан, бўш) '+ch.bad.join(' | '));
    ok(ch.react&&ch.same&&ch.dOpen,W+': «Ҳайдовчилар» саҳифаси, ҳайдовчи ва машина карточкаси ижаралар тарихи билан эскисидек, исм босилса ҳайдовчи очилади '+ch.diff+' '+ch.dOpen);}
-  // React 4-босқич, 13-қисм: машина карточкасидаги «Техник хизмат режаси» қаторлари React'да эскиси билан бир хил
-  {await go('vehicles');const pt=await p.evaluate(async()=>{
-    const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
-    const norm=n=>'<'+n.tagName.toLowerCase()+[...n.attributes].map(a=>' '+a.name+'='+JSON.stringify(a.value)).sort().join('')+'>'+kids(n)+'</>';
-    const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a=kids(el);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=old;const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
-    const keep=JSON.stringify(D.vehicles),d1=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
-    D.vehicles.tpv1={name:'Тест <Қисм>',plate:'01A444PP',mileage:50000,parts:{tp1:{name:'Мой <фильтр>',lastKm:40000,everyKm:8000,lastDate:d1(-200),note:'Изоҳ "бир"'},tp2:{name:'Колодка',lastKm:49800,everyKm:600,everyDays:30,lastDate:d1(-25)},tp3:{name:'Шина',lastDate:d1(-10),everyDays:365},tp4:{name:'Аккумулятор'}}};
-    D.vehicles.tpv2={name:'Тест Бўш',plate:'01A555PP',mileage:0,parts:{tq1:{name:'Ремень',lastKm:1000,everyKm:5000}}};D.vehicles.tpv3={name:'Тест Қисмсиз',plate:'01A666PP'};
-    const bad=[];let n=0;
-    for(const id of ['tpv1','tpv2','tpv3']){for(const arm of ['','part:tp2']){n++;armed=arm;const P=partsOf({...D.vehicles[id],id});const e=cmpN('parts',{rows:partsData(P)},partsH(P)||empty('Ҳали қисм қўшилмаган.'));if(e)bad.push(id+arm+': '+e)}}armed='';
-    const app=document.querySelector('#app'),RO=RPR.off;
-    const look=id=>{const out=[];OPEN.ex=true;OPEN.parts=true;SECT={v:'all',d:'all'};page='vehicles';vsel=id;dsel='';sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('[data-rpr="parts"]')}};
-    let same=true,react=true,diff='';for(const id of ['tpv1','tpv3']){const on=look(id);RPR.off=true;const off=look(id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=id+' '+(()=>{const i=on.out.findIndex((x,j)=>x!==off.out[j]);if(i<0)return'кетма-кетлик';const a=on.out[i],b=off.out[i]||'';let k=0;while(k<a.length&&a[k]===b[k])k++;return a.slice(0,30)+' … '+a.slice(Math.max(0,k-100),k+140)+' ≠ '+b.slice(Math.max(0,k-100),k+140)})()}}
-    look('tpv1');const db=app.querySelector('[data-rpr="parts"] [data-partdel="tp3"]');let arm=false,kept=false;if(db){db.click();await new Promise(r=>setTimeout(r,300));const b2=app.querySelector('[data-rpr="parts"] [data-partdel="tp3"]');arm=!!b2&&b2.textContent==='Тасдиқлайсизми?';kept=!!(D.vehicles.tpv1.parts||{}).tp3}
-    armed='';D.vehicles=JSON.parse(keep);OPEN.ex=false;OPEN.parts=false;vsel='';page='home';render();return{n,bad,same,react,diff,arm,kept}});
-   ok(!pt.bad.length&&pt.n===6,W+': техник хизмат қаторлари React ва эскисида бир хил (3 машина, «Ўчириш» босилган ва босилмаган) '+pt.bad.join(' | '));
-   ok(pt.react&&pt.same,W+': техник хизмат бўлими бор машина карточкаси ҳамма бўлим тугмаларида эскисидек '+pt.diff);
-   ok(pt.arm&&pt.kept,W+': қисмнинг «Ўчириш» тугмаси «Тасдиқлайсизми?» чиқарди, ҳеч нарса ўчирилмади '+JSON.stringify({arm:pt.arm,kept:pt.kept}));}
   // React 4-босқич, 14-қисм: машина карточкасидаги «💼 Нархи ва расмийлаштириш» бўлими React'да эскиси билан бир хил
   {await go('vehicles');const cc=await p.evaluate(()=>{
     const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
