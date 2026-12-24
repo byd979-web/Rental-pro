@@ -24,7 +24,7 @@ function q(t) {
   const f = []; let mode = 'select', lim = 0;
   const rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'in' ? v.includes(r[k]) : r[k] === v)); return lim ? x.slice(0, lim) : x; };
   const b = {
-    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, limit(n) { lim = n; return b; }, order() { return b; },
+    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, limit(n) { lim = n; return b; }, order() { return b; }, range() { return b; },
     maybeSingle() { return Promise.resolve({ data: rows()[0] || null }); },
     delete() { mode = 'delete'; return b; },
     update(v) { mode = 'update'; b._v = v; return b; },
@@ -146,5 +146,18 @@ rs = await rsend('rz1', 'JWT-BAD');
 ok(!rs.res.ok && rs.sent.length === 0, 'бегона одам шартнома юбора олмайди');
 
 fs.rmSync(tmp, { recursive: true, force: true });
+// v317) Катта таъмир: инвестор тўлаган
+{
+  T.rp_docs.push({ user_id: OUID, coll: 'vehicles', id: 'vx', data: { plate: '01 A 821 AA', name: 'Test Car' } });
+  const px = () => docs('ops').filter((r) => r.id.startsWith('bx_')), kbs = (s) => s.flatMap((x) => x.reply_markup?.inline_keyboard || []).flat().map((b) => b.callback_data);
+  let n0 = px().length; s = await call(photo(STAFF, '821 таъмир 350000')); let k = kbs(s);
+  ok(k.length === 3 && /^ex:ok:/.test(k[0]) && /^ex:iv:/.test(k[2]) && /Тўлади: Мухаммадали/.test(JSON.stringify(s)), 'оддий таъмир: Мухаммадали тўлайди, «Инвестор тўлаган» тугмаси бор');
+  await call(press(STAFF, k[0])); ok(px().length === n0 + 1 && !('payer' in px()[n0].data), 'оддий харажат аввалгидек ёзилди');
+  s = await call(photo(STAFF, '821 таъмир 4000000')); k = kbs(s); await call(press(STAFF, k[2])); await call(press(STAFF, k[2])); ok(px().length === n0 + 2 && px()[n0 + 1].data.payer === 'investor' && px()[n0 + 1].data.amount === 4000000, '«Инвестор тўлаган»: белги билан бир марта ёзилди');
+  s = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: +STAFF, type: 'private' }, text: '821 таъмир 5 000 000 инвестор' } }); k = kbs(s);
+  ok(/^ex:iv:/.test(k[0]) && /5 000 000/.test(JSON.stringify(s).replace(/\u00a0|\u202f/g, ' ')) && px().length === n0 + 2, 'чексиз, матн билан: тасдиқ сўралади, ҳали ёзилмаган');
+  await call(press(STAFF, k[0])); ok(px().length === n0 + 3 && px()[n0 + 2].data.payer === 'investor' && px()[n0 + 2].data.amount === 5000000, 'тасдиқдан кейин инвестор тўлаган деб ёзилди');
+  s = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: +STAFF, type: 'private' }, text: '821 таъмирга инвестор қанча берди 2026?' } }); ok(!kbs(s).some((x) => /^ex:/.test(x)), 'савол харажат деб олинмайди');
+}
 console.log(fails ? `\n${fails} та FAIL` : '\nҲаммаси ўтди');
 process.exitCode = fails ? 1 : 0;

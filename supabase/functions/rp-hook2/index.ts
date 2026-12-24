@@ -604,6 +604,26 @@ function ocrAmount(t: string): number {
   }
   return 0;
 }
+// Катта таъмирни инвестор ўзи тўлаган бўлса: изоҳда «инвестор» сўзи ёки карточкадаги тугма. Мухаммадали қўлидаги пулдан айрилмайди.
+const INV_RE = /инвестор|investor/i;
+const expKb = (id: string, inv: boolean) => ({ inline_keyboard: [[{ text: inv ? "✅ Ёзиш: инвестор тўлаган" : "✅ Ёзиш", callback_data: `ex:${inv ? "iv" : "ok"}:${id}` }, { text: "❌ Бекор", callback_data: "ex:no:" + id }], [inv ? { text: "Мухаммадали тўлаган", callback_data: "ex:ok:" + id } : { text: "💼 Инвестор тўлаган (катта таъмир)", callback_data: "ex:iv:" + id }]] });
+const expPayer = (inv: boolean) => inv ? "💼 Тўлади: <b>Инвестор</b> (қўлдаги пулдан айрилмайди)" : "👤 Тўлади: Мухаммадали, ижара пулидан";
+// Чексиз, матн билан: «821 таъмир 5000000 инвестор». «инвестор» сўзи, битта машина, тури ва 10 000 дан катта сумма бўлсагина; саволлар ўз йўлида қолади.
+async function expenseText(m: Doc): Promise<boolean> {
+  const cap = String(m.text || "").trim(), type = expType(cap);
+  if (!INV_RE.test(cap) || !type || /\?|қанча|канча|qancha|неча|necha|сколько/i.test(cap)) return false;
+  const dig = [...cap.matchAll(/(?<!\d)(\d{3})(?!\d)/g)][0]?.[1];
+  const amount = dig ? capAmount(cap.replace(/(?<!\d)\d{3}(?!\d)/, " ")) : 0;
+  if (amount < 10000) return false;
+  const o = await ownerData(["vehicles"]);
+  const cars = (o?.by("vehicles") || []).filter((v: Doc) => (String(v.plate || "").replace(/\s/g, "").match(/\d{3}/g) || []).includes(dig!));
+  if (!o || cars.length !== 1) return false;
+  const v = cars[0], id = "px_" + crypto.randomUUID().slice(0, 8), note = cap.replace(/\s+/g, " ").slice(0, 200);
+  const up = await admin.from("rp_docs").upsert({ user_id: o.uid, coll: "pending", id, data: { kind: "expense", vehicle: v.id, type, amount, note, date: today(), asset: "", by: String(m.from.id), chat: m.chat.id, ts: Date.now() } });
+  if (up.error) { await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Сақланмади. Бироздан кейин қайта ёзинг." }); return true; }
+  await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", reply_markup: expKb(id, true), text: `🧾 <b>Харажат</b> (чексиз)\n🚗 ${esc(`${v.plate || ""} ${[v.brand, v.model].filter(Boolean).join(" ") || v.name || ""}`.trim())}\n📂 ${type}\n💰 <b>${num(amount)} сўм</b>\n📅 ${dmy(today())}\n${expPayer(true)}\n📝 ${esc(note)}` });
+  return true;
+}
 async function expensePhoto(m: Doc, fid: string, mime: string): Promise<boolean> {
   const cap = String(m.caption || "");
   const o = await ownerData(["vehicles"]);
@@ -628,9 +648,9 @@ async function expensePhoto(m: Doc, fid: string, mime: string): Promise<boolean>
   await admin.from("rp_docs").upsert({ user_id: o.uid, coll: "pending", id, data: { kind: "expense", vehicle: v.id, type, amount, note, date: today(), asset: up.error ? "" : aid, ext, by: String(m.from.id), chat: m.chat.id, ts: Date.now() } });
   const vn = `${v.plate || ""} ${[v.brand, v.model].filter(Boolean).join(" ") || v.name || ""}`.trim();
   const txt = amount
-    ? `🧾 <b>Харажат</b>\n🚗 ${esc(vn)}\n📂 ${type}\n💰 <b>${num(amount)} сўм</b> (${src})\n📅 ${dmy(today())}\n📝 ${esc(note)}\n\nТўғри бўлса «✅ Ёзиш» ни босинг. Сумма нотўғри бўлса, «❌» ни босиб, суммани изоҳга ёзиб қайта юборинг.`
+    ? `🧾 <b>Харажат</b>\n🚗 ${esc(vn)}\n📂 ${type}\n💰 <b>${num(amount)} сўм</b> (${src})\n📅 ${dmy(today())}\n${expPayer(INV_RE.test(cap))}\n📝 ${esc(note)}\n\nТўғри бўлса «✅ Ёзиш» ни босинг. Сумма нотўғри бўлса, «❌» ни босиб, суммани изоҳга ёзиб қайта юборинг.`
     : `🧾 ${esc(vn)} · ${type}\n⚠️ Суммани топа олмадим. Расмни изоҳда сумма билан қайта юборинг, масалан: «${String(v.plate || "").replace(/\D/g, "").slice(-3) || "821"} мой 350000».`;
-  await tg("sendMessage", { chat_id: m.chat.id, text: txt, parse_mode: "HTML", ...(amount ? { reply_markup: { inline_keyboard: [[{ text: "✅ Ёзиш", callback_data: "ex:ok:" + id }, { text: "❌ Бекор", callback_data: "ex:no:" + id }]] } } : {}) });
+  await tg("sendMessage", { chat_id: m.chat.id, text: txt, parse_mode: "HTML", ...(amount ? { reply_markup: expKb(id, INV_RE.test(cap)) } : {}) });
   return true;
 }
 async function expenseAnswer(cq: Doc) {
@@ -641,16 +661,17 @@ async function expenseAnswer(cq: Doc) {
   await tg("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
   if (!row || !p || p.done) { await done("Аллақачон кўриб чиқилган"); return; }
   await admin.from("rp_docs").update({ data: { ...p, done: ans } }).eq("user_id", row.user_id).eq("coll", "pending").eq("id", id);
-  if (ans !== "ok") { await done("Бекор қилинди"); await tg("sendMessage", { chat_id: cq.message.chat.id, text: "❌ Харажат ёзилмади." }); return; }
+  const inv = ans === "iv";
+  if (ans !== "ok" && !inv) { await done("Бекор қилинди"); await tg("sendMessage", { chat_id: cq.message.chat.id, text: "❌ Харажат ёзилмади." }); return; }
   const { data: vr } = await admin.from("rp_docs").select("data").eq("user_id", row.user_id).eq("coll", "vehicles").eq("id", p.vehicle).maybeSingle();
   const b = vr?.data?.buyDate, g = b ? (Date.parse(p.date) - Date.parse(b)) / 864e5 : 99;
   const capex = g >= -5 && g <= 5;
   const opId = "bx_" + id.slice(3);
   const { data: dup } = await admin.from("rp_docs").select("id").eq("user_id", row.user_id).eq("coll", "ops").eq("id", opId).maybeSingle();
-  if (!dup) await admin.from("rp_docs").insert({ user_id: row.user_id, coll: "ops", id: opId, data: { kind: "out", type: p.type, amount: p.amount, vehicle: p.vehicle, date: p.date, ts: Date.now(), note: p.note || p.type, capex, src: "bot", by: String(cq.from?.id || "") } });
+  if (!dup) await admin.from("rp_docs").insert({ user_id: row.user_id, coll: "ops", id: opId, data: { kind: "out", type: p.type, amount: p.amount, vehicle: p.vehicle, date: p.date, ts: Date.now(), note: p.note || p.type, capex, ...(inv ? { payer: "investor" } : {}), src: "bot", by: String(cq.from?.id || "") } });
   if (p.asset) await admin.from("rp_docs").upsert({ user_id: row.user_id, coll: "documents", id: p.asset, data: { link: "v:" + p.vehicle, kind: "Чек: " + p.type, name: `chek_${p.date}.${p.ext || "jpg"}`, asset: p.asset, date: p.date, ts: Date.now(), src: "bot" } });
   await done("Ёзилди");
-  await tg("sendMessage", { chat_id: cq.message.chat.id, text: `✅ Харажат ёзилди: ${p.type}, ${num(+p.amount)} сўм${capex ? " (машина таннархига қўшилди, сотиб олинганидан 5 кун ичида)" : ""}. Чек расми машина ҳужжатларига сақланди.` });
+  await tg("sendMessage", { chat_id: cq.message.chat.id, text: `✅ Харажат ёзилди: ${p.type}, ${num(+p.amount)} сўм${capex ? " (машина таннархига қўшилди, сотиб олинганидан 5 кун ичида)" : ""}.${inv ? " Инвестор тўлаган, қўлдаги пулдан айрилмади." : ""}${p.asset ? " Чек расми машина ҳужжатларига сақланди." : ""}` });
 }
 
 // Ижара шартномаси: иловадан PDF ҳайдовчига юборилади. Ҳайдовчи ботда тасдиқламайди (15.12), шартнома қоғозда имзоланади.
@@ -799,7 +820,7 @@ async function handle(req: Request): Promise<Response> {
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
-    if (upd.callback_query && /^ex:(ok|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
+    if (upd.callback_query && /^ex:(ok|iv|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^who:(d|c|k):/.test(String(upd.callback_query.data || ""))) { await whoAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
     if (await qGate(m)) return new Response("ok");
@@ -824,6 +845,7 @@ async function handle(req: Request): Promise<Response> {
     }
     if (m?.text && m.chat?.type === "private" && !String(m.text).trim().startsWith("/") && !m.reply_to_message) {
       const { data: st1 } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(m.from?.id)).maybeSingle();
+      if (st1 && await expenseText(m)) return new Response("ok");
       if (st1 && await staffQA(m)) return new Response("ok");
     }
     const isImg = !!m && (m.photo || (m.document && /^image\//.test(m.document.mime_type || "")));
