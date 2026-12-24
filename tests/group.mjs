@@ -202,4 +202,23 @@ ok(calls.some((c) => /1 500 000 сўм<\/b>, 1500 та/.test(c.text || '')), '10
   DB.rp_docs.find((r) => r.id === 'v3').data.void = true; await post({ ping: true }); await full(); ok(!tgMethods('closeForumTopic').length, 'машина ўчирилса ҳам, одам очган мавзу ёпилмайди');
 }
 
+// Ҳақиқий гуруҳдаги мавзу номлари (фақат номи ва давлат рақами)
+{ const cars = { a: ['Hongqi', '01 Y 889 KC'], b: ['Hongqi', '01 Y 358 ED'], b2: ['Hongqi', '01 Y 285 ED'], c: ['Seagull', '01 E 808 RB'], d: ['Byd Song', '01Z056QY'], e: ['Byd Song', '01 V 260 ED'], f: ['Seagul', '01 T 008 PB'], g: ['Byd E2', '01 X 821 FD'], h: ['Byd E2', '01 B 509 GD'], y: ['Yuan Up', '01 A 188 UB'] };
+  const D = { vehicles: Object.fromEntries(Object.entries(cars).map(([k, [name, plate]]) => [k, { name, plate }])), properties: { u: { name: 'Асака 1' }, u2: { name: 'Асака 2' } } };
+  const want = { 'Hongqi 889': 'c:a', 'Hongqi Y358ED': 'c:b', 'Seagull 808': 'c:c', 'Song Plus 01Z056QY': 'c:d', 'Song Plus 260': 'c:e', 'Seagull 01T008PB': 'c:f', 'E2 821 asfalt': 'c:g', 'Yuan Up': 'c:y', 'Hongqi': '', 'Song Plus': '', 'Изменения': '', 'Asaka': 'h:u' };
+  const bad = Object.entries(want).filter(([n, k]) => V.topicKey(D, n) !== k).map(([n]) => n + '=' + V.topicKey(D, n)); ok(!bad.length, 'ҳақиқий мавзу номлари тўғри танилди ' + bad.join());
+  ok(V.keyFrom(D, '-1 260 000 2 balon orqa') === '' && V.keyFrom(D, '821 -1 260 000 balon') === 'c:g', 'суммадаги сон машина рақами деб олинмайди');
+}
+// Чек изоҳи «-1 885 000 2 balon orqa» ва гуруҳ номидан ёзиш
+{ const th = grp().topics['c:v1'].th, docs = () => DB.rp_docs.filter((r) => r.coll === 'documents').length, ph = { is_topic_message: true, message_thread_id: th, photo: [{ file_id: 'N1', file_size: 9 }] }, n0 = docs(), m0 = money();
+  let r = await msg({ ...ph, caption: '-1 885 000 2 balon orqa' }); ok(r.j.handled && calls.length === 1 && calls[0].chat_id == STAFF && /ҳисобга ёзилмади/.test(calls[0].text) && docs() === n0, 'суммали чек: ёзилмагани ташлаган одамга айтилади');
+  r = await msg({ ...ph, caption: 'Сугурта 1 260 000' }); ok(!r.j.handled, 'суммаси бор суғурта полиси аввалгидек ўқилади');
+  const an = { from: { id: 1087968824, is_bot: true }, sender_chat: { id: +CHAT } };
+  r = await msg({ ...ph, ...an, caption: '-1 885 000 balon' }); ok(calls[0].chat_id == OWNER, 'гуруҳ номидан ташланса, эгага айтилади');
+  size = 77; r = await msg({ ...ph, ...an }); ok(r.j.handled && docs() === n0 + 1 && DB.rp_docs.at(-1).data.link === 'v:v1' && money() === m0, 'гуруҳ номидан ташланган ҳужжат шу машинага сақланади');
+  r = await msg({ ...ph, from: { id: 77, is_bot: true }, sender_chat: { id: -100555 } }); ok(docs() === n0 + 1, 'бошқа канал ёки бот файли олинмайди');
+  DB.rp_config = DB.rp_config.filter((r) => /secret/.test(r.key)); await msg({ ...an, text: 'salom', is_topic_message: true, message_thread_id: 501, reply_to_message: { forum_topic_created: { name: 'Song 111' } } });
+  ok(calls.length === 1 && calls[0].chat_id == OWNER && get(`grt:${CHAT}:501`)?.name === 'Song 111', 'гуруҳ номидан ёзилса ҳам таклиф эгага боради, мавзу танилади');
+}
+
 console.log(fails ? `\n${fails} та хато` : '\nҲаммаси ўтди'); process.exit(fails ? 1 : 0);

@@ -79,11 +79,11 @@ async function fileOf(path: string): Promise<{ blob: Blob; name: string } | null
 
 // ---- гуруҳни улаш ----
 const STEPS = "1. Гуруҳ номини босинг, кейин «Изменить» (қаламча).\n2. «Темы»ни ёқинг.\n3. «Администраторы» → бот → «Управление темами» ва «Закрепление сообщений»ни ёқинг.";
-async function offer(m: Doc) {
+async function offer(m: Doc, to: string) {
   const key = "grp:ask:" + m.chat.id;
   if (await cfg(key)) return;
   await put(key, String(Date.now()));
-  await tg("sendMessage", { chat_id: m.from.id, ...HTML, text: `🗂 <b>${esc(m.chat.title)}</b> гуруҳини тартиблашга тайёрман.\n\nАввал гуруҳда буларни ёқинг:\n${STEPS}\n\nКейин пастдаги тугмани босинг. Эски ёзишмалар ўчмайди.`, reply_markup: { inline_keyboard: [[{ text: "🔗 Шу гуруҳга улаш", callback_data: "gp:reg:" + m.chat.id }]] } });
+  await tg("sendMessage", { chat_id: to, ...HTML, text: `🗂 <b>${esc(m.chat.title)}</b> гуруҳини тартиблашга тайёрман.\n\nАввал гуруҳда буларни ёқинг:\n${STEPS}\n\nКейин пастдаги тугмани босинг. Эски ёзишмалар ўчмайди.`, reply_markup: { inline_keyboard: [[{ text: "🔗 Шу гуруҳга улаш", callback_data: "gp:reg:" + m.chat.id }]] } });
 }
 async function register(cq: Doc, say: (t: string, alert?: boolean) => Promise<unknown>) {
   const s = await staff(cq.from.id), chat = String(cq.data).slice(7);
@@ -105,7 +105,7 @@ async function register(cq: Doc, say: (t: string, alert?: boolean) => Promise<un
 // ---- гуруҳда олдиндан бор мавзулар. Telegram ботга мавзулар рўйхатини бермайди: мавзу номи фақат ўша мавзуга хабар ёзилганда билинади ----
 const TH = (m: Doc) => m.is_topic_message || m.forum_topic_created || m.forum_topic_edited ? +m.message_thread_id || 0 : 0;
 async function learn(m: Doc, g: Doc | null): Promise<void> {
-  const th = TH(m); if (!th || m.from?.is_bot || (g && !g.hold)) return;
+  const th = TH(m); if (!th || m.from?.is_bot && !anon(m) || (g && !g.hold)) return;
   const id = `grt:${m.chat.id}:${th}`, was = parse(await cfg(id)), now = m.forum_topic_edited?.name;
   const name = String(now || was?.name || m.forum_topic_created?.name || m.reply_to_message?.forum_topic_created?.name || "").slice(0, 120);
   if (!name && !g || was && (!now || was.name === now)) return;
@@ -386,24 +386,33 @@ async function ocr(b: Uint8Array, mime: string): Promise<string> {
 }
 const linkOf = (key: string) => (key.startsWith("c:") ? "v:" : "p:") + key.slice(2);
 const MONEY = /(?<![\p{L}])(чек|chek|check|тўлов|тулов|tolov|to['‘’`]?lov|оплат|oplat|квитанц|kvitan)/iu;
+// «-1 885 000 2 balon orqa»: изоҳида сумма бор, ҳужжат номи йўқ. Бу ҳам чек, машина рақами деб ўқилмасин
+const SUM = /(?<![\p{L}\d])[-−–+]?\s?\d{1,3}(?:[ .,]\d{3})+(?!\d)|(?<!\d)[-−–+]\s?\d{4,}|\d\s?(?:млн|mln|минг|ming)(?!\p{L})/iu;
+// Гуруҳ номидан («анонимно») ёзган админ: Telegram уни бот деб кўрсатади. Гуруҳда фақат ходимлар, номидан фақат админ ёза олади
+const anon = (m: Doc) => !!m.sender_chat && String(m.sender_chat.id) === String(m.chat.id);
+const mine = async (m: Doc) => anon(m) || (!m.from?.is_bot && !!(await staff(m.from?.id)));
 const react = (m: Doc, emoji: string) => tg("setMessageReaction", { chat_id: m.chat.id, message_id: m.message_id, reaction: [{ type: "emoji", emoji }] });
 // true = шу ерда ҳал бўлди; false = аввалги йўл (rp-hook2 → rp-hook) ўқийди
 async function groupMessage(m: Doc): Promise<boolean> {
   const g = parse(await cfg("grp"));
   if (!g || String(g.chat) !== String(m.chat.id)) {
-    if (!g && /transport|транспорт/i.test(m.chat.title || "") && await staff(m.from?.id)) await learn(m, null);
-    if (!g && !m.from?.is_bot && /transport|транспорт/i.test(m.chat.title || "") && (await staff(m.from?.id))?.role === "owner") await offer(m);
+    if (!g && /transport|транспорт/i.test(m.chat.title || "") && await mine(m)) await learn(m, null);
+    if (!g && /transport|транспорт/i.test(m.chat.title || "")) {
+      // Гуруҳ номидан ёзилса, таклиф барибир эганинг шахсий чатига боради: улашни фақат у боса олади
+      const to = anon(m) ? must(await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle()).data?.tg_id : !m.from?.is_bot && (await staff(m.from?.id))?.role === "owner" ? m.from.id : "";
+      if (to) await offer(m, String(to));
+    }
     return false;
   }
-  if (g.hold && await staff(m.from?.id)) await learn(m, g);
+  if (g.hold && await mine(m)) await learn(m, g);
   const f = FILE(m);
   if (!f) return true;
-  if (m.from?.is_bot || !(await staff(m.from?.id))) return true;
+  if (!(await mine(m))) return true;
   const cap = String(m.caption || ""), sent = +(m.forward_origin?.date || m.forward_date || 0) * 1000, old = sent > 0 && Date.now() - sent > 3 * 864e5;
   const th = m.is_topic_message ? m.message_thread_id : 0, here = Object.keys(g.topics).find((k) => th && g.topics[k].th === th && /^[ch]:/.test(k)) || (g.hold && th ? (await known(g)).L.find((x) => x.th === th && /^[ch]:/.test(x.k))?.k : "") || "";
-  const dm = (text: string) => tg("sendMessage", { chat_id: m.from.id, ...HTML, text });
-  if (!old && MONEY.test(cap)) { await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return true; }
-  if (!old && !here.startsWith("h:")) return false;
+  const dm = (text: string) => tg("sendMessage", { chat_id: anon(m) ? g.owner : m.from.id, ...HTML, text });
+  if (!old && (MONEY.test(cap) || SUM.test(cap) && kindFrom(cap) === "Ҳужжат")) { await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return true; }
+  if (!old && !here.startsWith("h:") && !anon(m)) return false; // гуруҳ номидан ташланган файлни аввалги йўл ўқимайди, у шу ерда сақланади
   const b = await bytesOf(f.fid);
   if (!b) { await dm("⚠️ Гуруҳга ташланган файлни ололмадим, сақланмади. 20 МБ дан кичик қилиб қайта ташланг."); return true; }
   const D = await load(g.uid, ["vehicles", "properties"]), album = m.media_group_id ? "grm:" + m.media_group_id : "";

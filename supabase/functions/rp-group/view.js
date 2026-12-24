@@ -219,7 +219,7 @@ const normPlate = (s) => String(s || "").toUpperCase().replace(/[АВЕКМНО�
 export function keyFrom(D, caption, ocr = "") {
   const T = topicsOf(D), cars = T.filter((t) => t.kind === "car"), full = normPlate(ocr + " " + caption);
   let hit = cars.filter((t) => { const p = normPlate(D.vehicles[t.id].plate); return p.length >= 7 && full.includes(p); });
-  if (!hit.length) { const dg = [...String(caption).matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map((x) => x[1]); hit = cars.filter((t) => dg.includes(plateNum(D.vehicles[t.id].plate))); }
+  if (!hit.length) { const dg = [...String(caption).replace(/(?<![\p{L}\d])[-−–+]?\s?\d{1,3}(?:[ .,]\d{3})+(?!\d)/gu, " ").matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map((x) => x[1]); hit = cars.filter((t) => dg.includes(plateNum(D.vehicles[t.id].plate))); }
   const c = " " + lat(caption) + " ", H = T.filter((t) => t.kind === "home" && lat(houseName(t.name)).replace(/ki$|ka$/, "").length >= 4 && c.includes(" " + lat(houseName(t.name)).replace(/ki$|ka$/, "")));
   const all = [...hit, ...H];
   return all.length === 1 ? all[0].key : "";
@@ -227,9 +227,11 @@ export function keyFrom(D, caption, ocr = "") {
 // Гуруҳда олдиндан бор мавзунинг номи («Song Plus 260»): аввал рақами ёки уй номи, рақам ёзилмаган бўлса, шу номдаги ягона машина. Ишонч бўлмаса бўш: эгадан сўралади
 export function topicKey(D, name) {
   const k = keyFrom(D, name); if (k || /\d{3}/.test(name)) return k;
-  const n = " " + lat(name) + " ", cut = (s) => lat(s).replace(/^(byd|chery|kia|hyundai|chevrolet|hongqi) /, "");
+  const n = " " + lat(name) + " ", uy = topicsOf(D).filter((t) => t.kind === "home" && n.includes(" " + lat(houseName(t.name)) + " "));
+  if (uy.length) return uy.length === 1 ? uy[0].key : "";
+  const cut = (s) => lat(s).replace(/^(byd|chery|kia|hyundai|chevrolet|hongqi) /, "");
   const hit = topicsOf(D).filter((t) => t.kind === "car" && cut(D.vehicles[t.id].name).length >= 2 && n.includes(" " + cut(D.vehicles[t.id].name) + " "));
-  return hit.length === 1 && !topicsOf(D).some((t) => t.kind === "home" && n.includes(" " + lat(houseName(t.name)) + " ")) ? hit[0].key : "";
+  return hit.length === 1 ? hit[0].key : "";
 }
 export function kindFrom(caption, ocr = "", home = false) {
   const c = lat(caption), t = lat(ocr);
