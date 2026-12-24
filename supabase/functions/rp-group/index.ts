@@ -614,6 +614,8 @@ async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) 
 async function unplay(th: number): Promise<void> {
   for (const x of await many("grx:")) if (th ? x.th === th : Date.now() - (+x.at || 0) > 600000) { const r = await tg("deleteMessage", { chat_id: x.chat, message_id: +x.key.slice(4) }); if (r.ok || r.error_code !== 429) await drop(x.key); }
 }
+// «-600 000 мой»: чек, «Квитанциялар»да туради
+const asRcpt = (kind: string, note: string) => kind === "Ҳужжат" && (/^\s*[-−–]\s?\d/.test(note) || SUM.test(note) && EXPENSE.test(note)) ? "Чек" : kind;
 async function file(m: Doc, g: Doc): Promise<Res> {
   const f = FILE(m)!, cap = String(m.caption || ""), sent = +(m.forward_origin?.date || m.forward_date || 0) * 1000, old = sent > 0 && Date.now() - sent > 3 * 864e5;
   const th = m.is_topic_message ? m.message_thread_id : 0, here = Object.keys(g.topics).find((k) => th && g.topics[k].th === th && /^[ch]:/.test(k)) || (g.hold && th ? (await known(g)).L.find((x) => x.th === th && /^[ch]:/.test(x.k))?.k : "") || "";
@@ -632,6 +634,12 @@ async function file(m: Doc, g: Doc): Promise<Res> {
   // Чек тагидаги ёзув (нима учун тўлангани) файл билан бирга сақланади. Бирга юборилган расмларда у фақат биттасида бўлади
   const note = (cap.trim() || (album && parse(await cfg(album))?.cap) || "").slice(0, 1000);
   if (!b) { await dm("⚠️ Гуруҳга ташланган файлни ололмадим, сақланмади. 20 МБ дан кичик қилиб қайта ташланг."); return "bad"; }
+  // Узатилган файл шу мавзу учун аввал сақланган бўлса (ҳайдовчисига ёки бошқа тугмага ўтказилган бўлса ҳам), қайта ёзилмайди: фақат изоҳи қўшилади
+  const was = sent ? await stored(g.uid, b) : null, L = here ? linkOf(here) : "";
+  if (was && L && (was.x.link === L || was.x.linkOld === L || String(was.x.link).startsWith("d:"))) {
+    if (album && note) await put(album, { k: here, at: Date.now(), cap: note });
+    await annotate(g.uid, was, note, asRcpt("Ҳужжат", note)); await tidy(m, g); return "dup";
+  }
   // Аввалги йўл (rp-hook2 → rp-hook) ўқийди: янги ҳужжат, паспорт, гувоҳнома
   const hook = async (): Promise<Res> => {
     const had = await stored(g.uid, b);
@@ -661,7 +669,7 @@ async function file(m: Doc, g: Doc): Promise<Res> {
   }
   // Бирга юборилган расмларда изоҳ фақат биттасида бўлади: қолганлари ҳам ўша машина ёки уйга тегишли
   if (key && album) await put(album, { k: key, at: Date.now(), cap: note }); else if (album) key = parse(await cfg(album))?.k || "";
-  if (kind === "Ҳужжат" && (/^\s*[-−–]\s?\d/.test(note) || SUM.test(note) && EXPENSE.test(note))) kind = "Чек"; // «-600 000 мой»: чек, «Квитанциялар»да туради
+  kind = asRcpt(kind, note);
   if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent || Date.now(), arch: old, kind, till, cap: note }); await react(m, "🤔"); return "ask"; }
   const done = await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f, till, note); if (!done) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return "bad"; }
   if (here) await tidy(m, g); else await react(m, "👍");
