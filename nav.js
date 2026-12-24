@@ -4,9 +4,10 @@
  const snap=()=>JSON.stringify({page,doc,sel,vsel,dsel,asel,actNew,...(page==='money'&&!classic?{ledger,ownerFilter}:{})});
  const depth=()=>page!=='home'||!!(doc||sel||vsel||dsel||asel||actNew);
  const tgw=window.Telegram&&Telegram.WebApp,BB=tgw&&tgw.BackButton;
- const ovOpen=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov');return !!((a&&a.classList.contains('on'))||(b&&!b.hidden)||document.getElementById('camov')||window.csOpened&&csOpened())};
+ const ovOpen=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov');return !!((a&&a.classList.contains('on'))||(b&&!b.hidden)||document.getElementById('camov')||window.csOpened&&csOpened()||!!document.querySelector('#hosh.on'))};
  const ovClose=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov'),c=document.getElementById('camov');
   if(c){const x=c.querySelector('#cx');x&&x.click();return}
+  if(document.querySelector('#hosh.on')){hoClose();return}
   if(b&&!b.hidden){try{repClose()}catch{b.hidden=true}return}
   if(a&&a.classList.contains('on')){a.classList.remove('on');return}
   if(window.csOpened&&csOpened())csClose()};
@@ -20,10 +21,12 @@
  const orig=window.render;
  window.render=function(...a){
   const y0=Math.round(scrollY),r=orig.apply(this,a);
-  if(!applying){const s=snap();if(s!==last&&window.navSame){last=s;history.replaceState({s},'')}else if(s!==last){if(history.state&&history.state.s===last)history.replaceState({s:last,v:lastV,y:y0},'');last=s;history.pushState({s},'')}}
+  if(!applying){const s=snap();if(s!==last&&window.navSame){last=s;history.replaceState({s},'')}else if(s!==last){if(history.state&&history.state.s===last)history.replaceState({s:last,v:lastV,y:y0},'');last=s;if(document.querySelector('#hosh')&&history.state&&history.state.ov)history.replaceState({s},'');else history.pushState({s},'')}}
   lastV=view();
   sync();return r};
+ let own=false; // ойна ўзи ёпилганда очилган таҳрирлаш формаси йўқолмасин (v322)
  addEventListener('popstate',e=>{
+  if(own){own=false;if(edit&&e.state&&e.state.s===last){sync();return}}
   if(ovOpen()){ovClose();sync();return}
   const s=e.state&&e.state.s;if(!s)return;
   const o=JSON.parse(s);applying=true;
@@ -32,7 +35,7 @@
  new MutationObserver(()=>{
   const now=ovOpen();
   if(now&&!wasOv)history.pushState({ov:1},'');
-  else if(!now&&wasOv&&history.state&&history.state.ov)history.back();
+  else if(!now&&wasOv&&history.state&&history.state.ov){own=true;history.back()}
   wasOv=now;sync()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
  if(BB)BB.onClick(()=>{history.back()});
  sync();
