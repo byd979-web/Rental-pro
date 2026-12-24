@@ -1,6 +1,7 @@
+import { Fragment } from 'react';
 // Машина карточкасидаги «🚨 ЙҲХХ ва жарималар» бўлими ва мой алмаштириш чизиғи.
 // Маълумот эски коддан келади (cvFinesData, oilBarData), бу ер фақат чизади. Кўриниши эскиси билан бир хил.
-type Fn = { date: string; chk: boolean; who: string; base: string; pay: string; pct: number; left: number; lcls: string; lt: string; last: string };
+type Fn = { date: string; chk: boolean; who: string; base: string; pay: string; pct: number; left: number; lcls: string; lt: string; last: string; owe: string; btns: string };
 type CF = { fs: string; rows: Fn[] };
 
 export function CvFines(props: Record<string, unknown>) {
@@ -13,7 +14,8 @@ export function CvFines(props: Record<string, unknown>) {
       </h2>
       {x.rows.length ? (
         x.rows.map((f, i) => (
-          <div className="row" key={i}>
+          <Fragment key={i}>
+          <div className="row">
             <div>
               {f.chk ? (
                 <>
@@ -25,19 +27,25 @@ export function CvFines(props: Record<string, unknown>) {
               )}
               <br />
               <small>
-                {f.base + ' → ҳозир '}
-                <b>{f.pay + ' сўм'}</b>
-                {' (' + f.pct + '%)'}
-                {f.left ? (
-                  <>
-                    {' · '}
-                    <b className={f.lcls}>{f.pct + '% га ' + f.lt}</b>
-                    {' (' + f.last + ' гача)'}
-                  </>
+                {f.owe ? (
+                  <b className="r">{f.owe}</b>
                 ) : (
                   <>
-                    {' · '}
-                    <b className="r">чегирма муддати ўтган</b>
+                    {f.base + ' → ҳозир '}
+                    <b>{f.pay + ' сўм'}</b>
+                    {' (' + f.pct + '%)'}
+                    {f.left ? (
+                      <>
+                        {' · '}
+                        <b className={f.lcls}>{f.pct + '% га ' + f.lt}</b>
+                        {' (' + f.last + ' гача)'}
+                      </>
+                    ) : (
+                      <>
+                        {' · '}
+                        <b className="r">чегирма муддати ўтган</b>
+                      </>
+                    )}
                   </>
                 )}
               </small>
@@ -47,6 +55,8 @@ export function CvFines(props: Record<string, unknown>) {
               <small></small>
             </div>
           </div>
+          <div dangerouslySetInnerHTML={{ __html: f.btns }} />
+          </Fragment>
         ))
       ) : (
         <p>

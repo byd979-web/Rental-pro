@@ -295,7 +295,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   // v251: ортиқча ва такрорий 10 та нарса олинди
   {const q=await p.evaluate(()=>{const r={},A=document.querySelector('#app'),T=()=>A.innerText;
     page='menu';vsel='';dsel='';render();const M=[...A.querySelectorAll('.grid .c[data-p]')].map(b=>b.dataset.p);r.menu=M.join(',');r.m=!M.some(k=>['vehicles','properties','zalog','invest','remind'].includes(k))&&M.includes('investors');
-    page='investors';render();r.inv=!!A.querySelector('.ikpis')&&/Акага ҳисоб ва пул топшириш/.test(T())&&A.querySelectorAll('h1').length===1;
+    page='investors';render();r.inv=!!A.querySelector('.ikpis')&&/Инвесторга ҳисоб ва пул топшириш/.test(T())&&A.querySelectorAll('h1').length===1;
     page='drivers';render();r.drv=!/Ким қайси машинани минган/.test(T());
     const ro=list('rentals').find(x=>ropen(x)&&D.vehicles[x.vehicle]&&x.driver&&D.drivers[x.driver]);if(ro){OPEN.buy=true;SECT={v:'all',d:'all'};page='vehicles';vsel=ro.vehicle;render();const b=A.querySelector('details[data-keep="buy"]');const bt=b?b.textContent:'';r.buy=!!b&&!/Соф фойда \(тўланган|Долларда|Жами таннарх|Сотиб олиш нархига қўшилган/.test(bt)&&/Кимдан/.test(bt)&&!!A.querySelector('.cv-cost');OPEN.buy=false;
      vsel='';page='drivers';dsel=ro.driver;render();r.bal=!!A.querySelector('.balc')&&!A.querySelector('.balc .balbig')&&!!A.querySelector('.dtop, [data-rpr="drvtop"]');r.due=!/📅 Ҳужжат муддатлари/.test(T())}

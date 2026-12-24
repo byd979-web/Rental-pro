@@ -150,7 +150,7 @@ const TOOLS = [
   T("list_vehicles", "Ҳар автомобил: нархи, таннархга қўшилган харажат, даромад, ишлаш харажатлари, фойда."),
   T("list_debts", "Қарздорлар: уй ижараси шартномалари ва автомобиль ҳайдовчилари."),
   T("list_operations", "Кирим/чиқим ёзувлари (янгилари аввал). Фильтр: from, to, kind (in|out), vehicle (id), limit.", { from: { type: "string" }, to: { type: "string" }, kind: { type: "string", enum: ["in", "out"] }, vehicle: { type: "string" }, limit: { type: "number" } }),
-  T("investor_balance", "Шериклар (Акага ҳисоб): топилган, берилган ва қўлда қолган пул."),
+  T("investor_balance", "Инвестор ҳисоби: топилган, берилган ва қўлда қолган пул."),
 ];
 const T_ADD = T("add_operation", "Янги кирим ёки харажат ёзиш (фақат ёзиш ҳуқуқи бор калит). Изоҳ мажбурий.", { kind: { type: "string", enum: ["in", "out"] }, amount: { type: "number" }, type: { type: "string" }, note: { type: "string" }, date: { type: "string" }, vehicle: { type: "string" }, capex: { type: "boolean" } }, ["kind", "amount", "type", "note"]);
 const T_EDIT = T("edit_operation", "Мавжуд кирим/харажат ёзувини ўзгартириш (id list_operations дан). Фақат берилган майдонлар ўзгаради, аввалги қиймат тарихга сақланади.", { id: { type: "string" }, amount: { type: "number" }, date: { type: "string" }, type: { type: "string" }, note: { type: "string" }, capex: { type: "boolean" } }, ["id"]);

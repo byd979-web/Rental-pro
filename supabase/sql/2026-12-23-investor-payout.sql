@@ -102,7 +102,7 @@ begin
   perform set_config('rp.actor', p_actor, true);
   doc := jsonb_strip_nulls(jsonb_build_object('investor', p_investor, 'amount', r.amount, 'date', d::text, 'time', left(r.paid_time::text, 5), 'method', 'Банк картаси',
     'note', left(concat_ws(' · ', nullif(r.flags->>'note', ''), coalesce(nullif(r.provider, '') || ' орқали (бот)', 'Чек (бот)'), '№' || nullif(r.txn, '')), 200),
-    'provider', nullif(r.provider, ''), 'txn', nullif(r.txn, ''), 'created', td::text, 'ts', floor(extract(epoch from now()) * 1000), 'receipt', p_receipt, 'by', p_actor, 'auto', case when p_auto then true end));
+    'provider', nullif(r.provider, ''), 'txn', nullif(r.txn, ''), 'what', nullif(r.flags->>'what', ''), 'for', nullif(r.flags->>'for', ''), 'reason', nullif(r.flags->>'note', ''), 'created', td::text, 'ts', floor(extract(epoch from now()) * 1000), 'receipt', p_receipt, 'by', p_actor, 'auto', case when p_auto then true end));
   insert into public.rp_docs (user_id, coll, id, data) values (r.user_id, 'payouts', pid, doc);
   update public.rp_receipts set status = 'approved', decided_at = now(), contract_id = 'payout:' || p_investor,
     flags = (coalesce(flags, '{}'::jsonb) - 'error') || jsonb_build_object('payout', pid, 'by', p_actor) where id = p_receipt;

@@ -47,7 +47,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  const bal=i=>p.evaluate(i=>{const b=drvBal({...D.drivers['d'+i],id:'d'+i});return{bal:b.bal,fu:b.fu,fo:b.fo,paid:b.paid}},i);
  const st=()=>p.evaluate(()=>({f:JSON.parse(JSON.stringify(D.fines)),n:Object.values(D.ops).filter(o=>o.fine&&!o.void).length,o:JSON.parse(JSON.stringify(D.ops)),car:cashData(today,today).car.sum,txt:document.querySelector('#app').innerText}));
  const click=s=>p.locator(s).first().click();
- const pick=(k,id)=>click(`[data-fpay="${k}|${id}"]`),okb=()=>click('[data-fpok]');
+ const one=(k,id)=>click(`[data-fone="${k}|${id}"]`),pick=async(k,id)=>{if(k!=="back"&&await p.locator(`[data-fpay="sel|${id}"]`).count())await click(`[data-fpay="sel|${id}"]`);const f=p.locator(`[data-fpay="${k}|${id}"]`);return await f.count()?f.first().click():one(k,id)},okb=()=>click('[data-fpok]');
  const s0=await st(),b0=await bal(0),b1=await bal(1),b3=await bal(3),b4=await bal(4);
  ok(b3.fo===0&&/ким тўлагани белгиланмаган/.test(s0.txt),'эски «тўланган» жарима ўзгармади, ким тўлагани сўралади');
  if(SHOTS)await p.screenshot({path:SHOTS+'/1-tanlov.png',clip:{x:0,y:0,width:390,height:844}});
@@ -67,7 +67,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await p.fill('.fn-box [name=amount]','100000');await okb();s=await st();b=await bal(1);
  ok(b.fo===120000&&b.paid===b1.paid&&s.car===s0.car,'қисман қайтарди: 120 000 қолди, ижара тўлови ва машина тушуми ўзгармади');
  ok(await p.evaluate(()=>{const o=Object.values(D.ops).find(o=>o.fine==='f1'&&o.kind==='in');return !o.rental&&cashData(today,today).all.ops.some(x=>x.fine==='f1')}),'қайтарилган пул кассада бор, ижарага боғланмаган');
- await click('[data-fundo="f1"]');await click('[data-fundo="f1"]');s=await st();ok(s.f.f1.payer==='owner'&&/қайтарган пул ёзувини бекор/.test(await p.evaluate(()=>document.querySelector("#flt").textContent)),'пул қайтарилган бўлса, белги шунчаки ўчирилмайди');
+ await click('[data-fundo="f1"]');await click('[data-fundo="f1"]');s=await st();b=await bal(1);ok(s.f.f1.payer==='owner'&&b.fo===220000&&Object.values(s.o).filter(o=>o.fine==='f1'&&o.kind==='in'&&o.void).length===1,'қайтарган пули хато босилган бўлса: ёзув бекор бўлди (ўчмади), қарз яна турибди');
  if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');D.fines.f4.void=true;render();scrollTo(0,150)});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/3-qarz.png'});await p.evaluate(()=>{D.fines.f4.void=false;render()})}
  await pick('back','f1');await okb();b=await bal(1);s=await st();ok(b.fo===0&&b.bal===b1.bal+220000&&/биз тўлаганмиз, пули қайтган/.test(s.txt),'қолгани қайтди: жарима қарзи ёпилди');
 
@@ -95,6 +95,29 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  ok(c.debt===Math.max(0,c.rt-c.paid),'жарима пули машинанинг ижара қарзини камайтирмайди');
  await p.evaluate(()=>{page='drivers';dsel='d4';render();scrollTo(0,0)});await p.waitForTimeout(400);const t=await p.evaluate(()=>document.querySelector('#app').innerText);ok(/Жарима қарзи: 308.000 сўм/.test(t)&&/Штраф 308.000/.test(t),'ҳайдовчи саҳифасида кўринади');
  if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');scrollTo(0,0)});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/4-haydovchi.png'})}
+ // v315: бир босишда, қўлдаги пул, ҳайдовчи карточкаси, эслатма, календар
+ await p.evaluate(()=>{const day=n=>calAdd(today,n);D.fines={g1:{vehicle:'c1',driver:'d1',driverName:D.drivers.d1.name,date:day(-2),amount:440000,paid:false},g2:{vehicle:'c3',driver:'d3',driverName:D.drivers.d3.name,date:day(-2),amount:440000,paid:false}};
+  D.payouts={};for(const k of Object.keys(D.ops))if(D.ops[k].fine)delete D.ops[k];D.settings['cash-t']={amount:5000000,date:day(-1),time:'00:00',ts:1};dsel=vsel='';page='fines';FPAY=null;render()});
+ const hold=()=>p.evaluate(()=>holdCalc().sum),rem=()=>p.evaluate(()=>({nc:ncItems().filter(x=>x.key.startsWith('fowe:')).length,pop:remPopData().Fo.length})),N=t=>t.replace(/[\u00a0\u202f]/g,' ');
+ const h0=await hold(),z1=await bal(1),card=async i=>{await p.evaluate(i=>{page='drivers';dsel='d'+i;render()},i);return N(await p.locator('#dfine').innerText())},fines=()=>p.evaluate(()=>{dsel=vsel='';page='fines';render()});
+ ok(/Жаримадан қарзи йўқ/.test(await card(1))&&await p.locator('#dfine [data-fone="owner|g1"]').count()===1,'ҳайдовчи карточкасида «Жаримадан қарзи йўқ» ва тугмалар');
+ await fines();await one('driver','g2');s=await st();ok(s.f.g2.payer==='driver'&&s.n===0&&await hold()===h0,'«Ҳайдовчи тўлади» бир босишда: қўлдаги пул ўзгармади, қарз йўқ');
+ await one('owner','g1');s=await st();b=await bal(1);ok(s.f.g1.payer==='owner'&&s.f.g1.paidAmount===220000&&b.fo===220000&&await hold()===h0-220000,'«Мен тўладим» бир босишда: ижара пулидан 220 000 айрилди, ҳайдовчига қарз');
+ let q=await rem();ok(q.nc===1&&q.pop===1,'эслатмада «Жарима қарзини тўладими?» турибди');
+ ok(/Жаримадан қарзи: 220 000 сўм/.test(await card(1)),'ҳайдовчи карточкасида қарзи кўринади');if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');document.querySelector('#dfine').scrollIntoView({block:'center'})});await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/5-karta.png'})}
+ await p.evaluate(()=>{dsel='';page='home';HDO=0;render()});const hf=p.locator('.bh-fo');ok(await hf.count()===1&&/тўладими/.test(await hf.innerText()),'бош саҳифада ҳам сўралади');if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');document.querySelector('.bh-fo').scrollIntoView({block:'center'})});await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/6-bosh.png'})}
+ for(const w of [320,430]){await p.setViewportSize({width:w,height:844});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.bh-fo .ok').getBoundingClientRect().height>=43),w+' px: бош саҳифада сиғади')}await p.setViewportSize({width:390,height:844});
+ await p.evaluate(()=>remPop());ok(await p.locator('#rpop [data-fone="back|g1"]').count()===1,'эслатма ойнасида ҳам тугма бор');
+ const paid0=(await bal(1)).paid,car0=(await st()).car;await p.locator('#rpop [data-fone="back|g1"]').click();await p.waitForTimeout(200);s=await st();b=await bal(1);q=await rem();
+ ok(b.fo===0&&await hold()===h0&&q.nc===0&&q.pop===0&&b.paid===paid0&&s.car===car0,'«Қарз тўланди»: пул ижара пулига бир марта қайтди, эслатма кетди, ижара тўлови ва тушуми ўзгармади');
+ ok(Object.values(s.o).filter(o=>o.fine==='g1').length===2,'ёзувлар: битта чиқим, битта қайтим');await p.evaluate(()=>{const w=document.querySelector('#rpop');if(w)w.classList.remove('on')});
+ ok(/Жаримадан қарзи йўқ/.test(await card(1)),'карточкада яна «қарзи йўқ»');
+ const cal=await p.evaluate(()=>{const o={};for(const k of ['c1','d:d1','c3'])o[k]=fineDays(k)[today]||[];const bx=document.createElement('div');bx.innerHTML=calView('c1');o.h=bx.innerHTML;calD.c1=today;bx.innerHTML=calView('c1');o.p=bx.textContent;delete calD.c1;return o});
+ ok(cal.c1.length===2&&cal['d:d1'].length===2&&/биз тўладик/.test(cal.c1[0].t)&&/қарзини тўлади/.test(cal.c1[1].t)&&/ўзи тўлади/.test(cal.c3[0].t),'календарь куни: ким тўлагани ва қарз қайтгани');
+ ok(/Жарима пули/.test(cal.p)&&/Ижара кунини ёпмайди/.test(cal.p)&&/🚓/.test(cal.h),'кун ойнасида ва изоҳида кўринади');
+ if(SHOTS){await p.evaluate(()=>{dsel='';page='vehicles';vsel='c1';SECT={v:'all',d:'all'};calD.c1=today;render();const c=calView('c1');document.querySelector('#app').innerHTML=c;if(window.RPR)RPR.scan&&RPR.scan();document.querySelector('#flt').classList.remove('on');scrollTo(0,0)});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/7-kalendar.png',fullPage:true})}
+ await fines();await click('[data-fundo="g1"]');await click('[data-fundo="g1"]');ok((await bal(1)).fo===220000&&await hold()===h0-220000,'хато босилган «Қарз тўланди» бекор қилинди');await click('[data-fundo="g1"]');await click('[data-fundo="g1"]');ok(!(await st()).f.g1.paid&&await hold()===h0&&(await bal(1)).bal===z1.bal,'иккинчи бекор: жарима яна тўланмаган, қўлдаги пул аслида');
+ await p.evaluate(()=>{D.fines.f2=D.fines.g1});
  for(const w of [320,360,430]){await p.setViewportSize({width:w,height:844});await p.evaluate(()=>{dsel='';page='fines';FPAY={k:'owner',id:'f2'};render()});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.fn-b button')].every(b=>b.getBoundingClientRect().height>=43)),w+' px: сиғади, тугмалар катта')}
  assert.deepEqual(errors,[]);console.log('Ҳаммаси ўтди');
  }finally{await browser.close()}
