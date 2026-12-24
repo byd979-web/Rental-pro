@@ -41,6 +41,8 @@ jobs:
         run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/sw.mjs
+      - run: node tests/refresh.mjs
+      - run: node tests/sync.cjs
       - run: node tests/check.js
       - run: node tests/zalog.js
       - run: node tests/contract.js
