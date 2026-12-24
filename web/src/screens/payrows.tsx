@@ -3,7 +3,7 @@
 import { Mini, type MiniD } from './mini';
 
 type M = { s: string; u: string };
-export type R = { id: string; txt: string; av: MiniD; ini: string; in: boolean; t: string; sub: string; sh: string; amt: M; dep: boolean; armed: boolean };
+export type R = { id: string; txt: string; av: MiniD; ini: string; in: boolean; t: string; sub: string; sh: string; amt: M; dep: boolean; armed: boolean; rc?: string };
 
 export function PayRows(props: Record<string, unknown>) {
   const rows = (props.rows as R[]) || [];
@@ -46,6 +46,13 @@ export function OpRow({ o }: { o: R }) {
               {o.dep ? <em className="pay-bd go">Залог</em> : o.in ? <em className="pay-bd gr">Кассага кирим</em> : <em className="pay-bd re">Чиқим</em>}
               <small>{o.sub}</small>
               <span className="pay-btns">
+                {o.rc ? (
+                  <>
+                    <button type="button" data-rcpt={o.rc}>
+                      Чекни кўриш
+                    </button>{' '}
+                  </>
+                ) : null}
                 {o.in ? (
                   <>
                     <button type="button" data-doc={'r:' + o.id}>

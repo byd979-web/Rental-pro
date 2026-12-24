@@ -90,6 +90,13 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await p.goBack();await p.waitForFunction(()=>page==='cash');
  await click('[data-cashp="week"]');await p.evaluate(()=>scrollTo(0,300));await p.waitForTimeout(350);await click('.cs-row:nth-of-type(n+3) .cs-car');await p.goBack();await p.waitForFunction(()=>page==='cash');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>CASHP==='week'&&scrollY>150),'орқага: 7 кун фильтри ва саҳифадаги жой сақланди');
+ // v324: тўловлар рўйхатида чеки бор ёзув ёнида «Чекни кўриш», чексизида йўқ
+ await p.evaluate(()=>{D.ops.bx_1={kind:'out',type:'Мой алмаштириш',vehicle:'c0',date:today,amount:350000};D.documents.as_1={link:'v:c0',kind:'Чек: Мой алмаштириш',date:today,asset:'as_1',name:'chek.jpg'}});
+ for(const react of[true,false]){await p.evaluate(on=>{if(!on)window.RPR=null;ledger=true},react);await view('money');await p.evaluate(()=>document.querySelectorAll('details.pay-row').forEach(d=>d.open=true));
+  const R=await p.evaluate(()=>[...document.querySelectorAll('.pay-row [data-rcpt]')].map(b=>[b.textContent.trim(),b.dataset.rcpt]));
+  ok(R.length===2&&R.every(x=>x[0]==='Чекни кўриш')&&R.some(x=>x[1]==='a:as_1')&&R.some(x=>x[1]===rcs[2][0]),'«Чекни кўриш» фақат чеки бор 2 та ёзувда'+(react?'':' (React'+'сиз)'));
+  for(const id of['a:as_1',rcs[2][0]]){await click('.pay-row [data-rcpt="'+id+'"]');await p.locator('#rcv img').waitFor();const src=await p.locator('#rcv img').getAttribute('src');ok(src.includes(id==='a:as_1'?'u/as_1':'u/receipts/'+id),'чек расми очилди: '+(id==='a:as_1'?'харажат':'тўлов'));await click('#rcv [data-rcx]')}}
+ await p.evaluate(()=>{delete D.ops.bx_1;delete D.documents.as_1;ledger=false});
  // 3. Ҳар тугма ўз вазифасига
  const want={'today:car:cars':x=>x.page==='cash'&&x.CASHV==='cars','today:car:ops':x=>x.page==='cash'&&x.CASHV==='ops','month:car':x=>x.page==='cash'&&x.CASHP==='month'};
  for(const k in want){await view('home',{mode:'car'});await click('#app [data-cash="'+k+'"]');ok(want[k](await st()),'авто саҳифаси: '+k)}

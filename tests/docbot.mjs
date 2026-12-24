@@ -40,12 +40,13 @@ let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler
 
 // ---- сохта Telegram ва OCR ----
 const PASS = 'OZBEKISTON RESPUBLIKASI\nPASPORT / PASSPORT\nFAMILIYASI / SURNAME\nTESTOV\nISMI / GIVEN NAMES\nALI\nOTASINING ISMI\nVALIYEVICH\nTUG\'ILGAN SANASI / DATE OF BIRTH\n01.02.1990\nBERILGAN SANASI / DATE OF ISSUE\n05.06.2020\nAMAL QILISH MUDDATI / DATE OF EXPIRY\n04.06.2030\nPASPORT RAQAMI / PASSPORT NO\nAA0000001\nJSHSHIR / PINFL 30102900000011';
-let sent = [], forwarded = 0, OCR = PASS;
+let sent = [], forwarded = 0, OCR = PASS, group = [], gAns = () => Response.json({ handled: false });
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   if (url.includes('api.ocr.space')) return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] }));
   if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
   if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = typeof o.body === 'string' ? JSON.parse(o.body || '{}') : {}; sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
+  if (url.includes('/functions/v1/rp-group')) { group.push(o.body); return gAns(); } // Transport гуруҳи (rp-group)
   if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
   return new Response('{}');
 };
@@ -64,6 +65,16 @@ const say = (s) => s.filter((x) => x.m === 'sendMessage').map((x) => x.text || '
 const drv = (n) => docs('drivers').find((r) => r.data.name === n);
 const lic = (sur, giv, born, pin, no) => `O'ZBEKISTON RESPUBLIKASI\nHAYDOVCHILIK GUVOHNOMASI\nDRIVING LICENCE\n1. ${sur}\n2. ${giv}\n3. ${born}\n4a. 10.01.2020 4b. 09.01.2030\n4c. TEST IIB YHXB\n4d. ${pin}\n5. ${no}\n8. TOSHKENT SH. TEST TUMANI, SINOV KO'CHASI 1\n9. B`;
 const back = `CATEGORY / TOIFA\nDATE OF ISSUE PER CATEGORY\n9 B 10.01.2020\nISSUING AUTHORITY\nLICENCE NUMBER\nAA0000009`;
+
+// 0) Transport гуруҳи (v324): гуруҳ хабари ва «gp:» тугмаси rp-group га боради, у ҳал қилмаса аввалги йўл ишлайди
+{
+  gAns = () => Response.json({ handled: true }); let g = await call(gphoto(STAFF)); ok(group.length >= 1 && !g.length && !forwarded, 'rp-group: гуруҳ хабарини у ҳал қилса, бошқаси ишламайди');
+  group = []; await call(press(STAFF, 'gp:v:0:0')); ok(group.length === 1 && /gp:v/.test(group[0]) && !forwarded, 'rp-group: тугма унга берилади');
+  group = []; await call(press(OWNER, 'rc:ok:x')); await new Promise((r) => setTimeout(r)); ok(group.join() === '{"ping":true}' && forwarded === 1, 'rp-group: чек тасдиқлангач хабар берилади, тасдиқ аввалгидек ботда');
+  gAns = () => { throw new Error('down'); }; await call(press(OWNER, 'rc:ok:x')); ok(forwarded === 1, 'rp-group ишламаса ҳам чек боти ишлайверади');
+  gAns = () => new Response('Not found', { status: 404 }); g = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } }); ok(!g.length && !forwarded, 'rp-group ҳали ўрнатилмаган бўлса, аввалгидек жим');
+  gAns = () => Response.json({ handled: false });
+}
 
 // 1) ЖШШИР туғилган санага тўғри келмаса — ёзилмайди, нима ўқилмагани айтилади, ким юборгани кўринади
 OCR = lic('SINOVOV', 'BIRINCHI', '01.02.1990', '30102910000011', 'AF 0000001');
