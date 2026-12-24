@@ -96,19 +96,19 @@ export function homeMain(D, t, T) {
 
 // ---- тугмалар ----
 // Тугманинг рақами унинг ўрни эмас, бўлими: чатдаги эски карточкалар ҳам ишлайверсин деб рақамлар ўзгартирилмайди. Тартиби CAR_ROWS, HOME_ROWS да
-export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари"];
+export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта, техкўрик", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари"];
 export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "🧾 Квитанциялар"];
 const CAR_ROWS = [[0, 1], [8, 7], [9, 3], [2, 11], [4, 10], [5, 6]], HOME_ROWS = [[0, 1], [2, 3], [4, 7], [5, 6]];
 export const kbMain = (kind) => { const B = kind === "car" ? CAR_BTN : HOME_BTN; return { inline_keyboard: (kind === "car" ? CAR_ROWS : HOME_ROWS).map((R) => R.map((i) => ({ text: B[i], callback_data: `gp:v:${i}:0` }))) }; };
 // «Бошқа ҳужжатлар»да файл очиқ турганда: бир босишда ўз тугмасига ўтказиш
-export const SHELF = { car: ["Техпаспорт", "Суғурта", "Ишончнома", "Жавобгарлик", "Лицензия", "Шартнома"], home: ["Кадастр", "Шартнома"] };
+export const SHELF = { car: ["Техпаспорт", "Суғурта", "Ишончнома", "Жавобгарлик", "Лицензия", "Шартнома", "Техкўрик"], home: ["Кадастр", "Шартнома"] };
 export const kbShelf = (kind, id) => { const B = SHELF[kind].map((t, i) => ({ text: "→ " + t, callback_data: `gp:k:${i}:${id}` })), R = []; for (let i = 0; i < B.length; i += 2) R.push(B.slice(i, i + 2)); return R; };
 export const kbView = (n, i, files) => ({ inline_keyboard: [...(files > 1 ? [[{ text: "‹", callback_data: `gp:v:${n}:${(i + files - 1) % files}` }, { text: `${i + 1} / ${files}`, callback_data: "gp:no" }, { text: "›", callback_data: `gp:v:${n}:${(i + 1) % files}` }]] : []), ...(files > 10 ? [[{ text: "« 10", callback_data: `gp:v:${n}:${Math.max(0, i - 10)}` }, { text: "10 »", callback_data: `gp:v:${n}:${Math.min(files - 1, i + 10)}` }]] : []), [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] });
 const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes(d.link) && d.asset && re.test(String(d.kind || ""))).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))
   // айнан бир файл икки хил ном билан сақланган бўлса (ҳажми охиргача бир хил), бир марта кўринади
   .filter((d, i, L) => { const z = (x) => x.link + (String(x.name || "").match(/_\d+\.\w+$/) || [x.id])[0]; return L.findIndex((x) => z(x) === z(d)) === i; });
 // Бошқа тугмада чиқмайдиган ҳамма файл. Паспорт ва гувоҳнома фақат «Ҳайдовчи ҳужжатлари»да очилади (эга, 25.12).
-const OTHER_CAR = /^(?!Техпаспорт|Лицензия|Суғурта|ОСАГО|Техкўрик|Ишончнома|Жавобгарлик|Шартнома|Паспорт|Гувоҳнома)/, OTHER_HOME = /^(?!Кадастр|Шартнома|Паспорт|Гувоҳнома)/;
+const OTHER_CAR = /^(?!Техпаспорт|Лицензия|Суғурта|ОСАГО|Техкўрик|Ишончнома|Жавобгарлик|Шартнома|Тилхат|Паспорт|Гувоҳнома)/, OTHER_HOME = /^(?!Кадастр|Шартнома|Паспорт|Гувоҳнома)/;
 const other = (head, files) => ({ files, text: clip([`<b>${head}</b>`, ""], files.length ? [`${files.length} та файл`] : [NOFILE]) });
 // Ҳар тугмага керакли бўлимлар: ҳамма маълумот юкланмайди (vehicles ва properties доим керак)
 export const NEED = {
@@ -139,10 +139,10 @@ export function carView(D, id, n, T) {
   const v = D.vehicles[id], h = (t) => `${t} · ${esc(carLabel(v))}`, L = "v:" + id, ops = live(D, "ops").filter((o) => carOf(D, o) === id);
   const R = live(D, "rentals").filter((r) => r.vehicle === id && r.from).sort((a, b) => String(b.from).localeCompare(String(a.from)));
   if (n === 0) { const files = docs(D, [L], /^Техпаспорт/); return { files, text: clip([`<b>${h("📄 Техпаспорт")}</b>`, `<code>${esc(v.plate || "")}</code>`, [v.year && v.year + " йил", v.color].filter(Boolean).map(esc).join(", ")].filter(Boolean), files.length ? [] : ["", NOFILE]) }; }
-  if (n === 1) { const files = docs(D, [L], /^(Суғурта|ОСАГО|Техкўрик)/), P = [["insuranceUntil", "Суғурта"], ["inspectionUntil", "Техкўрик"]].filter(([k]) => isD(v[k])).map(([k, t]) => `${t}: ${until(v[k], T)}`); return { files, text: clip([`<b>${h("🛡 Суғурта")}</b>`, ""], [...(P.length ? P : ["Муддати ёзилмаган."]), ...(files.length ? [] : ["", NOFILE])]) }; }
+  if (n === 1) { const files = docs(D, [L], /^(Суғурта|ОСАГО|Техкўрик)/), P = [["insuranceUntil", "Суғурта"], ["inspectionUntil", "Техкўрик"]].filter(([k]) => isD(v[k])).map(([k, t]) => `${t}: ${until(v[k], T)}`); return { files, text: clip([`<b>${h("🛡 Суғурта, техкўрик")}</b>`, ""], [...(P.length ? P : ["Муддати ёзилмаган."]), ...(files.length ? [] : ["", NOFILE])]) }; }
   if (n === 2) return { files: [], text: clip([`<b>${h("👤 Ҳайдовчилар")}</b>`, ""], R.length ? R.map((r) => { const on = ropen(r, T) && r.from <= T, ph = D.drivers?.[r.driver]?.phone || r.phone; return `${on ? "🟢" : "▫️"} <b>${esc(drvName(D, r))}</b>\n${dmy(r.from)} дан ${on ? "ҳозиргача" : dmy(r.end || r.to) + " гача"}${on && ph ? "\n📞 " + esc(ph) : ""}`; }) : ["Ҳали ижарага берилмаган."]) };
   if (n === 3) {
-    const r = R.find((r) => ropen(r, T) && r.from <= T) || R[0], files = docs(D, [L, ...(r?.driver ? ["d:" + r.driver] : [])], /^Шартнома/);
+    const r = R.find((r) => ropen(r, T) && r.from <= T) || R[0], files = docs(D, [L, ...(r?.driver ? ["d:" + r.driver] : [])], /^(Шартнома|Тилхат)/);
     return { files, text: clip([`<b>${h("📝 Шартнома")}</b>`, ""], r ? [`Ҳайдовчи: <b>${esc(drvName(D, r))}</b>`, `Муддати: ${dmy(r.from)} дан ${ropen(r, T) ? "давом этмоқда" : dmy(r.end || r.to) + " гача"}`, ...(+r.daily > 0 ? [`Кунлик тўлов: <b>${num(rdaily(r, T))} сўм</b>`] : []), ...(+r.depositUsd > 0 ? [`Залог: <b>${usd(r.depositUsd)}</b>`] : []), ...(files.length ? [] : ["", NOFILE])] : ["Шартнома ҳали йўқ."]) };
   }
   if (n === 4) return { files: [], text: money(`<b>${h("💵 Тўловлар")}</b>`, "Тўлов", ops.filter((o) => o.kind === "in" && o.type !== "Депозит"), (o) => payRow(D, o), T) };
@@ -283,9 +283,16 @@ export function topicKey(D, name) {
 }
 export function kindFrom(caption, ocr = "", home = false) {
   const c = lat(caption), t = lat(ocr);
-  const by = (s) => /te[xh]\w* ?pas|transport vosita\w* qayd/.test(s) ? "Техпаспорт" : /sugurta|osago|strax|insuranc/.test(s) ? "Суғурта" : /ishonchnoma|doverennost/.test(s) ? "Ишончнома" : /javobgar|otvetstven/.test(s) ? "Жавобгарлик" : /kadastr/.test(s) ? "Кадастр" : /shartnoma|dogovor/.test(s) ? "Шартнома" : /litsenziya|liсenziya/.test(s) ? "Лицензия" : /jarima|shtraf/.test(s) ? "Штраф" : /(^| )(chek|kvitan|tolov|oplat)/.test(s) ? "Чек" : /(^| )(rasm|foto|photo)/.test(s) ? "Расм" : "";
+  const by = (s) => /zakaz naryad/.test(s) ? "Сервис: заказ-наряд" : /(^| )tilxat/.test(s) ? "Тилхат" : /tex ?ko ?rik|texosmotr/.test(s) ? "Техкўрик" : /te[xh]\w* ?pas|transport vosita\w* qayd/.test(s) ? "Техпаспорт" : /sugurta|osago|strax|insuranc/.test(s) ? "Суғурта" : /ishonchnoma|doverennost/.test(s) ? "Ишончнома" : /javobgar|otvetstven/.test(s) ? "Жавобгарлик" : /kadastr/.test(s) ? "Кадастр" : /shartnoma|dogovor/.test(s) ? "Шартнома" : /litsenziya|liсenziya/.test(s) ? "Лицензия" : /jarima|shtraf/.test(s) ? "Штраф" : /(^| )(chek|kvitan|tolov|oplat)/.test(s) ? "Чек" : /(^| )(rasm|foto|photo)/.test(s) ? "Расм" : "";
   const k = by(c) || docType(ocr) || by(t) || (/uspeshno|muvaffaq|perevod|click|payme|paynet|summa/.test(t) ? "Чек" : "");
   return home && /^(Техпаспорт|Лицензия|Жавобгарлик|Тонировка)$/.test(k) ? "Ҳужжат" : k || "Ҳужжат";
+}
+// ID картанинг орқа томони: исми фақат пастки «ФАМИЛИЯ<<ИСМ» қаторида. Рўйхатдаги битта ҳайдовчига аниқ мос келсагина унга сақланади, бўлмаса ""
+export const isIdBack = (ocr) => { const s = String(ocr || "").toUpperCase().replace(/[く«‹]/g, "<").replace(/\s/g, ""); return /I[UD]UZB[A-Z]{2}\d|PERSONALNUMBER/.test(s) && /[A-Z]{3,}<<[A-Z]{3,}/.test(s) && !/GIVENNAME|SURNAME/.test(s); };
+export function idBackOf(D, ocr) {
+  const m = String(ocr || "").toUpperCase().replace(/[く«‹]/g, "<").replace(/[^\S\n]/g, "").match(/([A-Z]{3,})<<([A-Z]{3,})/); if (!m) return "";
+  const hit = live(D, "drivers").filter((d) => { const w = lat(d.name).split(" "); return w.includes(m[1].toLowerCase()) && w.includes(m[2].toLowerCase()); });
+  return hit.length === 1 ? "d:" + hit[0].id : "";
 }
 // Паспорт ёки ҳайдовчилик гувоҳномаси: машинага эмас, ҳайдовчига тегишли, уни эски йўл (rp-hook2) ўқийди
 export const isPerson = (ocr, caption = "") => { const s = lat(ocr + " " + caption); return !/texnik|tex ?pas|transport vosita/.test(s) && /haydovchilik guvohnoma|voditelsk|driving licen|pasport passport|shaxs guvohnoma|identity card|guvohnoma prava/.test(s); };

@@ -7,7 +7,7 @@ import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
-import { SHELF, UNK, kbShelf, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, NEED, invText, isPerson, kbMain, kbView, keyFrom, kindFrom, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
+import { SHELF, UNK, kbShelf, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -539,7 +539,7 @@ async function file(m: Doc, g: Doc): Promise<void> {
     await r.body?.cancel(); if (!r.ok) throw new Error("rp-hook2 " + r.status);
     if (here && await stored(g.uid, b)) await tidy(m, g);
   };
-  const D = await load(g.uid, ["vehicles", "properties"]), album = m.media_group_id ? "grm:" + m.media_group_id : "", pdf = /pdf/.test(f.mime);
+  const D = await load(g.uid, ["vehicles", "properties", "drivers"]), album = m.media_group_id ? "grm:" + m.media_group_id : "", pdf = /pdf/.test(f.mime);
   let key = here || keyFrom(D, cap), kind = kindFrom(cap, "", key.startsWith("h:")), t = "", till = "";
   // PDF доим очиб ўқилади. Ишончнома, жавобгарлик ва лицензия шу ерда сақланади, қолган янги ҳужжатни аввалги йўл ўқийди
   const p = pdf ? await readDoc(b, f.mime) : null; if (p) t = p.text;
@@ -548,6 +548,9 @@ async function file(m: Doc, g: Doc): Promise<void> {
   if (pdf || (old && (!key || kind === "Ҳужжат") && /^image/.test(f.mime))) {
     if (!pdf) t = await ocr(b, f.mime);
     if (!docType(t) && isPerson(t, cap)) { if (!anon(m)) return await hook(); await dm("🪪 Паспорт ёки гувоҳнома гуруҳ номидан ташланди, сақланмади. Уни ботнинг ўзига ташланг."); return; }
+    // ID картанинг орқа томони ўша ҳайдовчиникига сақланади (номи аниқ мос келсагина)
+    const back = !docType(t) && isIdBack(t) ? idBackOf(D, t) : "";
+    if (back) { if (!(await keep(g.uid, back, "Паспорт (орқа)", b, f.mime, old ? sent : Date.now(), old, f, ""))) await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); else if (here) await tidy(m, g); else await react(m, "👍"); return; }
     key ||= keyFrom(D, cap, t); kind = kindFrom(cap, t, key.startsWith("h:")); if (docType(t) === kind) till = docUntil(t);
     // Ҳужжатнинг ичида бошқа машинамизнинг рақами аниқ ёзилган бўлса, ўша машинага сақланади
     const real = docType(t) ? keyFrom(D, "", t) : "";
@@ -574,13 +577,13 @@ async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string
 // {resort:true, n, from, apply}: аввал сақланган PDF ва тури номаълум расмларни қайта ўқиб, ўз тугмасига қўяди. apply бўлмаса фақат рўйхат.
 // Фақат номи аниқ ўқилган ҳужжатнинг тури ўзгаради, аввалгиси kindOld да қолади.
 async function resort(b: Doc): Promise<Doc> {
-  const g = parse(await cfg("grp")), uid = String(b.uid || g?.uid || ""), D = await load(uid, ["documents", "vehicles"]), out: Doc[] = [];
-  const L = Object.entries(D.documents as Record<string, Doc>).filter(([, x]) => !x.void && x.asset && String(x.link).startsWith("v:") && (/\.pdf$/i.test(x.name || "") || x.kind === "Ҳужжат")).sort((x, y) => x[0].localeCompare(y[0]));
+  const g = parse(await cfg("grp")), uid = String(b.uid || g?.uid || ""), D = await load(uid, ["documents", "vehicles", "drivers"]), out: Doc[] = [];
+  const L = Object.entries(D.documents as Record<string, Doc>).filter(([, x]) => !x.void && x.asset && String(x.link).startsWith("v:") && (/\.pdf$/i.test(x.name || "") || /^(Ҳужжат|Техпаспорт)$/.test(x.kind))).sort((x, y) => x[0].localeCompare(y[0]));
   for (const [id, x] of L.slice(+b.from || 0, (+b.from || 0) + (+b.n || 4))) {
-    const q = await fileOf(`${uid}/${x.asset}`), t = q ? (await readDoc(new Uint8Array(await q.blob.arrayBuffer()), /\.pdf$/i.test(x.name || "") ? "application/pdf" : "image/jpeg")).text : "", k = docType(t), till = k ? docUntil(t) : "", car = plateNum(D.vehicles[String(x.link).slice(2)]?.plate);
+    const q = await fileOf(`${uid}/${x.asset}`), t = q ? (await readDoc(new Uint8Array(await q.blob.arrayBuffer()), /\.pdf$/i.test(x.name || "") ? "application/pdf" : "image/jpeg")).text : "", by = x.kind === "Ҳужжат" ? kindFrom("", t) : "", back = x.kind === "Ҳужжат" && !docType(t) && isIdBack(t) ? idBackOf(D, t) : "", k = docType(t) || (back ? "Паспорт (орқа)" : /^(Тилхат|Сервис)/.test(by) ? by : ""), till = docType(t) ? docUntil(t) : "", car = plateNum(D.vehicles[String(x.link).slice(2)]?.plate);
     const real = keyFrom({ ...D, properties: {} }, "", t), odd = !!real && real !== "c:" + String(x.link).slice(2);
-    if (b.apply && k && !odd && (k !== x.kind || (till && till !== x.until))) await rekind(uid, id, x, k, till);
-    out.push({ id: id.slice(0, 8), car, was: x.kind, now: k, till, read: t.length, ...(odd ? { odd: real } : {}) });
+    if (b.apply && k && !odd && (k !== x.kind || (till && till !== x.until))) await rekind(uid, id, back ? { ...x, link: back, linkOld: x.link } : x, k, till);
+    out.push({ id: id.slice(0, 8), car, was: x.kind, now: k, till, read: t.length, ...(back ? { back } : {}), ...(odd ? { odd: real } : {}) });
   }
   return { total: L.length, out };
 }

@@ -15,6 +15,8 @@ const CASES = [[ISH, 'Ишончнома', '2026-03-05'],
   ['LITSENZIYA VARAQASI LICENCE CERTIFICATE ЛИЦЕНЗИОННАЯ КАРТОЧКА Amal qilish muddati: This licence valid: Срок действия: from с 29.10.2026 dan till по 28.10.2027 -gacha Asos: 27.09.2024', 'Лицензия', '2027-10-28'],
   ["Transport vositalari egalarining fuqarolik javobgarligini majburiy sug'urta qilish SUG'URTA POLISI СТРАХОВОЙ ПОЛИС", 'Суғурта', ''],
   ['RUXSATNOMA Quyidagi avtotransport vositasining oynalari tusini özgartiriş uçun berildi Amal qiliş muddati: 19.10.2027', 'Тонировка', '2027-10-19'],
+  ["TEXNIK KO'RIKDAN O'TGANLIGI TO'G'RISIDA TALON Transport vositasi 01 A 777 AA texnik pasport raqami Amal qilish muddati: 01.01.2030 Navbatdagi texnik ko‘rik sanasi: 12.08.2026", 'Техкўрик', '2026-08-12'],
+  ['RENT MANZUL ойлик ҳисобот: ОСАГО муддати 12.08.2026', '', ''],
   ['TRANSPORT VOSITASINI QAYD ETISH GUVOHNOMASI TEXNIK PASPORT 01 A 777 AA', '', ''], ['Payme Muvaffaqiyatli 350 000 so\'m oluvchi', '', '']];
 for (const [t, k, d] of CASES) ok(docType(t) === k && docUntil(t) === d, `${k || 'бошқа ҳужжат'}: ${t.slice(0, 34)}… → ${docType(t) || '—'} ${docUntil(t)}`);
 
