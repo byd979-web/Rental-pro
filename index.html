@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v311"></script>
+<script src="backend.js?v312"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -3434,6 +3434,8 @@ function dsSkip(t){
  for(let e=t;e&&e.id!=='app';e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;
  return [...document.querySelectorAll('#app form input,#app form textarea')].some(e=>e===document.activeElement||!/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type)&&e.value!==e.defaultValue)
 }
+// v312: ёзилаётган ёки ҳали сақланмаган форма борми? Бўлса, янги версия чиққанда илова кутиб туради, қайта юкланмайди.
+function formBusy(){return !!(picking()||window._subBusy||document.activeElement?.matches?.('input,textarea,select')||[...document.querySelectorAll('input,textarea')].some(e=>e.type==='file'?e.files.length:!/^(hidden|checkbox|radio|submit|button)$/.test(e.type)&&e.value!==e.defaultValue))}
 // Қўшни карточканинг юқори қисми: ўша driver() ёки carView() чизади, React'сиз; тўлиғи бармоқ қўйиб юборилганда render() билан очилади
 function dsPane(id,n){
  const app=$('#app'),k=dsKind(),K=DSK[k],was=dsId(),R=window.RPR,cv=CVT,box=document.createElement('div'),tpl=document.createElement('template');
@@ -5001,7 +5003,8 @@ const ALL=Object.keys(D).length,got=new Set(),unsub={};let tmr=0,starting=false,
 // v232: бир нечта бўлим кетма-кет келса (иловага қайтилганда 18 та), экран 18 марта эмас, бир марта чизилади.
 // Форма тўлдирилаётганда чизилмайди (клавиатура ёпилмасин), ундан чиқилганда чизилади. GPS айланишида охирида бир марта.
 let rsT=0,rsHold=0,rsWait=false;
-function renderSoon(){if(rsHold>0){rsWait=true;return}if(rsT)return;rsT=setTimeout(()=>{rsT=0;if(rsHold>0){rsWait=true;return}
+// v312: GPS фақат машина ёзувларини янгилайди, шунинг учун фақат улар кутади. Тўлов ва бошқа бўлимлар GPS тугашини кутмасдан чизилади.
+function renderSoon(t){if(rsHold>0&&t==='vehicles'){rsWait=true;return}if(rsT)return;rsT=setTimeout(()=>{rsT=0;
  if(document.activeElement?.closest('form')){if(!rsWait){rsWait=true;document.addEventListener('focusout',()=>setTimeout(()=>{rsWait=false;renderSoon()},0),{once:true})}return}
  rsWait=false;render()},30)}
 async function holdRender(f){rsHold++;try{return await f()}finally{rsHold--;if(!rsHold&&rsWait){rsWait=false;renderSoon()}}}
@@ -5018,7 +5021,7 @@ function sub(t){
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
   D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got.add(t);
   if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();if(classic)setTimeout(remPopAuto,1200);setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
-  else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon()}
+  else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon(t)}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});
 }
@@ -5043,17 +5046,17 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v311"></script>
+<script src="notif.js?v312"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v311"></script>
-<script src="r/rp-react.js?v311"></script>
+<script src="nav.js?v312"></script>
+<script src="r/rp-react.js?v312"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),2600)};if(html.classList.contains('authed'))goEnter();
 import('./lock.js?v138').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
-if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let swR=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||swR)return;swR=true;location.reload()});navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch{}}).catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let swR=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||swR)return;swR=true;const go=()=>{if(formBusy())setTimeout(go,3000);else location.reload()};go()});navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch{}}).catch(()=>{})}
 // v249: янги версия чиққанда (янги sw.js ишга тушса) илова бир марта ўзи қайта юкланади, эски нусха қолмайди
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});

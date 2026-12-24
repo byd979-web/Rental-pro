@@ -59,8 +59,21 @@
   // ---- db: Firestore'га ўхшаш кичик интерфейс, rp_docs жадвали устида ----
   const collOf=p=>String(p).split('/').pop();
   function emit(c){const docs=Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}));(subs[c]||[]).forEach(f=>{try{f({docs})}catch(e){console.error(e)}})}
-  async function loadCollNet(c,delta){let all=[],from=0;
-    for(;;){const{data,error}=await sb.from('rp_docs').select('id,data').eq('coll',c).order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
+  // v312: бир вақтда сўралган бўлимлар битта сўровга йиғилади, 1000 тадан бўлакларга бўлиниб, бирданига юкланади (олдин ҳар бўлимга алоҳида, пул ёзувлари кетма-кет эди).
+  // Бўлаклар орасида янги ёзув қўшилса сатр сурилиб, биттаси тушиб қолиши мумкин: ҳар бўлакдаги жами сон (count) ҳар хил чиқса, ҳаммаси кетма-кет қайта ўқилади.
+  const TK='rp-total';let bq=null;
+  function fetchColl(c){if(!bq){const b=bq={cs:[]};b.p=new Promise(r=>setTimeout(r,0)).then(()=>{bq=null;return fetchMany(b.cs)})}
+    bq.cs.push(c);return bq.p.then(m=>m[c]||[])}
+  async function fetchMany(cs){
+    const page=async(i,plain)=>{const r=await sb.from('rp_docs').select('coll,id,data',plain?undefined:{count:'exact'}).in('coll',cs).order('coll').order('id').range(i*1000,i*1000+999);if(r.error)throw r.error;return r};
+    const big=cs.length>9,pages=t=>Math.max(1,Math.ceil(t/1000));let known=0;try{known=big?+localStorage.getItem(TK)||0:0}catch{}
+    let R=null;try{R=await Promise.all(Array.from({length:pages(known)},(_,i)=>page(i)))}catch(e){if(pages(known)===1)throw e}
+    if(R&&pages(R[0].count)>R.length){const n=R.length;R=R.concat(await Promise.all(Array.from({length:pages(R[0].count)-n},(_,i)=>page(n+i))))}
+    let all=R?R.flatMap(r=>r.data):[];
+    if(!R||R.some(r=>r.count!==R[0].count)||all.length!==R[0].count){all=[];for(let i=0;;i++){const r=await page(i,1);all=all.concat(r.data);if(r.data.length<1000)break}}
+    if(big)try{localStorage.setItem(TK,all.length)}catch{}
+    const m={};for(const r of all)(m[r.coll]=m[r.coll]||[]).push(r);return m}
+  async function loadCollNet(c,delta){const all=await fetchColl(c);
     cache[c]=Object.fromEntries(all.map(r=>[r.id,r.data]));Object.assign(cache[c],delta)}
   // Интернетсиз режим: охирги юкланган маълумот қурилмада сақланади ва фақат кўриш учун очилади
   const snapKey=c=>'rp-snap-'+uid+'-'+c,H=document.documentElement;
@@ -77,12 +90,15 @@
     catch(e){stale.add(c);H.classList.add('offline');if(cache[c])return;let s=null;try{s=localStorage.getItem(snapKey(c))}catch{}
       if(s){cache[c]=JSON.parse(s);H.classList.add('offline');return}
       throw e}}
-  addEventListener('online',()=>{if(uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
+  const reloadAll=()=>{if(uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))};
+  // Жонли алоқа узилиб қайта уланса, орада келган ёзувлар йўқолмасин: кетаётган юклаш тугагач яна бир марта ўқилади
+  const reloadAfter=()=>{Promise.allSettled([...loading.values()].map(j=>j.promise)).then(reloadAll)};let joined=false;
+  addEventListener('online',reloadAll);
   addEventListener('offline',()=>H.classList.add('offline'));
   function live(){if(chan)return;
     chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
-      const r=p.new&&p.new.coll?p.new:null;if(!r)return;if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;if(!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe()}
-  addEventListener('visibilitychange',()=>{if(!document.hidden&&uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))});
+      const r=p.new&&p.new.coll?p.new:null;if(!r)return;if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;if(!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe(s=>{if(s!=='SUBSCRIBED')return;if(joined)reloadAfter();joined=true})}
+  addEventListener('visibilitychange',()=>{if(!document.hidden)reloadAll()});
   const db={collection:p=>{const c=collOf(p);return{
     doc:id=>({set:async v=>{
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');

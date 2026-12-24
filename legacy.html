@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v311"></script>
+<script src="legacy/backend.js?v312"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -6060,6 +6060,10 @@ function dsSkip(t) {
   for (let e = t; e && e.id !== "app"; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
   return [...document.querySelectorAll("#app form input,#app form textarea")].some((e) => e === document.activeElement || !/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type) && e.value !== e.defaultValue);
 }
+function formBusy() {
+  var _a, _b;
+  return !!(picking() || window._subBusy || ((_b = (_a = document.activeElement) == null ? void 0 : _a.matches) == null ? void 0 : _b.call(_a, "input,textarea,select")) || [...document.querySelectorAll("input,textarea")].some((e) => e.type === "file" ? e.files.length : !/^(hidden|checkbox|radio|submit|button)$/.test(e.type) && e.value !== e.defaultValue));
+}
 function dsPane(id, n) {
   const app = $("#app"), k = dsKind(), K = DSK[k], was = dsId(), R = window.RPR, cv = CVT, box = document.createElement("div"), tpl = document.createElement("template");
   try {
@@ -10334,8 +10338,8 @@ const NAMES = { permits: "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430
 const ALL = Object.keys(D).length, got = /* @__PURE__ */ new Set(), unsub = {};
 let tmr = 0, starting = false, booted = false;
 let rsT = 0, rsHold = 0, rsWait = false;
-function renderSoon() {
-  if (rsHold > 0) {
+function renderSoon(t) {
+  if (rsHold > 0 && t === "vehicles") {
     rsWait = true;
     return;
   }
@@ -10343,10 +10347,6 @@ function renderSoon() {
   rsT = setTimeout(() => {
     var _a;
     rsT = 0;
-    if (rsHold > 0) {
-      rsWait = true;
-      return;
-    }
     if ((_a = document.activeElement) == null ? void 0 : _a.closest("form")) {
       if (!rsWait) {
         rsWait = true;
@@ -10406,7 +10406,7 @@ function sub(t) {
       if (localStorage.getItem("rp-gpswatch") === "1" && (profMe() || {}).role === "owner") setTimeout(gwStart, 9e3);
     } else if (ready) {
       if (got.size === ALL && $("#msg [data-retry]")) $("#msg").textContent = "";
-      renderSoon();
+      renderSoon(t);
     } else progress();
   }, () => {
     got.delete(t);
@@ -10461,17 +10461,17 @@ render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
 <script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v311"></script>
+<script src="legacy/notif.js?v312"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v311"></script>
-<script src="r/rp-react.js?v311"></script>
+<script src="legacy/nav.js?v312"></script>
+<script src="r/rp-react.js?v312"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
 const goEnter=()=>{html.classList.add('enter');setTimeout(()=>html.classList.remove('enter'),2600)};if(html.classList.contains('authed'))goEnter();
 import('./lock.js?v138').catch(e=>console.warn('lock',e));
 document.addEventListener('rp-pin-changed',()=>{try{render()}catch{}});
-if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let swR=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||swR)return;swR=true;location.reload()});navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch{}}).catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let swR=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||swR)return;swR=true;const go=()=>{if(formBusy())setTimeout(go,3000);else location.reload()};go()});navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch{}}).catch(()=>{})}
 // v249: янги версия чиққанда (янги sw.js ишга тушса) илова бир марта ўзи қайта юкланади, эски нусха қолмайди
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 document.addEventListener('click',async e=>{if(!e.target.closest||!e.target.closest('[data-install]'))return;if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else msg('Браузер менюсидан «Иловани ўрнатиш» ёки «Бош экранга қўшиш» ни танланг (iPhone: Улашиш → Бош экранга қўшиш).',true)});

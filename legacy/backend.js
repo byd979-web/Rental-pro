@@ -119,15 +119,60 @@
       }
     });
   }
-  async function loadCollNet(c, delta) {
-    let all = [], from = 0;
-    for (; ; ) {
-      const { data, error } = await sb.from("rp_docs").select("id,data").eq("coll", c).order("id").range(from, from + 999);
-      if (error) throw error;
-      all = all.concat(data);
-      if (data.length < 1e3) break;
-      from += 1e3;
+  const TK = "rp-total";
+  let bq = null;
+  function fetchColl(c) {
+    if (!bq) {
+      const b = bq = { cs: [] };
+      b.p = new Promise((r) => setTimeout(r, 0)).then(() => {
+        bq = null;
+        return fetchMany(b.cs);
+      });
     }
+    bq.cs.push(c);
+    return bq.p.then((m) => m[c] || []);
+  }
+  async function fetchMany(cs) {
+    const page = async (i, plain) => {
+      const r = await sb.from("rp_docs").select("coll,id,data", plain ? void 0 : { count: "exact" }).in("coll", cs).order("coll").order("id").range(i * 1e3, i * 1e3 + 999);
+      if (r.error) throw r.error;
+      return r;
+    };
+    const big = cs.length > 9, pages = (t) => Math.max(1, Math.ceil(t / 1e3));
+    let known = 0;
+    try {
+      known = big ? +localStorage.getItem(TK) || 0 : 0;
+    } catch (e) {
+    }
+    let R = null;
+    try {
+      R = await Promise.all(Array.from({ length: pages(known) }, (_, i) => page(i)));
+    } catch (e) {
+      if (pages(known) === 1) throw e;
+    }
+    if (R && pages(R[0].count) > R.length) {
+      const n = R.length;
+      R = R.concat(await Promise.all(Array.from({ length: pages(R[0].count) - n }, (_, i) => page(n + i))));
+    }
+    let all = R ? R.flatMap((r) => r.data) : [];
+    if (!R || R.some((r) => r.count !== R[0].count) || all.length !== R[0].count) {
+      all = [];
+      for (let i = 0; ; i++) {
+        const r = await page(i, 1);
+        all = all.concat(r.data);
+        if (r.data.length < 1e3) break;
+      }
+    }
+    if (big) try {
+      localStorage.setItem(TK, all.length);
+    } catch (e) {
+    }
+    const m = {};
+    for (const r of all) (m[r.coll] = m[r.coll] || []).push(r);
+    return m;
+  }
+  async function loadCollNet(c, delta) {
+    const all = await fetchColl(c);
     cache[c] = Object.fromEntries(all.map((r) => [r.id, r.data]));
     Object.assign(cache[c], delta);
   }
@@ -167,10 +212,15 @@
       throw e;
     }
   }
-  addEventListener("online", () => {
+  const reloadAll = () => {
     if (uid) Object.keys(subs).forEach((c) => loadColl(c).then(() => emit(c)).catch(() => {
     }));
-  });
+  };
+  const reloadAfter = () => {
+    Promise.allSettled([...loading.values()].map((j) => j.promise)).then(reloadAll);
+  };
+  let joined = false;
+  addEventListener("online", reloadAll);
   addEventListener("offline", () => H.classList.add("offline"));
   function live() {
     if (chan) return;
@@ -181,11 +231,14 @@
       if (!cache[r.coll]) return;
       cache[r.coll][r.id] = r.data;
       emit(r.coll);
-    }).subscribe();
+    }).subscribe((s) => {
+      if (s !== "SUBSCRIBED") return;
+      if (joined) reloadAfter();
+      joined = true;
+    });
   }
   addEventListener("visibilitychange", () => {
-    if (!document.hidden && uid) Object.keys(subs).forEach((c) => loadColl(c).then(() => emit(c)).catch(() => {
-    }));
+    if (!document.hidden) reloadAll();
   });
   const db = { collection: (p) => {
     const c = collOf(p);
