@@ -69,6 +69,9 @@ start(); await cron('cashcheck'); await say('4850000'); ok(cnt().length === 1, '
 await press(`ch:no:${D0}`); ok(sent.some((x) => x.reply_markup?.force_reply), '«Бошқа сумма»: сонини сўрайди');
 for (const bad of ['5 млн', '1.5', '4,85']) await say(bad, MA, 'Кунлик сверка · ' + D0.split('-').reverse().join('.')), ok(cnt().length === 1 && /Тушунмадим/.test(txt()), 'ноаниқ сумма тахмин қилинмайди: ' + bad);
 await say('4 850 000'); ok(cnt().length === 2 && cnt()[1].data.amount === 4850000 && /Фарқ −150 000/.test(txt()) && /Фарқ −150 000/.test(to(OWNER)[0]?.text), 'фарқ −150 000: ёзилди, эгага ҳам хабар борди');
+ok(!to(INV).length, 'рўйхатда бўлмаса, бошқа ходимга бормайди');
+start(); T.rp_config.push({ key: 'gps_alert_to', value: `${INV}, ${OWNER}, ${NOBODY}` }); r = await cron('cashcheck'); ok(r.sent === 2 && !to(INV).length, 'савол барибир фақат Мухаммадалига');
+await press(`ch:no:${D0}`); await say('4 850 000'); ok(/Фарқ −150 000/.test(to(INV)[0]?.text) && to(INV).length === 1 && to(OWNER).length === 1 && !to(NOBODY).length, 'v323: фарқ Бекзодга ҳам биттадан боради, рухсати йўқ одамга бормайди');
 ok(cashHold(await loadUser(OUID)) === 4850000, 'шундан кейин ҳисоб янги рақамдан юради');
 // 4. Саволдан кейин ёзув тушса
 start(); await cron('cashcheck'); doc('ops', 'e', { kind: 'in', type: 'Автомобиль ижараси', amount: 200000, date: D0, ts: 6 });

@@ -33,10 +33,11 @@ export function contractState(c, paidUsd, T) {
   return { paid: paid / 100, debt: debt / 100, since, next, days, left };
 }
 
-// Квартиралар бўйича эслатма матни (бўш бўлса "").
+// Квартиралар бўйича эслатма матни (бўш бўлса ""). v323: тўловга 3 кун қолганда бошланади, иловадаги APT_SOON билан бир хил.
+const APT_SOON = 3;
 export function aptText(D, T) {
   const live = (t) => Object.entries(D[t] || {}).filter(([, v]) => !v.void).map(([id, v]) => ({ ...v, id }));
-  const ops = live("ops"), lim = addDays(T, 2);
+  const ops = live("ops"), lim = addDays(T, APT_SOON);
   const rows = live("contracts").filter((c) => c.start <= T && (!c.end || c.end >= T) && +c.rent > 0)
     .map((c) => ({ c, s: contractState(c, aptPaid(ops, c.id, D.settings), T) }))
     .filter((x) => x.s.debt > 0 || (x.s.next && x.s.next <= lim))
@@ -47,7 +48,7 @@ export function aptText(D, T) {
     const head = `🏠 <b>${esc(c.tenant || "—")}</b> · ${esc(pn(c.property))}`;
     if (s.debt > 0) return `${head}\n🔴 Кечикди ${s.days} кун · қарз <b>${usdT(s.debt)}</b>`;
     const n = Math.round((Date.parse(s.next) - Date.parse(T)) / 864e5);
-    return `${head}\n📅 ${n === 0 ? "Бугун тўлов куни" : fd(s.next) + " тўлов куни · " + n + " кун қолди"} · <b>${usdT(s.left)}</b>`;
+    return `${head}\n📅 ${n === 0 ? "Бугун тўлов куни" : n === 1 ? "Эртага тўлов куни" : fd(s.next) + " тўлов куни · " + n + " кун қолди"} · <b>${usdT(s.left)}</b>`;
   });
   return `🔔 <b>Квартира тўловлари · ${fd(T)}</b>\n\n${L.join("\n\n")}`;
 }
