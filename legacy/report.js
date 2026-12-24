@@ -31,7 +31,7 @@ function repData(from, to) {
   const where = (o) => {
     var _a, _b;
     const p = o.property || ((_a = D.contracts[o.contract]) == null ? void 0 : _a.property);
-    if (p && D.properties[p]) return D.properties[p].name;
+    if (p && D.properties[p]) return o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? homeLbl(p) : D.properties[p].name;
     const v = o.vehicle || ((_b = D.rentals[o.rental]) == null ? void 0 : _b.vehicle);
     return v && D.vehicles[v] ? vname(v) : "";
   };
@@ -40,7 +40,7 @@ function repData(from, to) {
     const v = o.vehicle || ((_a = D.rentals[o.rental]) == null ? void 0 : _a.vehicle);
     if (v && D.vehicles[v]) return { g: "car", k: v, n: vname(v) };
     const p = o.property || ((_b = D.contracts[o.contract]) == null ? void 0 : _b.property);
-    if (p && D.properties[p]) return { g: "home", k: p, n: D.properties[p].name };
+    if (p && D.properties[p]) return o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? { g: "home", k: "h" + roomsOf(p)[0].id, n: homeLbl(p) + " (\u043A\u043E\u043C\u043C\u0443\u043D\u0430\u043B)" } : { g: "home", k: p, n: D.properties[p].name };
     return { g: "other", k: "-", n: "\u0423\u043C\u0443\u043C\u0438\u0439 (\u043C\u0430\u0448\u0438\u043D\u0430/\u0443\u0439\u0433\u0430 \u0431\u043E\u0493\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D)" };
   };
   const assets = {};

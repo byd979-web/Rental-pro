@@ -18,7 +18,7 @@ const stt={pending:'⏳ Тасдиқ кутилмоқда',error:'🔴 Сақл�
 const isPay=r=>String(r.contract_id||'').startsWith('payout:'),isApt=r=>String(r.contract_id||'').startsWith('apt:');
 const who=r=>{const k=String(r.contract_id||''),d=typeof D==='undefined'?{}:D;
  if(isPay(r))return d.investors?.[k.slice(7)]?.name||'Инвестор (танланмаган)';
- if(isApt(r))return d.properties?.[k.slice(4)]?.name||'Уй танланмаган';
+ if(isApt(r))return d.properties?.[k.slice(4)]?(typeof homeLbl==='function'?homeLbl(k.slice(4)):d.properties[k.slice(4)].name):'Уй танланмаган';
  return (k.startsWith('r:')?d.rentals?.[k.slice(2)]:d.contracts?.[k])?.tenant||'Ижарачи'};
 const waits=r=>r.status==='pending'||r.status==='error';
 const money=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');

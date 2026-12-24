@@ -17,11 +17,11 @@
   const stt = { pending: "\u23F3 \u0422\u0430\u0441\u0434\u0438\u049B \u043A\u0443\u0442\u0438\u043B\u043C\u043E\u049B\u0434\u0430", error: "\u{1F534} \u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D, \u049B\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448 \u043A\u0435\u0440\u0430\u043A", approved: "\u2705 \u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433\u0430\u043D", rejected: "\u274C \u0420\u0430\u0434 \u044D\u0442\u0438\u043B\u0433\u0430\u043D" };
   const isPay = (r) => String(r.contract_id || "").startsWith("payout:"), isApt = (r) => String(r.contract_id || "").startsWith("apt:");
   const who = (r) => {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f;
     const k = String(r.contract_id || ""), d = typeof D === "undefined" ? {} : D;
     if (isPay(r)) return ((_b = (_a = d.investors) == null ? void 0 : _a[k.slice(7)]) == null ? void 0 : _b.name) || "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440 (\u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D)";
-    if (isApt(r)) return ((_d = (_c = d.properties) == null ? void 0 : _c[k.slice(4)]) == null ? void 0 : _d.name) || "\u0423\u0439 \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D";
-    return ((_g = k.startsWith("r:") ? (_e = d.rentals) == null ? void 0 : _e[k.slice(2)] : (_f = d.contracts) == null ? void 0 : _f[k]) == null ? void 0 : _g.tenant) || "\u0418\u0436\u0430\u0440\u0430\u0447\u0438";
+    if (isApt(r)) return ((_c = d.properties) == null ? void 0 : _c[k.slice(4)]) ? typeof homeLbl === "function" ? homeLbl(k.slice(4)) : d.properties[k.slice(4)].name : "\u0423\u0439 \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D";
+    return ((_f = k.startsWith("r:") ? (_d = d.rentals) == null ? void 0 : _d[k.slice(2)] : (_e = d.contracts) == null ? void 0 : _e[k]) == null ? void 0 : _f.tenant) || "\u0418\u0436\u0430\u0440\u0430\u0447\u0438";
   };
   const waits = (r) => r.status === "pending" || r.status === "error";
   const money = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
