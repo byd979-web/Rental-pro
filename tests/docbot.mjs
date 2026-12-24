@@ -74,6 +74,10 @@ const back = `CATEGORY / TOIFA\nDATE OF ISSUE PER CATEGORY\n9 B 10.01.2020\nISSU
   { const o = OCR; OCR = ''; group = []; await call(gphoto(STAFF), { 'x-group-done': '1' }); ok(!group.length && forwarded === 1, 'rp-group қайтарган файл унга қайта берилмайди, аввалги йўлда ўқилади'); OCR = o; }
   gAns = () => { throw new Error('down'); }; await call(press(OWNER, 'rc:ok:x')); ok(forwarded === 1, 'rp-group ишламаса ҳам чек боти ишлайверади');
   gAns = () => new Response('Not found', { status: 404 }); g = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } }); ok(!g.length && !forwarded, 'rp-group ҳали ўрнатилмаган бўлса, аввалгидек жим');
+  { const fresh = { message: { message_id: 2, date: Math.floor(Date.now() / 1000), from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } }, st = async (u) => { group = []; forwarded = 0; return (await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(u) }))).status; };
+    let k = 0; gAns = () => k++ ? Response.json({ handled: true }) : new Response('', { status: 502 }); ok(await st(fresh) === 200 && group.length === 2, 'rp-group бир марта узилса, қайта уринилади');
+    gAns = () => new Response('', { status: 502 }); ok(await st(fresh) === 503 && !forwarded, 'rp-group жавоб бермаса, Telegram хабарни қайта юборади (йўқолмайди)');
+    ok(await st({ message: { ...fresh.message, date: fresh.message.date - 900 } }) === 200, '10 дақиқадан кейин қайта сўралмайди'); }
   gAns = () => Response.json({ handled: false });
 }
 

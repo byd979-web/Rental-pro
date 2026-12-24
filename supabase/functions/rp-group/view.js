@@ -96,9 +96,9 @@ export function homeMain(D, t, T) {
 
 // ---- тугмалар ----
 // Тугманинг рақами унинг ўрни эмас, бўлими: чатдаги эски карточкалар ҳам ишлайверсин деб рақамлар ўзгартирилмайди. Тартиби CAR_ROWS, HOME_ROWS да
-export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта, техкўрик", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари"];
-export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "🧾 Квитанциялар"];
-const CAR_ROWS = [[0, 1], [8, 7], [9, 3], [2, 11], [4, 10], [5, 6]], HOME_ROWS = [[0, 1], [2, 3], [4, 7], [5, 6]];
+export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта, техкўрик", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари", "💬 Изоҳлар"];
+export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "🧾 Квитанциялар", "💬 Изоҳлар"];
+const CAR_ROWS = [[0, 1], [8, 7], [9, 3], [2, 11], [4, 10], [5, 6], [12]], HOME_ROWS = [[0, 1], [2, 3], [4, 7], [5, 6], [8]];
 export const kbMain = (kind) => { const B = kind === "car" ? CAR_BTN : HOME_BTN; return { inline_keyboard: (kind === "car" ? CAR_ROWS : HOME_ROWS).map((R) => R.map((i) => ({ text: B[i], callback_data: `gp:v:${i}:0` }))) }; };
 // «Бошқа ҳужжатлар»да файл очиқ турганда: бир босишда ўз тугмасига ўтказиш
 export const SHELF = { car: ["Техпаспорт", "Суғурта", "Ишончнома", "Жавобгарлик", "Лицензия", "Шартнома", "Техкўрик"], home: ["Кадастр", "Шартнома"] };
@@ -108,18 +108,34 @@ const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes
   // айнан бир файл икки хил ном билан сақланган бўлса (ҳажми охиргача бир хил), бир марта кўринади
   .filter((d, i, L) => { const z = (x) => x.link + (String(x.name || "").match(/_\d+\.\w+$/) || [x.id])[0]; return L.findIndex((x) => z(x) === z(d)) === i; });
 // Бошқа тугмада чиқмайдиган ҳамма файл. Паспорт ва гувоҳнома фақат «Ҳайдовчи ҳужжатлари»да очилади (эга, 25.12).
-const OTHER_CAR = /^(?!Техпаспорт|Лицензия|Суғурта|ОСАГО|Техкўрик|Ишончнома|Жавобгарлик|Шартнома|Тилхат|Паспорт|Гувоҳнома)/, OTHER_HOME = /^(?!Кадастр|Шартнома|Паспорт|Гувоҳнома)/;
+const OTHER_CAR = /^(?!Техпаспорт|Лицензия|Суғурта|ОСАГО|Техкўрик|Ишончнома|Жавобгарлик|Шартнома|Тилхат|Паспорт|Гувоҳнома|Чек)/, OTHER_HOME = /^(?!Чек|Кадастр|Шартнома|Паспорт|Гувоҳнома)/;
 const other = (head, files) => ({ files, text: clip([`<b>${head}</b>`, ""], files.length ? [`${files.length} та файл`] : [NOFILE]) });
 // Ҳар тугмага керакли бўлимлар: ҳамма маълумот юкланмайди (vehicles ва properties доим керак)
 export const NEED = {
-  car: [["documents"], ["documents"], ["rentals", "drivers"], ["rentals", "drivers", "documents"], ["ops", "rentals", "drivers"], ["ops", "rentals"], ["documents"], ["documents", "permits", "drivers", "rentals"], ["documents", "permits", "drivers", "rentals"], ["documents"], ["receipts", "rentals", "drivers", "fines", "ops", "payouts", "pending"], ["documents", "drivers", "rentals"]],
-  home: [["documents"], ["documents", "contracts"], ["contracts", "ops", "settings"], ["ops"], ["ops", "contracts"], ["ops"], ["documents"], ["receipts", "contracts", "ops", "payouts"]],
+  car: [["documents"], ["documents"], ["rentals", "drivers"], ["rentals", "drivers", "documents"], ["ops", "rentals", "drivers"], ["ops", "rentals"], ["documents"], ["documents", "permits", "drivers", "rentals"], ["documents", "permits", "drivers", "rentals"], ["documents"], ["receipts", "rentals", "drivers", "fines", "ops", "payouts", "pending", "documents"], ["documents", "drivers", "rentals"], ["gnotes"]],
+  home: [["documents"], ["documents", "contracts"], ["contracts", "ops", "settings"], ["ops"], ["ops", "contracts"], ["ops"], ["documents"], ["receipts", "contracts", "ops", "payouts", "documents"], ["gnotes"]],
 };
 // Мавзуга тегишли ҳамма чек: ижара, жарима, коммунал ва харажат. Янгиси биринчи, ҳолати ва суммаси билан. D.receipts ва D.who ни rp-group беради.
-const rcpts = (D, key) => [
+const rcpts = (D, key, links) => [
   ...(D.receipts || []).filter((r) => rcptKey(D, r) === key).map((r) => ({ at: Date.parse(r.created_at) || 0, asset: `receipts/${r.id}.${r.flags?.ext || "jpg"}`, name: `x.${r.flags?.ext || "jpg"}`, fid: r.tg_file_id || "", text: rcptText(D, r, D.who?.[String(r.chat_id)] || "") })),
   ...Object.entries(D.pending || {}).filter(([, x]) => x.kind === "expense" && x.asset && +x.amount > 0 && "c:" + x.vehicle === key).map(([id, x]) => ({ at: +x.ts || 0, asset: x.asset, name: "x.jpg", text: x.done === "no" ? STAT.no + `\n\n<b>🧾 ${esc(x.type || "Харажат")}</b>\nСумма: <b>${num(x.amount)} сўм</b>` : expText(D, { ...x, id }, D.who?.[String(x.by)] || "") })),
+  // Гуруҳга ташланган эски чеклар ҳам шу ерда, нима учунлиги (изоҳи) билан. Харажат бўлиб ёзилгани юқорида бор, такрор чиқмайди
+  ...docs(D, links, /^Чек/).filter((d) => !Object.values(D.pending || {}).some((x) => x.asset === d.asset)).map((d) => ({ ...d, at: +d.ts || 0, text: `📎 ${esc(d.kind)}, ${dmy(d.date)}${d.arch ? "\nАрхив, ҳисобга қўшилмаган" : ""}` })),
 ].sort((a, b) => b.at - a.at);
+// «Изоҳлар»: мавзуга ёзилган матн ва овозли хабарлар, янгиси биринчи. Расм тагидаги ёзув 1024 белгидан ошмайди, шунинг учун саҳифаларга бўлинади
+const VOICE = { voice: "🎙 Овозли хабар", audio: "🎵 Аудио", video: "🎬 Видео", video_note: "🎬 Видео хабар" };
+const clock = (n) => `${Math.floor(n / 60)}:${String(Math.round(n) % 60).padStart(2, "0")}`;
+export const noteHead = (x) => `${dmy(x.date)}${x.by ? ", " + esc(x.by) : ""}`;
+export function noteView(D, links, head) {
+  const P = [], add = (t, b) => { const p = P.at(-1); if (p && plain(p.text + t).length < 800 && p.play.length + (b ? 1 : 0) <= 5) { p.text += "\n\n" + t; if (b) p.play.push(b); } else P.push({ text: `<b>${head}</b>\n\n${t}`, play: b ? [b] : [] }); };
+  for (const x of live(D, "gnotes").filter((x) => links.includes(x.link)).sort((a, b) => (+b.ts || 0) - (+a.ts || 0) || (+b.mid || 0) - (+a.mid || 0))) {
+    const L = [...String(x.text || "")], cut = []; for (let i = 0; i < L.length; i += 600) cut.push(esc(L.slice(i, i + 600).join("")));
+    if (x.t) add(`<b>${noteHead(x)}</b>\n${VOICE[x.t] || "Файл"}${+x.dur ? ", " + clock(+x.dur) : ""}${cut.length ? "\n" + cut.shift() : ""}`, { text: `▶️ ${dm(x.date)}${+x.dur ? " · " + clock(+x.dur) : ""}`, callback_data: "gp:p:" + x.id });
+    else add(`<b>${noteHead(x)}</b>\n${cut.shift() || ""}`);
+    for (const c of cut) add(c);
+  }
+  return { files: [], pages: P, text: `<b>${head}</b>\n\nИзоҳ ҳали йўқ. Шу мавзуга ёзсангиз ёки овозли хабар юборсангиз, шу ерда туради.` };
+}
 const rcptView = (head, files, none) => ({ files, text: files.length ? `<b>${head}</b>` : clip([`<b>${head}</b>`, ""], [none]) });
 // Ишончнома ва жавобгарлик ҳайдовчиники: ҳозирги ҳайдовчининг муддати, ёзилмаган бўлса машинадаги сана
 function permitView(D, id, T, head, kind, name, field) {
@@ -150,7 +166,8 @@ export function carView(D, id, n, T) {
   if (n === 7) return permitView(D, id, T, h("⚖️ Жавобгарлик"), "liab", "Жавобгарлик", "liabilityUntil");
   if (n === 8) return permitView(D, id, T, h("✍️ Ишончнома"), "proxy", "Ишончнома", "proxyUntil");
   if (n === 9) { const files = docs(D, [L], /^Лицензия/); return { files, text: clip([`<b>${h("🚕 Лицензия")}</b>`, ""], [isD(v.licenseUntil) ? `Муддати: ${until(v.licenseUntil, T)}` : files.some((f) => isD(f.until)) ? "" : "Муддати ёзилмаган.", ...(files.length ? [] : ["", NOFILE])].filter((x, i) => x || i)) }; }
-  if (n === 10) return rcptView(h("🧾 Квитанциялар"), rcpts(D, "c:" + id), "Чек ҳали йўқ. Ҳайдовчи чекни ботга юборса, шу ерда туради.");
+  if (n === 10) return rcptView(h("🧾 Квитанциялар"), rcpts(D, "c:" + id, [L]), "Чек ҳали йўқ. Ҳайдовчи чекни ботга юборса, шу ерда туради.");
+  if (n === 12) return noteView(D, [L], h("💬 Изоҳлар"));
   if (n === 11) {
     // Ҳозирги ҳайдовчи биринчи, кейин шу машинани аввал ҳайдаганлар
     const W = R.filter((r) => r.driver && D.drivers?.[r.driver] && !D.drivers[r.driver].void).map((r) => ({ d: r.driver, on: ropen(r, T) && r.from <= T })).sort((a, b) => +b.on - +a.on).filter((x, i, A) => A.findIndex((y) => y.d === x.d) === i);
@@ -185,7 +202,8 @@ export function homeView(D, t, n, T) {
     return { files: [], text: clip([`<b>${h("💵 Тўловлар")}</b>`, ""], X.length ? X.map((o) => { const c = C.find((c) => c.id === o.contract); return `${dm(o.date)} · <b>${+o.usd > 0 ? usd(o.usd) : num(o.amount) + " сўм"}</b> · ${c ? room(c.property) + esc(c.tenant || "") : esc(o.note || "")}`; }) : ["Тўлов ҳали йўқ."], 10) };
   }
   if (n === 6) return other(h("📎 Бошқа ҳужжатлар"), docs(D, pl, OTHER_HOME));
-  if (n === 7) return rcptView(h("🧾 Квитанциялар"), rcpts(D, t.key), "Чек ҳали йўқ.");
+  if (n === 8) return noteView(D, pl, h("💬 Изоҳлар"));
+  if (n === 7) return rcptView(h("🧾 Квитанциялар"), rcpts(D, t.key, pl), "Чек ҳали йўқ.");
   return { files: [], text: money(`<b>${h("💸 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out" && o.type !== "Коммунал" && t.rooms.includes(o.property)), outRow, T) };
 }
 
