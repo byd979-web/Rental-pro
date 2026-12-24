@@ -4,7 +4,7 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFile
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpgroup-')), fn = path.join(root, 'supabase/functions/rp-group');
-fs.writeFileSync(path.join(tmp, 'g.ts'), fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace('import "../_shared/safe.ts";', '').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace('"./view.js"', JSON.stringify(pathToFileURL(path.join(fn, 'view.js')).href)));
+fs.writeFileSync(path.join(tmp, 'g.ts'), fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace('import "../_shared/safe.ts";', '').replace(/"\.\.\/_shared\/(doctype|pdf|card)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace('"./view.js"', JSON.stringify(pathToFileURL(path.join(fn, 'view.js')).href)));
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'g.ts')]);
 const V = await import(pathToFileURL(path.join(fn, 'view.js')).href);
 
@@ -136,6 +136,7 @@ await cron(); ok(!calls.length, 'иккинчи марта ёзилмайди');
 
 // 4) Тугмалар
 const C = S['c:v1'].card;
+DB.rp_config = DB.rp_config.filter((r) => !/^gfi:/.test(r.key)); // Telegram нусхаси ҳали йўқ ҳолат
 await press('gp:v:0:0', C); let e = last((c) => c.m === 'editMessageMedia');
 ok(e?.media.media === 'https://signed/u1/as1' && e.message_id === C && e.reply_markup.inline_keyboard[0][1].text === '1 / 2' && !calls.some((c) => /^send/.test(c.m)), '«Техпаспорт»: шу карточканинг ўзида расм очилди, янги хабар йўқ');
 await press('gp:v:0:1', C); ok(last((c) => c.m === 'editMessageMedia')?.media.media.endsWith('as2'), '› кейинги расм');
@@ -240,6 +241,24 @@ await msg(ph({}), DRIVER); ok(!calls.length, 'ходим бўлмаган ода
   fail.deleteMessage = () => ({ ok: false, error_code: 400, description: "Bad Request: message can't be deleted" }); await inC({ message_id: 7414, text: 'ремонт қилинди' }); ok(N().length === 3 && DB.rp_config.some((r) => r.key === 'grd:7414'), 'ўчириш ҳуқуқи йўқ: сақланди, рўйхатга олинди'); fail = {}; await cron(); ok(del(7414) && !DB.rp_config.some((r) => r.key.startsWith('grd:')), 'рухсат берилгач, қолган хабарларни ўзи ўчиради');
   const long = V.noteView({ gnotes: { a: { link: 'v:v1', text: 'я'.repeat(2500), ts: 1, date: T }, ...Object.fromEntries([...Array(9)].map((_, i) => ['q' + i, { link: 'v:v1', t: 'voice', dur: 5, ts: 2, date: T }])) } }, ['v:v1'], 'И'); ok(long.pages.every((p) => V.plain(p.text).length <= 1024 && p.play.length <= 5) && long.pages.map((p) => p.text).join('').match(/я/g).length === 2500, 'узун изоҳ кесилмайди, саҳифаларга бўлинади');
   ok(money() === m3, 'изоҳлар пул ёзувларига тегмади'); await cron(); }
+
+// 5c-2) тайёр саҳифалар: босилганда ҳеч нарса ҳисобланмайди, тўлиқ йўл билан бир хил чиқади
+{ const F = await import(pathToFileURL(path.join(root, 'supabase/functions/_shared/card.js')).href), row = (n, c = C) => get(F.rowKey(c, n)), m5 = money(); fail = {}; await post({ ping: true });
+  const kinds = [[C, V.CAR_BTN.length], [S['h:p1']?.card || Object.entries(S).find(([k]) => k[0] === 'h')[1].card, V.HOME_BTN.length]];
+  ok(kinds.every(([c, k]) => [...Array(k).keys(), 'm'].every((n) => row(n, c)?.p.length && String(row(n, c).chat) === CHAT)), 'ҳар карточканинг ҳар тугмаси олдиндан тайёрланди');
+  let diff = [], big = 0; for (const [c, k] of kinds) for (let n = 0; n < k; n++) { const R = row(n, c); big = Math.max(big, JSON.stringify(R).length); for (let i = 0; i < R.p.length; i++) { if (R.p[i].x) continue; await press(`gp:v:${n}:${i}`, c); const e = last((x) => /^editMessage(Media|Caption)$/.test(x.m)); if ((e.media?.caption || e.caption) !== R.p[i].c || JSON.stringify(e.reply_markup) !== JSON.stringify(R.p[i].kb)) diff.push([c, n, i]); } }
+  ok(!diff.length, 'тайёр саҳифа ва тўлиқ йўл бир хил: матни ҳам, тугмалари ҳам ' + JSON.stringify(diff)); for (const [c] of kinds) await press('gp:v:m:0', c);
+  // Telegram нусхаси йўқ файл олдиндан эганинг чатига бориб, дарров ўчади
+  DB.rp_docs.push(doc('documents', 'wm', { link: 'v:v1', kind: 'Лицензия', asset: 'wm', name: 'Лицензия_88.pdf', ts: 9e15, date: T })); files.set('u1/wm', new Uint8Array(8)); DB.rp_config = DB.rp_config.filter((r) => r.key !== 'gfi:wm'); await post({ ping: true }); ok(row(9).p[0].x === 1, 'нусхаси йўқ файл аввалги йўлда очилади');
+  fail.sendDocument = (b) => ({ ok: true, result: { message_id: 991, document: { file_id: 'WF' } } }); let r = await cron({ warm: 50 }); ok(r.j.left === 0 && calls.filter((x) => /^send/.test(x.m)).every((x) => String(x.chat_id) === OWNER && x.disable_notification) && calls.some((x) => x.m === 'deleteMessage' && x.message_id === 991 && String(x.chat_id) === OWNER), 'нусха олиш: фақат эганинг чатида, овозсиз, дарров ўчади'); fail = {};
+  await cron(); ok(row(9).p[0].f?.fid === 'WF' && row(9).p[0].f.t === 'document', 'кейин у ҳам тайёр туради'); r = await cron({ warm: 50 }); ok(!r.j.ok && !calls.some((x) => /^send/.test(x.m)), 'иккинчи марта юборилмайди');
+  await post({ ping: true }); const w0 = JSON.stringify(DB.rp_config.filter((x) => /^grw/.test(x.key))); await post({ ping: true }); ok(JSON.stringify(DB.rp_config.filter((x) => /^grw/.test(x.key))) === w0, 'ўзгармаган саҳифа қайта ёзилмайди');
+  // орада харажат қўшилди: очиқ турган саҳифа ўзи тўғриланади, бошқасига ўтиб кетган бўлса тегилмайди
+  const o = doc('ops', 'ow', { kind: 'out', type: 'Мойка', vehicle: 'v1', amount: 77000, date: T }); DB.rp_docs.push(o); const grv = (v) => { DB.rp_config = DB.rp_config.filter((x) => x.key !== 'grv:' + C); DB.rp_config.push({ key: 'grv:' + C, value: JSON.stringify({ at: Date.now(), v }) }); };
+  grv('5:0'); await post({ after: { mid: C, n: '5', i: 0 } }); ok(calls.some((x) => x.m === 'editMessageMedia' && /77 000/.test(x.media.caption)) && /77 000/.test(row(5).p[0].c), 'янги харажат очиқ саҳифада ўзи чиқади');
+  await post({ after: { mid: C, n: '5', i: 0 } }); ok(!calls.some((x) => /^edit/.test(x.m)), 'ўзгармаган бўлса, қайта ёзилмайди');
+  o.data.amount = 78000; grv('4:0'); await post({ after: { mid: C, n: '5', i: 0 } }); ok(!calls.some((x) => /^edit/.test(x.m)) && /78 000/.test(row(5).p[0].c), 'одам бошқа тугмага ўтган бўлса, экрани алмашмайди');
+  DB.rp_docs = DB.rp_docs.filter((x) => !['ow', 'wm'].includes(x.id)); DB.rp_config = DB.rp_config.filter((x) => x.key !== 'grv:' + C); await post({ ping: true }); ok(money() === m5 && big < 60000, 'ҳисобга тегилмади'); }
 
 // 5d) бирданига 100 та хабар: биттаси ҳам йўқолмайди, охирида битта ҳисобот
 { const at = { is_topic_message: true, message_thread_id: S['c:v1'].th }, D1 = D().length, N = () => DB.rp_docs.filter((r) => r.coll === 'gnotes' && !r.data.void).length, n1 = N(), m4 = money(), real = Date.now; let skew = 0; OCR = 'nomalum matn'; fail = {}; const rep = () => calls.filter((c) => c.m === 'sendMessage' && String(c.chat_id) === STAFF && /та хабар келди/.test(c.text));

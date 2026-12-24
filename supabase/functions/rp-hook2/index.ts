@@ -11,6 +11,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { docType } from "../_shared/doctype.js";
 import { pdfText } from "../_shared/pdf.js";
+import { fastPress, PRESS, rowKey } from "../_shared/card.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
@@ -827,6 +828,22 @@ async function groupTry(raw: string, secret: string): Promise<boolean | null> {
   }
   return null;
 }
+// Карточка тугмаси: тайёр саҳифа битта сўров билан олиниб, дарров кўрсатилади. rp-group орқа фонда янгилигини текширади. false = аввалги йўл
+async function fastCard(cq: Doc, got: string): Promise<boolean> {
+  const mid = cq.message?.message_id, [, n, i] = String(cq.data).match(PRESS)!, K = ["webhook_secret", "grv:" + mid, rowKey(mid, n)];
+  try {
+    const [C, who] = await Promise.all([admin.from("rp_config").select("key,value").in("key", K), admin.from("rp_allowed").select("tg_id,role,can_approve").eq("tg_id", String(cq.from?.id)).maybeSingle(), token()]);
+    const v = (k: string) => (C.data || []).find((r: Doc) => r.key === k)?.value || "", js = (k: string) => { try { return JSON.parse(v(k)); } catch { return null; } };
+    if (!got || got !== v(K[0]) || !who.data || !(who.data.role === "owner" || who.data.can_approve)) return false;
+    const ok = await fastPress(cq, js(K[1]), js(K[2]), tgRaw, async (key: string, x: Doc) => { await admin.from("rp_config").upsert({ key, value: JSON.stringify(x) }); }, async (key: string) => { await admin.from("rp_config").delete().eq("key", key); });
+    if (!ok) return false;
+    const p = fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": got }, body: JSON.stringify({ after: { mid, n, i: +i } }) }).then((r) => r.body?.cancel()).catch(() => {});
+    // deno-lint-ignore no-explicit-any
+    (globalThis as any).EdgeRuntime?.waitUntil?.(p);
+    await tgRaw("answerCallbackQuery", { callback_query_id: cq.id });
+    return true;
+  } catch (e) { console.error("fastCard", errText(e)); return false; }
+}
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let raw = "", secret = "";
@@ -855,11 +872,12 @@ async function handle(req: Request): Promise<Response> {
       if (b.job === "rentsend") return Response.json(await rentSend(req, String(b.id || ""), String(b.asset || "")), { headers: CORS });
       return Response.json({ error: "job" }, { status: 400, headers: CORS });
     }
-    secret = await cfg("webhook_secret");
-    if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return new Response("forbidden", { status: 403 });
     raw = await req.text();
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
+    if (PRESS.test(String(upd?.callback_query?.data || "")) && await fastCard(upd.callback_query, req.headers.get("x-telegram-bot-api-secret-token") || "")) return new Response("ok"); // калит ичида текширилади
+    secret = await cfg("webhook_secret");
+    if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return new Response("forbidden", { status: 403 });
     // Гуруҳ карточкасидаги тугма: бошқа ҳеч нарса текширилмасдан rp-group га берилади, тез очилсин
     if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
     const inGroup = !!upd.message?.chat?.type && upd.message.chat.type !== "private", back = !!req.headers.get("x-group-done"); // back: файлни rp-group ўқиб, шу ерга қайтарган

@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
 const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
 let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
-  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf|card)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
   .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
   .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
@@ -72,6 +72,13 @@ const back = `CATEGORY / TOIFA\nDATE OF ISSUE PER CATEGORY\n9 B 10.01.2020\nISSU
   group = []; await call(press(STAFF, 'gp:v:0:0')); ok(group.length === 1 && /gp:v/.test(group[0]) && !forwarded, 'rp-group: тугма унга берилади');
   group = []; await call(press(OWNER, 'rc:ok:x')); await new Promise((r) => setTimeout(r)); ok(group.join() === '{"ping":true}' && forwarded === 1, 'rp-group: чек тасдиқлангач хабар берилади, тасдиқ аввалгидек ботда');
   { const o = OCR; OCR = ''; group = []; await call(gphoto(STAFF), { 'x-group-done': '1' }); ok(!group.length && forwarded === 1, 'rp-group қайтарган файл унга қайта берилмайди, аввалги йўлда ўқилади'); OCR = o; }
+  { // тайёр саҳифа: rp-group ни кутмасдан дарров очилади
+    const kb = { inline_keyboard: [] }, tap = (d, from = STAFF, chat = GRP) => { group = []; return call({ callback_query: { id: '9', from: { id: +from }, data: d, message: { message_id: 29, caption: 'БОШИ', chat: { id: chat, type: 'supergroup' } } } }); }, row = (n, p) => T.rp_config.push({ key: 'grw:29:' + n, value: JSON.stringify({ chat: GRP, ph: 'PH', p }) }), grv = () => JSON.parse(T.rp_config.find((r) => r.key === 'grv:29')?.value || 'null');
+    row('0', [{ c: 'олди', kb, f: { t: 'photo', fid: 'F1' } }, { c: 'орқаси', kb, f: { t: 'document', fid: 'F2' } }]); row('5', [{ c: 'харажат', kb }]); row('9', [{ x: 1 }]); row('m', [{ c: 'боши', kb }]); gAns = () => Response.json({ handled: true });
+    let g = await tap('gp:v:0:0'); ok(g[0].m === 'editMessageMedia' && g[0].media.media === 'F1' && g[1].m === 'answerCallbackQuery' && g.length === 2 && group.join() === '{"after":{"mid":29,"n":"0","i":0}}' && grv().v === '0:0' && grv().b.caption === 'БОШИ', 'тайёр саҳифа дарров очилди, текшируви орқа фонда');
+    g = await tap('gp:v:0:1'); ok(g[0].media.media === 'F2' && g[0].media.type === 'document' && grv().v === '0:1' && grv().b.caption === 'БОШИ', 'иккинчи бети ҳам'); g = await tap('gp:v:5:0'); ok(g[0].media.media === 'PH' && grv().m === false, 'расмсиз бўлимда машина расми'); g = await tap('gp:v:m:0'); ok(g[0].media.caption === 'боши' && !grv(), '«Орқага»');
+    for (const [d, f, c, t] of [['gp:v:9:0', STAFF, GRP, 'тайёр бўлмагани'], ['gp:v:3:0', STAFF, GRP, 'сақланмагани'], ['gp:v:0:0', '7777', GRP, 'бегона одам'], ['gp:v:0:0', STAFF, -5, 'бошқа гуруҳ']]) { g = await tap(d, f, c); ok(!g.length && group.length === 1 && /callback_query/.test(group[0]), t + ': аввалги йўлга ўтади'); }
+    g = await call(press(STAFF, 'gp:v:0:0'), { 'x-telegram-bot-api-secret-token': 'XX' }); ok(!g.length, 'калит нотўғри бўлса, ҳеч нарса очилмайди'); T.rp_config = T.rp_config.filter((r) => !/^gr/.test(r.key)); }
   gAns = () => { throw new Error('down'); }; await call(press(OWNER, 'rc:ok:x')); ok(forwarded === 1, 'rp-group ишламаса ҳам чек боти ишлайверади');
   gAns = () => new Response('Not found', { status: 404 }); g = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } }); ok(!g.length && !forwarded, 'rp-group ҳали ўрнатилмаган бўлса, аввалгидек жим');
   { const fresh = { message: { message_id: 2, date: Math.floor(Date.now() / 1000), from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } }, st = async (u) => { group = []; forwarded = 0; return (await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(u) }))).status; };
@@ -215,7 +222,7 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
 
 // 7) Олдин ташланган техпаспортлардан (rp-hook): VIN, двигател; хато VIN рухсатсиз алмашмайди
 {
-  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN);
+  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf|card)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN);
   fs.writeFileSync(path.join(tmp, 'hook.ts'), hsrc);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'hook.ts')]);
   const prev = handler;
