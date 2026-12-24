@@ -93,12 +93,20 @@ export function homeMain(D, t, T) {
   return clip(rows.length ? [...L, ""] : L, rows);
 }
 
-// ---- олтита тугма ----
-export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "🧾 Харажатлар"];
-export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "🧾 Харажатлар"];
-export const kbMain = (kind) => { const B = (kind === "car" ? CAR_BTN : HOME_BTN).map((text, i) => ({ text, callback_data: `gp:v:${i}:0` })); return { inline_keyboard: [B.slice(0, 2), B.slice(2, 4), B.slice(4, 6)] }; };
+// ---- тугмалар ----
+export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "🧾 Харажатлар", "📎 Бошқа ҳужжатлар"];
+export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "🧾 Харажатлар", "📎 Бошқа ҳужжатлар"];
+export const kbMain = (kind) => { const B = (kind === "car" ? CAR_BTN : HOME_BTN).map((text, i) => ({ text, callback_data: `gp:v:${i}:0` })); return { inline_keyboard: [B.slice(0, 2), B.slice(2, 4), B.slice(4, 6), B.slice(6)] }; };
 export const kbView = (n, i, files) => ({ inline_keyboard: [...(files > 1 ? [[{ text: "‹", callback_data: `gp:v:${n}:${(i + files - 1) % files}` }, { text: `${i + 1} / ${files}`, callback_data: "gp:no" }, { text: "›", callback_data: `gp:v:${n}:${(i + 1) % files}` }]] : []), [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] });
 const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes(d.link) && d.asset && re.test(String(d.kind || ""))).sort((a, b) => (+b.ts || 0) - (+a.ts || 0));
+// Бошқа тугмада чиқмайдиган ҳамма файл. Паспорт ва гувоҳнома гуруҳда кўрсатилмайди.
+const OTHER_CAR = /^(?!Техпаспорт|Лицензия|Суғурта|ОСАГО|Ишончнома|Шартнома|Паспорт|Гувоҳнома)/, OTHER_HOME = /^(?!Кадастр|Шартнома|Паспорт|Гувоҳнома)/;
+const other = (head, files) => ({ files, text: clip([`<b>${head}</b>`, ""], files.length ? [`${files.length} та файл`] : [NOFILE]) });
+// Ҳар тугмага керакли бўлимлар: ҳамма маълумот юкланмайди (vehicles ва properties доим керак)
+export const NEED = {
+  car: [["documents"], ["documents"], ["rentals", "drivers"], ["rentals", "drivers", "documents"], ["ops", "rentals", "drivers"], ["ops", "rentals"], ["documents"]],
+  home: [["documents"], ["documents", "contracts"], ["contracts", "ops", "settings"], ["ops"], ["ops", "contracts"], ["ops"], ["documents"]],
+};
 const NOFILE = "Расми ҳали йўқ. Шу мавзуга ташласангиз, ўз жойига тушади.";
 const payRow = (D, o) => `${dm(o.date)} · <b>${num(o.amount)} сўм</b> · ${esc(drvName(D, D.rentals?.[o.rental] || { driver: o.driver }))}`;
 const outRow = (o) => `${dm(o.date)} · <b>${num(o.amount)} сўм</b> · ${esc(o.type || "Бошқа")}${o.note ? ", " + esc(String(o.note).replace(/\s+/g, " ").slice(0, 60)) : ""}`;
@@ -117,6 +125,7 @@ export function carView(D, id, n, T) {
     return { files, text: clip([`<b>${h("📝 Шартнома")}</b>`, ""], r ? [`Ҳайдовчи: <b>${esc(drvName(D, r))}</b>`, `Муддати: ${dmy(r.from)} дан ${ropen(r, T) ? "давом этмоқда" : dmy(r.end || r.to) + " гача"}`, ...(+r.daily > 0 ? [`Кунлик тўлов: <b>${num(rdaily(r, T))} сўм</b>`] : []), ...(+r.depositUsd > 0 ? [`Залог: <b>${usd(r.depositUsd)}</b>`] : []), ...(files.length ? [] : ["", NOFILE])] : ["Шартнома ҳали йўқ."]) };
   }
   if (n === 4) return { files: [], text: money(`<b>${h("💵 Тўловлар")}</b>`, "Тўлов", ops.filter((o) => o.kind === "in" && o.type !== "Депозит"), (o) => payRow(D, o), T) };
+  if (n === 6) return other(h("📎 Бошқа ҳужжатлар"), docs(D, [L], OTHER_CAR));
   return { files: [], text: money(`<b>${h("🧾 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out"), outRow, T) };
 }
 // Иловадаги UTILS, rp-bot даги UTIL ва UTIL_F билан бир хил
@@ -144,6 +153,7 @@ export function homeView(D, t, n, T) {
     const X = ops.filter((o) => o.kind === "in" && o.type !== "Депозит" && (ids.has(o.contract) || t.rooms.includes(o.property))).sort(newest);
     return { files: [], text: clip([`<b>${h("💵 Тўловлар")}</b>`, ""], X.length ? X.map((o) => { const c = C.find((c) => c.id === o.contract); return `${dm(o.date)} · <b>${+o.usd > 0 ? usd(o.usd) : num(o.amount) + " сўм"}</b> · ${c ? room(c.property) + esc(c.tenant || "") : esc(o.note || "")}`; }) : ["Тўлов ҳали йўқ."], 10) };
   }
+  if (n === 6) return other(h("📎 Бошқа ҳужжатлар"), docs(D, pl, OTHER_HOME));
   return { files: [], text: money(`<b>${h("🧾 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out" && o.type !== "Коммунал" && t.rooms.includes(o.property)), outRow, T) };
 }
 

@@ -828,15 +828,17 @@ async function handle(req: Request): Promise<Response> {
     raw = await req.text();
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
+    // Гуруҳ карточкасидаги тугма: бошқа ҳеч нарса текширилмасдан rp-group га берилади, тез очилсин
+    if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
+    const inGroup = !!upd.message?.chat?.type && upd.message.chat.type !== "private", back = !!req.headers.get("x-group-done"); // back: файлни rp-group ўқиб, шу ерга қайтарган
+    if (inGroup && !back && await groupTry(raw, secret)) return new Response("ok");
     await qWho(upd.message?.from || upd.callback_query?.from);
-    if (upd.message?.photo || upd.message?.document || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
+    if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^ex:(ok|iv|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^who:(d|c|k):/.test(String(upd.callback_query.data || ""))) { await whoAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
-    if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
-    if (m?.chat?.type && m.chat.type !== "private" && await groupTry(raw, secret)) return new Response("ok");
     if (await qGate(m)) return new Response("ok");
     if (m?.text && m.chat?.type === "private" && /^\/?(ҳисоблагич|хисоблагич|hisoblagich|счетчик|счётчик)$/i.test(String(m.text).trim())) {
       await tg("sendMessage", { chat_id: m.chat.id, text: "📷 Ҳисоблагич (свет, газ, сув) расмини олинг ва изоҳга «ҳисоблагич» ёки «свет» / «газ» / «сув» деб ёзиб юборинг. Рақамлар аниқ кўринсин." });

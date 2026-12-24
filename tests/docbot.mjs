@@ -51,7 +51,7 @@ globalThis.fetch = async (url, o = {}) => {
   return new Response('{}');
 };
 await import(pathToFileURL(path.join(tmp, 'bot.js')).href);
-const call = async (upd) => { sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(upd) })); return sent; };
+const call = async (upd, h = {}) => { sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S', ...h }, body: JSON.stringify(upd) })); return sent; };
 const photo = (from, caption) => ({ message: { message_id: 1, from: { id: +from }, chat: { id: +from, type: 'private' }, photo: [{ file_id: 'F1', file_size: 1000 }], ...(caption ? { caption } : {}) } });
 const GRP = -500;
 const gphoto = (from, thread, caption) => ({ message: { message_id: 3, from: { id: +from }, chat: { id: GRP, type: 'supergroup', is_forum: true }, ...(thread ? { is_topic_message: true, message_thread_id: thread } : {}), photo: [{ file_id: 'G1', file_size: 1000 }], ...(caption ? { caption } : {}) } });
@@ -71,6 +71,7 @@ const back = `CATEGORY / TOIFA\nDATE OF ISSUE PER CATEGORY\n9 B 10.01.2020\nISSU
   gAns = () => Response.json({ handled: true }); let g = await call(gphoto(STAFF)); ok(group.length >= 1 && !g.length && !forwarded, 'rp-group: гуруҳ хабарини у ҳал қилса, бошқаси ишламайди');
   group = []; await call(press(STAFF, 'gp:v:0:0')); ok(group.length === 1 && /gp:v/.test(group[0]) && !forwarded, 'rp-group: тугма унга берилади');
   group = []; await call(press(OWNER, 'rc:ok:x')); await new Promise((r) => setTimeout(r)); ok(group.join() === '{"ping":true}' && forwarded === 1, 'rp-group: чек тасдиқлангач хабар берилади, тасдиқ аввалгидек ботда');
+  { const o = OCR; OCR = ''; group = []; await call(gphoto(STAFF), { 'x-group-done': '1' }); ok(!group.length && forwarded === 1, 'rp-group қайтарган файл унга қайта берилмайди, аввалги йўлда ўқилади'); OCR = o; }
   gAns = () => { throw new Error('down'); }; await call(press(OWNER, 'rc:ok:x')); ok(forwarded === 1, 'rp-group ишламаса ҳам чек боти ишлайверади');
   gAns = () => new Response('Not found', { status: 404 }); g = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: GRP, type: 'supergroup' }, text: 'salom' } }); ok(!g.length && !forwarded, 'rp-group ҳали ўрнатилмаган бўлса, аввалгидек жим');
   gAns = () => Response.json({ handled: false });

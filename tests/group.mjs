@@ -21,7 +21,7 @@ const DB = {
     doc('investors', 'i1', { name: 'Синов Инвестор' }), doc('fines', 'f1', { vehicle: 'v1', amount: 340000, date: day(-2), driverName: 'Синов Ҳайдовчи' }),
     doc('documents', 't1', { link: 'v:v1', kind: 'Техпаспорт', asset: 'as1', ts: 2, name: 'a.jpg', date: day(-9) }), doc('documents', 't2', { link: 'v:v1', kind: 'Техпаспорт (орқа)', asset: 'as2', ts: 1, name: 'b.jpg' }), doc('documents', 'ps', { link: 'd:d1', kind: 'Паспорт', asset: 'as3', ts: 3, name: 'c.jpg' })],
 };
-const files = new Set(['u1/as1', 'u1/as2', 'u1/as3']);
+const files = new Map(['u1/as1', 'u1/as2', 'u1/as3'].map((k) => [k, new Uint8Array(8)]));
 let maxRows = 1000;
 function q(t) {
   const f = []; let mode = 'select', v, lim = 0, rng = null, ord = [], cnt = false, ret = false;
@@ -40,16 +40,17 @@ function q(t) {
     maybeSingle() { const r = run(); return Promise.resolve({ data: r.data?.[0] || null, error: null }); }, then(a, z) { return Promise.resolve().then(run).then(a, z); } };
   return b;
 }
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), auth: { admin: { listUsers: async () => ({ data: { users: [{ id: UID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } }, storage: { from: () => ({ upload: async (p) => { files.add(p); return { error: null }; }, download: async (p) => ({ data: files.has(p) ? new Blob([new Uint8Array(8)], { type: 'image/jpeg' }) : null }), createSignedUrl: async (p) => ({ data: files.has(p) ? { signedUrl: 'https://signed/' + p } : null }) }) } }) };
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), auth: { admin: { listUsers: async () => ({ data: { users: [{ id: UID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } }, storage: { from: () => ({ upload: async (p, b) => { files.set(p, b); return { error: null }; }, download: async (p) => ({ data: files.has(p) ? new Blob([files.get(p)], { type: 'image/jpeg' }) : null }), createSignedUrl: async (p) => ({ data: files.has(p) ? { signedUrl: 'https://signed/' + p } : null }) }) } }) };
 let handler; globalThis.Deno = { env: { get: (k) => k === 'SUPABASE_URL' ? 'https://db' : '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ----
-let calls = [], mid = 100, thr = 10, forum = false, rights = false, fail = {}, OCR = '', size = 50, waits = [];
+let calls = [], mid = 100, thr = 10, forum = false, rights = false, fail = {}, OCR = '', size = 50, waits = [], fill = 1, hookSaves = '';
 globalThis.EdgeRuntime = { waitUntil: (p) => waits.push(p) };
 const threads = new Set(), msgs = new Map(), tgMethods = (m) => calls.filter((c) => c.m === m);
 globalThis.fetch = async (url, o = {}) => {
   url = String(url); if (url.includes('ocr.space')) { calls.push({ m: 'OCR' }); return Response.json({ ParsedResults: [{ ParsedText: OCR }] }); }
-  if (url.includes('/file/bot')) return new Response(new Uint8Array(size));
+  if (url.includes('/file/bot')) return new Response(new Uint8Array(size).fill(fill));
+  if (url.endsWith('/functions/v1/rp-hook2')) { const m = JSON.parse(o.body).message; calls.push({ m: 'HOOK2', skip: o.headers['x-group-done'], msg: m }); if (hookSaves) { DB.rp_docs.push(doc('documents', 'hk' + size, { link: hookSaves, kind: 'Паспорт', asset: 'hk' + size, name: `Паспорт_${size}.jpg` })); files.set('u1/hk' + size, new Uint8Array(size).fill(fill)); } return new Response('ok'); }
   const m = url.split('/').pop(), b = o.body instanceof FormData ? Object.fromEntries(o.body) : JSON.parse(o.body || '{}'); calls.push({ m, ...b });
   if (fail[m]) { const r = fail[m](b); if (r) return Response.json(r); }
   const good = (result) => Response.json({ ok: true, result });
@@ -99,7 +100,7 @@ const g = grp(), S = g.topics, cardOf = (k) => all.find((c) => c.message_thread_
 ok(cc.m === 'sendPhoto' && cc.photo.endsWith('cars/01A111AA.jpg') && /Ижарада/.test(cc.caption) && /Синов Инвестор/.test(cc.caption) && /Синов Ҳайдовчи/.test(cc.caption) && /400 000 сўм/.test(cc.caption), 'машина карточкаси: расм, ҳолат, инвестор, ҳайдовчи, ижара');
 ok(/Ижара қарзи: <b>800 000 сўм<\/b>, 2 кунлик/.test(cc.caption), 'қарз: 5 кун × 400 000 − 1 200 000 = 800 000 (депозит қўшилмаган)');
 ok(/170 000 сўм \(50%\)/.test(cc.caption) && /200 км/.test(cc.caption) && /Суғурта/.test(cc.caption), 'карточкада жарима, мой ва суғурта муддати');
-ok(cc.reply_markup.inline_keyboard.flat().map((b) => b.text.slice(3).trim()).join() === 'Техпаспорт,Суғурта,Ҳайдовчилар,Шартномалар,Тўловлар,Харажатлар', 'машинада олтита тугма');
+ok(cc.reply_markup.inline_keyboard.flat().map((b) => b.text.slice(3).trim()).join() === 'Техпаспорт,Суғурта,Ҳайдовчилар,Шартномалар,Тўловлар,Харажатлар,Бошқа ҳужжатлар', 'машинада еттита тугма');
 ok(/1 та хона ижарада, 1 та бўш/.test(hc.caption) && /\$150/.test(hc.caption) && !/сўм/.test(hc.caption), 'уй карточкаси долларда, хоналари билан');
 const nc = cardOf('now'); ok(/Ижарада <b>1<\/b> · Бўш <b>1<\/b>/.test(nc.text) && /Бугун тушди: <b>0 сўм<\/b>, 0 та/.test(nc.text) && /Тасдиқ кутаётган чек: <b>1 та/.test(nc.text), '«Бугунги ҳолат»: депозит тушумга қўшилмаган');
 ok(DB.rp_config.find((r) => r.key === `topic:${CHAT}:${S['c:v1'].th}`)?.value === 'v1', 'мавзуга ташланган ҳужжат шу машинага боғланади');
@@ -150,19 +151,39 @@ await press('gp:v:3:0', S['h:p1'].card); ok(/Свет: <b>|Свет: тўлан�
 const m0 = money(), rc0 = DB.rp_receipts.length, old = Math.floor(Date.now() / 1000) - 40 * 86400, D = () => DB.rp_docs.filter((r) => r.coll === 'documents'), ph = (x) => ({ photo: [{ file_id: 'A', file_size: 1 }], ...x });
 size = 51; let r = await msg(ph({ caption: '111 суғурта', forward_origin: { date: old } })); let d = D().at(-1).data;
 ok(r.j.handled && d.link === 'v:v1' && d.kind === 'Суғурта' && d.arch && d.date === new Date(old * 1000 + 5 * 3600e3).toISOString().slice(0, 10) && calls.some((c) => c.m === 'setMessageReaction'), 'эски полис машинасига ўз санаси билан сақланди');
-await cron(); ok(calls.some((c) => c.m === 'copyMessage' && c.message_thread_id === S['c:v1'].th), 'файл машинасининг мавзусига ҳам кўчди');
+ok(!calls.some((c) => /copyMessage|deleteMessage/.test(c.m)), 'мавзудан ташқаридаги хабар жойида қолади, нусхаси мавзуни тўлдирмайди');
 let nD = D().length; await msg(ph({ caption: '111 суғурта', forward_origin: { date: old } })); ok(D().length === nD, 'такрор файл иккинчи марта сақланмайди');
 size = 52; OCR = 'Muvaffaqiyatli\n350 000 so\'m\nPayme'; await msg(ph({ forward_date: old })); ok(D().length === nD && DB.rp_config.some((r) => r.key.startsWith('gra:')), 'эгаси ноаниқ эски чек ҳеч қаерга ёзилмади, сўралади');
-await cron(); const ask = tgMethods('sendPhoto').find((c) => /қайси машина/.test(c.caption)), btn = ask?.reply_markup.inline_keyboard.flat().find((b) => b.text === 'Глинки'); ok(ask?.message_thread_id === S.unk.th && btn, '«Аниқланмаган»да машина ва уй тугмалари чиқди');
-await press(btn.callback_data, mid); d = D().at(-1).data; ok(d.link === 'p:p1' && d.kind === 'Чек' && !DB.rp_config.some((r) => r.key.startsWith('gra:')), 'тугма босилгач уйига «Чек» бўлиб сақланди'); await press(btn.callback_data, mid); ok(D().at(-1).data === d || D().filter((x) => x.data.link === 'p:p1').length === 1, 'иккинчи босиш такрор ёзмайди');
+const askId = [...msgs].find(([, c]) => /қайси машина/.test(c.caption || ''))?.[0], ask = msgs.get(askId), btn = ask?.reply_markup.inline_keyboard.flat().find((b) => b.text === 'Глинки'); ok(ask?.message_thread_id === S.unk.th && btn, '«Аниқланмаган»да машина ва уй тугмалари чиқди');
+await press(btn.callback_data, askId); d = D().at(-1).data; ok(d.link === 'p:p1' && d.kind === 'Чек' && !DB.rp_config.some((r) => r.key.startsWith('gra:')), 'тугма босилгач уйига «Чек» бўлиб сақланди'); ok(calls.some((c) => c.m === 'deleteMessage' && c.message_id === askId), 'жавоб берилган савол олинди'); await press(btn.callback_data, askId); ok(D().at(-1).data === d || D().filter((x) => x.data.link === 'p:p1').length === 1, 'иккинчи босиш такрор ёзмайди');
 size = 53; OCR = 'TEXNIK PASPORT 01 B 222 BB'; await msg(ph({ forward_date: old })); d = D().at(-1).data; ok(d.link === 'v:v2' && d.kind === 'Техпаспорт', 'изоҳсиз техпаспорт расмдаги рақам бўйича топилди');
-size = 54; OCR = 'HAYDOVCHILIK GUVOHNOMASI'; nD = D().length; r = await msg(ph({ forward_date: old })); ok(r.j.handled === false && D().length === nD, 'ҳайдовчи гувоҳномаси аввалги йўлга (ҳайдовчи карточкасига) берилади');
+size = 54; OCR = 'HAYDOVCHILIK GUVOHNOMASI'; nD = D().length; r = await msg(ph({ forward_date: old })); ok(r.j.handled && calls.some((c) => c.m === 'HOOK2' && c.skip === '1') && D().length === nD, 'ҳайдовчи гувоҳномаси аввалги йўлга (ҳайдовчи карточкасига) берилади');
 size = 55; OCR = ''; await msg(ph({ caption: 'Глинки кадастр', media_group_id: 'M1', forward_date: old })); size = 56; await msg(ph({ media_group_id: 'M1', forward_date: old })); ok(D().slice(-2).every((x) => x.data.link === 'p:p1') && D().at(-2).data.kind === 'Кадастр', 'альбомнинг изоҳсиз расми ҳам ўша уйга');
 ok(money() === m0 && DB.rp_receipts.length === rc0, 'архивга ташлаш пул, жарима ва чекларга тегмади');
 r = await msg(ph({ caption: '111 chek' })); ok(r.j.handled && calls.length === 1 && calls[0].chat_id == STAFF && /ҳисобга ёзилмади/.test(calls[0].text), 'янги чек гуруҳга ташланса, ботга ташлаш кераклиги айтилади');
-r = await msg(ph({ caption: '111 суғурта' })); ok(r.j.handled === false, 'янги ҳужжат аввалги йўлда ўқилади');
-size = 57; await msg(ph({ is_topic_message: true, message_thread_id: S['h:p1'].th, caption: 'расм' })); await cron(); ok(calls.some((c) => c.m === 'editMessageMedia' && c.message_id === S['h:p1'].card && /signed/.test(c.media.media)), 'уйга ташланган расм карточканинг расми бўлди');
+r = await msg(ph({ caption: '111 суғурта' })); ok(r.j.handled && calls.some((c) => c.m === 'HOOK2' && c.msg.caption === '111 суғурта'), 'янги ҳужжат аввалги йўлда ўқилади');
+size = 57; await msg(ph({ is_topic_message: true, message_thread_id: S['h:p1'].th, caption: 'расм' })); ok(calls.some((c) => c.m === 'editMessageMedia' && c.message_id === S['h:p1'].card && /signed/.test(c.media.media)), 'уйга ташланган расм карточканинг расми бўлди');
 await msg(ph({}), DRIVER); ok(!calls.length, 'ходим бўлмаган одамнинг файли олинмайди');
+
+// 5а) Мавзуга ташланган файл: сақлангандан кейин хабари олинади, «Бошқа ҳужжатлар»да туради, тугмани тўсмайди
+{ const inC = (x, from) => msg(ph({ is_topic_message: true, message_thread_id: S['c:v1'].th, forward_date: old, ...x }), from), del = (id) => calls.some((c) => c.m === 'deleteMessage' && c.message_id === id); OCR = 'nomalum matn'; fail = {};
+  size = 201; await inC({ message_id: 7001 }); let d = D().at(-1).data; ok(d.link === 'v:v1' && d.kind === 'Ҳужжат' && del(7001), 'мавзудаги файл сақланди, хабари олинди');
+  nD = D().length; await inC({ message_id: 7002 }); ok(D().length === nD && del(7002), 'айнан ўша файл: қайта ёзилмайди, хабари олинади');
+  fill = 2; await inC({ message_id: 7003 }); ok(D().length === nD + 1 && del(7003), 'ҳажми бир хил, лекин бошқа файл: алоҳида сақланади'); fill = 1;
+  await press('gp:v:6:0', C); let e = last((c) => c.m === 'editMessageMedia'); ok(e && /Бошқа ҳужжатлар/.test(e.media.caption) && /Ҳужжат, /.test(e.media.caption) && !calls.some((c) => c.m === 'upload'), 'тури ноаниқ файл «Бошқа ҳужжатлар»да очилди'); ok(e.media.media === 'A', 'Telegram\'даги нусхаси билан дарров очилади');
+  await press('gp:v:0:0', C); await press('gp:v:0:0', C); ok(last((c) => c.m === 'editMessageMedia').media.media === 'PX', 'иккинчи очишда расм қайта юкланмайди');
+  { const M = msgs.get(C); await press('gp:v:m:0', C); await post({ callback_query: { id: 'q', from: { id: +STAFF }, data: 'gp:v:2:0', message: { message_id: C, chat: { id: +CHAT }, caption: 'БОШИ', caption_entities: [{ type: 'bold', offset: 0, length: 4 }] } } }); const lim = maxRows; await press('gp:v:m:0', C); ok(calls.some((c) => c.caption === 'БОШИ' && c.caption_entities?.length === 1 && c.reply_markup) && !get('grv:' + C), '«Орқага»: карточка боши ҳисобсиз, дарров қайтади'); }
+  size = 202; hookSaves = 'd:d1'; OCR = 'HAYDOVCHILIK GUVOHNOMASI'; await inC({ message_id: 7004 }); ok(del(7004), 'паспорт ҳайдовчисига тушгач, расми мавзуда қолмайди');
+  size = 203; hookSaves = ''; await inC({ message_id: 7005 }); ok(!del(7005), 'сақлангани тасдиқланмаса, хабар ўчирилмайди');
+  size = 204; OCR = ''; fail.deleteMessage = () => ({ ok: false, error_code: 400, description: "Bad Request: message can't be deleted" }); await inC({ message_id: 7006 }); ok(calls.filter((c) => c.chat_id === OWNER && /Удаление сообщений/.test(c.text || '')).length === 1 && D().at(-1).data.name.includes('_204.'), 'ўчириш ҳуқуқи йўқ бўлса, файл сақланади ва эгага айтилади'); size = 205; await inC({ message_id: 7007 }); ok(!calls.some((c) => c.chat_id === OWNER), 'бу бир марта айтилади'); fail = {};
+  await msg({ is_topic_message: true, message_thread_id: S['c:v1'].th, message_id: 7008, text: 'салом' }); ok(!calls.length, 'оддий ёзишмага тегилмайди');
+  await inC({ message_id: 7009, forward_date: undefined, caption: '-500 000 мой' }); ok(!del(7009), 'ҳисобга ёзилмаган чек ўчирилмайди');
+  // навбат: узилиб қолган файлни кейинги айланиш давом эттиради, жавоб эса ўқишни кутмайди
+  DB.rp_config.push({ key: 'grp:flock', value: Date.now() + '-x' }); size = 206; await inC({ message_id: 7010 }); ok(DB.rp_config.some((r) => r.key === 'grf:000000007010') && !del(7010), 'навбат банд бўлса, файл йўқолмайди'); DB.rp_config = DB.rp_config.filter((r) => r.key !== 'grp:flock'); await cron(); ok(del(7010) && !DB.rp_config.some((r) => /^grf:/.test(r.key)), 'кейинги айланиш навбатни тугатади');
+  ok(money() === m0, 'ҳисобга тегилмади'); }
+{ const F = Object.fromEntries(['contracts', 'ops', 'properties', 'rentals', 'drivers', 'vehicles', 'fines', 'settings', 'permits', 'tasks', 'documents', 'investors', 'payouts', 'pending'].map((c) => [c, Object.fromEntries(DB.rp_docs.filter((r) => r.coll === c).map((r) => [r.id, r.data]))])), part = (N) => Object.fromEntries(Object.entries(F).map(([k, v]) => [k, ['vehicles', 'properties', ...N].includes(k) ? v : {}])), J = JSON.stringify;
+  const t = V.topicsOf(F).find((t) => t.kind === 'home'); ok([0, 1, 2, 3, 4, 5, 6].every((n) => J(V.carView(F, 'v1', n, T)) === J(V.carView(part(V.NEED.car[n]), 'v1', n, T)) && J(V.homeView(F, t, n, T)) === J(V.homeView(part(V.NEED.home[n]), t, n, T))), 'тугма фақат керакли бўлимни юклайди, натижаси тўлиқ юклагандагидек');
+  ok(!V.carView({ ...F, documents: { a: { link: 'v:v1', kind: 'Паспорт', asset: 'x' } } }, 'v1', 6, T).files.length, 'паспорт «Бошқа ҳужжатлар»да чиқмайди'); }
 
 // 6) Узилиш ва хатолар
 threads.delete(S['c:v2'].th); DB.rp_docs.find((x) => x.id === 'v2').data.price = 310000; DB.rp_receipts.push({ id: 'R5', user_id: UID, contract_id: 'car:v2', chat_id: STAFF, tg_file_id: 'FR5', status: 'approved', amount: 2e5, paid_date: T, flags: { kind: 'sug' }, created_at: iso(0) });
@@ -213,7 +234,7 @@ ok(calls.some((c) => /1 500 000 сўм<\/b>, 1500 та/.test(c.text || '')), '10
 // Чек изоҳи «-1 885 000 2 balon orqa» ва гуруҳ номидан ёзиш
 { const th = grp().topics['c:v1'].th, docs = () => DB.rp_docs.filter((r) => r.coll === 'documents').length, ph = { is_topic_message: true, message_thread_id: th, photo: [{ file_id: 'N1', file_size: 9 }] }, n0 = docs(), m0 = money();
   let r = await msg({ ...ph, caption: '-1 885 000 2 balon orqa' }); ok(r.j.handled && calls.length === 1 && calls[0].chat_id == STAFF && /ҳисобга ёзилмади/.test(calls[0].text) && docs() === n0, 'суммали чек: ёзилмагани ташлаган одамга айтилади');
-  r = await msg({ ...ph, caption: 'Сугурта 1 260 000' }); ok(!r.j.handled, 'суммаси бор суғурта полиси аввалгидек ўқилади');
+  r = await msg({ ...ph, caption: 'Сугурта 1 260 000' }); ok(calls.some((c) => c.m === 'HOOK2'), 'суммаси бор суғурта полиси аввалгидек ўқилади');
   const an = { from: { id: 1087968824, is_bot: true }, sender_chat: { id: +CHAT } };
   r = await msg({ ...ph, ...an, caption: '-1 885 000 balon' }); ok(calls[0].chat_id == OWNER, 'гуруҳ номидан ташланса, эгага айтилади');
   size = 77; r = await msg({ ...ph, ...an }); ok(r.j.handled && docs() === n0 + 1 && DB.rp_docs.at(-1).data.link === 'v:v1' && money() === m0, 'гуруҳ номидан ташланган ҳужжат шу машинага сақланади');
