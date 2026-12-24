@@ -53,6 +53,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await p.evaluate(()=>{D.settings={};D.payouts={};D.ops={}});await home();
  ok(/Мухаммадалида ҳозир[\s\S]*Ҳали киритилмаган/.test(await txt('.kp'))&&!/\d{3} сўм[\s\S]*Ҳали/.test(await txt('.kp')),'санаб ёзилмаган: тахминий рақам кўрсатилмайди');
  await click('.kp');ok((await at()).page==='hs_cash','устига босилса батафсил саҳифа');
+ ok(await p.evaluate(()=>{const o=PROF;PROF={me:'2',list:[{tg_id:'2',name:'Manzul'},{tg_id:'1',name:'Demo'}]};const a=myName();PROF={...PROF,me:'1'};const b=myName();PROF=o;return a===HOLDER&&b==='Demo'}),'«Manzul» профили ёзгани Мухаммадали номида, бошқаларники ўзиникида');
  // 2. Санаш
  const put=async(a,d,t)=>{await p.evaluate(()=>{window._subBusy=false;page='hs_cash';render()});await p.fill('[data-k=cashcount] [name=amount]',a);if(d)await p.fill('[data-k=cashcount] [name=date]',d);if(t)await p.fill('[data-k=cashcount] [name=time]',t);await p.locator('[data-k=cashcount] button.p').click();await p.waitForTimeout(80)};
  const n=()=>p.evaluate(()=>holdCounts().length),Y=await p.evaluate(()=>day(-3));

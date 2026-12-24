@@ -2427,6 +2427,7 @@ const HELP={
  'nav:reports':['Ҳисобот','Ой бўйича даромад, харажат ва фойда.'],
  'nav:debts':['Қарзлар','Кимда қанча қарз борлиги.'],
  'nav:calendar':['Календар','Кунлар бўйича тўловлар ва воқеалар.'],
+ 'nav:hs_cash':['Қўлдаги пул','Мухаммадали қўлидаги пул: санаб ёзилган сумма, кейинги тушум, харажат ва инвесторга берилгани.'],
  'nav:fines':['Жарималар','Машиналарга келган жарималар ва кимга тегишлилиги.'],
  'nav:remind':['Ҳужжат муддатлари','Суғурта, техкўрик, ишончнома ва бошқа муддатлар.'],
  'nav:files':['Ҳужжатлар','Юкланган ҳужжат ва расмлар.'],
@@ -3496,7 +3497,7 @@ function drivers(){
 // Тартиб эга карточкани очган рўйхатники (фильтр ва қидирув билан), бошқа жойдан очилса ҳамма ҳайдовчилар (drvSort) ёки ҳамма машиналар (carSort).
 const DSO={d:null,v:null};let dsT=null,dsEnd=null;
 const DSG=16; // икки карточка ораси, px
-const DSK={d:{coll:'drivers',draw:()=>driver(),top:'.dhero,.dtop,.k1wrap',all:()=>drvSort(list('drivers').filter(d=>!d.void)).map(x=>x.d.id)},
+const DSK={d:{coll:'drivers',draw:()=>driver(),top:'.dhero,.dtop,.dfine,.k1wrap',all:()=>drvSort(list('drivers').filter(d=>!d.void)).map(x=>x.d.id)},
  v:{coll:'vehicles',draw:()=>carView(),top:'.k1wrap',all:()=>carSort().map(v=>v.id)}};
 // Қайси карточка очиқ: 'd' ҳайдовчи, 'v' машина, '' бошқа саҳифа
 const dsKind=()=>doc||asel||actNew||edit?'':vsel?(['vehicles','carlist'].includes(page)&&D.vehicles[vsel]?'v':''):page==='drivers'&&dsel&&D.drivers[dsel]?'d':'';
@@ -4356,7 +4357,8 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  if(rpStrip){const strip=document.querySelector('#app .bh-ws');if(strip)strip.scrollLeft=rpStrip}
  try{rpMotion()}catch{}
 }
-function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);return String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40)}catch{return ''}}
+// «Manzul» профили ҳам Мухаммадали (эга, 24.12): янги ёзувларда битта одам номи билан туради. Ҳуқуқлар ва ҳисоблар алоҳида қолади.
+function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);const n=String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40);return /^manzul$/i.test(n)?HOLDER:n}catch{return ''}}
 function lastLine(x){if(!x||!x.lastBy||!+x.lastAt)return '';const d=new Date(+x.lastAt),p=n=>String(n).padStart(2,'0');return `<small class="lastby">✏️ ${esc(x.lastBy)}, ${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}</small>`}
 // v188: ижара ёпилганда машинадаги ишончнома/жавобгарлик санаси тозаланади; ёпиш бекор қилинса қайтади
 const PF=['proxyUntil','liabilityUntil'];
