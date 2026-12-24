@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v317"></script>
+<script src="backend.js?v319"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1758,12 +1758,6 @@ function ncIdle(){
  }
  return {pause,free,unknown}
 }
-function ncClockFields(){
- const cfg=D.settings.bot||{};
- if(!PROF?.owner)return [];
- return [HX('<p>Қўшимча шахсий хабарлар · Тошкент вақти. Серверда режали вазифа уланганидан кейин ишлайди. 09:00 даги ҳисобот алоҳида.</p>'),ONX('Шахсий хабарлар','ownerClock',cfg.ownerClock===true),
- ...[['morning','Кун режаси','08:00'],['midday','Кирим қайд этилмаган ижаралар','14:00'],['evening','Кун якуни','20:00'],['night','Кечки назорат','22:00']].map(([key,label,def])=>FX(label,key,'time','required value="'+esc(cfg[key]||def)+'"'))]
-}
 function ncReport(){
  const flow=filter=>{const rows=ops().filter(filter),inc=sum(rows.filter(isIn)),out=sum(rows.filter(o=>o.kind==='out'));return [inc,out,inc-out]};
  const now=flow(o=>o.date===today),prev=calMon(ym,-1),a=flow(o=>o.date?.startsWith(ym)),b=flow(o=>o.date?.startsWith(prev));
@@ -2336,8 +2330,6 @@ async function tgAuto(){if(tgAutoDone||!PROF||!Array.isArray(PROF.list)||documen
 document.addEventListener('rp-authed',profLoad);
 const profMe=()=>PROF&&Array.isArray(PROF.list)?PROF.list.find(p=>p.tg_id===PROF.me):null;
 const profAv=(p,cls)=>p&&p.photo?`<img src="${B(p.photo)}" alt="" class="${cls}">`:`<span class="${cls} pf-ph">${esc(String(p&&p.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`;
-function profTop(){if(!PROF&&!profTried&&window.RPDB&&RPDB.uid)profLoad();const p=profMe();if(!p)return '';
- return `<button type="button" class="pf-top" data-p="profile">${profAv(p,'pf-av')}<span class="pf-tx"><b>${esc(p.name||'—')}</b><small>${esc(p.position||'Лавозим ёзилмаган')}</small>${p.phone?`<small>📞 ${esc(p.phone)}</small>`:''}</span><span class="pf-go">›</span></button>`}
 function profPage(){
  if(!PROF){if(!profBusy)profLoad();return `<h1>👤 Профиль</h1>`+empty('Профиль юкланмоқда… Интернет борлигини текширинг.')}
  const own=!!PROF.owner,ro=document.documentElement.classList.contains('ro');
@@ -2410,9 +2402,6 @@ function hmCar(){const nz=t=>String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,''
  // v180: расм ўзгармайди, фақат босилади → ҳамма машиналар рўйхати
  const hs=HM_CAR&&VSTK[HM_CAR];const im=hs?`<img src="${hs}" alt="BYD Song Plus" class="hm-car stk">`:p?`<img src="${B(p.asset)}" alt="BYD Song Plus" class="hm-car">`:HM_CAR?`<img src="${HM_CAR}" alt="BYD Song Plus" class="hm-car">`:`<span class="hm-car hm-carsvg">${HM_CARSVG}</span>`;
  return `<button type="button" class="hm-carbtn" data-p="carlist" aria-label="Ҳамма машиналар">${im}</button>`}
-const HDCL={'Жавобгарлик':'Жавоб.','Ишончнома':'Ишонч.','Техкўрик':'Техк.','Лицензия':'Лиц.','Гувоҳнома':'Гувоҳ.','Тонировка':'Тонир.'};
-function hdcL(l){l=String(l||'');return HDCL[l]||(l.length>9?l.slice(0,7)+'.':l)}
-function hdcT(s){return String(s||'').replace(/ кун қолди$/,'к').replace(/ кун$/,'к')}
 // v236: «?» ёрдам белгилари. Ҳар бир тугма бурчагида «?», босилса пастдан тушунтириш чиқади. Белги доим туради (эга сўрови).
 // Матнлар тугма номи бўйича (белгилар ва эмодзисиз); пастки менюда бўлим калити бўйича. Матни йўқ тугмага белги қўйилмайди.
 const HELP={
@@ -2691,7 +2680,6 @@ function remAll(){const busy=new Set(list('rentals').filter(r=>ropen(r)&&r.drive
 // Давлат рақамини ҳамма жойда рамкада кўрсатиш
 // v172: карточка бўлимлари тугмалар билан (ҳеч нарса ўчмайди, фақат кўрсатилади ёки яширилади)
 // v248: карточка бўлимлари рангли плиткалар (ёнга сурилади). Плитка босилса фақат ўша бўлим кўринади, яна босилса ёпилади. Ҳеч нарса ўчмайди.
-const SECL=[['all','Ҳаммаси']];
 const SECT_V=[['docs','📁','Ҳужжатлар','t-am'],['ex','🔧','Харажатлар','t-co'],['buy','💰','Сотиб олиш','t-gr'],['prof','📈','Соф фойда','t-te'],['gps','🛰','GPS','t-bl'],['rents','🚗','Ижаралар','t-pi'],['hist','📜','Тарих','t-pu'],['set','⚙️','Созламалар','t-gy']];
 const SECT_D=[['pay','💵','Тўловлар','t-gr'],['docs','📁','Ҳужжатлар','t-am'],['cars','🚗','Машиналари','t-bl'],['notes','📝','Изоҳлар','t-te'],['black','⛔','Қора рўйхат','t-re'],['full','📂','Тўлиқ маълумот','t-gy']];
 let SECT={v:'',d:''};
@@ -3142,9 +3130,6 @@ function drvDash(d){const{b,cur}=drvTopParts(d.id),ed=`data-edit="drivers:${esc(
  return `<div class="k1wrap">${acts}<div class="k1d">${k1ring('💳','Гувоҳнома',ln,ed)}${k1ring('📑','Паспорт',pn,ed)}</div><div class="k1d k1d3">${k1gauge(Math.round(pc*100)+'%','тўлаган','Тўлов',pc,pc>=.9?'k1g':pc>=.7?'k1y':'k1r','data-scroll="dcal"')}${k1gauge(String(dd),'кун','Қарз кунлари',dd?Math.min(1,dd/30):.03,dd?dd>7?'k1r':'k1y':'k1g','data-scroll="dcal"')}${k1gauge(String(fn),'та','Жарима',fn?Math.min(1,fn/5):.03,fn?'k1r':'k1g','data-scroll="dcal"')}</div><div class="k1d"><button type="button" class="k1c k1dc ${k1c(pxn)}" data-scroll="pm-driver"><span class="k1h"><i>📜</i><b>Ишончнома</b></span><em>${k1dt(pxn)}</em></button><button type="button" class="k1c k1dc ${k1c(lbn)}" data-scroll="pm-driver"><span class="k1h"><i>🚨</i><b>Жавобгарлик</b></span><em>${k1dt(lbn)}</em></button></div></div>`}
 function cvActs(c,v){const A=c?actsOf(c.id):[],i=A.find(x=>x.type==='in');
  return `<div class="cv-acts">${c?`<button type="button" class="cv-a hm-gr" data-goform="vehicles:carpay:${esc(c.id)}">💵 Пул олиш</button>`:`<button type="button" class="cv-a hm-gr" data-goform="vehicles:rentals:${esc(v.id)}">🔑 Ижарага бериш</button>`}<button type="button" class="cv-a k1pay" data-scroll="cvcal">📅 Тўловлар</button><button type="button" class="cv-a k1gps" data-gpsk="${esc(v.id)}">📍 GPS</button><button type="button" class="cv-a cv-or" data-openf="carex">🔧 Харажат</button>${c?(i?`<button type="button" class="cv-a hm-b" data-aopen="${esc(i.id)}">🔑 Қайтариш акти</button>`:`<button type="button" class="cv-a hm-b" data-actnew="in:${esc(c.id)}">🔑 Қайтариш</button>`):''}${c?`<button type="button" class="cv-a hm-go" data-rentpdf="${esc(c.id)}">📄 Шартнома</button>`:''}</div>`}
-function cvStats(v,inc,out){const F=list('fines').filter(x=>!x.void&&!x.paid&&x.vehicle===vsel),fs=F.reduce((a,x)=>a+(+x.amount||0),0),fp=F.reduce((a,x)=>a+(+fineNow(x).pay||0),0);
- const ins=['insuranceUntil','inspectionUntil'].map(k=>v[k]).filter(Boolean).sort()[0],oil=+v.oilKm>0&&+v.mileage>0?v.oilKm-v.mileage:null;
- return `<section class="c cv-st2"><h2>📊 Автомобил статистикаси ва ҳолати</h2><div class="cv-sg"><div>${row('Жами тушум','',num(inc)+' сўм')}${row('Харажатлар','',num(out)+' сўм')}${row('Соф фойда','',`<b class="${inc-out>=0?'g':'r'}">${num(inc-out)} сўм</b>`)}</div><div>${row('Мой алмашишига','',oil===null?'<small>киритилмаган</small>':oil<=0?`<b class="r">${num(-oil)} км ошди</b>`:num(oil)+' км қолди')}${row('Суғурта / Техкўрик','',ins?esc(fdt(ins))+' гача':'<small>киритилмаган</small>')}${row('Тўланмаган жарималар',fs&&fp!==fs?'ҳозир тўланса '+num(fp)+' сўм':'',fs?`<b class="r">${num(fs)} сўм</b>`:'<b class="g">0 сўм (Тоза)</b>')}</div></div></section>`}
 // oilBar ва cvFines маълумоти React учун (oilbar, cvfines экранлари)
 function oilBarData(v){if(!(+v.oilKm>0&&+v.mileage>0))return null;const last=+v.oilLastKm>0?+v.oilLastKm:Math.max(0,v.oilKm-10000),span=Math.max(1,v.oilKm-last),pct=Math.max(0,Math.min(100,Math.round((v.mileage-last)/span*100))),left=v.oilKm-v.mileage;
  return{km:num(v.oilKm),pct,over:left<=0?num(-left):'',left:left>0?num(left):'',date:v.oilDate?fdt(v.oilDate):''}}
@@ -3244,11 +3229,6 @@ function carLine(v,R){
   ${chips.length?`<div class="rp-alerts">${chips.join(' · ')}</div>`:''}
  </article>`;
 }
-function carCard(v,R){
- const o=ops().filter(o=>o.vehicle===v.id),i=sum(o.filter(isIn)),x=sum(o.filter(o=>o.kind==='out'&&!o.capex)),cx=sum(o.filter(o=>o.kind==='out'&&o.capex)),busy=R.some(r=>r.vehicle===v.id&&r.from<=today&&ropen(r)),ph=vpic(v.id);
- const km=+v.oilKm>0?row('Мой (км бўйича)',num(v.oilKm)+' км да',+v.mileage>0?`<b class="${v.oilKm-v.mileage<=0?'r':v.oilKm-v.mileage<=500?'y':'g'}">${v.oilKm-v.mileage<=0?num(v.mileage-v.oilKm)+' км ошиб кетди':num(v.oilKm-v.mileage)+' км қолди'}</b>`:''):'';
- return `<section class="c car">${ph||vDisp(v.id)?`<img class="carimg" src="${vDisp(v.id)||B(ph.asset)}" alt="${esc(vname(v.id))}" loading="lazy">`:`<div class="carimg ph">Расм йўқ</div>`}<h2>${swatch(v)}${esc(vname(v.id))}</h2>${carMeta(v)}<p><b class="${busy?'y':'g'}">${busy?'Ижарада':esc(v.status)}</b>${v.price?` · кунига ${num(v.price)} сўм`:''}</p><small>Даромад ${num(i)}</small>${v.gpsLat?`<p><small>📍 <a href="https://yandex.com/maps/?pt=${esc(v.gpsLon)},${esc(v.gpsLat)}&z=16&l=map" target="_blank" rel="noopener">Яндекс картада очиш</a> · ${esc(gpsT(v.gpsTime))}${+v.gpsSpeed?' · '+esc(v.gpsSpeed)+' км/с':''}</small> <button type="button" data-groute="${esc(v.id)}">🛣 Бугунги йўл</button></p>`:''}<details class="exd"><summary>Харажат: <b class="r">${num(x)}</b> сўм${cx?` + таннархга ${num(cx)}`:''} (${o.filter(z=>z.kind==='out').length} та) — кўриш</summary>${o.filter(z=>z.kind==='out').sort((a,b)=>b.date.localeCompare(a.date)).map(z=>row(`<b>${esc(z.type)}</b> · ${esc(z.date)}`,esc([z.capex?'🏷 таннархга':'',z.method,z.note].filter(Boolean).join(' · '))||'<span class="r">изоҳсиз</span>',`<b class="r">−${num(z.amount)} сўм</b>`,usdBadge(z))).join('')||empty('Харажат йўқ.')}</details><p>Фойда: <b>${money(i-x)}</b></p>${+v.buyPrice||cx?`<p><small>Таннарх: ${num((+v.buyPrice||0)+cx)} сўм${cx?` (нарх ${num(+v.buyPrice||0)} + харажат ${num(cx)})`:''}${v.seller?', '+esc(v.seller):''}${v.buyDate?', '+esc(v.buyDate):''}</small></p>`:''}<p><button type="button" class="p" data-vopen="${esc(v.id)}" style="width:100%">Батафсил ва тарих (${hist(v.id).length})</button></p>${(()=>{const H=R.filter(r=>r.vehicle===v.id);if(!H.length)return '<p><small>Ҳали ҳеч ким минмаган.</small></p>';return '<div class="dl"><b>Ҳайдовчилар</b>'+H.slice(0,4).map(r=>row(r.driver&&D.drivers[r.driver]?lstAv({...D.drivers[r.driver],id:r.driver})+act('dopen',r.driver,esc(r.tenant)):esc(r.tenant),esc(fdt(ropen(r)?rstart(r):r.from)+' → '+(ropen(r)?'ҳозир':fdt(r.end||r.to||''))),(ropen(r)?'<b class="y">Ҳозир минмоқда</b> ':'')+act('edit','rentals:'+r.id,'✏️'))).join('')+(H.length>4?`<small>Яна ${H.length-4} та — «Ҳайдовчилар» бўлимида.</small>`:'')+'</div>'})()}<div class="dl">${VD.map(([k,l])=>{const x=vdv(v,k);return row(l,x?esc(fdt(x)):v[k]?'машина ижарада эмас':'киритилмаган',x?dueTag(x):'')}).join('')}${km}</div><div class="carbtn"><label class="up">${ph?'Расмни алмаштириш':'Расм юклаш'}<input type="file" accept="image/jpeg,image/png,image/webp" data-up="v:${esc(v.id)}" data-kind="Расм" hidden></label><label class="up">📷 Камера<input type="file" accept="image/*" capture="environment" data-up="v:${esc(v.id)}" data-kind="Расм" hidden></label>${act('edit','vehicles:'+v.id,'Муддатлар / таҳрирлаш')}<button type="button" data-t="vehicles" data-void="${esc(v.id)}">${armed===v.id?'Тасдиқлайсизми?':'🗑 Ўчириш'}</button></div></section>`;
-}
 const dphoto=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<section class="dph">${ph?`<button type="button" class="dph-go" data-dopen="${esc(id)}">${STK[ph.asset]?`<img class="dphoto stk" src="${STK[ph.asset]}" alt="" data-zoom="${ph.asset}">`:(stkWant(ph.asset),`<img class="dphoto" src="${B(ph.asset)}" alt="">`)}</button>`:'<div class="dphoto ph">👤</div>'}</section>`};
 // v244: ҳайдовчи расмини алмаштириш тугмалари «Ҳужжатлар» бўлимида
 const dphUp=id=>{const ph=fileList('d:'+id).filter(x=>x.kind==='Фото'&&isImg(x))[0];return `<div class="dph-up"><b>👤 Ҳайдовчи расми</b><div class="carbtn">${upBtn('d:'+id,ph?'🖼 Алмаштириш':'🖼 Юклаш','Фото')}</div></div>`};
@@ -3259,7 +3239,6 @@ const thumb=d=>/\.(jpe?g|png|webp)$/i.test(d.name)?`<img src="${B(d.asset)}" alt
 const VKINDS=[['Техпаспорт','Техпаспорт (PDF/расм)'],['Суғурта','Суғурта (PDF/расм)'],['Лицензия','Лицензия (PDF/расм)'],['Ишончнома','Ишончнома (PDF/расм)'],['Бошқа','Бошқа ҳужжат']];
 const DKINDS=[['Паспорт','Паспорт юклаш'],['Гувоҳнома','Гувоҳнома юклаш'],['Шартнома','Шартнома (PDF)'],['Бошқа','Бошқа файл']];
 const SCAN='<label class="up scan">📷 Камерада суратга олиш<input type="file" accept="image/*" capture="environment" hidden data-scan></label> <label class="up scan">🖼 Галереядан танлаш<input type="file" accept="image/*" hidden data-scan></label><small>Расмдаги пастки машина ўқийдиган (MRZ) қаторлардан маълумот ўзи тўлади. Лотин ҳарфида чиқади, текшириб тузатинг.</small>';
-const DF=()=>SCAN+F('Ф.И.Ш.','name')+F('Телефон','phone','tel')+'<b>Паспорт</b>'+F('Паспорт / ID карта серия ва рақами','passport','text','required placeholder="AA 1234567"')+F('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"')+F('Ким томонидан берилган','issuedBy','text','')+F('Берилган сана','issued','date','')+F('Паспорт / ID амал қилиш муддати','passportUntil','date','')+F('Туғилган сана','birth','date','')+F('Доимий яшаш манзили (прописка)','home','text','')+'<b>Ҳайдовчилик гувоҳномаси</b>'+F('Гувоҳнома рақами','license','text','')+F('Тоифаси','cat','text','placeholder="B"')+F('Амал қилиш муддати','licenseUntil','date','')+F('Изоҳ','note','text','')+'<small>Сақлагандан кейин паспорт расми ва PDF файлларни юклаш тугмалари чиқади.</small>';
 const DFX=()=>[HX(SCAN),FX('Ф.И.Ш.','name'),FX('Телефон','phone','tel'),HX('<b>Паспорт</b>'),FX('Паспорт / ID карта серия ва рақами','passport','text','required placeholder="AA 1234567"'),FX('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"'),FX('Ким томонидан берилган','issuedBy','text',''),FX('Берилган сана','issued','date',''),FX('Паспорт / ID амал қилиш муддати','passportUntil','date',''),FX('Туғилган сана','birth','date',''),FX('Доимий яшаш манзили (прописка)','home','text',''),HX('<b>Ҳайдовчилик гувоҳномаси</b>'),FX('Гувоҳнома рақами','license','text',''),FX('Тоифаси','cat','text','placeholder="B"'),FX('Амал қилиш муддати','licenseUntil','date',''),FX('Изоҳ','note','text',''),HX('<small>Сақлагандан кейин паспорт расми ва PDF файлларни юклаш тугмалари чиқади.</small>')];
 // 15.12: ҳайдовчилар рўйхатида чапда юмалоқ расм (ҳайдовчи карточкасидаги «Фото»). Расм бўлмаса исмининг бош ҳарфлари.
 // v173: ҳайдовчи расми стикер кўринишида (орқа фонсиз). Фон телефоннинг ўзида олинади,
@@ -3633,7 +3612,6 @@ function driver(){
  const dcar=cur||last,dpics=`<div class="dpics">${dImg(d,'dpic-d')}${dcar?`<div class="dpic-cw">${vImg(dcar.vehicle,'dpic-v')}<small>${cur?'Ҳозир минмоқда':'Охирги машина'}<br><b>${esc(vname(dcar.vehicle))}</b></small></div>`:''}</div>`;
  const topOld=`<section class="c dtop"><div class="balbig ${b.bal<0?'r':'g'}">${b.bal<0?'Қарзи ':'Ортиқча '}${num(Math.abs(b.bal))} сўм</div>${dDays(b)?'<div class="dday r">'+dDays(b)+' кунлик қарз</div>':''}<small>Ижара ${num(b.acc)} · Тўлади ${num(b.paid)}${b.fu?' · Штраф <b class="r">'+num(b.fu)+'</b>':''}</small><p>${cur?`🚗 Ҳозир: <b>${esc(vname(cur.vehicle))}</b> · ${esc(fdt(rstart(cur)))} дан${cur.daily?' · кунига '+num(rdaily(cur)):''}`:last?`🚗 Ҳозир машина минмаяпти · охирги: ${esc(vname(last.vehicle))}, ${esc(fdt(last.from))} → ${esc(fdt(last.end||last.to||''))}`:'🚗 Ҳали ижара олмаган'}</p></section>`;
  const top=window.RPR&&RPR.has('drvtop')?'<div data-rpr="drvtop" style="display:contents"></div>':topOld;
- const ddue=`<section class="c"><small>📅 Ҳужжат муддатлари</small>${window.RPR&&RPR.has('drvdue')?'<div data-rpr="drvdue" style="display:contents"></div>':drvDueH(d)}</section>`;
  const _h=`<section class="dhero"><div class="k1top">${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<span class="k1dcar"><b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></span></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}<span class="cv-st k1dst ${cur?'on':''}">● ${cur?'ФАОЛ ҲАЙДОВЧИ':'МАШИНАСИЗ'}</span></div><div class="dhero-l"><div class="k1dhh"><h1 class="dh-n">${esc(d.name)}</h1>${dcar?plateH(D.vehicles[dcar.vehicle]?.plate):''}</div>${dphoto(dsel)}${lastLine(D.drivers[dsel])}<small class="dh-t">${[tel(d.phone),cur?esc(fdt(rstart(cur)))+' дан':''].filter(Boolean).join(' · ')}</small></div>${dhDocs(d.id)}</section>${top}${drvFines(d)}${drvDash(d)}${permitBox('driver',d.id)}${dnotes(d)}${dblackBox(d)}${(()=>{const C=rchains(R);return C.length?card('🚗 Қайси машинани минган ('+C.length+')',chainsBox(C,true,true,'')+`<small>Жами ${C.reduce((a,c)=>a+c.days,0)} кун</small>`):''})()}${(h=>h?`<details class="c buyd cal-fold" id="dcal" data-keep="dcal" ${OPEN.dcal?'open':''}><summary><b>📆 Календар</b><br><small>қайси кун тўланган, қайси кун йўқ · очиш учун босинг</small></summary>${h}</details>`:'')(calView('d:'+dsel,'📆 Календар'))}<details class="c buyd dfull" data-keep="dfull" ${OPEN.dfull?'open':''}><summary><b>📂 Тўлиқ маълумот</b><br><small>Баланс, берган кунлари (${pays.length}), харажатлар (${exs.length}), ҳужжатлар, ижара тарихи · очиш учун босинг</small></summary><div class="two">${drvBox('drvbal',d,balCard)}${drvBox('drvscore',d,scoreCard)}${R.filter(ropen).map(r=>depBox(r,dsel)).join('')}${drvOpsBox('p',d)}${drvOpsBox('x',d)}${whoBox(d)}${docsCard('d:'+dsel,DKINDS,0,dphUp(dsel))}${rhistBox(d)}</div></details>`;
  const _m=dImg(d,'drv-mini');
  return _h.replace(/<h2>/g,'<h2>'+_m).replace(/<summary><b>/g,'<summary>'+_m+'<b>');
@@ -3973,7 +3951,6 @@ function translate(){
  }
 }
 let CALM='',CALV='m',CALO='',CALD='';
-const calDiff=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
 const calMon=(m,n)=>{let [y,mo]=m.split('-').map(Number);mo+=n;while(mo>12){mo-=12;y++}while(mo<1){mo+=12;y--}return y+'-'+String(mo).padStart(2,'0')};
 const CAL_MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const calMname=m=>CAL_MN[+m.slice(5,7)-1]+' '+m.slice(0,4);
@@ -4276,8 +4253,7 @@ function carlist(){
   return `<button type="button" class="rowb" data-vopen2="${esc(v.id)}"><div class="row"><div><b>${swatch(v)}${esc(v.name)} ${esc(v.plate)}</b><br><small>${ownerShort(v)?'👤 '+esc(ownerShort(v))+' · ':''}${st}</small></div><div>${+v.mileage>0?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—'}<br><small>${exs}</small> ›</div></div></button>`}).join('');
  return `<h1>Автомобиллар</h1>${search()}${card('Рўйхат ('+V.length+')',rows||empty('Ҳали автомобиль йўқ.'))}`;
 }
-const MAIN=['home','vehicles','properties','money','menu'],OBJP=['objects','vehicles','properties','carlist'];
-const objSw=k=>`<div class="obj-sw"><button type="button" data-p="vehicles" class="${k==='vehicles'?'on':''}">🚗 Авто</button><button type="button" data-p="properties" class="${k==='properties'?'on':''}">🏢 Квартиралар</button></div>`;
+const OBJP=['objects','vehicles','properties','carlist'];
 const fold=(k,t,body)=>`<details class="c add" ${edit?.k===k||k==='fix'?'open':''}><summary>${t}</summary>${body}</details>`;
 const pages={
  control:['Назорат',ncPanel],
@@ -4315,7 +4291,7 @@ const pages={
  profile:['Профиль',()=>hxH(profPage())],
  btns:['🧩 Тугмаларим',()=>hxH(btnPage())],
  zalog:['Залог баланси',()=>zalogPage()],
- settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${formR('brand','Илова номи',[FX('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`)])}${formR('categories','Янги категория',[FX('Номи','name'),SX('Тури','kind',[['in','Кирим'],['out','Чиқим']]),HX(`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)])}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${formR('bot','Telegram бот эслатмалари',[ONX('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false),ONX('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false),...ncClockFields(),HX(`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)])}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 296</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}${card('🧩 Тугмаларим',`<p class="m">Пастки қатор ва бош саҳифа тугмаларини танлаш.</p><button type="button" class="p" data-p="btns">Очиш</button>`)}${card('👤 Профиль',`<p class="m">Расм, исм, лавозим ва телефон.</p><button type="button" class="p" data-p="profile">Очиш</button>`)}${card('🔑 MCP ҳаволалар',`<p class="m">Claude, ChatGPT ва бошқа AI учун ҳар одамга битта ҳавола. Фақат Дилмурод очади.</p><button type="button" class="p" data-p="mcpkeys">Очиш</button>`)}</div>`]
+ settings:['Созламалар',()=>`<h1>Созламалар</h1><div class="two">${formR('brand','Илова номи',[FX('Номи','name','text',`required maxlength="40" value="${esc(D.settings.brand?.name||'Rental Pro')}"`)])}${formR('categories','Янги категория',[FX('Номи','name'),SX('Тури','kind',[['in','Кирим'],['out','Чиқим']]),HX(`<small>${list('categories').map(c=>esc(c.name)).join(', ')}</small>`)])}${card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'))}${window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):''}${formR('bot','Telegram бот эслатмалари',[ONX('Ҳар куни эрталаб ҳисобот (09:00)','digest',D.settings.bot?.digest!==false),ONX('Қарздор ижарачига ботда автоматик эслатма','autoRemind',D.settings.bot?.autoRemind!==false),HX(`<small>Эслатма фақат ботни улаган ижарачиларга боради. Ижарачига бу ҳаволани юборинг: <b>t.me/manzul_rentbot?start=ijarachi</b>, у босиб телефон рақамини улайди.</small><a class="btn" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fmanzul_rentbot%3Fstart%3Dijarachi&text=${encodeURIComponent('Ижара эслатмалари учун ботни улаб қўйинг:')}" target="_blank" rel="noopener">Ҳаволани юбориш</a>`)])}${card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`)}${document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`)}${card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 296</small>`)}${card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'))}${card('🧩 Тугмаларим',`<p class="m">Пастки қатор ва бош саҳифа тугмаларини танлаш.</p><button type="button" class="p" data-p="btns">Очиш</button>`)}${card('👤 Профиль',`<p class="m">Расм, исм, лавозим ва телефон.</p><button type="button" class="p" data-p="profile">Очиш</button>`)}${card('🔑 MCP ҳаволалар',`<p class="m">Claude, ChatGPT ва бошқа AI учун ҳар одамга битта ҳавола. Фақат Дилмурод очади.</p><button type="button" class="p" data-p="mcpkeys">Очиш</button>`)}</div>`]
 };
 let sig='';
 // 15.12: телефонда расм танлаш ойнаси очилганда илова «яширин» бўлади, қайтганда маълумот янгиланиб саҳифа қайта чизиларди
@@ -4608,14 +4584,6 @@ function fineBlock(V){
  const rank=x=>!x.paid?0:!x.payer?1:fineOwe(x)?1:2,F_=list('fines').filter(x=>!x.void).sort((a,b)=>rank(a)-rank(b)||b.date.localeCompare(a.date)),open=F_.filter(x=>!x.paid),tot=open.reduce((a,x)=>a+(+x.amount||0),0),owe=F_.reduce((a,x)=>a+fineOwe(x),0);
  const rows=F_.map(x=>{const o=fineOwe(x),back=x.payer==='owner'?fineBack(x.id):0;return row((x.needsCheck?'':lstAv(D.drivers[x.driver]?{...D.drivers[x.driver],id:x.driver}:drvAt(x.vehicle,x.date)))+esc(vname(x.vehicle))+' · '+esc(x.date),(x.needsCheck?fchk(x)+'<br>':'')+esc([fineWho(x)||(x.needsCheck?'':'ҳайдовчи топилмади'),x.place,x.note].filter(Boolean).join(', '))+(x.paid?'':'<br>'+fineTxt(x)),`<span class="${!x.paid||o?'r':'g'}">${num(x.amount)} сўм</span>`,x.paid?`<b class="${o?'r':x.payer?'g':'y'}">${esc(fineSt(x))}</b>`+(x.paidDate?'<br>'+esc(fdt(x.paidDate)):'')+(+x.paidAmount?', '+num(x.paidAmount)+' сўм ('+esc(x.paidPct)+'%)':'')+(back?'<br>қайтарди: '+num(back)+' сўм':''):'')+fineBtns(x)}).join('');
  return formR('fines','Штраф қўшиш',[SX('Автомобиль','vehicle',V.map(v=>[v.id,vname(v.id)])),FX('Штраф санаси','date','date',`required value="${today}"`),FX('Сумма (сўм)','amount','number'),FX('Қаерда / нима учун','place','text',''),FX('Изоҳ (қарор рақами)','note','text','')])+card('Штрафлар'+(open.length?` · тўланмаган ${open.length} та, ${num(tot)} сўм`:''),(owe?`<p>Биз тўлаб берган жарималар учун ҳайдовчилар қарзи: <b class="r">${num(owe)} сўм</b></p>`:'')+rows||empty('Штраф йўқ.'));
-}
-async function gpsCounter(g,x,v){ // GPS ҳисоблагичи (метр): трекер уланганидан бери юрган йўл. Пробег = база + ҳисоблагич
- await g.wait();const d=await g.call('/vehicles/'+x.vehicleId,'GET',g.tok),mil=d&&d.counters&&d.counters.mileage;
- if(typeof mil!=='number'||!(mil>=0))return null;
- const gk=Math.round(mil/100)/10,u={gpsKm:gk,gpsKmAt:today};
- if(!v.odoDate){let base=v.gpsBase;if(base==null||isNaN(+base)){base=+v.buyKm>0?+v.buyKm:(+v.mileage>0?Math.round((+v.mileage-gk)*10)/10:null)}
-  if(base!=null){u.gpsBase=base;u.mileage=String(Math.round(+base+gk))}}
- return u;
 }
 async function kmBackfill(g,max,say){ // odoDate дан кейинги кунлар бўйича етишмаган GPS километрни (энг эскисидан бошлаб) тўлдиради; ҳар 3 кунда сақлайди
  let left=max||12,did=0,rest=0;
@@ -4948,7 +4916,6 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{if(e.target.dataset.mileage){const f=e.target.files[0];e.target.value='';return f&&importMileage(f)}if(e.target.dataset.up)return upDoc(e.target);const f=e.target.dataset.f;if(!f)return;if(f==='nccat'){ncCat=e.target.value;const y=scrollY;render();scrollTo(0,y);return}if(f==='bkfile'){const x=e.target.files[0];e.target.value='';if(x)Promise.all(/\.xlsx$/i.test(x.name)?[readXlsx(x,false),readXlsx(x,true)]:[readBackup(x,false),readBackup(x,true)]).then(([a,b])=>{pending=a;pendAll=b;render()}).catch(()=>msg('Захира файли нотўғри.'));return}if(f==='file'){const x=e.target.files[0];if(x)readBackup(x).then(a=>{pending=a;render()}).catch(()=>msg('Захира файли нотўғри.'));return}const v=e.target.value;if(f==='rf')rf=v;else if(f==='rt')rt=v;else if(f==='invday')invDay=v;else if(f==='pf'){PAYD1=v;PAYAUTO=false}else if(f==='pt'){PAYD2=v;PAYAUTO=false}else if(f==='cashd')CASHD=v;else if(f==='cash1')CASH1=v;else if(f==='cash2')CASH2=v;else scope=v;render()});
 document.addEventListener('input',e=>{if(e.target.id==='paysearch'){PAYQ=e.target.value;if(PAYF==='dep'||PAYF==='debt'){document.querySelectorAll('.pay-row').forEach(r=>r.hidden=!!PAYQ&&!r.dataset.txt.includes(PAYQ.toLowerCase()));return}render();const i=$('#paysearch');if(i){i.focus();i.setSelectionRange(PAYQ.length,PAYQ.length)}return}if(e.target.id!=='q')return;rpFleetMax=30;q=e.target.value;render();const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length)});
-setTimeout(()=>{import('./mrz.js?v138').then(m=>m.preload()).catch(()=>{})},4000);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('input[data-scan]'))import('./mrz.js?v138').then(m=>m.preload()).catch(()=>{})},true);
 let pendingVeh=[],pendingHist=[];
 document.addEventListener('change',async e=>{
@@ -5098,11 +5065,6 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
  if(k==='settings')id='rate-'+v.date;
  if(k==='brand'){t='settings';id='brand'}
  if(k==='bot'){t='settings';id='bot';v.digest=v.digest!=='0';v.autoRemind=v.autoRemind!=='0';
-  if('ownerClock' in v){
-   v.ownerClock=v.ownerClock==='1';
-   const times=[v.morning,v.midday,v.evening,v.night];
-   if(v.ownerClock&&(new Set(times).size!==4||times.some(t=>!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t))))return say('Тўртта алоҳида вақт белгиланг.')
-  }
   Object.assign(v,{...D.settings.bot,...v})
  }
  if(k==='history'){v.cost=+v.cost||0;v.mileage=+v.mileage||0;v.ts=Date.now();if(!D.vehicles[v.vehicle])return say('Автомобиль топилмади.')}
@@ -5175,11 +5137,11 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v317"></script>
+<script src="notif.js?v319"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v317"></script>
-<script src="r/rp-react.js?v317"></script>
-<script src="cardbar.js?v317"></script>
+<script src="nav.js?v319"></script>
+<script src="r/rp-react.js?v319"></script>
+<script src="cardbar.js?v319"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

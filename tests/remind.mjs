@@ -36,7 +36,7 @@ ok(drvText({ ...R, ops: { ...R.ops, p3: { rental: "r1", amount: 900000 } } }, T)
  ok(fineText({vehicles:{},fines:{}},"2026-12-20")==="","жарима йўқ бўлса бўлим чиқмайди");}
 // v266: тўхтатилган кунлар ҳисобланмайди
 {const r={from:"2026-12-10",daily:300000,offDays:0};ok(rtotal({...r,pauses:[{from:"2026-12-15",to:"",why:"Таъмир"}]},"2026-12-20")===5*300000&&rtotal({...r,pauses:[{from:"2026-12-15",to:"2026-12-16"}]},"2026-12-20")===9*300000,"тўхтатилган кунлар ҳайдовчига ҳисобланмайди");}
-// v317: эрталаб битта хабар: ҳамма бўлим ичида, такрорсиз
+// v319: эрталаб битта хабар: ҳамма бўлим ичида, такрорсиз
 {const M={...D,...R,contracts:D.contracts,properties:D.properties,ops:{...D.ops,...R.ops},
   vehicles:{...R.vehicles,v1:{...R.vehicles.v1,insuranceUntil:"2026-12-25",proxyUntil:"2026-12-10",liabilityUntil:"2027-06-01",oilKm:20000,mileage:19700},v9:{name:"Бўш",plate:"01Z999ZZ",proxyUntil:"2026-12-10",inspectionUntil:"2026-12-17",oilKm:9000,mileage:9500},v8:{name:"Ўчган",plate:"X",void:true,insuranceUntil:"2026-12-01",oilKm:1,mileage:9}},
   drivers:{...R.drivers,d1:{name:"Ҳасан",licenseUntil:"2026-12-30"},d3:{name:"Эски",licenseUntil:"2026-12-01"}},
@@ -51,5 +51,6 @@ ok(drvText({ ...R, ops: { ...R.ops, p3: { rental: "r1", amount: 900000 } } }, T)
  const big={...M,tasks:Object.fromEntries([...Array(60)].map((_,i)=>["t"+i,{title:"Жуда узун эслатма матни ".repeat(9)+i,date:"2026-12-18"}]))},B=morning(big,T);
  ok(B.length>1&&B.every(q=>q.length<=4096&&(q.match(/<b>/g)||[]).length===(q.match(/<\/b>/g)||[]).length),"узун бўлса бўлинади, лекин кесилмайди: "+B.map(q=>q.length));
  ok(morning({properties:{},contracts:{},ops:{},rentals:{},vehicles:{},drivers:{},fines:{}},T).length===0,"айтадиган нарса бўлмаса хабар йўқ");
+ ok(morning({...M,settings:{bot:{digest:false}}},T).length===0&&morning({...M,settings:{bot:{digest:true}}},T).length===1,"Созламаларда эрталабки ҳисобот ўчирилса, хабар бормайди");
  const K=aptButtons({...D,contracts:{b:{...D.contracts.b,phone:"90 123 45 67"},a:D.contracts.a}},T);ok(K.length===1&&K[0][0].url==="https://t.me/+998901234567"&&K[0][1].callback_data==="remind:b","қарздор квартирага тугмалар");}
 if (bad) { console.log(bad + " та хато"); process.exit(1); } console.log("Ҳаммаси ўтди");

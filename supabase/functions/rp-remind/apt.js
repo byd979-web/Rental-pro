@@ -132,7 +132,7 @@ export function fineText(D, T) {
     return `👤 <b>${esc(x.needsCheck ? "ҳайдовчи аниқланмаган" : x.driverName || "—")}</b> · ${esc(car)}\n💸 Ҳозир <b>${f(q.pay)}</b> сўм (${q.pct}%)${q.pct < 100 ? " · " + (q.left <= 1 ? "бугун охирги кун" : fd(q.last) + " гача, " + q.left + " кун қолди") : " · чегирма тугаган"}`; }).join("\n\n");
 }
 
-// v317: эрталабки ягона хабар учун: мой ва ҳужжат муддатлари, шартнома тугаши, эслатмалар (олдин 09:00 ва 09:05 даги алоҳида хабарларда эди).
+// v319: эрталабки ягона хабар учун: мой ва ҳужжат муддатлари, шартнома тугаши, эслатмалар (олдин 09:00 ва 09:05 даги алоҳида хабарларда эди).
 const CAR_DOCS = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["proxyUntil", "Ишончнома"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"]];
 const PERMIT = { proxy: "proxyUntil", liab: "liabilityUntil" };
 export function docList(D, T) {
@@ -165,6 +165,7 @@ export function oilText(D) {
 const SEP = "\n\n━━━━━━━━━━\n\n";
 // Ҳамма бўлим битта хабарда. Telegram чегарасидан (4096) ошсагина бўлимлар орасидан бўлинади, матн ўртасидан кесилмайди.
 export function morning(D, T, extra = "") {
+  if (D.settings?.bot?.digest === false) return []; // Созламаларда «эрталаб ҳисобот» ўчирилган
   const P = [aptText(D, T), drvText(D, T), fineText(D, T), oilText(D), docText(D, T), extra].filter(Boolean);
   if (!P.length) return [];
   const out = [`☀️ <b>Эрталабки хабар · ${fd(T)}</b>`];

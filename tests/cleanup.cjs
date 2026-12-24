@@ -1,4 +1,4 @@
-// v317: кераксиз ва такрор жойлар олиб ташланди (эга, 24.12): Коммунал, такрор рўйхатлар, техник хизмат режаси, инвестор карточкасидаги такрор рақамлар.
+// v319: кераксиз ва такрор жойлар олиб ташланди (эга, 24.12): Коммунал, такрор рўйхатлар, техник хизмат режаси, инвестор карточкасидаги такрор рақамлар.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'',DATA=require('./fixture.js');const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
 (async()=>{const b=await chromium.launch(),errors=[];try{
@@ -17,6 +17,11 @@ const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'',DATA=require
   ok(!car.plan&&!car.ev&&car.oil&&car.same,file+': техник хизмат режаси йўқ, мой эслатмаси бор, ёзувларга тегилмади');
   const inv=await p.evaluate(()=>{vsel='';page='investors';render();const id=Object.keys(D.investors)[0],i={...D.investors[id],id},c=invCalc(i),h=document.createElement('div');h.innerHTML=invCard(i);const t=h.textContent,n=s=>t.split(s).length-1;return{sum:[c.earned,c.paid,c.kept],a:n('Ҳисобланган маблағ'),b:n('Жами берилган'),k:n('Қолдиқ (берилиши керак)'),old:/тегадиган улуш|Инвесторга берилган|берилиши керак:/.test(t),v:t.includes(num(c.earned))&&t.includes(num(c.paid)),top:/Инвесторга берилган<\/small>/.test(investPage())}});await shot('investor');
   ok(inv.a===1&&inv.b===1&&inv.k===1&&!inv.old&&inv.v&&!inv.top,file+': инвестор карточкасида ҳар рақам биттадан '+JSON.stringify(inv.sum));
+  const set=await p.evaluate(async()=>{page='settings';render();const f=document.querySelector('#app form[data-k="bot"]'),o={form:!!f,old:/Шахсий хабарлар/.test(document.querySelector('#app').textContent)||!!document.querySelector('[name=ownerClock]')};const RS=save,got=[];save=async(t,id,v)=>{got.push([t,id,v])};f.querySelector('[name=digest]').value='0';f.requestSubmit();await new Promise(r=>setTimeout(r,300));save=RS;o.got=got;return o});
+  ok(set.form&&!set.old&&set.got.length===1&&set.got[0][1]==='bot'&&set.got[0][2].digest===false&&set.got[0][2].autoRemind===true,file+': «Шахсий хабарлар» йўқ, бот созламаси сақланади');
   await p.evaluate(()=>{localStorage.setItem('rp-hmv','apt');page='home';render()});await shot('kvartira');
  }
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),shell=eval(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1]),miss=shell.filter(f=>f!=='./'&&!fs.existsSync(path.join(root,f.split('?')[0])));
+ ok(!miss.length&&!shell.some(f=>/three|hm-city/.test(f)),'телефонда сақланадиган ҳамма файл бор, кераксизи йўқ '+miss.join());
+ ok(!/setTimeout\(\(\)=>\{import\('\.\/mrz/.test(fs.readFileSync(path.join(root,'index.html'),'utf8')),'паспорт ўқиш дастури олдиндан юкланмайди');
  assert.deepEqual(errors,[]);console.log('Ҳаммаси ўтди')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

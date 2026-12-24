@@ -216,7 +216,7 @@ async function activeUserIds(): Promise<string[]> {
   const { data } = await admin.rpc("rp_user_ids");
   return (data || []) as string[];
 }
-// v317: ходимларга эрталабки хабар битта, уни rp-remind юборади (09:03). Бу ерда фақат ижарачиларнинг ўзига автоматик эслатма қолган.
+// v319: ходимларга эрталабки хабар битта, уни rp-remind юборади (09:03). Бу ерда фақат ижарачиларнинг ўзига автоматик эслатма қолган.
 async function runDigest() {
   const today = tashkentToday();
   let sent = 0;
@@ -233,62 +233,6 @@ async function runDigest() {
   }
   return { sent };
 }
-
-// OWNER_CLOCK_START. The existing tenant digest is independent. Owner-only, opt-in.
-function clockSlots(config: Doc, now: Date) {
-  if (config.ownerClock !== true) return [];
-  const time = new Date(now.getTime()+5*3600000).toISOString().slice(11,16);
-  const minute = (s: string) => Number(s.slice(0,2))*60+Number(s.slice(3));
-  return ["morning","midday","evening","night"].filter(key=>{
-    const t=config[key];
-    if(typeof t!=="string"||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t))return false;
-    const delta=minute(time)-minute(t);
-    return delta>=0&&delta<15;
-  });
-}
-function clockText(key: string, u: Awaited<ReturnType<typeof loadUser>>, today: string) {
-  const b=brief(u,today),ops=u.ops.filter(o=>o.date===today);
-  const total=(kind:string)=>ops.filter(o=>o.kind===kind&&(kind!=="in"||o.type!=="Депозит")).reduce((a,o)=>a+(Number(o.amount)||0),0);
-  const inc=total("in"),out=total("out");
-  const open=u.rentals.filter(r=>r.daily>0&&r.from<=today&&!r.end&&u.vehicles.some(v=>v.id===r.vehicle));
-  const pending=open.filter(r=>!ops.some(o=>o.kind==="in"&&o.type!=="Депозит"&&o.rental===r.id&&+o.amount>0))
-    .filter(r=>!(Array.isArray(r.pauses)&&r.pauses.some((p:Doc)=>p?.from&&p.from<=today&&(!p.to||p.to>=today))))
-    .filter(r=>Array.isArray(r.offDates)&&r.offDates.length?!r.offDates.includes(today):
-      Math.round((Date.parse(today)-Date.parse(r.from))/86400000)%30<30-(r.offDays===""||r.offDays==null?2:+r.offDays||0));
-  const due=b.expiries.filter(x=>x.date<=today);
-  const fines=u.all.filter(x=>x.coll==="fines"&&!x.data.void&&!x.data.paid).length;
-  if(key==="morning")return "Кун режаси · "+today+"\nКвартира тўловлари бугун: "+b.dueToday.length+"\nҲужжат ва вазифалар (7 кунгача): "+b.expiries.length+"\nКунлик авто ижаралар: "+open.length;
-  if(key==="midday")return pending.length?"Бугун кирим қайд этилмаган авто ижаралар: "+pending.length+"\nАванс бўлиши мумкин. Тўлов ҳолатини «Назорат»да текширинг.":"";
-  if(key==="evening")return "Кун якуни · "+today+"\nКирим: "+money(inc)+" сўм\nХаражат: "+money(out)+" сўм\nСоф оқим: "+money(inc-out)+" сўм";
-  if(!due.length&&!b.debtors.length&&!fines)return "";
-  return "Кечки назорат · "+today+"\nБугунги ва ўтган муддатлар: "+due.length+"\nКвартира қарзлари: "+b.debtors.length+"\nТўланмаган жарималар: "+fines;
-}
-async function runOwnerClock(now=new Date()){
-  const date=new Date(now.getTime()+5*3600000).toISOString().slice(0,10);
-  let sent=0,failed=0;
-  for(const uid of await activeUserIds()){
-    try{
-      const {data,error}=await admin.from("rp_docs").select("data").eq("user_id",uid).eq("coll","settings").eq("id","bot").maybeSingle();
-      if(error)throw error;
-      const slots=clockSlots(data?.data||{},now);
-      if(!slots.length)continue;
-      const chat=await ownerChat(uid);
-      if(!chat||(await allowedRow(chat))?.role!=="owner")continue;
-      const u=await loadUser(uid);
-      for(const slot of slots){
-        const text=clockText(slot,u,date);
-        if(!text)continue;
-        // Reserve before sending. Never resend on ambiguous delivery.
-        const {error:lock}=await admin.storage.from("rp-backups").upload(uid+"/clock/"+date+"-"+slot+".json",new Blob(["{}"],{type:"application/json"}),{upsert:false});
-        if(lock){if(!/duplicate|already exists/i.test(lock.message))failed++;continue}
-        const result=await tg("sendMessage",{chat_id:chat,text,reply_markup:openKb});
-        if(result.ok)sent++;else failed++;
-      }
-    }catch{failed++}
-  }
-  return {sent,failed};
-}
-// OWNER_CLOCK_END
 
 // BACKUP_START — keep the JSON restore format, and a separate financial workbook.
 async function retryBackup<T>(fn: () => Promise<T>): Promise<T> {
@@ -1186,11 +1130,13 @@ function spentTwin(u: Awaited<ReturnType<typeof loadUser>>, r: Doc): string {
   return "";
 }
 // Чек машинамизнинг жаримаси учунми: шу суммага мос (100%, 70%, 50%) тўланмаган жарималар. Ҳайдовчиси тасдиқланмагани кирмайди.
+// Расмдан «тўланган» деб ўқилган, лекин ким тўлагани белгиланмаган жарима ҳам очиқ: тўлов чеки келса, ўшанга ёзилади.
+const fineOpen = (f: Doc) => !f.paid || (!!f.paidSeen && !f.payer);
 function fineHits(u: Awaited<ReturnType<typeof loadUser>>, r: Doc): Doc[] {
   // Жарима чекида комиссия бўлиши мумкин. Чекда «жарима» сўзи ўқилмаган бўлса ҳам (картага ўтказма эмас), суммаси айнан мос келса сўралади.
   const jar = r.flags?.kind === "jar"; if (!jar && r.flags?.kind !== "bsh" && r.flags?.kind !== "dav") return [];
   const a = Number(r.amount), d = r.paid_date || tashkentToday();
-  return u.all.filter((x) => x.coll === "fines" && !x.data?.void && !x.data?.paid && !x.data?.needsCheck && x.data?.date <= d && [100, 70, 50].some((k) => { const s = Math.round(+x.data.amount * k / 100); return s === a || (jar && feeOf(a, s)); })).map((x) => ({ ...x.data, id: x.id })).slice(0, 4);
+  return u.all.filter((x) => x.coll === "fines" && !x.data?.void && fineOpen(x.data) && !x.data?.needsCheck && x.data?.date <= d && [100, 70, 50].some((k) => { const s = Math.round(+x.data.amount * k / 100); return s === a || (jar && feeOf(a, s)); })).map((x) => ({ ...x.data, id: x.id })).slice(0, 4);
 }
 const jarWhy = (r: Doc) => r.flags?.kind === "jar" ? "⚠️ Бу жарима чеки, лекин иловада унга мос тўланмаган жарима йўқ. Машинамизники бўлса, инвесторга ёзманг: аввал жарима қарорининг расмини ботга юборинг, кейин чекни яна кўрамиз." : "";
 const finePlate = (u: Awaited<ReturnType<typeof loadUser>>, f: Doc) => String(u.vehicles.find((v: Doc) => v.id === f.vehicle)?.plate || "машина");
@@ -1217,13 +1163,13 @@ async function payFine(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, fid: str
   const oid = `finex_${fid}_${n}`, old = op(oid);
   // Шу чиқим аввал қўлда ёзилган бўлса (иловадаги fineExp билан бир хил шарт), иккинчи марта ёзилмайди
   const had = !old && u.ops.some((o: Doc) => o.kind === "out" && !o.fine && o.vehicle === f.vehicle && +o.amount === a && Math.abs(Date.parse(o.date) - Date.parse(d)) <= 3 * 864e5 && /жарима|штраф|jarima/i.test(`${o.type || ""} ${o.note || ""}`));
-  if (f.paid && !(f.payer === "owner" && (old?.receipt === r.id || f.payReceipt === r.id))) return "paid";
+  if (!fineOpen(f) && !(f.payer === "owner" && (old?.receipt === r.id || f.payReceipt === r.id))) return "paid";
   if (old && old.receipt !== r.id) return "paid";
-  if (!old && !had && !f.paid) {
+  if (!old && !had && fineOpen(f)) {
     const ins = await admin.from("rp_docs").insert({ user_id: r.user_id, coll: "ops", id: oid, data: { kind: "out", type: "Жарима", capex: false, vehicle: f.vehicle, fine: fid, amount: a, date: d, ...(r.paid_time ? { time: String(r.paid_time).slice(0, 5) } : {}), method: "Банк картаси", note: `Жарима тўланди: ${fineWho(u, f) || "—"}, ${dmy(f.date)} (бот)${r.txn ? " №" + r.txn : ""}`, usdRate: 0, ts: Date.now(), by: actor, receipt: r.id } });
     if (ins.error) { if (/23505|duplicate/i.test(`${ins.error.code || ""} ${ins.error.message || ""}`)) return "paid"; throw new Error(ins.error.message); }
   }
-  if (!f.paid) must(await admin.from("rp_docs").update({ data: { ...f, paid: true, payer: "owner", payBy: actor, paidDate: d, paidAmount: a, paidPct: base ? Math.round(a / base * 100) : 100, payOp: had ? "" : oid, payReceipt: r.id } }).eq("user_id", r.user_id).eq("coll", "fines").eq("id", fid));
+  if (fineOpen(f)) must(await admin.from("rp_docs").update({ data: { ...f, paid: true, payer: "owner", payBy: actor, paidDate: d, paidAmount: a, paidPct: base ? Math.round(a / base * 100) : 100, payOp: had ? "" : oid, payReceipt: r.id } }).eq("user_id", r.user_id).eq("coll", "fines").eq("id", fid));
   must(await admin.from("rp_receipts").update({ status: "approved", decided_at: new Date().toISOString(), contract_id: "fine:" + fid, flags: { ...r.flags, fine: fid, by: actor } }).eq("id", r.id).in("status", ["pending", "error"]).select("id"));
   return "ok";
 }
@@ -1758,7 +1704,6 @@ Deno.serve(async (req) => {
       if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
       const { job } = await req.json().catch(() => ({ job: "" }));
       if (job === "digest") return Response.json(await runDigest());
-      if (job === "owner-clock") return Response.json(await runOwnerClock());
       if (job === "backup") return Response.json(await runBackup());
       if (job === "setup") {
         const secret = await cfg("webhook_secret");

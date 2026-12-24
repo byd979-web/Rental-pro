@@ -28,7 +28,7 @@ const ok=(c,t)=>{if(!only)assert(c,t);console.log((c?'ok ':'ЙЎҚ ')+t)};
   let fin=false;tick.then(()=>fin=true);while(!fin){if(out.open==null&&shown())out.open=Math.round(performance.now()-t0);await w(20)}
   out.live=Math.round(performance.now()-t0);out.order=G.log.filter(x=>x.id).map(x=>x.id);await w(120);out.txt=/55 км/.test(document.querySelector('#app').textContent);
   // форма тўлдирилаётганда жой янгиланса ҳам экран қайта чизилмайди
-  const inp=[...document.querySelectorAll('#app form input[name="name"],#app form input[name="plate"]')][0];if(inp){inp.value='ёзиляпти';GLIVE.c3&&(GLIVE.c3.last={latitude:41.4,longitude:69.4,speed:10,deviceTime:iso(Date.now())});typeof glShow==='function'&&glShow();await w(150);out.form=inp.isConnected&&inp.value==='ёзиляпти';inp.value=inp.defaultValue}else out.form=null;
+  const inp=document.querySelector('#app form input[name="note"]');if(inp){inp.value='ёзиляпти';GLIVE.c3&&(GLIVE.c3.last={latitude:41.4,longitude:69.4,speed:10,deviceTime:iso(Date.now())});typeof glShow==='function'&&glShow();await w(150);out.form=inp.isConnected&&inp.value==='ёзиляпти';inp.value=inp.defaultValue}else out.form=null;
   // тўлиқ янгиланиш
   G.log.length=0;const t1=performance.now();await gpsSync(true);out.full=Math.round(performance.now()-t1);out.reqs=G.log.length;out.extra=G.log.filter(x=>/^\/vehicles\/c/.test(x.u)).length;out.gap=Math.round(G.minGap);
   out.saved=Object.values(D.vehicles).every(v=>v.gpsLat>=41.3);

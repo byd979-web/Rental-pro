@@ -29,9 +29,9 @@ function q(t) {
     select: () => b, order: () => b, range: () => b, eq: (k, v) => { f.push((r) => r[k] === v); return b; }, neq: (k, v) => { f.push((r) => r[k] !== v); return b; }, in: (k, v) => { f.push((r) => v.includes(r[k])); return b; }, limit: (n) => { lim = n; return b; },
     maybeSingle: async () => ({ data: rows()[0] || null }),
     upsert: async (r) => { const i = T[t].findIndex((y) => t === 'rp_docs' ? y.coll === r.coll && y.id === r.id : y.key === r.key); if (i >= 0) T[t][i] = r; else T[t].push(r); return { error: null }; },
-    update: () => b, delete: () => b,
-    insert: async (r) => { T[t].push(...[].concat(r)); return { error: null }; },
-    then: (a, z) => Promise.resolve({ data: rows(), error: null }).then(a, z),
+    update: (v) => { if (T.__err) return { eq() { return this; }, then: (a) => a({ error: { message: 'узилди' } }) }; setTimeout(() => 0); b.__up = v; return b; }, delete: () => b,
+    insert: async (r) => { if (t === 'rp_docs' && T[t].some((y) => y.coll === r.coll && y.id === r.id)) return { error: { code: '23505', message: 'duplicate' } }; T[t].push(...[].concat(r)); return { error: null }; },
+    then: (a, z) => { if (b.__up) rows().forEach((r) => Object.assign(r, b.__up)); return Promise.resolve({ data: rows(), error: null }).then(a, z); },
   };
   return b;
 }
@@ -131,6 +131,31 @@ t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB2600000
   const whole = UZ().replace(/\n9 dekabr 2026/g, '').replace('\nA 777 AA', ''), part = "Qoidabuzarlik sanasi\n5 dekabr 2026\nQaror qabul qilingan sana\n6 dekabr 2026\nDavlat raqami\n01\nA 777 AA\nInvoys raqami\nSB26000000009";
   ok(parseFine(whole) === null || !fineSure(parseFine(whole), '2026-12-23'), 'рақам ва сана тушиб қолган матн ишончсиз');
   const m = parseFine(part + '\n' + whole); ok(m && m.plate === '01A777AA' && m.date === '2026-12-05' && m.amount === 440000 && fineSure(m, '2026-12-23'), 'бўлак ва бутун расм матни бирга: рақам, сана ва сумма тўлиқ');
+}
+// v317: «Qaror to'langan» расми. Иловадаги жарима тўланган бўлади, ким тўлагани битта босишда ёзилади
+{
+  const now = new Date(Date.now() + 5 * 3600e3), day = (n) => new Date(now - n * 864e5).toISOString().slice(0, 10), OY = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'], uzd = (d) => `${+d.slice(8)} ${OY[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+  const R = (d, ref) => `13:28\n←\n${ref}\nv Qaror to'langan\nQoidabuzarlik sanasi\nQaror gabul qilingan sana\nModda\nDavlat raqami\n${uzd(d)}\n8 kun oldin\n${uzd(d)}\n7 kun oldin\n1283-modda, 1-qism\n01 A 777 AA\nInvoys raqami\nYHXXga yuborilgan sana\nE-Jarima\nJarima miqdori\n${ref}\n0.5 ball\n440 000 UZS`;
+  const yy = (d) => 'SB' + d.slice(2, 4), F = (id) => T.rp_docs.find((r) => r.coll === 'fines' && r.id === id)?.data, OPS = () => T.rp_docs.filter((r) => r.coll === 'ops').map((r) => ({ id: r.id, ...r.data }));
+  const base = (n, o = {}, more = []) => { T.rp_docs = T.rp_docs.filter((r) => r.coll === 'vehicles'); T.rp_docs.push({ user_id: UID, coll: 'rentals', id: 'r1', data: { vehicle: 'v1', from: '2020-01-01', daily: 300000, tenant: 'Тест Ҳайдовчи', driver: 'd1' } }, { user_id: UID, coll: 'fines', id: 'f_x', data: { vehicle: 'v1', date: day(n), amount: 440000, driverName: 'Тест Ҳайдовчи', driver: 'd1', paid: false, note: 'Бот орқали', ...o } }, ...more.map(([coll, id, data]) => ({ user_id: UID, coll, id, data }))); return R(day(n), yy(day(n)) + '000000777'); };
+  const kbd = () => (sent.find((x) => x.reply_markup)?.reply_markup.inline_keyboard || []).flat().map((x) => x.callback_data);
+  const tap = async (data, from = OWNER) => { sent = []; forwarded = 0; await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify({ callback_query: { id: 'q', from: { id: +from }, data, message: { message_id: 5, chat: { id: +from } } } }) })); return sent.map((x) => x.text).join('\n'); };
+  let t = await photo(base(8));
+  ok(F('f_x').paid === true && !F('f_x').payer && F('f_x').paidDate === day(0) && /000000777$/.test(F('f_x').ref) && fines().length === 1 && /Тўланган деб ўқилди/.test(t) && !/🔴/.test(t), 'аввал ёзилган жарима: тўланган бўлди, янгиси қўшилмади');
+  ok(kbd().join() === 'fp:d:f_x,fp:o:f_x' && !OPS().length, 'ким тўлагани сўралади, пул ҳали ёзилмайди');
+  t = await tap('fp:o:f_x', '555'); ok(!F('f_x').payer && !OPS().length && forwarded === 0, 'бегона одам боса олмайди');
+  t = await tap('fp:o:f_x'); let o = OPS();
+  ok(o.length === 1 && o[0].id === 'finex_f_x_0' && o[0].kind === 'out' && o[0].amount === 220000 && o[0].fine === 'f_x' && F('f_x').payer === 'owner' && F('f_x').paidAmount === 220000 && F('f_x').paidPct === 50 && F('f_x').payOp === 'finex_f_x_0' && F('f_x').wasPaid && !('id' in F('f_x')), '«Мен тўладим»: 220 000 харажат ва ҳайдовчига қарз');
+  await tap('fp:o:f_x'); t = await tap('fp:d:f_x'); ok(OPS().length === 1 && F('f_x').payer === 'owner' && /Аввал белгиланган/.test(t), 'қайта босилса иккинчи марта ёзилмайди');
+  t = await photo(R(day(8), yy(day(8)) + '000000777')); ok(/аввалдан тўланган/.test(t) && !kbd().length && OPS().length === 1, 'расм қайта юборилса: аввалдан тўланган, савол йўқ');
+  await photo(base(8)); await tap('fp:d:f_x'); ok(F('f_x').payer === 'driver' && F('f_x').paidAmount === 220000 && !OPS().length, '«Ҳайдовчи тўлади»: қарз ҳам, харажат ҳам йўқ');
+  await photo(base(20)); ok(kbd().join() === 'fp:d:f_x', '15 кундан ўтган: суммаси ноаниқ, «Мен тўладим» ботда чиқмайди'); t = await tap('fp:o:f_x'); ok(!OPS().length && !F('f_x').payer, 'эски тугма босилса ҳам тахминий сумма ёзилмайди');
+  await photo(base(8, { needsCheck: true })); ok(F('f_x').paid && !kbd().length, 'ҳайдовчиси тасдиқланмаган: тўланган бўлади, қарз сўралмайди');
+  for (const [c, d] of [['payouts', { amount: 220000, date: day(3) }], ['ops', { kind: 'out', type: 'Жарима', vehicle: 'v1', amount: 220000, date: day(3) }]]) { await photo(base(8, {}, [[c, 'z1', d]])); const n = OPS().length; t = await tap('fp:o:f_x'); ok(OPS().length === n && !F('f_x').payer && /Икки марта/.test(t), c + ': шу пул аввал ёзилган, иккинчи марта айрилмайди'); }
+  await photo(base(8)); T.__err = 1; t = await tap('fp:o:f_x'); delete T.__err; ok(OPS().length === 1 && !F('f_x').payer && /яна босинг/.test(t), 'ярмида узилди: хабар берилди'); await tap('fp:o:f_x'); ok(OPS().length === 1 && F('f_x').payer === 'owner', 'қайта босилди: харажат битта, қарз ёзилди');
+  t = await photo(base(8, { ref: 'SB26999999999' })); ok(!F('f_x').paid && /рақами бошқа/.test(t), 'қарор рақами бошқа бўлса, ўзи ёпилмайди');
+  base(8); T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'fines'); t = await photo(R(day(8), yy(day(8)) + '000000778')); ok(fines().length === 1 && fines()[0].paid && kbd().length === 2 && !/тўланса/.test(t), 'янги, лекин тўланган жарима: тўланган ҳолида ёзилади ва ким тўлагани сўралади');
+  t = await photo(base(8).replace("v Qaror to'langan", "Qaror to'lanmagan\n50% chegirma").replace('440 000 UZS', '220 000 UZS 440 000')); ok(!F('f_x').paid && /аввал ёзилган/.test(t), 'тўланмаган жарима расми тўланган қилиб қўймайди');
 }
 const cs = globalThis.__t.cropScale, im = { width: 2, height: 4, data: new Uint8Array(32).map((_, i) => i % 4 === 3 ? 255 : Math.floor(i / 8) * 80) };
 const c1 = cs(im, 1, 2, 1), c3 = cs(im, 1, 2, 3);
