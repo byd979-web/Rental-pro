@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v312"></script>
+<script src="backend.js?v313"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -4406,10 +4406,9 @@ async function gpsSync0(quiet){
  try{
   if(!quiet)msg('GPS га уланмоқда…',true);
   const g=await gpsLogin();let n=0;const miss=g.arr.filter(x=>!g.pairs.some(p=>p.x===x)).map(x=>String(x.name||x.vehicleId).slice(0,18)),alerts=[];
-  for(const{x,v}of g.pairs){
-   await g.wait();const d=await g.call('/vehicles/'+x.vehicleId,'GET',g.tok);
+  for(const{x,v}of glOrder(g.pairs)){
    const now=new Date(),ms=await g.msgs(x,new Date(now-12*3600e3),now);
-   const last=ms[ms.length-1],mil=d&&d.counters&&d.counters.mileage,upd={};
+   const last=ms[ms.length-1],upd={};
 
    if(last){upd.gpsLat=last.latitude;upd.gpsLon=last.longitude;upd.gpsTime=last.deviceTime;upd.gpsSpeed=last.speed;
     const ageMin=(now-new Date(last.deviceTime))/60000,hr=(now.getUTCHours()+5)%24,qa=Date.now()-(+v.gpsAlertAt||0)>3*3600e3;
@@ -4523,8 +4522,8 @@ async function kmBackfill(g,max,say){ // odoDate дан кейинги кунл�
  }
  return{did,rest};
 }
-let kmAutoRan=false;
-async function autoKm(){return holdRender(autoKm0)}
+let kmAutoRan=false,kmBusy=false;
+async function autoKm(){kmBusy=true;try{return await holdRender(autoKm0)}finally{kmBusy=false}}
 async function autoKm0(){ // кунига бир марта: охирги 3 кунлик километрни GPS дан олиб сақлайди (фақат бош админ телефонида ишлайди)
  if(kmAutoRan)return;kmAutoRan=true;
  try{
@@ -4542,24 +4541,29 @@ async function autoKm0(){ // кунига бир марта: охирги 3 ку
   localStorage.setItem('rp-kmauto',today);
  }catch(e){console.warn('autoKm',e&&e.message)}
 }
-// GPS жонли: илова очиқ турганда ҳар 90 сонияда бугунги километр ва жой янгиланади (базага ҳар 10 дақиқада)
-let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null;
+// GPS жонли: илова очиқ турганда ҳар дақиқада бугунги километр ва жой янгиланади (базага ҳар 10 дақиқада)
+// v313: очиқ турган машина биринчи, кейин юраётганлар, кейин қолгани (GPS хизмати ҳар сўров орасида 1 сония кутишни талаб қилади)
+const glOrder=P=>{const k=v=>v.id===vsel&&page==='vehicles'?0:+(D.vehicles[v.id]||v).gpsSpeed>0?1:2;return[...P].sort((a,b)=>k(a.v)-k(b.v))};
+// Жонли олинган жой дарров экранга чиқади (базага ҳар 10 дақиқада ёзилади). Янгироғи бўлса эскиси устидан ёзмайди.
+function glOver(){let ch=false;for(const id in GLIVE){const q=GLIVE[id].last,v=D.vehicles[id];if(!q||!v||!(Date.parse(q.deviceTime)>(Date.parse(v.gpsTime)||0)))continue;Object.assign(v,{gpsLat:q.latitude,gpsLon:q.longitude,gpsTime:q.deviceTime,gpsSpeed:q.speed});ch=true}return ch}
+const glShow=()=>{if(glOver()&&page==='vehicles'&&!formBusy())renderSoon()};
+let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null,glFirst=false;
 function glPaint(){document.querySelectorAll('[data-lkm]').forEach(e=>{const id=e.dataset.lkm,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v&&+v.mileage>0)e.textContent=num(vkm(v))+' км'});document.querySelectorAll('[data-ltd]').forEach(e=>{const id=e.dataset.ltd,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v)e.innerHTML=ltd(v)})}
 async function gpsLiveTick(){return holdRender(gpsLiveTick0)}
 async function gpsLiveTick0(){
- if(glStop||glBusy||gaBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;
- if(!gaStop&&Date.now()-gaLast>10*60e3){glLast=Date.now();gpsSync(true);return}
+ if(glStop||glBusy||gaBusy||kmBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;
+ if(!glFirst&&!gaStop&&Date.now()-gaLast>10*60e3){glLast=Date.now();gpsSync(true);return}
  glBusy=true;glLast=Date.now();
  try{
   if(!glG||Date.now()-glGAt>15*60e3){glG=await gpsLogin();glGAt=Date.now()}
   const now=new Date();
-  for(const{x,v}of glG.pairs){
+  for(const{x,v}of glOrder(glG.pairs)){
    let L=GLIVE[v.id];if(!L||L.d!==today)L=GLIVE[v.id]={d:today,km:0,last:null,from:tkDay(today),saved:null};
    const ms=await glG.msgs(x,L.from,now),nw=L.last?ms.filter(q=>String(q.deviceTime)>String(L.last.deviceTime)):ms;
    if(nw.length){L.km=Math.round((L.km+trackKm(L.last?[L.last,...nw]:nw))*10)/10;L.last=nw[nw.length-1];L.from=new Date(new Date(L.last.deviceTime).getTime()+1000)}
-   L.at=Date.now();
+   L.at=Date.now();glPaint();if(v.id===vsel)glShow();
   }
-  glPaint();
+  glShow();
   const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(Date.now()-glSaveAt>10*60e3&&!typing){glSaveAt=Date.now();
    for(const id in GLIVE){const L=GLIVE[id],v=D.vehicles[id];if(!v||L.d!==today||L.saved===L.km+'|'+(L.last&&L.last.deviceTime))continue;
@@ -4568,7 +4572,9 @@ async function gpsLiveTick0(){
  }catch(e){const m=String(e&&e.message||'');if(/ҳуқуқи|уланмаган|аввал киринг|логин/.test(m))glStop=true;glG=null;console.warn('gpsLive',m)}
  finally{glBusy=false}
 }
-function gpsLiveStart(){if(glTmr)return;gpsLiveTick();glTmr=setInterval(gpsLiveTick,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-glLast>60000)gpsLiveTick()})}
+// Илова очилганда: аввал жойлар (ҳар машинага 1 та сўров), кейин кунлик километр, кейин базага тўлиқ ёзиш. Сўнг ҳар дақиқада жонли.
+async function gpsLiveStart(){if(glTmr)return;glTmr=setInterval(gpsLiveTick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-glLast>30000)gpsLiveTick()});
+ glFirst=true;try{await gpsLiveTick()}finally{glFirst=false}await autoKm();if(!glStop&&!document.hidden)await gpsSync(true)}
 async function gpsCred(){
  try{
   const{data:{session}}=await RPDB.sb.auth.getSession();if(!session)return msg('аввал киринг');
@@ -5019,8 +5025,8 @@ function partFail(){
 function sub(t){
  try{typeof unsub[t]==='function'&&unsub[t]()}catch{}
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
-  D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got.add(t);
-  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();if(classic)setTimeout(remPopAuto,1200);setTimeout(()=>{autoKm().finally(()=>setTimeout(gpsLiveStart,3000))},6000);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
+  D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(t==='vehicles')glOver();got.add(t);
+  if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();if(classic)setTimeout(remPopAuto,1200);setTimeout(gpsLiveStart,1500);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
   else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon(t)}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});
@@ -5046,10 +5052,10 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v312"></script>
+<script src="notif.js?v313"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v312"></script>
-<script src="r/rp-react.js?v312"></script>
+<script src="nav.js?v313"></script>
+<script src="r/rp-react.js?v313"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
