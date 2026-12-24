@@ -2,10 +2,10 @@
 // Бу функция ҳисобга ҲЕЧ НАРСА ёзмайди: пул, жарима ва муддатларни фақат ўқийди. Ёзадигани: rp_config даги ўз ҳолати ва архивга ташланган файл (documents).
 // Кириш: 1) rp-hook2 дан гуруҳ хабари ва «gp:» тугмалари (webhook калити билан), 2) {ping:true} — янги чек тушди, 3) cron {job:"sync"}.
 // Гуруҳ эга «Шу гуруҳга улаш» тугмасини босмагунча функция гуруҳга ҳеч нарса ёзмайди.
-// rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grq:<id> (мавзуга кўчириш навбати).
+// rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grq:<id> (мавзуга кўчириш навбати), grt:<гуруҳ>:<мавзу> (гуруҳда олдиндан бор мавзу кимники).
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { UNK, carMain, carView, esc, expText, fineCopy, homeMain, homeView, invText, isPerson, kbMain, kbView, keyFrom, kindFrom, nowText, rcptKey, rcptText, topicsOf } from "./view.js";
+import { UNK, carMain, carView, esc, expText, fineCopy, homeMain, homeView, invText, isPerson, kbMain, kbView, keyFrom, kindFrom, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -96,9 +96,68 @@ async function register(cq: Doc, say: (t: string, alert?: boolean) => Promise<un
   const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   const uid = data?.users?.find((u: Doc) => u.email === `tg${cq.from.id}@users.rentalpro.app`)?.id;
   if (!uid) return await say("Ҳисобингиз топилмади", true);
-  await put("grp", { chat, uid, owner: String(cq.from.id), topics: {}, first: true, at: 0 });
+  await put("grp", { chat, uid, owner: String(cq.from.id), topics: {}, first: true, at: 0, hold: true });
   await say("Уланди");
-  await tg("editMessageText", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, ...HTML, text: `✅ <b>${esc(c.result.title)}</b> уланди.\n\nМавзулар ва карточкалар 10-15 дақиқа ичида бирин-кетин чиқади: Telegram бирдан кўп хабар ёзишга рухсат бермайди.` });
+  await tg("editMessageText", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, ...HTML, text: `✅ <b>${esc(c.result.title)}</b> уланди.` });
+  await tg("sendMessage", { chat_id: cq.from.id, ...HTML, text: "🗂 <b>Гуруҳда машина ёки уйларнинг мавзуси аллақачон борми?</b>\n\nБор бўлса, янгисини очмайман, ўшаларни ишлатаман.", reply_markup: { inline_keyboard: [[{ text: "Ҳа, бор", callback_data: "gp:t:yes" }], [{ text: "Йўқ, ҳаммасини янги оч", callback_data: "gp:t:go" }]] } });
+}
+
+// ---- гуруҳда олдиндан бор мавзулар. Telegram ботга мавзулар рўйхатини бермайди: мавзу номи фақат ўша мавзуга хабар ёзилганда билинади ----
+const TH = (m: Doc) => m.is_topic_message || m.forum_topic_created || m.forum_topic_edited ? +m.message_thread_id || 0 : 0;
+async function learn(m: Doc, g: Doc | null): Promise<void> {
+  const th = TH(m); if (!th || m.from?.is_bot || (g && !g.hold)) return;
+  const id = `grt:${m.chat.id}:${th}`, was = parse(await cfg(id)), now = m.forum_topic_edited?.name;
+  const name = String(now || was?.name || m.forum_topic_created?.name || m.reply_to_message?.forum_topic_created?.name || "").slice(0, 120);
+  if (!name && !g || was && (!now || was.name === now)) return;
+  await put(id, { th, name, k: was?.k && !was.auto ? was.k : "", ...(was?.k && !was.auto ? {} : { auto: true }) });
+  if (g) await topicsDm(g);
+}
+// Мавзу кимники: одам танлагани ўзгармайди, қолгани номидан топилади. Битта машинага икки мавзу тўғри келса, иккаласи ҳам сўралади
+async function known(g: Doc): Promise<{ TP: Topic[]; L: Doc[] }> {
+  const D = await load(g.uid, ["vehicles", "properties"]), TP = topicsOf(D) as Topic[], ok = new Set(TP.map((t) => t.key));
+  const L = (await many(`grt:${g.chat}:`)).map((x) => ({ ...x, k: x.auto ? topicKey(D, x.name || "") : x.k === "no" || ok.has(x.k) ? x.k : "" })) as Doc[];
+  const mine = new Set(L.filter((x) => !x.auto).map((x) => x.k)), n = (k: string) => L.filter((x) => x.auto && x.k === k).length;
+  const dup = new Set(L.filter((x) => x.auto && x.k && (mine.has(x.k) || n(x.k) > 1)).map((x) => x.th));
+  return { TP, L: L.map((x) => dup.has(x.th) ? { ...x, k: "" } : x).sort((a, b) => a.th - b.th) };
+}
+const thName = (x: Doc) => x.name || `Мавзу №${x.th}`;
+async function topicsDm(g: Doc, fresh = false): Promise<void> {
+  const { TP, L } = await known(g), nm = (k: string) => TP.find((t) => t.key === k)?.name || "", A = TP.filter((t) => t.kind === "car" || t.kind === "home");
+  const on = L.filter((x) => x.k && x.k !== "no"), ask = L.filter((x) => !x.k), miss = A.filter((t) => !on.some((x) => x.k === t.key));
+  const text = ["🗂 <b>Бор мавзуларни улаш</b>", "", "Гуруҳдаги ҳар бир машина ва уй мавзусига битта «+» ёзинг. Ёзганингиз шу рўйхатда чиқади.",
+    ...(on.length ? ["", `✅ <b>Топилди: ${on.length} та</b>`, ...on.map((x) => `«${esc(thName(x))}» → ${esc(nm(x.k))}`)] : []),
+    ...(ask.length ? ["", "❓ <b>Кимники экани номаълум</b> (пастдан танланг)", ...ask.map((x) => `«${esc(thName(x))}»`)] : []),
+    ...(miss.length ? ["", `🆕 <b>Мавзуси ҳали кўринмади: ${miss.length} та</b>`, ...miss.map((t) => esc(t.name)), "Бор бўлса, унга ҳам «+» ёзинг. Йўқ бўлса, янгисини ўзим очаман."] : []),
+    "", "Рўйхат тўғри бўлса, «Тайёр»ни босинг. Нотўғриси бўлса, номини босиб тузатинг."].join("\n").slice(0, 4000);
+  const B = [...ask, ...on].slice(0, 40).map((x) => ({ text: `${x.k ? "✏️" : "❓"} ${thName(x)}`.slice(0, 40), callback_data: `gp:t:f:${x.th}` })), rows = []; for (let i = 0; i < B.length; i += 2) rows.push(B.slice(i, i + 2));
+  const body = { chat_id: g.owner, ...HTML, text, reply_markup: { inline_keyboard: [...rows, [{ text: "✅ Тайёр", callback_data: "gp:t:go" }]] } };
+  const mid = fresh ? "" : await cfg("grt-dm");
+  if (mid) { const r = await tg("editMessageText", { ...body, message_id: +mid }); if (r.ok || SAME.test(String(r.description))) return; }
+  const r = await tg("sendMessage", body); if (r.ok) await put("grt-dm", String(r.result.message_id));
+}
+async function topicsButton(cq: Doc, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
+  const g = parse(await cfg("grp")), [, , a, th, ...rest] = String(cq.data).split(":"), key = rest.join(":");
+  if ((await staff(cq.from?.id))?.role !== "owner") { await say("Буни фақат админ қила олади", true); return; }
+  if (!g?.hold) { await say("Бу аллақачон тугаган"); return; }
+  const id = `grt:${g.chat}:${th}`, chat = cq.message.chat.id, mid = cq.message.message_id;
+  if (a === "yes") { await say(); await topicsDm(g, true); return; }
+  if (a === "f") {
+    const x = parse(await cfg(id)); if (!x) { await say("Топилмади"); return; }
+    const { TP } = await known(g), B = TP.filter((t) => t.kind === "car" || t.kind === "home").map((t) => ({ text: t.name, callback_data: `gp:t:k:${th}:${t.key}` })).filter((b) => b.callback_data.length <= 64), rows = []; for (let i = 0; i < B.length; i += 2) rows.push(B.slice(i, i + 2));
+    await say(); await tg("sendMessage", { chat_id: chat, ...HTML, text: `«${esc(thName(x))}» мавзуси қайси машина ёки уйники?`, reply_markup: { inline_keyboard: [...rows, [{ text: "Ҳеч қайсиники, тегма", callback_data: `gp:t:k:${th}:no` }]] } }); return;
+  }
+  if (a === "k") {
+    const x = parse(await cfg(id)); if (!x) { await say("Топилмади"); return; }
+    // Шу машинага аввал бошқа мавзу танланган бўлса, ўша яна сўраладиган бўлади
+    if (key !== "no") for (const y of await many(`grt:${g.chat}:`)) if (y.th !== x.th && !y.auto && y.k === key) await put(y.key, { th: y.th, name: y.name, k: "" });
+    await put(id, { th: x.th, name: x.name, k: key }); await say("Сақланди"); await tg("deleteMessage", { chat_id: chat, message_id: mid }); await topicsDm(g); return;
+  }
+  if (a !== "go") { await say(); return; }
+  const { TP, L } = await known(g), ask = L.filter((x) => !x.k);
+  if (ask.length) { await say(`Аввал танланг: «${thName(ask[0]).slice(0, 60)}» кимники?`, true); return; }
+  for (const x of L) { const t = TP.find((t) => t.key === x.k); if (!t) continue; g.topics[t.key] = { th: x.th, name: t.name, own: true, ...(t.rooms ? { rooms: t.rooms } : {}) }; if (t.kind === "car") await put(`topic:${g.chat}:${x.th}`, t.id!); }
+  const n = Object.keys(g.topics).length; delete g.hold; await put("grp", g); await say("Бошладим");
+  await tg("editMessageText", { chat_id: chat, message_id: mid, ...HTML, text: `✅ Тайёр.${n ? ` Бор мавзулардан ${n} таси уланди, номи ва ёзишмалари ўзгармайди.` : ""}\n\nКарточкалар 10-15 дақиқа ичида бирин-кетин чиқади: Telegram бирдан кўп хабар ёзишга рухсат бермайди.` });
   bg(sync(true));
 }
 
@@ -123,6 +182,7 @@ async function sync(force = false): Promise<Doc> {
 const kbNow = { inline_keyboard: [[{ text: "📱 Иловани очиш", url: BOT_URL }]] };
 async function run(force: boolean): Promise<Doc> {
   const g = parse(await cfg("grp"))!, T = today(), t0 = Date.now();
+  if (g.hold) return { hold: true }; // эга бор мавзуларни улаб бўлмагунча гуруҳга ҳеч нарса ёзилмайди
   if (g.wait > t0) return { wait: true };
   const V = await many("grv:"), stale = V.filter((v) => t0 - (+v.at || 0) > 600000);
   const [sig, R, Q, U] = await Promise.all([signature(g.uid), receipts(g.uid, !!g.first), many("grq:"), many("gra:")]);
@@ -166,7 +226,7 @@ async function run(force: boolean): Promise<Doc> {
         if (t.kind === "car") await put(`topic:${g.chat}:${s.th}`, t.id!); // rp-hook шу мавзуга ташланган ҳужжатни шу машинага ёзади
       }
       if (s.closed) { await call("reopenForumTopic", { chat_id: g.chat, message_thread_id: s.th }); delete s.closed; await save(); }
-      if (s.name !== t.name) { const r = await call("editForumTopic", { chat_id: g.chat, message_thread_id: s.th, name: t.name.slice(0, 120) }); if (lost(r)) { await gone(t.key); continue; } s.name = t.name; await save(); }
+      if (!s.own && s.name !== t.name) { const r = await call("editForumTopic", { chat_id: g.chat, message_thread_id: s.th, name: t.name.slice(0, 120) }); if (lost(r)) { await gone(t.key); continue; } s.name = t.name; await save(); }
       if (t.rooms) s.rooms = t.rooms;
       const c = card(D, t, T, R), open = s.card && V.find((v) => v.key === "grv:" + s.card), old = open && stale.includes(open);
       if (!s.card) {
@@ -183,7 +243,7 @@ async function run(force: boolean): Promise<Doc> {
       }
       if (s.card && !s.pin) { const r = await call("pinChatMessage", { chat_id: g.chat, message_id: s.card, disable_notification: true }); if (r.ok) { s.pin = 1; await save(); } }
     }
-    for (const k of Object.keys(g.topics)) if (!want.has(k) && !g.topics[k].closed) { await call("closeForumTopic", { chat_id: g.chat, message_thread_id: g.topics[k].th }); g.topics[k].closed = 1; await save(); }
+    for (const k of Object.keys(g.topics)) if (!want.has(k) && !g.topics[k].closed && !g.topics[k].own) { await call("closeForumTopic", { chat_id: g.chat, message_thread_id: g.topics[k].th }); g.topics[k].closed = 1; await save(); }
     // 4) архив: мавзусига кўчириш навбати ва аниқланмаганлар
     for (const q of Q) { const s = g.topics[q.k]; if (!s) continue; const r = await call("copyMessage", { chat_id: g.chat, from_chat_id: g.chat, message_id: q.mid, message_thread_id: s.th, caption: q.cap, disable_notification: true, ...HTML }); if (lost(r)) { await gone(q.k); continue; } if (r.ok && q.del) await call("deleteMessage", { chat_id: g.chat, message_id: q.mid }); await drop(q.key); }
     for (const u of U.filter((u) => !u.pm)) {
@@ -270,6 +330,7 @@ async function upload(method: string, body: Doc, field: string, f: { blob: Blob;
 async function button(cq: Doc): Promise<void> {
   const d = String(cq.data), say = (text = "", show_alert = false) => tg("answerCallbackQuery", { callback_query_id: cq.id, ...(text ? { text, show_alert } : {}) });
   if (d.startsWith("gp:reg:")) { await register(cq, say); return; }
+  if (d.startsWith("gp:t:")) { await topicsButton(cq, say); return; }
   const g = parse(await cfg("grp")), mid = cq.message?.message_id;
   if (!g || String(cq.message?.chat?.id) !== String(g.chat)) { await say("Эскирган тугма"); return; }
   if (!(await staff(cq.from?.id))) { await say("Рухсат йўқ", true); return; }
@@ -330,14 +391,16 @@ const react = (m: Doc, emoji: string) => tg("setMessageReaction", { chat_id: m.c
 async function groupMessage(m: Doc): Promise<boolean> {
   const g = parse(await cfg("grp"));
   if (!g || String(g.chat) !== String(m.chat.id)) {
+    if (!g && /transport|транспорт/i.test(m.chat.title || "") && await staff(m.from?.id)) await learn(m, null);
     if (!g && !m.from?.is_bot && /transport|транспорт/i.test(m.chat.title || "") && (await staff(m.from?.id))?.role === "owner") await offer(m);
     return false;
   }
+  if (g.hold && await staff(m.from?.id)) await learn(m, g);
   const f = FILE(m);
   if (!f) return true;
   if (m.from?.is_bot || !(await staff(m.from?.id))) return true;
   const cap = String(m.caption || ""), sent = +(m.forward_origin?.date || m.forward_date || 0) * 1000, old = sent > 0 && Date.now() - sent > 3 * 864e5;
-  const th = m.is_topic_message ? m.message_thread_id : 0, here = Object.keys(g.topics).find((k) => th && g.topics[k].th === th && /^[ch]:/.test(k)) || "";
+  const th = m.is_topic_message ? m.message_thread_id : 0, here = Object.keys(g.topics).find((k) => th && g.topics[k].th === th && /^[ch]:/.test(k)) || (g.hold && th ? (await known(g)).L.find((x) => x.th === th && /^[ch]:/.test(x.k))?.k : "") || "";
   const dm = (text: string) => tg("sendMessage", { chat_id: m.from.id, ...HTML, text });
   if (!old && MONEY.test(cap)) { await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return true; }
   if (!old && !here.startsWith("h:")) return false;

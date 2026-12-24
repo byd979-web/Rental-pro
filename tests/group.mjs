@@ -84,7 +84,11 @@ forum = rights = true;
 DB.rp_receipts.push({ id: 'R1', user_id: UID, contract_id: 'r:r1', chat_id: DRIVER, tg_file_id: 'FR1', status: 'pending', amount: 400000, paid_date: T, paid_time: '10:15', flags: { ext: 'jpg' }, created_at: iso(0) },
   { id: 'R0', user_id: UID, contract_id: 'r:r1', chat_id: DRIVER, tg_file_id: 'FR0', status: 'approved', amount: 400000, paid_date: day(-30), flags: {}, created_at: iso(-30) }, { id: 'RX', user_id: UID, contract_id: 'r:r1', chat_id: DRIVER, tg_file_id: 'FRX', status: 'rejected', amount: 1, flags: {}, created_at: iso(-3) });
 const before = money();
-await press(reg, 5, OWNER, OWNER); let all = [...calls, ...await full()];
+await press(reg, 5, OWNER, OWNER);
+ok(calls.some((c) => c.chat_id == OWNER && /аллақачон борми/.test(c.text || '')) && !calls.some((c) => +c.chat_id < 0 && /^(send|create)/.test(c.m)), 'улангач аввал бор мавзулар сўралади, гуруҳга ёзилмайди');
+await cron(); ok(!calls.length, 'жавоб берилмагунча мавзу очилмайди');
+await press('gp:t:go', 6, STAFF, STAFF); ok(grp().hold, 'ходим бошлата олмайди');
+await press('gp:t:go', 6, OWNER, OWNER); let all = [...calls, ...await full()];
 
 // 2) Мавзулар ва карточкалар
 const names = all.filter((c) => c.m === 'createForumTopic').map((c) => c.name);
@@ -172,4 +176,30 @@ const big = { vehicles: { v: { name: 'X', plate: '01A111AA' } }, ops: Object.fro
 ok(V.plain(V.carView(big, 'v', 5, T).text).length <= 1024 && /Яна \d+ та/.test(V.carView(big, 'v', 5, T).text), 'узун рўйхат Telegram чегарасидан ошмайди');
 for (let i = 0; i < 1500; i++) DB.rp_docs.push(doc('ops', 'z' + String(i).padStart(4, '0'), { kind: 'in', type: 'Ижара', amount: 1000, date: T })); { const x = grp(); x.wait = 0; DB.rp_config.find((r) => r.key === 'grp').value = JSON.stringify(x); } await post({ ping: true });
 ok(calls.some((c) => /1 500 000 сўм<\/b>, 1500 та/.test(c.text || '')), '1000 дан кўп ёзув ҳам тўлиқ ўқилади');
+// Гуруҳда олдиндан бор мавзулар: янгиси такрор очилмайди, номи ўзгармайди
+{ DB.rp_config = DB.rp_config.filter((r) => /secret/.test(r.key)); fail = {}; waits = [];
+  delete DB.rp_docs.find((r) => r.id === 'v2').data.void;
+  DB.rp_docs.push(doc('vehicles', 'v3', { name: 'BYD Song', plate: '01 C 333 CC', price: 1 }));
+  const inT = (th, name, x = {}) => msg({ is_topic_message: true, message_thread_id: th, text: '+', reply_to_message: { message_id: th, forum_topic_created: { name } }, ...x }), key = (th) => get(`grt:${CHAT}:${th}`);
+  for (const t of [501, 502, 503, 504, 505]) threads.add(t);
+  await inT(501, 'Song 111'); ok(key(501)?.name === 'Song 111' && !calls.length, 'улашдан олдин ҳам мавзу номи эслаб қолинади');
+  await inT(501, 'Song 111', { from: { id: 5000 } }); await msg({ text: 'x' }, OWNER);
+  await press(calls[0].reply_markup.inline_keyboard[0][0].callback_data, 5, OWNER, OWNER); await press('gp:t:yes', 6, OWNER, OWNER);
+  ok(/«Song 111» → BYD Song · 111/.test(calls.at(-1).text) && /BYD E2 · 222/.test(calls.at(-1).text), 'рўйхат: топилгани ва ҳали кўринмагани');
+  await inT(502, 'E2'); ok(/«E2» → BYD E2 · 222/.test(calls.at(-1).text) && calls.at(-1).m === 'editMessageText', 'рақамсиз, лекин ягона номдаги машина топилди, рўйхат ўша хабарда янгиланди');
+  await inT(503, 'BYD Song'); ok(/номаълум[^]*«BYD Song»/.test(calls.at(-1).text), 'икки машинага тўғри келадиган ном тахмин қилинмайди');
+  await inT(504, 'Мойка ва бошқалар'); await inT(505, 'Глинки');
+  await press('gp:t:go', 6, OWNER, OWNER); ok(grp().hold && /Аввал танланг/.test(calls[0].text), 'номаълум мавзу қолса, бошланмайди');
+  await press('gp:t:f:503', 6, OWNER, OWNER); ok(calls.at(-1).reply_markup.inline_keyboard.flat().every((b) => b.callback_data.length <= 64), 'кимники экани тугма билан сўралди');
+  await press('gp:t:k:503:c:v3', 7, OWNER, OWNER); await press('gp:t:k:504:no', 7, OWNER, OWNER);
+  await inT(506, 'Eski 111'); ok((calls.at(-1).text.match(/номаълум[^]*/)?.[0] || '').includes('«Song 111»') && /«Eski 111»/.test(calls.at(-1).text), 'битта машинага икки мавзу: иккаласи сўралади');
+  await press('gp:t:k:506:no', 7, OWNER, OWNER);
+  const m0 = money(); await press('gp:t:go', 6, OWNER, OWNER); const A = [...calls, ...await full()], S2 = grp().topics;
+  ok(S2['c:v1'].th === 501 && S2['c:v2'].th === 502 && S2['c:v3'].th === 503 && S2['h:p1'].th === 505, 'карточкалар бор мавзуларга уланди');
+  ok(A.filter((c) => c.m === 'createForumTopic').map((c) => c.name).join('|') === 'Аниқланмаган|Инвесторлар|Бугунги ҳолат', 'фақат йўқ мавзулар очилди');
+  ok(!A.some((c) => /editForumTopic|closeForumTopic|deleteForumTopic/.test(c.m)) && !A.some((c) => [504, 506].includes(+c.message_thread_id)), 'бор мавзунинг номи ўзгармади, бегона мавзуга ёзилмади');
+  ok(A.some((c) => c.m === 'sendPhoto' && +c.message_thread_id === 501 && c.reply_markup) && money() === m0 && !grp().hold, 'карточка эски мавзуда чиқди, ҳисобга тегилмади');
+  DB.rp_docs.find((r) => r.id === 'v3').data.void = true; await post({ ping: true }); await full(); ok(!tgMethods('closeForumTopic').length, 'машина ўчирилса ҳам, одам очган мавзу ёпилмайди');
+}
+
 console.log(fails ? `\n${fails} та хато` : '\nҲаммаси ўтди'); process.exit(fails ? 1 : 0);

@@ -224,6 +224,13 @@ export function keyFrom(D, caption, ocr = "") {
   const all = [...hit, ...H];
   return all.length === 1 ? all[0].key : "";
 }
+// Гуруҳда олдиндан бор мавзунинг номи («Song Plus 260»): аввал рақами ёки уй номи, рақам ёзилмаган бўлса, шу номдаги ягона машина. Ишонч бўлмаса бўш: эгадан сўралади
+export function topicKey(D, name) {
+  const k = keyFrom(D, name); if (k || /\d{3}/.test(name)) return k;
+  const n = " " + lat(name) + " ", cut = (s) => lat(s).replace(/^(byd|chery|kia|hyundai|chevrolet|hongqi) /, "");
+  const hit = topicsOf(D).filter((t) => t.kind === "car" && cut(D.vehicles[t.id].name).length >= 2 && n.includes(" " + cut(D.vehicles[t.id].name) + " "));
+  return hit.length === 1 && !topicsOf(D).some((t) => t.kind === "home" && n.includes(" " + lat(houseName(t.name)) + " ")) ? hit[0].key : "";
+}
 export function kindFrom(caption, ocr = "", home = false) {
   const c = lat(caption), t = lat(ocr);
   const by = (s) => /te[xh]\w* ?pas|transport vosita\w* qayd/.test(s) ? "Техпаспорт" : /sugurta|osago|strax|insuranc/.test(s) ? "Суғурта" : /ishonchnoma|doverennost/.test(s) ? "Ишончнома" : /kadastr/.test(s) ? "Кадастр" : /shartnoma|dogovor/.test(s) ? "Шартнома" : /litsenziya|liсenziya/.test(s) ? "Лицензия" : /jarima|shtraf/.test(s) ? "Штраф" : /(^| )(chek|kvitan|tolov|oplat)/.test(s) ? "Чек" : /(^| )(rasm|foto|photo)/.test(s) ? "Расм" : "";
