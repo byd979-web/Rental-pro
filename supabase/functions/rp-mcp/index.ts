@@ -279,7 +279,7 @@ async function call(name: string, a: Doc, who: Doc): Promise<any> {
   }
   if (name === "investor_balance") {
     return U.investors.map((inv) => {
-      const O = U.ops.filter((o) => (o.date || "") >= (inv.since || ""));
+      const O = U.ops.filter((o) => (o.date || "") >= (inv.since || "") && !(o.kind === "out" && o.payer === "investor")); // инвестор ўзи тўлагани айрилмайди (иловадаги invCalc каби)
       const inc = sum(O.filter(isIn)), exp = inv.basis === "gross" ? 0 : sum(O.filter((o) => o.kind === "out"));
       const earned = Math.max(0, Math.round((inc - exp) * (+inv.share || 100) / 100));
       const P = U.payouts.filter((p) => p.investor === inv.id);

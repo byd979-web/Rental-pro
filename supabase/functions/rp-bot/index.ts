@@ -1067,7 +1067,7 @@ async function testReceipt(m: any) {
 // ---------- ходим чеки: инвесторга берилган пул сифатида ёзиш ----------
 function invBalance(u: Awaited<ReturnType<typeof loadUser>>, inv: Doc, extraPaid = 0) {
   const isIn = (o: Doc) => o.kind === "in" && o.type !== "Депозит";
-  const O = u.ops.filter((o) => (o.date || "") >= (inv.since || ""));
+  const O = u.ops.filter((o) => (o.date || "") >= (inv.since || "") && !ownOut(o)); // инвестор ўзи тўлагани унга бериладиган пулдан айрилмайди
   const inc = O.filter(isIn).reduce((a, o) => a + (+o.amount || 0), 0);
   const exp = inv.basis === "gross" ? 0 : O.filter((o) => o.kind === "out").reduce((a, o) => a + (+o.amount || 0), 0);
   const earned = Math.max(0, Math.round((inc - exp) * (+inv.share || 100) / 100));
@@ -1183,8 +1183,152 @@ function cashHold(u: Awaited<ReturnType<typeof loadUser>>, today = tashkentToday
   // Машинани инвестор ўз пулига олади: айрилмайди (иловадаги holdBuy билан бир хил)
   const BUY = /(машина|авто(мобиль)?|mashina|avto(mobil)?)(ни|ni)?\s+(сотиб\s+ол|sotib\s+ol|харид|xarid)|(покупка|купля)\s+(авто|машин)/i;
   const buy = (o: Doc) => o.kind === "out" && !!o.capex && BUY.test((o.type || "") + " · " + (o.note || ""));
-  const O = u.ops.filter((o: Doc) => o.type !== "Депозит" && !buy(o) && ok(o)), P = u.all.filter((x) => x.coll === "payouts" && !x.data?.void && ok(x.data)).map((x) => x.data);
+  const O = u.ops.filter((o: Doc) => o.type !== "Депозит" && !buy(o) && !(o.kind === "out" && o.payer === "investor") && ok(o)), P = u.all.filter((x) => x.coll === "payouts" && !x.data?.void && ok(x.data)).map((x) => x.data);
   return (+c.amount || 0) + sum(O.filter((o: Doc) => o.kind === "in")) - sum(O.filter((o: Doc) => o.kind === "out")) - sum(P);
+}
+// Инвестор ўзи тўлаган: машина сотиб олиш ёки катта таъмир (иловадаги opInv билан бир хил)
+const BUY_RE = /(машина|авто(мобиль)?|mashina|avto(mobil)?)(ни|ni)?\s+(сотиб\s+ол|sotib\s+ol|харид|xarid)|(покупка|купля)\s+(авто|машин)/i;
+const ownOut = (o: Doc) => o.kind === "out" && (o.payer === "investor" || (!!o.capex && BUY_RE.test((o.type || "") + " · " + (o.note || ""))));
+
+// ---------- кунлик сверка (v317): 21:00 да Мухаммадалидан сўралади ----------
+// Савол ҳолати rp_config «cashq:<эга>:<кун>» да: бир кунда бир марта юборилади. Санаш иловадаги «Пулни қайта санаш» билан бир хил ёзилади.
+type CashQ = { msgs: { chat: string; mid: number }[]; ask?: string[]; done?: string };
+const cashKey = (uid: string, day: string) => `cashq:${uid.slice(0, 8)}:${day}`;
+const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + money(Math.abs(n));
+async function cashQ(uid: string, day: string): Promise<CashQ | null> {
+  const { data, error } = await admin.from("rp_config").select("value").eq("key", cashKey(uid, day)).maybeSingle();
+  if (error) throw new Error(error.message);
+  try { return data?.value ? JSON.parse(data.value) : null; } catch { return null; }
+}
+const cashQSave = (uid: string, day: string, q: CashQ) => admin.from("rp_config").upsert({ key: cashKey(uid, day), value: JSON.stringify(q) });
+// «Manzul» ҳам Мухаммадали: иккала профилга боради, бири жавоб берса кифоя
+async function holderChats(): Promise<string[]> {
+  const [a, p] = await Promise.all([admin.from("rp_allowed").select("tg_id,note,role"), admin.from("rp_profiles").select("tg_id,name")]);
+  const names = new Map((p.data || []).map((x: Doc) => [String(x.tg_id), String(x.name || "")]));
+  return (a.data || []).filter((x: Doc) => x.role !== "owner" && /му[хҳ]аммад\s*али|mu[hx]ammad\s*ali|manzul|манзул/i.test(`${x.note || ""} ${names.get(String(x.tg_id)) || ""}`)).map((x: Doc) => String(x.tg_id));
+}
+function cashAskText(u: Awaited<ReturnType<typeof loadUser>>, day: string, exp: number | null) {
+  const head = `🧾 <b>Кунлик сверка</b> · ${day.split("-").reverse().join(".")}`;
+  if (exp === null) return `${head}\n\nБошланғич сумма ҳали киритилмаган.\nҲозир картада ва қўлингизда <b>жами қанча пул бор?</b>\n\nШу хабарга «Жавоб» қилиб, фақат сонини ёзинг. Масалан: 5 000 000\n<i>Депозит пули кирмайди.</i>`;
+  const s = (L: Doc[]) => L.reduce((a, o) => a + (+o.amount || 0), 0), T = u.ops.filter((o) => o.date === day && o.type !== "Депозит" && !ownOut(o));
+  const paid = s(u.all.filter((x) => x.coll === "payouts" && !x.data?.void && x.data?.date === day).map((x) => x.data));
+  return `${head}\n\nБугун тушди: ${money(s(T.filter((o) => o.kind === "in")))} сўм\nХаражат: ${money(s(T.filter((o) => o.kind === "out")))} сўм\nИнвесторга берилди: ${money(paid)} сўм\n\nҲисоб бўйича қўлингизда: <b>${money(exp)} сўм</b>\nҚўлингизда шунча борми?\n<i>Карта ва нақд бирга. Депозит пули кирмайди.</i>`;
+}
+const cashKb = (day: string, exp: number | null) => exp === null ? { force_reply: true, input_field_placeholder: "5 000 000" }
+  : { inline_keyboard: [[{ text: "✅ Ҳа, шунча", callback_data: `ch:ok:${day}:${exp}` }, { text: "✏️ Йўқ, бошқа сумма", callback_data: `ch:no:${day}` }]] };
+async function runCashCheck() {
+  const day = tashkentToday();
+  let sent = 0, failed = 0, skipped = 0;
+  for (const uid of await activeUserIds()) {
+    const own = await ownerChat(uid);
+    if (!own || (await allowedRow(own))?.role !== "owner") continue;
+    // Аввал банд қилинади, кейин юборилади: крон икки марта ишласа ҳам савол битта
+    const lock = await admin.from("rp_config").insert({ key: cashKey(uid, day), value: '{"msgs":[]}' });
+    if (lock.error) { if (/23505|duplicate/i.test(`${lock.error.code || ""} ${lock.error.message || ""}`)) skipped++; else failed++; continue; }
+    const u = await loadUser(uid), exp = cashHold(u, day), q: CashQ = { msgs: [] };
+    for (const chat of await holderChats()) {
+      const r = await tg("sendMessage", { chat_id: chat, text: cashAskText(u, day, exp), parse_mode: "HTML", reply_markup: cashKb(day, exp) });
+      if (r.ok) { sent++; q.msgs.push({ chat, mid: r.result?.message_id }); } else failed++;
+    }
+    await cashQSave(uid, day, q);
+    if (!q.msgs.length) await notifyOwners(`⚠️ <b>Кунлик сверка сўралмади:</b> бот ${HOLDER}га ёза олмади. У ботни очиб /start босиши керак.`);
+  }
+  return { sent, failed, skipped };
+}
+// Санашни ёзиш: битта савол учун битта ёзув (ID кунга боғланган), иккинчи босиш янгисини қўшмайди
+async function cashCount(uid: string, day: string, amount: number, by: string): Promise<"ok" | "already" | "error"> {
+  const u = await loadUser(uid), was = cashHold(u), now = new Date(Date.now() + 5 * 36e5).toISOString();
+  const data = { amount, date: now.slice(0, 10), time: now.slice(11, 16), ts: Date.now(), who: HOLDER, by: HOLDER, byTg: by, src: "bot", ...(was === null ? {} : { was }), created: now.slice(0, 10) };
+  const ins = await admin.from("rp_docs").insert({ user_id: uid, coll: "settings", id: "cash-day-" + day, data });
+  if (ins.error) return /23505|duplicate/i.test(`${ins.error.code || ""} ${ins.error.message || ""}`) ? "already" : "error";
+  const d = was === null ? 0 : amount - was;
+  const text = was === null ? `✅ <b>Ёзилди: ${money(amount)} сўм.</b>\nШундан бошлаб ҳисоб ўзи юради.` : d === 0 ? `✅ <b>Сверка тўғри чиқди: ${money(amount)} сўм.</b>` : `⚠️ <b>Фарқ ${signed(d)} сўм.</b>\nҲисобда: ${money(was)} сўм\nСаналди: ${money(amount)} сўм\n${d < 0 ? "Харажат ёки инвесторга берилган пул ёзилмаган бўлиши мумкин." : "Кирим ёзилмаган бўлиши мумкин."}`;
+  const q = (await cashQ(uid, day).catch(() => null)) || { msgs: [] };
+  await cashQSave(uid, day, { ...q, ask: [], done: by });
+  for (const m of q.msgs) await tg("editMessageText", { chat_id: m.chat, message_id: m.mid, text: `🧾 <b>Кунлик сверка</b> · ${day.split("-").reverse().join(".")}\n\n${text}`, parse_mode: "HTML", reply_markup: { inline_keyboard: [] } });
+  if (!q.msgs.some((m) => m.chat === by) || was === null || d !== 0) await tg("sendMessage", { chat_id: by, text, parse_mode: "HTML" });
+  if (was === null || d !== 0) { const own = await ownerChat(uid); if (own && own !== by) await tg("sendMessage", { chat_id: own, text: `🧾 <b>${HOLDER}: кунлик сверка</b>\n${text}`, parse_mode: "HTML" }); }
+  return "ok";
+}
+const CASH_NO = { already: "Бу сверка аввал ёзилган. Ўзгартириш иловада: «Қўлдаги пул».", error: "⚠️ Сақланмади. Қайта уриниб кўринг." };
+async function cashAsk(uid: string, day: string, from: string) {
+  const q = (await cashQ(uid, day)) || { msgs: [] };
+  await cashQSave(uid, day, { ...q, ask: [...new Set([...(q.ask || []), from])] });
+  return tg("sendMessage", { chat_id: from, parse_mode: "HTML", text: `🧾 Кунлик сверка · ${day.split("-").reverse().join(".")}\nКартада ва қўлингизда жами қанча бор? Фақат сонини ёзинг, масалан: 5 000 000`, reply_markup: { force_reply: true, input_field_placeholder: "5 000 000" } });
+}
+// deno-lint-ignore no-explicit-any
+async function cashAnswer(q: any, data: string) {
+  const [, act, day, expS] = data.split(":"), from = String(q.from.id), ans = (text: string, alert = false) => tg("answerCallbackQuery", { callback_query_id: q.id, text, show_alert: alert });
+  if (!(await canApprove(from))) return ans("Рухсат йўқ", true);
+  const uid = await userIdByTg(from);
+  if (!uid || !/^\d{4}-\d\d-\d\d$/.test(day)) return ans("Топилмади", true);
+  if ((await cashQ(uid, day))?.done) return ans(CASH_NO.already, true);
+  if (act === "no") { await ans("Суммани ёзинг"); return cashAsk(uid, day, from); }
+  // Савол юборилгандан кейин янги ёзув тушган бўлса, «Ҳа» эски рақамга жавоб: янгиланган рақам билан қайта сўралади
+  const u = await loadUser(uid), exp = cashHold(u);
+  if (exp === null || exp !== Number(expS)) {
+    await ans("Ҳисоб ўзгарди, янги рақамни текширинг", true);
+    return tg("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id, text: "🔄 Саволдан кейин янги ёзув тушди.\n" + cashAskText(u, day, exp), parse_mode: "HTML", reply_markup: exp === null ? { inline_keyboard: [] } : cashKb(day, exp) });
+  }
+  if (exp < 0) return ans("Ҳисоб минусда. «Йўқ, бошқа сумма»ни босиб, борини ёзинг.", true);
+  const r = await cashCount(uid, day, exp, from);
+  return ans(r === "ok" ? "Ёзилди" : CASH_NO[r], r !== "ok");
+}
+// Сумма матн билан: саволга «Жавоб» қилиб ёки «Бошқа сумма» босилгандан кейин оддий сон
+// deno-lint-ignore no-explicit-any
+async function cashSaid(m: any): Promise<boolean> {
+  const text = String(m.text || "").trim(), from = String(m.from.id), rep = /Кунлик сверка · (\d\d)\.(\d\d)\.(\d{4})/.exec(String(m.reply_to_message?.text || ""));
+  if (!text || text.startsWith("/") || (!rep && !/^\d[\d\s.,]*(сўм|сум|so'm)?$/i.test(text))) return false;
+  if (!(await canApprove(from))) return false;
+  const uid = await userIdByTg(from);
+  if (!uid) return false;
+  let day = rep ? `${rep[3]}-${rep[2]}-${rep[1]}` : "";
+  if (!rep) for (let k = 0; k < 2 && !day; k++) { const d = new Date(Date.now() + 5 * 36e5 - k * 864e5).toISOString().slice(0, 10), q = await cashQ(uid, d); if (q && !q.done && q.ask?.includes(from)) day = d; }
+  if (!day) return false;
+  const say = (t: string) => tg("sendMessage", { chat_id: m.chat.id, text: t, parse_mode: "HTML", reply_to_message_id: m.message_id });
+  // Фақат бутун сўм: «5 000 000», «5000000», «5.000.000». «5 млн», «1.5» каби ёзув тахмин қилинмайди
+  const t = text.replace(/\s*(сўм|сум|so'm)$/i, "").replace(/\u00a0/g, " ").trim(), n = /^(\d+|\d{1,3}([ .,]\d{3})+)$/.test(t) ? Number(t.replace(/\D/g, "")) : NaN;
+  if (!Number.isSafeInteger(n)) { await say("Тушунмадим. Суммани тўлиқ, фақат сон билан ёзинг. Масалан: 5 000 000"); await cashAsk(uid, day, from); return true; }
+  const r = await cashCount(uid, day, n, from);
+  if (r !== "ok") await say(CASH_NO[r]);
+  return true;
+}
+
+// ---------- инвестор ҳисоботи: ҳар ойнинг 1-куни ўтган ой учун. Иловадаги monCalc билан бир хил формула ----------
+const MONTHS_UZ = ["Январ", "Феврал", "Март", "Апрел", "Май", "Июн", "Июл", "Август", "Сентябр", "Октябр", "Ноябр", "Декабр"];
+function monCalc(u: Awaited<ReturnType<typeof loadUser>>, m: string, today = tashkentToday()) {
+  const ok = (o: Doc) => +o.amount > 0 && o.date <= today && String(o.date).slice(0, 7) === m, sum = (L: Doc[]) => L.reduce((a, o) => a + +o.amount, 0);
+  const O = u.ops.filter((o) => o.type !== "Депозит" && ok(o)), pay = u.all.filter((x) => x.coll === "payouts" && !x.data?.void && ok(x.data)).map((x) => x.data);
+  const veh = (o: Doc) => o.vehicle || u.rentals.find((r) => r.id === o.rental)?.vehicle || u.all.find((x) => x.coll === "rentals" && x.id === o.rental)?.data?.vehicle || "";
+  const kind = (o: Doc) => o.rental || o.type === "Автомобиль ижараси" || (o.vehicle && /ижара/i.test(o.type || "")) ? "Машина ижараси" : o.contract || o.property ? "Квартира ижараси" : o.type;
+  const by = (L: Doc[], f: (o: Doc) => string) => { const g: Record<string, number> = {}; for (const o of L) { const k = f(o) || "Бошқа"; g[k] = (g[k] || 0) + +o.amount; } return Object.entries(g).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+  const inc = O.filter((o) => o.kind === "in"), out = O.filter((o) => o.kind === "out" && !ownOut(o)), own = O.filter(ownOut);
+  const C: Record<string, { v: string; inc: number; out: number; net: number }> = {};
+  for (const o of O) { const v = veh(o); if (!v || (o.kind === "out" && o.capex)) continue; const c = C[v] ||= { v, inc: 0, out: 0, net: 0 }; if (o.kind === "in") c.inc += +o.amount; else c.out += +o.amount; c.net = c.inc - c.out; }
+  return { m, inc: sum(inc), out: sum(out), own: sum(own), pay: sum(pay), left: sum(inc) - sum(out) - sum(pay), incBy: by(inc, kind), outBy: by(out, (o) => o.type), payBy: by(pay, (p) => p.what || "Инвесторга пул"), cars: Object.values(C).sort((a, b) => b.net - a.net || a.v.localeCompare(b.v)) };
+}
+function monText(u: Awaited<ReturnType<typeof loadUser>>, m: string) {
+  const x = monCalc(u, m), hold = cashHold(u), n = (a: number) => (a < 0 ? "−" : "") + money(Math.abs(a)), li = (L: [string, number][]) => L.slice(0, 12).map(([k, v]) => `   • ${esc(k)}: ${money(v)}`);
+  const name = (id: string) => { const v = u.vehicles.find((v) => v.id === id) || u.all.find((x) => x.coll === "vehicles" && x.id === id)?.data || {}; return `${v.name || [v.brand, v.model].filter(Boolean).join(" ") || "Машина"} ${v.plate || ""}`.trim(); };
+  const L = [`📅 <b>Инвестор ҳисоботи: ${MONTHS_UZ[+m.slice(5) - 1]} ${m.slice(0, 4)}</b>`, "", `Тушди: <b>${money(x.inc)} сўм</b>`, ...li(x.incBy), `Харажат: <b>${money(x.out)} сўм</b>`, ...li(x.outBy), `Инвесторга берилди: <b>${money(x.pay)} сўм</b>`, ...li(x.payBy), "", `Шу ойдан қолди: <b>${n(x.left)} сўм</b>`,
+    ...(x.own ? [`Инвестор ўзи тўлаган (айрилмади): ${money(x.own)} сўм`] : []), hold === null ? `${HOLDER}даги жами пул ҳали санаб ёзилмаган.` : `${HOLDER}да ҳозир жами: ${n(hold)} сўм`];
+  if (x.cars.length) L.push("", "🚗 <b>Машиналар соф фойдаси</b>", ...x.cars.map((c) => `${esc(name(c.v))}: <b>${n(c.net)}</b> (кирим ${money(c.inc)}, харажат ${money(c.out)})`));
+  return L.join("\n");
+}
+async function runMonthReport(month = "") {
+  const t = tashkentToday(), m = /^\d{4}-\d\d$/.test(month) ? month : new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
+  let sent = 0;
+  for (const uid of await activeUserIds()) {
+    const own = await ownerChat(uid);
+    if (!own || (await allowedRow(own))?.role !== "owner") continue;
+    const lock = await admin.from("rp_config").insert({ key: `monrep:${uid.slice(0, 8)}:${m}`, value: "1" });
+    if (lock.error) continue; // бу ой учун юборилган
+    const text = monText(await loadUser(uid), m), { data } = await admin.from("rp_allowed").select("tg_id").eq("report", true);
+    // Telegram чегараси 4096 белги: узун бўлса, қаторлар бўйича бўлинади
+    const parts: string[] = []; for (const l of text.split("\n")) { if (!parts.length || parts[parts.length - 1].length + l.length > 3800) parts.push(l); else parts[parts.length - 1] += "\n" + l; }
+    for (const r of data || []) for (const [i, p] of parts.entries()) { const x = await tg("sendMessage", { chat_id: r.tg_id, text: p, parse_mode: "HTML", ...(i === parts.length - 1 ? { reply_markup: openKb } : {}) }); if (x.ok && !i) sent++; }
+  }
+  return { month: m, sent };
 }
 // Битта пул икки марта айрилмасин: худди шу сумма харажатга ёзилган ёки машинамизнинг тўланмаган жаримаси бўлса, аввал огоҳлантиради.
 // Жарима харажати 45 кунгача изланади (иловада босилган кун чек санасидан фарқ қилади) ва комиссиясиз сумма билан ҳам солиштирилади.
@@ -1668,6 +1812,7 @@ async function onMessage(m: any) {
   if (!rl) return tg("sendMessage", { chat_id: chat, text: "Бу бот ёпиқ. Ижарачи бўлсангиз, /start босиб рақамингизни юборинг." });
 
   if (m.reply_to_message && text && await payoutSaid(m)) return;
+  if (text && await cashSaid(m)) return;
   const uid = await userIdByTg(from);
   if (text === "/bugun" || text === "/qarz") {
     if (!uid) return tg("sendMessage", { chat_id: chat, text: "Аввал иловани очинг.", reply_markup: openKb });
@@ -1730,6 +1875,7 @@ async function onCallback(q: any) {
   const rl = await role(from);
   if (!rl) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рухсат йўқ" });
   if (data.startsWith("rc:")) return decideReceipt(q, data);
+  if (data.startsWith("ch:")) return cashAnswer(q, data);
   if (data.startsWith("tn:")) return decideTenant(q, data);
   if (data.startsWith("st:ok:")) return decideStaff(q, data.slice(6));
   if (data.startsWith("allow:") || data.startsWith("deny:")) {
@@ -1771,7 +1917,13 @@ Deno.serve(async (req) => {
     if (cron) {
       if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
       const { job } = await req.json().catch(() => ({ job: "" }));
-      if (job === "digest") return Response.json(await runDigest());
+      if (job === "digest") {
+        const d = await runDigest();
+        // Ойнинг 1-куни: ўтган ой учун инвестор ҳисоботи (хато бўлса, кунлик хабарга тегмайди)
+        const month = tashkentToday().endsWith("-01") ? await runMonthReport().catch((e) => ({ error: hideTok(String(e)).slice(0, 200) })) : undefined;
+        return Response.json(month ? { ...d, month } : d);
+      }
+      if (job === "cashcheck") return Response.json(await runCashCheck());
       if (job === "owner-clock") return Response.json(await runOwnerClock());
       if (job === "backup") return Response.json(await runBackup());
       if (job === "setup") {
