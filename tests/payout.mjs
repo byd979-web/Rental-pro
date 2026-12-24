@@ -245,4 +245,42 @@ await send('h2', slip()); s = await press('rc:ok:' + last().id); ok(/9 260 000 �
 base([A]); T.rp_docs = T.rp_docs.filter((x) => x.id !== 'o1'); doc('settings', 'cash-3', { amount: 5000000, date: iso(0), time: '00:00', ts: 5 });
 doc('ops', 'k1', { kind: 'in', type: 'Ижара', amount: 300000, date: iso(0), ts: 9, inCash: 'cash-3' }); doc('ops', 'k2', { kind: 'in', type: 'Ижара', amount: 200000, date: iso(0), ts: 9 }); doc('ops', 'k3', { kind: 'out', type: 'Бошқа', note: 'Машина сотиб олинди', capex: true, amount: 60000000, date: iso(0), ts: 9 }); doc('ops', 'k4', { kind: 'out', type: 'Рўйхатдан ўтказиш', capex: true, amount: 100000, date: iso(0), ts: 9 });
 ok(cashHold(await loadUser(OUID)) === 5100000, 'санашда бор пул қўшилмади, машина сотиб олиш айрилмади, рўйхатдан ўтказиш айрилди');
+// v318. Коммунал чеки: лицевой счёт бўйича уй
+const bill = ({ lbl = 'Лицевой счёт', acc = '1234567890', srv = 'Электроэнергия', sum = '150 000', d = iso(0), t = '14:20', id = '900000111', st = 'Успешно', tail = '' } = {}) => `Payme\nОплата услуг\nПоставщик: ${srv}\n${lbl}: ${acc}\nСумма: ${sum} сум\n${st}\nНомер чека: ${id}\nДата: ${dm(d)} ${t}\n${tail}`;
+const homes = () => { base([A]); T.rp_docs.push(...[['p1', 'Uy 1', { accSvet: '1234567890', accGaz: '55501234567' }], ['p2', 'Uy 2', { accSvet: '1234567891', accSuv: '40512' }], ['p3', 'Uy 3', {}]].map(([id, name, x]) => ({ user_id: OUID, coll: 'properties', id, data: { name, ...x } }))); doc('settings', 'cash-1', { amount: 1000000, date: iso(9), time: '10:00', ts: 1 }); T.rp_docs = T.rp_docs.filter((x) => x.id !== 'o1'); };
+const kx = () => T.rp_docs.filter((x) => x.coll === 'ops' && x.id.startsWith('kx_')), kxl = () => kx().filter((x) => !x.data.void), N = (s) => txt(s).replace(/[\u00a0\u202f]/g, ' ');
+homes(); s = await send('a1', bill());
+ok(kxl().length === 1 && kx()[0].data.property === 'p1' && kx()[0].data.type === 'Коммунал' && kx()[0].data.util === 'svet' && kx()[0].data.amount === 150000 && kx()[0].data.date === iso(0) && kx()[0].data.time === '14:20' && last().status === 'approved' && last().contract_id === 'apt:p1' && !pays().length, 'свет чеки: ўзи Uy 1 га ёзилди, инвесторга эмас');
+ok(/Uy 1: Свет тўланди/.test(N(s)) && /850 000 сўм/.test(N(s)) && cashHold(await loadUser(OUID)) === 850000, 'қўлдаги пулдан айрилди, хабарда қолгани бор');
+ok(kb(s).length === 1 && kb(s).every((x) => Buffer.byteLength(x) <= 64), 'битта тугма: хато бўлса тузатиш');
+await send('a1', bill()); await send('a1b', bill()); ok(kxl().length === 1 && T.rp_receipts.length === 1, 'шу чек яна юборилса (ўша расм ҳам, янги скриншот ҳам): иккинчи марта ёзилмади');
+await send('a2', bill({ id: '900000222', d: iso(0), t: '15:41' })); ok(kxl().length === 2, 'шу уйга шу куни шу суммада бошқа чек: алоҳида тўлов');
+homes(); await send('m1', bill({ d: iso(31), id: '700000001', lbl: 'Номер лицевого счета' })); await send('m2', bill({ id: '700000002', lbl: 'Номер лицевого счета' })); ok(kxl().length === 2, 'ҳар ой бир хил лицевой счёт: кейинги ой чеки такрор деб ушланмади');
+for (const [n, o, p, u] of [['газ', { srv: 'Худудгаз', acc: '55501234567' }, 'p1', 'gaz'], ['сув, қисқа рақам', { srv: 'Suv ta’minoti', acc: '40512', lbl: 'Shaxsiy hisob raqami' }, 'p2', 'suv'], ['туман кодисиз', { srv: 'Природный газ', acc: '01234567' }, 'p1', 'gaz'], ['ноллар билан', { acc: '001234567891' }, 'p2', 'svet'], ['ёрлиғи ўқилмаган', { lbl: 'Hisob', acc: '1234567891' }, 'p2', 'svet'], ['орасида бўшлиқ', { lbl: 'Счёт', acc: '12345 67891' }, 'p2', 'svet'], ['хизмат номи ўқилмаган', { srv: 'XYZ' }, 'p1', 'svet']])
+  for (const file of ['', 'pdf']) { homes(); await send('k' + n + file, bill(o), { file }); ok(kxl().length === 1 && kx()[0].data.property === p && kx()[0].data.util === u && kx()[0].data.amount === 150000, n + (file ? ' (PDF)' : '') + ': ' + p + ', ' + u); }
+ok(parseReceipt('Payme\nУспешно\nЛицевой счёт: 87654321\nСумма: 90 000\n' + dm(iso(0)) + ' 10:00').amount === 90000, 'лицевой счёт сумма деб олинмади');
+ok(parseReceipt(bill({ lbl: 'Номер лицевого счета', id: '' }).replace('Номер чека: \n', '')).txn === null, 'лицевой счёт тўлов рақами деб олинмади');
+ok(parseReceipt(bill({ tail: 'Задолженность: 730 000 сум' })).amount === 150000, 'қарз қолдиғи сумма деб олинмади');
+// Ўзи ёзмайдиган ҳоллар
+for (const [n, o, re] of [['нотаниш рақам', { acc: '9999999999' }, /ҳеч бир квартирага ёзилмаган/], ['бир рақами бошқа', { acc: '1234567899' }, /ҳеч бир квартирага ёзилмаган/], ['ҳолати аниқ эмас', { st: '' }, /Uy 1/], ['тўлов ўтмаган', { st: 'Отклонен' }, /ЎТМАГАН/], ['эски чек', { d: iso(90) }, /Uy 1/]]) {
+  homes(); s = await send('n' + n, bill(o)); ok(!kx().length && !pays().length && T.rp_receipts.length === 1 && last().contract_id.startsWith('apt:') && re.test(N(s)), n + ': ўзи ёзмади'); if (n === 'тўлов ўтмаган') ok(kb(s).length === 1 && kb(s)[0].startsWith('rc:no'), n + ': фақат бекор қилиш');
+}
+homes(); T.rp_docs.find((x) => x.id === 'p3').data.accSvet = '1234567890'; s = await send('two', bill()); ok(!kx().length && /бир нечта уйга/.test(N(s)), 'бир рақам икки уйда: сўради');
+homes(); doc('ops', 'e1', { kind: 'out', type: 'Коммунал', amount: 150000, date: iso(1), property: 'p1' }); s = await send('tw', bill()); ok(!kx().length && /аввал ёзилганга ўхшайди/.test(N(s)), 'қўлда ёзилган бўлса: икки марта ёзмасдан сўради');
+s = await press(kb(s)[0]); ok(!kx().length && kb(s).length === 2, 'яна бир марта аниқлаштирди'); await press(kb(s)[0]); ok(kxl().length === 1, 'бошқа тўлов деб тасдиқланса ёзилди');
+homes(); doc('ops', 'e1', { kind: 'out', type: 'Коммунал', amount: 150000, date: iso(0), property: 'p2' }); await send('tw2', bill()); ok(kxl().length === 1, 'бошқа уйнинг шу суммадаги харажати халақит бермайди');
+// Танлаш, тузатиш, бекор қилиш
+homes(); s = await send('pk', bill({ acc: '9999999999' })); ok(kb(s).length === 6 && kb(s).every((x) => Buffer.byteLength(x) <= 64), 'ҳамма уй тугма бўлиб чиқди'); const p3 = kb(s)[2]; await press(p3); await press(p3); ok(kxl().length === 1 && kx()[0].data.property === 'p3', 'танланган уйга бир марта ёзилди');
+s = await press('rc:hu:' + last().id); ok(!kxl().length && kx().length === 1 && last().status === 'pending' && cashHold(await loadUser(OUID)) === 1000000, '«Хато»: ёзув бекор (ўчирилмади), пул қайтди');
+await press('rc:hu:' + last().id); await press(kb(s)[1]); ok(kxl().length === 1 && kxl()[0].data.property === 'p2' && kx().length === 2 && last().contract_id === 'apt:p2', 'бошқа уйга қайта ёзилди');
+s = await press('rc:hu:' + last().id); await press('rc:no:' + last().id); ok(!kxl().length && last().status === 'rejected', 'бекор қилинди'); await press(kb(s)[0]); ok(!kxl().length, 'бекор қилингандан кейин эски тугма ишламайди');
+homes(); s = await send('inv', bill({ acc: '9999999999' })); s = await press('rc:hi:' + last().id); ok(last().contract_id === 'payout:inv-a' && kb(s)[0] === 'rc:ok:' + last().id && !pays().length, '«Инвестор учун»: алоҳида тасдиқ сўралди'); s = await press('rc:kd:' + last().id); s = await press('rc:k-kom:' + last().id); ok(last().contract_id === 'apt:' && /Қайси уйники/.test(N(s)), 'турини «Коммунал» қилса, яна уй сўралди');
+s = await press('rc:kd:' + last().id); ok(/Тўлов нима учун/.test(N(s))); s = await press('rc:k-pul:' + last().id); await press('rc:ok:' + last().id); ok(pays().length === 1 && !kx().length, 'инвесторга ўтказилса, уйга ёзилмади');
+// Узилиш
+homes(); recFail = 1; s = await send('br', bill()); recFail = 0; ok(kxl().length === 1 && last().status === 'pending' && /Охиригача сақланмади/.test(N(s)), 'ўртада узилди'); await press(kb(s)[0]); ok(kxl().length === 1 && last().status === 'approved', 'қайта босганда якунланди, харажат битта');
+homes(); docFail = 1; s = await send('br2', bill()); docFail = 0; ok(!kx().length && last().status === 'pending'); await press(kb(s)[0]); ok(kxl().length === 1 && last().status === 'approved', 'ёзув сақланмаган бўлса, қайта босганда ёзилди');
+// Бошқа чеклар ўзгармади
+homes(); await send('p2p', slip()); ok(last().contract_id === 'payout:inv-a' && !kx().length, 'картага ўтказма: аввалгидек инвестор чеки');
+homes(); await send('cap', bill(), { cap: 'инвесторга перевод 1234567890' }); ok(kxl().length === 1, 'изоҳ халақит бермади');
+ok(looksPay(bill()) && looksPay(bill({ srv: 'Hududgaz', st: "Muvaffaqiyatli" })), 'rp-hook: коммунал чеки (PDF ҳам) пул ботига ўтади');
 console.log(fails ? `\n${fails} та хато` : '\n✅ Инвестор чеки: ҳаммаси жойида'); process.exit(fails ? 1 : 0);
