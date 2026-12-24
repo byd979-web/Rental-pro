@@ -22,12 +22,12 @@ const DB = {
     doc('documents', 't1', { link: 'v:v1', kind: 'Техпаспорт', asset: 'as1', ts: 2, name: 'a.jpg', date: day(-9) }), doc('documents', 't2', { link: 'v:v1', kind: 'Техпаспорт (орқа)', asset: 'as2', ts: 1, name: 'b.jpg' }), doc('documents', 'ps', { link: 'd:d1', kind: 'Паспорт', asset: 'as3', ts: 3, name: 'c.jpg' })],
 };
 const files = new Map(['u1/as1', 'u1/as2', 'u1/as3'].map((k) => [k, new Uint8Array(8)]));
-let maxRows = 1000, sigErr = false;
+let maxRows = 1000, sigErr = false, reads = {};
 function q(t) {
   const f = []; let mode = 'select', v, lim = 0, rng = null, ord = [], cnt = false, ret = false;
   const get = (r, k) => k.includes('->>') ? r[k.split('->>')[0]]?.[k.split('->>')[1]] : r[k];
   const rows = () => (DB[t] ||= []).filter((r) => f.every((x) => x(r)));
-  const run = () => {
+  const run = () => { if (mode === 'select') reads[t] = (reads[t] || 0) + 1;
     if (mode === 'insert') { const L = [].concat(v); if (t === 'rp_config' && L.some((x) => DB[t].some((y) => y.key === x.key))) return { error: { message: 'dup' } }; DB[t].push(...L.map((x) => ({ updated_at: new Date().toISOString(), ...x }))); return { error: null }; }
     if (mode === 'upsert') { for (const x of [].concat(v)) { const i = DB[t].findIndex((y) => t === 'rp_config' ? y.key === x.key : y.coll === x.coll && y.id === x.id); if (i >= 0) DB[t][i] = { ...DB[t][i], ...x }; else DB[t].push({ ...x }); } return { error: null }; }
     if (mode === 'update') { const L = rows(); for (const r of L) Object.assign(r, v); return { data: ret ? L : null, error: null }; }
@@ -35,7 +35,7 @@ function q(t) {
     let L = rows(); const count = L.length; for (const [k, a] of [...ord].reverse()) L = [...L].sort((x, y) => String(get(x, k)).localeCompare(String(get(y, k))) * (a ? 1 : -1));
     if (rng) L = L.slice(rng[0], rng[1] + 1); if (lim) L = L.slice(0, lim); return { data: structuredClone(L.slice(0, maxRows)), error: null, ...(cnt ? { count } : {}) };
   };
-  const b = { select(_c, o) { cnt = !!o?.count; ret = true; return b; }, eq(k, x) { f.push((r) => String(get(r, k)) === String(x)); return b; }, in(k, L) { f.push((r) => L.includes(get(r, k))); return b; }, like(k, p) { f.push((r) => String(r[k]).startsWith(p.slice(0, -1))); return b; }, gte(k, x) { f.push((r) => r[k] != null && String(r[k]) >= x); return b; },
+  const b = { select(_c, o) { cnt = !!o?.count; ret = true; return b; }, eq(k, x) { f.push((r) => String(get(r, k)) === String(x)); return b; }, in(k, L) { f.push((r) => L.includes(get(r, k))); return b; }, like(k, p) { f.push((r) => String(r[k]).startsWith(p.slice(0, -1))); return b; }, gte(k, x) { f.push((r) => r[k] != null && String(r[k]) >= x); return b; }, not(k, _op, _x) { f.push((r) => r[k] != null); return b; },
     limit(n) { lim = n; return b; }, range(a, z) { rng = [a, z]; return b; }, order(k, o) { ord.push([k, o?.ascending !== false]); return b; }, insert(x) { mode = 'insert'; v = x; return b; }, upsert(x) { mode = 'upsert'; v = x; return b; }, update(x) { mode = 'update'; v = x; return b; }, delete() { mode = 'delete'; return b; },
     maybeSingle() { const r = run(); return Promise.resolve({ data: r.data?.[0] || null, error: null }); }, then(a, z) { return Promise.resolve().then(run).then(a, z); } };
   return b;
@@ -137,8 +137,9 @@ await cron(); ok(!calls.length, 'иккинчи марта ёзилмайди');
 // 4) Тугмалар
 const C = S['c:v1'].card;
 await press('gp:v:0:0', C); let e = last((c) => c.m === 'editMessageMedia');
-ok(e?.media.media === 'https://signed/u1/as1' && e.message_id === C && e.reply_markup.inline_keyboard[0][1].text === '1 / 2' && !calls.some((c) => /^send/.test(c.m)), '«Техпаспорт»: шу карточканинг ўзида расм очилди, янги хабар йўқ');
-await press('gp:v:0:1', C); ok(last((c) => c.m === 'editMessageMedia')?.media.media.endsWith('as2'), '› кейинги расм');
+const gi = (a) => get('gfi:' + a)?.fid;
+ok(e?.media.media === (gi('as1') || 'https://signed/u1/as1') && e.message_id === C && e.reply_markup.inline_keyboard[0][1].text === '1 / 2' && !calls.some((c) => /^send/.test(c.m)), '«Техпаспорт»: шу карточканинг ўзида расм очилди, янги хабар йўқ');
+await press('gp:v:0:1', C); ok(last((c) => c.m === 'editMessageMedia')?.media.media === (gi('as2') || 'https://signed/u1/as2'), '› кейинги расм');
 await press('gp:v:2:0', C); e = last((c) => c.m === 'editMessageMedia'); ok(e?.media.media.startsWith('P') && /ҳозиргача/.test(e.media.caption), '«Ҳайдовчилар»: машина расми қайтди, рўйхат чиқди');
 ok(!/AA0000001|30102900000011/.test(JSON.stringify(calls)), 'паспорт рақами кўрсатилмайди');
 await press('gp:v:5:0', C); e = last((c) => c.m === 'editMessageCaption'); ok(/250 000 сўм/.test(e.caption) && /&lt;b&gt;синов/.test(e.caption), '«Харажатлар» рўйхати, белгилар хавфсиз');
@@ -146,6 +147,20 @@ await post({ ping: true }); ok(!calls.some((c) => c.message_id === C), 'бўли
 await press('gp:v:m:0', C); ok(/Ижарада/.test(last((c) => /editMessage/.test(c.m)).caption) && !get('grv:' + C), '«Орқага» карточкани қайтаради');
 await press('gp:v:1:0', C); ok(/Расми ҳали йўқ/.test(JSON.stringify(calls)) && /5 кун қолди/.test(JSON.stringify(calls)), '«Суғурта»: муддати кўринди, расми йўқлиги айтилди');
 const gv = DB.rp_config.find((r) => r.key === 'grv:' + C); gv.value = JSON.stringify({ at: Date.now() - 700000, m: false }); await cron(); ok(calls.some((c) => c.message_id === C && /Ижарада/.test(JSON.stringify(c))) && !get('grv:' + C), '10 дақиқадан кейин карточка ўзи бошига қайтади');
+// Тез тугмалар (25.12): бўлимлар олдиндан тайёр, расмлар олдиндан Telegram'га юкланган
+{ ok(get('grw:' + C)?.V?.[5]?.text && get('grw:' + C).k === 'c:v1', 'cron карточканинг ҳамма бўлимини олдиндан тайёрлади');
+  reads = {}; await press('gp:v:5:0', C); ok((reads.rp_docs || 0) <= 1 && /250 000 сўм/.test(last((c) => c.m === 'editMessageCaption')?.caption || ''), 'тайёр бўлим: база қайта ўқилмади, «Харажатлар» тўғри');
+  DB.rp_docs.push(doc('ops', 'o9', { kind: 'out', type: 'Мой', vehicle: 'v1', amount: 777000, date: T })); reads = {};
+  await press('gp:v:5:0', C); ok((reads.rp_docs || 0) > 1 && /777 000 сўм/.test(last((c) => c.m === 'editMessageCaption')?.caption || ''), 'тайёрлангандан кейин ўзгарса, янгидан ўқилади, янги харажат кўринди');
+  DB.rp_docs = DB.rp_docs.filter((r) => r.id !== 'o9'); await cron({ force: true }); await press('gp:v:m:0', C);
+  for (const a of ['as1', 'as2', 'as3']) DB.rp_config = DB.rp_config.filter((r) => r.key !== 'gfi:' + a);
+  await cron({ force: true }); const sent = calls.filter((c) => /^send(Photo|Document)$/.test(c.m)), dels = calls.filter((c) => c.m === 'deleteMessage').length; const r = await cron({ preload: true });
+  ok(sent.length && sent.every((c) => String(c.chat_id) === OWNER && String(c.disable_notification) === 'true') && dels === sent.length && get('gfi:as1')?.fid && get('gfi:as3')?.fid, 'расмлар эганинг чатига овозсиз юкланди ва дарров ўчирилди');
+  ok(r.j.need === 0 && !calls.some((c) => /^send/.test(c.m)), 'ҳаммаси юкланди, қайта юборилмайди');
+  await cron({ force: true }); reads = {}; await press('gp:v:0:0', C); const e2 = last((c) => c.m === 'editMessageMedia');
+  ok(e2?.media.media === get('gfi:as1').fid && (reads.rp_docs || 0) <= 1 && !calls.some((c) => c.m === 'upload'), 'тайёр расм: Telegram нусхаси билан дарров очилди'); await press('gp:v:m:0', C);
+  DB.rp_config.push({ key: 'grf:000000000001', value: '{}' }); const r2 = await cron({ preload: true }); ok(r2.j.busy && !calls.some((c) => /^send/.test(c.m)), 'файл ташланаётганда олдиндан юклаш кутади'); DB.rp_config = DB.rp_config.filter((r) => r.key !== 'grf:000000000001');
+}
 await press('gp:v:4:0', C, DRIVER); ok(calls.length === 1 && /Рухсат/.test(calls[0].text), 'бегона одамга тугма ишламайди');
 await press('gp:v:3:0', S['h:p1'].card); ok(/Свет: <b>|Свет: тўланмаган/.test(JSON.stringify(calls)), 'уйда «Коммунал»'); await press('gp:v:m:0', S['h:p1'].card);
 
@@ -173,7 +188,7 @@ await msg(ph({}), DRIVER); ok(!calls.length, 'ходим бўлмаган ода
   nD = D().length; await inC({ message_id: 7002 }); ok(D().length === nD && del(7002), 'айнан ўша файл: қайта ёзилмайди, хабари олинади');
   fill = 2; await inC({ message_id: 7003 }); ok(D().length === nD + 1 && del(7003), 'ҳажми бир хил, лекин бошқа файл: алоҳида сақланади'); fill = 1;
   await press('gp:v:6:0', C); let e = last((c) => c.m === 'editMessageMedia'); ok(e && /Бошқа ҳужжатлар/.test(e.media.caption) && /Ҳужжат, /.test(e.media.caption) && !calls.some((c) => c.m === 'upload'), 'тури ноаниқ файл «Бошқа ҳужжатлар»да очилди'); ok(e.media.media === 'A', 'Telegram\'даги нусхаси билан дарров очилади');
-  await press('gp:v:0:0', C); await press('gp:v:0:0', C); ok(last((c) => c.m === 'editMessageMedia').media.media === 'PX', 'иккинчи очишда расм қайта юкланмайди');
+  await press('gp:v:0:0', C); const m1 = last((c) => c.m === 'editMessageMedia')?.media.media; await press('gp:v:0:0', C); ok(m1 && !/^https/.test(m1) && last((c) => c.m === 'editMessageMedia').media.media === m1 && !calls.some((c) => c.m === 'upload'), 'иккинчи очишда расм қайта юкланмайди');
   { const M = msgs.get(C); await press('gp:v:m:0', C); await post({ callback_query: { id: 'q', from: { id: +STAFF }, data: 'gp:v:2:0', message: { message_id: C, chat: { id: +CHAT }, caption: 'БОШИ', caption_entities: [{ type: 'bold', offset: 0, length: 4 }] } } }); const lim = maxRows; await press('gp:v:m:0', C); ok(calls.some((c) => c.caption === 'БОШИ' && c.caption_entities?.length === 1 && c.reply_markup) && !get('grv:' + C), '«Орқага»: карточка боши ҳисобсиз, дарров қайтади'); }
   size = 202; hookSaves = 'd:d1'; OCR = 'HAYDOVCHILIK GUVOHNOMASI'; await inC({ message_id: 7004 }); ok(del(7004), 'паспорт ҳайдовчисига тушгач, расми мавзуда қолмайди');
   size = 203; hookSaves = ''; await inC({ message_id: 7005 }); ok(!del(7005), 'сақлангани тасдиқланмаса, хабар ўчирилмайди');

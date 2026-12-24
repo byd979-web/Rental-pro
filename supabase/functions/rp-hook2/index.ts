@@ -14,7 +14,7 @@ import { pdfText } from "../_shared/pdf.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
-const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`, GROUP_FN = `${BASE}/functions/v1/rp-group`;
+const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`, GROUP_FN = `${BASE}/functions/v1/rp-group`, REGION = "ap-south-1";
 const admin = createClient(BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
@@ -814,7 +814,7 @@ Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req)
 // Transport гуруҳи (rp-group): чек, харажат ёки ҳужжат келгач, гуруҳдаги нусхаси дарров чиқсин. Жавоби кутилмайди, хатоси ботга таъсир қилмайди.
 function groupPing() {
   const c = SENDER.getStore(); if (!c?.ping) return;
-  const p = fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": c.ping }, body: '{"ping":true}' }).then((r) => r.body?.cancel()).catch(() => {});
+  const p = fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-region": REGION, "x-telegram-bot-api-secret-token": c.ping }, body: '{"ping":true}' }).then((r) => r.body?.cancel()).catch(() => {});
   // deno-lint-ignore no-explicit-any
   (globalThis as any).EdgeRuntime?.waitUntil?.(p);
 }
@@ -822,11 +822,12 @@ function groupPing() {
 // Бирданига юзлаб хабар ташланганда битта узилиш хабарни йўқотмасин: яна бир марта уринилади. null = rp-group жавоб бермади
 async function groupTry(raw: string, secret: string): Promise<boolean | null> {
   for (let i = 0; i < 2; i++) {
-    try { const r = await fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw }); if (r.ok) return (await r.json().catch(() => ({}))).handled === true; await r.body?.cancel(); } catch { /* */ }
+    try { const r = await fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-region": REGION, "x-telegram-bot-api-secret-token": secret }, body: raw }); if (r.ok) return (await r.json().catch(() => ({}))).handled === true; await r.body?.cancel(); } catch { /* */ }
     if (!i) await new Promise((r) => setTimeout(r, 700));
   }
   return null;
 }
+let SEC = "";
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let raw = "", secret = "";
@@ -837,7 +838,8 @@ async function handle(req: Request): Promise<Response> {
       if (b.job === "setup") {
         const ws = await cfg("webhook_secret");
         const info = await tg("getWebhookInfo", {});
-        const url = b.target === "hook" ? HOOK_FN : SELF_FN;
+        // База Мумбайда (ap-south-1): Telegram шу ердан чақирсин, ҳар сўров қитъадан ошиб юрмасин (25.12)
+        const url = (b.target === "hook" ? HOOK_FN : SELF_FN) + "?forceFunctionRegion=" + REGION;
         const a = await tg("setWebhook", { url, secret_token: ws, allowed_updates: info?.result?.allowed_updates?.length ? info.result.allowed_updates : ["message", "callback_query"] });
         return Response.json({ ok: a.ok, url });
       }
@@ -855,8 +857,11 @@ async function handle(req: Request): Promise<Response> {
       if (b.job === "rentsend") return Response.json(await rentSend(req, String(b.id || ""), String(b.asset || "")), { headers: CORS });
       return Response.json({ error: "job" }, { status: 400, headers: CORS });
     }
-    secret = await cfg("webhook_secret");
-    if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return new Response("forbidden", { status: 403 });
+    // Калит хотирада туради: ҳар хабарда базадан сўралмайди. Мос келмаса, янгидан ўқилади
+    const got = req.headers.get("x-telegram-bot-api-secret-token");
+    if (!SEC || got !== SEC) SEC = await cfg("webhook_secret");
+    secret = SEC;
+    if (!secret || got !== secret) return new Response("forbidden", { status: 403 });
     raw = await req.text();
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
