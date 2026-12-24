@@ -56,6 +56,7 @@ jobs:
       - run: node tests/cash-hold.cjs
       - run: npm i -g typescript >/dev/null && node tests/month.cjs
       - run: node tests/apt-usd.cjs
+      - run: node tests/apt-util.cjs
       - run: node tests/drvswipe.cjs
       - run: node tests/cardbar.cjs
       - run: node tests/app-debt.cjs

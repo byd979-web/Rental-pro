@@ -15,9 +15,10 @@ const pop=document.createElement('div');pop.id='rcp';pop.innerHTML='<div class="
 let rows=[],seen=0;
 const stt={pending:'⏳ Тасдиқ кутилмоқда',error:'🔴 Сақланмаган, қайта уриниш керак',approved:'✅ Тасдиқланган',rejected:'❌ Рад этилган'};
 // D — index.html даги умумий маълумот (const, шунинг учун window.D эмас)
-const isPay=r=>String(r.contract_id||'').startsWith('payout:');
+const isPay=r=>String(r.contract_id||'').startsWith('payout:'),isApt=r=>String(r.contract_id||'').startsWith('apt:');
 const who=r=>{const k=String(r.contract_id||''),d=typeof D==='undefined'?{}:D;
  if(isPay(r))return d.investors?.[k.slice(7)]?.name||'Инвестор (танланмаган)';
+ if(isApt(r))return d.properties?.[k.slice(4)]?.name||'Уй танланмаган';
  return (k.startsWith('r:')?d.rentals?.[k.slice(2)]:d.contracts?.[k])?.tenant||'Ижарачи'};
 const waits=r=>r.status==='pending'||r.status==='error';
 const money=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
@@ -26,7 +27,7 @@ function paint(){
  const p=rows.filter(waits);
  if(classic){bell.classList.toggle('has',p.length>0);bell.querySelector('b').textContent=p.length}
  else if(ready)rpBuild(ncSync);
- $('#rcl').innerHTML=(rows.length?rows.map(r=>`<div class="it ${waits(r)?'p':''}"><b>${e(who(r))}</b> · ${r.amount!=null?money(r.amount)+' сўм':'сумма ўқилмаган'} <span style="float:right">${stt[r.status]||''}</span><small>${isPay(r)?'Инвесторга берилган пул':'Ижара тўлови'} · ${e(r.provider||'Чек')} · ${r.paid_date?r.paid_date.split('-').reverse().join('.'):''} ${e(r.paid_time||'')} · юборилди: ${new Date(r.created_at).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.txn?'<br>Тўлов №: '+e(r.txn):''}${waits(r)&&isPay(r)?'<br>Ботдаги тугма билан ёки «Акага ҳисоб» бўлимида тасдиқланг.':r.status==='pending'?'<br>Пулнинг тушганини текшириб, Telegram ботда «Тасдиқлаш» ёки «Рад этиш» тугмасини босинг.':''}</small></div>`).join(''):'<p style="color:var(--mut)">Ҳозирча чек келмаган.</p>')+'<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">Ботни очиш</a></p>';
+ $('#rcl').innerHTML=(rows.length?rows.map(r=>`<div class="it ${waits(r)?'p':''}"><b>${e(who(r))}</b> · ${r.amount!=null?money(r.amount)+' сўм':'сумма ўқилмаган'} <span style="float:right">${stt[r.status]||''}</span><small>${isPay(r)?'Инвесторга берилган пул':isApt(r)?'Коммунал тўлов':'Ижара тўлови'} · ${e(r.provider||'Чек')} · ${r.paid_date?r.paid_date.split('-').reverse().join('.'):''} ${e(r.paid_time||'')} · юборилди: ${new Date(r.created_at).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.txn?'<br>Тўлов №: '+e(r.txn):''}${waits(r)&&isPay(r)?'<br>Ботдаги тугма билан ёки «Акага ҳисоб» бўлимида тасдиқланг.':r.status==='pending'?'<br>Пулнинг тушганини текшириб, Telegram ботда «Тасдиқлаш» ёки «Рад этиш» тугмасини босинг.':''}</small></div>`).join(''):'<p style="color:var(--mut)">Ҳозирча чек келмаган.</p>')+'<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">Ботни очиш</a></p>';
 }
 let loading=false;
 async function load(){
