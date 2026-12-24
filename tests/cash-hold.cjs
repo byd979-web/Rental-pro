@@ -1,4 +1,4 @@
-// v314: Мухаммадали қўлидаги пул: санаб ёзиш, ҳисоб, саҳифа, икки марта айрилмаслик.
+// v315: Мухаммадали қўлидаги пул: санаб ёзиш, ҳисоб, саҳифа, икки марта айрилмаслик.
 // Маълумот ўйлаб топилган. Ишга тушириш: node tests/cash-hold.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
