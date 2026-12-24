@@ -59,6 +59,11 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   ok(Object.values(slim).every(Boolean),'сурилганда ингичка қатор, «Пул олиш» босиладиган жойда '+JSON.stringify(slim));
   await p.tap('.fxpy');await w(800);ok(await ev(()=>!!document.querySelector('form[data-k=carpay]')),'«Пул олиш» формани очади');
 
+  // Сурилган ҳолда маълумот янгиланса (илова ўзи қайта чизади), саҳифа жойидан силжимайди
+  for(const s of [['vehicles','fine'],['drivers','','dr']]){await go(...s);const y=[];await ev(()=>scrollTo(0,150));await w(400);
+   for(let i=0;i<4;i++){y.push(await ev(()=>Math.round(scrollY)));await ev(()=>render());await w(200)}
+   ok(y[0]>0&&y.every(v=>v===y[0])&&await ev(()=>Math.round(scrollY))===y[0],s[0]+': қайта чизилганда саҳифа силжимайди '+y)}
+
   // Тангалар: фақат янги кирим сақлангандан кейин бир марта
   await ev(()=>{window.KK=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.id==='fxk')KK++}))).observe(document.body,{childList:true})});
   const kk=async(f)=>{await ev(f);await w(250);return ev(()=>KK)};

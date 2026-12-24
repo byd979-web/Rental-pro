@@ -137,7 +137,7 @@
   const SLIM = 60; let mH = null, mB = 0, mN = [], mT = 0; const pin = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fx-pin')) || 6;
   const mHero = () => vsel || dsel ? $$('.cv-hero.fxc,.dhero.fxc').find(h => !h.closest('.ds-pane') && h.offsetWidth) : null;
   function bar2() {
-    const h = mHero(); if (!h) { mH = null; mN = []; document.body.classList.remove('fxsl'); return }
+    const h = mHero(); document.documentElement.classList.toggle('fxan', !!h); if (!h) { mH = null; mN = []; document.body.classList.remove('fxsl'); return }
     const car = h.matches('.cv-hero'), o = car ? byId('vehicles', vsel) : byId('drivers', dsel); if (!o) return; mH = h; h.classList.add('fxm');
     if (!h.querySelector(':scope>.fxpy')) {
       const r = payRent(car ? { car: o.id } : { drv: o.id }), v = r && D.vehicles[r.vehicle];

@@ -385,6 +385,7 @@
   const mHero = () => vsel || dsel ? $$(".cv-hero.fxc,.dhero.fxc").find((h) => !h.closest(".ds-pane") && h.offsetWidth) : null;
   function bar2() {
     const h = mHero();
+    document.documentElement.classList.toggle("fxan", !!h);
     if (!h) {
       mH = null;
       mN = [];
