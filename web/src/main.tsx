@@ -19,7 +19,6 @@ import { Files } from './screens/files';
 import { Gps } from './screens/gps';
 import { Hist } from './screens/hist';
 import { Chains } from './screens/chains';
-import { Parts } from './screens/parts';
 import { CvCost } from './screens/cvcost';
 import { ExList } from './screens/exlist';
 import { BuyRows } from './screens/buyrows';
@@ -48,7 +47,7 @@ type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, parts: Parts, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
+const screens: Record<string, ScreenFn> = { remind: Remind, drvlist: DrvList, drvtop: DrvTop, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {

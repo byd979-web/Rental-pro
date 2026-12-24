@@ -1,5 +1,5 @@
 // v243: rp-remind матни: 2 кун қолганда, кечикканда, тўланганда йўқ.
-import { aptText, contractState, drvList, drvText, rtotal, fineText, fineNow } from "../supabase/functions/rp-remind/apt.js";
+import { aptText, contractState, drvList, drvText, rtotal, fineText, fineNow, docList, docText, oilText, morning, aptButtons } from "../supabase/functions/rp-remind/apt.js";
 let bad = 0; const ok = (c, m) => { console.log((c ? "ok " : "FAIL ") + m); if (!c) bad++; };
 const T = "2026-12-18";
 const D = { properties: { p1: { name: "Уй 1" }, p2: { name: "Уй 2" }, p3: { name: "Уй 3" } }, ops: {}, contracts: {
@@ -36,4 +36,21 @@ ok(drvText({ ...R, ops: { ...R.ops, p3: { rental: "r1", amount: 900000 } } }, T)
  ok(fineText({vehicles:{},fines:{}},"2026-12-20")==="","жарима йўқ бўлса бўлим чиқмайди");}
 // v266: тўхтатилган кунлар ҳисобланмайди
 {const r={from:"2026-12-10",daily:300000,offDays:0};ok(rtotal({...r,pauses:[{from:"2026-12-15",to:"",why:"Таъмир"}]},"2026-12-20")===5*300000&&rtotal({...r,pauses:[{from:"2026-12-15",to:"2026-12-16"}]},"2026-12-20")===9*300000,"тўхтатилган кунлар ҳайдовчига ҳисобланмайди");}
+// v319: эрталаб битта хабар: ҳамма бўлим ичида, такрорсиз
+{const M={...D,...R,contracts:D.contracts,properties:D.properties,ops:{...D.ops,...R.ops},
+  vehicles:{...R.vehicles,v1:{...R.vehicles.v1,insuranceUntil:"2026-12-25",proxyUntil:"2026-12-10",liabilityUntil:"2027-06-01",oilKm:20000,mileage:19700},v9:{name:"Бўш",plate:"01Z999ZZ",proxyUntil:"2026-12-10",inspectionUntil:"2026-12-17",oilKm:9000,mileage:9500},v8:{name:"Ўчган",plate:"X",void:true,insuranceUntil:"2026-12-01",oilKm:1,mileage:9}},
+  drivers:{...R.drivers,d1:{name:"Ҳасан",licenseUntil:"2026-12-30"},d3:{name:"Эски",licenseUntil:"2026-12-01"}},
+  permits:{p1:{kind:"proxy",vehicle:"v1",driver:"d1",until:"2026-12-20"}},tasks:{t1:{title:"Залог <қолгани>",date:"2026-12-19"},t2:{title:"Узоқ",date:"2027-01-19"},t3:{title:"Бажарилган",date:"2026-12-18",void:true}},
+  fines:{f:{vehicle:"v1",date:"2026-12-16",amount:440000,driverName:"Ҳасан"}}};
+ const L=docList(M,T),w=L.map(x=>x.name+"|"+x.what+"|"+x.date).join(";"),P=morning(M,T),x=P[0];
+ ok(L.length===5&&/Бўш 01Z999ZZ\|Техкўрик\|2026-12-17/.test(w)&&/Ҳасан · BYD 01A111AA\|Ишончнома\|2026-12-20/.test(w)&&/\|Суғурта\|2026-12-25/.test(w)&&/Ҳасан\|Гувоҳнома/.test(w),"муддатлар: 15 кун ичидагилар ва ўтганлар "+w);
+ ok(!/2026-12-10/.test(w)&&!/Эски|Ўчган|Узоқ|Бажарилган/.test(w),"бўш машинанинг ишончномаси, рухсатномаси борники, эски ҳайдовчи ва ўчирилганлар айтилмайди");
+ ok(/01A111AA · 300 км қолди/.test(oilText(M).replace(/[\u00a0\u202f]/g," "))&&/01Z999ZZ · <b>500 км<\/b> ўтиб кетди/.test(oilText(M).replace(/[\u00a0\u202f]/g," "))&&!/Ўчган/.test(oilText(M)),"мой: 500 км қолганда ва ўтганда");
+ ok(P.length===1&&["Эрталабки хабар","Квартира тўловлари","Ҳайдовчилар: 2 кун","Тўланмаган жарималар","Мой алмаштириш","Муддатлар"].every(q=>x.split(q).length===2),"битта хабар, ҳар бўлим бир марта");
+ ok(x.includes("Залог &lt;қолгани&gt;")&&!x.includes("<қолгани>"),"матн тозаланади");
+ const big={...M,tasks:Object.fromEntries([...Array(60)].map((_,i)=>["t"+i,{title:"Жуда узун эслатма матни ".repeat(9)+i,date:"2026-12-18"}]))},B=morning(big,T);
+ ok(B.length>1&&B.every(q=>q.length<=4096&&(q.match(/<b>/g)||[]).length===(q.match(/<\/b>/g)||[]).length),"узун бўлса бўлинади, лекин кесилмайди: "+B.map(q=>q.length));
+ ok(morning({properties:{},contracts:{},ops:{},rentals:{},vehicles:{},drivers:{},fines:{}},T).length===0,"айтадиган нарса бўлмаса хабар йўқ");
+ ok(morning({...M,settings:{bot:{digest:false}}},T).length===0&&morning({...M,settings:{bot:{digest:true}}},T).length===1,"Созламаларда эрталабки ҳисобот ўчирилса, хабар бормайди");
+ const K=aptButtons({...D,contracts:{b:{...D.contracts.b,phone:"90 123 45 67"},a:D.contracts.a}},T);ok(K.length===1&&K[0][0].url==="https://t.me/+998901234567"&&K[0][1].callback_data==="remind:b","қарздор квартирага тугмалар");}
 if (bad) { console.log(bad + " та хато"); process.exit(1); } console.log("Ҳаммаси ўтди");
