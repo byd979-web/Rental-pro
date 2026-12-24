@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 ESB=/tmp/esb/node_modules/.bin/esbuild
 [ -x "$ESB" ] || { mkdir -p /tmp/esb && (cd /tmp/esb && npm i esbuild --silent); }
 mkdir -p legacy
-for f in config.js backend.js report.js notif.js camera.js nav.js vendor/supabase.js; do
+for f in config.js backend.js report.js notif.js camera.js nav.js cardbar.js vendor/supabase.js; do
   $ESB $f --target=chrome61 --log-level=error --outfile=legacy/$(basename $f)
 done
 python3 - <<'PY'
@@ -14,7 +14,7 @@ import re,subprocess,os
 s=open('index.html',encoding='utf-8').read()
 s=re.sub(r'<script>\s*if\(!Promise\.allSettled\)',lambda m:m.group(0),s)
 # local external scripts -> legacy/
-s=re.sub(r'<script src="(?:vendor/)?(config|supabase|backend|report|notif|camera|nav)\.js',lambda m:'<script src="legacy/'+m.group(1)+'.js',s)
+s=re.sub(r'<script src="(?:vendor/)?(config|supabase|backend|report|notif|camera|nav|cardbar)\.js',lambda m:'<script src="legacy/'+m.group(1)+'.js',s)
 def tr(m):
     body=m.group(1)
     if len(body)<40: return m.group(0)

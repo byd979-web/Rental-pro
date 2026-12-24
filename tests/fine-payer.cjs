@@ -93,7 +93,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  const c=await p.evaluate(()=>{const d={...D.drivers.d4,id:'d4'},e=carEcon({...D.vehicles.c1,id:'c1'}),r={...D.rentals.r4,id:'r4',from:calAdd(today,-20)};return{h:balCard(d),dep:depCalc(r).fu,debt:e.debt,paid:rentalPayments('r1').reduce((a,o)=>a+o.amount,0),rt:rtotal({...D.rentals.r1,id:'r1'})}});
  ok(/Жарима учун қарзи/.test(c.h)&&/308.000/.test(c.h)&&c.dep===308000,'карточкада алоҳида қатор, депозит ҳисобида ҳам бор');
  ok(c.debt===Math.max(0,c.rt-c.paid),'жарима пули машинанинг ижара қарзини камайтирмайди');
- await p.evaluate(()=>{page='drivers';dsel='d4';render()});const t=await p.evaluate(()=>document.querySelector('#app').innerText);ok(/Жарима қарзи: 308.000 сўм/.test(t)&&/Штраф 308.000/.test(t),'ҳайдовчи саҳифасида кўринади');
+ await p.evaluate(()=>{page='drivers';dsel='d4';render();scrollTo(0,0)});await p.waitForTimeout(400);const t=await p.evaluate(()=>document.querySelector('#app').innerText);ok(/Жарима қарзи: 308.000 сўм/.test(t)&&/Штраф 308.000/.test(t),'ҳайдовчи саҳифасида кўринади');
  if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');scrollTo(0,0)});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/4-haydovchi.png'})}
  for(const w of [320,360,430]){await p.setViewportSize({width:w,height:844});await p.evaluate(()=>{dsel='';page='fines';FPAY={k:'owner',id:'f2'};render()});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.fn-b button')].every(b=>b.getBoundingClientRect().height>=43)),w+' px: сиғади, тугмалар катта')}
  assert.deepEqual(errors,[]);console.log('Ҳаммаси ўтди');
