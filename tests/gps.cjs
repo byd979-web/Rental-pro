@@ -24,7 +24,7 @@ const ok=(c,t)=>{if(!only)assert(c,t);console.log((c?'ok ':'ЙЎҚ ')+t)};
   document.documentElement.classList.add('authed');for(const k in D)D[k]={};D.vehicles=V;ready=true;db=null;window.PROF={list:[],me:0};localStorage.setItem('rp-kmauto',today);
   page='vehicles';vsel='c3';render();const out={};
   // жонли янгиланиш: очиқ машинанинг жойи қачон экранга чиқади
-  const shown=()=>D.vehicles.c3.gpsLat===41.31,t0=performance.now();out.open=null;const tick=(async()=>{if(typeof glOrder==='function'){await gpsLiveTick()}else{gaLast=Date.now();await gpsLiveTick()}})();
+  const shown=()=>D.vehicles.c3.gpsLat===41.31,t0=performance.now();out.open=null;const tick=(async()=>{gaLast=Date.now();await gpsLiveTick()})();
   let fin=false;tick.then(()=>fin=true);while(!fin){if(out.open==null&&shown())out.open=Math.round(performance.now()-t0);await w(20)}
   out.live=Math.round(performance.now()-t0);out.order=G.log.filter(x=>x.id).map(x=>x.id);await w(120);out.txt=/55 км/.test(document.querySelector('#app').textContent);
   // форма тўлдирилаётганда жой янгиланса ҳам экран қайта чизилмайди
