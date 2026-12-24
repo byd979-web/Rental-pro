@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v313"></script>
+<script src="backend.js?v314"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1202,6 +1202,27 @@ html.ro #app .bh-ap .ok{display:none!important}
 #app#app :is(.bh-in,.bh-r) .o{color:#b45f00}
 #app#app :is(.bh-in,.bh-r) .r{color:#b8141f}
 #app#app :is(.bh-in,.bh-r) .g{color:#0b7a3e}
+/* v314: карточка ўзи кичрайиб тепада қолади (cardbar.js); фара бир марта ёнади */
+:root{--cb-pin:6px}
+html.cb-on{overflow-anchor:none;scroll-padding-top:76px}
+html.authed[data-pg] #app#app .cb{position:sticky;top:var(--cb-pin);z-index:19}
+html #app#app .cb.mv :is(.cv-img,.dphoto,h1,.plate){transform-origin:0 0!important;transition:none!important;animation:none!important}
+html #app#app .cb.mv :is(.cv-img,.dphoto,h1),html #app#app .cb.mv>.plate{will-change:transform}
+html #app#app .cb.mv :is(.cv-drv,.cv-st,.cv-meta,.rm-chips,.lastby,.dhero-r,.dh-t,.k1dhh>.plate){opacity:calc(1 - 2.4*var(--p,0))!important}
+html #app#app .cb.slim :is(.cv-drv,.cv-st,.cv-meta,.rm-chips,.lastby,.dhero-r,.dh-t,.k1dhh>.plate){visibility:hidden!important}
+html #app#app .cb.mv>.plate{opacity:max(1 - 5*var(--p,0),2.5*var(--p,0) - 1.5)!important}html #app#app .cb.mv>.cb-l{visibility:hidden}
+html #app#app .cb.slim .dph>:not(.dphoto){visibility:hidden!important}
+html #app#app .cb.nw h1{white-space:nowrap}
+html #app#app .cb>.cb-py{position:absolute!important;grid-area:auto!important;z-index:6;top:7px;right:8px;height:44px;min-height:0;width:auto;margin:0;padding:0 11px;border:0;border-radius:14px;background:#fff!important;color:#0d3327!important;font:800 15px "Golos Text",sans-serif;white-space:nowrap;box-shadow:none;opacity:calc(2.4*var(--p,0) - 1.4);transform:none;pointer-events:none;visibility:hidden}
+html #app#app .cb.slim>.cb-py{visibility:visible;pointer-events:auto}
+html #app#app .cb>.cb-s{position:absolute;top:35px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:13px;line-height:1.2;color:inherit;opacity:calc(2.4*var(--p,0) - 1.4);visibility:hidden}
+html #app#app .cb.slim>.cb-s{visibility:visible}
+body #bell{transition:opacity .25s}body.cb-sl #bell{opacity:0!important;pointer-events:none}
+html #app#app .cb-l{position:absolute;grid-area:auto!important;margin:0;z-index:4;pointer-events:none}
+.cb-l i{position:absolute;opacity:0;transform:translate(-50%,-50%);animation:cb-on 1.15s .25s}
+.cb-l .L{aspect-ratio:2.4;rotate:var(--r);border-radius:50%;background:radial-gradient(closest-side,#fff,#fffbe6 40%,#fff2b000)}
+.cb-l .F{aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#fffffff2,#fff6c9a6 22%,#ffe99a40 52%,transparent)}
+@keyframes cb-on{0%{opacity:0}14%,34%{opacity:1}48%{opacity:0}70%{opacity:.7}100%{opacity:0}}
 #app#app .bh-mo{margin:12px 0 10px;padding:12px;border-radius:20px;background:var(--card);border:0}
 #app#app .bh-mo h2{margin:0 0 8px;font-weight:750;font-size:16px;color:var(--ink)}
 #app#app .bh-mo .cs-due{margin:0;padding:4px 6px}#app#app .bh-mo .ow-count{margin:6px 0;padding:0}#app#app .bh-mo .rp-grid{grid-template-columns:1fr 1fr!important;gap:8px}#app#app .bh-mo .rp-grid button{min-height:58px;padding-top:6px;padding-bottom:6px}#app#app .bh-mo .ow-actions{margin:8px 0}
@@ -5052,10 +5073,11 @@ async function start(){
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v138"></script>
-<script src="notif.js?v313"></script>
+<script src="notif.js?v314"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v313"></script>
-<script src="r/rp-react.js?v313"></script>
+<script src="nav.js?v314"></script>
+<script src="r/rp-react.js?v314"></script>
+<script src="cardbar.js?v314"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
