@@ -314,6 +314,9 @@ tHomes(); doc('ops', 'm1x', { kind: 'out', type: 'Коммунал', util: 'nalo
 tHomes(); await send('t4', tax.replace('физических лиц', `физических лиц за ${+yr - 1} год`)); ok(kx()[0]?.data.year === String(+yr - 1), 'чекда қайси йил учун экани ёзилса, ўша йил');
 tHomes(); s = await send('t5', tax.replace(CAD, '10:09:09:09:09:0009')); ok(!kx().length && last().contract_id === 'apt:' && /Қайси уйники/.test(N(s)) && !/янги машина/i.test(N(s)), 'нотаниш кадастр: қайси уй деб сўради, машина ҳужжати деб эмас');
 tHomes(); await send('t6', tax.replace(CAD, '99:01:02:03:04:0005')); ok(!kx().length, 'кадастрнинг фақат охири мос келса: ўзи ёзмади');
+tHomes(); s = await send('pt', tax); ok(kb(s)[0] === 'rc:hp:' + last().id && !kx()[0].data.part, 'солиқ аввал тўлиқ деб ёзилади, «Бир қисми» тугмаси бор'); s = await press(kb(s)[0]); await press('rc:hp:' + last().id); ok(kxl().length === 1 && kx()[0].data.part === '1' && kx()[0].data.amount === 412000 && /бир қисми тўланди/.test(N(s)), '«Бир қисми»: part белгиси, сумма ўзгармади, икки марта босилса ҳам бир хил');
+s = await press('rc:hf:' + last().id); ok(!('part' in kx()[0].data) && kxl().length === 1, 'қайтадан «Тўлиқ» қилинди'); await press('rc:hu:' + last().id); await press('rc:hp:' + last().id); ok(!kxl().length && !kx().some((x) => x.data.part), 'бекор қилинган ёзувга белги қўйилмайди');
+tHomes(); s = await send('pt2', bill()); ok(!kb(s).some((x) => x.startsWith('rc:hp')), 'светда «Бир қисми» тугмаси йўқ');
 // Кадастр йўқ, лекин изоҳда уй номи бор
 const bare = tax.replace(`Кадастровый номер: ${CAD}\n`, '');
 for (const [cap, id] of [['Асака солиқ', 'a1'], ["asaka solig'i", 'a1'], ['Asakaga nalog', 'a1'], ['домрабад', 'd1'], ['Domrobod nalog', 'd1']]) { tHomes(); s = await send('c' + cap, bare, { cap }); ok(kxl().length === 1 && kx()[0].data.property === id && kx()[0].data.util === 'nalog' && /Изоҳдаги уй номи/.test(N(s)), `изоҳ «${cap}»: ўша уйга ёзилди`); }

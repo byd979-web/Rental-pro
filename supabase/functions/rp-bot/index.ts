@@ -1500,9 +1500,9 @@ async function payApt(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, p: Doc, a
 async function aptDone(r: Doc, p: Doc, auto: boolean) {
   const u = await loadUser(r.user_id), hold = cashHold(u), today = tashkentToday(), d = r.paid_date && r.paid_date <= today ? r.paid_date : today;
   const M = u.ops.filter((o: Doc) => o.kind === "out" && o.type === "Коммунал" && o.util !== "nalog" && p.rooms.includes(o.property) && String(o.date).slice(0, 7) === d.slice(0, 7)).reduce((a: number, o: Doc) => a + (+o.amount || 0), 0);
-  const tax = r.flags?.util === "nalog", Y = tax ? taxOps(u, p, r.flags.year).reduce((a: number, o: Doc) => a + (+o.amount || 0), 0) : 0;
-  return { text: `✅ <b>${esc(aptName(p))}: ${utilName(r)} тўланди</b>${auto ? `\n${r.flags?.byNote ? "Изоҳдаги уй номи" : accLbl(r)} бўйича ўзи ёзилди` : ""}${p.rooms.length > 1 ? `\nҲамма ${p.rooms.length} та хонага битта тўлов` : ""}${r.flags?.acc ? `\n${accLbl(r)}: <code>${esc(r.flags.acc)}</code>` : ""}\nСумма: <b>${money(Number(r.amount))} сўм</b> · ${dmy(d)}\n${tax ? `Шу уйга ${r.flags.year} йил солиғи: ${money(Y)}` : `Шу уйга шу ойда коммунал: ${money(M)}`} сўм\n${HOLDER}даги пулдан айрилди, инвесторга ёзилмади.\n${HOLDER}да қолди: ${hold == null ? "ҳали киритилмаган (иловада пулни санаб ёзинг)" : `<b>${money(hold)} сўм</b>`}`,
-    kb: { inline_keyboard: [[{ text: "↩️ Хато, бошқа уйга ёзиш ёки бекор", callback_data: `rc:hu:${r.id}` }]] } };
+  const tax = r.flags?.util === "nalog", part = tax && aptOps(u, r).some((x) => !x.data?.void && x.data?.part), Y = tax ? taxOps(u, p, r.flags.year).reduce((a: number, o: Doc) => a + (+o.amount || 0), 0) : 0;
+  return { text: `✅ <b>${esc(aptName(p))}: ${utilName(r)} ${part ? "бир қисми " : ""}тўланди</b>${auto ? `\n${r.flags?.byNote ? "Изоҳдаги уй номи" : accLbl(r)} бўйича ўзи ёзилди` : ""}${p.rooms.length > 1 ? `\nҲамма ${p.rooms.length} та хонага битта тўлов` : ""}${r.flags?.acc ? `\n${accLbl(r)}: <code>${esc(r.flags.acc)}</code>` : ""}\nСумма: <b>${money(Number(r.amount))} сўм</b> · ${dmy(d)}\n${tax ? `Шу уйга ${r.flags.year} йил солиғи: ${money(Y)}` : `Шу уйга шу ойда коммунал: ${money(M)}`} сўм\n${HOLDER}даги пулдан айрилди, инвесторга ёзилмади.\n${HOLDER}да қолди: ${hold == null ? "ҳали киритилмаган (иловада пулни санаб ёзинг)" : `<b>${money(hold)} сўм</b>`}`,
+    kb: { inline_keyboard: [...(tax ? [[part ? { text: "✅ Йиллик солиқ тўлиқ тўланди", callback_data: `rc:hf:${r.id}` } : { text: "½ Бу солиқнинг бир қисми", callback_data: `rc:hp:${r.id}` }]] : []), [{ text: "↩️ Хато, бошқа уйга ёзиш ёки бекор", callback_data: `rc:hu:${r.id}` }]] } };
 }
 async function aptReceipt(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, from: string, chat: number, sure: boolean) {
   const say = (text: string, kb: unknown) => tg("sendMessage", { chat_id: chat, text: text.slice(0, 3900), parse_mode: "HTML", reply_markup: kb });
@@ -1531,6 +1531,15 @@ async function decideApt(q: Record<string, any>, act: string, r: Record<string, 
     } catch (e) { console.error("apt undo", e); return ans("⚠️ Охиригача сақланмади. Шу тугмани яна босинг.", true); }
     await ans("Ёзув бекор қилинди");
     return edit(aptCard(r, "↩️ <b>Ёзув бекор қилинди.</b> Тўғри уйни танланг ёки «Бекор»ни босинг."), await aptKb({ ...r, flags: { ...r.flags, accHit: [] } }, u));
+  }
+  if (act === "hp" || act === "hf") { // солиқнинг бир қисми (part: "1") ёки тўлиғи: иловада «½» ёки «✓» бўлиб кўринади, сумма ўзгармайди
+    const x = live[0], p = x && homeOf(u, x.data.property);
+    if (r.status !== "approved" || !p || x.data.util !== "nalog") return ans("Аллақачон бекор қилинган");
+    const { part: _, ...d } = x.data, w = await admin.from("rp_docs").update({ data: act === "hp" ? { ...d, part: "1" } : d }).eq("user_id", r.user_id).eq("coll", "ops").eq("id", x.id);
+    if (w.error) return ans("⚠️ Сақланмади, яна уриниб кўринг.", true);
+    await ans(act === "hp" ? "Бир қисми деб белгиланди" : "Тўлиқ тўланди деб белгиланди");
+    const D = await aptDone(r, p, !!r.flags?.autoApt);
+    return edit(D.text, D.kb);
   }
   if (r.status !== "pending" && r.status !== "error") return ans("Аллақачон кўриб чиқилган");
   if (act === "no") {
