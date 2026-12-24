@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v323"></script>
+<script src="legacy/backend.js?v324"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -3007,13 +3007,21 @@ const payWho = (o) => payDrv(o) ? payDrv(o).name : o.rental && D.rentals[o.renta
 const payObj = (o) => o.vehicle && D.vehicles[o.vehicle] ? vname(o.vehicle) : o.rental && D.rentals[o.rental] ? vname(D.rentals[o.rental].vehicle) : o.property && D.properties[o.property] ? (o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? homeLbl : pname)(o.property) : o.contract && D.contracts[o.contract] ? pname(D.contracts[o.contract].property) : "";
 const payBadge = (o) => o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" ? '<em class="pay-bd go">\u0417\u0430\u043B\u043E\u0433</em>' : o.kind === "in" ? '<em class="pay-bd gr">\u041A\u0430\u0441\u0441\u0430\u0433\u0430 \u043A\u0438\u0440\u0438\u043C</em>' : '<em class="pay-bd re">\u0427\u0438\u049B\u0438\u043C</em>';
 const payPr = (av, sgn, t, sub2, amt, cls, bd, btns, txt, sh) => '<details class="pay-row" data-txt="'.concat(esc(String(txt || "").toLowerCase()), '"><summary class="pay-sum"><span class="pay-av">').concat(av, '<i class="').concat(sgn === "+" ? "gr" : sgn === "\u2212" ? "re" : "go", '">').concat(sgn, '</i></span><span class="pay-m"><b>').concat(t, "</b><small>").concat(sh || sub2, '</small></span><span class="pay-r"><b class="').concat(cls, '">').concat(amt, '</b><i class="pay-ch">\u203A</i></span></summary><div class="pay-det">').concat(bd || "", "<small>").concat(sub2, "</small>").concat(btns ? '<span class="pay-btns">'.concat(btns, "</span>") : "", "</div></details>");
+const payRcpt = (o) => {
+  if (o.receipt) return String(o.receipt);
+  const m = String(o.id).match(/^(?:rc|kx|cx)_([0-9a-f-]{36})/);
+  if (m) return m[1];
+  if (!/^bx_/.test(o.id)) return "";
+  const F2 = list("documents").filter((x) => x.link === "v:" + o.vehicle && x.kind === "\u0427\u0435\u043A: " + o.type && x.date === o.date && /^[\w-]+$/.test(x.asset || ""));
+  return F2.length === 1 ? "a:" + F2[0].asset : "";
+};
 const payOpR = (o) => {
   const w = payWho(o), ob = payObj(o), dv = payDrv(o), t = [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type);
-  return payPr(dv ? dImg(dv, "pay-dimg") : w ? payIni(w) : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", o.kind === "in" ? "+" : "\u2212", esc(t), esc([o.type, o.method, payDd(o.date), o.note].filter(Boolean).join(" \u2022 ")), "".concat(o.kind === "in" ? "+" : "\u2212").concat(money(o.amount, +o.usdRate || rate(o.date))), o.kind === "in" ? "g" : "r", payBadge(o), (o.kind === "in" ? act("doc", "r:" + o.id, "\u0427\u0435\u043A") + " " : "") + act("fix", o.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + '<button data-void="'.concat(esc(o.id), '">').concat(armed === o.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448", "</button>"), [w, ob, o.type, o.method, o.note, o.date, o.amount].join(" "), esc([payDd(o.date), o.type].filter(Boolean).join(" \u2022 ")));
+  return payPr(dv ? dImg(dv, "pay-dimg") : w ? payIni(w) : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", o.kind === "in" ? "+" : "\u2212", esc(t), esc([o.type, o.method, payDd(o.date), o.note].filter(Boolean).join(" \u2022 ")), "".concat(o.kind === "in" ? "+" : "\u2212").concat(money(o.amount, +o.usdRate || rate(o.date))), o.kind === "in" ? "g" : "r", payBadge(o), (payRcpt(o) ? '<button type="button" data-rcpt="'.concat(esc(payRcpt(o)), '">\u0427\u0435\u043A\u043D\u0438 \u043A\u045E\u0440\u0438\u0448</button> ') : "") + (o.kind === "in" ? act("doc", "r:" + o.id, "\u0427\u0435\u043A") + " " : "") + act("fix", o.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448") + " " + '<button data-void="'.concat(esc(o.id), '">').concat(armed === o.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u0411\u0435\u043A\u043E\u0440 \u049B\u0438\u043B\u0438\u0448", "</button>"), [w, ob, o.type, o.method, o.note, o.date, o.amount].join(" "), esc([payDd(o.date), o.type].filter(Boolean).join(" \u2022 ")));
 };
 const payOpData = (o) => {
   const w = payWho(o), ob = payObj(o), dv = payDrv(o), pd = (x) => x ? x.slice(8, 10) + "." + x.slice(5, 7) + "." + x.slice(0, 4) : "", m = mny(o.amount, +o.usdRate || rate(o.date)), i = dv ? dPicI(dv) : null;
-  return { id: String(o.id), txt: String([w, ob, o.type, o.method, o.note, o.date, o.amount].join(" ")).toLowerCase(), av: dv ? i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } : null, ini: dv ? "" : w ? String(w || "?").trim().split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase() || "?" : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", in: o.kind === "in", t: [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type), sub: [o.type, o.method, pd(o.date), o.note].filter(Boolean).join(" \u2022 "), sh: [pd(o.date), o.type].filter(Boolean).join(" \u2022 "), amt: m, dep: o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", armed: armed === o.id };
+  return { id: String(o.id), txt: String([w, ob, o.type, o.method, o.note, o.date, o.amount].join(" ")).toLowerCase(), av: dv ? i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : void 0 } : { ini: dIni(dv) } : null, ini: dv ? "" : w ? String(w || "?").trim().split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase() || "?" : o.kind === "out" ? "\u{1F527}" : "\u{1F4B5}", in: o.kind === "in", t: [w, ob].filter(Boolean).join(" \u2022 ") || esc(o.type), sub: [o.type, o.method, pd(o.date), o.note].filter(Boolean).join(" \u2022 "), sh: [pd(o.date), o.type].filter(Boolean).join(" \u2022 "), amt: m, dep: o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442", armed: armed === o.id, rc: payRcpt(o) };
 };
 const payRowsBox = (L) => {
   const h = L.map(payOpR).join("");
@@ -7984,11 +7992,12 @@ async function invDecide(id, actn) {
 }
 async function rcptOpen(id) {
   const db2 = window.RPDB;
-  if (!(db2 == null ? void 0 : db2.sb) || !/^[0-9a-z-]{6,40}$/i.test(id)) return msg("\u0427\u0435\u043A \u0444\u0430\u0439\u043B\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438.");
+  const own = /^a:[\w-]+$/.test(id);
+  if (!(db2 == null ? void 0 : db2.sb) || !own && !/^[0-9a-z-]{6,40}$/i.test(id)) return msg("\u0427\u0435\u043A \u0444\u0430\u0439\u043B\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438.");
   try {
-    const st = db2.sb.storage.from("rp-files"), dir = db2.uid + "/receipts", { data, error } = await st.list(dir, { search: id, limit: 5 });
+    const st = db2.sb.storage.from("rp-files"), dir = db2.uid + (own ? "" : "/receipts"), { data, error } = own ? { data: [{ name: id.slice(2) }] } : await st.list(dir, { search: id, limit: 5 });
     if (error) throw error;
-    const f = (data || []).filter((x) => x.name.startsWith(id));
+    const f = (data || []).filter((x) => own || x.name.startsWith(id));
     if (f.length !== 1) return msg("\u0427\u0435\u043A \u0444\u0430\u0439\u043B\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438.");
     const u = await st.createSignedUrl(dir + "/" + f[0].name, 600);
     if (u.error || !u.data) throw u.error;
@@ -10951,12 +10960,12 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v323"></script>
-<script src="legacy/notif.js?v323"></script>
+<script src="legacy/report.js?v324"></script>
+<script src="legacy/notif.js?v324"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v323"></script>
-<script src="r/rp-react.js?v323"></script>
-<script src="legacy/cardbar.js?v323"></script>
+<script src="legacy/nav.js?v324"></script>
+<script src="r/rp-react.js?v324"></script>
+<script src="legacy/cardbar.js?v324"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

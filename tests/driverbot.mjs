@@ -58,6 +58,7 @@ let sent = [], forwarded = 0, mid = 100;
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = typeof o.body === 'string' ? JSON.parse(o.body || '{}') : {}; sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : { message_id: ++mid } })); }
+  if (url.includes('/functions/v1/rp-group')) return Response.json({ handled: false }); // Transport гуруҳи ҳали уланмаган
   if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
   return new Response('{}');
 };

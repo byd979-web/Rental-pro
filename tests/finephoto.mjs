@@ -43,6 +43,7 @@ globalThis.fetch = async (url, o = {}) => {
   if (url.includes('api.ocr.space')) return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] }));
   if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
   if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); sent.push({ m, ...(typeof o.body === 'string' ? JSON.parse(o.body) : {}) }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
+  if (url.includes('/functions/v1/rp-group')) return Response.json({ handled: false }); // Transport гуруҳи ҳали уланмаган
   if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
   return new Response('{}');
 };

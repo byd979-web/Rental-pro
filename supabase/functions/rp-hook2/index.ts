@@ -12,7 +12,7 @@ import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
-const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`;
+const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`, GROUP_FN = `${BASE}/functions/v1/rp-group`;
 const admin = createClient(BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
@@ -26,7 +26,7 @@ async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
 }
-type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string };
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string; ping?: string };
 const SENDER = new AsyncLocalStorage<QCtx>();
 const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false, byName: "" });
 // «Ким ўзгартирди» сатри: ходим ташлаган ҳужжат машина ёки ҳайдовчи карточкасига ёзилса, исми ва вақти қўшилади.
@@ -783,7 +783,18 @@ async function carPhoto(m: Doc, st: Doc) {
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
-Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); return r; }));
+Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); groupPing(); return r; }));
+// Transport гуруҳи (rp-group): чек, харажат ёки ҳужжат келгач, гуруҳдаги нусхаси дарров чиқсин. Жавоби кутилмайди, хатоси ботга таъсир қилмайди.
+function groupPing() {
+  const c = SENDER.getStore(); if (!c?.ping) return;
+  const p = fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": c.ping }, body: '{"ping":true}' }).then((r) => r.body?.cancel()).catch(() => {});
+  // deno-lint-ignore no-explicit-any
+  (globalThis as any).EdgeRuntime?.waitUntil?.(p);
+}
+// Гуруҳ хабари ва «gp:» тугмаси. true = rp-group ҳал қилди; хато бўлса ёки у ҳали ўрнатилмаган бўлса, аввалги йўл ишлайди
+async function groupTry(raw: string, secret: string): Promise<boolean> {
+  try { const r = await fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw }); return r.ok && (await r.json().catch(() => ({}))).handled === true; } catch { return false; }
+}
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let raw = "", secret = "";
@@ -818,11 +829,14 @@ async function handle(req: Request): Promise<Response> {
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
     await qWho(upd.message?.from || upd.callback_query?.from);
+    if (upd.message?.photo || upd.message?.document || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^ex:(ok|iv|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^who:(d|c|k):/.test(String(upd.callback_query.data || ""))) { await whoAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
+    if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
+    if (m?.chat?.type && m.chat.type !== "private" && await groupTry(raw, secret)) return new Response("ok");
     if (await qGate(m)) return new Response("ok");
     if (m?.text && m.chat?.type === "private" && /^\/?(ҳисоблагич|хисоблагич|hisoblagich|счетчик|счётчик)$/i.test(String(m.text).trim())) {
       await tg("sendMessage", { chat_id: m.chat.id, text: "📷 Ҳисоблагич (свет, газ, сув) расмини олинг ва изоҳга «ҳисоблагич» ёки «свет» / «газ» / «сув» деб ёзиб юборинг. Рақамлар аниқ кўринсин." });

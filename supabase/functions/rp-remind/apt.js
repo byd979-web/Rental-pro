@@ -97,9 +97,9 @@ function rtotal0(r, T) {
   const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1), off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
   return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
 }
-const rdaily = (r, d) => { const s = d2From(r); return s && d >= s ? +r.daily2 : +r.daily || 0; };
-const ropen = (r, T) => r.daily ? !r.end : r.to >= T;
-function rchains(R, T) {
+export const rdaily = (r, d) => { const s = d2From(r); return s && d >= s ? +r.daily2 : +r.daily || 0; };
+export const ropen = (r, T) => r.daily ? !r.end : r.to >= T;
+export function rchains(R, T) {
   const A = [...R].filter((r) => !r.void && r.from).sort((a, b) => a.from.localeCompare(b.from) || String(a.end || a.to || "").localeCompare(String(b.end || b.to || ""))), C = [];
   for (const r of A) { const k = (r.driver || norm(r.tenant || "")) + "|" + r.vehicle, o = ropen(r, T), re = r.end || r.to || ""; const c = C.find((c) => c.k === k && !c.open && c.e && r.from <= addDays(c.e, 1)); if (c) { c.R.push(r); if (o) { c.open = true; c.e = ""; } else if (re > c.e) c.e = re; } else C.push({ k, R: [r], from: r.from, e: o ? "" : re, open: o }); }
   for (const c of C) c.last = c.R[c.R.length - 1];

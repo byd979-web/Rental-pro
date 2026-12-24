@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v323"></script>
+<script src="backend.js?v324"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -2344,10 +2344,12 @@ const payWho=o=>payDrv(o)?payDrv(o).name:o.rental&&D.rentals[o.rental]?D.rentals
 const payObj=o=>o.vehicle&&D.vehicles[o.vehicle]?vname(o.vehicle):o.rental&&D.rentals[o.rental]?vname(D.rentals[o.rental].vehicle):o.property&&D.properties[o.property]?(o.type==='Коммунал'?homeLbl:pname)(o.property):o.contract&&D.contracts[o.contract]?pname(D.contracts[o.contract].property):'';
 const payBadge=o=>o.type==='Депозит'?'<em class="pay-bd go">Залог</em>':o.kind==='in'?'<em class="pay-bd gr">Кассага кирим</em>':'<em class="pay-bd re">Чиқим</em>';
 const payPr=(av,sgn,t,sub,amt,cls,bd,btns,txt,sh)=>`<details class="pay-row" data-txt="${esc(String(txt||'').toLowerCase())}"><summary class="pay-sum"><span class="pay-av">${av}<i class="${sgn==='+'?'gr':sgn==='−'?'re':'go'}">${sgn}</i></span><span class="pay-m"><b>${t}</b><small>${sh||sub}</small></span><span class="pay-r"><b class="${cls}">${amt}</b><i class="pay-ch">›</i></span></summary><div class="pay-det">${bd||''}<small>${sub}</small>${btns?`<span class="pay-btns">${btns}</span>`:''}</div></details>`;
-const payOpR=o=>{const w=payWho(o),ob=payObj(o),dv=payDrv(o),t=[w,ob].filter(Boolean).join(' • ')||esc(o.type);return payPr(dv?dImg(dv,'pay-dimg'):w?payIni(w):o.kind==='out'?'🔧':'💵',o.kind==='in'?'+':'−',esc(t),esc([o.type,o.method,payDd(o.date),o.note].filter(Boolean).join(' • ')),`${o.kind==='in'?'+':'−'}${money(o.amount,+o.usdRate||rate(o.date))}`,o.kind==='in'?'g':'r',payBadge(o),(o.kind==='in'?act('doc','r:'+o.id,'Чек')+' ':'')+act('fix',o.id,'Таҳрирлаш')+' '+`<button data-void="${esc(o.id)}">${armed===o.id?'Тасдиқлайсизми?':'Бекор қилиш'}</button>`,[w,ob,o.type,o.method,o.note,o.date,o.amount].join(' '),esc([payDd(o.date),o.type].filter(Boolean).join(' • ')))};
+// v324 (эга, 24.12): чеки бор тўлов ёки харажат ёнида «Чекни кўриш». Чек рақами ёзувда ёки ID сида (rc_, kx_, cx_), ходим ташлаган харажат расми (bx_) машина ҳужжатларида.
+const payRcpt=o=>{if(o.receipt)return String(o.receipt);const m=String(o.id).match(/^(?:rc|kx|cx)_([0-9a-f-]{36})/);if(m)return m[1];if(!/^bx_/.test(o.id))return'';const F=list('documents').filter(x=>x.link==='v:'+o.vehicle&&x.kind==='Чек: '+o.type&&x.date===o.date&&/^[\w-]+$/.test(x.asset||''));return F.length===1?'a:'+F[0].asset:''};
+const payOpR=o=>{const w=payWho(o),ob=payObj(o),dv=payDrv(o),t=[w,ob].filter(Boolean).join(' • ')||esc(o.type);return payPr(dv?dImg(dv,'pay-dimg'):w?payIni(w):o.kind==='out'?'🔧':'💵',o.kind==='in'?'+':'−',esc(t),esc([o.type,o.method,payDd(o.date),o.note].filter(Boolean).join(' • ')),`${o.kind==='in'?'+':'−'}${money(o.amount,+o.usdRate||rate(o.date))}`,o.kind==='in'?'g':'r',payBadge(o),(payRcpt(o)?`<button type="button" data-rcpt="${esc(payRcpt(o))}">Чекни кўриш</button> `:'')+(o.kind==='in'?act('doc','r:'+o.id,'Чек')+' ':'')+act('fix',o.id,'Таҳрирлаш')+' '+`<button data-void="${esc(o.id)}">${armed===o.id?'Тасдиқлайсизми?':'Бекор қилиш'}</button>`,[w,ob,o.type,o.method,o.note,o.date,o.amount].join(' '),esc([payDd(o.date),o.type].filter(Boolean).join(' • ')))};
 // Тўловлар рўйхати қатори учун React маълумоти (payrows экрани)
 const payOpData=o=>{const w=payWho(o),ob=payObj(o),dv=payDrv(o),pd=x=>x?x.slice(8,10)+'.'+x.slice(5,7)+'.'+x.slice(0,4):'',m=mny(o.amount,+o.usdRate||rate(o.date)),i=dv?dPicI(dv):null;
- return{id:String(o.id),txt:String([w,ob,o.type,o.method,o.note,o.date,o.amount].join(' ')).toLowerCase(),av:dv?(i?{src:i.src,stk:!!i.stk,zoom:i.stk?String(i.zoom):undefined}:{ini:dIni(dv)}):null,ini:dv?'':w?String(w||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?':o.kind==='out'?'🔧':'💵',in:o.kind==='in',t:[w,ob].filter(Boolean).join(' • ')||esc(o.type),sub:[o.type,o.method,pd(o.date),o.note].filter(Boolean).join(' • '),sh:[pd(o.date),o.type].filter(Boolean).join(' • '),amt:m,dep:o.type==='Депозит',armed:armed===o.id}};
+ return{id:String(o.id),txt:String([w,ob,o.type,o.method,o.note,o.date,o.amount].join(' ')).toLowerCase(),av:dv?(i?{src:i.src,stk:!!i.stk,zoom:i.stk?String(i.zoom):undefined}:{ini:dIni(dv)}):null,ini:dv?'':w?String(w||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?':o.kind==='out'?'🔧':'💵',in:o.kind==='in',t:[w,ob].filter(Boolean).join(' • ')||esc(o.type),sub:[o.type,o.method,pd(o.date),o.note].filter(Boolean).join(' • '),sh:[pd(o.date),o.type].filter(Boolean).join(' • '),amt:m,dep:o.type==='Депозит',armed:armed===o.id,rc:payRcpt(o)}};
 const payRowsBox=L=>{const h=L.map(payOpR).join('');if(!L.length||!(window.RPR&&RPR.has('payrows')))return h;const k='q'+(++chnN);CHN[k]={d:L.map(payOpData),h};return `<div data-rpr="payrows" data-k="${k}" style="display:contents"></div>`};
 function payPage(){
  const ini=payIni,dd=payDd;
@@ -4345,11 +4347,11 @@ async function invDecide(id,actn){
 }
 // Асл чек файли: 10 дақиқалик ҳавола. Эски ёзувларда чек рақамининг фақат 8 та белгиси бор, шунинг учун номи бўйича қидирилади.
 async function rcptOpen(id){
- const db=window.RPDB;if(!db?.sb||!/^[0-9a-z-]{6,40}$/i.test(id))return msg('Чек файли топилмади.');
+ const db=window.RPDB;const own=/^a:[\w-]+$/.test(id);if(!db?.sb||!own&&!/^[0-9a-z-]{6,40}$/i.test(id))return msg('Чек файли топилмади.');
  try{
-  const st=db.sb.storage.from('rp-files'),dir=db.uid+'/receipts',{data,error}=await st.list(dir,{search:id,limit:5});
+  const st=db.sb.storage.from('rp-files'),dir=db.uid+(own?'':'/receipts'),{data,error}=own?{data:[{name:id.slice(2)}]}:await st.list(dir,{search:id,limit:5});
   if(error)throw error;
-  const f=(data||[]).filter(x=>x.name.startsWith(id));if(f.length!==1)return msg('Чек файли топилмади.');
+  const f=(data||[]).filter(x=>own||x.name.startsWith(id));if(f.length!==1)return msg('Чек файли топилмади.');
   const u=await st.createSignedUrl(dir+'/'+f[0].name,600);if(u.error||!u.data)throw u.error;
   let b=document.getElementById('rcv');if(!b){b=document.createElement('div');b.id='rcv';document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target===b||e.target.closest('[data-rcx]'))b.remove()})}
   b.innerHTML='<div><button type="button" data-rcx="1" aria-label="Ёпиш">✕ Ёпиш</button>'+(/\.pdf$/i.test(f[0].name)?'<p>Чек PDF файлда.</p>':'<img alt="Асл чек" src="'+esc(u.data.signedUrl)+'">')+'<a class="btn" target="_blank" rel="noopener" href="'+esc(u.data.signedUrl)+'">Файлни очиш</a></div>'
@@ -5327,12 +5329,12 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v323"></script>
-<script src="notif.js?v323"></script>
+<script src="report.js?v324"></script>
+<script src="notif.js?v324"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v323"></script>
-<script src="r/rp-react.js?v323"></script>
-<script src="cardbar.js?v323"></script>
+<script src="nav.js?v324"></script>
+<script src="r/rp-react.js?v324"></script>
+<script src="cardbar.js?v324"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
