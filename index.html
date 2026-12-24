@@ -1134,9 +1134,9 @@ html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:
 #app#app .ho-s .r b{color:#b91c1c}html[data-theme=dark] #app#app .ho-s .r b{color:#fca5a5}
 #app .ho-l{display:grid;gap:8px}
 #app .ho{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px 12px;min-width:0}
-#app .ho-h{display:flex;align-items:center;justify-content:space-between;gap:8px}#app .ho-h>b{font-size:17px;min-width:0;overflow-wrap:anywhere}
+#app .ho-h{display:flex;align-items:center;justify-content:space-between;gap:8px}#app .ho-h>b{font-size:17px;flex:0 0 auto;max-width:55%;overflow-wrap:anywhere}#app .ho-h .ho-u{flex:0 1 auto;min-width:0}
 #app#app .ho-u{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 6px;background:none;border:0;box-shadow:none;padding:0;min-height:44px;margin:-6px 0;align-items:center;font-size:13px;font-weight:400;color:var(--ink)}
-#app .ho-u span{border-radius:9px;padding:3px 7px;white-space:nowrap;background:#d1fae5;color:#064e3b;font-weight:600}#app .ho-u .no{background:#fef3c7;color:#78350f}
+#app .ho-u span{border-radius:9px;padding:3px 6px;white-space:nowrap;background:#d1fae5;color:#064e3b;font-weight:600}#app .ho-u .no{background:#fef3c7;color:#78350f}
 #app .ho-r{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:6px}
 #app#app .rm{border-radius:12px;border:1.5px solid;padding:6px 2px;min-height:62px;display:grid;align-content:center;justify-items:center;gap:1px;text-align:center;min-width:0;box-shadow:none}
 #app#app .rm b{font-size:18px;line-height:1.1;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis}#app#app .rm small{font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;color:inherit}
@@ -1146,7 +1146,8 @@ html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:
 #hosh .hps-p{max-height:82vh;overflow:auto}#hosh .hh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}#hosh .hh b{font-size:21px;min-width:0;overflow-wrap:anywhere}#hosh .hh button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px}
 #hosh .hl{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}#hosh .hl b{text-align:right;min-width:0;overflow-wrap:anywhere}#hosh .hl small{display:block;font-weight:400}
 #hosh .hb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#hosh .hb button{flex:1 1 40%;min-height:48px;font-size:15px;font-weight:600}#hosh .hb .go{flex:1 1 100%;min-height:52px;background:#15803d;border-color:#15803d;color:#fff;font-size:17px;font-weight:700}
-#hosh .bad{color:#b91c1c}#hosh .fine{color:#15803d}html[data-theme=dark] #hosh .bad{color:#fca5a5}html[data-theme=dark] #hosh .fine{color:#86efac}html.ro #hosh .go{display:none!important}
+#hosh .bad{color:#b91c1c}#hosh .fine{color:#15803d}html[data-theme=dark] #hosh .bad{color:#fca5a5}html[data-theme=dark] #hosh .fine{color:#86efac}html.ro #hosh .go,html.ro #hosh .hp-p{display:none!important}html.ro #hosh .hp-e{pointer-events:none}
+#hosh h3{margin:10px 0 4px;font-size:14px;opacity:.8}#hosh .hu{align-items:center;padding:6px 0;min-height:56px}#hosh .hv{display:flex;align-items:center;gap:8px}#hosh .hu button{min-height:44px;font-size:15px;font-weight:700}#hosh .hp-p{padding:0 14px}#hosh .hp-e{background:none;border:0;box-shadow:none;padding:0;text-align:right;color:#15803d}#hosh .hp-e small{color:var(--ink)}html[data-theme=dark] #hosh .hp-e{color:#86efac}#hosh form .p{min-height:48px}#hosh .h2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 @media(max-width:560px){#app .ho-t{padding-right:58px}}
 @media(max-width:380px){#app .ho-t{gap:6px}#app#app .ho-t h1{font-size:20px}#app#app .ho-add{width:44px;padding:0;font-size:20px}#app .ho-add span{display:none}}
 @media(max-width:350px){#app#app .ho-s>*{padding:8px}#app#app .ho-s small{font-size:12px;white-space:nowrap}#app#app .rm small{font-size:12px}}
@@ -2695,7 +2696,8 @@ const ONOFF=(l,n,on)=>`<label>${l}<select name="${n}"><option value="1"${on?' se
 const S_=(l,n,a)=>`<label>${l}<select name="${n}">${a.map(o=>Array.isArray(o)?`<option value="${esc(o[0])}">${esc(o[1])}</option>`:`<option>${o}</option>`).join('')}</select></label>`;
 const act=(a,v,t)=>`<button type="button" data-${a}="${esc(v)}">${t}</button>`;
 // v318 (эга, 24.12): свет, газ, сув чекидаги лицевой счёт. Ботдаги UTIL_F билан бир хил номлар: бирга ўзгартирилади.
-const UTILS=[['svet','Свет','accSvet','💡'],['gaz','Газ','accGaz','🔥'],['suv','Сув','accSuv','💧'],['oth','Бошқа коммунал','accOth','🧾']];
+const UTILS=[['svet','Свет','accSvet','💡'],['gaz','Газ','accGaz','🔥'],['suv','Сув','accSuv','💧'],['chiq','Чиқинди','accChiq','🗑️'],['issiq','Иссиқлик','accIssiq','♨️'],['oth','Бошқа коммунал','accOth','🧾'],['nalog','Солиқ','accNalog','🏛️']];
+const UTILM=UTILS.filter(u=>u[0]!=='nalog'); // ойлик хизматлар; солиқ йиллик: taxNow
 // v321 (эга, 24.12): «Асака 1», «Асака 2» битта уйнинг хоналари: лицевой счёт ҳам, коммунал тўлов ҳам ҳаммасига битта. Ботдаги houseName билан бир хил: бирга ўзгартирилади.
 const houseName=n=>{const t=String(n??'').trim();return t.replace(/[\s№#-]+\d+$/,'').trim()||t},houseKey=n=>houseName(n).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
 const houses=()=>{const G={};for(const p of list('properties').filter(p=>!p.void).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru',{numeric:true})))(G['k'+(houseKey(p.name)||p.id)]||=[]).push(p);return Object.values(G)};
@@ -2705,10 +2707,14 @@ const accOf=(pid,f)=>D.properties[pid]?.[f]||roomsOf(pid).find(p=>p[f])?.[f]||''
 // Уйнинг коммунал тўловлари: ботдан ёзилгани ҳам, қўлда киритилгани ҳам. Қайси хонага ёзилганидан қатъи назар, ҳамма хонага умумий.
 const utilOps=pid=>{const R=pid?new Set(roomsOf(pid).map(p=>p.id)):null;return ops().filter(o=>o.kind==='out'&&o.type==='Коммунал'&&(R?R.has(o.property):o.property)).sort((a,b)=>String(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))||(+b.ts||0)-(+a.ts||0))};
 // Шу ой тўланганми: ҳар хизмат учун битта қатор. Рақами ҳам, тўлови ҳам йўқ хизмат кўрсатилмайди.
-const utilNow=pid=>{const O=utilOps(pid).filter(o=>String(o.date).startsWith(ym));return UTILS.map(u=>({u,acc:accOf(pid,u[2]),L:O.filter(o=>(o.util||'oth')===u[0])})).filter(x=>x.acc||x.L.length)};
+const utilAll=pid=>{const O=utilOps(pid).filter(o=>o.util!=='nalog'&&String(o.date).startsWith(ym));return UTILM.map(u=>({u,acc:accOf(pid,u[2]),L:O.filter(o=>(UTILM.some(q=>q[0]===o.util)?o.util:'oth')===u[0])}))};
+const utilNow=pid=>utilAll(pid).filter(x=>x.acc||x.L.length);
+// v322 (эга, 24.12): уй солиғи йилига бир марта, уйнинг ҳамма хонасига битта. Йили ёзувда (year), эски ёзувда санасидан. «Қисман» ёзилгани тўлиқ тўланган деб кўрсатилмайди.
+const taxNow=(pid,y=today.slice(0,4))=>{const R=new Set(roomsOf(pid).map(p=>p.id)),L=ops().filter(o=>o.kind==='out'&&(o.type==='Коммунал'&&o.util==='nalog'||o.type==='Солиқ')&&R.has(o.property)&&String(o.year||String(o.date).slice(0,4))===y).sort((a,b)=>String(b.date).localeCompare(a.date));return{y,acc:accOf(pid,'accNalog'),L,done:L.some(o=>!o.part)}};
+const taxT=t=>t.done?'<b class="g">тўланди</b>, '+num(sum(t.L))+' сўм':t.L.length?'<b>қисман</b>, '+num(sum(t.L))+' сўм':'тўланмаган';
 function utilCard(pid){
  const O=utilOps(pid),M=O.filter(o=>String(o.date).startsWith(ym)),nm=o=>{const u=UTILS.find(u=>u[0]===o.util);return u?u[3]+' '+u[1]:'🧾 Коммунал'};
- const H=(pid?[roomsOf(pid)]:houses()).filter(L=>L.length&&utilNow(L[0].id).length).map(L=>row('🏠 '+esc(homeLbl(L[0].id))+(L.length>1?', '+L.length+' та хонага битта':''),utilNow(L[0].id).map(x=>x.u[3]+' '+x.u[1]+(x.acc?' № '+esc(x.acc):'')+': '+(x.L.length?'<b class="g">тўланди</b>, '+num(sum(x.L))+' сўм':'шу ой тўланмаган')).join('<br>'),'')).join('');
+ const H=(pid?[roomsOf(pid)]:houses()).filter(L=>L.length&&(!pid||utilNow(L[0].id).length)).map(L=>row('🏠 '+esc(homeLbl(L[0].id))+(L.length>1?', '+L.length+' та хонага битта':''),utilNow(L[0].id).map(x=>x.u[3]+' '+x.u[1]+(x.acc?' № '+esc(x.acc):'')+': '+(x.L.length?'<b class="g">тўланди</b>, '+num(sum(x.L))+' сўм':'шу ой тўланмаган')).concat(pid?[]:['🏛️ Солиқ '+today.slice(0,4)+(accOf(L[0].id,'accNalog')?' № '+esc(accOf(L[0].id,'accNalog')):'')+': '+taxT(taxNow(L[0].id))]).join('<br>'),'')).join('');
  return card('💡 Коммунал тўловлар',H+(O.length?row('Шу ой',M.length+' та тўлов','<b class="r">'+num(sum(M))+' сўм</b>')+O.slice(0,12).map(o=>row(nm(o)+(pid?'':', '+esc(homeLbl(o.property))),esc([fdt(o.date),o.receipt?'чекдан':o.note].filter(Boolean).join(', ')),num(o.amount)+' сўм')).join(''):empty(H?'Тўлов ҳали йўқ. Чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.':'Ҳали йўқ. Квартирага лицевой счёт ёзинг, кейин чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.')))
 }
 // v322 (эга, 24.12): «Квартиралар» битта экранда. Уй битта карточка, хоналари ичида плитка; босилса пастдан ойна. Фақат кўриниш: ҳисоб state(), utilNow().
@@ -2718,25 +2724,29 @@ const hoRoom=(p,one)=>{const c=hoCon(p.id),s=c&&state(c),st=p.status||'Бўш',
  return `<button type="button" class="rm ${k}" data-ho="room|${esc(p.id)}" aria-label="${esc(p.name+', '+t)}"><b>${one?esc(c?c.tenant:'Ижарачи йўқ'):esc((String(p.name).match(/\d+$/)||[p.name])[0])}</b><small>${t}</small></button>`};
 function hoPage(){
  const H=houses(),P=H.flat(),busy=P.filter(p=>hoCon(p.id)).length,S=list('contracts').map(state).filter(s=>s.debt>0),debt=S.reduce((n,s)=>n+cents(s.debt),0)/100;
- if(HOS)queueMicrotask(hoDraw);
- return `<div class="ho-t"><h1>Квартиралар</h1><button type="button" class="p ho-add" data-openf="properties" aria-label="Янги объект қўшиш">+<span>&nbsp;Қўшиш</span></button></div><div class="ho-f">${formR('properties','Янги объект',HOF())}</div>${P.length?`<div class="ho-s"><button type="button" data-p="contracts"><b>${busy}</b><small>ижарада</small></button><div><b>${P.length-busy}</b><small>бўш хона</small></div><button type="button" class="${debt?'r':''}" data-p="hs_late"><b>${debt?usdT(debt):'Йўқ'}</b><small>${debt?S.length+' та қарздор':'қарздор'}</small></button></div><div class="ho-l">${H.map(L=>{const u=utilNow(L[0].id),one=L.length===1;return `<section class="ho"><div class="ho-h"><b>${esc(homeLbl(L[0].id))}</b><button type="button" class="ho-u" data-ho="util|${esc(L[0].id)}">${u.length?u.map(x=>`<span class="${x.L.length?'':'no'}">${x.u[0]==='oth'?'Бошқа':x.u[1]} ${x.L.length?'✓':'✕'}</span>`).join(''):'Счёт рақами йўқ ›'}</button></div><div class="ho-r${one?' one':''}" style="--n:${Math.min(5,L.length)}">${L.map(p=>hoRoom(p,one)).join('')}</div></section>`}).join('')}</div>`:empty('Ҳали квартира йўқ. «+» тугмасини босинг.')}`
+ if(HOS&&HOS[0]!=='pay')queueMicrotask(hoDraw); // ёзилаётган форма ўчиб кетмасин
+ return `<div class="ho-t"><h1>Квартиралар</h1><button type="button" class="p ho-add" data-openf="properties" aria-label="Янги объект қўшиш">+<span>&nbsp;Қўшиш</span></button></div><div class="ho-f">${formR('properties','Янги объект',HOF())}</div>${P.length?`<div class="ho-s"><button type="button" data-p="contracts"><b>${busy}</b><small>ижарада</small></button><div><b>${P.length-busy}</b><small>бўш хона</small></div><button type="button" class="${debt?'r':''}" data-p="hs_late"><b>${debt?usdT(debt):'Йўқ'}</b><small>${debt?S.length+' та қарздор':'қарздор'}</small></button></div><div class="ho-l">${H.map(L=>{const u=utilNow(L[0].id),tx=taxNow(L[0].id),one=L.length===1;return `<section class="ho"><div class="ho-h"><b>${esc(homeLbl(L[0].id))}</b><button type="button" class="ho-u" data-ho="util|${esc(L[0].id)}">${u.length>3?`<span class="${u.every(x=>x.L.length)?'':'no'}">Коммунал ${u.filter(x=>x.L.length).length}/${u.length}</span>`:u.map(x=>`<span class="${x.L.length?'':'no'}">${x.u[0]==='oth'?'Бошқа':x.u[1]} ${x.L.length?'✓':'✕'}</span>`).join('')||'Коммунал ›'}<span class="${tx.done?'':'no'}">Солиқ ${tx.done?'✓':tx.L.length?'½':'✕'}</span></button></div><div class="ho-r${one?' one':''}" style="--n:${Math.min(5,L.length)}">${L.map(p=>hoRoom(p,one)).join('')}</div></section>`}).join('')}</div>`:empty('Ҳали квартира йўқ. «+» тугмасини босинг.')}`
 }
 let HOS=null;
-const HOF=()=>[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд']),...UTILS.map(u=>FX(u[1]+' лицевой счёти',u[2],'text','inputmode="numeric" maxlength="30" placeholder="Бир марта ёзинг, ҳамма хонага ўтади"'))];
+const HOF=()=>[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд']),...UTILM.map(u=>FX(u[1]+' лицевой счёти',u[2],'text','inputmode="numeric" maxlength="30" placeholder="Бир марта ёзинг, ҳамма хонага ўтади"')),FX('Солиқ учун уйнинг кадастр рақами','accNalog','text','maxlength="40" placeholder="Масалан 10:01:02:03:04:0005"')];
 function hoDraw(){
  const w=document.getElementById('hosh');if(!w||!HOS)return;const[k,id]=HOS,p=D.properties[id];if(!p||p.void)return hoClose();
  const l=(a,b,c='')=>`<div class="hl"><span>${a}</span><b class="${c}">${b}</b></div>`;let h;
- if(k==='util'){const u=utilNow(id);h=(u.map(x=>l(x.u[1]+(x.acc?`<small>№ ${esc(x.acc)}</small>`:''),x.L.length?num(sum(x.L))+' сўм<small>'+fdt(x.L[0].date)+'</small>':'тўланмаган',x.L.length?'fine':'bad')).join('')||`<p>Лицевой счёт рақами ҳали ёзилмаган. Бир марта ёзсангиз, ҳамма хонага ўтади ва бот чекни шу уйга ўзи ёзади.</p>`)+`<div class="hb">${act('edit','properties:'+id,'Счёт рақамини ёзиш')}<button type="button" data-p="hs_util">Коммунал тўловлар</button></div>`}
+ if(k==='util'){const T=taxNow(id),pay=(key,t='Тўланди')=>`<button type="button" class="hp-p" data-ho="pay|${esc(id)}|${key}">${t}</button>`,paid=L=>`<button type="button" class="hp-e" data-ho="fix|${esc(L[0].id)}" aria-label="Тўловни очиш">${num(sum(L))} сўм ›<small>${fdt(L[0].date)}</small></button>`;
+  const line=(a,sub,L,b)=>`<div class="hl hu"><span>${a}${sub?`<small>${sub}</small>`:''}</span><span class="hv">${L.length?paid(L):''}${b}</span></div>`;
+  h=`<h3>Бу йил</h3>`+line('Солиқ '+T.y,[T.acc?'№ '+esc(T.acc):'',T.done?'тўланди':T.L.length?'қисман тўланди':''].filter(Boolean).join(' · '),T.L,T.done?'':pay('nalog'))+`<h3>Шу ой</h3>`+utilAll(id).map(x=>line(x.u[1],x.acc?'№ '+esc(x.acc):'',x.L,x.L.length?'':pay(x.u[0]))).join('')+`<div class="hb">${act('edit','properties:'+id,'Счёт рақамлари')}<button type="button" data-p="hs_util">Ҳамма тўловлар</button></div>`}
+ else if(k==='pay'){const u=UTILS.find(u=>u[0]===HOS[2]),tax=u[0]==='nalog',y=+today.slice(0,4),nm=u[1];
+  h=`<form data-k="out"><input type="hidden" name="type" value="Коммунал"><input type="hidden" name="property" value="${esc(roomsOf(id)[0].id)}"><input type="hidden" name="util" value="${u[0]}">${F('Сумма (сўм)','amount','number','required inputmode="numeric" min="1"')}<div class="h2">${tax?S_('Қайси йил учун','year',[[y,y],[y-1,y-1]])+S_('Қанчаси','part',[['','Тўлиқ'],['1','Бир қисми']]):''}${F('Қайси куни тўланди','date','date',`required value="${today}" max="${today}"`)}${S_('Усули','method',['Банк картаси',...methods.filter(m=>m!=='Банк картаси')])}</div>${F('Изоҳ','note','text',`required value="${esc(nm+', '+homeLbl(id))}"`)}<p><small>Уйга бир марта ёзилади${roomsOf(id).length>1?', ҳамма хонага битта':''}. ${HOLDER}даги пулдан айрилади.</small></p><button class="p">Сақлаш</button> <button type="button" data-ho="util|${esc(id)}">Орқага</button></form>`}
  else{const c=hoCon(id),s=c&&state(c);h=c?l('Ижарачи',esc(c.tenant))+(c.phone?l('Телефон',tel(c.phone)):'')+l('Ойлик',usdT(c.rent))+l('Қарзи',s.debt?usdT(s.debt):'йўқ',s.debt?'bad':'fine')+(s.debt?l('Қачондан',fdt(s.since)+', '+s.days+' кун ўтди'):s.next?l('Кейинги тўлов',s.next===today?'бугун':fdt(s.next)):'')+`<div class="hb">${aptOwe(c)?`<button type="button" class="go" data-aptpay="${esc(c.id)}">Тўланди</button>`:''}${act('open',c.id,'Очиш')}${act('edit','properties:'+id,'Таҳрирлаш')}</div>`
   :l('Ҳолати',esc(p.status==='Ижарада'?'Бўш':p.status||'Бўш'))+(p.address?l('Манзили',esc(p.address)):'')+`<div class="hb"><button type="button" class="go" data-goform="contracts:contracts:${esc(id)}">Ижарага бериш</button>${act('edit','properties:'+id,'Таҳрирлаш')}</div>`}
- w.querySelector('.hps-p').innerHTML=`<div class="hh"><b>${k==='util'?esc(homeLbl(id))+', шу ой':esc(p.name)}</b><button type="button" data-ho="" aria-label="Ёпиш">✕</button></div>`+h;w.classList.add('on')
+ w.querySelector('.hps-p').innerHTML=`<div class="hh"><b>${k==='util'?esc(homeLbl(id)):k==='pay'?esc(homeLbl(id))+': '+esc(UTILS.find(u=>u[0]===HOS[2])[1].toLowerCase()):esc(p.name)}</b><button type="button" data-ho="" aria-label="Ёпиш">✕</button></div>`+h;w.classList.add('on')
 }
 function hoClose(){HOS=null;document.getElementById('hosh')?.classList.remove('on')}
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-ho]');
- if(b){e.stopImmediatePropagation();if(!b.dataset.ho)return hoClose();HOS=b.dataset.ho.split('|');let w=document.getElementById('hosh');if(!w){w=document.createElement('div');w.id='hosh';w.className='hps';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.innerHTML='<div class="hps-bg"></div><div class="hps-p"></div>';document.body.appendChild(w)}hoDraw();return}
+ if(b){e.stopImmediatePropagation();if(!b.dataset.ho)return hoClose();if(b.dataset.ho.startsWith('fix|')){fix=b.dataset.ho.slice(4);if(!D.ops[fix])return void(fix='');edit=null;armed='';q='';page='money';ledger=true;render();scrollTo(0,0);setTimeout(hoClose);return}HOS=b.dataset.ho.split('|');let w=document.getElementById('hosh');if(!w){w=document.createElement('div');w.id='hosh';w.className='hps';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.innerHTML='<div class="hps-bg"></div><div class="hps-p"></div>';document.body.appendChild(w)}hoDraw();return}
  if(!e.target.closest?.('#hosh'))return;
- if(e.target.classList.contains('hps-bg'))hoClose();else if(e.target.closest('button'))setTimeout(hoClose) // аввал тугма ўз ишини қилади, акс ҳолда nav.js уни орқага қайтариб юборади
+ if(e.target.classList.contains('hps-bg'))hoClose();else if(e.target.closest('button')&&!e.target.closest('form'))setTimeout(hoClose) // аввал тугма ўз ишини қилади, акс ҳолда nav.js уни орқага қайтариб юборади
 },true);
 // v301: квартира тўлови. Ойлар рўйхати state() билан бир хил: пул энг эски ойдан бошлаб ёпилади. Охирида навбатдаги (ҳали тўланмаган) ой.
 let APAY=null;
@@ -5164,12 +5174,13 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
  if(k==='properties'){
   const hk=houseKey(v.name),moved=!old||houseKey(old.name)!==hk;mates=list('properties').filter(p=>!p.void&&p.id!==id&&houseKey(p.name)===hk);
   for(const u of UTILS)if(u[2] in v){
-   const n=String(v[u[2]]).replace(/\D/g,''),has=mates.find(p=>p[u[2]])?.[u[2]]||'';
+   const nal=u[0]==='nalog',raw=String(v[u[2]]).replace(/\s/g,''),n=raw.replace(/\D/g,''),has=mates.find(p=>p[u[2]])?.[u[2]]||'';
+   if(nal&&/[^\d:\/-]/.test(raw))return say('Кадастр рақамида фақат сон, «:», «/» ва «-» бўлади.');
    if(!n&&v[u[2]])return say(u[1]+' лицевой счётини рақам билан ёзинг.');
-   if(moved&&has&&(!n||(old&&n===accOf(id,u[2])))){v[u[2]]=has;continue} // уйга янги хона қўшилди: уйнинг рақами унга ҳам ўтади
+   if(moved&&has&&(!n||(old&&n===String(accOf(id,u[2])).replace(/\D/g,'')))){v[u[2]]=has;continue} // уйга янги хона қўшилди: уйнинг рақами унга ҳам ўтади
    if(!n){v[u[2]]='';continue}
-   if(n.replace(/^0+/,'').length<5)return say(u[1]+' лицевой счёти қисқа. Чекдаги рақамни тўлиқ ёзинг.');
-   const z=x=>String(x||'').replace(/\D/g,'').replace(/^0+/,''),o=list('properties').find(p=>!p.void&&p.id!==id&&!mates.some(m=>m.id===p.id)&&UTILS.some(q=>z(p[q[2]])===z(n)));if(o)return say('Бу лицевой счёт «'+homeLbl(o.id)+'»га ёзилган.');v[u[2]]=n}}
+   if(n.replace(/^0+/,'').length<5)return say(u[1]+(nal?' учун кадастр рақами қисқа.':' лицевой счёти қисқа.')+' Чекдаги рақамни тўлиқ ёзинг.');
+   const z=x=>String(x||'').replace(/\D/g,'').replace(/^0+/,''),o=list('properties').find(p=>!p.void&&p.id!==id&&!mates.some(m=>m.id===p.id)&&UTILS.some(q=>z(p[q[2]])===z(n)));if(o)return say('Бу лицевой счёт «'+homeLbl(o.id)+'»га ёзилган.');v[u[2]]=nal?raw:n}}
  if(k==='contracts'){
   v.day=Math.floor(v.day);
   if(v.end&&v.end<v.start)return say('Тугаш санаси бошланишдан олдин бўлмасин.');
@@ -5190,6 +5201,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   v.amount=+v.amount;if(!(v.amount>0))return say('Штраф суммасини киритинг.');if(!D.vehicles[v.vehicle])return say('Автомобилни танланг.');if(v.date>today)return say('Сана келажакда бўлмасин.');
   if(list('fines').some(x=>!x.void&&x.id!==id&&x.vehicle===v.vehicle&&x.date===v.date&&x.amount===v.amount&&(x.note||'')===(v.note||'')))return say('Бундай штраф ёзилган. Бошқа бўлса, изоҳ (қарор рақами) ёзинг.');
   v.driverName=fineDriver(v.vehicle,v.date);v.paid=false;v.created=today}
+ if(k==='out'&&v.util==='nalog'){if(!v.part)delete v.part;if(taxNow(v.property,v.year).done)return say(homeLbl(v.property)+' учун '+v.year+' йил солиғи тўланган деб ёзилган.')}
  if(k==='carex'&&!v.note)return say('Изоҳ ёзинг: нима учун ва ким учун тўланди.');
  if(['in','out','carpay','carex'].includes(k)){
   t='ops';v.kind=k==='in'||k==='carpay'?'in':'out';
@@ -5260,7 +5272,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   if(k==='vehicles'&&pendingVeh.length){const fs=pendingVeh;pendingVeh=[];for(const file of fs)try{await upOne({dataset:{up:'v:'+id,kind:'Техпаспорт'},closest:()=>null},file)}catch(err){console.error(err)}}
   if(t==='ops'&&v.hist&&D.history[v.hist])await save('history',v.hist,{...D.history[v.hist],cost:v.amount,date:v.date});
   const ret=old&&edit?.ret;if(ret)({sel,vsel,dsel}=ret);if(k==='contracts'&&old)sel=id;
-  if(k==='drivers'){dsel=id;page='drivers'}edit=null;fix='';APAY=null;f._rid=null;f.reset();const dt=f.closest('details');if(dt)dt.open=false;
+  if(k==='drivers'){dsel=id;page='drivers'}edit=null;fix='';APAY=null;if(HOS&&f.closest('#hosh'))HOS=['util',HOS[1]];f._rid=null;f.reset();const dt=f.closest('details');if(dt)dt.open=false;
   if(db||k==='drivers')say(k==='drivers'&&!old?'Сақланди. Энди паспорт ва файлларни юкланг.':'Сақланди ✓',true);
   if(db&&t==='ops'&&v.kind==='in'&&!old)document.getElementById('flt')?.classList.add('rp-confirmed');
   render()}catch(e){btn.disabled=false;if(e&&e.exists)return say('Бу тўлов аллақачон ёзилган (бошқа телефондан бўлиши мумкин). Иккинчи марта ёзилмади.');say('Сақланмади. Интернетни текшириб, қайта уриниб кўринг.')}finally{window._subBusy=false}
