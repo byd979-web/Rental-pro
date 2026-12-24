@@ -2,8 +2,7 @@
 
 Квартира ва авто ижарасини бошқариш иловаси: Telegram Mini App ва веб-сайт.
 
-- `index.html` — илова ва 3D бош саҳифа
-- `scene.js` — three.js 3D саҳна
+- `index.html` — илова
 - `backend.js` — Supabase база, файллар ва Telegram орқали кириш
 - `config.js` — Supabase манзили, очиқ калит ва бот номи
 - `supabase/functions/rp-auth` — Telegram маълумотини текширадиган функция

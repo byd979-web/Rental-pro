@@ -131,3 +131,55 @@ export function fineText(D, T) {
   return `🚓 <b>Тўланмаган жарималар (${L.length})</b>\n\n` + L.map(({ x, q }) => { const v = D.vehicles[x.vehicle]; const car = `${v.name || ""} ${v.plate || ""}`.trim();
     return `👤 <b>${esc(x.needsCheck ? "ҳайдовчи аниқланмаган" : x.driverName || "—")}</b> · ${esc(car)}\n💸 Ҳозир <b>${f(q.pay)}</b> сўм (${q.pct}%)${q.pct < 100 ? " · " + (q.left <= 1 ? "бугун охирги кун" : fd(q.last) + " гача, " + q.left + " кун қолди") : " · чегирма тугаган"}`; }).join("\n\n");
 }
+
+// v319: эрталабки ягона хабар учун: мой ва ҳужжат муддатлари, шартнома тугаши, эслатмалар (олдин 09:00 ва 09:05 даги алоҳида хабарларда эди).
+const CAR_DOCS = [["insuranceUntil", "Суғурта"], ["liabilityUntil", "Жавобгарлик"], ["proxyUntil", "Ишончнома"], ["inspectionUntil", "Техкўрик"], ["licenseUntil", "Лицензия"]];
+const PERMIT = { proxy: "proxyUntil", liab: "liabilityUntil" };
+export function docList(D, T) {
+  const live = (t) => Object.entries(D[t] || {}).filter(([, v]) => !v.void).map(([id, v]) => ({ ...v, id }));
+  const lim = addDays(T, 15), out = [], add = (name, what, date, last = lim) => { if (/^\d{4}-\d\d-\d\d/.test(date || "") && date <= last) out.push({ name, what, date: date.slice(0, 10) }); };
+  const car = (id) => { const v = D.vehicles?.[id]; return v ? `${v.name || ""} ${v.plate || ""}`.trim() : ""; };
+  const open = live("rentals").filter((r) => r.from <= T && ropen(r, T)), busy = (vid, did) => open.some((r) => r.vehicle === vid && (!did || r.driver === did));
+  const permits = live("permits").filter((p) => PERMIT[p.kind] && busy(p.vehicle, p.driver));
+  // Ишончнома ва жавобгарлик ҳайдовчиники: машина бўш бўлса ёки алоҳида рухсатномаси бўлса, машинадаги санаси айтилмайди
+  for (const v of live("vehicles")) for (const [k, l] of CAR_DOCS) {
+    if ((k === "proxyUntil" || k === "liabilityUntil") && (!busy(v.id) || permits.some((p) => p.vehicle === v.id && PERMIT[p.kind] === k))) continue;
+    add(car(v.id), l, v[k]);
+  }
+  for (const p of permits) add([D.drivers?.[p.driver]?.name, car(p.vehicle)].filter(Boolean).join(" · ") || "—", p.kind === "proxy" ? "Ишончнома" : "Жавобгарлик", p.until);
+  for (const d of live("drivers")) if (open.some((r) => r.driver === d.id)) { add(d.name || "—", "Гувоҳнома", d.licenseUntil); add(d.name || "—", "Паспорт", d.passportUntil); }
+  for (const c of live("contracts")) if (c.end >= T) add(c.tenant || "—", "Шартнома тугайди", c.end, addDays(T, 7));
+  for (const t of live("tasks")) add(t.title || "—", t.type || "Эслатма", t.date, addDays(T, 2));
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+export function docText(D, T) {
+  const L = docList(D, T); if (!L.length) return "";
+  const left = (d) => { const n = Math.round((Date.parse(d) - Date.parse(T)) / 864e5); return n < 0 ? `🔴 <b>${-n} кун ўтди</b>` : n === 0 ? "🔴 <b>бугун</b>" : `${n <= 7 ? "🟠" : "🟡"} ${n} кун қолди`; };
+  return `📋 <b>Муддатлар (${L.length})</b>\n\n` + L.slice(0, 25).map((x) => `${left(x.date)} · ${esc(x.name)} · ${esc(x.what)} · ${fd(x.date)}`).join("\n") + (L.length > 25 ? `\nЯна ${L.length - 25} та, иловадаги «Ҳужжат муддатлари»да` : "");
+}
+export function oilText(D) {
+  const L = Object.values(D.vehicles || {}).filter((v) => !v.void && +v.oilKm && +v.mileage && v.oilKm - v.mileage <= 500).sort((a, b) => (a.oilKm - a.mileage) - (b.oilKm - b.mileage));
+  if (!L.length) return "";
+  return `🛢 <b>Мой алмаштириш (${L.length})</b>\n\n` + L.map((v) => { const k = v.oilKm - v.mileage; return `${k <= 0 ? "🔴" : "🟡"} ${esc(`${v.name || ""} ${v.plate || ""}`.trim())} · ${k <= 0 ? `<b>${f(-k)} км</b> ўтиб кетди` : `${f(k)} км қолди`}`; }).join("\n");
+}
+const SEP = "\n\n━━━━━━━━━━\n\n";
+// Ҳамма бўлим битта хабарда. Telegram чегарасидан (4096) ошсагина бўлимлар орасидан бўлинади, матн ўртасидан кесилмайди.
+export function morning(D, T, extra = "") {
+  if (D.settings?.bot?.digest === false) return []; // Созламаларда «эрталаб ҳисобот» ўчирилган
+  const P = [aptText(D, T), drvText(D, T), fineText(D, T), oilText(D), docText(D, T), extra].filter(Boolean);
+  if (!P.length) return [];
+  const out = [`☀️ <b>Эрталабки хабар · ${fd(T)}</b>`];
+  for (const b of P.flatMap((x) => x.length <= 3800 ? [x] : split(x))) { const k = out.length - 1; if ((out[k] + SEP + b).length <= 4000) out[k] += SEP + b; else out.push(b); }
+  return out;
+}
+const split = (x) => { const R = [""]; for (const l of x.split("\n")) { if ((R[R.length - 1] + "\n" + l).length > 3800) R.push(l); else R[R.length - 1] += (R[R.length - 1] ? "\n" : "") + l; } return R; };
+// Квартира қарздорлари учун тугмалар (олдин 09:00 даги хабарда эди): Telegram'да ёзиш ва эслатма юбориш.
+export function aptButtons(D, T) {
+  const live = (t) => Object.entries(D[t] || {}).filter(([, v]) => !v.void).map(([id, v]) => ({ ...v, id })), ops = live("ops");
+  return live("contracts").filter((c) => c.start <= T && +c.rent > 0 && contractState(c, aptPaid(ops, c.id, D.settings), T).debt > 0).slice(0, 6).map((c) => {
+    const p = String(c.phone || "").replace(/\D/g, ""), row = [];
+    if (p.length >= 9) row.push({ text: `✉ ${String(c.tenant || "").slice(0, 18)}`, url: "https://t.me/+" + (p.length === 9 ? "998" + p : p) });
+    row.push({ text: `🔔 Эслатма${p.length >= 9 ? "" : ": " + String(c.tenant || "").slice(0, 18)}`, callback_data: "remind:" + String(c.id).slice(0, 50) });
+    return row;
+  });
+}

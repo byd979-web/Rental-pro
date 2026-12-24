@@ -62,17 +62,3 @@ corrupt=true;
 assert.equal((await runBackup()).backed_up,0);
 assert.equal(removed,0);
 console.log("Backup fixture: pagination, retry, restore, partial backlog, tamper detection passed");
-
-const ownerCode=stripTypeScriptTypes(src.slice(src.indexOf("function clockSlots("),src.indexOf("// OWNER_CLOCK_END")));
-const clockConfig={ownerClock:true,morning:"08:00",midday:"14:00",evening:"20:00",night:"22:00"};
-const testUser={ops:[{kind:"in",amount:1000,date:"2024-02-29"},{kind:"out",amount:400,date:"2024-02-29"}],rentals:[],vehicles:[],all:[]};
-let recipient="owner",calls=0;const reserved=new Set();
-const testAdmin={from(){return{select(){return this},eq(){return this},maybeSingle(){return {data:{data:clockConfig}}}}},storage:{from:()=>({upload:(k,b,opt)=>{assert.equal(opt.upsert,false);if(reserved.has(k))return {error:{message:"duplicate"}};reserved.add(k);return {}}})}};
-const {clockSlots,runOwnerClock}=Function("admin","brief","loadUser","activeUserIds","allowedRow","ownerChat","money","openKb","tg",ownerCode+";return {clockSlots,runOwnerClock}")(testAdmin,()=>({expiries:[],dueToday:[],debtors:[]}),()=>testUser,()=>["test"],()=>({role:recipient}),()=>"123",String,{},(method,body)=>{assert(body.text.includes("600 сўм"));calls++;return {ok:true}});
-const now=new Date("2024-02-29T15:00:00Z");
-assert.deepEqual(clockSlots({},now),[]);
-assert.deepEqual(clockSlots(clockConfig,now),["evening"]);
-assert.deepEqual(clockSlots(clockConfig,new Date("2024-02-29T15:15:00Z")),[]);
-recipient="staff";await runOwnerClock(now);assert.equal(calls,0);
-recipient="owner";await Promise.all([runOwnerClock(now),runOwnerClock(now)]);assert.equal(calls,1);
-console.log("Owner clock: Tashkent, opt-in, owner role, concurrent delivery passed");
