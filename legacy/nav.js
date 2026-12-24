@@ -4,13 +4,17 @@
   const tgw = window.Telegram && Telegram.WebApp, BB = tgw && tgw.BackButton;
   const ovOpen = () => {
     const a = document.getElementById("rcp"), b = document.getElementById("repov");
-    return !!(a && a.classList.contains("on") || b && !b.hidden || document.getElementById("camov") || window.csOpened && csOpened());
+    return !!(a && a.classList.contains("on") || b && !b.hidden || document.getElementById("camov") || window.csOpened && csOpened() || !!document.querySelector("#hosh.on"));
   };
   const ovClose = () => {
     const a = document.getElementById("rcp"), b = document.getElementById("repov"), c = document.getElementById("camov");
     if (c) {
       const x = c.querySelector("#cx");
       x && x.click();
+      return;
+    }
+    if (document.querySelector("#hosh.on")) {
+      hoClose();
       return;
     }
     if (b && !b.hidden) {
@@ -66,14 +70,23 @@
       } else if (s !== last) {
         if (history.state && history.state.s === last) history.replaceState({ s: last, v: lastV, y: y0 }, "");
         last = s;
-        history.pushState({ s }, "");
+        if (document.querySelector("#hosh") && history.state && history.state.ov) history.replaceState({ s }, "");
+        else history.pushState({ s }, "");
       }
     }
     lastV = view();
     sync();
     return r;
   };
+  let own = false;
   addEventListener("popstate", (e) => {
+    if (own) {
+      own = false;
+      if (edit && e.state && e.state.s === last) {
+        sync();
+        return;
+      }
+    }
     if (ovOpen()) {
       ovClose();
       sync();
@@ -105,7 +118,10 @@
   new MutationObserver(() => {
     const now = ovOpen();
     if (now && !wasOv) history.pushState({ ov: 1 }, "");
-    else if (!now && wasOv && history.state && history.state.ov) history.back();
+    else if (!now && wasOv && history.state && history.state.ov) {
+      own = true;
+      history.back();
+    }
     wasOv = now;
     sync();
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden"] });
