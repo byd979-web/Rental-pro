@@ -77,7 +77,7 @@ let pdf = null; globalThis.__m = { createClient: () => ({ ...admin }), fetchFont
 let sent = 0; globalThis.fetch = async () => { sent++; return new Response('{"ok":true,"result":{}}'); };
 async function load(name) {
   let h; globalThis.Deno = { env: { get: () => 'x' }, serve: (x) => { h = x; } };
-  const src = fs.readFileSync(path.join(FN, name, 'index.ts'), 'utf8').replace(/^import \{([^}]*)\} from "(npm:[^"]+|\.\/pdfs\.ts|\.\.\/_shared\/safe\.ts)";$/gm, 'const {$1} = globalThis.__m;').replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '')
+  const src = fs.readFileSync(path.join(FN, name, 'index.ts'), 'utf8').replace(/^import \{([^}]*)\} from "(npm:[^"]+|\.\/pdfs\.ts|\.\.\/_shared\/safe\.ts)";$/gm, 'const {$1} = globalThis.__m;').replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(FN, '_shared', n + '.js')).href))
     .replace(/from "\.\/([\w.]+\.js)"/g, (_m, f) => 'from ' + JSON.stringify(pathToFileURL(path.join(FN, name, f)).href));
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rpf-')), 'i.mjs');
   fs.writeFileSync(file, ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);

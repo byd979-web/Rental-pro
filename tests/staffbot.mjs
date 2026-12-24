@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
 const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
 let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
-  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN)
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
   .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
   .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
@@ -22,7 +22,7 @@ const T = { rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }, { t
 const keyOf = (t, r) => t === 'rp_config' ? r.key : t === 'rp_docs' ? [r.user_id, r.coll, r.id].join('|') : null;
 function q(t) {
   const f = []; let mode = 'select', lim = 0;
-  const rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'in' ? v.includes(r[k]) : r[k] === v)); return lim ? x.slice(0, lim) : x; };
+  const gv = (r, k) => k.includes('->>') ? String(r[k.split('->>')[0]]?.[k.split('->>')[1]] ?? '') : r[k], rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'neq' ? gv(r, k) !== v : op === 'in' ? v.includes(gv(r, k)) : gv(r, k) === v)); return lim ? x.slice(0, lim) : x; };
   const b = {
     select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, limit(n) { lim = n; return b; }, order() { return b; }, range() { return b; },
     maybeSingle() { return Promise.resolve({ data: rows()[0] || null }); },
@@ -159,6 +159,23 @@ fs.rmSync(tmp, { recursive: true, force: true });
   ok(/^ex:iv:/.test(k[0]) && /5 000 000/.test(JSON.stringify(s).replace(/\u00a0|\u202f/g, ' ')) && px().length === n0 + 2, 'чексиз, матн билан: тасдиқ сўралади, ҳали ёзилмаган');
   await call(press(STAFF, k[0])); ok(px().length === n0 + 3 && px()[n0 + 2].data.payer === 'investor' && px()[n0 + 2].data.amount === 5000000, 'тасдиқдан кейин инвестор тўлаган деб ёзилди');
   s = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: +STAFF, type: 'private' }, text: '821 таъмирга инвестор қанча берди 2026?' } }); ok(!kbs(s).some((x) => /^ex:/.test(x)), 'савол харажат деб олинмайди');
+}
+// Transport гуруҳидаги харажат чеки: rp-group беради, «✅ Ёзиш» босилгунча ҳисобга ёзилмайди
+{
+  T.rp_docs.push({ user_id: OUID, coll: 'vehicles', id: 'vz', data: { plate: '01 A 821 AA', name: 'Test Car 2' } });
+  const G = -100777, px = () => T.rp_docs.filter((r) => r.id.startsWith('px_g')), bx = () => docs('ops').filter((r) => r.id.startsWith('bx_g'));
+  let mid = 50, last;
+  const exp = async (caption, o = {}) => { sent = []; const r = await handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S', 'x-group-done': '1' }, body: JSON.stringify({ message: { message_id: o.mid || ++mid, from: { id: +STAFF }, chat: { id: o.chat || G, type: 'supergroup' }, caption }, expense: { uid: OUID, car: 'vz', num: '821', fid: 'F1', mime: 'image/jpeg', by: STAFF, date: '2026-12-25', ...o } }) })); last = await r.json(); return last.expense; };
+  ok(await exp('-1 885 000 2 balon orqa') === 'ok' && px().length === 1 && px()[0].data.amount === 1885000 && px()[0].data.type === 'Шина' && px()[0].data.vehicle === 'vz' && !px()[0].data.twin && bx().length === 0, 'гуруҳ чеки: сумма ва тури изоҳдан, кутилмоқда, ҳисобга ёзилмади');
+  await exp('-1 885 000 2 balon orqa', { mid: 51 }); ok(px().length === 1, 'қайта уриниш иккинчи ёзув қўшмайди');
+  await exp('-1 885 000 balon'); ok(px().length === 2 && px()[1].data.twin === '2026-12-25', 'шу сумма яна ташланса, огоҳлантирилади');
+  await exp('821 350 000 moy'); ok(px()[2]?.data.amount === 350000, 'машина рақами суммага қўшилмайди'); await exp('821 moy 420000'); ok(px()[3]?.data.amount === 420000, 'рақам, тури, сумма');
+  await exp('-90 000 moy', { chat: -100888, mid: 51 }); ok(px().length === 5, 'бошқа гуруҳдаги бир хил рақамли хабар аралашмайди');
+  const n = px().length; for (const c of ['-400 000 ijara', '400 000 тўлов', '-5 000 000 investorga', '-170 000 жарима', 'moy', '+400 000']) if (await exp(c) !== 'no') ok(false, 'харажат эмас: ' + c); ok(px().length === n, 'ижара, инвестор, жарима ва суммасиз изоҳ харажат деб олинмайди');
+  const tap = (from, data) => ({ callback_query: { id: 'q', from: { id: +from }, data, message: { chat: { id: G }, message_id: 900 } } }), id = px()[0].id;
+  s = await call(tap(STRANGER, 'ex:ok:' + id)); ok(bx().length === 0 && s.some((x) => x.show_alert), 'бегона одам боса олмайди');
+  s = await call(tap(STAFF, 'ex:ok:' + id)); await call(tap(STAFF, 'ex:ok:' + id)); ok(bx().length === 1 && bx()[0].data.amount === 1885000 && bx()[0].data.vehicle === 'vz' && !s.some((x) => x.m === 'sendMessage'), '«Ёзиш»: бир марта ёзилди, гуруҳга ортиқча хабар ёзилмади');
+  s = await call(tap(STAFF, 'ex:no:' + px()[1].id)); ok(bx().length === 1 && px()[1].data.done === 'no' && !s.some((x) => x.m === 'sendMessage'), '«Бекор»: ёзилмади');
 }
 console.log(fails ? `\n${fails} та FAIL` : '\nҲаммаси ўтди');
 process.exitCode = fails ? 1 : 0;
