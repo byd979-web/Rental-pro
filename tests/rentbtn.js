@@ -15,9 +15,12 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   const a=await p.evaluate(()=>{const f=document.querySelector('form[data-k="rentals"]');return {page,open:!!(f&&f.closest('details').open),inView:!!f&&f.getBoundingClientRect().top<innerHeight}});
   ok(a.page==='vehicles'&&a.open&&a.inView,W+': 🔑 босилса «Автомобилни ижарага бериш» формаси очилади');
   await p.evaluate(()=>{page='properties';render()});
-  const pb=await p.evaluate(()=>{const btn=document.querySelector('#app [data-goform="contracts:contracts"]');return btn?btn.textContent:null});
-  ok(pb==='🏠 Квартирани ижарага бериш',W+': Квартира саҳифасида 🏠 тугма');
-  await p.click('#app [data-goform="contracts:contracts"]');await p.waitForTimeout(300);
+  // v322: алоҳида катта тугма йўқ, бўш хона босилса ойнада «Ижарага бериш» чиқади
+  const free=await p.evaluate(()=>document.querySelector('#app .rm.em')?.dataset.ho||'');await p.click(`#app [data-ho="${free}"]`);
+  const pb=await p.evaluate(()=>document.querySelector('#hosh.on [data-goform^="contracts:contracts:"]')?.textContent);
+  ok(pb==='Ижарага бериш',W+': бўш хона ойнасида «Ижарага бериш» тугмаси');
+  await p.click('#hosh [data-goform^="contracts:contracts:"]');await p.waitForTimeout(300);
+  ok(await p.evaluate(id=>document.querySelector('form[data-k="contracts"]').elements.property.value===id,free.split('|')[1]),W+': шартномада ўша хона ўзи танланган');
   const c=await p.evaluate(()=>{const f=document.querySelector('form[data-k="contracts"]');return {page,open:!!(f&&f.closest('details').open),inView:!!f&&f.getBoundingClientRect().top<innerHeight}});
   ok(c.page==='contracts'&&c.open&&c.inView,W+': 🏠 босилса «Янги шартнома» формаси очилади');
   await p.evaluate(()=>{document.documentElement.classList.add('ro');page='vehicles';render()});

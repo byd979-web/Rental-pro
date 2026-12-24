@@ -92,9 +92,10 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await p.evaluate(()=>{for(const i of Object.keys(D.ops))if(D.ops[i].contract==='k1')delete D.ops[i];const e=day(-5);let q=e;for(let i=0;i<3;i++)q=calAdd(q,-28).slice(0,8)+e.slice(8);D.contracts.k1.start=q;D.contracts.k1.day=+e.slice(8);for(const x of aptMonths({...D.contracts.k1,id:'k1'}))if(x.d<=today)D.settings['rate-'+x.d]={rate:12000,date:x.d,auto:true}});
  const M=()=>p.evaluate(()=>aptMonths({...D.contracts.k1,id:'k1'})),A='form.apt-pay',av=k=>p.locator(A+' [name="'+k+'"]').inputValue(),save=async()=>{await p.locator(A+' button.p').click();await p.waitForTimeout(400)};
  let m=await M();const past=m.filter(x=>x.d<T);ok(past.length>=3&&(await S()).debt===150*past.length,'ойлар рўйхати қарз билан бир хил: '+past.length+' ой');
- await view('properties');ok(!/150 сўм/.test(N((await st()).txt))&&/\$ 150/.test(N((await st()).txt)),'Квартиралар рўйхатида нарх долларда');
+ await view('properties');ok(!/150 сўм/.test(N((await st()).txt))&&/−\$\d+/.test(N((await st()).txt)),'Квартиралар саҳифасида қарз долларда');
+ await p.locator('[data-ho="room|p1"]').click();{const s=N(await p.locator('#hosh').innerText());ok(/Ойлик\s*\$ 150/.test(s)&&!/сўм/.test(s),'хона ойнасида нарх долларда')}
  if(SHOTS)await p.screenshot({path:SHOTS+'/royxat.png'});
- await click('#app [data-aptpay="k1"]');await p.waitForTimeout(200);
+ await click('#hosh [data-aptpay="k1"]');await p.waitForTimeout(200);
  ok(await av('amount')==='150'&&await av('cur')==='USD'&&await av('date')===past[0].d,'форма: энг эски ой, $ 150, ўша ойнинг санаси');
  if(SHOTS){await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/tolandi.png'})}
  await save();o=await last();ok(o.usd===150&&o.date===past[0].d&&o.type==='Ижара'&&(await S()).debt===150*(past.length-1),'1-ой ёзилди, қарз $ 150 камайди');
