@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v318"></script>
+<script src="legacy/backend.js?v321"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1946,7 +1946,7 @@ function ncKind(key, title) {
 const isPayRc = (c) => String(c.contract_id || "").startsWith("payout:"), isAptRc = (c) => String(c.contract_id || "").startsWith("apt:");
 const ncAttr = (key, value) => "data-" + key + '="' + esc(value) + '"';
 function ncItems() {
-  var _a, _b, _c, _d;
+  var _a, _b, _c;
   if (rpFrame == null ? void 0 : rpFrame.nc) return rpFrame.nc;
   const out = [], seen = /* @__PURE__ */ new Set();
   function add(key, scope2, title, who, n, attr, badge = "", task = "") {
@@ -2008,7 +2008,7 @@ function ncItems() {
   for (const t of list("tasks").filter((t2) => !t2.void && t2.date)) add("task:" + t.id, "task", t.title, t.type || "\u042D\u0441\u043B\u0430\u0442\u043C\u0430", dleft(t.date), 'data-p="calendar"', fdt(t.date), t.id);
   for (const c of ncReceipts) {
     const inv = isPayRc(c), bad = c.status === "error";
-    add("receipt:" + c.id, "receipt", inv ? "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440 \u0447\u0435\u043A\u0438 \xB7 " + (((_c = D.investors[c.contract_id.slice(7)]) == null ? void 0 : _c.name) || "\u043A\u0438\u043C\u0433\u0430 \u044D\u043A\u0430\u043D\u0438 \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D") : isAptRc(c) ? "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0447\u0435\u043A\u0438 \xB7 " + (((_d = D.properties[c.contract_id.slice(4)]) == null ? void 0 : _d.name) || "\u049B\u0430\u0439\u0441\u0438 \u0443\u0439, \u0431\u043E\u0442\u0434\u0430 \u0442\u0430\u043D\u043B\u0430\u043D\u0433") : "\u0427\u0435\u043A\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448", bad ? "\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D, \u049B\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : c.provider || "\u0422\u0430\u0441\u0434\u0438\u049B \u043A\u0443\u0442\u0438\u043B\u043C\u043E\u049B\u0434\u0430", 0, inv ? ncAttr("invgo", bad ? "error" : "pending") : 'data-nc-receipts="1"', c.amount == null ? "\u041A\u045E\u0440\u0438\u0448" : num(c.amount) + " \u0441\u045E\u043C");
+    add("receipt:" + c.id, "receipt", inv ? "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440 \u0447\u0435\u043A\u0438 \xB7 " + (((_c = D.investors[c.contract_id.slice(7)]) == null ? void 0 : _c.name) || "\u043A\u0438\u043C\u0433\u0430 \u044D\u043A\u0430\u043D\u0438 \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D") : isAptRc(c) ? "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0447\u0435\u043A\u0438 \xB7 " + (D.properties[c.contract_id.slice(4)] ? homeLbl(c.contract_id.slice(4)) : "\u049B\u0430\u0439\u0441\u0438 \u0443\u0439, \u0431\u043E\u0442\u0434\u0430 \u0442\u0430\u043D\u043B\u0430\u043D\u0433") : "\u0427\u0435\u043A\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0448", bad ? "\u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D, \u049B\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448 \u043A\u0435\u0440\u0430\u043A" : c.provider || "\u0422\u0430\u0441\u0434\u0438\u049B \u043A\u0443\u0442\u0438\u043B\u043C\u043E\u049B\u0434\u0430", 0, inv ? ncAttr("invgo", bad ? "error" : "pending") : 'data-nc-receipts="1"', c.amount == null ? "\u041A\u045E\u0440\u0438\u0448" : num(c.amount) + " \u0441\u045E\u043C");
   }
   for (const i of list("investors").filter((i2) => !i2.void)) {
     const k = invCalc(i).kept;
@@ -2977,7 +2977,7 @@ const payDrv = (o) => {
   return id && D.drivers[id] ? { ...D.drivers[id], id } : !o.rental && o.kind === "out" && o.vehicle && o.date ? drvAt(o.vehicle, o.date) : null;
 };
 const payWho = (o) => payDrv(o) ? payDrv(o).name : o.rental && D.rentals[o.rental] ? D.rentals[o.rental].tenant : o.contract && D.contracts[o.contract] ? D.contracts[o.contract].tenant : "";
-const payObj = (o) => o.vehicle && D.vehicles[o.vehicle] ? vname(o.vehicle) : o.rental && D.rentals[o.rental] ? vname(D.rentals[o.rental].vehicle) : o.property && D.properties[o.property] ? pname(o.property) : o.contract && D.contracts[o.contract] ? pname(D.contracts[o.contract].property) : "";
+const payObj = (o) => o.vehicle && D.vehicles[o.vehicle] ? vname(o.vehicle) : o.rental && D.rentals[o.rental] ? vname(D.rentals[o.rental].vehicle) : o.property && D.properties[o.property] ? (o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? homeLbl : pname)(o.property) : o.contract && D.contracts[o.contract] ? pname(D.contracts[o.contract].property) : "";
 const payBadge = (o) => o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" ? '<em class="pay-bd go">\u0417\u0430\u043B\u043E\u0433</em>' : o.kind === "in" ? '<em class="pay-bd gr">\u041A\u0430\u0441\u0441\u0430\u0433\u0430 \u043A\u0438\u0440\u0438\u043C</em>' : '<em class="pay-bd re">\u0427\u0438\u049B\u0438\u043C</em>';
 const payPr = (av, sgn, t, sub2, amt, cls, bd, btns, txt, sh) => '<details class="pay-row" data-txt="'.concat(esc(String(txt || "").toLowerCase()), '"><summary class="pay-sum"><span class="pay-av">').concat(av, '<i class="').concat(sgn === "+" ? "gr" : sgn === "\u2212" ? "re" : "go", '">').concat(sgn, '</i></span><span class="pay-m"><b>').concat(t, "</b><small>").concat(sh || sub2, '</small></span><span class="pay-r"><b class="').concat(cls, '">').concat(amt, '</b><i class="pay-ch">\u203A</i></span></summary><div class="pay-det">').concat(bd || "", "<small>").concat(sub2, "</small>").concat(btns ? '<span class="pay-btns">'.concat(btns, "</span>") : "", "</div></details>");
 const payOpR = (o) => {
@@ -3928,17 +3928,44 @@ const S_ = (l, n, a) => "<label>".concat(l, '<select name="').concat(n, '">').co
 const act = (a, v, t) => '<button type="button" data-'.concat(a, '="').concat(esc(v), '">').concat(t, "</button>");
 const reads = (m) => list("readings").filter((r) => !r.void && r.meter === m).sort((a, b) => b.date.localeCompare(a.date));
 const UTILS = [["svet", "\u0421\u0432\u0435\u0442", "accSvet", "\u{1F4A1}"], ["gaz", "\u0413\u0430\u0437", "accGaz", "\u{1F525}"], ["suv", "\u0421\u0443\u0432", "accSuv", "\u{1F4A7}"], ["oth", "\u0411\u043E\u0448\u049B\u0430 \u043A\u043E\u043C\u043C\u0443\u043D\u0430\u043B", "accOth", "\u{1F9FE}"]];
-const accLine = (p) => {
-  const L = UTILS.filter((u) => p[u[2]]);
-  return L.length ? "<br>" + L.map((u) => u[3] + " " + u[1] + ": " + esc(p[u[2]])).join("<br>") : "";
+const houseName = (n) => {
+  const t = String(n != null ? n : "").trim();
+  return t.replace(/[\s№#-]+\d+$/, "").trim() || t;
+}, houseKey = (n) => houseName(n).toLowerCase().replace(/ё/g, "\u0435").replace(/\s+/g, " ");
+const houses = () => {
+  var _a;
+  const G = {};
+  for (const p of list("properties").filter((p2) => !p2.void).sort((a, b) => String(a.name).localeCompare(String(b.name), "ru", { numeric: true }))) (G[_a = "k" + (houseKey(p.name) || p.id)] || (G[_a] = [])).push(p);
+  return Object.values(G);
 };
-const utilOps = (pid) => ops().filter((o) => o.kind === "out" && o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" && (pid ? o.property === pid : o.property)).sort((a, b) => String(b.date + (b.time || "")).localeCompare(a.date + (a.time || "")) || (+b.ts || 0) - (+a.ts || 0));
+const roomsOf = (pid) => {
+  const me = D.properties[pid];
+  return me && houses().find((L) => L.some((p) => p.id === pid)) || (me ? [{ ...me, id: pid }] : []);
+};
+const homeLbl = (pid) => {
+  const L = roomsOf(pid);
+  return L.length > 1 ? houseName(L[0].name) : pname(pid);
+};
+const accOf = (pid, f) => {
+  var _a, _b;
+  return ((_a = D.properties[pid]) == null ? void 0 : _a[f]) || ((_b = roomsOf(pid).find((p) => p[f])) == null ? void 0 : _b[f]) || "";
+};
+const utilOps = (pid) => {
+  const R = pid ? new Set(roomsOf(pid).map((p) => p.id)) : null;
+  return ops().filter((o) => o.kind === "out" && o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" && (R ? R.has(o.property) : o.property)).sort((a, b) => String(b.date + (b.time || "")).localeCompare(a.date + (a.time || "")) || (+b.ts || 0) - (+a.ts || 0));
+};
+const utilNow = (pid) => {
+  const O = utilOps(pid).filter((o) => String(o.date).startsWith(ym));
+  return UTILS.map((u) => ({ u, acc: accOf(pid, u[2]), L: O.filter((o) => (o.util || "oth") === u[0]) })).filter((x) => x.acc || x.L.length);
+};
+const accLine = (p) => utilNow(p.id).map((x) => "<br>" + x.u[3] + " " + x.u[1] + ": " + (x.L.length ? '<b class="g">\u0442\u045E\u043B\u0430\u043D\u0434\u0438</b> ' + fdt(x.L[0].date) : "\u0448\u0443 \u043E\u0439 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D")).join("");
 function utilCard(pid) {
   const O = utilOps(pid), M = O.filter((o) => String(o.date).startsWith(ym)), nm = (o) => {
     const u = UTILS.find((u2) => u2[0] === o.util);
     return u ? u[3] + " " + u[1] : "\u{1F9FE} \u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B";
   };
-  return card("\u{1F4A1} \u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", O.length ? row("\u0428\u0443 \u043E\u0439", M.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", '<b class="r">' + num(sum(M)) + " \u0441\u045E\u043C</b>") + O.slice(0, 12).map((o) => row(nm(o) + (pid ? "" : ", " + esc(pname(o.property))), esc([fdt(o.date), o.receipt ? "\u0447\u0435\u043A\u0434\u0430\u043D" : o.note].filter(Boolean).join(", ")), num(o.amount) + " \u0441\u045E\u043C")).join("") : empty("\u04B2\u0430\u043B\u0438 \u0439\u045E\u049B. \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u0433\u0430 \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442 \u0451\u0437\u0438\u043D\u0433, \u043A\u0435\u0439\u0438\u043D \u0447\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u0442\u0430\u0448\u043B\u0430\u043D\u0433: \u0431\u043E\u0442 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0448\u0443 \u0443\u0439\u0433\u0430 \u045E\u0437\u0438 \u0451\u0437\u0430\u0434\u0438."));
+  const H = (pid ? [roomsOf(pid)] : houses()).filter((L) => L.length && utilNow(L[0].id).length).map((L) => row("\u{1F3E0} " + esc(homeLbl(L[0].id)) + (L.length > 1 ? ", " + L.length + " \u0442\u0430 \u0445\u043E\u043D\u0430\u0433\u0430 \u0431\u0438\u0442\u0442\u0430" : ""), utilNow(L[0].id).map((x) => x.u[3] + " " + x.u[1] + (x.acc ? " \u2116 " + esc(x.acc) : "") + ": " + (x.L.length ? '<b class="g">\u0442\u045E\u043B\u0430\u043D\u0434\u0438</b>, ' + num(sum(x.L)) + " \u0441\u045E\u043C" : "\u0448\u0443 \u043E\u0439 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D")).join("<br>"), "")).join("");
+  return card("\u{1F4A1} \u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", H + (O.length ? row("\u0428\u0443 \u043E\u0439", M.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", '<b class="r">' + num(sum(M)) + " \u0441\u045E\u043C</b>") + O.slice(0, 12).map((o) => row(nm(o) + (pid ? "" : ", " + esc(homeLbl(o.property))), esc([fdt(o.date), o.receipt ? "\u0447\u0435\u043A\u0434\u0430\u043D" : o.note].filter(Boolean).join(", ")), num(o.amount) + " \u0441\u045E\u043C")).join("") : empty(H ? "\u0422\u045E\u043B\u043E\u0432 \u04B3\u0430\u043B\u0438 \u0439\u045E\u049B. \u0427\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u0442\u0430\u0448\u043B\u0430\u043D\u0433: \u0431\u043E\u0442 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0448\u0443 \u0443\u0439\u0433\u0430 \u045E\u0437\u0438 \u0451\u0437\u0430\u0434\u0438." : "\u04B2\u0430\u043B\u0438 \u0439\u045E\u049B. \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u0433\u0430 \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442 \u0451\u0437\u0438\u043D\u0433, \u043A\u0435\u0439\u0438\u043D \u0447\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u0442\u0430\u0448\u043B\u0430\u043D\u0433: \u0431\u043E\u0442 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0448\u0443 \u0443\u0439\u0433\u0430 \u045E\u0437\u0438 \u0451\u0437\u0430\u0434\u0438.")));
 }
 let APAY = null;
 const MONTHS_ = ["\u044F\u043D\u0432\u0430\u0440\u044C", "\u0444\u0435\u0432\u0440\u0430\u043B\u044C", "\u043C\u0430\u0440\u0442", "\u0430\u043F\u0440\u0435\u043B\u044C", "\u043C\u0430\u0439", "\u0438\u044E\u043D\u044C", "\u0438\u044E\u043B\u044C", "\u0430\u0432\u0433\u0443\u0441\u0442", "\u0441\u0435\u043D\u0442\u044F\u0431\u0440\u044C", "\u043E\u043A\u0442\u044F\u0431\u0440\u044C", "\u043D\u043E\u044F\u0431\u0440\u044C", "\u0434\u0435\u043A\u0430\u0431\u0440\u044C"];
@@ -7122,7 +7149,7 @@ async function exportXlsxPlain() {
   const O = live("ops").sort((a, b) => String(b.date).localeCompare(a.date));
   add("\u041A\u0438\u0440\u0438\u043C-\u0447\u0438\u049B\u0438\u043C", O.map((o) => {
     var _a2, _b, _c;
-    return { \u0421\u0430\u043D\u0430: o.date, \u0422\u0443\u0440\u0438: o.kind === "in" ? "\u041A\u0438\u0440\u0438\u043C" : "\u0427\u0438\u049B\u0438\u043C", \u0422\u043E\u0438\u0444\u0430: o.type, "\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)": o.amount, "\u0421\u0443\u043C\u043C\u0430 ($)": usdOf2(o), \u041A\u0443\u0440\u0441: o.usdRate || "", \u0423\u0441\u0443\u043B\u0438: o.method, \u0418\u0436\u0430\u0440\u0430\u0447\u0438: who(o), \u041E\u0431\u044A\u0435\u043A\u0442: ((_a2 = D.properties[o.property]) == null ? void 0 : _a2.name) || ((_c = D.properties[(_b = D.contracts[o.contract]) == null ? void 0 : _b.property]) == null ? void 0 : _c.name) || "", \u0410\u0432\u0442\u043E: o.vehicle ? vname(o.vehicle) : "", \u0418\u0437\u043E\u04B3: o.note || "" };
+    return { \u0421\u0430\u043D\u0430: o.date, \u0422\u0443\u0440\u0438: o.kind === "in" ? "\u041A\u0438\u0440\u0438\u043C" : "\u0427\u0438\u049B\u0438\u043C", \u0422\u043E\u0438\u0444\u0430: o.type, "\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)": o.amount, "\u0421\u0443\u043C\u043C\u0430 ($)": usdOf2(o), \u041A\u0443\u0440\u0441: o.usdRate || "", \u0423\u0441\u0443\u043B\u0438: o.method, \u0418\u0436\u0430\u0440\u0430\u0447\u0438: who(o), \u041E\u0431\u044A\u0435\u043A\u0442: (D.properties[o.property] && o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? homeLbl(o.property) : (_a2 = D.properties[o.property]) == null ? void 0 : _a2.name) || ((_c = D.properties[(_b = D.contracts[o.contract]) == null ? void 0 : _b.property]) == null ? void 0 : _c.name) || "", \u0410\u0432\u0442\u043E: o.vehicle ? vname(o.vehicle) : "", \u0418\u0437\u043E\u04B3: o.note || "" };
   }));
   add("\u0418\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440\u0438", O.filter((o) => o.kind === "in" && (o.contract || o.rental)).map((o) => ({ \u0421\u0430\u043D\u0430: o.date, \u0418\u0436\u0430\u0440\u0430\u0447\u0438: who(o), \u0422\u0443\u0440\u0438: o.contract ? "\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430" : "\u0410\u0432\u0442\u043E", "\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)": o.amount, "\u0421\u0443\u043C\u043C\u0430 ($)": usdOf2(o), \u0423\u0441\u0443\u043B\u0438: o.method, \u0418\u0437\u043E\u04B3: o.note || "" })));
   add("\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \u0438\u0436\u0430\u0440\u0430\u0441\u0438", live("contracts").map((c) => {
@@ -7984,7 +8011,7 @@ const pages = {
   properties: ["\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440", () => "<h1>\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440</h1>".concat(list("properties").length ? '<p><button type="button" class="p bigrent" data-goform="contracts:contracts">\u{1F3E0} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043D\u0438 \u0438\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0438\u0448</button></p>' : "").concat(search(), '<div class="two">').concat(card("\u0420\u045E\u0439\u0445\u0430\u0442", list("properties").filter((p) => hit([p.name, p.address, p.type].join(" "))).map((p) => {
     const c = list("contracts").find((c2) => c2.property === p.id && active(c2));
     return row(pic("p:" + p.id) + esc(p.name), esc(p.type + ", " + p.address) + accLine(p), c ? esc(c.tenant) : esc(p.status), (c ? "<b>".concat(usdT(c.rent), "</b> ") + aptBtn(c) + " " + act("open", c.id, "\u041E\u0447\u0438\u0448") + " " : "") + act("edit", "properties:" + p.id, "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"));
-  }).join("") || empty("\u041E\u0431\u044A\u0435\u043A\u0442 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438."))).concat(utilCard()).concat(formR("properties", "\u042F\u043D\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442", [FX("\u041D\u043E\u043C\u0438", "name"), SX("\u0422\u0443\u0440\u0438", "type", ["\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430", "\u0423\u0439", "\u041E\u0444\u0438\u0441", "\u0414\u045E\u043A\u043E\u043D", "\u0411\u043E\u0448\u049B\u0430"]), FX("\u041C\u0430\u043D\u0437\u0438\u043B\u0438", "address"), SX("\u04B2\u043E\u043B\u0430\u0442\u0438", "status", ["\u0411\u045E\u0448", "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430", "\u0412\u0430\u049B\u0442\u0438\u043D\u0447\u0430 \u0431\u0430\u043D\u0434"]), ...UTILS.map((u) => FX(u[1] + " \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442\u0438", u[2], "text", 'inputmode="numeric" maxlength="30" placeholder="\u0427\u0435\u043A\u0434\u0430\u0433\u0438 \u0440\u0430\u049B\u0430\u043C, \u0431\u045E\u0448 \u049B\u043E\u043B\u0441\u0430 \u04B3\u0430\u043C \u0431\u045E\u043B\u0430\u0434\u0438"'))]), "</div>")],
+  }).join("") || empty("\u041E\u0431\u044A\u0435\u043A\u0442 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438."))).concat(utilCard()).concat(formR("properties", "\u042F\u043D\u0433\u0438 \u043E\u0431\u044A\u0435\u043A\u0442", [FX("\u041D\u043E\u043C\u0438", "name"), SX("\u0422\u0443\u0440\u0438", "type", ["\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430", "\u0423\u0439", "\u041E\u0444\u0438\u0441", "\u0414\u045E\u043A\u043E\u043D", "\u0411\u043E\u0448\u049B\u0430"]), FX("\u041C\u0430\u043D\u0437\u0438\u043B\u0438", "address"), SX("\u04B2\u043E\u043B\u0430\u0442\u0438", "status", ["\u0411\u045E\u0448", "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430", "\u0412\u0430\u049B\u0442\u0438\u043D\u0447\u0430 \u0431\u0430\u043D\u0434"]), ...UTILS.map((u) => FX(u[1] + " \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442\u0438", u[2], "text", 'inputmode="numeric" maxlength="30" placeholder="\u0411\u0438\u0440 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043D\u0433, \u04B3\u0430\u043C\u043C\u0430 \u0445\u043E\u043D\u0430\u0433\u0430 \u045E\u0442\u0430\u0434\u0438"'))]), "</div>")],
   contracts: ["\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440", () => "<h1>\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(card("\u0420\u045E\u0439\u0445\u0430\u0442", list("contracts").filter((c) => hit([c.tenant, c.phone, pname(c.property)].join(" "))).map((c) => {
     const s = state(c);
     return row(esc(c.tenant), esc(c.phone + ", " + pname(c.property)), usdT(c.rent), s.debt ? '<span class="r">\u049A\u0430\u0440\u0437 '.concat(usdT(s.debt), "</span> ") + aptBtn(c) + " " + act("open", c.id, "\u041E\u0447\u0438\u0448") : "\u049A\u0430\u0440\u0437 \u0439\u045E\u049B " + act("open", c.id, "\u041E\u0447\u0438\u0448")) + ' <button type="button" data-t="contracts" data-void="'.concat(esc(c.id), '">').concat(armed === c.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1}", "</button>");
@@ -8139,7 +8166,7 @@ function render() {
   if (f && ((_b = D[edit.k]) == null ? void 0 : _b[edit.id])) {
     const paid = edit.k === "contracts" && ops().some((o) => o.contract === edit.id);
     for (const el of f.elements) if (el.name) {
-      if (!edit.filled) el.value = (_c = D[edit.k][edit.id][el.name]) != null ? _c : "";
+      if (!edit.filled) el.value = (_c = edit.k === "properties" && UTILS.some((u) => u[2] === el.name) ? accOf(edit.id, el.name) : D[edit.k][edit.id][el.name]) != null ? _c : "";
       el.disabled = paid && ["property", "rent", "day", "start"].includes(el.name);
     }
     edit.filled = true;
@@ -10258,7 +10285,7 @@ document.addEventListener("change", async (e) => {
   }
 });
 document.addEventListener("submit", async (e) => {
-  var _a;
+  var _a, _b;
   e.preventDefault();
   const f = e.target, k = f.dataset.k, v = Object.fromEntries(new FormData(f)), btn = f.querySelector(".p"), say = (t2, ok) => {
     msg(t2, ok);
@@ -10446,17 +10473,24 @@ document.addEventListener("submit", async (e) => {
       v.usdRate = apt.rate;
     } else if (v.date !== o.date) v.usdRate = RATES()[v.date] || 0;
   }
+  let mates = [];
   if (k === "properties") {
+    const hk = houseKey(v.name), moved = !old || houseKey(old.name) !== hk;
+    mates = list("properties").filter((p) => !p.void && p.id !== id && houseKey(p.name) === hk);
     for (const u of UTILS) if (u[2] in v) {
-      const n = String(v[u[2]]).replace(/\D/g, "");
+      const n = String(v[u[2]]).replace(/\D/g, ""), has = ((_a = mates.find((p) => p[u[2]])) == null ? void 0 : _a[u[2]]) || "";
+      if (!n && v[u[2]]) return say(u[1] + " \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442\u0438\u043D\u0438 \u0440\u0430\u049B\u0430\u043C \u0431\u0438\u043B\u0430\u043D \u0451\u0437\u0438\u043D\u0433.");
+      if (moved && has && (!n || old && n === accOf(id, u[2]))) {
+        v[u[2]] = has;
+        continue;
+      }
       if (!n) {
-        if (v[u[2]]) return say(u[1] + " \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442\u0438\u043D\u0438 \u0440\u0430\u049B\u0430\u043C \u0431\u0438\u043B\u0430\u043D \u0451\u0437\u0438\u043D\u0433.");
         v[u[2]] = "";
         continue;
       }
       if (n.replace(/^0+/, "").length < 5) return say(u[1] + " \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442\u0438 \u049B\u0438\u0441\u049B\u0430. \u0427\u0435\u043A\u0434\u0430\u0433\u0438 \u0440\u0430\u049B\u0430\u043C\u043D\u0438 \u0442\u045E\u043B\u0438\u049B \u0451\u0437\u0438\u043D\u0433.");
-      const z = (x) => String(x || "").replace(/\D/g, "").replace(/^0+/, ""), o = list("properties").find((p) => !p.void && p.id !== id && UTILS.some((q2) => z(p[q2[2]]) === z(n)));
-      if (o) return say("\u0411\u0443 \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442 \xAB" + o.name + "\xBB\u0433\u0430 \u0451\u0437\u0438\u043B\u0433\u0430\u043D.");
+      const z = (x) => String(x || "").replace(/\D/g, "").replace(/^0+/, ""), o = list("properties").find((p) => !p.void && p.id !== id && !mates.some((m) => m.id === p.id) && UTILS.some((q2) => z(p[q2[2]]) === z(n)));
+      if (o) return say("\u0411\u0443 \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442 \xAB" + homeLbl(o.id) + "\xBB\u0433\u0430 \u0451\u0437\u0438\u043B\u0433\u0430\u043D.");
       v[u[2]] = n;
     }
   }
@@ -10655,6 +10689,10 @@ document.addEventListener("submit", async (e) => {
     }
     if (fresh) await saveNew(t, id, v);
     else await save(t, id, v);
+    for (const p of mates) {
+      const x = Object.fromEntries(UTILS.filter((u) => u[2] in v && (p[u[2]] || "") !== v[u[2]]).map((u) => [u[2], v[u[2]]]));
+      if (Object.keys(x).length) await save("properties", p.id, { ...D.properties[p.id], ...x });
+    }
     if (["contracts", "rentals", "drivers"].includes(k)) {
       const ph = (x) => [x == null ? void 0 : x.phone, x == null ? void 0 : x.phone2, x == null ? void 0 : x.phone3, x == null ? void 0 : x.phone4].filter(Boolean).join(", ");
       if (ph(v) && (!old || ph(old) !== ph(v))) tenantNote(k, v, ph(v));
@@ -10693,7 +10731,7 @@ document.addEventListener("submit", async (e) => {
     const dt = f.closest("details");
     if (dt) dt.open = false;
     if (db || k === "drivers") say(k === "drivers" && !old ? "\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438. \u042D\u043D\u0434\u0438 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0432\u0430 \u0444\u0430\u0439\u043B\u043B\u0430\u0440\u043D\u0438 \u044E\u043A\u043B\u0430\u043D\u0433." : "\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438 \u2713", true);
-    if (db && t === "ops" && v.kind === "in" && !old) (_a = document.getElementById("flt")) == null ? void 0 : _a.classList.add("rp-confirmed");
+    if (db && t === "ops" && v.kind === "in" && !old) (_b = document.getElementById("flt")) == null ? void 0 : _b.classList.add("rp-confirmed");
     render();
   } catch (e2) {
     btn.disabled = false;
@@ -10828,12 +10866,12 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v138"></script>
-<script src="legacy/notif.js?v318"></script>
+<script src="legacy/report.js?v321"></script>
+<script src="legacy/notif.js?v321"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v318"></script>
-<script src="r/rp-react.js?v318"></script>
-<script src="legacy/cardbar.js?v318"></script>
+<script src="legacy/nav.js?v321"></script>
+<script src="r/rp-react.js?v321"></script>
+<script src="legacy/cardbar.js?v321"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

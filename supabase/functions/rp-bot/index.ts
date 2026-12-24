@@ -605,6 +605,9 @@ const UTIL_RE: [string, RegExp][] = [
 ];
 const utilOf = (t: string) => UTIL_RE.find(([, re]) => re.test(t))?.[0] || "";
 type AccHit = { id: string; util: string; acc: string };
+// v321 (эга, 24.12): «Асака 1», «Асака 2» битта уйнинг хоналари. Лицевой счёт ҳам, коммунал тўлов ҳам уйга битта. Иловадаги houseName билан бир хил: бирга ўзгартирилади.
+const houseName = (n: unknown) => { const t = String(n ?? "").trim(); return t.replace(/[\s№#-]+\d+$/, "").trim() || t; };
+const houseKey = (n: unknown) => houseName(n).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
 // Чекдаги лицевой счёт бўйича уй. Рақам тўлиқ мос келиши шарт; баъзи чеклар туман кодисиз (ёки код билан) чиқаради, шунда камида 7 та охирги сон мос бўлсин.
 // Бир нечта уйга мос келса, ҳаммаси қайтади ва одам танлайди: бот тахмин қилмайди.
 // deno-lint-ignore no-explicit-any
@@ -1455,6 +1458,13 @@ async function payCar(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, v: Doc, f
 // Ноаниқ жойи бўлса (уй топилмаган, сумма ёки ҳолат аниқ ўқилмаган, шу сумма аввал ёзилган) ўзи ёзмайди, тугма билан сўрайди.
 const aptTag = async (id: string) => "h" + (await sha256(new TextEncoder().encode(id))).slice(0, 10);
 const aptName = (p: Doc | undefined) => String(p?.name || "уй");
+// Уйлар рўйхати: бир уйнинг хоналари битта қатор. id — биринчи хонаники (ёзув шунга боғланади), rooms — ҳамма хоналари. Битта хонали уй ўз номида қолади.
+function homesOf(P: Doc[]): Doc[] {
+  const G = new Map<string, Doc[]>();
+  for (const p of [...P].sort((a, b) => aptName(a).localeCompare(aptName(b), "ru", { numeric: true }))) { const k = houseKey(p.name) || String(p.id); G.set(k, [...(G.get(k) || []), p]); }
+  return [...G.values()].map((L) => ({ id: L[0].id, name: L.length > 1 ? houseName(L[0].name) : aptName(L[0]), rooms: L.map((p) => String(p.id)) }) as unknown as Doc);
+}
+const homeOf = (u: { properties: Doc[] }, pid: unknown) => homesOf(u.properties).find((h) => h.rooms.includes(String(pid)));
 const isAptRc = (r: Doc) => String(r.contract_id).startsWith("apt:");
 // Шу чекнинг ёзувлари: kx_<чек>, бекор қилингандан кейин қайта ёзилса kx_<чек>_1 ва ҳоказо
 const aptOps = (u: Awaited<ReturnType<typeof loadUser>>, r: Doc) => u.all.filter((x) => x.coll === "ops" && (x.id === "kx_" + r.id || String(x.id).startsWith("kx_" + r.id + "_")));
@@ -1473,7 +1483,7 @@ function aptCard(r: Doc, why: string) {
 async function aptKb(r: Doc, u: Awaited<ReturnType<typeof loadUser>>) {
   const no = { text: "❌ Бекор", callback_data: `rc:no:${r.id}` };
   if (r.flags?.state === "bad") return { inline_keyboard: [[no]] };
-  const H: string[] = r.flags?.accHit || [], P = [...u.properties].sort((a, b) => aptName(a).localeCompare(aptName(b), "ru", { numeric: true })), rows = [];
+  const H: string[] = r.flags?.accHit || [], P = homesOf(u.properties), rows = [];
   for (const p of P.filter((p) => H.includes(p.id))) rows.push([{ text: `✅ ${aptName(p).slice(0, 40)}га ёзиш`, callback_data: `rc:${await aptTag(p.id)}:${r.id}` }]);
   let two: { text: string; callback_data: string }[] = [];
   for (const p of P.filter((p) => !H.includes(p.id)).slice(0, 60)) { two.push({ text: `🏠 ${aptName(p).slice(0, 28)}`, callback_data: `rc:${await aptTag(p.id)}:${r.id}` }); if (two.length === 2) { rows.push(two); two = []; } }
@@ -1483,15 +1493,15 @@ async function aptKb(r: Doc, u: Awaited<ReturnType<typeof loadUser>>) {
 function aptWhy(r: Doc, u: Awaited<ReturnType<typeof loadUser>>): string {
   const H: string[] = r.flags?.accHit || [];
   if (r.flags?.state === "bad") return "";
-  if (H.length === 1) return `Лицевой счёт бўйича: <b>${esc(aptName(u.properties.find((p) => p.id === H[0])))}</b>. Текшириб, тугмани босинг.`;
+  if (H.length === 1) return `Лицевой счёт бўйича: <b>${esc(aptName(homeOf(u, H[0])))}</b>. Текшириб, тугмани босинг.`;
   if (H.length > 1) return "⚠️ Бу лицевой счёт бир нечта уйга ёзилган. Қайси уй?";
   if (!u.properties.some((p) => Object.values(UTIL_F).some((f) => p[f]))) return "🏠 <b>Қайси уйники?</b>\nКвартираларга лицевой счёт ҳали киритилмаган. Иловада «Квартиралар → Таҳрирлаш»да ёзсангиз, кейинги чекни бот ўзи шу уйга ёзади.";
   return `🏠 <b>Қайси уйники?</b>\n${r.flags?.acc ? "Бу лицевой счёт ҳеч бир квартирага ёзилмаган." : "Чекда лицевой счёт ўқилмади."}`;
 }
 // Шу тўлов харажатга чексиз (қўлда) ёзилганми: бошқа уй ёки машинанинг харажати ҳисобга олинмайди. Бошқа чекдан ёзилгани алоҳида тўлов: такрор чекни findSame ушлайди.
-function aptTwin(u: Awaited<ReturnType<typeof loadUser>>, r: Doc, pid: string): string {
+function aptTwin(u: Awaited<ReturnType<typeof loadUser>>, r: Doc, p: Doc): string {
   const a = Number(r.amount), d = r.paid_date || tashkentToday();
-  const o = u.ops.find((x: Doc) => x.kind === "out" && !x.receipt && !x.vehicle && (!x.property || x.property === pid) && feeOf(Math.max(a, +x.amount || 0), Math.min(a, +x.amount || 0)) && x.date && Math.abs(Date.parse(x.date) - Date.parse(d)) <= 2 * 864e5);
+  const o = u.ops.find((x: Doc) => x.kind === "out" && !x.receipt && !x.vehicle && (!x.property || p.rooms.includes(x.property)) && feeOf(Math.max(a, +x.amount || 0), Math.min(a, +x.amount || 0)) && x.date && Math.abs(Date.parse(x.date) - Date.parse(d)) <= 2 * 864e5);
   return o ? `⚠️ <b>Шу тўлов харажатга аввал ёзилганга ўхшайди:</b> ${esc(o.type || "")}, ${money(+o.amount)} сўм, ${dmy(o.date)}${o.note ? ", " + esc(String(o.note).slice(0, 80)) : ""}.\nЎша пул бўлса, иккинчи марта ёзилмасин.` : "";
 }
 // Узилса, қайта босилганда қолган жойидан давом этади: ёзув ID си чекдан олинади, иккинчиси ёзилмайди.
@@ -1500,7 +1510,7 @@ async function payApt(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, p: Doc, a
   if (!(Number.isSafeInteger(Number(r.amount)) && Number(r.amount) > 0)) return "bad_amount";
   if (u.all.some((x) => x.coll === "payouts" && x.id === "po_" + r.id && !x.data?.void)) return "payout";
   const today = tashkentToday(), mine = aptOps(u, r), old = mine.find((x) => !x.data?.void), n = mine.length, id = "kx_" + r.id + (n ? "_" + n : "");
-  if (old && old.data.property !== p.id) return "other";
+  if (old && !p.rooms.includes(old.data.property)) return "other";
   if (!old) {
     const past = r.paid_date && r.paid_date <= today, util = UTIL[r.flags?.util] ? r.flags.util : "oth";
     const ins = await admin.from("rp_docs").insert({ user_id: r.user_id, coll: "ops", id, data: { kind: "out", type: "Коммунал", util, property: p.id, amount: Number(r.amount), date: past ? r.paid_date : today, ...(past && r.paid_time ? { time: String(r.paid_time).slice(0, 5) } : {}), method: "Банк картаси", note: [UTIL[util], aptName(p), r.flags?.note, "(бот)" + (r.txn ? " №" + r.txn : "")].filter(Boolean).join(", "), usdRate: 0, ts: Date.now(), by: actor, receipt: r.id, ...(auto ? { auto: true } : {}) } });
@@ -1508,7 +1518,7 @@ async function payApt(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, p: Doc, a
       if (!/23505|duplicate/i.test(`${ins.error.code || ""} ${ins.error.message || ""}`)) throw new Error(ins.error.message);
       const w = await admin.from("rp_docs").select("data").eq("user_id", r.user_id).eq("coll", "ops").eq("id", id).maybeSingle(); // шу пайтда бошқа ходим ёзиб улгурган
       if (w.error) throw new Error(w.error.message);
-      if (w.data?.data?.property !== p.id) return "other";
+      if (!p.rooms.includes(w.data?.data?.property)) return "other";
     }
   }
   const up = await admin.from("rp_receipts").update({ status: "approved", decided_at: new Date().toISOString(), contract_id: "apt:" + p.id, flags: { ...r.flags, apt: p.id, by: actor, ...(auto ? { autoApt: true } : {}) } }).eq("id", r.id).in("status", ["pending", "error"]).select("id");
@@ -1517,14 +1527,14 @@ async function payApt(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, p: Doc, a
 }
 async function aptDone(r: Doc, p: Doc, auto: boolean) {
   const u = await loadUser(r.user_id), hold = cashHold(u), today = tashkentToday(), d = r.paid_date && r.paid_date <= today ? r.paid_date : today;
-  const M = u.ops.filter((o: Doc) => o.kind === "out" && o.type === "Коммунал" && o.property === p.id && String(o.date).slice(0, 7) === d.slice(0, 7)).reduce((a: number, o: Doc) => a + (+o.amount || 0), 0);
-  return { text: `✅ <b>${esc(aptName(p))}: ${UTIL[r.flags?.util] || UTIL.oth} тўланди</b>${auto ? "\nЛицевой счёт бўйича ўзи ёзилди" : ""}${r.flags?.acc ? `\nЛицевой счёт: <code>${esc(r.flags.acc)}</code>` : ""}\nСумма: <b>${money(Number(r.amount))} сўм</b> · ${dmy(d)}\nШу уйга шу ойда коммунал: ${money(M)} сўм\n${HOLDER}даги пулдан айрилди, инвесторга ёзилмади.\n${HOLDER}да қолди: ${hold == null ? "ҳали киритилмаган (иловада пулни санаб ёзинг)" : `<b>${money(hold)} сўм</b>`}`,
+  const M = u.ops.filter((o: Doc) => o.kind === "out" && o.type === "Коммунал" && p.rooms.includes(o.property) && String(o.date).slice(0, 7) === d.slice(0, 7)).reduce((a: number, o: Doc) => a + (+o.amount || 0), 0);
+  return { text: `✅ <b>${esc(aptName(p))}: ${UTIL[r.flags?.util] || UTIL.oth} тўланди</b>${auto ? "\nЛицевой счёт бўйича ўзи ёзилди" : ""}${p.rooms.length > 1 ? `\nҲамма ${p.rooms.length} та хонага битта тўлов` : ""}${r.flags?.acc ? `\nЛицевой счёт: <code>${esc(r.flags.acc)}</code>` : ""}\nСумма: <b>${money(Number(r.amount))} сўм</b> · ${dmy(d)}\nШу уйга шу ойда коммунал: ${money(M)} сўм\n${HOLDER}даги пулдан айрилди, инвесторга ёзилмади.\n${HOLDER}да қолди: ${hold == null ? "ҳали киритилмаган (иловада пулни санаб ёзинг)" : `<b>${money(hold)} сўм</b>`}`,
     kb: { inline_keyboard: [[{ text: "↩️ Хато, бошқа уйга ёзиш ёки бекор", callback_data: `rc:hu:${r.id}` }]] } };
 }
 async function aptReceipt(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, from: string, chat: number, sure: boolean) {
   const say = (text: string, kb: unknown) => tg("sendMessage", { chat_id: chat, text: text.slice(0, 3900), parse_mode: "HTML", reply_markup: kb });
-  const H: string[] = r.flags.accHit, p = H.length === 1 ? u.properties.find((x) => x.id === H[0]) : undefined, today = tashkentToday();
-  const twin = p ? aptTwin(u, r, p.id) : "", fresh = !!r.paid_date && r.paid_date <= today && Date.parse(today) - Date.parse(r.paid_date) <= 45 * 864e5;
+  const H: string[] = r.flags.accHit, p = H.length === 1 ? homeOf(u, H[0]) : undefined, today = tashkentToday();
+  const twin = p ? aptTwin(u, r, p) : "", fresh = !!r.paid_date && r.paid_date <= today && Date.parse(today) - Date.parse(r.paid_date) <= 45 * 864e5;
   if (p && sure && fresh && r.flags.state === "ok" && !twin) {
     try { if ((await payApt(r, u, p, from, true)) === "ok") { const d = await aptDone(r, p, true); return await say(d.text, d.kb); } }
     catch (e) { console.error("apt auto", e); return await say(aptCard(r, `⚠️ Охиригача сақланмади. «${esc(aptName(p))}га ёзиш»ни босинг, икки марта ёзилмайди.`), await aptKb(r, u)); }
@@ -1573,9 +1583,9 @@ async function decideApt(q: Record<string, any>, act: string, r: Record<string, 
   if (act === "kd") { await ans("Турини танланг"); return edit(aptCard(r, "Тўлов нима учун эди?"), kindKb(r.id)); }
   if (!/^h[0-9a-f]{10}$/.test(act)) return ans("");
   let p: Doc | undefined;
-  for (const x of u.properties) if ((await aptTag(x.id)) === act) p = x;
+  for (const x of u.properties) if ((await aptTag(x.id)) === act) p = homeOf(u, x.id);
   if (!p) return ans("Квартира топилмади", true);
-  const twin = r.flags?.twinOk !== act && !live.length ? aptTwin(u, r, p.id) : "";
+  const twin = r.flags?.twinOk !== act && !live.length ? aptTwin(u, r, p) : "";
   if (twin) {
     const w = await admin.from("rp_receipts").update({ flags: { ...r.flags, twinOk: act } }).eq("id", r.id).in("status", ["pending", "error"]);
     if (w.error) return ans("⚠️ Сақланмади, яна уриниб кўринг.", true);
@@ -1670,7 +1680,7 @@ async function handleOwnerReceipt(m: any) {
   const saidKind = kindIn(note), kind0 = payKind(ocr.text, R, note), kind = saidKind ? kind0 : A.hits.length || (A.read && kind0 === "bsh") ? "kom" : kind0;
   const apt = kind === "kom" && u.properties.length > 0;
   const L = investorsOf(u), M = kind !== "pul" && L.length === 1 && R.dir !== "in" ? { inv: L[0], why: "" } : matchInvestor(L, R, note), verified = await bankVerify(P, R);
-  const aptIds = [...new Set(A.hits.map((h) => h.id))], utils = [...new Set(A.hits.map((h) => h.util))];
+  const aptIds = [...new Set(A.hits.map((h) => String(homeOf(u, h.id)?.id || h.id)))], utils = [...new Set(A.hits.map((h) => h.util))];
   const id = crypto.randomUUID(), ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
   const row = {
     id, user_id: uid, contract_id: apt ? "apt:" + (aptIds.length === 1 ? aptIds[0] : "") : "payout:" + (M.inv?.id || ""), chat_id: chat, tg_unique: uniq, tg_file_id: fid, amount, paid_date: P.date, paid_time: P.time,

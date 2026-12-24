@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v318"></script>
+<script src="backend.js?v321"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1699,7 +1699,7 @@ function ncItems(){
  for(const t of list('tasks').filter(t=>!t.void&&t.date))add('task:'+t.id,'task',t.title,t.type||'Эслатма',dleft(t.date),'data-p="calendar"',fdt(t.date),t.id);
  for(const c of ncReceipts){
   const inv=isPayRc(c),bad=c.status==='error';
-  add('receipt:'+c.id,'receipt',inv?'Инвестор чеки · '+(D.investors[c.contract_id.slice(7)]?.name||'кимга экани танланмаган'):isAptRc(c)?'Коммунал чеки · '+(D.properties[c.contract_id.slice(4)]?.name||'қайси уй, ботда танланг'):'Чекни текшириш',bad?'Сақланмаган, қайта уриниш керак':c.provider||'Тасдиқ кутилмоқда',0,inv?ncAttr('invgo',bad?'error':'pending'):'data-nc-receipts="1"',c.amount==null?'Кўриш':num(c.amount)+' сўм')
+  add('receipt:'+c.id,'receipt',inv?'Инвестор чеки · '+(D.investors[c.contract_id.slice(7)]?.name||'кимга экани танланмаган'):isAptRc(c)?'Коммунал чеки · '+(D.properties[c.contract_id.slice(4)]?homeLbl(c.contract_id.slice(4)):'қайси уй, ботда танланг'):'Чекни текшириш',bad?'Сақланмаган, қайта уриниш керак':c.provider||'Тасдиқ кутилмоқда',0,inv?ncAttr('invgo',bad?'error':'pending'):'data-nc-receipts="1"',c.amount==null?'Кўриш':num(c.amount)+' сўм')
  }
  // Инвестор қолдиғининг муддати йўқ: «Кейинроқ» гуруҳида туради, қўнғироқ сонини оширмайди.
  for(const i of list('investors').filter(i=>!i.void)){
@@ -2313,7 +2313,7 @@ const payIni=t=>esc(String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'
 const payIniT=t=>String(t||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const payDrv=o=>{const r=o.rental&&D.rentals[o.rental],id=r&&r.driver;return id&&D.drivers[id]?{...D.drivers[id],id}:!o.rental&&o.kind==='out'&&o.vehicle&&o.date?drvAt(o.vehicle,o.date):null};
 const payWho=o=>payDrv(o)?payDrv(o).name:o.rental&&D.rentals[o.rental]?D.rentals[o.rental].tenant:o.contract&&D.contracts[o.contract]?D.contracts[o.contract].tenant:'';
-const payObj=o=>o.vehicle&&D.vehicles[o.vehicle]?vname(o.vehicle):o.rental&&D.rentals[o.rental]?vname(D.rentals[o.rental].vehicle):o.property&&D.properties[o.property]?pname(o.property):o.contract&&D.contracts[o.contract]?pname(D.contracts[o.contract].property):'';
+const payObj=o=>o.vehicle&&D.vehicles[o.vehicle]?vname(o.vehicle):o.rental&&D.rentals[o.rental]?vname(D.rentals[o.rental].vehicle):o.property&&D.properties[o.property]?(o.type==='Коммунал'?homeLbl:pname)(o.property):o.contract&&D.contracts[o.contract]?pname(D.contracts[o.contract].property):'';
 const payBadge=o=>o.type==='Депозит'?'<em class="pay-bd go">Залог</em>':o.kind==='in'?'<em class="pay-bd gr">Кассага кирим</em>':'<em class="pay-bd re">Чиқим</em>';
 const payPr=(av,sgn,t,sub,amt,cls,bd,btns,txt,sh)=>`<details class="pay-row" data-txt="${esc(String(txt||'').toLowerCase())}"><summary class="pay-sum"><span class="pay-av">${av}<i class="${sgn==='+'?'gr':sgn==='−'?'re':'go'}">${sgn}</i></span><span class="pay-m"><b>${t}</b><small>${sh||sub}</small></span><span class="pay-r"><b class="${cls}">${amt}</b><i class="pay-ch">›</i></span></summary><div class="pay-det">${bd||''}<small>${sub}</small>${btns?`<span class="pay-btns">${btns}</span>`:''}</div></details>`;
 const payOpR=o=>{const w=payWho(o),ob=payObj(o),dv=payDrv(o),t=[w,ob].filter(Boolean).join(' • ')||esc(o.type);return payPr(dv?dImg(dv,'pay-dimg'):w?payIni(w):o.kind==='out'?'🔧':'💵',o.kind==='in'?'+':'−',esc(t),esc([o.type,o.method,payDd(o.date),o.note].filter(Boolean).join(' • ')),`${o.kind==='in'?'+':'−'}${money(o.amount,+o.usdRate||rate(o.date))}`,o.kind==='in'?'g':'r',payBadge(o),(o.kind==='in'?act('doc','r:'+o.id,'Чек')+' ':'')+act('fix',o.id,'Таҳрирлаш')+' '+`<button data-void="${esc(o.id)}">${armed===o.id?'Тасдиқлайсизми?':'Бекор қилиш'}</button>`,[w,ob,o.type,o.method,o.note,o.date,o.amount].join(' '),esc([payDd(o.date),o.type].filter(Boolean).join(' • ')))};
@@ -2675,12 +2675,21 @@ const act=(a,v,t)=>`<button type="button" data-${a}="${esc(v)}">${t}</button>`;
 const reads=m=>list('readings').filter(r=>!r.void&&r.meter===m).sort((a,b)=>b.date.localeCompare(a.date));
 // v318 (эга, 24.12): свет, газ, сув чекидаги лицевой счёт. Ботдаги UTIL_F билан бир хил номлар: бирга ўзгартирилади.
 const UTILS=[['svet','Свет','accSvet','💡'],['gaz','Газ','accGaz','🔥'],['suv','Сув','accSuv','💧'],['oth','Бошқа коммунал','accOth','🧾']];
-const accLine=p=>{const L=UTILS.filter(u=>p[u[2]]);return L.length?'<br>'+L.map(u=>u[3]+' '+u[1]+': '+esc(p[u[2]])).join('<br>'):''};
-// Квартиранинг коммунал тўловлари: ботдан ёзилгани ҳам, қўлда киритилгани ҳам
-const utilOps=pid=>ops().filter(o=>o.kind==='out'&&o.type==='Коммунал'&&(pid?o.property===pid:o.property)).sort((a,b)=>String(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))||(+b.ts||0)-(+a.ts||0));
+// v321 (эга, 24.12): «Асака 1», «Асака 2» битта уйнинг хоналари: лицевой счёт ҳам, коммунал тўлов ҳам ҳаммасига битта. Ботдаги houseName билан бир хил: бирга ўзгартирилади.
+const houseName=n=>{const t=String(n??'').trim();return t.replace(/[\s№#-]+\d+$/,'').trim()||t},houseKey=n=>houseName(n).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+const houses=()=>{const G={};for(const p of list('properties').filter(p=>!p.void).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru',{numeric:true})))(G['k'+(houseKey(p.name)||p.id)]||=[]).push(p);return Object.values(G)};
+const roomsOf=pid=>{const me=D.properties[pid];return me&&houses().find(L=>L.some(p=>p.id===pid))||(me?[{...me,id:pid}]:[])};
+const homeLbl=pid=>{const L=roomsOf(pid);return L.length>1?houseName(L[0].name):pname(pid)};
+const accOf=(pid,f)=>D.properties[pid]?.[f]||roomsOf(pid).find(p=>p[f])?.[f]||'';
+// Уйнинг коммунал тўловлари: ботдан ёзилгани ҳам, қўлда киритилгани ҳам. Қайси хонага ёзилганидан қатъи назар, ҳамма хонага умумий.
+const utilOps=pid=>{const R=pid?new Set(roomsOf(pid).map(p=>p.id)):null;return ops().filter(o=>o.kind==='out'&&o.type==='Коммунал'&&(R?R.has(o.property):o.property)).sort((a,b)=>String(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))||(+b.ts||0)-(+a.ts||0))};
+// Шу ой тўланганми: ҳар хизмат учун битта қатор. Рақами ҳам, тўлови ҳам йўқ хизмат кўрсатилмайди.
+const utilNow=pid=>{const O=utilOps(pid).filter(o=>String(o.date).startsWith(ym));return UTILS.map(u=>({u,acc:accOf(pid,u[2]),L:O.filter(o=>(o.util||'oth')===u[0])})).filter(x=>x.acc||x.L.length)};
+const accLine=p=>utilNow(p.id).map(x=>'<br>'+x.u[3]+' '+x.u[1]+': '+(x.L.length?'<b class="g">тўланди</b> '+fdt(x.L[0].date):'шу ой тўланмаган')).join('');
 function utilCard(pid){
  const O=utilOps(pid),M=O.filter(o=>String(o.date).startsWith(ym)),nm=o=>{const u=UTILS.find(u=>u[0]===o.util);return u?u[3]+' '+u[1]:'🧾 Коммунал'};
- return card('💡 Коммунал тўловлар',(O.length?row('Шу ой',M.length+' та тўлов','<b class="r">'+num(sum(M))+' сўм</b>')+O.slice(0,12).map(o=>row(nm(o)+(pid?'':', '+esc(pname(o.property))),esc([fdt(o.date),o.receipt?'чекдан':o.note].filter(Boolean).join(', ')),num(o.amount)+' сўм')).join(''):empty('Ҳали йўқ. Квартирага лицевой счёт ёзинг, кейин чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.')))
+ const H=(pid?[roomsOf(pid)]:houses()).filter(L=>L.length&&utilNow(L[0].id).length).map(L=>row('🏠 '+esc(homeLbl(L[0].id))+(L.length>1?', '+L.length+' та хонага битта':''),utilNow(L[0].id).map(x=>x.u[3]+' '+x.u[1]+(x.acc?' № '+esc(x.acc):'')+': '+(x.L.length?'<b class="g">тўланди</b>, '+num(sum(x.L))+' сўм':'шу ой тўланмаган')).join('<br>'),'')).join('');
+ return card('💡 Коммунал тўловлар',H+(O.length?row('Шу ой',M.length+' та тўлов','<b class="r">'+num(sum(M))+' сўм</b>')+O.slice(0,12).map(o=>row(nm(o)+(pid?'':', '+esc(homeLbl(o.property))),esc([fdt(o.date),o.receipt?'чекдан':o.note].filter(Boolean).join(', ')),num(o.amount)+' сўм')).join(''):empty(H?'Тўлов ҳали йўқ. Чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.':'Ҳали йўқ. Квартирага лицевой счёт ёзинг, кейин чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.')))
 }
 // v301: квартира тўлови. Ойлар рўйхати state() билан бир хил: пул энг эски ойдан бошлаб ёпилади. Охирида навбатдаги (ҳали тўланмаган) ой.
 let APAY=null;
@@ -3951,7 +3960,7 @@ async function exportXlsxPlain(){
  const live=t=>Object.entries(D[t]||{}).filter(([,v])=>!v.void).map(([id,v])=>({id,...v})),usdOf=o=>(+o.usdRate||rate(o.date))?Math.round(o.amount/(+o.usdRate||rate(o.date))*100)/100:'';
  const who=o=>D.contracts[o.contract]?.tenant||D.rentals[o.rental]?.tenant||'';
  const O=live('ops').sort((a,b)=>String(b.date).localeCompare(a.date));
- add('Кирим-чиқим',O.map(o=>({Сана:o.date,Тури:o.kind==='in'?'Кирим':'Чиқим',Тоифа:o.type,'Сумма (сўм)':o.amount,'Сумма ($)':usdOf(o),Курс:o.usdRate||'',Усули:o.method,Ижарачи:who(o),Объект:D.properties[o.property]?.name||D.properties[D.contracts[o.contract]?.property]?.name||'',Авто:o.vehicle?vname(o.vehicle):'',Изоҳ:o.note||''})));
+ add('Кирим-чиқим',O.map(o=>({Сана:o.date,Тури:o.kind==='in'?'Кирим':'Чиқим',Тоифа:o.type,'Сумма (сўм)':o.amount,'Сумма ($)':usdOf(o),Курс:o.usdRate||'',Усули:o.method,Ижарачи:who(o),Объект:(D.properties[o.property]&&o.type==='Коммунал'?homeLbl(o.property):D.properties[o.property]?.name)||D.properties[D.contracts[o.contract]?.property]?.name||'',Авто:o.vehicle?vname(o.vehicle):'',Изоҳ:o.note||''})));
  add('Ижара тўловлари',O.filter(o=>o.kind==='in'&&(o.contract||o.rental)).map(o=>({Сана:o.date,Ижарачи:who(o),Тури:o.contract?'Квартира':'Авто','Сумма (сўм)':o.amount,'Сумма ($)':usdOf(o),Усули:o.method,Изоҳ:o.note||''})));
  add('Квартира ижараси',live('contracts').map(c=>({Ижарачи:c.tenant,Телефон:[c.phone,c.phone2,c.phone3,c.phone4].filter(Boolean).join(', '),Объект:D.properties[c.property]?.name||'','Ойлик ($)':c.rent,'Тўлов куни':c.day,Бошланиш:c.start,Тугаш:c.end||''})));
  add('Квартиралар',live('properties').map(p=>({Номи:p.name,Манзил:p.address||'',Тури:p.type||''})));
@@ -4368,7 +4377,7 @@ const pages={
  gaps:['⚠️ Тўлдирилмаган',gapsPage],
  gpswatch:['📡 GPS кузатувчи',gpsWatchPage],
  hs_drv:['Ҳайдовчилар ва машиналар',()=>hsPage('drv')],hs_obj:['Ижарадаги объектлар',()=>hsPage('obj')],hs_today:['Бугунги тўловлар',()=>hsPage('today')],hs_late:['Квартира · кечиккан тўловлар',()=>hsPage('late')],hs_soon:['Квартира · яқин тўловлар',()=>hsPage('soon')],hs_ops:['Охирги операциялар',()=>hsPage('ops')],hs_rem:['Эслатмалар',()=>hsPage('rem')],hs_exp:['Харажатлар ва графиклар',()=>hsPage('exp')],
- properties:['Квартиралар',()=>`<h1>Квартиралар</h1>${list('properties').length?'<p><button type="button" class="p bigrent" data-goform="contracts:contracts">🏠 Квартирани ижарага бериш</button></p>':''}${search()}<div class="two">${card('Рўйхат',list('properties').filter(p=>hit([p.name,p.address,p.type].join(' '))).map(p=>{const c=list('contracts').find(c=>c.property===p.id&&active(c));return row(pic('p:'+p.id)+esc(p.name),esc(p.type+', '+p.address)+accLine(p),c?esc(c.tenant):esc(p.status),(c?`<b>${usdT(c.rent)}</b> `+aptBtn(c)+' '+act('open',c.id,'Очиш')+' ':'')+act('edit','properties:'+p.id,'Таҳрирлаш'))}).join('')||empty('Объект топилмади.'))}${utilCard()}${formR('properties','Янги объект',[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд']),...UTILS.map(u=>FX(u[1]+' лицевой счёти',u[2],'text','inputmode="numeric" maxlength="30" placeholder="Чекдаги рақам, бўш қолса ҳам бўлади"'))])}</div>`],
+ properties:['Квартиралар',()=>`<h1>Квартиралар</h1>${list('properties').length?'<p><button type="button" class="p bigrent" data-goform="contracts:contracts">🏠 Квартирани ижарага бериш</button></p>':''}${search()}<div class="two">${card('Рўйхат',list('properties').filter(p=>hit([p.name,p.address,p.type].join(' '))).map(p=>{const c=list('contracts').find(c=>c.property===p.id&&active(c));return row(pic('p:'+p.id)+esc(p.name),esc(p.type+', '+p.address)+accLine(p),c?esc(c.tenant):esc(p.status),(c?`<b>${usdT(c.rent)}</b> `+aptBtn(c)+' '+act('open',c.id,'Очиш')+' ':'')+act('edit','properties:'+p.id,'Таҳрирлаш'))}).join('')||empty('Объект топилмади.'))}${utilCard()}${formR('properties','Янги объект',[FX('Номи','name'),SX('Тури','type',['Квартира','Уй','Офис','Дўкон','Бошқа']),FX('Манзили','address'),SX('Ҳолати','status',['Бўш','Таъмирда','Вақтинча банд']),...UTILS.map(u=>FX(u[1]+' лицевой счёти',u[2],'text','inputmode="numeric" maxlength="30" placeholder="Бир марта ёзинг, ҳамма хонага ўтади"'))])}</div>`],
  contracts:['Шартномалар',()=>`<h1>Ижарачилар ва шартномалар</h1>${search()}<div class="two">${card('Рўйхат',list('contracts').filter(c=>hit([c.tenant,c.phone,pname(c.property)].join(' '))).map(c=>{const s=state(c);return row(esc(c.tenant),esc(c.phone+', '+pname(c.property)),usdT(c.rent),s.debt?`<span class="r">Қарз ${usdT(s.debt)}</span> `+aptBtn(c)+' '+act('open',c.id,'Очиш'):'Қарз йўқ '+act('open',c.id,'Очиш'))+` <button type="button" data-t="contracts" data-void="${esc(c.id)}">${armed===c.id?'Тасдиқлайсизми?':'🗑'}</button>`}).join('')||empty('Шартнома топилмади.'))}${list('properties').length?formR('contracts','Янги шартнома',[HX(SCAN),FX('Ижарачи Ф.И.Ш.','tenant'),FX('Телефон','phone','tel'),FX('Қўшимча телефон 2 (шерик, қариндош)','phone2','tel',''),FX('Қўшимча телефон 3','phone3','tel',''),FX('Қўшимча телефон 4','phone4','tel',''),HX('<b>Паспорт маълумотлари</b>'),FX('Паспорт / ID карта серия ва рақами','passport','text','placeholder="AA 1234567"'),FX('ЖШШИР (ПИНФЛ)','pinfl','text','inputmode="numeric" maxlength="14"'),FX('Ким томонидан берилган','issuedBy','text',''),FX('Берилган сана','issued','date',''),FX('Туғилган сана','birth','date',''),FX('Доимий яшаш манзили (прописка)','home','text',''),HX('<b>Шартнома</b>'),FX('Шартнома рақами','contractNo','text',''),FX('Шартнома санаси','contractDate','date',''),SX('Объект','property',list('properties').map(p=>[p.id,p.name])),FX('Ойлик тўлов ($)','rent','number'),FX('Тўлов куни (1–31)','day','number','required max="31"'),FX('Бошланиш','start','date'),FX('Тугаш','end','date',''),FX('Кечикиш жаримаси: кунига ойлик тўловнинг неча % (0 = йўқ)','penPct','number','min="0" max="10" step="any" placeholder="масалан 0.5"'),FX('Жаримасиз кунлар (тўлов кунидан кейин)','penGrace','number','min="0" max="30" placeholder="3"')]):card('Янги шартнома',empty('Аввал объект қўшинг.'))}</div>`],
  money:['Тўловлар',()=>classic?payPage():ledger||fix||edit?'<div class="ow">'+oBtn('data-owner-day="all"','‹ Кунлик тўловлар')+ownerAudit()+'</div>'+payPage():ownerPayments()],
  backup:['Захира ва экспорт',backupPage],
@@ -4437,7 +4446,7 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  try{secTabs()}catch(e){console.error(e)}
  try{e3dDom($('#app'))}catch(e){console.error(e)}
  const f=edit&&$(`form[data-k="${edit.k}"]`);
- if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=D[edit.k][edit.id][el.name]??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name)}edit.filled=true}
+ if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=(edit.k==='properties'&&UTILS.some(u=>u[2]===el.name)?accOf(edit.id,el.name):D[edit.k][edit.id][el.name])??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name)}edit.filled=true}
  for(const[kk,x]of Object.entries(keep)){const j=kk.lastIndexOf('#'),k=kk.slice(0,j),g=document.querySelectorAll(`#app form[data-k="${k}"]`)[+kk.slice(j+1)-1];if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v}}
  document.querySelectorAll('#app form[data-k="rentals"]').forEach(rbusyUpd);
  if(rpStrip){const strip=document.querySelector('#app .bh-ws');if(strip)strip.scrollLeft=rpStrip}
@@ -5113,9 +5122,16 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   const history=[...(o.history||[]),{amount:o.amount,date:o.date,method:o.method,note:o.note,changed:today,by:myName(),at:new Date().toISOString(),after:v.amount,...('payer' in v&&(v.payer||'')!==(o.payer||'')?{payer:o.payer||''}:{})}];
   if('capex' in v)v.capex=v.capex==='1';const same=v.amount===o.amount;Object.assign(v,{...o,...v,history});if(!v.payer)delete v.payer;if(!same)delete v.usd;if(apt){v.usd=apt.usd;v.usdRate=apt.rate}else if(v.date!==o.date)v.usdRate=RATES()[v.date]||0;
  }
- if(k==='properties'){for(const u of UTILS)if(u[2] in v){const n=String(v[u[2]]).replace(/\D/g,'');if(!n){if(v[u[2]])return say(u[1]+' лицевой счётини рақам билан ёзинг.');v[u[2]]='';continue}
-  if(n.replace(/^0+/,'').length<5)return say(u[1]+' лицевой счёти қисқа. Чекдаги рақамни тўлиқ ёзинг.');
-  const z=x=>String(x||'').replace(/\D/g,'').replace(/^0+/,''),o=list('properties').find(p=>!p.void&&p.id!==id&&UTILS.some(q=>z(p[q[2]])===z(n)));if(o)return say('Бу лицевой счёт «'+o.name+'»га ёзилган.');v[u[2]]=n}}
+ let mates=[];
+ if(k==='properties'){
+  const hk=houseKey(v.name),moved=!old||houseKey(old.name)!==hk;mates=list('properties').filter(p=>!p.void&&p.id!==id&&houseKey(p.name)===hk);
+  for(const u of UTILS)if(u[2] in v){
+   const n=String(v[u[2]]).replace(/\D/g,''),has=mates.find(p=>p[u[2]])?.[u[2]]||'';
+   if(!n&&v[u[2]])return say(u[1]+' лицевой счётини рақам билан ёзинг.');
+   if(moved&&has&&(!n||(old&&n===accOf(id,u[2])))){v[u[2]]=has;continue} // уйга янги хона қўшилди: уйнинг рақами унга ҳам ўтади
+   if(!n){v[u[2]]='';continue}
+   if(n.replace(/^0+/,'').length<5)return say(u[1]+' лицевой счёти қисқа. Чекдаги рақамни тўлиқ ёзинг.');
+   const z=x=>String(x||'').replace(/\D/g,'').replace(/^0+/,''),o=list('properties').find(p=>!p.void&&p.id!==id&&!mates.some(m=>m.id===p.id)&&UTILS.some(q=>z(p[q[2]])===z(n)));if(o)return say('Бу лицевой счёт «'+homeLbl(o.id)+'»га ёзилган.');v[u[2]]=n}}
  if(k==='readings'){
   const m=D.meters[v.meter],last=reads(v.meter)[0];
   if(last&&v.date<=last.date)return say('Сана охирги кўрсаткич санасидан ('+last.date+') кейин бўлсин.');
@@ -5212,6 +5228,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   if(k==='rentals'&&!v.driver){const same=list('drivers').find(d=>!d.void&&((v.passport&&norm(d.passport)===norm(v.passport))||(norm(d.name)===norm(v.tenant)&&(!v.phone||!d.phone||norm(d.phone)===norm(v.phone)))));
    if(same)v.driver=same.id;else{const did='d'+id;await save('drivers',did,{name:v.tenant,phone:v.phone||'',passport:v.passport||'',license:v.license||'',created:today});v.driver=did}}
   if(fresh)await saveNew(t,id,v);else await save(t,id,v);
+  for(const p of mates){const x=Object.fromEntries(UTILS.filter(u=>u[2] in v&&(p[u[2]]||'')!==v[u[2]]).map(u=>[u[2],v[u[2]]]));if(Object.keys(x).length)await save('properties',p.id,{...D.properties[p.id],...x})}
   if(['contracts','rentals','drivers'].includes(k)){const ph=x=>[x?.phone,x?.phone2,x?.phone3,x?.phone4].filter(Boolean).join(', ');if(ph(v)&&(!old||ph(old)!==ph(v)))tenantNote(k,v,ph(v))}
   if(k==='history'&&pendingHist.length){const fs=pendingHist;pendingHist=[];for(const file of fs)try{await upOne({dataset:{up:'h:'+id,kind:'Расм'},closest:()=>null},file)}catch(err){console.error(err)}}
   if(k==='vehicles'&&pendingVeh.length){const fs=pendingVeh;pendingVeh=[];for(const file of fs)try{await upOne({dataset:{up:'v:'+id,kind:'Техпаспорт'},closest:()=>null},file)}catch(err){console.error(err)}}
@@ -5269,12 +5286,12 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v138"></script>
-<script src="notif.js?v318"></script>
+<script src="report.js?v321"></script>
+<script src="notif.js?v321"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v318"></script>
-<script src="r/rp-react.js?v318"></script>
-<script src="cardbar.js?v318"></script>
+<script src="nav.js?v321"></script>
+<script src="r/rp-react.js?v321"></script>
+<script src="cardbar.js?v321"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

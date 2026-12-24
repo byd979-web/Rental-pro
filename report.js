@@ -50,9 +50,9 @@ function repData(from,to){
  const O=ops().filter(o=>o.date>=from&&o.date<=to);
  const inc=O.filter(isIn),dep=O.filter(o=>o.kind==='in'&&o.type==='Депозит'),out=O.filter(o=>o.kind==='out');
  const grp=(a,f)=>Object.entries(a.reduce((m,o)=>{const k=f(o)||'—';const e=m[k]||(m[k]={v:0,n:0});e.v+=+o.amount||0;e.n++;return m},{})).map(([k,e])=>[k,e.v,e.n]).sort((a,b)=>b[1]-a[1]);
- const where=o=>{const p=o.property||D.contracts[o.contract]?.property;if(p&&D.properties[p])return D.properties[p].name;
+ const where=o=>{const p=o.property||D.contracts[o.contract]?.property;if(p&&D.properties[p])return o.type==='Коммунал'?homeLbl(p):D.properties[p].name;
   const v=o.vehicle||D.rentals[o.rental]?.vehicle;return v&&D.vehicles[v]?vname(v):''};
- const assetOf=o=>{const v=o.vehicle||D.rentals[o.rental]?.vehicle;if(v&&D.vehicles[v])return{g:'car',k:v,n:vname(v)};const p=o.property||D.contracts[o.contract]?.property;if(p&&D.properties[p])return{g:'home',k:p,n:D.properties[p].name};return{g:'other',k:'-',n:'Умумий (машина/уйга боғланмаган)'}};
+ const assetOf=o=>{const v=o.vehicle||D.rentals[o.rental]?.vehicle;if(v&&D.vehicles[v])return{g:'car',k:v,n:vname(v)};const p=o.property||D.contracts[o.contract]?.property;if(p&&D.properties[p])return o.type==='Коммунал'?{g:'home',k:'h'+roomsOf(p)[0].id,n:homeLbl(p)+' (коммунал)'}:{g:'home',k:p,n:D.properties[p].name};return{g:'other',k:'-',n:'Умумий (машина/уйга боғланмаган)'}};
  const assets={};for(const o of O){if(o.kind==='in'&&o.type==='Депозит')continue;const a=assetOf(o),key=a.g+':'+a.k,e=assets[key]||(assets[key]={...a,inc:0,out:0,exp:[]});if(o.kind==='in')e.inc+=+o.amount||0;else{e.out+=+o.amount||0;e.exp.push(o)}}
  const byAsset=Object.values(assets).sort((a,b)=>(b.inc+b.out)-(a.inc+a.out));
  const debtors=[];for(const c of list('contracts')){try{const s=state(c);if(s.debt>0)debtors.push({c,s})}catch{}}
