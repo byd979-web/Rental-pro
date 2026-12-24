@@ -804,13 +804,16 @@ async function forward(raw: string, secret: string) {
 function parseAll(t: string) {
   const fine = parseFine(t);
   const sig = fine ? null : parseSignal(t);
-  const pol = fine || sig ? null : parsePolicy(t);
+  const pol = fine || sig || looksPay(t) ? null : parsePolicy(t);
   const veh = fine || pol || sig ? null : parseVehicle(t);
   return { fine, sig, pol, veh };
 }
 
 // Тўлов чеки (PDF, файл ёки расм): ҳужжат деб сақланмайди, пул ботига ўтади. У ерда тўлиқ текширилади (isPayDoc).
 function looksPay(t: string): boolean {
+  // v316: суғурта ёки нотариус пули тўлангани (Click, Payme чеки): полиснинг ўзи эмас. Пул ботига ўтади, у «янги машина ҳужжатигами?» деб сўрайди.
+  if (/успешн|muvaffaqiyat|муваффақ/i.test(t) && /\d[\d\s.,]*\s?(сум|сўм|so['’‘ʻ`]?m|uzs)/i.test(t) && /транзакц|tranzaksiya|квитанц|kvitan|чек об оплат|to['’‘ʻ`]?lov cheki|тўлов чеки/i.test(t)
+    && /страхов|осаго|osago|каско|kasko|sug['’‘ʻ`]?urta|су[ғг]урта|нотариус|нотариал|notarius|ишончнома|ishonchnoma|доверенност/i.test(t) && !/<<<|паспорт|pasport|passport|гувоҳнома|guvohnoma|(?:полис\S*|polis\S*)\s*(?:№|n[o°]|серия|seriya|рақами|raqami)|не ?оплачен|to['’‘ʻ`]?lanmagan|тўланмаган/i.test(t)) return true;
   // v314: тўланган хизмат чеки (давлат хизмати, жарима тўлови, қурилиш): пул ботига ўтади. Ҳали тўланмаган жарима экрани чек эмас.
   if (/штраф|жарима|jarima|госуслуг|госпошлин|my\.?gov|davlat\s+(?:xizmat|boji)|давлат\s+(?:хизмат|божи)|налог|soliq|солиқ|бюджет|byudjet|munis|қурилиш|qurilish|строй|stroy|строител|цемент|sement|коммунал|kommunal/i.test(t)
     && /\d[\d\s.,]*\s?(сум|сўм|so['’‘ʻ`]?m|uzs)/i.test(t) && /успешн|muvaffaqiyat|муваффақ|выполнен|(?<!не )(?<!не)оплачен|тўланди|to['’‘ʻ`]?landi/i.test(t) && /квитанц|kvitan|чек|chek|оплат|плат[её]ж|тўлов|to['’‘ʻ`]?lov/i.test(t)

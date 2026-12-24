@@ -176,7 +176,7 @@ ok(kindOf(slip(), 'цементга') === 'qur', 'изоҳдаги сўз чек
 ok(payFor(svc('Назначение платежа', 'Налог 31234567890123 имущество')) === 'Налог имущество', 'чекдан шахсий рақам сақланмайди: ' + payFor(svc('Назначение платежа', 'Налог 31234567890123 имущество')));
 const unpaid = 'Сформировано постановление\nштраф со скидкой 50 процентов\nСкидка 50% сгорит через 13\n220 000 сум\nОплатить\n' + dm(iso(0));
 ok(!isPaidService(unpaid, parseReceipt(unpaid)), 'ҳали тўланмаган жарима экрани чек эмас');
-for (const [n, k, w] of [['Госуслуги my.gov.uz', 'dav', 'Давлат хизмати'], ['Штраф ГАИ', 'jar', 'Жарима'], ['STROY MARKET', 'qur', 'Қурилиш моллари']]) for (const file of ['', 'pdf']) {
+for (const [n, k, w] of [['Электроэнергия', 'kom', 'Коммунал'], ['Штраф ГАИ', 'jar', 'Жарима'], ['STROY MARKET', 'qur', 'Қурилиш моллари']]) for (const file of ['', 'pdf']) {
   base([A]); s = await send('k' + k + file, svc('Услуга', n), { file });
   ok(last()?.flags.kind === k && last().contract_id === 'payout:inv-a' && kb(s)[0] === 'rc:ok:' + last().id && txt(s).includes(w) && !/[Нн]имага/.test(txt(s)), w + (file ? ' (PDF)' : '') + ': тури ёзилди, савол йўқ, бир босишда ёзилади');
   await press('rc:ok:' + last().id); ok(pays().length === 1 && pays()[0].data.amount === 340000, w + ': инвестор ҳисобига бир марта ёзилди');
@@ -185,7 +185,7 @@ for (const [n, k, w] of [['Госуслуги my.gov.uz', 'dav', 'Давлат �
 const lpSrc = fs.readFileSync(path.join(root, 'supabase/functions/rp-hook/index.ts'), 'utf8').match(/function looksPay\([\s\S]*?\n\}/)[0].replace('(t: string): boolean', '(t)'), looksPay = eval('(' + lpSrc + ')');
 ok(looksPay(svc('Услуга', 'Штраф ГАИ')) && looksPay(svc('Услуга', 'Госуслуги my.gov.uz')) && looksPay(svc('Поставщик', 'STROY MARKET')) && !looksPay(unpaid) && !Object.values(docs).some(looksPay), 'rp-hook: хизмат чеки пул ботига ўтади, ҳужжат ва тўланмаган жарима ўтмайди');
 base([A]); s = await send('kp', slip()); ok(/айтилмаган/.test(txt(s)) && kb(s)[0] === 'rc:ok:' + last().id, 'сўзсиз сўралган пул: сабаби айтилмаган, савол берилмайди, ёзса бўлади');
-s = await press('rc:kd:' + last().id); ok(kb(s).length === 7 && kb(s).every((x) => Buffer.byteLength(x) <= 64), 'турини ўзгартириш рўйхати');
+s = await press('rc:kd:' + last().id); ok(kb(s).length === 9 && kb(s).every((x) => Buffer.byteLength(x) <= 64), 'турини ўзгартириш рўйхати');
 s = await press('rc:k-qur:' + last().id); ok(last().flags.kind === 'qur' && !pays().length && kb(s)[0] === 'rc:ok:' + last().id, 'тури ўзгарди, ҳали ёзилмади');
 // Инвестор гапи: карточкага жавоб
 const reply = (t, to, from = OWNER) => post({ message: { message_id: mid++, from: { id: +from }, chat: { id: +from, type: 'private' }, text: t, reply_to_message: { message_id: to } } });
@@ -197,7 +197,7 @@ if (noSql) {
 }
 base([A]); await send('kx', slip()); s = await reply('бегона гап', 12345); ok(!last().flags.note, 'бошқа хабарга ёзилган жавоб чекка ёпишмайди');
 // Битта пул икки марта айрилмайди
-base([A]); doc('ops', 'e1', { kind: 'out', type: 'Уста / таъмир', amount: 340000, date: iso(1), vehicle: 'v1' }); await send('dup1', svc('Услуга', 'Госуслуги my.gov.uz'));
+base([A]); doc('ops', 'e1', { kind: 'out', type: 'Уста / таъмир', amount: 340000, date: iso(1), vehicle: 'v1' }); await send('dup1', svc('Услуга', 'Электроэнергия'));
 s = await press('rc:ok:' + last().id); ok(!pays().length && /харажатга аввал ёзилган/.test(txt(s)) && kb(s).join() === ['rc:fo:' + last().id, 'rc:no:' + last().id].join(), 'худди шу сумма харажатда бор: ёзишдан олдин огоҳлантирди');
 await press('rc:fo:' + last().id); ok(pays().length === 1, 'бошқа тўлов деб тасдиқланса ёзилади');
 base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 680000, date: iso(3), paid: false }); await send('dup2', svc('Услуга', 'Штраф ГАИ'));
@@ -214,9 +214,35 @@ s = kb(sent).find((x) => /^rc:q/.test(x)); recFail = 1; await press(s); recFail 
 base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 680000, date: iso(3), paid: false }); doc('ops', 'eh', { kind: 'out', type: 'Бошқа', note: 'Жарима тўланди', vehicle: 'v1', amount: 340000, date: iso(1) }); await send('dup6', svc('Услуга', 'Штраф ГАИ'));
 await press(kb(sent).find((x) => /^rc:q/.test(x))); ok(D1('fines', 'f1').payer === 'owner' && !fx().length && T.rp_docs.filter((x) => x.coll === 'ops' && x.data.kind === 'out').length === 1, 'шу чиқим аввал қўлда ёзилган бўлса, харажат такрор ёзилмади, қарз ёзилди');
 base([A]); doc('fines', 'f2', { vehicle: 'v1', amount: 680000, date: iso(3), paid: false, needsCheck: true }); await send('dup5', svc('Услуга', 'Штраф ГАИ')); ok(!kb(sent).some((x) => /^rc:q/.test(x)), 'ҳайдовчиси тасдиқланмаган жарима таклиф қилинмади');
+// v316. Жарима чеки «жарима» сўзисиз ёки комиссия билан келса ҳам инвесторга ўтиб кетмайди
+const fineBase = (o = {}) => { base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 440000, date: iso(5), paid: false, ...o }); };
+for (const n of ['ГАИ', 'МИБ', 'YHXBB', 'ЙҲХХ', 'Safe Road', 'МЖТК', "Yo'l harakati xavfsizligi", "Ma'muriy huquqbuzarlik", 'Paynet xizmat']) { fineBase(); s = await send('g' + n, svc('Услуга', n, '220 000')); ok(kb(s).some((x) => /^rc:q/.test(x)) && !kb(s).some((x) => /^rc:ok/.test(x)), 'жарима чеки «' + n + '»: ҳайдовчи қарзи сўралади'); }
+ok(kindOf(svc('Услуга', 'Магазин ГАИДА')) === 'bsh' && kindOf(svc('Мерчант', 'AMIBEL')) === 'bsh', 'ўхшаш сўзлар жарима эмас');
+fineBase(); s = await send('fee1', svc('Услуга', 'Штраф', '222 200')); await press(kb(s).find((x) => /^rc:q/.test(x))); ok(!pays().length && fx().length === 1 && D1('fines', 'f1').paidAmount === 222200, 'комиссия билан (222 200): шу жаримага ёзилди');
+fineBase(); s = await send('fee2', svc('Услуга', 'Штраф', '260 000')); ok(!kb(s).some((x) => /^rc:q/.test(x)) && /мос тўланмаган жарима йўқ/.test(txt(s)), 'мос келмайдиган сумма: инвесторга ёзишдан олдин огоҳлантиради');
+fineBase(); s = await send('p2p', slip({ sum: '220 000' })); ok(kb(s)[0] === 'rc:ok:' + last().id, 'картага ўтказма суммаси тасодифан мос келса ҳам инвесторга пул');
+for (const [sum, t] of [['220 000', ''], ['222 200', ' (комиссия билан)']]) { fineBase({ paid: true, payer: 'owner', paidDate: iso(0), paidAmount: 220000, payOp: 'finex_f1_0' }); doc('ops', 'finex_f1_0', { kind: 'out', type: 'Жарима', fine: 'f1', vehicle: 'v1', amount: 220000, date: iso(0) }); await send('old' + sum, svc('Услуга', 'Штраф', sum).replace(dm(iso(0)), dm(iso(4)))); s = await press('rc:ok:' + last().id); ok(!pays().length && /харажатга аввал ёзилган/.test(txt(s)), 'иловада «Мен тўладим» босилган, чеки 4 кун эски' + t + ': икки марта айрилмади'); }
+fineBase({ paid: true, payer: 'driver', paidDate: iso(0), paidAmount: 220000 }); await send('drv', svc('Услуга', 'Штраф', '220 000')); s = await press('rc:ok:' + last().id); ok(!pays().length && /Ҳайдовчи тўлади/.test(txt(s)), 'иловада «Ҳайдовчи тўлади» турган жарима чеки: огоҳлантирди');
+// v316. Рўйхатдан ўтказиш, нотариус, суғурта: битта савол, кейин машина харажатига
+const cars = () => { base([A]); doc('vehicles', 'v1', { plate: '01A001AA', name: 'Eski', buyDate: iso(200) }); doc('vehicles', 'v2', { plate: '01B002BB', name: 'Yangi', buyDate: iso(2) }); doc('settings', 'cash-1', { amount: 1000000, date: iso(1), time: '10:00', ts: 1 }); }, cx = () => T.rp_docs.filter((x) => x.coll === 'ops' && x.id.startsWith('cx_'));
+for (const [n, k, ty] of [['Госуслуги my.gov.uz', 'dav', 'Рўйхатдан ўтказиш'], ['Нотариус', 'not', 'Нотариус / ишончнома'], ['Ishonchnoma', 'not', 'Нотариус / ишончнома'], ['Страхование ОСАГО', 'sug', 'Суғурта (ОСАГО)']]) {
+  cars(); s = await send('car' + n, svc('Услуга', n)); const id = last().id;
+  ok(last().flags.kind === k && /Янги олинган машина ҳужжатигами/.test(txt(s)) && kb(s)[0] === 'rc:nc:' + id && !kb(s).some((x) => /^rc:ok/.test(x)), n + ': битта савол берилди');
+  s = await press('rc:nc:' + id); ok(kb(s).every((x) => Buffer.byteLength(x) <= 64) && /01B002BB/.test(s.flatMap((x) => x.reply_markup?.inline_keyboard || []).flat()[0].text), n + ': энг янги машина биринчи');
+  const vb = kb(s)[0]; s = await press(vb); await press(vb);
+  ok(!pays().length && cx().length === 1 && cx()[0].data.vehicle === 'v2' && cx()[0].data.capex === true && cx()[0].data.type === ty && cx()[0].data.amount === 340000 && last().status === 'approved' && /660 000 сўм/.test(txt(s).replace(/[\u00a0\u202f]/g, ' ')), n + ': янги машина таннархига бир марта ёзилди, қўлдаги пулдан айрилди');
+}
+cars(); await send('oc1', svc('Услуга', 'Страхование ОСАГО')); s = await press('rc:oc:' + last().id); s = await press(kb(s)[1]); ok(cx().length === 1 && cx()[0].data.vehicle === 'v1' && cx()[0].data.capex === false && !pays().length, '«Олдинги машинамизга»: оддий харажат, таннархга кирмайди');
+cars(); await send('nn1', svc('Услуга', 'Госуслуги my.gov.uz')); s = await press('rc:nn:' + last().id); ok(kb(s)[0] === 'rc:ok:' + last().id, '«Инвестор учун»: одатдаги тасдиқ'); await press('rc:ok:' + last().id); ok(pays().length === 1 && !cx().length, 'инвесторга ёзилди, машинага ёзилмади');
+cars(); await send('br1', svc('Услуга', 'Нотариус')); s = await press('rc:nc:' + last().id); recFail = 1; const vb2 = kb(s)[0]; await press(vb2); recFail = 0; await press(vb2); ok(cx().length === 1 && last().status === 'approved', 'ўртада узилса: қайта босганда якунланди, харажат битта');
+cars(); doc('ops', 'e9', { kind: 'out', type: 'Нотариус / ишончнома', amount: 340000, date: iso(0), vehicle: 'v2' }); await send('tw1', svc('Услуга', 'Нотариус')); s = await press('rc:nc:' + last().id); const vb3 = kb(s)[0]; s = await press(vb3); ok(!cx().length && /аввал ёзилган/.test(txt(s)), 'иловада қўлда ёзилган бўлса: икки марта ёзмасдан огоҳлантирди'); await press(vb3); ok(cx().length === 1, 'бошқа тўлов деб тасдиқланса ёзилди');
+ok(looksPay(svc('Услуга', 'Страхование ОСАГО полис')) && !looksPay('ПОЛИС ОСАГО № 1234567\nСтраховая премия 384 000 сум\nоплачен') , 'rp-hook: суғурта тўлови чеки пул ботига, полиснинг ўзи ҳужжатга');
 // Қўлдаги пул
 base([A]); await send('h1', slip()); s = await press('rc:ok:' + last().id); ok(/ҳали киритилмаган/.test(txt(s)), 'пул санаб ёзилмаган: тахминий рақам кўрсатилмади');
 base([A]); doc('settings', 'cash-1', { amount: 9000000, date: iso(5), time: '10:00', ts: 1 }); doc('settings', 'cash-2', { amount: 5000000, date: iso(3), time: '10:00', ts: 2 });
 doc('ops', 'e2', { kind: 'out', type: 'Мой', amount: 40000, date: iso(1) }); doc('ops', 'e3', { kind: 'in', type: 'Депозит', amount: 3000000, date: iso(1) }); doc('ops', 'e4', { kind: 'in', type: 'Ижара', amount: 777, date: iso(4) });
 await send('h2', slip()); s = await press('rc:ok:' + last().id); ok(/9 260 000 сўм/.test(txt(s).replace(/[\u00a0\u202f]/g, ' ')), 'қўлдаги пул: 5 000 000 + 5 000 000 − 40 000 − 700 000 = 9 260 000, залог ва санашдан олдингиси кирмади');
+base([A]); T.rp_docs = T.rp_docs.filter((x) => x.id !== 'o1'); doc('settings', 'cash-3', { amount: 5000000, date: iso(0), time: '00:00', ts: 5 });
+doc('ops', 'k1', { kind: 'in', type: 'Ижара', amount: 300000, date: iso(0), ts: 9, inCash: 'cash-3' }); doc('ops', 'k2', { kind: 'in', type: 'Ижара', amount: 200000, date: iso(0), ts: 9 }); doc('ops', 'k3', { kind: 'out', type: 'Бошқа', note: 'Машина сотиб олинди', capex: true, amount: 60000000, date: iso(0), ts: 9 }); doc('ops', 'k4', { kind: 'out', type: 'Рўйхатдан ўтказиш', capex: true, amount: 100000, date: iso(0), ts: 9 });
+ok(cashHold(await loadUser(OUID)) === 5100000, 'санашда бор пул қўшилмади, машина сотиб олиш айрилмади, рўйхатдан ўтказиш айрилди');
 console.log(fails ? `\n${fails} та хато` : '\n✅ Инвестор чеки: ҳаммаси жойида'); process.exit(fails ? 1 : 0);
