@@ -296,13 +296,15 @@ async function editCard(g: Doc, s: Doc, c: Card, call: Call, media: boolean): Pr
   const r = await M(s.ph && s.pi === c.pi ? s.ph : await photoUrl(g, c.photo));
   return r.ok || SAME.test(String(r.description)) || NO_MSG.test(String(r.description)) || !s.ph ? r : await M(s.ph);
 }
+// Тугмаларнинг жавобини rp-hook2 беради (ex:), бот чатидаги карточканики билан бир хил
+const kbExp = (id: string) => ({ inline_keyboard: [[{ text: "✅ Ёзиш", callback_data: "ex:ok:" + id }, { text: "❌ Бекор", callback_data: "ex:no:" + id }], [{ text: "💼 Инвестор тўлаган", callback_data: "ex:iv:" + id }]] });
 // Чек, харажат ва жарима нусхалари: ҳар бирига битта хабар, ҳолати ўзгарса шу хабарнинг ўзи ўзгаради
 async function copies(D: Doc, R: Doc[], W: Record<string, string>, g: Doc, call: Call, gone: (k: string) => Promise<void>, lost: (r: Doc) => boolean) {
   // Машина ва уй мавзусида фақат карточка туради: чек тасдиқ кутаётганда кўринади, қарор чиққач «Квитанциялар»да қолади, хабари олинади (эга, 25.12)
-  type C = { id: string; k: string; text: string; fid?: string; path?: string; skip?: boolean; done?: boolean };
+  type C = { id: string; k: string; text: string; fid?: string; path?: string; skip?: boolean; done?: boolean; kb?: Doc };
   const box = (k: string) => /^[ch]:/.test(k);
   const lim = Date.now() - 14 * 864e5, L: C[] = R.map((r) => ({ id: String(r.id), k: rcptKey(D, r), text: rcptText(D, r, W[String(r.chat_id)] || ""), fid: r.tg_file_id || "", path: `${g.uid}/receipts/${r.id}.${r.flags?.ext || "jpg"}`, skip: r.status === "rejected", done: !["pending", "error"].includes(r.status) }));
-  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && x.asset && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), path: `${g.uid}/${x.asset}`, skip: x.done === "no", done: !!x.done });
+  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && x.asset && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), path: `${g.uid}/${x.asset}`, skip: x.done === "no", done: !!x.done, kb: x.done ? undefined : kbExp(id) });
   for (const [id, f] of Object.entries(D.fines as Record<string, Doc>)) if (D.vehicles[f.vehicle]) L.push({ id: "f_" + id, k: "c:" + f.vehicle, text: f.void ? "⚪ <b>Жарима бекор қилинган</b>" : fineCopy(D, f), skip: true, done: true }); // жарима карточканинг ўзида турибди
   const S = new Map<string, Doc>(), keys = L.map((x) => "grc:" + x.id);
   for (let i = 0; i < keys.length; i += 80) for (const r of must(await admin.from("rp_config").select("key,value").in("key", keys.slice(i, i + 80))).data || []) S.set(r.key.slice(4), parse(r.value) || {});
@@ -317,11 +319,11 @@ async function copies(D: Doc, R: Doc[], W: Record<string, string>, g: Doc, call:
       if (was.h === h) continue;
     }
     if (was && was.k === x.k && !was.del) {
-      const r = await call(was.t ? "editMessageText" : "editMessageCaption", { chat_id: g.chat, message_id: was.mid, ...HTML, [was.t ? "text" : "caption"]: x.text });
+      const r = await call(was.t ? "editMessageText" : "editMessageCaption", { chat_id: g.chat, message_id: was.mid, ...HTML, [was.t ? "text" : "caption"]: x.text, ...(x.kb ? { reply_markup: x.kb } : {}) });
       if (r.ok || SAME.test(String(r.description)) || NO_MSG.test(String(r.description))) await put("grc:" + x.id, { ...was, h }); // одам ўчирган нусха қайта ёзилмайди
       continue;
     }
-    const base = { chat_id: g.chat, message_thread_id: t.th, disable_notification: true, ...HTML };
+    const base = { chat_id: g.chat, message_thread_id: t.th, disable_notification: true, ...HTML, ...(x.kb ? { reply_markup: x.kb } : {}) };
     let r: Doc = { ok: false }, txt = 0;
     if (!x.fid && !x.path) { r = await call("sendMessage", { ...base, text: x.text }); txt = 1; }
     else {
@@ -459,6 +461,7 @@ async function ocr(b: Uint8Array, mime: string): Promise<string> {
 const linkOf = (key: string) => (key.startsWith("c:") ? "v:" : "p:") + key.slice(2);
 const MONEY = /(?<![\p{L}])(чек|chek|check|тўлов|тулов|tolov|to['‘’`]?lov|оплат|oplat|квитанц|kvitan)/iu;
 // «-1 885 000 2 balon orqa»: изоҳида сумма бор, ҳужжат номи йўқ. Бу ҳам чек, машина рақами деб ўқилмасин
+const EXPENSE = /мой|moy|масл|maslo|балон|баллон|ballon|balon|шина|shina|запчаст|zapchast|таъмир|ta'?mir|ремонт|remont|харажат|xarajat|расход|rasxod|бензин|benzin|ювиш|yuvish|мойка|moyka/i;
 const SUM = /(?<![\p{L}\d])[-−–+]?\s?\d{1,3}(?:[ .,]\d{3})+(?!\d)|(?<!\d)[-−–+]\s?\d{4,}|\d\s?(?:млн|mln|минг|ming)(?!\p{L})/iu;
 // Гуруҳ номидан («анонимно») ёзган админ: Telegram уни бот деб кўрсатади. Гуруҳда фақат ходимлар, номидан фақат админ ёза олади
 const anon = (m: Doc) => !!m.sender_chat && String(m.sender_chat.id) === String(m.chat.id);
@@ -518,7 +521,16 @@ async function file(m: Doc, g: Doc): Promise<void> {
   const f = FILE(m)!, cap = String(m.caption || ""), sent = +(m.forward_origin?.date || m.forward_date || 0) * 1000, old = sent > 0 && Date.now() - sent > 3 * 864e5;
   const th = m.is_topic_message ? m.message_thread_id : 0, here = Object.keys(g.topics).find((k) => th && g.topics[k].th === th && /^[ch]:/.test(k)) || (g.hold && th ? (await known(g)).L.find((x) => x.th === th && /^[ch]:/.test(x.k))?.k : "") || "";
   const dm = (text: string) => tg("sendMessage", { chat_id: anon(m) ? g.owner : m.from.id, ...HTML, text });
-  if (!old && (MONEY.test(cap) || SUM.test(cap) && kindFrom(cap) === "Ҳужжат")) { await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return; }
+  if (!old && (MONEY.test(cap) || SUM.test(cap) && kindFrom(cap) === "Ҳужжат" || EXPENSE.test(cap) && /\d{4}|\d[ .,]\d{3}|минг|ming|млн|mln/i.test(cap))) {
+    // Харажат чеки: мавзуда «✅ Ёзиш» тугмаси билан кутади (rp-hook2 groupExpense). Бошқа чеклар аввалгидек ботнинг ўзига
+    const C = await load(g.uid, ["vehicles", "properties"]), k = here || keyFrom(C, cap), car = k.startsWith("c:") ? k.slice(2) : "";
+    if (car && !g.hold) {
+      const r = await fetch(HOOK2, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": await cfg("webhook_secret"), "x-group-done": "1" }, body: JSON.stringify({ message: m, expense: { uid: g.uid, car, num: plateNum(C.vehicles[car].plate), fid: f.fid, mime: f.mime, by: String(anon(m) ? g.owner : m.from.id), date: new Date((sent || Date.now()) + 5 * 3600e3).toISOString().slice(0, 10) } }) });
+      const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error("expense " + r.status);
+      if (j.expense === "ok") { await tidy(m, g); return; }
+    }
+    await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return;
+  }
   const b = await bytesOf(f.fid);
   if (!b) { await dm("⚠️ Гуруҳга ташланган файлни ололмадим, сақланмади. 20 МБ дан кичик қилиб қайта ташланг."); return; }
   // Аввалги йўл (rp-hook2 → rp-hook) ўқийди: янги ҳужжат, паспорт, гувоҳнома

@@ -583,7 +583,7 @@ async function morningAlerts(dry: boolean) {
 
 // Харажат чеки: ходим расмни изоҳи билан юборади («821 мой 350000»). Бот суммани топади ва «Ёзиш» тугмаси билан сўрайди.
 const EXP_TYPES: [RegExp, string][] = [
-  [/мой|moy|масл|maslo|oil/i, "Мой алмаштириш"], [/шина|shina|балон|ballon|баллон|покрышк|резин/i, "Шина"],
+  [/мой|moy|масл|maslo|oil/i, "Мой алмаштириш"], [/шина|shina|балон|balon|ballon|баллон|покрышк|резин/i, "Шина"],
   [/ёқилғи|ёкилги|yoqilg|бензин|benzin|газ|gaz|пропан|метан|metan|заправ|zapravk|зарядк|zaryad/i, "Ёқилғи"],
   [/ювиш|yuvish|мойка|moyka/i, "Ювиш"], [/запчаст|zapchast|эҳтиёт|ehtiyot|колодк|kolodk|фильтр|filtr|аккумулятор|akkumulyator/i, "Эҳтиёт қисмлар"],
   [/таъмир|ta'mir|tamir|ремонт|remont|уста|usta|кузов|kuzov|покраск|bo'yoq/i, "Таъмирлаш"],
@@ -655,8 +655,33 @@ async function expensePhoto(m: Doc, fid: string, mime: string): Promise<boolean>
   await tg("sendMessage", { chat_id: m.chat.id, text: txt, parse_mode: "HTML", ...(amount ? { reply_markup: expKb(id, INV_RE.test(cap)) } : {}) });
   return true;
 }
+// Transport гуруҳига ташланган харажат чеки («-1 885 000 2 balon orqa»): rp-group беради, машинаси мавзусидан маълум.
+// Бу ерда ҳисобга ёзилмайди: «кутилмоқда» бўлади, гуруҳда «✅ Ёзиш» босилгач expenseAnswer ёзади. Сумма фақат изоҳдан олинади, чекдан тахмин қилинмайди.
+const EXP_IN = /ижара|ijara|аренд|arenda|кунлик|kunlik|депозит|depozit|залог|zalog|қарз|qarz|жарима|jarima|штраф|shtraf/i;
+async function groupExpense(m: Doc, x: Doc): Promise<string> {
+  const pid = `px_g${String(m.chat.id).replace(/\D/g, "")}_${m.message_id}`; // бошқа гуруҳда хабар рақами такрорланади
+  const cap = String(m.caption || "").replace(/\s+/g, " ").trim().slice(0, 200), plain = x.num ? cap.replace(new RegExp(`(?<![\\d ])\\s*${x.num}(?!\\d)(?! \\d{3}(?! ?\\d))`), " ") : cap;
+  const type = expType(cap), amount = capAmount(plain.replace(/[−–]/g, "-"));
+  if (!amount || EXP_IN.test(cap) || INV_RE.test(cap) && (!type || type === "Бошқа") || !(type && type !== "Бошқа" || /^\s*[-−–]\s?\d/.test(plain) || /харажат|xarajat|расход|rasxod/i.test(cap))) return "no";
+  const { data: v } = await admin.from("rp_docs").select("id").eq("user_id", x.uid).eq("coll", "vehicles").eq("id", x.car).maybeSingle();
+  if (!v) return "no";
+  const { data: old } = await admin.from("rp_docs").select("data").eq("user_id", x.uid).eq("coll", "pending").eq("id", pid).maybeSingle();
+  if (old) return "ok"; // қайта уриниш: иккинчи марта сўралмайди
+  // Шу машинага шу сумма 5 кун ичида ёзилган ёки тасдиқ кутаётган бўлса, огоҳлантирилади
+  const near = (d: string) => Math.abs(Date.parse(d) - Date.parse(x.date)) <= 5 * 864e5;
+  const [a, b] = await Promise.all([admin.from("rp_docs").select("data").eq("user_id", x.uid).eq("coll", "ops").eq("data->>vehicle", x.car).eq("data->>amount", String(amount)).limit(50), admin.from("rp_docs").select("data").eq("user_id", x.uid).eq("coll", "pending").eq("data->>vehicle", x.car).eq("data->>amount", String(amount)).limit(50)]);
+  if (a.error || b.error) throw a.error || b.error;
+  const twin = (a.data || []).map((r: Doc) => r.data).find((o: Doc) => !o.void && o.kind === "out" && near(o.date))?.date || (b.data || []).map((r: Doc) => r.data).find((o: Doc) => o.kind === "expense" && !o.done && near(o.date))?.date || "";
+  const gf = await tg("getFile", { file_id: x.fid }), path = gf?.result?.file_path as string | undefined; if (!path) throw new Error("file");
+  const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer()), ext = /pdf/.test(x.mime) ? "pdf" : /png/.test(x.mime) ? "png" : "jpg", aid = crypto.randomUUID();
+  if ((await admin.storage.from("rp-files").upload(`${x.uid}/${aid}`, bytes, { contentType: x.mime || "image/jpeg", upsert: false })).error) throw new Error("upload");
+  const { error } = await admin.from("rp_docs").insert({ user_id: x.uid, coll: "pending", id: pid, data: { kind: "expense", vehicle: x.car, type: type || "Бошқа", amount, note: cap, date: x.date, asset: aid, ext, by: x.by, chat: m.chat.id, ts: Date.now(), ...(twin ? { twin } : {}) } });
+  if (error) throw error;
+  return "ok";
+}
 async function expenseAnswer(cq: Doc) {
-  const [, ans, id] = String(cq.data).split(":");
+  const [, ans, id] = String(cq.data).split(":"), grp = Number(cq.message?.chat?.id) < 0; // гуруҳда натижа хабар бўлиб ёзилмайди: чек нусхаси ўзи олинади
+  if (grp) { const { data: st } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(cq.from?.id)).maybeSingle(); if (!st) { await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Рухсат йўқ", show_alert: true }); return; } }
   const { data: row } = await admin.from("rp_docs").select("user_id,data").eq("coll", "pending").eq("id", id).limit(1).maybeSingle();
   const p: Doc | undefined = row?.data;
   const done = (t: string) => tg("answerCallbackQuery", { callback_query_id: cq.id, text: t });
@@ -664,7 +689,7 @@ async function expenseAnswer(cq: Doc) {
   if (!row || !p || p.done) { await done("Аллақачон кўриб чиқилган"); return; }
   await admin.from("rp_docs").update({ data: { ...p, done: ans } }).eq("user_id", row.user_id).eq("coll", "pending").eq("id", id);
   const inv = ans === "iv";
-  if (ans !== "ok" && !inv) { await done("Бекор қилинди"); await tg("sendMessage", { chat_id: cq.message.chat.id, text: "❌ Харажат ёзилмади." }); return; }
+  if (ans !== "ok" && !inv) { await done("Бекор қилинди"); if (!grp) await tg("sendMessage", { chat_id: cq.message.chat.id, text: "❌ Харажат ёзилмади." }); return; }
   const { data: vr } = await admin.from("rp_docs").select("data").eq("user_id", row.user_id).eq("coll", "vehicles").eq("id", p.vehicle).maybeSingle();
   const b = vr?.data?.buyDate, g = b ? (Date.parse(p.date) - Date.parse(b)) / 864e5 : 99;
   const capex = g >= -5 && g <= 5;
@@ -673,7 +698,7 @@ async function expenseAnswer(cq: Doc) {
   if (!dup) await admin.from("rp_docs").insert({ user_id: row.user_id, coll: "ops", id: opId, data: { kind: "out", type: p.type, amount: p.amount, vehicle: p.vehicle, date: p.date, ts: Date.now(), note: p.note || p.type, capex, ...(inv ? { payer: "investor" } : {}), src: "bot", by: String(cq.from?.id || "") } });
   if (p.asset) await admin.from("rp_docs").upsert({ user_id: row.user_id, coll: "documents", id: p.asset, data: { link: "v:" + p.vehicle, kind: "Чек: " + p.type, name: `chek_${p.date}.${p.ext || "jpg"}`, asset: p.asset, date: p.date, ts: Date.now(), src: "bot" } });
   await done("Ёзилди");
-  await tg("sendMessage", { chat_id: cq.message.chat.id, text: `✅ Харажат ёзилди: ${p.type}, ${num(+p.amount)} сўм${capex ? " (машина таннархига қўшилди, сотиб олинганидан 5 кун ичида)" : ""}.${inv ? " Инвестор тўлаган, қўлдаги пулдан айрилмади." : ""}${p.asset ? " Чек расми машина ҳужжатларига сақланди." : ""}` });
+  if (!grp) await tg("sendMessage", { chat_id: cq.message.chat.id, text: `✅ Харажат ёзилди: ${p.type}, ${num(+p.amount)} сўм${capex ? " (машина таннархига қўшилди, сотиб олинганидан 5 кун ичида)" : ""}.${inv ? " Инвестор тўлаган, қўлдаги пулдан айрилмади." : ""}${p.asset ? " Чек расми машина ҳужжатларига сақланди." : ""}` });
 }
 
 // Ижара шартномаси: иловадан PDF ҳайдовчига юборилади. Ҳайдовчи ботда тасдиқламайди (15.12), шартнома қоғозда имзоланади.
@@ -833,6 +858,7 @@ async function handle(req: Request): Promise<Response> {
     // Гуруҳ карточкасидаги тугма: бошқа ҳеч нарса текширилмасдан rp-group га берилади, тез очилсин
     if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
     const inGroup = !!upd.message?.chat?.type && upd.message.chat.type !== "private", back = !!req.headers.get("x-group-done"); // back: файлни rp-group ўқиб, шу ерга қайтарган
+    if (inGroup && back && upd.expense) return Response.json({ expense: await groupExpense(upd.message, upd.expense) });
     if (inGroup && !back && await groupTry(raw, secret)) return new Response("ok");
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
