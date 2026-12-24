@@ -4,11 +4,12 @@
  const snap=()=>JSON.stringify({page,doc,sel,vsel,dsel,asel,actNew,...(page==='money'&&!classic?{ledger,ownerFilter}:{})});
  const depth=()=>page!=='home'||!!(doc||sel||vsel||dsel||asel||actNew);
  const tgw=window.Telegram&&Telegram.WebApp,BB=tgw&&tgw.BackButton;
- const ovOpen=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov');return !!((a&&a.classList.contains('on'))||(b&&!b.hidden)||document.getElementById('camov'))};
+ const ovOpen=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov');return !!((a&&a.classList.contains('on'))||(b&&!b.hidden)||document.getElementById('camov')||window.csOpened&&csOpened())};
  const ovClose=()=>{const a=document.getElementById('rcp'),b=document.getElementById('repov'),c=document.getElementById('camov');
   if(c){const x=c.querySelector('#cx');x&&x.click();return}
   if(b&&!b.hidden){try{repClose()}catch{b.hidden=true}return}
-  if(a&&a.classList.contains('on'))a.classList.remove('on')};
+  if(a&&a.classList.contains('on')){a.classList.remove('on');return}
+  if(window.csOpened&&csOpened())csClose()};
  const sync=()=>{if(!BB)return;try{(depth()||ovOpen())?BB.show():BB.hide()}catch{}};
  const view=()=>{try{return viewState()}catch{return null}};
  let last=snap(),applying=false,wasOv=false,lastV=view();
