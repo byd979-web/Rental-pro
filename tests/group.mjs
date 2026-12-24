@@ -75,9 +75,10 @@ const money = () => JSON.stringify(DB.rp_docs.filter((r) => r.coll !== 'document
 ok((await post({}, {})).s === 403 && (await post({}, { 'x-cron-secret': 'no' })).s === 403, 'калитсиз кириб бўлмайди');
 ok((await cron()).j.off && !calls.length, 'эга улагунча гуруҳга ҳеч нарса ёзилмайди');
 await msg({ text: 'salom' }); ok(!calls.length, 'ходим ёзса, улаш таклифи чиқмайди');
-await msg({ text: 'salom' }, OWNER); ok(calls.length === 1 && calls[0].chat_id == OWNER && /улашга|тартиблашга/.test(calls[0].text), 'эга ёзса, таклиф эганинг шахсий чатига боради');
+await msg({ text: 'salom' }, OWNER); ok(!calls.length, 'оддий гапга таклиф чиқмайди');
+await msg({ text: 'улаш' }); ok(!calls.length, 'ходим «улаш» деса ҳам таклиф йўқ');
+await msg({ text: 'Улаш' }, OWNER); ok(calls.length === 1 && calls[0].chat_id == OWNER && /улашга|тартиблашга/.test(calls[0].text), 'эга ёзса, таклиф эганинг шахсий чатига боради');
 const reg = calls[0].reply_markup.inline_keyboard[0][0].callback_data;
-await msg({ text: 'yana' }, OWNER); ok(!calls.length, 'таклиф бир марта юборилади');
 await press(reg, 5, STAFF, STAFF); ok(!grp(), 'ходим улай олмайди');
 await press(reg, 5, OWNER, OWNER); ok(!grp() && calls.some((c) => /Темы.*Управление темами.*Закрепление/s.test(c.text || '')), '«Темы» ва ҳуқуқлар ёқилмаган бўлса, нимаси етишмаётгани айтилади');
 forum = rights = true;
@@ -183,7 +184,7 @@ ok(calls.some((c) => /1 500 000 сўм<\/b>, 1500 та/.test(c.text || '')), '10
   const inT = (th, name, x = {}) => msg({ is_topic_message: true, message_thread_id: th, text: '+', reply_to_message: { message_id: th, forum_topic_created: { name } }, ...x }), key = (th) => get(`grt:${CHAT}:${th}`);
   for (const t of [501, 502, 503, 504, 505]) threads.add(t);
   await inT(501, 'Song 111'); ok(key(501)?.name === 'Song 111' && !calls.length, 'улашдан олдин ҳам мавзу номи эслаб қолинади');
-  await inT(501, 'Song 111', { from: { id: 5000 } }); await msg({ text: 'x' }, OWNER);
+  await inT(501, 'Song 111', { from: { id: 5000 } }); await msg({ text: 'ulash' }, OWNER);
   await press(calls[0].reply_markup.inline_keyboard[0][0].callback_data, 5, OWNER, OWNER); await press('gp:t:yes', 6, OWNER, OWNER);
   ok(/«Song 111» → BYD Song · 111/.test(calls.at(-1).text) && /BYD E2 · 222/.test(calls.at(-1).text), 'рўйхат: топилгани ва ҳали кўринмагани');
   await inT(502, 'E2'); ok(/«E2» → BYD E2 · 222/.test(calls.at(-1).text) && calls.at(-1).m === 'editMessageText', 'рақамсиз, лекин ягона номдаги машина топилди, рўйхат ўша хабарда янгиланди');
@@ -217,8 +218,20 @@ ok(calls.some((c) => /1 500 000 сўм<\/b>, 1500 та/.test(c.text || '')), '10
   r = await msg({ ...ph, ...an, caption: '-1 885 000 balon' }); ok(calls[0].chat_id == OWNER, 'гуруҳ номидан ташланса, эгага айтилади');
   size = 77; r = await msg({ ...ph, ...an }); ok(r.j.handled && docs() === n0 + 1 && DB.rp_docs.at(-1).data.link === 'v:v1' && money() === m0, 'гуруҳ номидан ташланган ҳужжат шу машинага сақланади');
   r = await msg({ ...ph, from: { id: 77, is_bot: true }, sender_chat: { id: -100555 } }); ok(docs() === n0 + 1, 'бошқа канал ёки бот файли олинмайди');
-  DB.rp_config = DB.rp_config.filter((r) => /secret/.test(r.key)); await msg({ ...an, text: 'salom', is_topic_message: true, message_thread_id: 501, reply_to_message: { forum_topic_created: { name: 'Song 111' } } });
+  DB.rp_config = DB.rp_config.filter((r) => /secret/.test(r.key)); await msg({ ...an, text: 'улаш', is_topic_message: true, message_thread_id: 501, reply_to_message: { forum_topic_created: { name: 'Song 111' } } });
   ok(calls.length === 1 && calls[0].chat_id == OWNER && get(`grt:${CHAT}:501`)?.name === 'Song 111', 'гуруҳ номидан ёзилса ҳам таклиф эгага боради, мавзу танилади');
+}
+
+// Синов гуруҳидан ҳақиқийсига ўтиш
+{ const C2 = '-1002', two = (x) => msg({ chat: { id: +C2, type: 'supergroup', title: 'Transport 2.0' }, ...x }, OWNER);
+  await press('gp:reg:' + CHAT, 5, OWNER, OWNER); await press('gp:t:go', 6, OWNER, OWNER); await full(); const D0 = JSON.stringify(DB.rp_docs), n1 = DB.rp_config.filter((r) => /^grc:/.test(r.key)).length;
+  ok(String(grp().chat) === CHAT && n1 > 0, 'синов гуруҳи уланди');
+  calls = []; await two({ text: 'salom' }); await post({ ping: true }); ok(!calls.some((c) => String(c.chat_id) === C2) && String(grp().chat) === CHAT, 'иккинчи гуруҳга ҳеч нарса ёзилмайди');
+  await two({ text: 'улаш' }); ok(/Transport 2\.0[^]*Ҳозир <b>Transport<\/b> уланган/.test(calls[0].text), 'ўтиш олдидан қайси гуруҳ уланганини айтади');
+  await press('gp:reg:' + C2, 5, OWNER, OWNER); ok(String(grp().chat) === C2 && !Object.keys(grp().topics).length && !DB.rp_config.some((r) => /^gr[cvqm]:/.test(r.key)), 'янги гуруҳ тоза бошланади');
+  await press('gp:t:go', 6, OWNER, OWNER); const A = [...calls, ...await full()];
+  ok(A.filter((c) => /^(send|copy|edit|create|pin|delete)/.test(c.m) && +c.chat_id < 0).every((c) => String(c.chat_id) === C2) && DB.rp_config.filter((r) => /^grc:/.test(r.key)).length === n1, 'ҳамма нусха янги гуруҳда қайта чиқди, эскисига тегилмади');
+  ok(JSON.stringify(DB.rp_docs) === D0, 'ўтишда ҳисоб ва ҳужжатлар ўзгармади');
 }
 
 console.log(fails ? `\n${fails} та хато` : '\nҲаммаси ўтди'); process.exit(fails ? 1 : 0);

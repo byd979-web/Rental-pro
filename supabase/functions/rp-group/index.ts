@@ -1,7 +1,7 @@
 // Transport гуруҳи (эга, 24.12): ҳар машина ва ҳар уйга мавзу, қадалган расмли карточка ва олтита тугма, чеклар нусхаси, «Бугунги ҳолат».
 // Бу функция ҳисобга ҲЕЧ НАРСА ёзмайди: пул, жарима ва муддатларни фақат ўқийди. Ёзадигани: rp_config даги ўз ҳолати ва архивга ташланган файл (documents).
 // Кириш: 1) rp-hook2 дан гуруҳ хабари ва «gp:» тугмалари (webhook калити билан), 2) {ping:true} — янги чек тушди, 3) cron {job:"sync"}.
-// Гуруҳ эга «Шу гуруҳга улаш» тугмасини босмагунча функция гуруҳга ҳеч нарса ёзмайди.
+// Эга гуруҳга «улаш» деб ёзиб, ботдаги «Шу гуруҳга улаш»ни босмагунча функция гуруҳга ҳеч нарса ёзмайди.
 // rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grq:<id> (мавзуга кўчириш навбати), grt:<гуруҳ>:<мавзу> (гуруҳда олдиндан бор мавзу кимники).
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -79,11 +79,10 @@ async function fileOf(path: string): Promise<{ blob: Blob; name: string } | null
 
 // ---- гуруҳни улаш ----
 const STEPS = "1. Гуруҳ номини босинг, кейин «Изменить» (қаламча).\n2. «Темы»ни ёқинг.\n3. «Администраторы» → бот → «Управление темами» ва «Закрепление сообщений»ни ёқинг.";
-async function offer(m: Doc, to: string) {
-  const key = "grp:ask:" + m.chat.id;
-  if (await cfg(key)) return;
-  await put(key, String(Date.now()));
-  await tg("sendMessage", { chat_id: to, ...HTML, text: `🗂 <b>${esc(m.chat.title)}</b> гуруҳини тартиблашга тайёрман.\n\nАввал гуруҳда буларни ёқинг:\n${STEPS}\n\nКейин пастдаги тугмани босинг. Эски ёзишмалар ўчмайди.`, reply_markup: { inline_keyboard: [[{ text: "🔗 Шу гуруҳга улаш", callback_data: "gp:reg:" + m.chat.id }]] } });
+// Эга гуруҳга «улаш» деб ёзса (бошқа сўзга жавоб йўқ: гуруҳ тасодифан уланиб қолмасин). Бошқа гуруҳ уланган бўлса, ўтиши айтилади.
+const LINK = /^\s*\/?(улаш|ulash)[\s.!]*$/i;
+async function offer(m: Doc, to: string, now: Doc | null) {
+  await tg("sendMessage", { chat_id: to, ...HTML, text: `🗂 <b>${esc(m.chat.title)}</b> гуруҳини тартиблашга тайёрман.\n\nАввал гуруҳда буларни ёқинг:\n${STEPS}\n\nКейин пастдаги тугмани босинг. Эски ёзишмалар ўчмайди.${now ? `\n\n⚠️ Ҳозир <b>${esc(now.title || "бошқа гуруҳ")}</b> уланган. Босилса, бот янги гуруҳга ўтади: у ердагилар ўчмайди, лекин энди янгиланмайди.` : ""}`, reply_markup: { inline_keyboard: [[{ text: "🔗 Шу гуруҳга улаш", callback_data: "gp:reg:" + m.chat.id }]] } });
 }
 async function register(cq: Doc, say: (t: string, alert?: boolean) => Promise<unknown>) {
   const s = await staff(cq.from.id), chat = String(cq.data).slice(7);
@@ -92,11 +91,17 @@ async function register(cq: Doc, say: (t: string, alert?: boolean) => Promise<un
   if (old && String(old.chat) === chat) return await say("Бу гуруҳ аллақачон уланган", true);
   const c = await tg("getChat", { chat_id: chat }), me = await tg("getMe", {}), a = await tg("getChatMember", { chat_id: chat, user_id: me.result?.id });
   const miss = [...(c.result?.is_forum ? [] : ["«Темы»"]), ...(a.result?.can_manage_topics ? [] : ["бот учун «Управление темами»"]), ...(a.result?.can_pin_messages ? [] : ["бот учун «Закрепление сообщений»"])];
-  if (!c.ok || miss.length) { await say("Ҳали тайёр эмас"); await tg("sendMessage", { chat_id: cq.message.chat.id, ...HTML, text: c.ok ? `⚠️ Гуруҳда ҳали ёқилмаган: <b>${miss.join(", ")}</b>.\n\n${STEPS}\n\nЁққанингиздан кейин юқоридаги тугмани яна босинг.` : "⚠️ Гуруҳ топилмади. «Темы» ёқилгандан кейин гуруҳга битта хабар ёзинг, янги тугма юбораман." }); return; }
+  if (!c.ok || miss.length) { await say("Ҳали тайёр эмас"); await tg("sendMessage", { chat_id: cq.message.chat.id, ...HTML, text: c.ok ? `⚠️ Гуруҳда ҳали ёқилмаган: <b>${miss.join(", ")}</b>.\n\n${STEPS}\n\nЁққанингиздан кейин юқоридаги тугмани яна босинг.` : "⚠️ Гуруҳ топилмади. «Темы» ёқилгандан кейин гуруҳга яна «улаш» деб ёзинг, янги тугма юбораман." }); return; }
   const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   const uid = data?.users?.find((u: Doc) => u.email === `tg${cq.from.id}@users.rentalpro.app`)?.id;
   if (!uid) return await say("Ҳисобингиз топилмади", true);
-  await put("grp", { chat, uid, owner: String(cq.from.id), topics: {}, first: true, at: 0, hold: true });
+  // Бошқа гуруҳдан ўтиш: нусха ва карточкаларнинг жойи эски гуруҳники, шунинг учун тозаланади ва янгисида қайтадан чиқади. Ҳужжат ва ҳисоб ёзувларига тегмайди.
+  if (old) {
+    await put("grp:old:" + old.chat, old);
+    for (const p of ["grc:", "grv:", "grq:", "grm:", "grt-dm", "grp:dirty"]) must(await admin.from("rp_config").delete().like("key", p + "%"));
+    for (const u of await many("gra:")) if (u.pm) { const { key, pm: _pm, ...rest } = u; await put(key, rest); }
+  }
+  await put("grp", { chat, title: String(c.result.title || ""), uid, owner: String(cq.from.id), topics: {}, first: true, at: 0, hold: true });
   await say("Уланди");
   await tg("editMessageText", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, ...HTML, text: `✅ <b>${esc(c.result.title)}</b> уланди.` });
   await tg("sendMessage", { chat_id: cq.from.id, ...HTML, text: "🗂 <b>Гуруҳда машина ёки уйларнинг мавзуси аллақачон борми?</b>\n\nБор бўлса, янгисини очмайман, ўшаларни ишлатаман.", reply_markup: { inline_keyboard: [[{ text: "Ҳа, бор", callback_data: "gp:t:yes" }], [{ text: "Йўқ, ҳаммасини янги оч", callback_data: "gp:t:go" }]] } });
@@ -396,11 +401,11 @@ const react = (m: Doc, emoji: string) => tg("setMessageReaction", { chat_id: m.c
 async function groupMessage(m: Doc): Promise<boolean> {
   const g = parse(await cfg("grp"));
   if (!g || String(g.chat) !== String(m.chat.id)) {
-    if (!g && /transport|транспорт/i.test(m.chat.title || "") && await mine(m)) await learn(m, null);
-    if (!g && /transport|транспорт/i.test(m.chat.title || "")) {
+    if (TH(m) && await mine(m)) await learn(m, null);
+    if (LINK.test(String(m.text || ""))) {
       // Гуруҳ номидан ёзилса, таклиф барибир эганинг шахсий чатига боради: улашни фақат у боса олади
       const to = anon(m) ? must(await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle()).data?.tg_id : !m.from?.is_bot && (await staff(m.from?.id))?.role === "owner" ? m.from.id : "";
-      if (to) await offer(m, String(to));
+      if (to) await offer(m, String(to), g);
     }
     return false;
   }
