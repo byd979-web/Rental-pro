@@ -123,11 +123,11 @@ export function fineNow(x, T) {
   const base = Math.round(+x.amount || 0), r = Math.round((Date.parse(T) - Date.parse(x.date || T)) / 864e5), day = (r > 0 ? r : 0) + 1;
   const pct = day <= 15 ? 50 : day <= 30 ? 70 : 100, end = pct === 50 ? 15 : pct === 70 ? 30 : 0;
   const last = end && !isNaN(Date.parse(x.date)) ? addDays(x.date, end - 1) : "";
-  return { base, pct, pay: Math.round(base * pct / 100), last, left: last ? Math.round((Date.parse(last) - Date.parse(T)) / 864e5) : 0 };
+  return { base, pct, pay: Math.round(base * pct / 100), last, left: last ? end - day + 1 : 0 }; // бугунни ҳам қўшиб, иловадагидек
 }
 export function fineText(D, T) {
   const L = Object.entries(D.fines || {}).filter(([, v]) => !v.void && !v.paid && D.vehicles?.[v.vehicle]).map(([id, x]) => ({ x, q: fineNow(x, T) })).sort((a, b) => (a.q.pct === 100 ? 1e9 : a.q.left) - (b.q.pct === 100 ? 1e9 : b.q.left));
   if (!L.length) return "";
   return `🚓 <b>Тўланмаган жарималар (${L.length})</b>\n\n` + L.map(({ x, q }) => { const v = D.vehicles[x.vehicle]; const car = `${v.name || ""} ${v.plate || ""}`.trim();
-    return `👤 <b>${esc(x.needsCheck ? "ҳайдовчи аниқланмаган" : x.driverName || "—")}</b> · ${esc(car)}\n💸 Ҳозир <b>${f(q.pay)}</b> сўм (${q.pct}%)${q.pct < 100 ? " · " + (q.left <= 0 ? "бугун охирги кун" : fd(q.last) + " гача, " + q.left + " кун қолди") : " · чегирма тугаган"}`; }).join("\n\n");
+    return `👤 <b>${esc(x.needsCheck ? "ҳайдовчи аниқланмаган" : x.driverName || "—")}</b> · ${esc(car)}\n💸 Ҳозир <b>${f(q.pay)}</b> сўм (${q.pct}%)${q.pct < 100 ? " · " + (q.left <= 1 ? "бугун охирги кун" : fd(q.last) + " гача, " + q.left + " кун қолди") : " · чегирма тугаган"}`; }).join("\n\n");
 }
