@@ -4547,12 +4547,12 @@ const glOrder=P=>{const k=v=>v.id===vsel&&page==='vehicles'?0:+(D.vehicles[v.id]
 // Жонли олинган жой дарров экранга чиқади (базага ҳар 10 дақиқада ёзилади). Янгироғи бўлса эскиси устидан ёзмайди.
 function glOver(){let ch=false;for(const id in GLIVE){const q=GLIVE[id].last,v=D.vehicles[id];if(!q||!v||!(Date.parse(q.deviceTime)>(Date.parse(v.gpsTime)||0)))continue;Object.assign(v,{gpsLat:q.latitude,gpsLon:q.longitude,gpsTime:q.deviceTime,gpsSpeed:q.speed});ch=true}return ch}
 const glShow=()=>{if(glOver()&&page==='vehicles'&&!formBusy())renderSoon()};
-let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null;
+let glG=null,glGAt=0,glBusy=false,glStop=false,glLast=0,glSaveAt=Date.now(),glTmr=null,glFirst=false;
 function glPaint(){document.querySelectorAll('[data-lkm]').forEach(e=>{const id=e.dataset.lkm,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v&&+v.mileage>0)e.textContent=num(vkm(v))+' км'});document.querySelectorAll('[data-ltd]').forEach(e=>{const id=e.dataset.ltd,v=D.vehicles[id]&&{...D.vehicles[id],id};if(v)e.innerHTML=ltd(v)})}
 async function gpsLiveTick(){return holdRender(gpsLiveTick0)}
 async function gpsLiveTick0(){
  if(glStop||glBusy||gaBusy||kmBusy||document.hidden||!ready||!window.RPDB||!RPDB.sb)return;
- if(gaLast&&!gaStop&&Date.now()-gaLast>10*60e3){glLast=Date.now();gpsSync(true);return}
+ if(!glFirst&&!gaStop&&Date.now()-gaLast>10*60e3){glLast=Date.now();gpsSync(true);return}
  glBusy=true;glLast=Date.now();
  try{
   if(!glG||Date.now()-glGAt>15*60e3){glG=await gpsLogin();glGAt=Date.now()}
@@ -4574,7 +4574,7 @@ async function gpsLiveTick0(){
 }
 // Илова очилганда: аввал жойлар (ҳар машинага 1 та сўров), кейин кунлик километр, кейин базага тўлиқ ёзиш. Сўнг ҳар дақиқада жонли.
 async function gpsLiveStart(){if(glTmr)return;glTmr=setInterval(gpsLiveTick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-glLast>30000)gpsLiveTick()});
- await gpsLiveTick();await autoKm();if(!glStop&&!document.hidden)await gpsSync(true);else gaLast=gaLast||1}
+ glFirst=true;try{await gpsLiveTick()}finally{glFirst=false}await autoKm();if(!glStop&&!document.hidden)await gpsSync(true)}
 async function gpsCred(){
  try{
   const{data:{session}}=await RPDB.sb.auth.getSession();if(!session)return msg('аввал киринг');

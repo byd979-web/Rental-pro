@@ -8519,7 +8519,7 @@ function glOver() {
 const glShow = () => {
   if (glOver() && page === "vehicles" && !formBusy()) renderSoon();
 };
-let glG = null, glGAt = 0, glBusy = false, glStop = false, glLast = 0, glSaveAt = Date.now(), glTmr = null;
+let glG = null, glGAt = 0, glBusy = false, glStop = false, glLast = 0, glSaveAt = Date.now(), glTmr = null, glFirst = false;
 function glPaint() {
   document.querySelectorAll("[data-lkm]").forEach((e) => {
     const id = e.dataset.lkm, v = D.vehicles[id] && { ...D.vehicles[id], id };
@@ -8535,7 +8535,7 @@ async function gpsLiveTick() {
 }
 async function gpsLiveTick0() {
   if (glStop || glBusy || gaBusy || kmBusy || document.hidden || !ready || !window.RPDB || !RPDB.sb) return;
-  if (gaLast && !gaStop && Date.now() - gaLast > 10 * 6e4) {
+  if (!glFirst && !gaStop && Date.now() - gaLast > 10 * 6e4) {
     glLast = Date.now();
     gpsSync(true);
     return;
@@ -8594,10 +8594,14 @@ async function gpsLiveStart() {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && Date.now() - glLast > 3e4) gpsLiveTick();
   });
-  await gpsLiveTick();
+  glFirst = true;
+  try {
+    await gpsLiveTick();
+  } finally {
+    glFirst = false;
+  }
   await autoKm();
   if (!glStop && !document.hidden) await gpsSync(true);
-  else gaLast = gaLast || 1;
 }
 async function gpsCred() {
   try {
