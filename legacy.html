@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v322"></script>
+<script src="legacy/backend.js?v323"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1260,7 +1260,7 @@ html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:
 #app#app .rm{border-radius:12px;border:1.5px solid;padding:6px 2px;min-height:62px;display:grid;align-content:center;justify-items:center;gap:1px;text-align:center;min-width:0;box-shadow:none}
 #app#app .rm b{font-size:18px;line-height:1.1;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis}#app#app .rm small{font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;color:inherit}
 #app#app .rm.pd{background:#15803d;border-color:#15803d;color:#fff}#app#app .rm.ow{background:#b91c1c;border-color:#b91c1c;color:#fff}#app#app .rm.fx{background:#fef3c7;border-color:#d97706;color:#78350f}#app#app .rm.em{background:transparent;border-color:var(--line);border-style:dashed;color:var(--ink)}
-#app#app .ho-r.one .rm{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px}#app#app .ho-r.one .rm b{font-size:15px;white-space:nowrap}#app#app .ho-r.one .rm small{font-size:14px;flex:none}
+#app#app .rm small.nx{font-size:11px;font-weight:500;letter-spacing:-.02em;white-space:normal}@media(max-width:350px){#app#app .rm small.nx{font-size:10px;letter-spacing:-.04em}}#app#app .ho-r.one .rm small.nx{font-size:13px}#app#app .ho-r.one .rm{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px}#app#app .ho-r.one .rm b{font-size:15px;white-space:nowrap}#app#app .ho-r.one .rm small{font-size:14px;flex:none}
 #app .ho-f details.add:not([open]){display:none}
 #hosh .hps-p{max-height:82vh;overflow:auto}#hosh .hh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}#hosh .hh b{font-size:21px;min-width:0;overflow-wrap:anywhere}#hosh .hh button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px}
 #hosh .hl{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}#hosh .hl b{text-align:right;min-width:0;overflow-wrap:anywhere}#hosh .hl small{display:block;font-weight:400}
@@ -3445,7 +3445,7 @@ function hpDeco() {
   });
 }
 function remPopData() {
-  const lim = day(2), A = list("contracts").filter((c) => !c.void && active(c)).map((c) => ({ c, ...state(c) })).filter((x) => x.debt > 0 || x.next && x.next <= lim).map((x) => ({ t: String(x.c.tenant || "\u2014"), s: pname(x.c.property), a: usdT(x.debt > 0 ? x.debt : x.left), w: x.debt > 0 ? "\u043A\u0435\u0447\u0438\u043A\u0434\u0438 " + x.days + " \u043A\u0443\u043D" : x.next === today ? "\u0431\u0443\u0433\u0443\u043D \u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438" : fdt(x.next) + " \u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438", red: x.debt > 0 }));
+  const lim = day(APT_SOON), A = list("contracts").filter((c) => !c.void && active(c)).map((c) => ({ c, ...state(c) })).filter((x) => x.debt > 0 || x.next && x.next <= lim).map((x) => ({ t: String(x.c.tenant || "\u2014"), s: pname(x.c.property), a: usdT(x.debt > 0 ? x.debt : x.left), w: x.debt > 0 ? "\u043A\u0435\u0447\u0438\u043A\u0434\u0438 " + x.days + " \u043A\u0443\u043D" : x.next === today ? "\u0431\u0443\u0433\u0443\u043D \u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438" : fdt(x.next) + " \u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438", red: x.debt > 0 }));
   const Dr = rchains(list("rentals")).filter((c) => c.open).map((c) => {
     const r = c.last, dd = rdaily(r), debt = c.R.reduce((a, x) => a + rdebt(x), 0);
     return { r, dd, debt };
@@ -3984,10 +3984,12 @@ function utilCard(pid) {
   const H = (pid ? [roomsOf(pid)] : houses()).filter((L) => L.length && (!pid || utilNow(L[0].id).length)).map((L) => row("\u{1F3E0} " + esc(homeLbl(L[0].id)) + (L.length > 1 ? ", " + L.length + " \u0442\u0430 \u0445\u043E\u043D\u0430\u0433\u0430 \u0431\u0438\u0442\u0442\u0430" : ""), utilNow(L[0].id).map((x) => x.u[3] + " " + x.u[1] + (x.acc ? " \u2116 " + esc(x.acc) : "") + ": " + (x.L.length ? '<b class="g">\u0442\u045E\u043B\u0430\u043D\u0434\u0438</b>, ' + num(sum(x.L)) + " \u0441\u045E\u043C" : "\u0448\u0443 \u043E\u0439 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D")).concat(pid ? [] : ["\u{1F3DB}\uFE0F \u0421\u043E\u043B\u0438\u049B " + today.slice(0, 4) + (accOf(L[0].id, "accNalog") ? " \u2116 " + esc(accOf(L[0].id, "accNalog")) : "") + ": " + taxT(taxNow(L[0].id))]).join("<br>"), "")).join("");
   return card("\u{1F4A1} \u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", H + (O.length ? row("\u0428\u0443 \u043E\u0439", M.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", '<b class="r">' + num(sum(M)) + " \u0441\u045E\u043C</b>") + O.slice(0, 12).map((o) => row(nm(o) + (pid ? "" : ", " + esc(homeLbl(o.property))), esc([fdt(o.date), o.receipt ? "\u0447\u0435\u043A\u0434\u0430\u043D" : o.note].filter(Boolean).join(", ")), num(o.amount) + " \u0441\u045E\u043C")).join("") : empty(H ? "\u0422\u045E\u043B\u043E\u0432 \u04B3\u0430\u043B\u0438 \u0439\u045E\u049B. \u0427\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u0442\u0430\u0448\u043B\u0430\u043D\u0433: \u0431\u043E\u0442 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0448\u0443 \u0443\u0439\u0433\u0430 \u045E\u0437\u0438 \u0451\u0437\u0430\u0434\u0438." : "\u04B2\u0430\u043B\u0438 \u0439\u045E\u049B. \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u0433\u0430 \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442 \u0451\u0437\u0438\u043D\u0433, \u043A\u0435\u0439\u0438\u043D \u0447\u0435\u043A\u043D\u0438 \u0431\u043E\u0442\u0433\u0430 \u0442\u0430\u0448\u043B\u0430\u043D\u0433: \u0431\u043E\u0442 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0448\u0443 \u0443\u0439\u0433\u0430 \u045E\u0437\u0438 \u0451\u0437\u0430\u0434\u0438.")));
 }
+const APT_SOON = 3;
 const hoCon = (pid) => list("contracts").find((c) => c.property === pid && active(c));
 const hoRoom = (p, one) => {
-  const c = hoCon(p.id), s = c && state(c), st = p.status || "\u0411\u045E\u0448", [k, t] = c ? s.debt > 0 ? ["ow", "\u2212" + usdT(s.debt).replace(" ", "")] : s.next === today ? ["fx", "\u0431\u0443\u0433\u0443\u043D"] : ["pd", "\u0442\u045E\u043B\u0430\u0434\u0438"] : st === "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430" ? ["fx", "\u0442\u0430\u044A\u043C\u0438\u0440"] : st === "\u0412\u0430\u049B\u0442\u0438\u043D\u0447\u0430 \u0431\u0430\u043D\u0434" ? ["fx", "\u0431\u0430\u043D\u0434"] : ["em", "\u0431\u045E\u0448"];
-  return '<button type="button" class="rm '.concat(k, '" data-ho="room|').concat(esc(p.id), '" aria-label="').concat(esc(p.name + ", " + t), '"><b>').concat(one ? esc(c ? c.tenant : "\u0418\u0436\u0430\u0440\u0430\u0447\u0438 \u0439\u045E\u049B") : esc((String(p.name).match(/\d+$/) || [p.name])[0]), "</b><small>").concat(t, "</small></button>");
+  const c = hoCon(p.id), s = c && state(c), st = p.status || "\u0411\u045E\u0448", n = (s == null ? void 0 : s.next) && s.left > 0 ? dleft(s.next) : 99, [k, t] = c ? s.debt > 0 ? ["ow", "\u2212" + usdT(s.debt).replace(" ", "")] : n <= APT_SOON ? ["fx", n < 1 ? "\u0431\u0443\u0433\u0443\u043D" : n === 1 ? "\u044D\u0440\u0442\u0430\u0433\u0430" : n + " \u043A\u0443\u043D"] : ["pd", "\u0442\u045E\u043B\u0430\u0434\u0438"] : st === "\u0422\u0430\u044A\u043C\u0438\u0440\u0434\u0430" ? ["fx", "\u0442\u0430\u044A\u043C\u0438\u0440"] : st === "\u0412\u0430\u049B\u0442\u0438\u043D\u0447\u0430 \u0431\u0430\u043D\u0434" ? ["fx", "\u0431\u0430\u043D\u0434"] : ["em", "\u0431\u045E\u0448"];
+  const nx = k === "pd" && s.next ? mDay(s.next).slice(0, -5) : "";
+  return '<button type="button" class="rm '.concat(k, '" data-ho="room|').concat(esc(p.id), '" aria-label="').concat(esc(p.name + ", " + t + (nx ? ", \u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432 " + nx : "")), '"><b>').concat(one ? esc(c ? c.tenant : "\u0418\u0436\u0430\u0440\u0430\u0447\u0438 \u0439\u045E\u049B") : esc((String(p.name).match(/\d+$/) || [p.name])[0]), "</b><small>").concat(t, "</small>").concat(nx ? '<small class="nx">'.concat(nx, "</small>") : "", "</button>");
 };
 function hoPage() {
   const H = houses(), P = H.flat(), busy = P.filter((p) => hoCon(p.id)).length, S = list("contracts").map(state).filter((s) => s.debt > 0), debt = S.reduce((n, s) => n + cents(s.debt), 0) / 100;
@@ -10949,12 +10951,12 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v322"></script>
-<script src="legacy/notif.js?v322"></script>
+<script src="legacy/report.js?v323"></script>
+<script src="legacy/notif.js?v323"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v322"></script>
-<script src="r/rp-react.js?v322"></script>
-<script src="legacy/cardbar.js?v322"></script>
+<script src="legacy/nav.js?v323"></script>
+<script src="r/rp-react.js?v323"></script>
+<script src="legacy/cardbar.js?v323"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

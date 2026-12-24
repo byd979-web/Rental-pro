@@ -641,6 +641,15 @@ async function notifyOwners(text: string, kb?: any) {
   const { data } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner");
   for (const o of data || []) await tg("sendMessage", { chat_id: o.tg_id, text, parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
 }
+// v323 (эга, 24.12): огоҳлантиришлар эгадан ташқари rp_config «gps_alert_to» даги одамларга ҳам боради (Бекзод). GPS хабарлари ҳам шу рўйхатдан.
+// Тугмали хабарлар (чекни тасдиқлаш, рақамни тасдиқлаш) ва техник хатолар фақат эгада. Рўйхатдан фақат рухсати борлар олинади.
+async function alertChats(owner: string): Promise<string[]> {
+  if ((await allowedRow(owner))?.role !== "owner") return [owner];
+  const extra = String((await admin.from("rp_config").select("value").eq("key", "gps_alert_to").maybeSingle()).data?.value || "").split(/[,\s]+/).filter((x) => /^\d+$/.test(x));
+  const out = [owner];
+  for (const id of extra) if (!out.includes(id) && await allowedRow(id)) out.push(id);
+  return out;
+}
 async function sha256(b: Uint8Array) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", b));
   return [...h].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -655,8 +664,10 @@ async function resendAlert(orig: Record<string, any>, fid: string, mime: string,
   const u = await loadUser(orig.user_id);
   const t = targetsFor(u, tashkentToday(), null).find((x) => x.key === orig.contract_id);
   const cap = `${RESEND}\n<b>ИЖАРАЧИ ШУ ЧЕКНИ ЯНА ЮБОРДИ!</b>\n👤 ${who || `${esc(t?.tenant || "Ижарачи")} · ${esc(t?.place || "")}`}\nСумма: <b>${orig.amount != null ? money(Number(orig.amount)) + " сўм" : "ўқилмаган"}</b>${orig.paid_date ? "\nСана: " + dmy(orig.paid_date) + (orig.paid_time ? " " + orig.paid_time : "") : ""}\nАввал юборилган: ${orig.created_at ? dmy(new Date(Date.parse(orig.created_at) + 5 * 3600e3).toISOString()) : "—"}\nАввалги ҳолати: <b>${STATUS_UZ[orig.status] || orig.status}</b>\n\nЯнги тўлов ёзилмади.`.slice(0, 1020);
-  if (/pdf/.test(mime)) await tg("sendDocument", { chat_id: owner, document: fid, caption: cap, parse_mode: "HTML" });
-  else await tg("sendPhoto", { chat_id: owner, photo: fid, caption: cap, parse_mode: "HTML" });
+  for (const to of await alertChats(owner)) {
+    if (/pdf/.test(mime)) await tg("sendDocument", { chat_id: to, document: fid, caption: cap, parse_mode: "HTML" });
+    else await tg("sendPhoto", { chat_id: to, photo: fid, caption: cap, parse_mode: "HTML" });
+  }
 }
 
 // ---------- ижарачи чеки: қабул қилиш, текширувга юбориш ----------
@@ -853,12 +864,12 @@ async function handleReceipt(m: any) {
     return rec as { id: string } | null;
   };
   // deno-lint-ignore no-explicit-any
-  const toOwner = (caption: string, kb?: any) => tg(ext === "pdf" ? "sendDocument" : "sendPhoto", { chat_id: owner, [ext === "pdf" ? "document" : "photo"]: fid, caption: caption.slice(0, 1020), parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
+  const toOwner = (caption: string, kb?: any, to = owner) => tg(ext === "pdf" ? "sendDocument" : "sendPhoto", { chat_id: to, [ext === "pdf" ? "document" : "photo"]: fid, caption: caption.slice(0, 1020), parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
   // 1) чек эмас: ёзилмайди, юборганга ҳам, эгага ҳам сабаби айтилади
   const why = ocr.err ? "" : notReceipt(ocr.text, P);
   if (why) {
     if (!(await save("rejected", { auto: "notcheck", why, lines: [NOT_SAY[why]] }))) return;
-    await toOwner(`🚫 <b>Чек эмас расм келди</b>\n👤 ${who}\n${why === "empty" ? "Расмда ёзув ўқилмади." : why === "fine" ? "Бу жарима қарори, ижара тўлови эмас." : "Тўлов чекига ўхшамайди."}\n\nТўлов ёзилмади, ҳайдовчига тўғри чек юбориш айтилди. Агар бу чек бўлса, иловада қўлда киритинг.`);
+    for (const to of await alertChats(owner)) await toOwner(`🚫 <b>Чек эмас расм келди</b>\n👤 ${who}\n${why === "empty" ? "Расмда ёзув ўқилмади." : why === "fine" ? "Бу жарима қарори, ижара тўлови эмас." : "Тўлов чекига ўхшамайди."}\n\nТўлов ёзилмади, ҳайдовчига тўғри чек юбориш айтилди. Агар бу чек бўлса, иловада қўлда киритинг.`, undefined, to);
     return say(NOT_SAY[why]);
   }
   // 2) эски чек қайта юборилган (янги скриншот бўлса ҳам): ёзилмайди, иккала томонга хабар
@@ -1250,7 +1261,7 @@ async function cashCount(uid: string, day: string, amount: number, by: string): 
   await cashQSave(uid, day, { ...q, ask: [], done: by });
   for (const m of q.msgs) await tg("editMessageText", { chat_id: m.chat, message_id: m.mid, text: `🧾 <b>Кунлик сверка</b> · ${day.split("-").reverse().join(".")}\n\n${text}`, parse_mode: "HTML", reply_markup: { inline_keyboard: [] } });
   if (!q.msgs.some((m) => m.chat === by) || was === null || d !== 0) await tg("sendMessage", { chat_id: by, text, parse_mode: "HTML" });
-  if (was === null || d !== 0) { const own = await ownerChat(uid); if (own && own !== by) await tg("sendMessage", { chat_id: own, text: `🧾 <b>${HOLDER}: кунлик сверка</b>\n${text}`, parse_mode: "HTML" }); }
+  if (was === null || d !== 0) { const own = await ownerChat(uid); for (const to of own ? await alertChats(own) : []) if (to !== by) await tg("sendMessage", { chat_id: to, text: `🧾 <b>${HOLDER}: кунлик сверка</b>\n${text}`, parse_mode: "HTML" }); }
   return "ok";
 }
 const CASH_NO = { already: "Бу сверка аввал ёзилган. Ўзгартириш иловада: «Қўлдаги пул».", error: "⚠️ Сақланмади. Қайта уриниб кўринг." };

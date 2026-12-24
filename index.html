@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v322"></script>
+<script src="backend.js?v323"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1141,7 +1141,7 @@ html.ow-on #app .ow .nc-summary:not(.nc-hero) .ow-btn[aria-pressed=false]{color:
 #app#app .rm{border-radius:12px;border:1.5px solid;padding:6px 2px;min-height:62px;display:grid;align-content:center;justify-items:center;gap:1px;text-align:center;min-width:0;box-shadow:none}
 #app#app .rm b{font-size:18px;line-height:1.1;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis}#app#app .rm small{font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;color:inherit}
 #app#app .rm.pd{background:#15803d;border-color:#15803d;color:#fff}#app#app .rm.ow{background:#b91c1c;border-color:#b91c1c;color:#fff}#app#app .rm.fx{background:#fef3c7;border-color:#d97706;color:#78350f}#app#app .rm.em{background:transparent;border-color:var(--line);border-style:dashed;color:var(--ink)}
-#app#app .ho-r.one .rm{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px}#app#app .ho-r.one .rm b{font-size:15px;white-space:nowrap}#app#app .ho-r.one .rm small{font-size:14px;flex:none}
+#app#app .rm small.nx{font-size:11px;font-weight:500;letter-spacing:-.02em;white-space:normal}@media(max-width:350px){#app#app .rm small.nx{font-size:10px;letter-spacing:-.04em}}#app#app .ho-r.one .rm small.nx{font-size:13px}#app#app .ho-r.one .rm{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px}#app#app .ho-r.one .rm b{font-size:15px;white-space:nowrap}#app#app .ho-r.one .rm small{font-size:14px;flex:none}
 #app .ho-f details.add:not([open]){display:none}
 #hosh .hps-p{max-height:82vh;overflow:auto}#hosh .hh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}#hosh .hh b{font-size:21px;min-width:0;overflow-wrap:anywhere}#hosh .hh button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:18px}
 #hosh .hl{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}#hosh .hl b{text-align:right;min-width:0;overflow-wrap:anywhere}#hosh .hl small{display:block;font-weight:400}
@@ -2549,9 +2549,9 @@ const HELP={
 const hpKey=el=>{if(el.closest('#nav')||el.matches('.grid .c[data-p]'))return 'nav:'+(el.dataset.p||'');if(el.dataset.sect)return 'sec:'+el.dataset.sect;if(el.matches('.pay-chip'))return 'chip:'+(el.dataset.payf||'');const l=el.matches('.hm-t')?el.querySelector('small'):el.matches('.hm-s')?el.querySelector('b'):el;return String(l&&l.textContent||'').replace(/[^\p{L}\s]/gu,'').replace(/\s+/g,' ').trim()};
 function hpDeco(){document.querySelectorAll('#app .hm-head .hm-t,#app .hm-rw .hm-t,#app .pay-head .hm-t,#app .hm-s,#app .hm-top3 button,#app .hm-qa button,#app .grid .c[data-p],#app .pay-chip[data-payf],#app .sec-bar button[data-sect],#app .cv-a,#app .bigrent').forEach(el=>{if(el.querySelector(':scope>.hp'))return;const k=hpKey(el);if(!HELP[k])return;const s=document.createElement('span');s.className='hp';s.dataset.hp=k;s.setAttribute('aria-hidden','true');el.classList.add('hp-on');el.appendChild(s)})}
 // v243: илова очилганда катта эслатма ойнаси. Фақат кўрсатади, ҳеч бир ҳисоб ўзгармайди.
-// 🏠 Квартиралар: тўлов кунига 2 кун қолган ёки кечиккан; 🚗 Ҳайдовчилар: 2 кунлик ва ундан кўп қарз; 📋 Ҳужжатлар: муддати ўтган.
+// 🏠 Квартиралар: тўлов кунига 3 кун қолган ёки кечиккан; 🚗 Ҳайдовчилар: 2 кунлик ва ундан кўп қарз; 📋 Ҳужжатлар: муддати ўтган.
 function remPopData(){
- const lim=day(2),A=list('contracts').filter(c=>!c.void&&active(c)).map(c=>({c,...state(c)})).filter(x=>x.debt>0||(x.next&&x.next<=lim))
+ const lim=day(APT_SOON),A=list('contracts').filter(c=>!c.void&&active(c)).map(c=>({c,...state(c)})).filter(x=>x.debt>0||(x.next&&x.next<=lim))
   .map(x=>({t:String(x.c.tenant||'—'),s:pname(x.c.property),a:usdT(x.debt>0?x.debt:x.left),w:x.debt>0?'кечикди '+x.days+' кун':x.next===today?'бугун тўлов куни':fdt(x.next)+' тўлов куни',red:x.debt>0}));
  const Dr=rchains(list('rentals')).filter(c=>c.open).map(c=>{const r=c.last,dd=rdaily(r),debt=c.R.reduce((a,x)=>a+rdebt(x),0);return{r,dd,debt}}).filter(x=>x.dd>0&&x.debt>=2*x.dd).sort((a,b)=>b.debt-a.debt)
   .map(({r,dd,debt})=>({t:String(D.drivers[r.driver]?.name||r.tenant||'—'),s:vname(r.vehicle),a:num(debt)+' сўм',w:Math.floor(debt/dd)+' кунлик қарз',red:true}));
@@ -2718,10 +2718,13 @@ function utilCard(pid){
  return card('💡 Коммунал тўловлар',H+(O.length?row('Шу ой',M.length+' та тўлов','<b class="r">'+num(sum(M))+' сўм</b>')+O.slice(0,12).map(o=>row(nm(o)+(pid?'':', '+esc(homeLbl(o.property))),esc([fdt(o.date),o.receipt?'чекдан':o.note].filter(Boolean).join(', ')),num(o.amount)+' сўм')).join(''):empty(H?'Тўлов ҳали йўқ. Чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.':'Ҳали йўқ. Квартирага лицевой счёт ёзинг, кейин чекни ботга ташланг: бот тўловни шу уйга ўзи ёзади.')))
 }
 // v322 (эга, 24.12): «Квартиралар» битта экранда. Уй битта карточка, хоналари ичида плитка; босилса пастдан ойна. Фақат кўриниш: ҳисоб state(), utilNow().
+// v323 (эга, 24.12): тўловга 3 кун қолганда хона сариқ бўлиб санайди, яшил хонада кейинги тўлов санаси. rp-remind APT_SOON билан бир хил.
+const APT_SOON=3;
 const hoCon=pid=>list('contracts').find(c=>c.property===pid&&active(c));
 const hoRoom=(p,one)=>{const c=hoCon(p.id),s=c&&state(c),st=p.status||'Бўш',
- [k,t]=c?s.debt>0?['ow','−'+usdT(s.debt).replace(' ','')]:s.next===today?['fx','бугун']:['pd','тўлади']:st==='Таъмирда'?['fx','таъмир']:st==='Вақтинча банд'?['fx','банд']:['em','бўш'];
- return `<button type="button" class="rm ${k}" data-ho="room|${esc(p.id)}" aria-label="${esc(p.name+', '+t)}"><b>${one?esc(c?c.tenant:'Ижарачи йўқ'):esc((String(p.name).match(/\d+$/)||[p.name])[0])}</b><small>${t}</small></button>`};
+ n=s?.next&&s.left>0?dleft(s.next):99,
+ [k,t]=c?s.debt>0?['ow','−'+usdT(s.debt).replace(' ','')]:n<=APT_SOON?['fx',n<1?'бугун':n===1?'эртага':n+' кун']:['pd','тўлади']:st==='Таъмирда'?['fx','таъмир']:st==='Вақтинча банд'?['fx','банд']:['em','бўш'];
+ const nx=k==='pd'&&s.next?mDay(s.next).slice(0,-5):'';return `<button type="button" class="rm ${k}" data-ho="room|${esc(p.id)}" aria-label="${esc(p.name+', '+t+(nx?', кейинги тўлов '+nx:''))}"><b>${one?esc(c?c.tenant:'Ижарачи йўқ'):esc((String(p.name).match(/\d+$/)||[p.name])[0])}</b><small>${t}</small>${nx?`<small class="nx">${nx}</small>`:''}</button>`};
 function hoPage(){
  const H=houses(),P=H.flat(),busy=P.filter(p=>hoCon(p.id)).length,S=list('contracts').map(state).filter(s=>s.debt>0),debt=S.reduce((n,s)=>n+cents(s.debt),0)/100;
  if(HOS&&HOS[0]!=='pay')queueMicrotask(hoDraw); // ёзилаётган форма ўчиб кетмасин
@@ -5324,12 +5327,12 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v322"></script>
-<script src="notif.js?v322"></script>
+<script src="report.js?v323"></script>
+<script src="notif.js?v323"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v322"></script>
-<script src="r/rp-react.js?v322"></script>
-<script src="cardbar.js?v322"></script>
+<script src="nav.js?v323"></script>
+<script src="r/rp-react.js?v323"></script>
+<script src="cardbar.js?v323"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

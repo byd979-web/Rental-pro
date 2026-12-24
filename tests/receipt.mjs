@@ -159,7 +159,13 @@ ok(s.length === 0 && T.rp_receipts.length === 1, 'Telegram хабарни қай
 // ---- 4) чек эмас, хато, эски
 reset(); s = await send('H', '5:00 1 . 4G RAJAB OYI 30 KUNLIK TAQVIMI 10-DEKABR 2026 - 8-YANVAR 2027 9202');
 ok(/тўлов чекига ўхшамайди/.test(toDrv(s)) && /Чек эмас/.test(toOwn(s).caption) && !btns(toOwn(s)).length && last().status === 'rejected', 'тақвим расми чек деб қабул қилинмади');
-s = await send('I', ''); ok(/ёзув ўқилмади/.test(toDrv(s)) && last().status === 'rejected', 'ёзувсиз расм: тиниқ скриншот сўралди');
+reset(); T.rp_allowed.push({ tg_id: '4000', role: 'user', shared: true, can_approve: true }); T.rp_config.push({ key: 'gps_alert_to', value: '4000' });
+{ const inv = (x) => x.filter((y) => String(y.chat_id) === '4000');
+  await new Promise((r) => setTimeout(r, 0));
+  let x = await send('H', '5:00 1 . 4G RAJAB OYI 30 KUNLIK TAQVIMI 10-DEKABR 2026 - 8-YANVAR 2027 9202'); ok(inv(x).length === 1 && /Чек эмас/.test(inv(x)[0].caption) && /Чек эмас/.test(toOwn(x).caption), 'v323: «чек эмас» огоҳлантириши Бекзодга ҳам боради');
+  x = await send('E', hamkor({ clock: '17:40' })); ok(!inv(x).length && btns(toOwn(x)).length > 0, 'тасдиқлаш тугмали чек фақат эгада'); await press('rc:ok:' + last().id);
+  x = await send('E2', hamkor({ clock: '21:05', id: 'beae7la9-ded5-4246-961d-6b' })); ok(inv(x).length === 1 && /ҚАЙТА ЮБОРИЛГАН/.test(inv(x)[0].caption), 'v323: қайта юборилган чек огоҳлантириши Бекзодга ҳам'); }
+reset(); s = await send('I', ''); ok(/ёзув ўқилмади/.test(toDrv(s)) && last().status === 'rejected', 'ёзувсиз расм: тиниқ скриншот сўралди');
 s = await send('J', 'ERR', 'ERR'); ok(/админ текширади/.test(toDrv(s)) && last().status === 'pending' && !btns(toOwn(s)).some((x) => x.startsWith('rc:ok')), 'ўқиш хизмати ишламаса, чек йўқолмайди: эгага боради');
 s = await send('K', click({ no: '5420031111' }).replace('Успешно', 'Ошибка').replace("To'landi", ''));
 ok(/ўтмагани/.test(toDrv(s)) && !btns(toOwn(s)).some((x) => x.startsWith('rc:ok')), 'ўтмаган тўлов: ҳайдовчига айтилади, «Қабул» йўқ');
