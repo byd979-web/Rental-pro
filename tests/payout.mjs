@@ -185,7 +185,7 @@ for (const [n, k, w] of [['Электроэнергия', 'kom', 'Коммуна
 const lpSrc = fs.readFileSync(path.join(root, 'supabase/functions/rp-hook/index.ts'), 'utf8').match(/function looksPay\([\s\S]*?\n\}/)[0].replace('(t: string): boolean', '(t)'), looksPay = eval('(' + lpSrc + ')');
 ok(looksPay(svc('Услуга', 'Штраф ГАИ')) && looksPay(svc('Услуга', 'Госуслуги my.gov.uz')) && looksPay(svc('Поставщик', 'STROY MARKET')) && !looksPay(unpaid) && !Object.values(docs).some(looksPay), 'rp-hook: хизмат чеки пул ботига ўтади, ҳужжат ва тўланмаган жарима ўтмайди');
 base([A]); s = await send('kp', slip()); ok(/айтилмаган/.test(txt(s)) && kb(s)[0] === 'rc:ok:' + last().id, 'сўзсиз сўралган пул: сабаби айтилмаган, савол берилмайди, ёзса бўлади');
-s = await press('rc:kd:' + last().id); ok(kb(s).length === 9 && kb(s).every((x) => Buffer.byteLength(x) <= 64), 'турини ўзгартириш рўйхати');
+s = await press('rc:kd:' + last().id); ok(kb(s).length === 15 && kb(s).every((x) => Buffer.byteLength(x) <= 64), 'турини ўзгартириш рўйхати');
 s = await press('rc:k-qur:' + last().id); ok(last().flags.kind === 'qur' && !pays().length && kb(s)[0] === 'rc:ok:' + last().id, 'тури ўзгарди, ҳали ёзилмади');
 // Инвестор гапи: карточкага жавоб
 const reply = (t, to, from = OWNER) => post({ message: { message_id: mid++, from: { id: +from }, chat: { id: +from, type: 'private' }, text: t, reply_to_message: { message_id: to } } });
@@ -291,4 +291,46 @@ rooms({ accSvet: '1234567890' }); doc('ops', 'e1', { kind: 'out', type: 'Ком�
 homes(); await send('p2p', slip()); ok(last().contract_id === 'payout:inv-a' && !kx().length, 'картага ўтказма: аввалгидек инвестор чеки');
 homes(); await send('cap', bill(), { cap: 'инвесторга перевод 1234567890' }); ok(kxl().length === 1, 'изоҳ халақит бермади');
 ok(looksPay(bill()) && looksPay(bill({ srv: 'Hududgaz', st: "Muvaffaqiyatli" })), 'rp-hook: коммунал чеки (PDF ҳам) пул ботига ўтади');
+// v323. Солиқ, чиқинди, иссиқлик ва ҳар хил тўлов иловалари (ҳаммаси ўйлаб топилган намуна)
+const CAD = '10:01:02:03:04:0005', yr = iso(0).slice(0, 4), dl = (d) => { const [y, m, x] = d.split('-'); return `${x}.${m}.${y}`; };
+const tHomes = () => { rooms({ accSvet: '1234567890', accNalog: CAD, accChiq: '778899001', accIssiq: '660011223' }); Object.assign(T.rp_docs.find((x) => x.id === 'd1').data, { accNalog: '10:01:02:03:04:0006' }); };
+const taxes = {
+  'Click, русча': `CLICK\nНалог на имущество физических лиц\nКадастровый номер: ${CAD}\nИНН: 301 234 567\nСумма: 412 000 сум\nУспешно оплачено\nНомер платежа: 3344556677\n${dl(iso(0))} 14:20:11`,
+  'Payme, лотинча': `Payme\nTo'lov cheki\nMol-mulk solig'i\nKadastr raqami: ${CAD}\nJShShIR: 31234567890123\nSumma: 412 000 so'm\nTo'landi\nChek raqami: 900000777\nSana: ${dl(iso(0))} 14:20`,
+  "Xazna": `Xazna\nYer solig'i\n${CAD.replace(/:/g, ' : ')}\n412 000,00 UZS\nMuvaffaqiyatli\nTranzaksiya: 55667788\n${dl(iso(0))} 14:20`,
+  'номи танилмаган илова': `ЯНГИ БАНК\nМол-мулк солиғи\nКадастр рақами\n${CAD}\nТўлов суммаси 412 000 сўм\nТўлов муваффақиятли бажарилди, тўланди\nКвитанция № 88990011\n${dl(iso(0))} 14:20`,
+};
+for (const [n, t] of Object.entries(taxes)) for (const file of ['', 'pdf']) {
+  tHomes(); s = await send('tx' + n + file, t, { file });
+  const k = kx()[0]?.data || {};
+  ok(kxl().length === 1 && k.property === 'a1' && k.util === 'nalog' && k.year === yr && k.amount === 412000 && k.date === iso(0) && k.type === 'Коммунал' && last().status === 'approved' && !pays().length && cashHold(await loadUser(OUID)) === 588000, `солиқ, ${n}${file ? ' (PDF)' : ''}: уйга бир марта, ${yr} йилга ёзилди, қўлдаги пулдан айрилди`);
+  ok(looksPay(t), `rp-hook: солиқ чеки (${n}) пул ботига ўтади`);
+  ok(!/31234567890123|301 ?234 ?567/.test(last().ocr + N(s) + JSON.stringify(k)), `${n}: шахсий солиқ рақами сақланмади`);
+}
+const tax = taxes['Click, русча'], no2 = (t, id, sum) => t.replace('3344556677', id).replace('412 000', sum);
+tHomes(); await send('t1', tax); s = await send('t2', no2(tax, '3344556699', '100 000')); ok(kxl().length === 1 && /аввал ҳам ёзилган/.test(N(s)) && /412 000/.test(N(s)), 'шу йил солиғи иккинчи марта келса: ўзи ёзмади, аввалгисини кўрсатди');
+s = await press(kb(s)[0]); s = await press(kb(s)[0]); ok(kxl().length === 2 && /солиғи: 512 000 сўм/.test(N(s)), 'бўлиб тўланса, тасдиқдан кейин ёзилди ва йиллик жами чиқди');
+tHomes(); doc('ops', 'm1x', { kind: 'out', type: 'Коммунал', util: 'nalog', amount: 300000, date: iso(20), property: 'a3' }); s = await send('t3', tax); if (iso(20).slice(0, 4) === yr) ok(!kx().length && /аввал ҳам ёзилган/.test(N(s)), 'иловада қўлда белгиланган солиқ (йили ёзилмаган, бошқа хонада) ҳам ҳисобга олинди');
+tHomes(); await send('t4', tax.replace('физических лиц', `физических лиц за ${+yr - 1} год`)); ok(kx()[0]?.data.year === String(+yr - 1), 'чекда қайси йил учун экани ёзилса, ўша йил');
+tHomes(); s = await send('t5', tax.replace(CAD, '10:09:09:09:09:0009')); ok(!kx().length && last().contract_id === 'apt:' && /Қайси уйники/.test(N(s)) && !/янги машина/i.test(N(s)), 'нотаниш кадастр: қайси уй деб сўради, машина ҳужжати деб эмас');
+tHomes(); await send('t6', tax.replace(CAD, '99:01:02:03:04:0005')); ok(!kx().length, 'кадастрнинг фақат охири мос келса: ўзи ёзмади');
+tHomes(); s = await send('pt', tax); ok(kb(s)[0] === 'rc:hp:' + last().id && !kx()[0].data.part, 'солиқ аввал тўлиқ деб ёзилади, «Бир қисми» тугмаси бор'); s = await press(kb(s)[0]); await press('rc:hp:' + last().id); ok(kxl().length === 1 && kx()[0].data.part === '1' && kx()[0].data.amount === 412000 && /бир қисми тўланди/.test(N(s)), '«Бир қисми»: part белгиси, сумма ўзгармади, икки марта босилса ҳам бир хил');
+s = await press('rc:hf:' + last().id); ok(!('part' in kx()[0].data) && kxl().length === 1, 'қайтадан «Тўлиқ» қилинди'); await press('rc:hu:' + last().id); await press('rc:hp:' + last().id); ok(!kxl().length && !kx().some((x) => x.data.part), 'бекор қилинган ёзувга белги қўйилмайди');
+tHomes(); s = await send('pt2', bill()); ok(!kb(s).some((x) => x.startsWith('rc:hp')), 'светда «Бир қисми» тугмаси йўқ');
+// Кадастр йўқ, лекин изоҳда уй номи бор
+const bare = tax.replace(`Кадастровый номер: ${CAD}\n`, '');
+for (const [cap, id] of [['Асака солиқ', 'a1'], ["asaka solig'i", 'a1'], ['Asakaga nalog', 'a1'], ['домрабад', 'd1'], ['Domrobod nalog', 'd1']]) { tHomes(); s = await send('c' + cap, bare, { cap }); ok(kxl().length === 1 && kx()[0].data.property === id && kx()[0].data.util === 'nalog' && /Изоҳдаги уй номи/.test(N(s)), `изоҳ «${cap}»: ўша уйга ёзилди`); }
+tHomes(); s = await send('c0', bare); ok(!kx().length && /изоҳга уй номини/.test(N(s)), 'изоҳ ҳам, кадастр ҳам йўқ: сўради');
+tHomes(); s = await send('c1', tax, { cap: 'Домрабад' }); ok(!kx().length && kb(s).filter((x) => /^rc:h[0-9a-f]{10}/.test(x)).length === 3 && /битта уйни кўрсатмаяпти/.test(N(s)), 'изоҳ ва кадастр бошқа-бошқа уй: сўради');
+tHomes(); s = await send('c2', bare, { cap: 'asakabank' }); ok(!kx().length, '«asakabank» уй номи деб олинмади');
+tHomes(); await send('c3', bill({ acc: '9999999999', d: `${yr}-03-08` }), { cap: '8 mart svet' }); ok(!kx().length, '«8 март» март ойида сана ҳам бўлиши мумкин: ўзи ёзмади');
+tHomes(); await send('c4', bill({ acc: '9999999999' }), { cap: '8 mart svet' }); { const m = +iso(0).slice(5, 7); ok(m >= 2 && m <= 4 ? !kx().length : kx()[0]?.data.property === 'm1', '«8 mart svet» изоҳи: 8 март уйига'); }
+// Қолган хизматлар ва электрон чек
+for (const [n, srv, acc, u] of [['чиқинди', 'Тоза ҳудуд', '778899001', 'chiq'], ['иссиқлик', "Issiqlik manbai", '660011223', 'issiq']]) { tHomes(); await send('u' + n, bill({ srv, acc })); ok(kxl().length === 1 && kx()[0].data.util === u && kx()[0].data.property === 'a1' && !kx()[0].data.year, n + ': ўз турида ёзилди'); }
+tHomes(); s = await send('e1', bill({ srv: 'Водоснабжение', acc: '9999999999', tail: 'Электронный чек\nСолиқ тўловчи: SINOV MCHJ\nofd.soliq.uz/check' })); ok(last().flags.util === 'suv', '«Электронный чек» ва «Солиқ тўловчи» ёзуви: сув чеки сув бўлиб қолди');
+s = await press('rc:kd:' + last().id); ok(kb(s).length === 15); s = await press('rc:u-nalog:' + last().id); ok(last().flags.util === 'nalog' && last().flags.year === yr && last().contract_id === 'apt:', 'тури тугма билан «Солиқ» қилинди'); s = await press('rc:u-gaz:' + last().id); await press(kb(s)[0]); ok(kxl().length === 1 && kx()[0].data.util === 'gaz' && !kx()[0].data.year, 'тури «Газ» қилиниб, танланган уйга ёзилди');
+tHomes(); await send('v1', slip()); s = await press('rc:kd:' + last().id); s = await press('rc:u-suv:' + last().id); ok(last().contract_id === 'apt:' && last().flags.util === 'suv' && last().flags.kind === 'kom' && /Қайси уйники/.test(N(s)), 'инвестор чеки «Сув»га ўзгартирилса, уй сўралди');
+// Уйники бўлмаган солиқ аввалгидек
+for (const [n, x] of [['даромад солиғи', 'Даромад солиғи'], ['транспорт', 'Транспортный налог'], ['ҚҚС', 'Налог НДС']]) { tHomes(); s = await send('z' + n, svc('Услуга', x)); ok(!kx().length && !String(last().contract_id).startsWith('apt:'), n + ': уй солиғи деб олинмади'); }
+{ const p = parseReceipt(tax); ok(p.amount === 412000 && p.time === '14:20' && p.txn === '3344556677', 'кадастр ва СТИР сумма, вақт ёки тўлов рақами деб олинмади: ' + JSON.stringify(p)); }
 console.log(fails ? `\n${fails} та хато` : '\n✅ Инвестор чеки: ҳаммаси жойида'); process.exit(fails ? 1 : 0);
