@@ -1342,11 +1342,13 @@ function spentTwin(u: Awaited<ReturnType<typeof loadUser>>, r: Doc): string {
   return "";
 }
 // Чек машинамизнинг жаримаси учунми: шу суммага мос (100%, 70%, 50%) тўланмаган жарималар. Ҳайдовчиси тасдиқланмагани кирмайди.
+// Расмдан «тўланган» деб ўқилган, лекин ким тўлагани белгиланмаган жарима ҳам очиқ: тўлов чеки келса, ўшанга ёзилади.
+const fineOpen = (f: Doc) => !f.paid || (!!f.paidSeen && !f.payer);
 function fineHits(u: Awaited<ReturnType<typeof loadUser>>, r: Doc): Doc[] {
   // Жарима чекида комиссия бўлиши мумкин. Чекда «жарима» сўзи ўқилмаган бўлса ҳам (картага ўтказма эмас), суммаси айнан мос келса сўралади.
   const jar = r.flags?.kind === "jar"; if (!jar && r.flags?.kind !== "bsh" && r.flags?.kind !== "dav") return [];
   const a = Number(r.amount), d = r.paid_date || tashkentToday();
-  return u.all.filter((x) => x.coll === "fines" && !x.data?.void && !x.data?.paid && !x.data?.needsCheck && x.data?.date <= d && [100, 70, 50].some((k) => { const s = Math.round(+x.data.amount * k / 100); return s === a || (jar && feeOf(a, s)); })).map((x) => ({ ...x.data, id: x.id })).slice(0, 4);
+  return u.all.filter((x) => x.coll === "fines" && !x.data?.void && fineOpen(x.data) && !x.data?.needsCheck && x.data?.date <= d && [100, 70, 50].some((k) => { const s = Math.round(+x.data.amount * k / 100); return s === a || (jar && feeOf(a, s)); })).map((x) => ({ ...x.data, id: x.id })).slice(0, 4);
 }
 const jarWhy = (r: Doc) => r.flags?.kind === "jar" ? "⚠️ Бу жарима чеки, лекин иловада унга мос тўланмаган жарима йўқ. Машинамизники бўлса, инвесторга ёзманг: аввал жарима қарорининг расмини ботга юборинг, кейин чекни яна кўрамиз." : "";
 const finePlate = (u: Awaited<ReturnType<typeof loadUser>>, f: Doc) => String(u.vehicles.find((v: Doc) => v.id === f.vehicle)?.plate || "машина");
@@ -1373,13 +1375,13 @@ async function payFine(r: Doc, u: Awaited<ReturnType<typeof loadUser>>, fid: str
   const oid = `finex_${fid}_${n}`, old = op(oid);
   // Шу чиқим аввал қўлда ёзилган бўлса (иловадаги fineExp билан бир хил шарт), иккинчи марта ёзилмайди
   const had = !old && u.ops.some((o: Doc) => o.kind === "out" && !o.fine && o.vehicle === f.vehicle && +o.amount === a && Math.abs(Date.parse(o.date) - Date.parse(d)) <= 3 * 864e5 && /жарима|штраф|jarima/i.test(`${o.type || ""} ${o.note || ""}`));
-  if (f.paid && !(f.payer === "owner" && (old?.receipt === r.id || f.payReceipt === r.id))) return "paid";
+  if (!fineOpen(f) && !(f.payer === "owner" && (old?.receipt === r.id || f.payReceipt === r.id))) return "paid";
   if (old && old.receipt !== r.id) return "paid";
-  if (!old && !had && !f.paid) {
+  if (!old && !had && fineOpen(f)) {
     const ins = await admin.from("rp_docs").insert({ user_id: r.user_id, coll: "ops", id: oid, data: { kind: "out", type: "Жарима", capex: false, vehicle: f.vehicle, fine: fid, amount: a, date: d, ...(r.paid_time ? { time: String(r.paid_time).slice(0, 5) } : {}), method: "Банк картаси", note: `Жарима тўланди: ${fineWho(u, f) || "—"}, ${dmy(f.date)} (бот)${r.txn ? " №" + r.txn : ""}`, usdRate: 0, ts: Date.now(), by: actor, receipt: r.id } });
     if (ins.error) { if (/23505|duplicate/i.test(`${ins.error.code || ""} ${ins.error.message || ""}`)) return "paid"; throw new Error(ins.error.message); }
   }
-  if (!f.paid) must(await admin.from("rp_docs").update({ data: { ...f, paid: true, payer: "owner", payBy: actor, paidDate: d, paidAmount: a, paidPct: base ? Math.round(a / base * 100) : 100, payOp: had ? "" : oid, payReceipt: r.id } }).eq("user_id", r.user_id).eq("coll", "fines").eq("id", fid));
+  if (fineOpen(f)) must(await admin.from("rp_docs").update({ data: { ...f, paid: true, payer: "owner", payBy: actor, paidDate: d, paidAmount: a, paidPct: base ? Math.round(a / base * 100) : 100, payOp: had ? "" : oid, payReceipt: r.id } }).eq("user_id", r.user_id).eq("coll", "fines").eq("id", fid));
   must(await admin.from("rp_receipts").update({ status: "approved", decided_at: new Date().toISOString(), contract_id: "fine:" + fid, flags: { ...r.flags, fine: fid, by: actor } }).eq("id", r.id).in("status", ["pending", "error"]).select("id"));
   return "ok";
 }
