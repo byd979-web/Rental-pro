@@ -580,15 +580,83 @@ function fineSure(f: NonNullable<ReturnType<typeof parseFine>>, T: string): bool
 function rentersOn(rentals: Doc[], vehicle: string, date: string): Doc[] {
   return rentals.filter((r) => !r.void && r.vehicle === vehicle && r.from <= date && String(r.end || (r.daily ? "9" : r.to || "9")) >= date);
 }
+// v317 (эга, 24.12): «Qaror to'langan» расми келса, иловадаги жарима ҳам тўланган бўлади. Расмда ким тўлагани йўқ, шунинг учун битта босишда сўралади.
+// Ёзувлари иловадаги «Ҳайдовчи тўлади» ва «Мен тўладим» (fineWrite) билан бир хил. Тўланган кун расмда йўқ: «Мен тўладим» фақат 50% муддатида
+// (сумма аниқ бўлганда) ботда чиқади, акс ҳолда суммани одам иловада ёзади.
+const FP_ASK = "\n\n<b>Жаримани ким тўлади?</b>";
+function finePaidKb(f: Doc, T: string) {
+  const id = String(f.id), c = fineCalc(f.date, f.amount, T);
+  if (f.payer || f.needsCheck || !f.driverName || id.length > 55) return null;
+  return { inline_keyboard: [[{ text: "👤 Ҳайдовчи тўлади", callback_data: "fp:d:" + id }], ...(c.pct === 50 ? [[{ text: `💳 Мен тўладим · ${money(c.pay)} сўм`, callback_data: "fp:o:" + id }]] : [])] };
+}
+// База бир сўровга 1000 тагача ёзув беради, пул ёзувлари саҳифалаб ўқилади. Хато чиқса, ҳеч нарса ёзилмайди.
+async function moneyDocs(uid: string) {
+  const all: { coll: string; id: string; data: Doc }[] = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["ops", "payouts", "fines"]).order("coll").order("id").range(i, i + 999);
+    if (error) throw new Error(error.message);
+    all.push(...(data || []) as typeof all);
+    if ((data || []).length < 1000) return all;
+  }
+}
+async function finePayer(cq: Doc) {
+  const [, act, ...rest] = String(cq.data).split(":"), id = rest.join(":"), from = String(cq.from?.id || ""), chat = cq.message?.chat?.id;
+  const ans = (text: string, show_alert = false) => tg("answerCallbackQuery", { callback_query_id: cq.id, text, show_alert });
+  const { data: al } = await admin.from("rp_allowed").select("role,can_approve").eq("tg_id", from).maybeSingle();
+  if (!al || !(al.role === "owner" || al.can_approve)) return ans("Фақат тасдиқлаш ҳуқуқи борлар", true);
+  const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
+  const uid = await uidOf(String(own?.tg_id || from));
+  if (!uid) return ans("Аввал иловани очинг", true);
+  const done = (text: string) => tg("editMessageText", { chat_id: chat, message_id: cq.message?.message_id, text, parse_mode: "HTML" });
+  try {
+    const all = await moneyDocs(uid), T = today(), f = all.find((x) => x.coll === "fines" && x.id === id)?.data;
+    if (!f || f.void) return ans("Жарима иловада топилмади", true);
+    if (f.payer) return ans(f.payer === "owner" ? "Аввал белгиланган: «Мен тўладим». Ўзгартириш иловада, «Хато» тугмаси билан." : "Аввал белгиланган: «Ҳайдовчи тўлади». Ўзгартириш иловада, «Хато» тугмаси билан.", true);
+    if (f.needsCheck || !f.driverName) return ans("Аввал иловада, «Жарималар»да ҳайдовчини танланг.", true);
+    const d = f.paid && f.paidDate ? f.paidDate : T, c = fineCalc(f.date, f.amount, d), mine = all.filter((x) => x.coll === "ops" && x.data.kind === "out" && !x.data.void && x.id.startsWith("finex_" + id + "_"));
+    let payOp = "";
+    if (act === "o") {
+      if (c.pct !== 50) return ans("Қанча тўланганини иловада, «Жарималар»да ёзинг.", true);
+      const near = (x: string) => !!x && Math.abs(Date.parse(x) - Date.parse(d)) <= 45 * 864e5;
+      const twin = !mine.length && all.find((x) => !x.data.void && +x.data.amount === c.pay && near(x.data.date) && (x.coll === "payouts" || (x.coll === "ops" && x.data.kind === "out" && !x.data.fine && (x.data.vehicle === f.vehicle || /жарима|штраф|jarima/i.test(`${x.data.type || ""} ${x.data.note || ""}`)))));
+      if (twin) return ans(`Шу сумма ${dmy(twin.data.date)} да ${twin.coll === "payouts" ? "инвесторга берилган" : "харажат"} деб ёзилган. Икки марта ёзилмаслиги учун иловада, «Жарималар»да белгиланг.`, true);
+      let n = 0; while (all.find((x) => x.coll === "ops" && x.id === `finex_${id}_${n}`)?.data.void) n++;
+      payOp = mine[0]?.id || `finex_${id}_${n}`;
+      if (!mine.length) {
+        const ins = await admin.from("rp_docs").insert({ user_id: uid, coll: "ops", id: payOp, data: { kind: "out", type: "Жарима", capex: false, vehicle: f.vehicle, fine: id, amount: c.pay, date: d, method: "Банк картаси", note: `Жарима тўланди: ${f.driverName}, ${dmy(f.date)} (бот)`, usdRate: 0, ts: Date.now(), by: from } });
+        if (ins.error && !/23505|duplicate/i.test(`${ins.error.code || ""} ${ins.error.message || ""}`)) throw new Error(ins.error.message);
+      }
+    } else if (mine.length) return ans("Бу жарима учун харажат ёзилган. Иловада, «Жарималар»да белгиланг.", true);
+    const paid = act === "o" && mine.length ? Math.round(+mine[0].data.amount) : c.pay;
+    const up = await admin.from("rp_docs").update({ data: { ...f, paid: true, payer: act === "o" ? "owner" : "driver", payBy: from, paidDate: d, paidAmount: paid, paidPct: paid === c.pay ? c.pct : Math.round(paid / c.base * 100), payOp, ...(f.paid ? { wasPaid: true } : {}) } }).eq("user_id", uid).eq("coll", "fines").eq("id", id);
+    if (up.error) throw new Error(up.error.message);
+    await ans("Ёзилди");
+    const head = `✅ <b>Жарима тўланган</b>\nСана: ${dmy(f.date)}, тўлиқ сумма ${money(c.base)} сўм\nҲайдовчи: <b>${esc(f.driverName)}</b>\n\n`;
+    return done(head + (act === "o" ? `Ижара пулидан <b>${money(paid)} сўм</b> айрилди ва ҳайдовчига шу сумма қарз ёзилди.` : "Ҳайдовчи ўзи тўлаган: унга қарз ҳам, харажат ҳам ёзилмади.") + "\nХато бўлса, иловада шу жариманинг «Хато» тугмасини босинг.");
+  } catch (e) { console.error("fine payer", e); return ans("⚠️ Охиригача сақланмади. Шу тугмани яна босинг, икки марта ёзилмайди.", true); }
+}
 async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>, near?: { read: string; miss: number }) {
-  const say = async (text: string) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML" });
+  const say = async (text: string, kb: Doc | null = null) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
   const live = await userDocs(uid, ["vehicles", "rentals", "fines"]);
   const T = today();
   const date = f.date && f.date <= T ? f.date : T;
   const v = live("vehicles").find((x) => normPlate(x.plate) === normPlate(f.plate));
   const head = `🚨 <b>Штраф</b> · ${esc(f.plate)}\nСумма: <b>${money(f.amount)} сўм</b>${f.shown ? " (чекда 50%: " + money(f.shown) + " сўм)" : ""}\nСана: ${dmy(date)}${f.paid ? "\nҲолати: тўланган" : ""}${f.ref ? "\nРақам: <code>" + esc(f.ref) + "</code>" : ""}`;
   if (!v) return say(head + "\n\n⚠️ Бу давлат рақами автоларингиз рўйхатида йўқ, шунинг учун иловага ёзилмади.");
-  const dup = live("fines").find((r) => (f.ref && r.ref === f.ref) || (r.vehicle === v.id && r.date === date && +r.amount === f.amount));
+  const dup = live("fines").find((r) => f.ref && (r.ref === f.ref || r.id === "f_" + f.ref)) || live("fines").find((r) => (r.vehicle === v.id && r.date === date && +r.amount === f.amount));
+  // Шу машина, сана ва сумма, лекин қарор рақами бошқа: иккита алоҳида жарима бўлиши мумкин, ўзи ёпмайди
+  const otherRef = !!dup && !!f.ref && !!dup.ref && dup.ref !== f.ref;
+  if (dup && f.paid && otherRef && !dup.paid) return say(head + `\n\n⚠️ <b>Иловада худди шундай жарима бор, лекин қарор рақами бошқа:</b> <code>${esc(dup.ref)}</code>. Тўланган деб белгиланмади.\nЎша жарима бўлса, иловада «Жарималар»да белгиланг.`);
+  if (dup && f.paid) {
+    const { id: did, ...dd } = dup, was = !!dup.paid, now: Doc = { ...dd, paid: true, paidDate: dd.paidDate || T, ...(f.ref && !dd.ref ? { ref: f.ref } : {}) };
+    if (!was) {
+      const { error } = await admin.from("rp_docs").update({ data: { ...now, paidSeen: T } }).eq("user_id", uid).eq("coll", "fines").eq("id", did);
+      if (error) { console.error("fine paid", error); return say(head + "\n\n⚠️ Тўлангани сақланмади. Расмни яна бир марта юборинг."); }
+    }
+    const kb = finePaidKb({ ...now, id: did }, now.paidDate);
+    const st = was ? "✅ <b>Бу жарима иловада аввалдан тўланган деб турибди.</b>" : "✅ <b>Тўланган деб ўқилди, иловада жарима ёпилди.</b>\nТўланган куни расмда йўқ, бугунги сана қўйилди.";
+    return say(head + "\n\n" + st + (dup.driverName && !dup.needsCheck ? `\nҲайдовчи: <b>${esc(dup.driverName)}</b>` : "") + (dup.payer ? (dup.payer === "owner" ? "\nКим тўлаган: биз" : "\nКим тўлаган: ҳайдовчи") : kb ? FP_ASK : "\nКим тўлаганини иловада, «Жарималар»да белгиланг."), kb);
+  }
   if (dup) return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
   const rs = rentersOn(live("rentals"), v.id, date);
   const names = [...new Set(rs.map((r) => String(r.tenant || "").trim()).filter(Boolean))];
@@ -597,10 +665,11 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
   // рақамда 2 та белги фарқ қилса, машина тахмин: эгаси тасдиқлайди
   const needsCheck = !driverName || (near?.miss || 0) > 1;
   const id = "f_" + (f.ref || crypto.randomUUID().slice(0, 8));
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), created: T, ref: f.ref, src: "bot" } });
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), ...(f.paid ? { paidSeen: T } : {}), created: T, ref: f.ref, src: "bot" } });
+  const paidKb = f.paid ? finePaidKb({ id, date, amount: f.amount, driverName, needsCheck }, T) : null;
   const nearMsg = near ? `\n🔎 Расмда рақам «${esc(near.read)}» деб ўқилди, рўйхатингиздаги энг ўхшаш машина олинди.${near.miss > 1 ? " Иловада Авто → Штрафлар бўлимида тасдиқланг." : ""}` : "";
   const who = driverName ? `Ҳайдовчи: <b>${esc(driverName)}</b>` : `Ҳайдовчи: ⚠️ <b>аниқ эмас</b> (${names.length > 1 ? "шу санада " + names.length + " та ижара бор: " + names.map(esc).join(", ") : "шу санада ижара йўқ"}).\nИловада Авто → Штрафлар бўлимида «⚠️ Текшириш керак» белгиси бор, ҳайдовчини ўзингиз танланг.`;
-  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}${nearMsg}\n${who}${f.paid ? "" : "\n\n" + fineLine(date, f.amount, T)}`);
+  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}${nearMsg}\n${who}${f.paid ? (paidKb ? FP_ASK : "") : "\n\n" + fineLine(date, f.amount, T)}`, paidKb);
 }
 const vidFor = (plate: string) => "v_" + normPlate(plate).toLowerCase();
 // Техпаспорт олд томонидан олинган майдонлар
@@ -853,6 +922,7 @@ async function handle(req: Request): Promise<Response> {
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
     await qWho(upd.message?.from || upd.callback_query?.from);
+    if (/^fp:[do]:/.test(String(upd.callback_query?.data || ""))) { await finePayer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
     if (await qGate(m)) return new Response("ok");
     { const st = SENDER.getStore(); if (st && m?.from?.id) st.from = String(m.from.id); }
