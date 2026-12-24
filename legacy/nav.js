@@ -4,7 +4,7 @@
   const tgw = window.Telegram && Telegram.WebApp, BB = tgw && tgw.BackButton;
   const ovOpen = () => {
     const a = document.getElementById("rcp"), b = document.getElementById("repov");
-    return !!(a && a.classList.contains("on") || b && !b.hidden || document.getElementById("camov"));
+    return !!(a && a.classList.contains("on") || b && !b.hidden || document.getElementById("camov") || window.csOpened && csOpened());
   };
   const ovClose = () => {
     const a = document.getElementById("rcp"), b = document.getElementById("repov"), c = document.getElementById("camov");
@@ -21,7 +21,11 @@
       }
       return;
     }
-    if (a && a.classList.contains("on")) a.classList.remove("on");
+    if (a && a.classList.contains("on")) {
+      a.classList.remove("on");
+      return;
+    }
+    if (window.csOpened && csOpened()) csClose();
   };
   const sync = () => {
     if (!BB) return;
