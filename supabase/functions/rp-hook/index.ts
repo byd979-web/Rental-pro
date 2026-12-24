@@ -811,6 +811,10 @@ function parseAll(t: string) {
 
 // Тўлов чеки (PDF, файл ёки расм): ҳужжат деб сақланмайди, пул ботига ўтади. У ерда тўлиқ текширилади (isPayDoc).
 function looksPay(t: string): boolean {
+  // v314: тўланган хизмат чеки (давлат хизмати, жарима тўлови, қурилиш): пул ботига ўтади. Ҳали тўланмаган жарима экрани чек эмас.
+  if (/штраф|жарима|jarima|госуслуг|госпошлин|my\.?gov|davlat\s+(?:xizmat|boji)|давлат\s+(?:хизмат|божи)|налог|soliq|солиқ|бюджет|byudjet|munis|қурилиш|qurilish|строй|stroy|строител|цемент|sement|коммунал|kommunal/i.test(t)
+    && /\d[\d\s.,]*\s?(сум|сўм|so['’‘ʻ`]?m|uzs)/i.test(t) && /успешн|muvaffaqiyat|муваффақ|выполнен|(?<!не )(?<!не)оплачен|тўланди|to['’‘ʻ`]?landi/i.test(t) && /квитанц|kvitan|чек|chek|оплат|плат[её]ж|тўлов|to['’‘ʻ`]?lov/i.test(t)
+    && !/<<<|паспорт|pasport|passport|гувоҳнома|guvohnoma|полис|polis|to['’‘ʻ`]?lanmagan|тўланмаган|не ?оплачен|сформировано постановление|скидка\s*50|50\s?%\s*(?:chegirma|чегирма)/i.test(t)) return true;
   if (/<<<|паспорт|pasport|passport|гувоҳнома|guvohnoma|полис|polis|постановлени|jarima|жарима/i.test(t)) return false;
   return /\d[\d\s.,]*\s?(сум|сўм|so['’‘ʻ`]?m|uzs)/i.test(t) && /успешн|muvaffaqiyat|выполнен|оплачен|исполнен|тўланди|to['’‘ʻ`]?landi|o['’‘ʻ`]?tkazildi/i.test(t)
     && /перевод|perevod|плат[её]ж|тўлов|to['’‘ʻ`]?lov|o['’‘ʻ`]?tkazma|квитанц|транзакц|tranzaksiya|получател|qabul qiluvchi/i.test(t);
