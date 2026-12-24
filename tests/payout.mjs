@@ -201,7 +201,19 @@ base([A]); doc('ops', 'e1', { kind: 'out', type: 'Уста / таъмир', amou
 s = await press('rc:ok:' + last().id); ok(!pays().length && /харажатга аввал ёзилган/.test(txt(s)) && kb(s).join() === ['rc:fo:' + last().id, 'rc:no:' + last().id].join(), 'худди шу сумма харажатда бор: ёзишдан олдин огоҳлантирди');
 await press('rc:fo:' + last().id); ok(pays().length === 1, 'бошқа тўлов деб тасдиқланса ёзилади');
 base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 680000, date: iso(3), paid: false }); await send('dup2', svc('Услуга', 'Штраф ГАИ'));
-s = await press('rc:ok:' + last().id); ok(!pays().length && /Мен тўладим/.test(txt(s)) && /01X000XX/.test(txt(s)), 'машинамиз жаримасига мос чек: ҳайдовчи қарзи инвесторга ўтиб кетмади');
+ok(kb(sent).filter((x) => /^rc:q/.test(x)).length === 1 && /01X000XX/.test(txt(sent)) && /Sinov Haydovchi/.test(txt(sent)), 'машинамиз жаримасига мос чек: ҳайдовчининг қарзига ёзиш тугмаси чиқди');
+s = await press('rc:ok:' + last().id); ok(!pays().length && kb(s).some((x) => /^rc:q/.test(x)), 'эски тугма босилса ҳам инвесторга ўтиб кетмади');
+const D1 = (c, i) => T.rp_docs.find((x) => x.coll === c && x.id === i)?.data, qb = kb(s).find((x) => /^rc:q/.test(x)), fx = () => T.rp_docs.filter((x) => x.coll === 'ops' && x.data.fine === 'f1');
+s = await press(qb); ok(!pays().length && fx().length === 1 && fx()[0].id === 'finex_f1_0' && fx()[0].data.kind === 'out' && fx()[0].data.amount === 340000 && D1('fines', 'f1').payer === 'owner' && D1('fines', 'f1').paidAmount === 340000 && D1('fines', 'f1').paidPct === 50 && D1('fines', 'f1').payOp === 'finex_f1_0' && last().status === 'approved', 'бир босишда: харажат бир марта, жарима ёпилди, ҳайдовчига 340 000 қарз, инвесторга ёзилмади');
+ok(/Sinov Haydovchiга шу сумма қарз ёзилди/.test(txt(s)), 'жавобида қарз кимга ёзилгани кўринди');
+await press(qb); ok(fx().length === 1 && !pays().length, 'қайта босилса иккинчи марта ёзилмади');
+base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 680000, date: iso(3), paid: false }); await send('dup3', svc('Услуга', 'Штраф ГАИ'));
+await press('rc:fo:' + last().id); ok(pays().length === 1 && !D1('fines', 'f1').paid && !fx().length, 'инвесторнинг ўз жаримаси: инвесторга ёзилди, ҳайдовчининг жаримасига тегилмади');
+base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 680000, date: iso(3), paid: false }); await send('dup4', svc('Услуга', 'Штраф ГАИ'));
+s = kb(sent).find((x) => /^rc:q/.test(x)); recFail = 1; await press(s); recFail = 0; await press(s); ok(fx().length === 1 && last().status === 'approved' && D1('fines', 'f1').paid, 'ўртада узилса: қайта босганда якунланди, харажат битта');
+base([A]); doc('vehicles', 'v1', { plate: '01X000XX', name: 'Test' }); doc('fines', 'f1', { vehicle: 'v1', driverName: 'Sinov Haydovchi', amount: 680000, date: iso(3), paid: false }); doc('ops', 'eh', { kind: 'out', type: 'Бошқа', note: 'Жарима тўланди', vehicle: 'v1', amount: 340000, date: iso(1) }); await send('dup6', svc('Услуга', 'Штраф ГАИ'));
+await press(kb(sent).find((x) => /^rc:q/.test(x))); ok(D1('fines', 'f1').payer === 'owner' && !fx().length && T.rp_docs.filter((x) => x.coll === 'ops' && x.data.kind === 'out').length === 1, 'шу чиқим аввал қўлда ёзилган бўлса, харажат такрор ёзилмади, қарз ёзилди');
+base([A]); doc('fines', 'f2', { vehicle: 'v1', amount: 680000, date: iso(3), paid: false, needsCheck: true }); await send('dup5', svc('Услуга', 'Штраф ГАИ')); ok(!kb(sent).some((x) => /^rc:q/.test(x)), 'ҳайдовчиси тасдиқланмаган жарима таклиф қилинмади');
 // Қўлдаги пул
 base([A]); await send('h1', slip()); s = await press('rc:ok:' + last().id); ok(/ҳали киритилмаган/.test(txt(s)), 'пул санаб ёзилмаган: тахминий рақам кўрсатилмади');
 base([A]); doc('settings', 'cash-1', { amount: 9000000, date: iso(5), time: '10:00', ts: 1 }); doc('settings', 'cash-2', { amount: 5000000, date: iso(3), time: '10:00', ts: 2 });
