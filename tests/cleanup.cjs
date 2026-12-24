@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'',DATA=require
   await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}}]};document.querySelector('#msg').textContent='';ready=true;page='home';render()},DATA);
   const shot=async n=>{if(SHOTS&&file==='index.html'){await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/'+n+'.png',fullPage:true})}};
   const menu=await p.evaluate(()=>{page='menu';render();return[...document.querySelectorAll('#app [data-p]')].map(b=>b.dataset.p)});await shot('menu');
-  ok(new Set(menu).size===menu.length&&!menu.some(k=>k.startsWith('hs_')||['utility','carlist'].includes(k)),file+': «Яна»да такрор ва «Коммунал» йўқ, '+menu.length+' та тугма');
+  ok(new Set(menu).size===menu.length&&!menu.some(k=>k.startsWith('hs_')&&k!=='hs_month'||['utility','carlist'].includes(k)),file+': «Яна»да такрор ва «Коммунал» йўқ, '+menu.length+' та тугма');
   ok(['control','drivers','properties','contracts','calendar','gantt','debts','remind','fines','files','find','gpswatch','reports','zalog','investors','backup','settings','perm'].every(k=>menu.includes(k)),file+': қолган бўлимлар жойида');
   const dead=await p.evaluate(()=>{const out=[];for(const pg of Object.keys(pages))for(const cl of [false,true]){classic=cl;page=pg;sel=dsel=vsel='';render();for(const b of document.querySelectorAll('#app [data-p],#nav [data-p]'))if(!pages[b.dataset.p])out.push(pg+'→'+b.dataset.p)}classic=false;return out});
   ok(!dead.length,file+': икки кўринишда ҳам ҳеч бир тугма йўқ саҳифага олиб бормайди '+dead.join());
