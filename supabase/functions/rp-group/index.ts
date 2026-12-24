@@ -506,16 +506,55 @@ async function drain(): Promise<void> {
         const x = parse(q.value), g = parse(await cfg("grp"));
         if (!x || !g || String(g.chat) !== String(x.m.chat.id)) { await drop(q.key); continue; }
         const tries = (+x.tries || 0) + 1; await put(q.key, { ...x, tries }); // сервер ўртада тўхтаб қолса ҳам уриниш саналган бўлади
-        try { if (tries > 3) throw new Error("tries"); await (FILE(x.m) ? file(x.m, g) : saveNote(x.m, g)); did = true; } catch (e) {
+        let res = "bad"; try { if (tries > 3) throw new Error("tries"); res = await (FILE(x.m) ? file(x.m, g) : saveNote(x.m, g)); did = true; } catch (e) {
           console.error("rp-group file", e);
           if (tries < 3) continue;
           await tg("sendMessage", { chat_id: anon(x.m) ? g.owner : x.m.from.id, ...HTML, text: "⚠️ Гуруҳга ташланган хабар сақланмади, қайта ташланг." });
         }
+        await tally(x.m, g, res);
         await drop(q.key);
       }
     } finally { await admin.from("rp_config").delete().eq("key", "grp:flock").eq("value", L); }
   }
+  // Кўп хабар ташланган: қолганини кутмасдан янги айланиш давом эттиради (битта айланиш вақти чекланган)
+  if (await next()) { const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/rp-group`, { method: "POST", headers: { "content-type": "application/json", "x-cron-secret": await cfg("cron_secret") }, body: '{"drain":true}' }); await r.body?.cancel(); return; }
   if (did) await sync(true);
+}
+// Бирданига ташланган хабарлар ҳисоби: навбат тугагач ташлаган одамга битта қатор боради. new файл, dup аввал бор эди, note изоҳ, ask сўралади, bot ботнинг ўзига ташлаш керак, bad сақланмади
+type Res = "new" | "dup" | "note" | "ask" | "bot" | "bad";
+async function tally(m: Doc, g: Doc, res: string): Promise<void> {
+  const to = String(anon(m) ? g.owner : m.from.id), key = "grs:" + to, x = parse(await cfg(key)) || { n: {}, k: {} }, k = boxOf(m, g) || "unk";
+  x.n[res] = (x.n[res] || 0) + 1; x.k[k] = (x.k[k] || 0) + 1; x.at = Date.now(); await put(key, x);
+}
+async function report(g: Doc): Promise<void> {
+  const S = (await many("grs:")).filter((x) => Date.now() - (+x.at || 0) > 45000); if (!S.length) return;
+  if (must(await admin.from("rp_config").select("key").like("key", "grf:%").limit(1)).data?.length) return; // навбат тугамаган
+  for (const x of S) {
+    await drop(x.key);
+    const n = x.n as Record<string, number>, all = Object.values(n).reduce((a, b) => a + b, 0); if (all < 2) continue; // битта файлда хабар керак эмас
+    const T: [string, string][] = [["new", "📎 Янги файл сақланди"], ["note", "💬 Изоҳ ва овозли хабар сақланди"], ["dup", "♻️ Аввал сақланган, такрор ёзилмади"], ["ask", "❓ «Аниқланмаган»да сўрайман"], ["bot", "🧾 Сақланмади, ботнинг ўзига ташланг"], ["bad", "⚠️ Сақланмади, қайта ташланг"]];
+    const names = Object.keys(x.k).map((k) => k === "unk" ? "Мавзусиз" : g.topics[k]?.name || "").filter(Boolean).slice(0, 5).join(", ");
+    await tg("sendMessage", { chat_id: x.key.slice(4), ...HTML, text: `${n.bad || n.bot ? "⚠️" : "✅"} <b>${esc(names)}</b>: ${all} та хабар келди\n${T.filter(([k]) => n[k]).map(([k, t]) => `${t}: <b>${n[k]}</b>`).join("\n")}` });
+  }
+}
+// {recover:{key, from, to}}: мавзуда туриб қолган хабарларни қайта ўқийди. Бот эски хабарни ўқий олмайди, лекин эганинг чатига узатса, ичи кўринади: нусхаси дарров ўчирилади.
+// apply бўлмаса фақат рўйхат қайтади. Навбатга ёзилгач, оддий йўл билан сақланади (такрори ёзилмайди, изоҳи қўшилади).
+async function recover(b: Doc): Promise<Doc> {
+  const g = parse(await cfg("grp")), s = g?.topics[b.key], out: Doc[] = []; if (!g?.owner || !s || !/^[ch]:/.test(b.key)) return { error: "key" };
+  const own = new Set<number>([...Object.values(g.topics as Record<string, Doc>).map((t) => +t.card), ...(await many("grc:")).map((x) => +x.mid)]);
+  for (let id = +b.from; id <= Math.min(+b.to, +b.from + 39); id++) {
+    if (own.has(id)) continue;
+    const r = await tg("forwardMessage", { chat_id: g.owner, from_chat_id: g.chat, message_id: id, disable_notification: true });
+    if (r.error_code === 429) { out.push({ id, wait: r.parameters?.retry_after }); break; }
+    if (!r.ok) { out.push({ id, no: String(r.description).slice(0, 60) }); continue; }
+    const c = r.result as Doc; await tg("deleteMessage", { chat_id: g.owner, message_id: c.message_id });
+    if (c.forward_origin?.sender_user?.is_bot) { out.push({ id, bot: true }); continue; }
+    const m = { ...c, message_id: id, chat: { id: +g.chat, type: "supergroup" }, from: { id: +g.owner }, is_topic_message: true, message_thread_id: s.th }, t = FILE(m) ? "file" : MEDIA.find((t) => c[t]) || (isNote(m) ? "text" : "");
+    out.push({ id, t, date: c.forward_origin?.date, cap: !!c.caption, size: FILE(m) ? (c.document || [...c.photo].pop()).file_size : 0 });
+    if (b.apply && t) await put(`grf:${String(id).padStart(12, "0")}`, { m });
+  }
+  if (b.apply) bg(drain());
+  return { out };
 }
 // Файл карточкага сақланган бўлса, хабари мавзудан олинади: мавзуда фақат карточка туради
 async function tidy(m: Doc, g: Doc): Promise<void> {
@@ -532,6 +571,7 @@ async function tidy(m: Doc, g: Doc): Promise<void> {
 async function sweep(): Promise<void> {
   const g = parse(await cfg("grp")); if (!g) return;
   await unplay(0);
+  await report(g);
   for (const x of (await many("grd:")).slice(0, 25)) {
     if (String(x.chat) !== String(g.chat)) { await drop(x.key); continue; }
     const r = await tg("deleteMessage", { chat_id: g.chat, message_id: +x.key.slice(4) });
@@ -544,21 +584,21 @@ async function sweep(): Promise<void> {
 const MEDIA = ["voice", "audio", "video_note", "video"], SEND: Record<string, string> = { voice: "sendVoice", audio: "sendAudio", video_note: "sendVideoNote", video: "sendVideo" };
 const isNote = (m: Doc) => MEDIA.some((t) => m[t]) || (String(m.text || "").trim().length > 1 && !/^\//.test(m.text) && !LINK.test(m.text));
 const boxOf = (m: Doc, g: Doc) => m.is_topic_message ? Object.keys(g.topics).find((k) => /^[ch]:/.test(k) && g.topics[k].th === m.message_thread_id) || "" : "";
-async function saveNote(m: Doc, g: Doc): Promise<void> {
-  const key = boxOf(m, g); if (!key) return;
+async function saveNote(m: Doc, g: Doc): Promise<Res> {
+  const key = boxOf(m, g); if (!key) return "bad";
   const t = MEDIA.find((t) => m[t]) || "", v = t ? m[t] : null, link = linkOf(key), text = String(m.text || m.caption || "").trim(), ts = +(m.forward_origin?.date || m.forward_date || m.date || Date.now() / 1000) * 1000;
   const id = `n_${String(m.chat.id).replace(/\D/g, "")}_${m.message_id}`, D = await load(g.uid, ["gnotes"]);
   const same = Object.entries(D.gnotes as Record<string, Doc>).some(([k, x]) => k === id || (!x.void && x.link === link && (t ? x.uq === v.file_unique_id : !x.t && x.text === text && x.ts === ts)));
   if (!same) {
     let asset = "";
     if (t) {
-      const b = await bytesOf(v.file_id); if (!b) { await tg("sendMessage", { chat_id: anon(m) ? g.owner : m.from.id, ...HTML, text: "⚠️ Гуруҳдаги овозли хабар ёки видеони ололмадим (20 МБ дан катта), мавзуда қолди." }); return; }
+      const b = await bytesOf(v.file_id); if (!b) { await tg("sendMessage", { chat_id: anon(m) ? g.owner : m.from.id, ...HTML, text: "⚠️ Гуруҳдаги овозли хабар ёки видеони ололмадим (20 МБ дан катта), мавзуда қолди." }); return "bad"; }
       asset = crypto.randomUUID(); if ((await FILES().upload(`${g.uid}/${asset}`, b, { contentType: v.mime_type || (t === "voice" ? "audio/ogg" : t === "audio" ? "audio/mpeg" : "video/mp4"), upsert: false })).error) throw new Error("note upload");
     }
     const o = m.forward_origin, W = await names(), who = o ? W[String(o.sender_user?.id)] || o.sender_user?.first_name || o.sender_user_name || "" : anon(m) ? "" : W[String(m.from?.id)] || m.from?.first_name || "";
     must(await admin.from("rp_docs").insert({ user_id: g.uid, coll: "gnotes", id, data: { link, text, ...(t ? { t, asset, fid: v.file_id, uq: v.file_unique_id, dur: +v.duration || 0 } : {}), by: String(who).slice(0, 60), ts, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), mid: m.message_id, src: "group" } }));
   }
-  await tidy(m, g);
+  await tidy(m, g); return same ? "dup" : "note";
 }
 // Карточка ичида овоз эшитилмайди: мавзуга вақтинча юборилади, «Орқага» босилганда ёки 10 дақиқадан кейин ўзи олинади
 async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
@@ -574,7 +614,7 @@ async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) 
 async function unplay(th: number): Promise<void> {
   for (const x of await many("grx:")) if (th ? x.th === th : Date.now() - (+x.at || 0) > 600000) { const r = await tg("deleteMessage", { chat_id: x.chat, message_id: +x.key.slice(4) }); if (r.ok || r.error_code !== 429) await drop(x.key); }
 }
-async function file(m: Doc, g: Doc): Promise<void> {
+async function file(m: Doc, g: Doc): Promise<Res> {
   const f = FILE(m)!, cap = String(m.caption || ""), sent = +(m.forward_origin?.date || m.forward_date || 0) * 1000, old = sent > 0 && Date.now() - sent > 3 * 864e5;
   const th = m.is_topic_message ? m.message_thread_id : 0, here = Object.keys(g.topics).find((k) => th && g.topics[k].th === th && /^[ch]:/.test(k)) || (g.hold && th ? (await known(g)).L.find((x) => x.th === th && /^[ch]:/.test(x.k))?.k : "") || "";
   const dm = (text: string) => tg("sendMessage", { chat_id: anon(m) ? g.owner : m.from.id, ...HTML, text });
@@ -584,20 +624,22 @@ async function file(m: Doc, g: Doc): Promise<void> {
     if (car && !g.hold) {
       const r = await fetch(HOOK2, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": await cfg("webhook_secret"), "x-group-done": "1" }, body: JSON.stringify({ message: m, expense: { uid: g.uid, car, num: plateNum(C.vehicles[car].plate), fid: f.fid, mime: f.mime, by: String(anon(m) ? g.owner : m.from.id), date: new Date((sent || Date.now()) + 5 * 3600e3).toISOString().slice(0, 10) } }) });
       const j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error("expense " + r.status);
-      if (j.expense === "ok") { await tidy(m, g); return; }
+      if (j.expense === "ok") { await tidy(m, g); return "new"; }
     }
-    await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return;
+    await dm("🧾 Гуруҳга ташланган чек ҳисобга ёзилмади.\nЧекни шу ерга, ботнинг ўзига ташланг: ўқиб ҳисобга ёзаман, нусхасини гуруҳда ўз мавзусига қўяман."); return "bot";
   }
   const b = await bytesOf(f.fid), album = m.media_group_id ? "grm:" + m.media_group_id : "";
   // Чек тагидаги ёзув (нима учун тўлангани) файл билан бирга сақланади. Бирга юборилган расмларда у фақат биттасида бўлади
   const note = (cap.trim() || (album && parse(await cfg(album))?.cap) || "").slice(0, 1000);
-  if (!b) { await dm("⚠️ Гуруҳга ташланган файлни ололмадим, сақланмади. 20 МБ дан кичик қилиб қайта ташланг."); return; }
+  if (!b) { await dm("⚠️ Гуруҳга ташланган файлни ололмадим, сақланмади. 20 МБ дан кичик қилиб қайта ташланг."); return "bad"; }
   // Аввалги йўл (rp-hook2 → rp-hook) ўқийди: янги ҳужжат, паспорт, гувоҳнома
-  const hook = async () => {
+  const hook = async (): Promise<Res> => {
+    const had = await stored(g.uid, b);
     const r = await fetch(HOOK2, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": await cfg("webhook_secret"), "x-group-done": "1" }, body: JSON.stringify({ message: m }) });
     await r.body?.cancel(); if (!r.ok) throw new Error("rp-hook2 " + r.status);
     const s = await stored(g.uid, b); if (s) await annotate(g.uid, s, note);
     if (here && s) await tidy(m, g);
+    return s ? had ? "dup" : "new" : "bot";
   };
   const D = await load(g.uid, ["vehicles", "properties", "drivers"]), pdf = /pdf/.test(f.mime);
   let key = here || keyFrom(D, cap), kind = kindFrom(cap, "", key.startsWith("h:")), t = "", till = "";
@@ -607,10 +649,10 @@ async function file(m: Doc, g: Doc): Promise<void> {
   if (!old && !here.startsWith("h:") && !anon(m) && !paper) return await hook(); // гуруҳ номидан ташланган файлни аввалги йўл ўқимайди, у шу ерда сақланади
   if (pdf || (old && (!key || kind === "Ҳужжат") && /^image/.test(f.mime))) {
     if (!pdf) t = await ocr(b, f.mime);
-    if (!docType(t) && isPerson(t, cap)) { if (!anon(m)) return await hook(); await dm("🪪 Паспорт ёки гувоҳнома гуруҳ номидан ташланди, сақланмади. Уни ботнинг ўзига ташланг."); return; }
+    if (!docType(t) && isPerson(t, cap)) { if (!anon(m)) return await hook(); await dm("🪪 Паспорт ёки гувоҳнома гуруҳ номидан ташланди, сақланмади. Уни ботнинг ўзига ташланг."); return "bot"; }
     // ID картанинг орқа томони ўша ҳайдовчиникига сақланади (номи аниқ мос келсагина)
     const back = !docType(t) && isIdBack(t) ? idBackOf(D, t) : "";
-    if (back) { if (!(await keep(g.uid, back, "Паспорт (орқа)", b, f.mime, old ? sent : Date.now(), old, f, "", note))) await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); else if (here) await tidy(m, g); else await react(m, "👍"); return; }
+    if (back) { const k = await keep(g.uid, back, "Паспорт (орқа)", b, f.mime, old ? sent : Date.now(), old, f, "", note); if (!k) await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); else if (here) await tidy(m, g); else await react(m, "👍"); return k || "bad"; }
     key ||= keyFrom(D, cap, t); kind = kindFrom(cap, t, key.startsWith("h:")); if (docType(t) === kind) till = docUntil(t);
     // Ҳужжатнинг ичида бошқа машинамизнинг рақами аниқ ёзилган бўлса, ўша машинага сақланади
     const real = docType(t) ? keyFrom(D, "", t) : "";
@@ -620,9 +662,10 @@ async function file(m: Doc, g: Doc): Promise<void> {
   // Бирга юборилган расмларда изоҳ фақат биттасида бўлади: қолганлари ҳам ўша машина ёки уйга тегишли
   if (key && album) await put(album, { k: key, at: Date.now(), cap: note }); else if (album) key = parse(await cfg(album))?.k || "";
   if (kind === "Ҳужжат" && (/^\s*[-−–]\s?\d/.test(note) || SUM.test(note) && EXPENSE.test(note))) kind = "Чек"; // «-600 000 мой»: чек, «Квитанциялар»да туради
-  if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent || Date.now(), arch: old, kind, till, cap: note }); await react(m, "🤔"); return; }
-  if (!(await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f, till, note))) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return; }
+  if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent || Date.now(), arch: old, kind, till, cap: note }); await react(m, "🤔"); return "ask"; }
+  const done = await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f, till, note); if (!done) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return "bad"; }
   if (here) await tidy(m, g); else await react(m, "👍");
+  return done;
 }
 async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string, a?: boolean) => Promise<unknown>) {
   const u = parse(await cfg("gra:" + id));
@@ -657,7 +700,7 @@ async function dry(uid: string): Promise<Doc> {
 let sec = "";
 Deno.serve(async (req: Request) => {
   const cron = req.headers.get("x-cron-secret");
-  if (cron) { if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 }); const b = await req.json().catch(() => ({})); if (b.dry) return Response.json(await dry(String(b.uid || ""))); if (b.resort) return Response.json(await resort(b)); bg(sweep()); bg(drain()); return Response.json(await sync(!!b.force)); }
+  if (cron) { if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 }); const b = await req.json().catch(() => ({})); if (b.dry) return Response.json(await dry(String(b.uid || ""))); if (b.recover) return Response.json(await recover(b.recover)); if (b.drain) { bg(drain()); return Response.json({ ok: true }); } if (b.resort) return Response.json(await resort(b)); bg(sweep()); bg(drain()); return Response.json(await sync(!!b.force)); }
   const got = req.headers.get("x-telegram-bot-api-secret-token"); // калит хотирада туради: ҳар босишда базадан сўралмайди
   if (!sec || got !== sec) sec = await cfg("webhook_secret");
   if (!sec || got !== sec) return new Response("forbidden", { status: 403 });

@@ -46,12 +46,13 @@ let handler; globalThis.Deno = { env: { get: (k) => k === 'SUPABASE_URL' ? 'http
 // ---- сохта Telegram ----
 let calls = [], mid = 100, thr = 10, forum = false, rights = false, fail = {}, OCR = '', size = 50, waits = [], fill = 1, hookSaves = '', PDFT = { text: '', locked: false }, expAns = 'no';
 globalThis.EdgeRuntime = { waitUntil: (p) => waits.push(p) };
-const threads = new Set(), msgs = new Map(), tgMethods = (m) => calls.filter((c) => c.m === m);
+const inGroup = new Map(), threads = new Set(), msgs = new Map(), tgMethods = (m) => calls.filter((c) => c.m === m);
 globalThis.fetch = async (url, o = {}) => {
   url = String(url); if (url.endsWith('/functions/v1/rp-pdf')) { calls.push({ m: 'PDF', key: o.headers['x-telegram-bot-api-secret-token'] }); return Response.json(PDFT); }
   if (url.includes('ocr.space')) { calls.push({ m: 'OCR' }); return Response.json({ ParsedResults: [{ ParsedText: OCR }] }); }
   if (url.includes('/file/bot')) return new Response(new Uint8Array(size).fill(fill));
   if (url.endsWith('/functions/v1/rp-hook2')) { const m = JSON.parse(o.body).message; calls.push({ m: 'HOOK2', skip: o.headers['x-group-done'], msg: m }); if (hookSaves) { DB.rp_docs.push(doc('documents', 'hk' + size, { link: hookSaves, kind: 'Паспорт', asset: 'hk' + size, name: `Паспорт_${size}.jpg` })); files.set('u1/hk' + size, new Uint8Array(size).fill(fill)); } if (JSON.parse(o.body).expense) { calls.at(-1).expense = JSON.parse(o.body).expense; return Response.json({ expense: expAns }); } return new Response('ok'); }
+  if (url.endsWith('/functions/v1/rp-group')) { calls.push({ m: 'SELF', b: o.body }); return handler(new Request('https://x/', { method: 'POST', headers: o.headers, body: o.body })); }
   const m = url.split('/').pop(), b = o.body instanceof FormData ? Object.fromEntries(o.body) : JSON.parse(o.body || '{}'); calls.push({ m, ...b });
   if (fail[m]) { const r = fail[m](b); if (r) return Response.json(r); }
   const good = (result) => Response.json({ ok: true, result });
@@ -60,6 +61,7 @@ globalThis.fetch = async (url, o = {}) => {
   if (m === 'getChatMember') return good({ can_manage_topics: rights, can_pin_messages: rights }); if (m === 'getFile') return good({ file_path: 'x' });
   if (m === 'createForumTopic') { threads.add(++thr); return good({ message_thread_id: thr }); }
   if (/^(send|copyMessage)/.test(m)) { if (b.message_thread_id && !threads.has(+b.message_thread_id)) return Response.json({ ok: false, description: 'Bad Request: message thread not found' }); msgs.set(++mid, b); return good({ message_id: mid, ...(m === 'sendPhoto' ? { photo: [{ file_id: 'PH' + mid }] } : {}) }); }
+  if (m === 'forwardMessage') { const x = inGroup.get(+b.message_id); return x ? good({ message_id: 880000 + +b.message_id, chat: { id: +b.chat_id }, ...x }) : Response.json({ ok: false, error_code: 400, description: 'Bad Request: message to forward not found' }); }
   if (/^editMessage/.test(m)) { if (!msgs.has(+b.message_id) && +b.chat_id < 0) return Response.json({ ok: false, description: 'Bad Request: message to edit not found' }); return good({ message_id: b.message_id, ...(m === 'editMessageMedia' ? { photo: [{ file_id: 'PX' }] } : {}) }); }
   return good(true);
 };
@@ -238,6 +240,26 @@ await msg(ph({}), DRIVER); ok(!calls.length, 'ходим бўлмаган ода
   fail.deleteMessage = () => ({ ok: false, error_code: 400, description: "Bad Request: message can't be deleted" }); await inC({ message_id: 7414, text: 'ремонт қилинди' }); ok(N().length === 3 && DB.rp_config.some((r) => r.key === 'grd:7414'), 'ўчириш ҳуқуқи йўқ: сақланди, рўйхатга олинди'); fail = {}; await cron(); ok(del(7414) && !DB.rp_config.some((r) => r.key.startsWith('grd:')), 'рухсат берилгач, қолган хабарларни ўзи ўчиради');
   const long = V.noteView({ gnotes: { a: { link: 'v:v1', text: 'я'.repeat(2500), ts: 1, date: T }, ...Object.fromEntries([...Array(9)].map((_, i) => ['q' + i, { link: 'v:v1', t: 'voice', dur: 5, ts: 2, date: T }])) } }, ['v:v1'], 'И'); ok(long.pages.every((p) => V.plain(p.text).length <= 1024 && p.play.length <= 5) && long.pages.map((p) => p.text).join('').match(/я/g).length === 2500, 'узун изоҳ кесилмайди, саҳифаларга бўлинади');
   ok(money() === m3, 'изоҳлар пул ёзувларига тегмади'); await cron(); }
+
+// 5d) бирданига 100 та хабар: биттаси ҳам йўқолмайди, охирида битта ҳисобот
+{ const at = { is_topic_message: true, message_thread_id: S['c:v1'].th }, D1 = D().length, N = () => DB.rp_docs.filter((r) => r.coll === 'gnotes' && !r.data.void).length, n1 = N(), m4 = money(), real = Date.now; let skew = 0; OCR = 'nomalum matn'; fail = {}; const rep = () => calls.filter((c) => c.m === 'sendMessage' && String(c.chat_id) === STAFF && /та хабар келди/.test(c.text));
+  await cron(); const old1 = DB.rp_config.filter((r) => r.key.startsWith('grs:')); DB.rp_config = DB.rp_config.filter((r) => !old1.includes(r));
+  Date.now = () => real() + (skew += 200); // вақт тез ўтади: битта айланиш 80 сонияга сиғмайди
+  size = 9000; const all = []; for (let i = 0; i < 100; i++) all.push({ message_id: 7600 + i, from: { id: +STAFF }, chat: { id: +CHAT, type: 'supergroup' }, ...at, ...(i % 4 === 3 ? { text: 'изоҳ рақами ' + i, forward_date: old } : { photo: [{ file_id: 'B' + i, file_size: 1 }], forward_date: old }) });
+  const f0 = globalThis.fetch; globalThis.fetch = (u, o) => { if (/\/file\/bot/.test(u)) size++; return f0(u, o); };
+  calls = []; const R = await Promise.all(all.map((message) => handler(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify({ message }) })))); ok(R.every((r) => r.status === 200), '100 та хабар дарров қабул қилинди'); await settle(); globalThis.fetch = f0; Date.now = real;
+  ok(calls.some((c) => c.m === 'SELF' && c.b === '{"drain":true}'), 'вақт тугаса, навбатни ўзи давом эттиради'); ok(D().length === D1 + 75 && N() === n1 + 25 && !DB.rp_config.some((r) => r.key.startsWith('grf:')), '75 та файл ва 25 та изоҳнинг ҳаммаси сақланди'); ok(new Set(calls.filter((c) => c.m === 'deleteMessage').map((c) => c.message_id)).size === 100 && money() === m4, 'ҳамма хабар мавзудан олинди, пулга тегилмади');
+  const back = () => { const r = DB.rp_config.find((r) => r.key === 'grs:' + STAFF), x = JSON.parse(r.value); x.at = Date.now() - 60000; r.value = JSON.stringify(x); };
+  DB.rp_config.find((r) => r.key === 'grs:' + STAFF).value = JSON.stringify({ ...get('grs:' + STAFF), at: Date.now() }); await cron(); ok(!rep().length, 'ташлаш тугамагунча ҳисобот бормайди');
+  back(); DB.rp_config.push({ key: 'grf:000000000001', value: JSON.stringify({ m: { chat: { id: +CHAT }, from: { id: +STAFF }, message_id: 1, ...at, text: 'охиргиси' } }) }); DB.rp_config.push({ key: 'grp:flock', value: Date.now() + '-z' }); await cron(); ok(!rep().length, 'навбат тугамагунча ҳисобот бормайди');
+  DB.rp_config = DB.rp_config.filter((r) => r.key !== 'grp:flock'); await cron(); back(); await cron(); const t = rep(); ok(t.length === 1 && /101 та хабар келди/.test(t[0].text) && /Янги файл сақланди: <b>75</.test(t[0].text) && /сақланди: <b>26</.test(t[0].text), 'битта ҳисобот: 101 та келди, 75 файл, 26 изоҳ'); await cron(); ok(!rep().length, 'ҳисобот такрорланмайди');
+  size = 9050; await msg({ ...at, message_id: 7800, photo: [{ file_id: 'Z', file_size: 1 }], forward_date: old }); ok(D().length === D1 + 75 && get('grs:' + STAFF).n.dup === 1, 'такрор файл ёзилмади, такрор деб саналди'); back(); await cron(); ok(!rep().length && !get('grs:' + STAFF), 'битта файлда ҳисобот бормайди');
+  // мавзуда туриб қолган хабарларни қайта ўқиш
+  const nD = D().length, n2 = N(), org = { type: 'user', date: old, sender_user: { id: +STAFF } }; inGroup.set(7901, { photo: [{ file_id: 'R1', file_size: 1 }], caption: 'мой ва фильтр', forward_origin: org }); inGroup.set(7902, { voice: { file_id: 'RV', file_unique_id: 'RVU', duration: 5 }, forward_origin: org }); inGroup.set(7903, { text: 'бот хабари', forward_origin: { type: 'user', date: old, sender_user: { id: 1, is_bot: true } } }); size = 9050;
+  const rc = { key: 'c:v1', from: 7900, to: 7905 }; let r = await cron({ recover: rc }); ok(r.j.out.filter((x) => x.t).length === 2 && D().length === nD && N() === n2 && !calls.some((c) => c.m === 'deleteMessage' && String(c.chat_id) === CHAT), 'қайта ўқиш: синовда ҳеч нарса ёзилмайди');
+  ok(calls.filter((c) => c.m === 'forwardMessage').every((c) => String(c.chat_id) === OWNER) && [887901, 887902, 887903].every((id) => calls.some((c) => c.m === 'deleteMessage' && String(c.chat_id) === OWNER && c.message_id === id)), 'эганинг чатидаги нусха дарров ўчирилади');
+  size = 9050; await cron({ recover: { ...rc, apply: true } }); ok(D().length === nD && D().some((d) => d.data.note === 'мой ва фильтр') && N() === n2 + 1 && [7901, 7902].every((id) => calls.some((c) => c.m === 'deleteMessage' && String(c.chat_id) === CHAT && c.message_id === id)), 'изоҳи қўшилди, овози сақланди, такрор файл ёзилмади'); ok(!calls.some((c) => c.m === 'deleteMessage' && String(c.chat_id) === CHAT && c.message_id === 7903) && money() === m4, 'бот хабарига ва ҳисобга тегилмади');
+  ok((await post({ recover: rc })).j?.out === undefined, 'қайта ўқишни ташқаридан чақириб бўлмайди'); DB.rp_config = DB.rp_config.filter((r) => !r.key.startsWith('grs:')); }
 
 // 6) Узилиш ва хатолар
 threads.delete(S['c:v2'].th); DB.rp_docs.find((x) => x.id === 'v2').data.price = 310000; DB.rp_receipts.push({ id: 'R5', user_id: UID, contract_id: 'car:v2', chat_id: STAFF, tg_file_id: 'FR5', status: 'pending', amount: 2e5, paid_date: T, flags: { kind: 'sug' }, created_at: iso(0) });

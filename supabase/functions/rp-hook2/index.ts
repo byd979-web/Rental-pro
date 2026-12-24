@@ -819,8 +819,13 @@ function groupPing() {
   (globalThis as any).EdgeRuntime?.waitUntil?.(p);
 }
 // Гуруҳ хабари ва «gp:» тугмаси. true = rp-group ҳал қилди; хато бўлса ёки у ҳали ўрнатилмаган бўлса, аввалги йўл ишлайди
-async function groupTry(raw: string, secret: string): Promise<boolean> {
-  try { const r = await fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw }); return r.ok && (await r.json().catch(() => ({}))).handled === true; } catch { return false; }
+// Бирданига юзлаб хабар ташланганда битта узилиш хабарни йўқотмасин: яна бир марта уринилади. null = rp-group жавоб бермади
+async function groupTry(raw: string, secret: string): Promise<boolean | null> {
+  for (let i = 0; i < 2; i++) {
+    try { const r = await fetch(GROUP_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw }); if (r.ok) return (await r.json().catch(() => ({}))).handled === true; await r.body?.cancel(); } catch { /* */ }
+    if (!i) await new Promise((r) => setTimeout(r, 700));
+  }
+  return null;
 }
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -859,7 +864,10 @@ async function handle(req: Request): Promise<Response> {
     if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
     const inGroup = !!upd.message?.chat?.type && upd.message.chat.type !== "private", back = !!req.headers.get("x-group-done"); // back: файлни rp-group ўқиб, шу ерга қайтарган
     if (inGroup && back && upd.expense) return Response.json({ expense: await groupExpense(upd.message, upd.expense) });
-    if (inGroup && !back && await groupTry(raw, secret)) return new Response("ok");
+    if (inGroup && !back) {
+      const h = await groupTry(raw, secret); if (h) return new Response("ok");
+      if (h === null && Date.now() / 1000 - (+upd.message.date || 0) < 600) return new Response("retry", { status: 503 }); // Telegram шу хабарни ўзи қайта юборади
+    }
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
