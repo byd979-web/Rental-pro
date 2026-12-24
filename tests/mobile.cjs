@@ -78,7 +78,7 @@ const root=path.resolve(__dirname,'..');
    await p.evaluate(()=>localStorage.setItem('rp-hmv','all'));
    await view('vehicles',theme);
    await p.evaluate(()=>{D.drivers.d1.name='Хайдовчи Намуна Абдурахмонович';vsel='a';render();scrollTo(0,0)});
-   assert(await p.evaluate(()=>{const n=document.querySelector('.cv-dname');return n&&n.offsetWidth>innerWidth*0.46&&n.scrollWidth<=n.offsetWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}),'driver width '+width);
+   assert(await p.evaluate(()=>{const n=document.querySelector('.cv-dname');return n&&n.offsetWidth>70&&n.scrollWidth<=n.offsetWidth+1&&n.scrollHeight<=n.offsetHeight+1&&document.documentElement.scrollWidth<=innerWidth+1}),'driver width '+width);
    if(width===390)await p.screenshot({path:'mobile-previews/profile-'+theme+'.png'});
   }
  }

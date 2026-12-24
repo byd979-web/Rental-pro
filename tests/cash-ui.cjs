@@ -49,7 +49,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  for(const w of [320,360,400]){await p.setViewportSize({width:w,height:844});await view('home',{mode:'all'});
   const m=await p.evaluate(()=>{const y=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2},b=document.querySelector('#bell'),t=document.querySelector('#app [data-thm]');return{d:Math.abs(y(b)-y(t)),gap:b.getBoundingClientRect().left-t.getBoundingClientRect().right,nav:[...document.querySelectorAll('#nav button span')].every(e=>e.getBoundingClientRect().height<20&&e.getBoundingClientRect().width<=e.parentElement.getBoundingClientRect().width)}});
   ok(m.d<=2&&m.gap>=0&&m.nav,w+' px: қўнғироқ қаторда, меню ёзуви бўлинмаган')}
- await p.setViewportSize({width:390,height:844});await click('.bh-mo summary');let h=await st();await click('.bh-mo summary');ok(/Шундан аввалги тўловлардан: 300.000 сўм/.test(h.txt)&&/Эртадан бошлаб кунларга аванс: 300.000 сўм/.test(h.txt),'қоплаш қайси пулдан экани ёзилган');
+ await p.setViewportSize({width:390,height:844});let h=await st();ok(/Шундан аввалги тўловлардан: 300.000 сўм/.test(h.txt)&&/Эртадан бошлаб кунларга аванс: 300.000 сўм/.test(h.txt),'қоплаш қайси пулдан экани ёзилган');
  // v298: кунлик плитка: сонлар, кунларни суриш, рўйхат, квартира
  await p.evaluate(()=>{const e=day(1);D.properties.p9={name:'Намуна хонадон'};D.contracts.k9={property:'p9',tenant:'Намуна Ижарачи',rent:400,start:calAdd(e,-59),day:+e.slice(8)};HDO=0});
  await view('home',{mode:'all'});
