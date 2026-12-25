@@ -114,12 +114,27 @@
   }}};
 
   // ---- файллар: Supabase Storage (rp-files, ҳар кимнинг ўз папкаси) ----
+  // 4-босқич (25.12): 300 КБ дан катта JPEG расм сақлашдан олдин узун томони 1800 пикселгача кичрайтирилади (сифат 0.82).
+  // Ҳужжат рақамлари ўқилишича қолади (бот ҳам шу ўлчамда ўқийди). PNG ва PDF га тегилмайди (шаффоф фон сақланади).
+  // Кичраймаса ёки браузер қила олмаса, асл файл сақланади.
+  async function shrinkJpeg(blob){
+    try{
+      if(blob.size<=307200||typeof createImageBitmap!=='function'||typeof document==='undefined')return blob;
+      const bm=await createImageBitmap(blob,{imageOrientation:'from-image'}),k=Math.min(1,1800/Math.max(bm.width,bm.height));
+      if(k>=1&&blob.size<=1048576){bm.close&&bm.close();return blob}
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+      const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+      return out&&out.size>0&&out.size<blob.size?out:blob;
+    }catch{return blob}
+  }
   const assets={upload:async blob=>{
     if(ro)throw new Error('Фақат кўриш ҳуқуқи бор.');
     if(!blob?.size||blob.size>15728640)throw new Error('Файл ҳажми мос эмас.');
     const head=Array.from(new Uint8Array(await blob.slice(0,12).arrayBuffer()),x=>x.toString(16).padStart(2,'0')).join('');
     const type=head.startsWith('25504446')?'application/pdf':head.startsWith('89504e470d0a1a0a')?'image/png':head.startsWith('ffd8ff')?'image/jpeg':/^52494646.{8}57454250/.test(head)?'image/webp':'';
     if(!type)throw new Error('PDF, JPG, PNG ёки WEBP керак.');
+    if(type==='image/jpeg')blob=await shrinkJpeg(blob);
     const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w-]/g,'');
     const{error}=await sb.storage.from('rp-files').upload(uid+'/'+id,blob,{contentType:type,upsert:false});if(error)throw error;return{id}}};
   const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';

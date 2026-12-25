@@ -292,12 +292,35 @@
       }
     };
   } };
+  async function shrinkJpeg(blob) {
+    try {
+      if (blob.size <= 307200 || typeof createImageBitmap !== "function" || typeof document === "undefined") return blob;
+      const bm = await createImageBitmap(blob, { imageOrientation: "from-image" }), k = Math.min(1, 1800 / Math.max(bm.width, bm.height));
+      if (k >= 1 && blob.size <= 1048576) {
+        bm.close && bm.close();
+        return blob;
+      }
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(bm.width * k));
+      c.height = Math.max(1, Math.round(bm.height * k));
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(bm, 0, 0, c.width, c.height);
+      bm.close && bm.close();
+      const out = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.82));
+      return out && out.size > 0 && out.size < blob.size ? out : blob;
+    } catch (e) {
+      return blob;
+    }
+  }
   const assets = { upload: async (blob) => {
     if (ro) throw new Error("\u0424\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
     if (!(blob == null ? void 0 : blob.size) || blob.size > 15728640) throw new Error("\u0424\u0430\u0439\u043B \u04B3\u0430\u0436\u043C\u0438 \u043C\u043E\u0441 \u044D\u043C\u0430\u0441.");
     const head = Array.from(new Uint8Array(await blob.slice(0, 12).arrayBuffer()), (x) => x.toString(16).padStart(2, "0")).join("");
     const type = head.startsWith("25504446") ? "application/pdf" : head.startsWith("89504e470d0a1a0a") ? "image/png" : head.startsWith("ffd8ff") ? "image/jpeg" : /^52494646.{8}57454250/.test(head) ? "image/webp" : "";
     if (!type) throw new Error("PDF, JPG, PNG \u0451\u043A\u0438 WEBP \u043A\u0435\u0440\u0430\u043A.");
+    if (type === "image/jpeg") blob = await shrinkJpeg(blob);
     const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "");
     const { error } = await sb.storage.from("rp-files").upload(uid + "/" + id, blob, { contentType: type, upsert: false });
     if (error) throw error;
