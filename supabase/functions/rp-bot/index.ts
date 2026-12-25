@@ -293,6 +293,25 @@ async function backupFiles(uid: string) {
   }
   return { copied, failed, pending: missing.length - copied };
 }
+// Иловадан юклаб олинган ҳисобот файллари (exports/) фақат 10 дақиқалик ҳавола учун ёзилади.
+// 7 кундан эскиси ўчади, лекин фақат захирада худди шу ўлчамдаги нусхаси бор бўлса. Бошқа папкага тегилмайди.
+const EXPORT_DAYS = 7;
+async function cleanExports(uid: string, now = Date.now()) {
+  const prefix = uid + "/exports";
+  const have = new Map((await storageFiles("rp-backups", uid + "/files/exports", false)).map(x => [x.path, x.size]));
+  const old = (await storageFiles("rp-files", prefix, false)).filter(f => {
+    const name = f.path.slice(prefix.length + 1), m = /^(\d{13})-[^/]+$/.exec(name);
+    return !!m && +m[1] < now - EXPORT_DAYS * 864e5 && f.size > 0 && have.get(uid + "/files/exports/" + name) === f.size;
+  }).map(f => f.path);
+  let cleaned = 0;
+  for (let i = 0; i < old.length; i += 100) {
+    const part = old.slice(i, i + 100);
+    const { error } = await admin.storage.from("rp-files").remove(part);
+    if (error) throw error;
+    cleaned += part.length;
+  }
+  return cleaned;
+}
 type Snapshot = Awaited<ReturnType<typeof loadUser>>["all"];
 async function financeWorkbook(docs: Snapshot) {
   const Excel = (await import("npm:exceljs@4.4.0")).default;
@@ -327,7 +346,7 @@ async function runBackup() {
     return data as string[];
   });
   for (const uid of ids) {
-    const status = { at: new Date().toISOString(), docs: 0, json: false, excel: false, copied: 0, failed: 0, pending: -1 };
+    const status = { at: new Date().toISOString(), docs: 0, json: false, excel: false, copied: 0, failed: 0, pending: -1, cleaned: 0 };
     try {
       const { all } = await retryBackup(() => loadUser(uid));
       status.docs = all.length;
@@ -341,6 +360,7 @@ async function runBackup() {
         excel++;
       } catch { console.error("backup workbook failed"); }
       Object.assign(status, await backupFiles(uid));
+      try { status.cleaned = await cleanExports(uid); } catch { console.error("exports cleanup failed"); }
       files += status.copied;
       if (!status.pending && status.excel && status.docs) {
         for (const [folder, ext] of [[uid, ".json"], [uid + "/excel", ".xlsx"]]) {
