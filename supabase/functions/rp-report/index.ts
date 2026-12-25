@@ -25,6 +25,7 @@ async function sendFile(token: string, chat: string, name: string, bytes: Uint8A
     const r = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) console.error("send", chat, JSON.stringify(j).slice(0, 200));
+    else console.log("sent", name, j.result?.document?.file_name || "", j.result?.document?.file_size || 0);
     return !!j.ok;
   } catch (e) { console.error("send network", chat, errText(e)); return false; }
 }
@@ -93,6 +94,7 @@ Deno.serve(async (req) => {
     const rtotal = (r: Doc) => { if (!r.daily) return +r.total || 0; if (r.from > T) return 0; const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : T; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r); return Math.max(L ? 0 : 1, n - off) * r.daily; };
     const rdebt = (r: Doc) => Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id)));
     let buf: Uint8Array, fname = `rent-manzul-${T}.xlsx`;
+    if (sheet && sheet.uid !== uid) console.log("sheetx: other uid");
     if (sheet && sheet.uid === uid) { buf = sheet.bytes; fname = `Rental Pro ҳисоб ${dm}.xlsx`; } else try {
       const wb = await buildWorkbook(ExcelJS, { D, today: T, rate, vname, state, rtotal, rdebt });
       buf = new Uint8Array(await wb.xlsx.writeBuffer());

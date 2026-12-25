@@ -11,9 +11,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok " : "FAIL ") + m); if
 const URL1 = "https://script.google.com/macros/s/AKfycbTESTTESTTESTTESTTEST123/exec", KEY = "k".repeat(30);
 const xlsx = Buffer.concat([Buffer.from("PK"), Buffer.alloc(3000, 7)]);
 let calls = [];
-const fake = (body, status = 200) => async (u, o) => { calls.push({ u, o }); return { ok: status === 200, json: async () => body }; };
+const fake = (body, status = 200) => async (u, o) => { calls.push({ u, o }); return { ok: status === 200, status, text: async () => JSON.stringify(body) }; };
 const cfg = JSON.stringify({ uid: "U1", urls: [URL1, "https://script.google.com/macros/s/AKfycbSECONDSECONDSECOND99/exec"] });
-let r = await sheetXlsx(cfg, KEY, fake({ ok: true, b64: xlsx.toString("base64") }));
+const quiet = () => {};
+let r = await sheetXlsx(cfg, KEY, fake({ ok: true, b64: xlsx.toString("base64") }), 5000, quiet);
 ok(r && r.uid === "U1" && r.bytes.length === xlsx.length && r.bytes[0] === 0x50, "1-жадвал Excel бўлиб келди");
 ok(calls.length === 1 && calls[0].u === URL1 && JSON.parse(calls[0].o.body).key === KEY && JSON.parse(calls[0].o.body).export === true, "фақат 1-жадвалдан, калит билан сўралди");
 calls = []; r = await sheetXlsx(cfg, "", fake({ ok: true, b64: xlsx.toString("base64") }));
