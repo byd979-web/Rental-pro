@@ -57,8 +57,11 @@ function contractState(c: Doc, paidUsd: number, T: string) {
 
 Deno.serve(async (req) => {
   if (req.headers.get("x-cron-secret") !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
-  const { data: to } = await admin.from("rp_allowed").select("tg_id").eq("report", true);
-  if (!to?.length) return Response.json({ sent: 0, note: "no recipients" });
+  const { data: people } = await admin.from("rp_allowed").select("tg_id").eq("report", true);
+  // 8-босқич (25.12): эганинг ёпиқ архив канали уланган бўлса, кунлик Excel ўша каналга ҳам тушади
+  let chan = 0; try { chan = Number(JSON.parse((await cfg("arch_chan")) || "{}").id) || 0; } catch { chan = 0; }
+  const to = [...(people || []), ...(chan ? [{ tg_id: String(chan) }] : [])];
+  if (!to.length) return Response.json({ sent: 0, note: "no recipients" });
   const { data: tok } = await admin.rpc("rp_get_bot_token");
   const token = Deno.env.get("RP_BOT_TOKEN") || tok || "";
   const { data: uids } = await admin.rpc("rp_user_ids");
