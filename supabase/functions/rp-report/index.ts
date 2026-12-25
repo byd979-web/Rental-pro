@@ -5,6 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import ExcelJS from "npm:exceljs@4.4.0";
 import { buildWorkbook } from "./xl.js";
 import { sheetXlsx } from "./sheetx.ts";
+import { monthSheet, openOn } from "./xlview.ts";
+import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
@@ -95,7 +97,11 @@ Deno.serve(async (req) => {
     const rdebt = (r: Doc) => Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id)));
     let buf: Uint8Array, fname = `rent-manzul-${T}.xlsx`;
     if (sheet && sheet.uid !== uid) console.log("sheetx: other uid");
-    if (sheet && sheet.uid === uid) { buf = sheet.bytes; fname = `Rental Pro ҳисоб ${dm}.xlsx`; } else try {
+    if (sheet && sheet.uid === uid) {
+      // файл очилганда жорий ой варағи кўринсин; хато бўлса файл ўзгармасдан кетади
+      try { buf = openOn(sheet.bytes, monthSheet(T), { unzipSync, zipSync, strFromU8, strToU8 }); if (buf === sheet.bytes) console.log("xlview: unchanged", monthSheet(T)); } catch (e) { console.error("xlview", errText(e)); buf = sheet.bytes; }
+      fname = `Rental Pro ҳисоб ${dm}.xlsx`;
+    } else try {
       const wb = await buildWorkbook(ExcelJS, { D, today: T, rate, vname, state, rtotal, rdebt });
       buf = new Uint8Array(await wb.xlsx.writeBuffer());
     } catch (e) { console.error("xlsx", errText(e)); continue; }
