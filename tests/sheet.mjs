@@ -100,6 +100,19 @@ ok(G[2][10] === REF['Год'][2][10], '«Год»: январ формуласи
 const J27 = sheets.find((x) => x.name === 'Январь 27');
 ok(!!J27 && sheets.indexOf(J27) === sheets.findIndex((x) => x.name === D) + 1, '«Январь 27» декабрдан нусха олиниб, ундан кейин очилди');
 ok(J27 && J27.g[0][0] === 'Январь' && J27.g[3][4] === 200 && J27.g[2][4] === '', 'январь: 2-кун 200, қолган кунлар бўш');
+// Кунлик Excel: калитсиз ёки нотўғри калит билан жадвал берилмайди; тўғри калит билан .xlsx қайтади
+let fetched = null;
+Object.assign(ctx, { ScriptApp: { getOAuthToken: () => 'tok' }, Utilities: { base64Encode: (b) => Buffer.from(b).toString('base64') },
+  UrlFetchApp: { fetch: (u, o) => { fetched = { u, o }; return { getResponseCode: () => 200, getBlob: () => ({ getBytes: () => [0x50, 0x4b, 1, 2] }) }; } } });
+ss.getId = () => 'SHEETID'; ss.getName = () => 'Rental Pro ҳисоб (автомат)';
+ctx.SpreadsheetApp.flush = () => {};
+const ex0 = ctx.doPost({ postData: { contents: JSON.stringify({ app: 'rental-pro', export: true, key: 'x' }) } });
+ok(/"error":"key"/.test(ex0.t) && !fetched, 'калит бўш бўлса (GitHub нусхаси) жадвал Excel бўлиб берилмайди');
+vm.runInContext("EXPORT_KEY = 'k-1234567890abcdefghijkl';", ctx);
+const ex1 = ctx.doPost({ postData: { contents: JSON.stringify({ app: 'rental-pro', export: true, key: 'wrong' }) } });
+ok(/"error":"key"/.test(ex1.t) && !fetched, 'нотўғри калит билан жадвал берилмайди');
+const ex2 = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ app: 'rental-pro', export: true, key: 'k-1234567890abcdefghijkl' }) } }).t);
+ok(ex2.ok && ex2.b64 === 'UEsBAg==' && /SHEETID\/export\?format=xlsx$/.test(fetched.u) && fetched.o.headers.Authorization === 'Bearer tok', 'тўғри калит билан шу жадвал .xlsx бўлиб қайтди');
 const bad = ctx.doPost({ postData: { contents: '{"app":"other"}' } });
 ok(/"ok":false/.test(bad.t), 'бошқа маълумот келса жадвал ўзгармайди');
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Google жадвал (Учет кўриниши): ҳаммаси жойида');

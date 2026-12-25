@@ -12,6 +12,8 @@ var MONTHS = ['Январь','Февраль','Март','Апрель','Май'
 var MONTHS_LOW = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 var KNOWN = { '188': 'Yuan Up', '808': 'Seagull 808', '889': 'Hongqi 889', '332': 'Seagull 332', '358': 'Hongqi 358', '260': 'Song Plus 260', '285': 'Hongqi 285', '738': 'BYD E2 738', '821': 'BYD E2 821', '056': 'Song Plus 056', '008': 'Seagull 008', '497': 'Song Plus 497' };
 var EXP_TOP = 35, EXP_ROWS = 40, DAY_TOP = 3, DAY_LAST = 33, TOTAL_ROW = 34;
+// Кунлик Excel учун калит. GitHub'даги нусхада бўш (экспорт ўчиқ); эганинг нусхасида махфий калит ёзилган.
+var EXPORT_KEY = '';
 var R_FIRST = 2025 * 12 + 9, R_STARTS = [1, 9, 17, 25, 34, 43, 52, 61, 70, 79, 88, 97, 106, 115, 124]; // «Расходы» блоклари (1-устундан)
 
 function doPost(e) {
@@ -19,12 +21,24 @@ function doPost(e) {
   if (!lock.tryLock(60000)) return out_({ ok: false, error: 'busy' });
   try {
     var p = JSON.parse(e.postData.contents);
+    if (p && p.app === 'rental-pro' && p.export) {
+      if (!EXPORT_KEY || p.key !== EXPORT_KEY) return out_({ ok: false, error: 'key' });
+      return out_(export_(SpreadsheetApp.getActiveSpreadsheet()));
+    }
     if (!p || p.app !== 'rental-pro' || !Array.isArray(p.ops)) return out_({ ok: false, error: 'format' });
     build_(SpreadsheetApp.getActiveSpreadsheet(), p);
     return out_({ ok: true });
   } catch (err) {
     return out_({ ok: false, error: String(err).slice(0, 200) });
   } finally { lock.releaseLock(); }
+}
+// Кунлик Excel: шу жадвалнинг ўзини Excel (.xlsx) қилиб қайтаради. Фақат тўғри калит билан.
+// Google бунинг учун Drive рухсатини сўрайди: DriveApp.getFiles() (бу сатр фақат рухсат учун, ишлатилмайди)
+function export_(ss) {
+  SpreadsheetApp.flush();
+  var r = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=xlsx', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, error: 'export ' + r.getResponseCode() };
+  return { ok: true, name: ss.getName(), b64: Utilities.base64Encode(r.getBlob().getBytes()) };
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function sheetName_(y, m) {

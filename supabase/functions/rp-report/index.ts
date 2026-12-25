@@ -4,6 +4,7 @@ import { errText } from "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import ExcelJS from "npm:exceljs@4.4.0";
 import { buildWorkbook } from "./xl.js";
+import { sheetXlsx } from "./sheetx.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 // deno-lint-ignore no-explicit-any
@@ -68,6 +69,9 @@ Deno.serve(async (req) => {
   const Y = new Date(Date.parse(T) - 864e5).toISOString().slice(0, 10);
   const M = T.slice(0, 7);
   let sent = 0;
+  // 25.12: 1-Google жадвал («Учет бизнеса» кўриниши) бўлса, ўшанинг ўзи юборилади; бўлмаса эски Excel.
+  const sheet = await sheetXlsx(await cfg("sheet_cfg"), await cfg("sheet_export_key"));
+  const dm = `${T.slice(8, 10)}.${T.slice(5, 7)}.${T.slice(0, 4)}`;
   for (const uid of (uids || []) as string[]) {
     const all: { coll: string; id: string; data: Doc }[] = [];
     for (let from = 0; ; from += 1000) {
@@ -88,8 +92,8 @@ Deno.serve(async (req) => {
     const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
     const rtotal = (r: Doc) => { if (!r.daily) return +r.total || 0; if (r.from > T) return 0; const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1); const L: string[] | null = Array.isArray(r.offDates) && r.offDates.length ? r.offDates : null; const last = r.end ? new Date(Date.parse(r.end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : T; const off = L ? new Set(L.filter((d) => d >= r.from && d <= last)).size : Math.floor(n / 30) * offD(r); return Math.max(L ? 0 : 1, n - off) * r.daily; };
     const rdebt = (r: Doc) => Math.max(0, rtotal(r) - sum(ops.filter((o) => o.rental === r.id)));
-    let buf: Uint8Array;
-    try {
+    let buf: Uint8Array, fname = `rent-manzul-${T}.xlsx`;
+    if (sheet && sheet.uid === uid) { buf = sheet.bytes; fname = `Rental Pro ҳисоб ${dm}.xlsx`; } else try {
       const wb = await buildWorkbook(ExcelJS, { D, today: T, rate, vname, state, rtotal, rdebt });
       buf = new Uint8Array(await wb.xlsx.writeBuffer());
     } catch (e) { console.error("xlsx", errText(e)); continue; }
@@ -99,7 +103,7 @@ Deno.serve(async (req) => {
     const f = (n: number) => Math.round(n).toLocaleString("ru");
     const cap = `📊 Rent Manzul · Ҳисобот ${T}\nКеча: кирим ${f(d1.inc)}, чиқим ${f(d1.exp)} сўм\nОй: кирим ${f(m1.inc)}, чиқим ${f(m1.exp)} сўм\n🚗 ${vehicles.length} та авто · 🏠 ${props.length} та объект`;
     for (const r of to) {
-      if (await sendFile(token, String(r.tg_id), `rent-manzul-${T}.xlsx`, buf, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", cap)) sent++;
+      if (await sendFile(token, String(r.tg_id), fname, buf, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", cap)) sent++;
     }
   }
   return Response.json({ sent });
