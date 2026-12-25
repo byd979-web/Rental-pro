@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v325"></script>
+<script src="backend.js?v326"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1061,7 +1061,7 @@ html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-too
 .gp-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gp-sum span{padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
 .gw-sm,.gw-row small{opacity:.75;display:block}.gw-err{color:#ef4444;font-weight:600}.gw-row{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2)}.gw-how ol{margin:6px 0 6px 18px;padding:0}.gw-how li{margin:4px 0}
 .gp-list{display:flex;flex-direction:column;gap:8px}.gp-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
-.gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row span{display:flex;flex-wrap:wrap;gap:6px}.gp-row i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14}
+.gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row>span{display:flex;flex-wrap:wrap;gap:6px}.gp-row>span>i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14;white-space:nowrap}.gp-h{font-size:17px;margin:18px 0 0}
 /* v289 ранг тўпламлари (фақат кундуз) */
 html.authed:root[data-pg][data-theme="light"][data-pal="sea"]{--bg:#EAF1F7;--bg2:#E1EBF3;--card:#fff;--card2:#F2F7FB;--ink:#0B2545;--mut:#4A5B70;--line:#C9D8E6;--sky:#13315C;--rp-accent:#13315C;--rp-deep:#0B2545;--navy:#0B2545;--acc2:#1FB6A6;
  --rp-panel:radial-gradient(ellipse at 50% 48%,#1FB6A633,transparent 61%),linear-gradient(145deg,#0B2545,#13315C 55%,#0B2545)}
@@ -2519,7 +2519,7 @@ const HELP={
  'nav:vehicles':['Авто','Ҳамма машиналар ва уларнинг карточкалари.'],
  'nav:carlist':['Автомобиллар','Машиналар рўйхати.'],
  'nav:gpswatch':['📡 GPS кузатувчи','Доим ёниқ телефонда очиқ туради ва ҳар дақиқада машиналарни текширади. Тезлик 100 км/с дан ошса, ҳайдовчига ва сизга хабар юборади.'],
- 'nav:gaps':['⚠️ Тўлдирилмаган','Телефони, ҳужжати ёки расми йўқ ҳайдовчилар рўйхати. Ҳозир машина минаётганлар тепада.'],
+ 'nav:gaps':['⚠️ Тўлдирилмаган','Ҳайдовчи ва машинанинг йўқ ҳужжатлари: паспорт, гувоҳнома, телефон, техпаспорт, суғурта. Фақат йўқлари кўринади.'],
  'nav:faces':['👤 Ҳужжатдан юз расми','Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни телефоннинг ўзида топиб, энг тиниғини кесади. Сиз кўриб «Сақлаш»ни боссангиз, профилига расм бўлиб қўйилади. Ҳужжатлар ўзгармайди.'],
  'nav:gantt':['📅 Машиналар календари','Ҳамма машиналар бир жадвалда: ҳар машина бир қатор, ҳар кун бир катак. Яшил тўланган, қизил тўланмаган. Катакни боссангиз, шу куни ким минган ва қанча тўлагани чиқади.'],
  'nav:drivers':['Ҳайдовчилар','Ҳамма ҳайдовчилар: карточкаси, қарзи, ҳужжатлари.'],
@@ -3520,24 +3520,42 @@ async function fcoFix(id,ph){const src=await window.assetData(ph.asset);if(!src)
  const a=await assets.upload(blob);await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now(),fixedFrom:ph.asset,turned:best});fcoMark(ph.asset,'fixed');
  if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()}
 // v288: «⚠️ Тўлдирилмаган»: телефони, ҳужжати ёки расми йўқ ҳайдовчилар. Ҳозир машина минаётганлар биринчи.
+// v326: ҳар бир ҳайдовчи ва машина учун фақат ЙЎҚ нарса кўринади: паспорт, гувоҳнома (права), телефон, расм;
+// машинада техпаспорт, суғурта (ОСАГО), техкўрик, лицензия, ижарадагида ишончнома ва жавобгарлик. Бор нарса кўрсатилмайди.
 const GWL={ok:false,busy:false,set:new Set()};
 async function gwLinked(){if(GWL.ok||GWL.busy||(profMe()||{}).role!=='owner')return;GWL.busy=true;try{const j=await gwCall({linked:1});if(Array.isArray(j.phones)){GWL.set=new Set(j.phones);GWL.ok=true;if(page==='gaps')render()}}catch(e){}finally{GWL.busy=false}}
-function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.driver));
- return list('drivers').filter(d=>!d.void).map(d=>{const F=fileList('d:'+d.id),miss=[];
+function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.driver)),old=d=>!!d&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<today;
+ return list('drivers').filter(d=>!d.void).map(d=>{const F=fileList('d:'+d.id),miss=[],has=k=>F.some(x=>k.includes(x.kind));
   if(String(d.phone||'').replace(/\D/g,'').length<9)miss.push('📞 телефон');
-  const hasDoc=F.some(x=>['Паспорт','Гувоҳнома','Гувоҳнома (орқа)'].includes(x.kind));if(!hasDoc)miss.push('📄 ҳужжат');
+  const pas=has(['Паспорт','Паспорт (орқа)']),lic=has(['Гувоҳнома','Гувоҳнома (орқа)']);
+  if(!pas)miss.push('🪪 паспорт');
+  if(!lic)miss.push('🚘 гувоҳнома (права)');
   // v290: ҳужжат бор, лекин муддати ёзилмаган (бот ўқий олмаган)
-  if(hasDoc&&F.some(x=>/^Гувоҳнома/.test(x.kind))&&!d.licenseUntil)miss.push('📅 гувоҳнома муддати');
-  if(hasDoc&&F.some(x=>x.kind==='Паспорт')&&!d.passportUntil)miss.push('📅 паспорт муддати');
+  if(lic&&!d.licenseUntil)miss.push('📅 гувоҳнома муддати');else if(lic&&old(d.licenseUntil))miss.push('⛔ гувоҳнома муддати ўтган');
+  if(pas&&!d.passportUntil)miss.push('📅 паспорт муддати');else if(pas&&old(d.passportUntil))miss.push('⛔ паспорт муддати ўтган');
   if(!F.some(x=>x.kind==='Фото'&&isImg(x)))miss.push('👤 расм');
   // v291: телефони бор, лекин Telegram ботга уланмаган (тезлик огоҳлантириши етиб бормайди)
   if(GWL.ok){const p9=[d.phone,d.phone2,d.phone3].map(x=>String(x||'').replace(/\D/g,'').slice(-9)).filter(x=>x.length===9);if(p9.length&&!p9.some(x=>GWL.set.has(x)))miss.push('🤖 ботга уланмаган')}
   return{d,miss,act:act.has(d.id)}}).filter(x=>x.miss.length).sort((a,b)=>(b.act-a.act)||(b.miss.length-a.miss.length)||String(a.d.name).localeCompare(String(b.d.name)))}
-function gapsPage(){gwLinked();const G=gapsList(),n=k=>G.filter(x=>x.miss.includes(k)).length;
- const head=`<h1>⚠️ Тўлдирилмаган</h1><p class="muted">Телефони, ҳужжати, расми ёки ҳужжат муддати йўқ ҳайдовчилар. Ҳозир машина минаётганлар тепада. Исмни босинг, карточкаси очилади.</p>`;
- if(!G.length)return head+empty('Ҳамма ҳайдовчининг маълумоти тўлиқ ✅');
- const chips=`<div class="gp-sum"><span>📞 Телефон йўқ <b>${n('📞 телефон')}</b></span><span>📄 Ҳужжат йўқ <b>${n('📄 ҳужжат')}</b></span><span>👤 Расм йўқ <b>${n('👤 расм')}</b></span><span>📅 Муддат ёзилмаган <b>${G.filter(x=>x.miss.some(m=>m.startsWith('📅'))).length}</b></span>${GWL.ok?`<span>🤖 Ботга уланмаган <b>${n('🤖 ботга уланмаган')}</b></span>`:''}</div>`;
- return head+chips+`<div class="gp-list">${G.map(x=>`<button type="button" class="gp-row${x.act?' gp-act':''}" data-dopen="${esc(x.d.id)}"><b>${esc(x.d.name||'—')}</b>${x.act?'<small class="gp-now">🚗 ҳозир машинада</small>':''}<span>${x.miss.map(m=>`<i>${m}</i>`).join('')}</span></button>`).join('')}</div>`}
+// v326: машиналарнинг йўқ ҳужжатлари. Муддатлар машина карточкасидаги билан бир хил ҳисобланади (k1n).
+function gapsCars(){const R=list('rentals');
+ return list('vehicles').filter(v=>!v.void).map(v=>{const F=fileList('v:'+v.id),has=k=>F.some(x=>k.includes(x.kind)),miss=[],rent=carKind(v,R)==='rent',cur=rent?R.find(r=>r.vehicle===v.id&&ropen(r)):null;
+  if(!has(['Техпаспорт','Техпаспорт (орқа)']))miss.push('📄 техпаспорт');
+  const term=(k,files,ic,l)=>{const n=k1n(v,k);if(n==null&&!has(files))miss.push(ic+' '+l);else if(n!=null&&n<0)miss.push('⛔ '+l+' муддати ўтган')};
+  term('insuranceUntil',['Суғурта'],'🛡','суғурта (ОСАГО)');
+  term('inspectionUntil',['Техкўрик','Техкўрик (орқа)'],'🔧','техкўрик');
+  term('licenseUntil',['Лицензия'],'📋','лицензия');
+  if(rent){const pm=(k,l,ic)=>{const n=k1n(v,k);if(n==null)miss.push(ic+' '+l);else if(n<0)miss.push('⛔ '+l+' муддати ўтган')};pm('proxyUntil','ишончнома','📜');pm('liabilityUntil','жавобгарлик','🚨')}
+  return{v,miss,rent,drv:cur?(D.drivers[cur.driver]?.name||cur.tenant||''):''}}).filter(x=>x.miss.length).sort((a,b)=>(b.rent-a.rent)||(b.miss.length-a.miss.length)||String(a.v.plate).localeCompare(String(b.v.plate)))}
+function gapsPage(){gwLinked();const G=gapsList(),C=gapsCars(),n=k=>G.filter(x=>x.miss.includes(k)).length,nc=p=>C.filter(x=>x.miss.some(m=>m.includes(p))).length;
+ const head=`<h1>⚠️ Тўлдирилмаган</h1><p class="muted">Фақат йўқ ёки муддати ўтган ҳужжатлар кўринади. Ҳозир ишлаётганлар тепада. Машина ёки исмни босинг, карточкаси очилади.</p>`;
+ if(!G.length&&!C.length)return head+empty('Ҳамма ҳайдовчи ва машинанинг ҳужжати тўлиқ ✅');
+ const chip=(l,k)=>k?`<span>${l} <b>${k}</b></span>`:'';
+ const sumC=[chip('📄 Техпаспорт йўқ',nc('техпаспорт')),chip('🛡 Суғурта',nc('суғурта')),chip('🔧 Техкўрик',nc('техкўрик')),chip('📋 Лицензия',nc('лицензия')),chip('📜 Ишончнома',nc('ишончнома')),chip('🚨 Жавобгарлик',nc('жавобгарлик'))].join('');
+ const sumD=[chip('📞 Телефон йўқ',n('📞 телефон')),chip('🪪 Паспорт йўқ',n('🪪 паспорт')),chip('🚘 Гувоҳнома йўқ',n('🚘 гувоҳнома (права)')),chip('👤 Расм йўқ',n('👤 расм')),chip('📅 Муддат',G.filter(x=>x.miss.some(m=>m.startsWith('📅')||/^⛔/.test(m))).length),GWL.ok?chip('🤖 Ботга уланмаган',n('🤖 ботга уланмаган')):''].join('');
+ const cars=C.length?`<h2 class="gp-h">🚗 Машиналар · ${C.length}</h2><div class="gp-sum">${sumC}</div><div class="gp-list">${C.map(x=>`<button type="button" class="gp-row${x.rent?' gp-act':''}" data-vopen="${esc(x.v.id)}"><b>${plateH(x.v.plate)||esc(x.v.plate||'')} ${esc(x.v.name||'')}</b>${x.rent?`<small class="gp-now">🚗 ижарада${x.drv?' · '+esc(x.drv):''}</small>`:''}<span>${x.miss.map(m=>`<i>${esc(m)} йўқ</i>`.replace(' муддати ўтган йўқ',' муддати ўтган')).join('')}</span></button>`).join('')}</div>`:'';
+ const drv=G.length?`<h2 class="gp-h">👤 Ҳайдовчилар · ${G.length}</h2><div class="gp-sum">${sumD}</div><div class="gp-list">${G.map(x=>`<button type="button" class="gp-row${x.act?' gp-act':''}" data-dopen="${esc(x.d.id)}"><b>${esc(x.d.name||'—')}</b>${x.act?'<small class="gp-now">🚗 ҳозир машинада</small>':''}<span>${x.miss.map(m=>`<i>${esc(m)}${/^(📞|🪪|🚘|👤)/.test(m)?' йўқ':/^📅/.test(m)?' ёзилмаган':''}</i>`).join('')}</span></button>`).join('')}</div>`:'';
+ return head+cars+drv}
 function facesPage(){const nm=id=>esc((D.drivers[id]||{}).name||''),R=Object.keys(FC.res).sort((a,b)=>String((D.drivers[a]||{}).name).localeCompare(String((D.drivers[b]||{}).name)));
  const on=R.filter(i=>FC.res[i].on).length,cur=id=>{const i=dPicI({id});return i?`<img class="fc-old" src="${i.src}" alt="">`:''};
  const head=`<h1>👤 Ҳужжатдан юз расми</h1><p class="muted">Ҳар бир ҳайдовчининг гувоҳнома ва паспорт расмидан юзни топиб, энг тиниғини кесиб оламан. Рақамлар ва ёзувлар кирмайди. Ҳаммаси телефонингизнинг ўзида бўлади, ҳужжатлар ўзгармайди.</p>`;
@@ -5329,12 +5347,12 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v325"></script>
-<script src="notif.js?v325"></script>
+<script src="report.js?v326"></script>
+<script src="notif.js?v326"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v325"></script>
-<script src="r/rp-react.js?v325"></script>
-<script src="cardbar.js?v325"></script>
+<script src="nav.js?v326"></script>
+<script src="r/rp-react.js?v326"></script>
+<script src="cardbar.js?v326"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

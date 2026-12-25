@@ -5,7 +5,9 @@
 const TOK_G = /\d{6,}:[A-Za-z0-9_-]{25,}/g;
 const TOK = /\d{6,}:[A-Za-z0-9_-]{25,}/;
 export const hideTok = (s: string) => s.replace(TOK_G, "***");
-export const errText = (e: unknown) => hideTok(e instanceof Error ? (e.stack || e.message || String(e)) : String(e));
+// 26.12: Error бўлмаган объект (масалан база хатоси {message, code}) журналда «[object Object]» эмас, мазмуни билан ёзилади
+const objText = (e: unknown) => { if (e && typeof e === "object") { try { const s = JSON.stringify(e); if (s && s !== "{}") return s; } catch { /* айланма */ } } return String(e); };
+export const errText = (e: unknown) => hideTok(e instanceof Error ? (e.stack || e.message || String(e)) : objText(e));
 const clean = (x: unknown): unknown => {
   if (typeof x === "string") return hideTok(x);
   if (x instanceof Error) return errText(x);
