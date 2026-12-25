@@ -111,20 +111,21 @@ async function preload(): Promise<Doc> {
   if (q.count) return { busy: q.count };
   const need = new Map<string, Doc>();
   for (const r of must(await admin.from("rp_config").select("value").like("key", "grw:%")).data || []) { const x = parse(r.value); for (const v of Object.values(x?.V || {}) as Doc[]) for (const f of v.files || []) if (f.asset && !f.gf && !f.fid) need.set(f.asset, f); }
-  const have = await gfis([...need.keys()]), t0 = Date.now(); let n = 0, done = 0;
+  const have = await gfis([...need.keys()]), t0 = Date.now(), out: Doc[] = []; let n = 0, done = 0;
   for (const [a, f] of need) {
     if (have.has(a)) continue;
     if (n++ >= 6 || Date.now() - t0 > 20000) break;
-    const b = await fileOf(`${g.uid}/${a}`); if (!b) continue;
+    const t1 = Date.now(), b = await fileOf(`${g.uid}/${a}`); if (!b) { out.push({ a: a.slice(0, 8), no: "file" }); continue; }
     let r: Doc = { ok: false };
     for (const [m, field] of /\.pdf$/i.test(f.name || "") || b.name.endsWith("pdf") ? [["sendDocument", "document"]] : [["sendPhoto", "photo"], ["sendDocument", "document"]]) { r = await upload(m, { chat_id: g.owner, disable_notification: true }, field, b, (x, y) => tg(x, y)); if (r.ok || r.error_code === 429) break; }
+    out.push({ a: a.slice(0, 8), kb: Math.round(b.blob.size / 1024), ms: Date.now() - t1, ...(r.ok ? {} : { e: String(r.description || r.error_code).slice(0, 80) }) });
     if (r.error_code === 429) break;
     if (!r.ok) continue;
     await tg("deleteMessage", { chat_id: g.owner, message_id: r.result.message_id });
     const p = r.result.photo, fid = p ? p[p.length - 1].file_id : r.result.document?.file_id;
     if (fid) { await put("gfi:" + a, { t: p ? "photo" : "document", fid }); done++; }
   }
-  return { need: need.size - have.size, done };
+  return { need: need.size - have.size, done, out };
 }
 async function names(): Promise<Record<string, string>> {
   const { data: A } = await admin.from("rp_allowed").select("tg_id,note"), { data: P } = await admin.from("rp_profiles").select("tg_id,name");
