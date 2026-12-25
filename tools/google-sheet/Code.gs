@@ -113,7 +113,7 @@ function addGroup_(sh, g, name) {
   for (var r = DAY_TOP; r <= DAY_LAST; r++) sh.getRange(r, at + 2).setFormula('=+' + col_(at + 1) + r + '+' + col_(at) + r);
   for (var j = 0; j < 3; j++) sh.getRange(TOTAL_ROW, at + j).setFormula('=SUM(' + col_(at + j) + '2:' + col_(at + j) + DAY_LAST + ')');
   var g2 = groups_(sh), T = g2.total;
-  for (var r2 = DAY_TOP; r2 <= DAY_LAST; r2++) {
+  for (var r2 = DAY_TOP; r2 <= TOTAL_ROW; r2++) { // «Итог» қатори ҳам (34-қатор)
     sh.getRange(r2, T).setFormula('=' + g2.cars.map(function (c) { return col_(c.col) + r2; }).join('+'));
     sh.getRange(r2, T + 1).setFormula('=' + g2.cars.map(function (c) { return col_(c.col + 1) + r2; }).join('+'));
   }

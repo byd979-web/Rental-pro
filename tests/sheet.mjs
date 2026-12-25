@@ -89,6 +89,7 @@ ok(ix > 0 && hdr[ix + 3] === 'Итог карта', 'янги машина (E2 5
 const colOf = (n) => { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 ok(at(D, colOf(ix) + '10') === 450, '8 декабрь E2 509: карта 450');
 const T = colOf(ix + 3); ok(new RegExp(colOf(ix) + '10').test(String(at(D, T + '10'))), '«Итог карта» формуласига янги машина ҳам қўшилди');
+ok(new RegExp(colOf(ix + 1) + '34').test(String(at(D, colOf(ix + 4) + '34'))), '«Итог нал» жами қаторига ҳам янги машина қўшилди');
 const Rd = sheets.find((x) => x.name === 'Расходы').g;
 ok(Object.prototype.toString.call(Rd[1][123]) === '[object Date]' && Rd[1][124] === 1885 && Rd[1][128] === 'Seagull 808', '«Расходы» декабр блоки: Rental Pro чиқимлари (эски ёзув ўрнига)');
 ok(Rd[3][125] === 500 && /Инвестор/.test(Rd[3][128]), 'инвесторга ўтказма ҳам «Расходы»да');
