@@ -27,6 +27,11 @@ ok(/activeTab="3"/.test(wb) && !/firstSheet/.test(wb), "очилганда «Д�
 ok([...wb.matchAll(/name="([^"]*)"/g)].map((m) => m[1]).join("|") === names.join("|"), "варақлар тартиби ўзгармади");
 ok(/tabSelected="1"/.test(s(out["xl/worksheets/sheet4.xml"])) && !/tabSelected/.test(s(out["xl/worksheets/sheet1.xml"])), "белги биринчи варақдан декабрга ўтди");
 ok(Object.keys(out).length === Object.keys(files).length, "файлдаги бошқа қисмлар жойида");
+// Google'дан келган файл каби: bookViews ва sheetViews йўқ
+const g = { ...files, "xl/workbook.xml": u(`<workbook><workbookPr/><sheets>${names.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 3}"/>`).join("")}</sheets></workbook>`) };
+names.forEach((n, i) => { g[`xl/worksheets/sheet${i + 1}.xml`] = u(`<worksheet><dimension ref="A1"/><sheetFormatPr defaultRowHeight="15"/><sheetData/></worksheet>`); });
+const gout = fz.unzipSync(openOn(fz.zipSync(g), "Декабрь 26", fz)), gwb = s(gout["xl/workbook.xml"]), gs4 = s(gout["xl/worksheets/sheet4.xml"]);
+ok(/<bookViews><workbookView activeTab="3"\/><\/bookViews><sheets>/.test(gwb) && /<dimension ref="A1"\/><sheetViews><sheetView tabSelected="1" workbookViewId="0"\/><\/sheetViews><sheetFormatPr/.test(gs4), "Google файлида ҳам (белгилар бўлмаса) «Декабрь 26» очилади");
 const same = openOn(src, "Январь 27", fz);
 ok(same === src, "жорий ой варағи бўлмаса файл ўзгармайди");
 console.log(fails ? `\n❌ ${fails} та хато` : "\n✅ Excel жорий ойда очилади: ҳаммаси жойида");

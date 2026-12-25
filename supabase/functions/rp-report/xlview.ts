@@ -24,15 +24,20 @@ export function openOn(bytes: Uint8Array, name: string, z: Zip): Uint8Array {
   if (!target) return bytes;
   target = target.startsWith("/") ? target.slice(1) : "xl/" + target;
   if (!f[target]) return bytes;
-  if (!/<workbookView\b/.test(wb)) return bytes;
-  wb = wb.replace(/<workbookView\b([^>]*?)(\/?)>/, (_m, a: string, sl: string) => `<workbookView${a.replace(/\s(activeTab|firstSheet)="\d+"/g, "")} activeTab="${idx}"${sl}>`);
+  // Google'дан келган файлда bookViews бўлмаслиги мумкин: унда <sheets> олдига қўшилади
+  if (/<workbookView\b/.test(wb)) wb = wb.replace(/<workbookView\b([^>]*?)(\/?)>/, (_m, a: string, sl: string) => `<workbookView${a.replace(/\s(activeTab|firstSheet)="\d+"/g, "")} activeTab="${idx}"${sl}>`);
+  else if (/<sheets>/.test(wb)) wb = wb.replace(/<sheets>/, `<bookViews><workbookView activeTab="${idx}"/></bookViews><sheets>`);
+  else return bytes;
   f["xl/workbook.xml"] = z.strToU8(wb);
   for (const k of Object.keys(f)) {
     if (!/^xl\/worksheets\/[^/]+\.xml$/.test(k)) continue;
     let x = z.strFromU8(f[k]);
     const had = /\btabSelected="1"/.test(x);
     x = x.replace(/\s*tabSelected="1"/g, "");
-    if (k === target) x = x.replace(/<sheetView\b/, '<sheetView tabSelected="1"');
+    if (k === target) {
+      if (/<sheetView\b/.test(x)) x = x.replace(/<sheetView\b/, '<sheetView tabSelected="1"');
+      else x = x.replace(/<(sheetFormatPr|cols|sheetData)\b/, '<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews><$1');
+    }
     if (had || k === target) f[k] = z.strToU8(x);
   }
   return z.zipSync(f);

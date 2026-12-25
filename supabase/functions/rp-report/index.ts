@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     if (sheet && sheet.uid !== uid) console.log("sheetx: other uid");
     if (sheet && sheet.uid === uid) {
       // файл очилганда жорий ой варағи кўринсин; хато бўлса файл ўзгармасдан кетади
-      try { buf = openOn(sheet.bytes, monthSheet(T), { unzipSync, zipSync, strFromU8, strToU8 }); } catch (e) { console.error("xlview", errText(e)); buf = sheet.bytes; }
+      try { buf = openOn(sheet.bytes, monthSheet(T), { unzipSync, zipSync, strFromU8, strToU8 }); if (buf === sheet.bytes) console.log("xlview: unchanged", monthSheet(T)); } catch (e) { console.error("xlview", errText(e)); buf = sheet.bytes; }
       fname = `Rental Pro ҳисоб ${dm}.xlsx`;
     } else try {
       const wb = await buildWorkbook(ExcelJS, { D, today: T, rate, vname, state, rtotal, rdebt });
