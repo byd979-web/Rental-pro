@@ -159,7 +159,7 @@ if (!Promise.prototype.finally) Promise.prototype.finally = function(f) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v325"></script>
+<script src="legacy/backend.js?v326"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1180,7 +1180,7 @@ html.ro [data-openf],html.ro [data-vehicle-tool="pay"],html.ro [data-vehicle-too
 .gp-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gp-sum span{padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
 .gw-sm,.gw-row small{opacity:.75;display:block}.gw-err{color:#ef4444;font-weight:600}.gw-row{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2)}.gw-how ol{margin:6px 0 6px 18px;padding:0}.gw-how li{margin:4px 0}
 .gp-list{display:flex;flex-direction:column;gap:8px}.gp-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
-.gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row span{display:flex;flex-wrap:wrap;gap:6px}.gp-row i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14}
+.gp-row.gp-act{border-inline-start:4px solid #D92D20}.gp-now{color:#D92D20;font-weight:700}.gp-row span{display:flex;flex-wrap:wrap;gap:6px}.gp-row i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:10px;background:#FFE4E1;color:#9F1D14}.gp-h{font-size:17px;margin:18px 0 0}
 /* v289 ранг тўпламлари (фақат кундуз) */
 html.authed:root[data-pg][data-theme="light"][data-pal="sea"]{--bg:#EAF1F7;--bg2:#E1EBF3;--card:#fff;--card2:#F2F7FB;--ink:#0B2545;--mut:#4A5B70;--line:#C9D8E6;--sky:#13315C;--rp-accent:#13315C;--rp-deep:#0B2545;--navy:#0B2545;--acc2:#1FB6A6;
  --rp-panel:radial-gradient(ellipse at 50% 48%,#1FB6A633,transparent 61%),linear-gradient(145deg,#0B2545,#13315C 55%,#0B2545)}
@@ -3364,7 +3364,7 @@ const HELP = {
   "nav:vehicles": ["\u0410\u0432\u0442\u043E", "\u04B2\u0430\u043C\u043C\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0432\u0430 \u0443\u043B\u0430\u0440\u043D\u0438\u043D\u0433 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u043B\u0430\u0440\u0438."],
   "nav:carlist": ["\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0440\u045E\u0439\u0445\u0430\u0442\u0438."],
   "nav:gpswatch": ["\u{1F4E1} GPS \u043A\u0443\u0437\u0430\u0442\u0443\u0432\u0447\u0438", "\u0414\u043E\u0438\u043C \u0451\u043D\u0438\u049B \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0434\u0430 \u043E\u0447\u0438\u049B \u0442\u0443\u0440\u0430\u0434\u0438 \u0432\u0430 \u04B3\u0430\u0440 \u0434\u0430\u049B\u0438\u049B\u0430\u0434\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0430\u0434\u0438. \u0422\u0435\u0437\u043B\u0438\u043A 100 \u043A\u043C/\u0441 \u0434\u0430\u043D \u043E\u0448\u0441\u0430, \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 \u0432\u0430 \u0441\u0438\u0437\u0433\u0430 \u0445\u0430\u0431\u0430\u0440 \u044E\u0431\u043E\u0440\u0430\u0434\u0438."],
-  "nav:gaps": ["\u26A0\uFE0F \u0422\u045E\u043B\u0434\u0438\u0440\u0438\u043B\u043C\u0430\u0433\u0430\u043D", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u0438, \u04B3\u0443\u0436\u0436\u0430\u0442\u0438 \u0451\u043A\u0438 \u0440\u0430\u0441\u043C\u0438 \u0439\u045E\u049B \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \u0440\u045E\u0439\u0445\u0430\u0442\u0438. \u04B2\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D\u043B\u0430\u0440 \u0442\u0435\u043F\u0430\u0434\u0430."],
+  "nav:gaps": ["\u26A0\uFE0F \u0422\u045E\u043B\u0434\u0438\u0440\u0438\u043B\u043C\u0430\u0433\u0430\u043D", "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438\u043D\u0433 \u0439\u045E\u049B \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440\u0438: \u043F\u0430\u0441\u043F\u043E\u0440\u0442, \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430, \u0442\u0435\u043B\u0435\u0444\u043E\u043D, \u0442\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442, \u0441\u0443\u0493\u0443\u0440\u0442\u0430. \u0424\u0430\u049B\u0430\u0442 \u0439\u045E\u049B\u043B\u0430\u0440\u0438 \u043A\u045E\u0440\u0438\u043D\u0430\u0434\u0438."],
   "nav:faces": ["\u{1F464} \u04B2\u0443\u0436\u0436\u0430\u0442\u0434\u0430\u043D \u044E\u0437 \u0440\u0430\u0441\u043C\u0438", "\u04B2\u0430\u0440 \u0431\u0438\u0440 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u0432\u0430 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0440\u0430\u0441\u043C\u0438\u0434\u0430\u043D \u044E\u0437\u043D\u0438 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u043D\u0438\u043D\u0433 \u045E\u0437\u0438\u0434\u0430 \u0442\u043E\u043F\u0438\u0431, \u044D\u043D\u0433 \u0442\u0438\u043D\u0438\u0493\u0438\u043D\u0438 \u043A\u0435\u0441\u0430\u0434\u0438. \u0421\u0438\u0437 \u043A\u045E\u0440\u0438\u0431 \xAB\u0421\u0430\u049B\u043B\u0430\u0448\xBB\u043D\u0438 \u0431\u043E\u0441\u0441\u0430\u043D\u0433\u0438\u0437, \u043F\u0440\u043E\u0444\u0438\u043B\u0438\u0433\u0430 \u0440\u0430\u0441\u043C \u0431\u045E\u043B\u0438\u0431 \u049B\u045E\u0439\u0438\u043B\u0430\u0434\u0438. \u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u045E\u0437\u0433\u0430\u0440\u043C\u0430\u0439\u0434\u0438."],
   "nav:gantt": ["\u{1F4C5} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438", "\u04B2\u0430\u043C\u043C\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u0438\u0440 \u0436\u0430\u0434\u0432\u0430\u043B\u0434\u0430: \u04B3\u0430\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u0431\u0438\u0440 \u049B\u0430\u0442\u043E\u0440, \u04B3\u0430\u0440 \u043A\u0443\u043D \u0431\u0438\u0440 \u043A\u0430\u0442\u0430\u043A. \u042F\u0448\u0438\u043B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D, \u049B\u0438\u0437\u0438\u043B \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D. \u041A\u0430\u0442\u0430\u043A\u043D\u0438 \u0431\u043E\u0441\u0441\u0430\u043D\u0433\u0438\u0437, \u0448\u0443 \u043A\u0443\u043D\u0438 \u043A\u0438\u043C \u043C\u0438\u043D\u0433\u0430\u043D \u0432\u0430 \u049B\u0430\u043D\u0447\u0430 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0438 \u0447\u0438\u049B\u0430\u0434\u0438."],
   "nav:drivers": ["\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440", "\u04B2\u0430\u043C\u043C\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440: \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0441\u0438, \u049B\u0430\u0440\u0437\u0438, \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440\u0438."],
@@ -6193,14 +6193,17 @@ async function gwLinked() {
   }
 }
 function gapsList() {
-  const act2 = new Set(list("rentals").filter(ropen).map((r) => r.driver));
+  const act2 = new Set(list("rentals").filter(ropen).map((r) => r.driver)), old = (d) => !!d && /^\d{4}-\d\d-\d\d$/.test(d) && d < today;
   return list("drivers").filter((d) => !d.void).map((d) => {
-    const F2 = fileList("d:" + d.id), miss = [];
+    const F2 = fileList("d:" + d.id), miss = [], has = (k) => F2.some((x) => k.includes(x.kind));
     if (String(d.phone || "").replace(/\D/g, "").length < 9) miss.push("\u{1F4DE} \u0442\u0435\u043B\u0435\u0444\u043E\u043D");
-    const hasDoc = F2.some((x) => ["\u041F\u0430\u0441\u043F\u043E\u0440\u0442", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 (\u043E\u0440\u049B\u0430)"].includes(x.kind));
-    if (!hasDoc) miss.push("\u{1F4C4} \u04B3\u0443\u0436\u0436\u0430\u0442");
-    if (hasDoc && F2.some((x) => /^Гувоҳнома/.test(x.kind)) && !d.licenseUntil) miss.push("\u{1F4C5} \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438");
-    if (hasDoc && F2.some((x) => x.kind === "\u041F\u0430\u0441\u043F\u043E\u0440\u0442") && !d.passportUntil) miss.push("\u{1F4C5} \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u0438");
+    const pas = has(["\u041F\u0430\u0441\u043F\u043E\u0440\u0442", "\u041F\u0430\u0441\u043F\u043E\u0440\u0442 (\u043E\u0440\u049B\u0430)"]), lic = has(["\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 (\u043E\u0440\u049B\u0430)"]);
+    if (!pas) miss.push("\u{1FAAA} \u043F\u0430\u0441\u043F\u043E\u0440\u0442");
+    if (!lic) miss.push("\u{1F698} \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 (\u043F\u0440\u0430\u0432\u0430)");
+    if (lic && !d.licenseUntil) miss.push("\u{1F4C5} \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438");
+    else if (lic && old(d.licenseUntil)) miss.push("\u26D4 \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D");
+    if (pas && !d.passportUntil) miss.push("\u{1F4C5} \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u0438");
+    else if (pas && old(d.passportUntil)) miss.push("\u26D4 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D");
     if (!F2.some((x) => x.kind === "\u0424\u043E\u0442\u043E" && isImg(x))) miss.push("\u{1F464} \u0440\u0430\u0441\u043C");
     if (GWL.ok) {
       const p9 = [d.phone, d.phone2, d.phone3].map((x) => String(x || "").replace(/\D/g, "").slice(-9)).filter((x) => x.length === 9);
@@ -6209,13 +6212,43 @@ function gapsList() {
     return { d, miss, act: act2.has(d.id) };
   }).filter((x) => x.miss.length).sort((a, b) => b.act - a.act || b.miss.length - a.miss.length || String(a.d.name).localeCompare(String(b.d.name)));
 }
+function gapsCars() {
+  const R = list("rentals");
+  return list("vehicles").filter((v) => !v.void).map((v) => {
+    var _a2;
+    const F2 = fileList("v:" + v.id), has = (k) => F2.some((x) => k.includes(x.kind)), miss = [], rent = carKind(v, R) === "rent", cur2 = rent ? R.find((r) => r.vehicle === v.id && ropen(r)) : null;
+    if (!has(["\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442", "\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442 (\u043E\u0440\u049B\u0430)"])) miss.push("\u{1F4C4} \u0442\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442");
+    const term = (k, files2, ic, l) => {
+      const n = k1n(v, k);
+      if (n == null && !has(files2)) miss.push(ic + " " + l);
+      else if (n != null && n < 0) miss.push("\u26D4 " + l + " \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D");
+    };
+    term("insuranceUntil", ["\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], "\u{1F6E1}", "\u0441\u0443\u0493\u0443\u0440\u0442\u0430 (\u041E\u0421\u0410\u0413\u041E)");
+    term("inspectionUntil", ["\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A (\u043E\u0440\u049B\u0430)"], "\u{1F527}", "\u0442\u0435\u0445\u043A\u045E\u0440\u0438\u043A");
+    term("licenseUntil", ["\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F"], "\u{1F4CB}", "\u043B\u0438\u0446\u0435\u043D\u0437\u0438\u044F");
+    if (rent) {
+      const pm = (k, l, ic) => {
+        const n = k1n(v, k);
+        if (n == null) miss.push(ic + " " + l);
+        else if (n < 0) miss.push("\u26D4 " + l + " \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D");
+      };
+      pm("proxyUntil", "\u0438\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430", "\u{1F4DC}");
+      pm("liabilityUntil", "\u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", "\u{1F6A8}");
+    }
+    return { v, miss, rent, drv: cur2 ? ((_a2 = D.drivers[cur2.driver]) == null ? void 0 : _a2.name) || cur2.tenant || "" : "" };
+  }).filter((x) => x.miss.length).sort((a, b) => b.rent - a.rent || b.miss.length - a.miss.length || String(a.v.plate).localeCompare(String(b.v.plate)));
+}
 function gapsPage() {
   gwLinked();
-  const G = gapsList(), n = (k) => G.filter((x) => x.miss.includes(k)).length;
-  const head = '<h1>\u26A0\uFE0F \u0422\u045E\u043B\u0434\u0438\u0440\u0438\u043B\u043C\u0430\u0433\u0430\u043D</h1><p class="muted">\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u0438, \u04B3\u0443\u0436\u0436\u0430\u0442\u0438, \u0440\u0430\u0441\u043C\u0438 \u0451\u043A\u0438 \u04B3\u0443\u0436\u0436\u0430\u0442 \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u0439\u045E\u049B \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440. \u04B2\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430 \u043C\u0438\u043D\u0430\u0451\u0442\u0433\u0430\u043D\u043B\u0430\u0440 \u0442\u0435\u043F\u0430\u0434\u0430. \u0418\u0441\u043C\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433, \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0441\u0438 \u043E\u0447\u0438\u043B\u0430\u0434\u0438.</p>';
-  if (!G.length) return head + empty("\u04B2\u0430\u043C\u043C\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438\u043D\u0433 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u0438 \u0442\u045E\u043B\u0438\u049B \u2705");
-  const chips = '<div class="gp-sum"><span>\u{1F4DE} \u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0439\u045E\u049B <b>'.concat(n("\u{1F4DE} \u0442\u0435\u043B\u0435\u0444\u043E\u043D"), "</b></span><span>\u{1F4C4} \u04B2\u0443\u0436\u0436\u0430\u0442 \u0439\u045E\u049B <b>").concat(n("\u{1F4C4} \u04B3\u0443\u0436\u0436\u0430\u0442"), "</b></span><span>\u{1F464} \u0420\u0430\u0441\u043C \u0439\u045E\u049B <b>").concat(n("\u{1F464} \u0440\u0430\u0441\u043C"), "</b></span><span>\u{1F4C5} \u041C\u0443\u0434\u0434\u0430\u0442 \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D <b>").concat(G.filter((x) => x.miss.some((m) => m.startsWith("\u{1F4C5}"))).length, "</b></span>").concat(GWL.ok ? "<span>\u{1F916} \u0411\u043E\u0442\u0433\u0430 \u0443\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D <b>".concat(n("\u{1F916} \u0431\u043E\u0442\u0433\u0430 \u0443\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D"), "</b></span>") : "", "</div>");
-  return head + chips + '<div class="gp-list">'.concat(G.map((x) => '<button type="button" class="gp-row'.concat(x.act ? " gp-act" : "", '" data-dopen="').concat(esc(x.d.id), '"><b>').concat(esc(x.d.name || "\u2014"), "</b>").concat(x.act ? '<small class="gp-now">\u{1F697} \u04B3\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430\u0434\u0430</small>' : "", "<span>").concat(x.miss.map((m) => "<i>".concat(m, "</i>")).join(""), "</span></button>")).join(""), "</div>");
+  const G = gapsList(), C = gapsCars(), n = (k) => G.filter((x) => x.miss.includes(k)).length, nc = (p) => C.filter((x) => x.miss.some((m) => m.includes(p))).length;
+  const head = '<h1>\u26A0\uFE0F \u0422\u045E\u043B\u0434\u0438\u0440\u0438\u043B\u043C\u0430\u0433\u0430\u043D</h1><p class="muted">\u0424\u0430\u049B\u0430\u0442 \u0439\u045E\u049B \u0451\u043A\u0438 \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440 \u043A\u045E\u0440\u0438\u043D\u0430\u0434\u0438. \u04B2\u043E\u0437\u0438\u0440 \u0438\u0448\u043B\u0430\u0451\u0442\u0433\u0430\u043D\u043B\u0430\u0440 \u0442\u0435\u043F\u0430\u0434\u0430. \u041C\u0430\u0448\u0438\u043D\u0430 \u0451\u043A\u0438 \u0438\u0441\u043C\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433, \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0441\u0438 \u043E\u0447\u0438\u043B\u0430\u0434\u0438.</p>';
+  if (!G.length && !C.length) return head + empty("\u04B2\u0430\u043C\u043C\u0430 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0432\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438\u043D\u0433 \u04B3\u0443\u0436\u0436\u0430\u0442\u0438 \u0442\u045E\u043B\u0438\u049B \u2705");
+  const chip = (l, k) => k ? "<span>".concat(l, " <b>").concat(k, "</b></span>") : "";
+  const sumC = [chip("\u{1F4C4} \u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0439\u045E\u049B", nc("\u0442\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442")), chip("\u{1F6E1} \u0421\u0443\u0493\u0443\u0440\u0442\u0430", nc("\u0441\u0443\u0493\u0443\u0440\u0442\u0430")), chip("\u{1F527} \u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A", nc("\u0442\u0435\u0445\u043A\u045E\u0440\u0438\u043A")), chip("\u{1F4CB} \u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F", nc("\u043B\u0438\u0446\u0435\u043D\u0437\u0438\u044F")), chip("\u{1F4DC} \u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430", nc("\u0438\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430")), chip("\u{1F6A8} \u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", nc("\u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A"))].join("");
+  const sumD = [chip("\u{1F4DE} \u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0439\u045E\u049B", n("\u{1F4DE} \u0442\u0435\u043B\u0435\u0444\u043E\u043D")), chip("\u{1FAAA} \u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u0439\u045E\u049B", n("\u{1FAAA} \u043F\u0430\u0441\u043F\u043E\u0440\u0442")), chip("\u{1F698} \u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u0439\u045E\u049B", n("\u{1F698} \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 (\u043F\u0440\u0430\u0432\u0430)")), chip("\u{1F464} \u0420\u0430\u0441\u043C \u0439\u045E\u049B", n("\u{1F464} \u0440\u0430\u0441\u043C")), chip("\u{1F4C5} \u041C\u0443\u0434\u0434\u0430\u0442", G.filter((x) => x.miss.some((m) => m.startsWith("\u{1F4C5}") || /^⛔/.test(m))).length), GWL.ok ? chip("\u{1F916} \u0411\u043E\u0442\u0433\u0430 \u0443\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D", n("\u{1F916} \u0431\u043E\u0442\u0433\u0430 \u0443\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D")) : ""].join("");
+  const cars2 = C.length ? '<h2 class="gp-h">\u{1F697} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \xB7 '.concat(C.length, '</h2><div class="gp-sum">').concat(sumC, '</div><div class="gp-list">').concat(C.map((x) => '<button type="button" class="gp-row'.concat(x.rent ? " gp-act" : "", '" data-vopen="').concat(esc(x.v.id), '"><b>').concat(plateH(x.v.plate) || esc(x.v.plate || ""), " ").concat(esc(x.v.name || ""), "</b>").concat(x.rent ? '<small class="gp-now">\u{1F697} \u0438\u0436\u0430\u0440\u0430\u0434\u0430'.concat(x.drv ? " \xB7 " + esc(x.drv) : "", "</small>") : "", "<span>").concat(x.miss.map((m) => "<i>".concat(esc(m), " \u0439\u045E\u049B</i>").replace(" \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D \u0439\u045E\u049B", " \u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D")).join(""), "</span></button>")).join(""), "</div>") : "";
+  const drv = G.length ? '<h2 class="gp-h">\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0430\u0440 \xB7 '.concat(G.length, '</h2><div class="gp-sum">').concat(sumD, '</div><div class="gp-list">').concat(G.map((x) => '<button type="button" class="gp-row'.concat(x.act ? " gp-act" : "", '" data-dopen="').concat(esc(x.d.id), '"><b>').concat(esc(x.d.name || "\u2014"), "</b>").concat(x.act ? '<small class="gp-now">\u{1F697} \u04B3\u043E\u0437\u0438\u0440 \u043C\u0430\u0448\u0438\u043D\u0430\u0434\u0430</small>' : "", "<span>").concat(x.miss.map((m) => "<i>".concat(esc(m)).concat(/^(📞|🪪|🚘|👤)/.test(m) ? " \u0439\u045E\u049B" : /^📅/.test(m) ? " \u0451\u0437\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : "", "</i>")).join(""), "</span></button>")).join(""), "</div>") : "";
+  return head + cars2 + drv;
 }
 function facesPage() {
   const nm = (id) => esc((D.drivers[id] || {}).name || ""), R = Object.keys(FC.res).sort((a, b) => String((D.drivers[a] || {}).name).localeCompare(String((D.drivers[b] || {}).name)));
@@ -10960,12 +10993,12 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v325"></script>
-<script src="legacy/notif.js?v325"></script>
+<script src="legacy/report.js?v326"></script>
+<script src="legacy/notif.js?v326"></script>
 <script src="legacy/camera.js?v138"></script>
-<script src="legacy/nav.js?v325"></script>
-<script src="r/rp-react.js?v325"></script>
-<script src="legacy/cardbar.js?v325"></script>
+<script src="legacy/nav.js?v326"></script>
+<script src="r/rp-react.js?v326"></script>
+<script src="legacy/cardbar.js?v326"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
