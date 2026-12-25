@@ -810,6 +810,20 @@ async function carPhoto(m: Doc, st: Doc) {
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
+// Архив каналини улаш: rp_config "arch_chan" = {id, title, by, at}. Синов хабари каналга ёзилади.
+async function archChannel(m: Doc): Promise<void> {
+  const ch = m.forward_origin?.chat || m.forward_from_chat || {}, id = Number(ch.id) || 0, title = String(ch.title || "").slice(0, 120);
+  const say = (text: string) => tgRaw("sendMessage", { chat_id: m.chat.id, text });
+  if (!id) { await say("Канал рақамини ўқиб бўлмади. Каналдаги бирор хабарни қайта forward қилинг."); return; }
+  const me = await tgRaw("getMe", {}), cm = me.ok ? await tgRaw("getChatMember", { chat_id: id, user_id: me.result.id }) : { ok: false };
+  if (!cm.ok || cm.result?.status !== "administrator" || !cm.result?.can_post_messages) {
+    await say(`«${title}» каналида бот хабар ёза оладиган админ эмас. Каналда ботни админ қилиб, «Отправка публикаций»ни ёқинг ва яна forward қилинг.`); return;
+  }
+  const t = await tgRaw("sendMessage", { chat_id: id, text: "✅ Rental Pro архиви шу каналга уланди. Чек ва файллар нусхаси шу ерга тушади.", disable_notification: true });
+  if (!t.ok) { await say(`«${title}» каналига синов хабарини ёзиб бўлмади. Бот админлигини текширинг.`); return; }
+  await admin.from("rp_config").upsert({ key: "arch_chan", value: JSON.stringify({ id, title, by: String(m.from.id), at: new Date().toISOString(), test: t.result?.message_id || 0, del: !!cm.result?.can_delete_messages }) });
+  await say(`✅ «${title}» канали архив сифатида уланди. Каналга синов хабари ёзилди.`);
+}
 Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); groupPing(); return r; }));
 // Transport гуруҳи (rp-group): чек, харажат ёки ҳужжат келгач, гуруҳдаги нусхаси дарров чиқсин. Жавоби кутилмайди, хатоси ботга таъсир қилмайди.
 function groupPing() {
@@ -881,6 +895,12 @@ async function handle(req: Request): Promise<Response> {
     if (upd.callback_query && /^who:(d|c|k):/.test(String(upd.callback_query.data || ""))) { await whoAnswer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
     if (await qGate(m)) return new Response("ok");
+    // Архив канали (25.12): эга каналдаги бирор хабарни ботга forward қилса, бот шу канални архив сифатида эслаб қолади.
+    // Фақат эга, фақат шахсий чатда, фақат бот каналда хабар ёза оладиган админ бўлса. Бошқа ҳеч нарсага тегмайди.
+    if (m?.chat?.type === "private" && m.from?.id && (m.forward_origin?.type === "channel" || m.forward_from_chat?.type === "channel")) {
+      const { data: al } = await admin.from("rp_allowed").select("role").eq("tg_id", String(m.from.id)).maybeSingle();
+      if (al?.role === "owner") { await archChannel(m); return new Response("ok"); }
+    }
     if (m?.text && m.chat?.type === "private" && /^\/?(ҳисоблагич|хисоблагич|hisoblagich|счетчик|счётчик)$/i.test(String(m.text).trim())) {
       await tg("sendMessage", { chat_id: m.chat.id, text: "📷 Ҳисоблагич (свет, газ, сув) расмини олинг ва изоҳга «ҳисоблагич» ёки «свет» / «газ» / «сув» деб ёзиб юборинг. Рақамлар аниқ кўринсин." });
       return new Response("ok");

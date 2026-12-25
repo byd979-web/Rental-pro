@@ -66,7 +66,7 @@ jobs:
       - run: node tests/fine-payer.cjs
       - name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
         run: bash tests/payout-sql.sh
-      - run: npm i -g typescript >/dev/null && node tests/driverbot.mjs && node tests/exports-clean.mjs && node tests/staffbot.mjs && node tests/mcp.mjs && node tests/tgphoto.mjs && node tests/group.mjs && node tests/pdf.mjs && node tests/docbot.mjs && node tests/finephoto.mjs && node tests/receipt.mjs && node tests/payout.mjs && node tests/payout.mjs nosql && node tests/sverka.mjs && node tests/pdfreport.mjs && node tests/remind.mjs && node tests/safe.mjs && node tests/formulas.mjs
+      - run: npm i -g typescript >/dev/null && node tests/driverbot.mjs && node tests/exports-clean.mjs && node tests/archchan.mjs && node tests/staffbot.mjs && node tests/mcp.mjs && node tests/tgphoto.mjs && node tests/group.mjs && node tests/pdf.mjs && node tests/docbot.mjs && node tests/finephoto.mjs && node tests/receipt.mjs && node tests/payout.mjs && node tests/payout.mjs nosql && node tests/sverka.mjs && node tests/pdfreport.mjs && node tests/remind.mjs && node tests/safe.mjs && node tests/formulas.mjs
       - name: 6 та ҳисоб олдин ва кейин бир хилми
         run: |
           git fetch -q --depth=1 origin main
