@@ -1,4 +1,4 @@
-// Кунлик чиройли Excel ҳисобот (11:00 ва 23:00 Тошкент). Фақат rp_allowed.report=true бўлганларга. JSON юборилмайди.
+// Кунлик чиройли Excel ҳисобот (25.12 дан: ҳар куни 23:00 Тошкент, фақат эганинг ёпиқ архив каналига). JSON юборилмайди.
 // v5: тармоқ хатосида бот калити журналга тушмайди (safe.ts + sendFile ичида try/catch). Ҳисоб ўзгармаган.
 import { errText } from "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -57,10 +57,9 @@ function contractState(c: Doc, paidUsd: number, T: string) {
 
 Deno.serve(async (req) => {
   if (req.headers.get("x-cron-secret") !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
-  const { data: people } = await admin.from("rp_allowed").select("tg_id").eq("report", true);
-  // 8-босқич (25.12): эганинг ёпиқ архив канали уланган бўлса, кунлик Excel ўша каналга ҳам тушади
+  // 8-босқич (25.12): кунлик Excel фақат эганинг ёпиқ архив каналига боради (21.12 да шахсий чатга юбориш олиб ташланган эди).
   let chan = 0; try { chan = Number(JSON.parse((await cfg("arch_chan")) || "{}").id) || 0; } catch { chan = 0; }
-  const to = [...(people || []), ...(chan ? [{ tg_id: String(chan) }] : [])];
+  const to = chan ? [{ tg_id: String(chan) }] : [];
   if (!to.length) return Response.json({ sent: 0, note: "no recipients" });
   const { data: tok } = await admin.rpc("rp_get_bot_token");
   const token = Deno.env.get("RP_BOT_TOKEN") || tok || "";
