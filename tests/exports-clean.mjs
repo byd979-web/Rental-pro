@@ -1,7 +1,16 @@
 // 1-босқич (25.12): эски ҳисобот файлларини (exports/) тозалаш. Тармоқсиз, сохта сақлагич билан.
-import { readFileSync } from "node:fs";
-import { stripTypeScriptTypes } from "node:module";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
+// Node 20 да TypeScript'ни тушириш учун CI даги tsc ишлатилади (бошқа бот синовлари каби)
+function stripTypeScriptTypes(ts) {
+  const dir = mkdtempSync(join(tmpdir(), "rpex-"));
+  writeFileSync(join(dir, "b.ts"), ts);
+  execFileSync("tsc", ["--noCheck", "--skipLibCheck", "--target", "es2022", "--module", "esnext", "--outDir", dir, join(dir, "b.ts")]);
+  return readFileSync(join(dir, "b.js"), "utf8");
+}
 const src = readFileSync("supabase/functions/rp-bot/index.ts", "utf8");
 const block = src.split("// BACKUP_START")[1].split("// BACKUP_END")[0].replace(/^[^\n]*/, "");
 const code = stripTypeScriptTypes(block.slice(0, block.indexOf("type Snapshot")));
