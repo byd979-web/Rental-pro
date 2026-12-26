@@ -5,7 +5,7 @@ globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) };
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpsv-')), fn = path.join(root, 'supabase', 'functions', 'rp-bot');
-let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
+let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/^import [^\n]* from "(?:\.\.\/rp-report\/\w+\.ts|npm:fflate@[^"]+)";$/gm, '')
   .replace(/^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m, (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '')) + '\nglobalThis.__p={cashHold,monCalc,monText,invBalance,loadUser,runMonthReport};';
 for (const f of ['parse.js', 'qa.js']) src = src.replace(`"./${f}"`, JSON.stringify(pathToFileURL(path.join(fn, f)).href));
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
