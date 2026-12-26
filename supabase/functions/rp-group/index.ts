@@ -421,6 +421,7 @@ async function button(cq: Doc): Promise<void> {
   if (d.startsWith("gp:a:")) { await assign(g, cq, d.slice(5, 13), d.slice(14), say); return; }
   if (d.startsWith("gp:p:")) { await play(g, cq, d.slice(5), say); return; }
   if (d.startsWith("gp:k:")) { await shelve(g, cq, d.split(":"), say); return; }
+  if (d.startsWith("gp:x:")) { await closeDocs(g, +d.slice(5), say); return; }
   const [, , n, i] = d.split(":"), key = Object.keys(g.topics).find((k) => g.topics[k].card === mid);
   if (d === "gp:no" || !key) { await say(key ? "" : "Эскирган карточка"); return; }
   if (d.startsWith("gp:s:")) { await sendDocs(g, key, d.slice(5), say); return; }
@@ -709,6 +710,10 @@ async function sendDocs(g: Doc, key: string, mode: string, say: (t?: string, a?:
     const F = await gfis(x.files.map((f: Doc) => f.asset)), L = x.files.map((f: Doc) => ({ ...f, gf: F.get(f.asset) || null, pdf: /\.pdf$/i.test(f.name || "") || F.get(f.asset)?.t === "document" }));
     for (const part of [L.filter((f: Doc) => !f.pdf), L.filter((f: Doc) => f.pdf)]) for (let i = 0; i < part.length; i += 10) steps.push({ files: part.slice(i, i + 10) });
   }
+  // «← Орқага» юборилган ҳужжатларнинг ўзида ҳам туради (эга, 26.12): биринчи хабарда ва энг охирида. Карточка тепада қолиб кетади, телефоннинг «орқага»си эса гуруҳдан чиқаради
+  const back = { inline_keyboard: [[{ text: "← Орқага", callback_data: "gp:x:" + s.th }]] };
+  const at = steps.findIndex((x) => x.text); if (at >= 0) steps[at].kb = back;
+  steps.push({ text: `✅ Шу ҳужжатлар: ${n} та. «← Орқага» босилса, ҳаммаси мавзудан олинади (бўлмаса 10 дақиқадан кейин ўзи олинади).`, kb: back });
   const id = crypto.randomUUID().slice(0, 8);
   await unsend(s.th); // шу мавзуда олдинги юбориш тўхтайди, юборилганлари олинади
   await put("grq:" + s.th, { id, chat: g.chat, th: s.th, uid: g.uid, at: Date.now(), i: 0, steps });
@@ -727,7 +732,7 @@ async function pump(only = 0): Promise<void> {
         if (Date.now() - (+q.at || 0) > TTL) { await drop(key); break; } // 10 дақиқадан эски навбат давом этмайди
         if (Date.now() - t0 > 80000) { more = true; break; }
         const id = q.id, st = q.steps[q.i], base = { chat_id: q.chat, message_thread_id: th, disable_notification: true };
-        const r = st.files ? await album(q, st.files, base) : await tg("sendMessage", { ...base, ...HTML, text: st.text });
+        const r = st.files ? await album(q, st.files, base) : await tg("sendMessage", { ...base, ...HTML, text: st.text, ...(st.kb ? { reply_markup: st.kb } : {}) });
         if (r.error_code === 429) { const w = (+r.parameters?.retry_after || 5) * 1000; if (Date.now() - t0 + w > 80000) { more = true; break; } await new Promise((z) => setTimeout(z, w)); continue; }
         const ids: number[] = r.ok ? ([] as Doc[]).concat(r.result).map((m: Doc) => m.message_id) : [];
         for (const m of ids) await put("grz:" + m, { at: Date.now(), th, chat: q.chat });
@@ -764,6 +769,15 @@ async function album(q: Doc, files: Doc[], base: Doc): Promise<Doc> {
     if (r.ok) out.push(r.result);
   }
   return out.length ? { ok: true, result: out } : { ok: false, description: "файл юборилмади" };
+}
+// Ҳужжатлар тагидаги «← Орқага»: юборилганлар дарров олинади, карточка бошига қайтади
+async function closeDocs(g: Doc, th: number, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
+  const key = Object.keys(g.topics).find((k) => k.startsWith("c:") && g.topics[k].th === th);
+  if (!key) { await say("Эскирган тугма"); return; }
+  await say();
+  const mid = g.topics[key].card, was = mid ? parse(await cfg("grv:" + mid)) : null;
+  await unsend(th);
+  if (mid && was) await openView(g, key, mid, "m", 0, was, {});
 }
 // Юборилган ҳужжатларни олиш: th — шу мавзуники дарров (навбат ҳам тўхтайди), 0 — 10 дақиқадан эскилари
 async function unsend(th: number): Promise<void> {
