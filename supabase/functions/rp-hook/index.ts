@@ -105,7 +105,12 @@ const CYR2LAT: Record<string, string> = { "А": "A", "В": "B", "Е": "E", "К":
 // Ўзбекча E-jarima иловаси: «220 000 UZS», «9 dekabr 2026», рақам «A 332 QC» (вилоят кодисиз ўқилиши мумкин)
 const UZ_M: Record<string, string> = { yanvar: "01", fevral: "02", mart: "03", aprel: "04", may: "05", iyun: "06", iyul: "07", avgust: "08", sentabr: "09", sentyabr: "09", oktabr: "10", oktyabr: "10", noyabr: "11", dekabr: "12" };
 // Расм аниқ жарима саҳифаси: маълумоти тўлиқ ўқилмаса ҳам тўлов чеки деб олинмайди
-const looksFine = (raw: string) => /Qoidabuzarlik\s+(sanasi|tavsifi|manzili)|Описание\s+нарушения/i.test(String(raw || "")) || fuzzyFine(raw);
+const looksFine = (raw: string) => /Qoidabuzarlik\s+(sanasi|tavsifi|manzili)|Описание\s+нарушения/i.test(String(raw || "")) || isDecision(raw) || fuzzyFine(raw);
+// Road24 / my.gov.uz: «Jarima solish to'g'risidagi qaror» (ЙҲХХ қарори). Ичида машина рақами ва «transport vositasi» бор: техпаспорт деб олинмайди (26.12, 285).
+function isDecision(raw: string): boolean {
+  const t = String(raw || "").replace(/\s+/g, " ");
+  return [/jarima\s+solish\s+to.?g.?ri?sidagi\s+qaror/i, /jarima\s+belgilansin/i, /QAROR\s+QILAMAN/i, /постановлени[ея]\s+о\s+наложении\s+штрафа/i, /штраф\s+в\s+размере/i].filter((x) => x.test(t)).length >= 1 && /jarima|штраф/i.test(t);
+}
 // Telegram сиққан узун скриншотда сўзлар бузилиб ўқилади («Galdabuzorlii», «Cheginna», «Shiknyat gilish»): камида 2 та жарима белгиси керак.
 // Тўлов чекида (муваффақиятли, успешно) бу қоида ишламайди.
 const PAID_RE = /muvaffaq|муваффақ|успешно|amalga oshirildi/i;
@@ -120,12 +125,14 @@ const normPlate = (s: unknown) => String(s || "").toUpperCase().replace(/[АВЕ
 function parseFine(raw: string) {
   const t = String(raw || "").replace(/\s+/g, " ");
   if (!/Сумма штрафа|Постановлени|Номер инвойса|Госномер|жарима|jarima|Qoidabuzarlik/i.test(t) && !fuzzyFine(t)) return null;
-  const uz = !PAID_RE.test(t) && (/Qoidabuzarlik/i.test(t) || fuzzyFine(t));
+  const dec = isDecision(t);
+  const uz = !dec && !PAID_RE.test(t) && (/Qoidabuzarlik/i.test(t) || fuzzyFine(t));
   const tl = (uz ? t.replace(/\bUZS\b/gi, " ; ") : t).toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]);
   // ўзбекча саҳифада Q/O/D ҳарфи «0» бўлиб ўқилиши мумкин (332 0C): fullPlate рўйхатдаги рақам билан тўғрилайди
   const pm = tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z]{2})\b/) || (uz && (tl.match(/\b(\d{2}) ?([A-Z]) ?(\d{3}) ?([A-Z0]{2})\b/) || tl.match(/\b([A-Z]) ?(\d{3}) ?([A-Z0]{2})\b/))) || tl.match(/\b(\d{2}) ?(\d{3}) ?([A-Z]{3})\b/);
   if (!pm) return null;
   const plate = pm.slice(1).join("");
+  if (dec) return decisionFine(t, plate);
   const am = [...t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?(?:сум|сўм|so'm|som)/gi)].map((x) => +x[1].replace(/ /g, "")).filter((n) => n >= 1000);
   let uzHalf = 0, pair = false;
   if (uz) for (const x of t.matchAll(/(?<!\d)(\d{1,3}(?: \d{3})+|\d{4,8}) ?UZS(?: (\d{1,3}(?: \d{3})+)(?!\d))?/gi)) {
@@ -151,6 +158,27 @@ function parseFine(raw: string) {
   const third = uz && !half && !uzHalf && new Set(am).size === 1 && /(?<!\d)30 ?%/.test(t);
   // sure: ўзбекча саҳифада чегирма белгиси ёки иккала сумма ўқилган, яъни тўлиқ сумма аниқ
   return { plate, uz, sure: half || third || pair, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
+}
+// Қарорда сумма «440.000 ( to'rt yuz qirq ming so'm )» ва «Pul miqdori 440,000» бўлиб ёзилади. Энг кўп учраган сумма олинади (OCR битта нусхада адашиши мумкин).
+// Сана: «2026-yil 26-dekabr» (ҳодиса куни), бўлмаса тепадаги «26.12.2026». Туғилган сана (19xx) олинмайди.
+function decisionFine(t: string, plate: string) {
+  const cand: number[] = [];
+  for (const x of t.matchAll(/(?<![\d.,])(\d{1,3}(?:[ .,]\d{3})+)(?![\d])(?=\s*\()/g)) cand.push(+x[1].replace(/[ .,]/g, ""));
+  for (const x of t.matchAll(/(?:miqdor|migdo|miqdo)\w*\s*:?\s*(\d{1,3}(?:[ .,]\d{3})+)(?![\d])/gi)) cand.push(+x[1].replace(/[ .,]/g, ""));
+  for (const x of t.matchAll(/(?<![\d.,])(\d{1,3}(?:[ .,]\d{3})+)(?![\d])\s*(?:сум|сўм|so.?m|som)\b/gi)) cand.push(+x[1].replace(/[ .,]/g, ""));
+  const ok = cand.filter((n) => n >= 1000 && n <= 100000000), cnt = new Map<number, number>();
+  for (const n of ok) cnt.set(n, (cnt.get(n) || 0) + 1);
+  const best = [...cnt.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+  if (!best) return null;
+  // Қарор санаси (эга: кунлар қарор санасидан): тепадаги «26.12.2026», ўқилмаса ҳодиса куни «2026-yil 26-dekabr»
+  let date = "";
+  const d5 = t.match(/(\d{2})[.,](\d{2})[.,](20\d{2})/), d4 = t.match(new RegExp("(20\\d{2})-yil (\\d{1,2})-(" + Object.keys(UZ_M).join("|") + ")", "i"));
+  if (d5 && +d5[2] >= 1 && +d5[2] <= 12) date = `${d5[3]}-${d5[2]}-${d5[1]}`;
+  else if (d4) date = `${d4[1]}-${UZ_M[d4[3].toLowerCase()]}-${d4[2].padStart(2, "0")}`;
+  const ref = (t.match(/\b[A-Z]{2}\d{11,12}\b/) || t.match(/\b\d{14}\b/) || [""])[0];
+  const art = (t.match(/(\d{2,3})\W{0,3}\s*moddas\w*\s*(\d)-qism/i) || []) as string[];
+  const paid = /to.?langan/i.test(t) && !/to.?lanmagan/i.test(t);
+  return { plate, uz: false, sure: true, amount: best[0], shown: 0, date, paid, ref, place: art[1] ? `MJtK ${art[1]}-модда ${art[2]}-қисм` : "" };
 }
 
 // Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
@@ -883,8 +911,8 @@ async function forward(raw: string, secret: string) {
 function parseAll(t: string) {
   const fine = parseFine(t);
   const sig = fine ? null : parseSignal(t);
-  const pol = fine || sig || looksPay(t) ? null : parsePolicy(t);
-  const veh = fine || pol || sig ? null : parseVehicle(t);
+  const pol = fine || sig || looksPay(t) || isDecision(t) ? null : parsePolicy(t);
+  const veh = fine || pol || sig || isDecision(t) ? null : parseVehicle(t);
   return { fine, sig, pol, veh };
 }
 
