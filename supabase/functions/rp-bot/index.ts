@@ -1,6 +1,9 @@
 // Rental Pro: Telegram бот (webhook) + кундалик хабар, қарздорга эслатма ва ҳар кунги захира.
 // Чақирувлар: Telegram webhook (X-Telegram-Bot-Api-Secret-Token) ёки pg_cron (x-cron-secret).
 import { hideTok } from "../_shared/safe.ts";
+import { sheetXlsx } from "../rp-report/sheetx.ts";
+import { monthSheet, openOn } from "../rp-report/xlview.ts";
+import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
@@ -1073,8 +1076,32 @@ async function canApprove(tgId: string): Promise<boolean> {
   const r = await allowedRow(tgId);
   return r?.role === "owner" || r?.can_approve === true;
 }
-const HELP = `🏠 <b>${FIRM}</b>\n\n/bugun — бугунги ҳисобот\n/qarz — қарздорлар рўйхати\n/zaxira — охирги захира нусхани юбориш\n/ijarachi — ижарачига юбориш ҳаволаси\n\nАдмин учун:\n/royxat — рухсат берилганлар\n/ruxsat ID — рухсат бериш\n/bloklash ID — рухсатни олиш\n\n💸 Инвесторга пул берсангиз: чек расми, скриншоти ёки PDF квитанциясини шу ерга юборинг. Бот қабул қилувчини аниқлайди, сиз бир марта тасдиқлайсиз ва инвестор ҳисобига ёзилади.`;
+const HELP = `🏠 <b>${FIRM}</b>\n\n/bugun — бугунги ҳисобот\n/qarz — қарздорлар рўйхати\n/zaxira — охирги захира нусхани юбориш\n/excel — Google жадвални Excel қилиб юбориш\n/ijarachi — ижарачига юбориш ҳаволаси\n\nАдмин учун:\n/royxat — рухсат берилганлар\n/ruxsat ID — рухсат бериш\n/bloklash ID — рухсатни олиш\n\n💸 Инвесторга пул берсангиз: чек расми, скриншоти ёки PDF квитанциясини шу ерга юборинг. Бот қабул қилувчини аниқлайди, сиз бир марта тасдиқлайсиз ва инвестор ҳисобига ёзилади.`;
 const openKb = { inline_keyboard: [[{ text: "📱 Иловани очиш", web_app: { url: APP_URL } }]] };
+// 26.12: ходимлар (рухсат берилганлар) учун «📊 Excel ҳозир» тугмаси. Ҳайдовчи ва ижарачиларга кўрсатилмайди.
+const staffKb = { inline_keyboard: [[{ text: "📱 Иловани очиш", web_app: { url: APP_URL } }], [{ text: "📊 Excel ҳозир", callback_data: "xl:now" }]] };
+const xlBusy = new Map<string, number>();
+// 1-Google жадвалнинг ўзини Excel қилиб шу чатга юборади (кунлик Excel билан бир хил, жорий ойда очилади)
+async function sendSheetExcel(chat: number | string, who: string) {
+  const last = xlBusy.get(who) || 0;
+  if (Date.now() - last < 60000) return tg("sendMessage", { chat_id: chat, text: "⏳ Excel тайёрланяпти, бир оз кутинг." });
+  xlBusy.set(who, Date.now());
+  await tg("sendMessage", { chat_id: chat, text: "⏳ Excel тайёрланяпти, 30 сония атрофида келади." });
+  const T = tashkentToday();
+  const sheet = await sheetXlsx(await cfg("sheet_cfg"), await cfg("sheet_export_key"));
+  if (!sheet) { xlBusy.delete(who); return tg("sendMessage", { chat_id: chat, text: "Ҳозир Excel'ни олиб бўлмади. Бироздан кейин қайта босинг." }); }
+  let buf = sheet.bytes;
+  try { buf = openOn(sheet.bytes, monthSheet(T), { unzipSync, zipSync, strFromU8, strToU8 }); } catch (e) { console.error("xlview", hideTok(String(e))); }
+  const hm = new Date(Date.now() + 5 * 3600e3).toISOString().slice(11, 16).replace(":", "-");
+  const fd = new FormData();
+  fd.append("chat_id", String(chat)); fd.append("caption", "📊 Rental Pro ҳисоб (Google жадвал)");
+  fd.append("document", new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `Rental Pro ҳисоб ${T.slice(8, 10)}.${T.slice(5, 7)}.${T.slice(0, 4)} ${hm}.xlsx`);
+  try {
+    const j = await (await fetch(`https://api.telegram.org/bot${await bot()}/sendDocument`, { method: "POST", body: fd })).json().catch(() => ({}));
+    if (!j.ok) { console.error("xl send", JSON.stringify(j).slice(0, 200)); xlBusy.delete(who); return tg("sendMessage", { chat_id: chat, text: "Excel юборилмади. Бироздан кейин қайта босинг." }); }
+    console.log("xl sent", j.result?.document?.file_name || "", j.result?.document?.file_size || 0);
+  } catch (e) { console.error("xl net", hideTok(String(e))); xlBusy.delete(who); return tg("sendMessage", { chat_id: chat, text: "Excel юборилмади. Бироздан кейин қайта босинг." }); }
+}
 
 // deno-lint-ignore no-explicit-any
 async function testReceipt(m: any) {
@@ -2039,7 +2066,7 @@ async function onMessage(m: any) {
     if (lk1?.length) return tg("sendMessage", { chat_id: chat, reply_markup: DKB, text: TENANT_HELP(`Ассалому алайкум! Бу ${FIRM} боти.`) });
   }
   if (text.startsWith("/start") || text === "/help" || text === "/yordam") {
-    if (rl) return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: openKb });
+    if (rl) return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffKb });
     return tg("sendMessage", {
       chat_id: chat, parse_mode: "HTML",
       text: `Ассалому алайкум! Бу <b>${FIRM}</b> боти.\n\nАгар сиз ижарачи бўлсангиз, қуйидаги тугма орқали телефон рақамингизни юборинг. ${FIRM} тасдиқлагандан кейин тўлов куни ҳақида эслатма оласиз.`,
@@ -2048,6 +2075,7 @@ async function onMessage(m: any) {
   }
   if (!rl) return tg("sendMessage", { chat_id: chat, text: "Бу бот ёпиқ. Ижарачи бўлсангиз, /start босиб рақамингизни юборинг." });
 
+  if (text === "/excel") return sendSheetExcel(chat, from);
   if (m.reply_to_message && text && await payoutSaid(m)) return;
   if (text && await cashSaid(m)) return;
   const uid = await userIdByTg(from);
@@ -2085,7 +2113,7 @@ async function onMessage(m: any) {
     if (text.startsWith("/ruxsat") && /^\d{4,15}$/.test(arg)) return allow(chat, arg);
     if (text.startsWith("/bloklash") && /^\d{4,15}$/.test(arg)) return deny(chat, arg, true);
   }
-  return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: openKb });
+  return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffKb });
 }
 async function allow(chat: number | string, id: string) {
   const { data: rq } = await admin.from("rp_requests").select("name,username").eq("tg_id", id).maybeSingle();
@@ -2111,6 +2139,7 @@ async function onCallback(q: any) {
   const from = String(q.from.id), data: string = q.data || "", chat = q.message?.chat?.id ?? q.from.id;
   const rl = await role(from);
   if (!rl) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рухсат йўқ" });
+  if (data === "xl:now") { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Excel тайёрланяпти" }); return sendSheetExcel(chat, from); }
   if (data.startsWith("rc:")) return decideReceipt(q, data);
   if (data.startsWith("ch:")) return cashAnswer(q, data);
   if (data.startsWith("tn:")) return decideTenant(q, data);
