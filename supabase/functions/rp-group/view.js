@@ -147,9 +147,12 @@ function permitView(D, id, T, head, kind, name, field) {
 const NOFILE = "Расми ҳали йўқ. Шу мавзуга ташласангиз, ўз жойига тушади.";
 // ---- «🪪 Ҳайдовчи ҳужжатлари» (эга, 26.12): ҳужжатлар тугма билан мавзуга юборилади ва вақтинча туради ----
 export const SENT_NOTE = "Тугмалар юборган ҳужжатлар «Орқага» босилганда дарров, бўлмаса 10 дақиқадан кейин мавзудан олинади. Файллар иловада сақланиб қолади.";
-const drvDocs = (D, d) => docs(D, ["d:" + d], /./);
+const drvDocs = (D, d) => docs(D, ["d:" + d], /./).map((f, i) => [f, i]).sort((a, b) => ord(a[0]) - ord(b[0]) || a[1] - b[1]).map((x) => x[0]);
 // Тепадаги битта расм: паспорт, бўлмаса гувоҳнома, бўлмаса ҳайдовчи расми, бўлмаса энг янгиси. PDF эмас, расм бўлгани яхши
-const RANK = [/^Паспорт$/, /^Паспорт/, /^Гувоҳнома$/, /^Гувоҳнома/, /^Фото/];
+// Эга (26.12): тепада аввал ҳайдовчининг юз расми («Фото»), бўлмаса паспортнинг олди
+const RANK = [/^Фото/, /^Паспорт$/, /^Гувоҳнома$/, /^Паспорт/, /^Гувоҳнома/];
+// Юборилганда ҳам аввал юз расми, кейин паспорт, гувоҳнома, қолгани (ичида янгиси биринчи)
+const ord = (f) => { const i = RANK.findIndex((re) => re.test(String(f.kind || ""))); return i < 0 ? RANK.length : i; };
 const pick = (L) => { const img = L.filter((f) => !/\.pdf$/i.test(f.name || "")), A = img.length ? img : L; for (const re of RANK) { const f = A.find((f) => re.test(String(f.kind || ""))); if (f) return f; } return A[0]; };
 // Шу машинанинг ҳозирги ҳайдовчиси; ижарада бўлмаса охиргиси. on: ҳозир ижарада
 export function carDriver(D, id, T) {
@@ -157,6 +160,8 @@ export function carDriver(D, id, T) {
   const r = live(D, "rentals").filter((r) => r.vehicle === id && r.from && r.from <= T && r.driver && D.drivers?.[r.driver] && !D.drivers[r.driver].void).sort((a, b) => String(b.from).localeCompare(String(a.from)))[0];
   return r ? { d: r.driver, on: false, till: r.end || r.to || "" } : null;
 }
+// Ҳозир минаётган ҳайдовчи: шу машинада қачондан ва неча кун (кетма-кет ижаралар бошидан, бугун ҳам киради, ижара ҳақидагидек)
+export function since(D, vid, T) { const c = carRent(D, vid, T); if (!c) return ""; const n = Math.round((Date.parse(T) - Date.parse(c.from)) / 864e5) + 1; return `🗓 ${dmy(c.from)} дан, <b>${n} кун</b>`; }
 // Ишдан кетган ҳайдовчи қачондан қачонгача ва неча кун ишлагани (эга, 26.12). Кун ҳисоби ижара ҳақидагидек: топширган куни кирмайди
 const span = (r, T) => { const e = r.end || (r.daily ? "" : r.to) || T, n = Math.max(0, Math.round((Date.parse(e) - Date.parse(r.from)) / 864e5) + (r.end || !r.daily ? 0 : 1)); return { e, n }; };
 export function worked(D, d, T) {
@@ -195,7 +200,7 @@ export function sendPlan(D, id, mode, T) {
   else if (mode === "f") W = [...now.keys()];
   else W = live(D, "drivers").filter((d) => !now.has(d.id)).map((d) => ({ d: d.id, r: last(d.id) })).sort((a, b) => String(b.r?.end || b.r?.to || b.r?.from || "").localeCompare(String(a.r?.end || a.r?.to || a.r?.from || "")) || String(D.drivers[a.d].name || "").localeCompare(String(D.drivers[b.d].name || ""), "ru")).map((x) => x.d);
   const G = W.map((d) => ({ d, files: drvDocs(D, d) })), has = G.filter((x) => x.files.length), none = G.filter((x) => !x.files.length);
-  const line = (d) => { const v = now.get(d); return v ? `🚗 ${esc(carLabel(v))}` : worked(D, d, T).join("\n"); };
+  const line = (d) => { const v = now.get(d); return v ? `🚗 ${esc(carLabel(v))}\n${since(D, v.id, T)}` : worked(D, d, T).join("\n"); };
   const title = mode === "f" ? "🚖 Автопарк ҳайдовчилари" : mode === "o" ? "🗂 Чиқиб кетган ҳайдовчилар" : "📂 Ҳамма ҳужжатлари";
   const head = mode === "a" ? [] : [{ text: clip([`<b>${title}</b>`, `${has.length} та ҳайдовчи, ${has.reduce((a, x) => a + x.files.length, 0)} та ҳужжат`], none.length ? ["", "Ҳужжати йўқ: " + none.map((x) => esc(D.drivers[x.d].name || "—")).join(", ")] : []) }];
   return [...head, ...has.flatMap((x) => [{ text: `👤 <b>${esc(D.drivers[x.d].name || "—")}</b>\n${line(x.d)}\n📎 ${x.files.length} та ҳужжат` }, { files: x.files.map((f) => ({ asset: f.asset, name: f.name || "", cap: `${esc(D.drivers[x.d].name || "—")}: ${esc(f.kind || "Ҳужжат")}${f.date ? ", " + dmy(f.date) : ""}` })) }])];
@@ -227,7 +232,7 @@ export function carView(D, id, n, T) {
     // Тепада шу машинанинг ҳозирги ҳайдовчиси: исми ва битта ҳужжат расми (эга, 26.12). Қолгани пастдаги тугмалар билан мавзуга юборилади
     const x = carDriver(D, id, T), all = x ? drvDocs(D, x.d) : [], f = all.length ? [pick(all)] : [];
     const rows = [...(x ? [[{ text: "📂 Ҳамма ҳужжатлари", callback_data: "gp:s:a" }]] : []), [{ text: "🚖 Автопарк ҳайдовчилари", callback_data: "gp:s:f" }], [{ text: "🗂 Чиқиб кетган ҳайдовчилар", callback_data: "gp:s:o" }]];
-    const who = x ? [`${x.on ? "🟢" : "▫️"} <b>${esc(D.drivers[x.d].name || "—")}</b>`, ...(x.on ? [] : ["Ҳозир ижарада эмас, бу охирги ҳайдовчиси.", ...worked(D, x.d, T)]), all.length ? `📎 Ҳужжатлари: ${all.length} та` : "Ҳужжати ҳали йўқ."] : ["Ҳали ижарага берилмаган."];
+    const who = x ? [`${x.on ? "🟢" : "▫️"} <b>${esc(D.drivers[x.d].name || "—")}</b>`, ...(x.on ? [since(D, id, T)] : ["Ҳозир ижарада эмас, бу охирги ҳайдовчиси.", ...worked(D, x.d, T)]), all.length ? `📎 Ҳужжатлари: ${all.length} та` : "Ҳужжати ҳали йўқ."] : ["Ҳали ижарага берилмаган."];
     return { files: f, rows, text: clip([`<b>${h("🪪 Ҳайдовчи ҳужжатлари")}</b>`, ""], [...who, "", SENT_NOTE]) };
   }
   return { files: [], text: money(`<b>${h("💸 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out"), outRow, T) };
