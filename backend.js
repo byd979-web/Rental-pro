@@ -99,7 +99,18 @@
     chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
       const r=p.new&&p.new.coll?p.new:null;if(!r)return;if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;if(!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe(s=>{if(s!=='SUBSCRIBED')return;if(joined)reloadAfter();joined=true})}
   addEventListener('visibilitychange',()=>{if(!document.hidden)reloadAll()});
-  const db={collection:p=>{const c=collOf(p);return{
+  const db={async setMany(batch){
+    if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
+    const updated_at=new Date().toISOString();
+    const rows=batch.map(([coll,id,data])=>({user_id:uid,coll,id,data,updated_at}));
+    const {error}=await sb.from('rp_docs').upsert(rows,{onConflict:'user_id,coll,id'});
+    if(error)throw error;
+    for(const {coll,id,data} of rows){
+      if(loading.has(coll))loading.get(coll).delta[id]=data;
+      (cache[coll]=cache[coll]||{})[id]=JSON.parse(JSON.stringify(data));
+    }
+    for(const coll of new Set(rows.map(r=>r.coll)))emit(coll);
+  },collection:p=>{const c=collOf(p);return{
     doc:id=>({set:async v=>{
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
       const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
