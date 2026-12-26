@@ -112,7 +112,7 @@ const OTHER_CAR = /^(?!Техпаспорт|Лицензия|Суғурта|ОС
 const other = (head, files) => ({ files, text: clip([`<b>${head}</b>`, ""], files.length ? [`${files.length} та файл`] : [NOFILE]) });
 // Ҳар тугмага керакли бўлимлар: ҳамма маълумот юкланмайди (vehicles ва properties доим керак)
 export const NEED = {
-  car: [["documents"], ["documents"], ["rentals", "drivers"], ["rentals", "drivers", "documents"], ["ops", "rentals", "drivers"], ["ops", "rentals"], ["documents"], ["documents", "permits", "drivers", "rentals"], ["documents", "permits", "drivers", "rentals"], ["documents"], ["receipts", "rentals", "drivers", "fines", "ops", "payouts", "pending", "documents"], ["documents", "drivers", "rentals"], ["gnotes"]],
+  car: [["documents"], ["documents"], ["rentals", "drivers"], ["rentals", "drivers", "documents"], ["ops", "rentals", "drivers"], ["ops", "rentals"], ["documents"], ["documents", "permits", "drivers", "rentals"], ["documents", "permits", "drivers", "rentals"], ["documents"], ["receipts", "rentals", "drivers", "fines", "ops", "payouts", "pending", "documents"], ["documents", "drivers", "rentals", "ops", "fines"], ["gnotes"]],
   home: [["documents"], ["documents", "contracts"], ["contracts", "ops", "settings"], ["ops"], ["ops", "contracts"], ["ops"], ["documents"], ["receipts", "contracts", "ops", "payouts", "documents"], ["gnotes"]],
 };
 // Мавзуга тегишли ҳамма чек: ижара, жарима, коммунал ва харажат. Янгиси биринчи, ҳолати ва суммаси билан. D.receipts ва D.who ни rp-group беради.
@@ -157,6 +157,33 @@ export function carDriver(D, id, T) {
   const r = live(D, "rentals").filter((r) => r.vehicle === id && r.from && r.from <= T && r.driver && D.drivers?.[r.driver] && !D.drivers[r.driver].void).sort((a, b) => String(b.from).localeCompare(String(a.from)))[0];
   return r ? { d: r.driver, on: false, till: r.end || r.to || "" } : null;
 }
+// Ишдан кетган ҳайдовчи қачондан қачонгача ва неча кун ишлагани (эга, 26.12). Кун ҳисоби ижара ҳақидагидек: топширган куни кирмайди
+const span = (r, T) => { const e = r.end || (r.daily ? "" : r.to) || T, n = Math.max(0, Math.round((Date.parse(e) - Date.parse(r.from)) / 864e5) + (r.end || !r.daily ? 0 : 1)); return { e, n }; };
+export function worked(D, d, T) {
+  const R = live(D, "rentals").filter((r) => r.driver === d && r.from && r.from <= T).sort((a, b) => String(a.from).localeCompare(String(b.from)));
+  if (!R.length) return ["▫️ Ижарага олмаган"];
+  // шу машинада кетма-кет давом этган ижаралар (нархи ўзгарганда бўлинган) битта қатор
+  const G = []; for (const r of R) { const x = span(r, T), p = G.at(-1); if (p && p.v === r.vehicle && p.e === r.from) { p.e = x.e; p.n += x.n; } else G.push({ v: r.vehicle, f: r.from, e: x.e, n: x.n }); }
+  const L = G.map((g) => `🗓 ${esc(carLabel(D.vehicles?.[g.v]))}: ${dmy(g.f)} – ${dmy(g.e)}, ${g.n} кун`), sum = G.reduce((a, g) => a + g.n, 0);
+  const on = R.some((r) => ropen(r, T)); // бошқа машинада ҳали ишлаяпти: «кетган» дейилмайди
+  return [...(on ? ["🟢 Ҳозир бошқа машинада"] : ["🏁 <b>Ишдан кетган</b>"]), ...(L.length > 5 ? [...L.slice(-5), `… яна ${L.length - 5} та ижара`] : L), ...(G.length > 1 ? [`⏱ Жами: <b>${sum} кун</b> ишлаган`] : []), ...(on ? [] : [...owes(D, d, R, T), ...notes(D, d)])];
+}
+// Кетган ҳайдовчининг қарзи (эга, 26.12): rp-bot driverDebt ва илова балансидагидек: ҳамма ижара ҳақи − тўлагани, тўланмаган жарима (ҳозирги фоизда) ва биз тўлаб берган жарима қолдиғи
+function owes(D, d, R, T) {
+  const ids = new Set(R.map((r) => r.id)), name = String(D.drivers?.[d]?.name || "").trim().toLowerCase(), O = live(D, "ops");
+  const acc = R.reduce((a, r) => a + rtotal(r, T), 0), paid = total(O.filter((o) => ids.has(o.rental) && o.kind !== "out" && o.type !== "Депозит"));
+  const F = live(D, "fines").filter((f) => f.driver === d || (!f.driver && name && String(f.driverName || "").trim().toLowerCase() === name));
+  const back = (f) => total(O.filter((o) => o.fine === f.id && o.kind === "in" && o.type !== "Депозит"));
+  const fine = F.reduce((a, f) => a + (!f.paid ? fineNow(f, T).pay : f.payer === "owner" ? Math.max(0, (+f.paidAmount > 0 ? +f.paidAmount : fineNow(f, f.paidDate || T).pay) - back(f)) : 0), 0);
+  const rent = Math.max(0, acc - paid), all = rent + fine;
+  return [all > 0 ? `💰 Қарзи: <b>${num(all)} сўм</b>${rent && fine ? ` (ижара ${num(rent)}, жарима ${num(fine)})` : fine ? " (жарима)" : ""}` : "✅ Қарзи йўқ"];
+}
+// Ҳайдовчи ҳақида ёзилган изоҳлар: карточкадаги «Изоҳ» ва «Бизнинг изоҳлар», янгиси биринчи, 3 тагача
+function notes(D, d) {
+  const x = D.drivers?.[d] || {}, cut = (t) => esc([...String(t).replace(/\s+/g, " ").trim()].slice(0, 200).join(""));
+  const N = [...(x.ownerNotes || [])].filter((n) => String(n?.text || "").trim()).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (+b.ts || 0) - (+a.ts || 0));
+  return [...(String(x.note || "").trim() ? [`📝 ${cut(x.note)}`] : []), ...N.slice(0, 3).map((n) => `📝 ${n.date ? dmy(n.date) + ": " : ""}${cut(n.text)}`), ...(N.length > 3 ? [`📝 … яна ${N.length - 3} та изоҳ иловада`] : [])];
+}
 // Мавзуга юбориладиган навбат: ҳар ҳайдовчи учун аввал исми (сарлавҳа), кейин фақат унинг ҳужжатлари. Ҳайдовчилар аралашмайди.
 // mode: a — шу машинанинг ҳайдовчиси, f — ҳозир ижарада турган ҳамма ҳайдовчи, o — ҳозир ижарада бўлмаганлар
 export function sendPlan(D, id, mode, T) {
@@ -168,7 +195,7 @@ export function sendPlan(D, id, mode, T) {
   else if (mode === "f") W = [...now.keys()];
   else W = live(D, "drivers").filter((d) => !now.has(d.id)).map((d) => ({ d: d.id, r: last(d.id) })).sort((a, b) => String(b.r?.end || b.r?.to || b.r?.from || "").localeCompare(String(a.r?.end || a.r?.to || a.r?.from || "")) || String(D.drivers[a.d].name || "").localeCompare(String(D.drivers[b.d].name || ""), "ru")).map((x) => x.d);
   const G = W.map((d) => ({ d, files: drvDocs(D, d) })), has = G.filter((x) => x.files.length), none = G.filter((x) => !x.files.length);
-  const line = (d) => { const v = now.get(d), r = v ? null : last(d); return v ? `🚗 ${esc(carLabel(v))}` : r ? `▫️ ${esc(carLabel(D.vehicles?.[r.vehicle]))}${r.end || r.to ? ", " + dmy(r.end || r.to) + " гача" : ""}` : "▫️ Ижарага олмаган"; };
+  const line = (d) => { const v = now.get(d); return v ? `🚗 ${esc(carLabel(v))}` : worked(D, d, T).join("\n"); };
   const title = mode === "f" ? "🚖 Автопарк ҳайдовчилари" : mode === "o" ? "🗂 Чиқиб кетган ҳайдовчилар" : "📂 Ҳамма ҳужжатлари";
   const head = mode === "a" ? [] : [{ text: clip([`<b>${title}</b>`, `${has.length} та ҳайдовчи, ${has.reduce((a, x) => a + x.files.length, 0)} та ҳужжат`], none.length ? ["", "Ҳужжати йўқ: " + none.map((x) => esc(D.drivers[x.d].name || "—")).join(", ")] : []) }];
   return [...head, ...has.flatMap((x) => [{ text: `👤 <b>${esc(D.drivers[x.d].name || "—")}</b>\n${line(x.d)}\n📎 ${x.files.length} та ҳужжат` }, { files: x.files.map((f) => ({ asset: f.asset, name: f.name || "", cap: `${esc(D.drivers[x.d].name || "—")}: ${esc(f.kind || "Ҳужжат")}${f.date ? ", " + dmy(f.date) : ""}` })) }])];
@@ -200,7 +227,7 @@ export function carView(D, id, n, T) {
     // Тепада шу машинанинг ҳозирги ҳайдовчиси: исми ва битта ҳужжат расми (эга, 26.12). Қолгани пастдаги тугмалар билан мавзуга юборилади
     const x = carDriver(D, id, T), all = x ? drvDocs(D, x.d) : [], f = all.length ? [pick(all)] : [];
     const rows = [...(x ? [[{ text: "📂 Ҳамма ҳужжатлари", callback_data: "gp:s:a" }]] : []), [{ text: "🚖 Автопарк ҳайдовчилари", callback_data: "gp:s:f" }], [{ text: "🗂 Чиқиб кетган ҳайдовчилар", callback_data: "gp:s:o" }]];
-    const who = x ? [`${x.on ? "🟢" : "▫️"} <b>${esc(D.drivers[x.d].name || "—")}</b>`, ...(x.on ? [] : [`Ҳозир ижарада эмас. Охирги ҳайдовчи, ${dmy(x.till)} гача`]), all.length ? `📎 Ҳужжатлари: ${all.length} та` : "Ҳужжати ҳали йўқ."] : ["Ҳали ижарага берилмаган."];
+    const who = x ? [`${x.on ? "🟢" : "▫️"} <b>${esc(D.drivers[x.d].name || "—")}</b>`, ...(x.on ? [] : ["Ҳозир ижарада эмас, бу охирги ҳайдовчиси.", ...worked(D, x.d, T)]), all.length ? `📎 Ҳужжатлари: ${all.length} та` : "Ҳужжати ҳали йўқ."] : ["Ҳали ижарага берилмаган."];
     return { files: f, rows, text: clip([`<b>${h("🪪 Ҳайдовчи ҳужжатлари")}</b>`, ""], [...who, "", SENT_NOTE]) };
   }
   return { files: [], text: money(`<b>${h("💸 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out"), outRow, T) };
