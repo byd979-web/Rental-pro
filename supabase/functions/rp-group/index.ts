@@ -701,7 +701,7 @@ async function unplay(th: number): Promise<void> {
 const TTL = 600000;
 async function sendDocs(g: Doc, key: string, mode: string, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
   if (!key.startsWith("c:") || !/^[afo]$/.test(mode)) { await say(); return; }
-  const s = g.topics[key], D = await load(g.uid, ["documents", "drivers", "rentals", "vehicles"]), T = today(), plan = sendPlan(D, key.slice(2), mode, T) as Doc[];
+  const s = g.topics[key], D = await load(g.uid, ["documents", "drivers", "rentals", "vehicles", "ops", "fines"]), T = today(), plan = sendPlan(D, key.slice(2), mode, T) as Doc[];
   const n = plan.filter((x) => x.files).reduce((a, x) => a + x.files.length, 0);
   if (!n) { await say(mode === "a" ? "Бу ҳайдовчининг ҳужжати ҳали йўқ" : "Ҳужжати бор ҳайдовчи йўқ", true); return; }
   const steps: Doc[] = []; // альбомлар: расм ва PDF алоҳида, 10 тадан
