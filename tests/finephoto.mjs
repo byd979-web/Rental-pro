@@ -158,6 +158,20 @@ t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB2600000
   base(8); T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'fines'); t = await photo(R(day(8), yy(day(8)) + '000000778')); ok(fines().length === 1 && fines()[0].paid && kbd().length === 2 && !/тўланса/.test(t), 'янги, лекин тўланган жарима: тўланган ҳолида ёзилади ва ким тўлагани сўралади');
   t = await photo(base(8).replace("v Qaror to'langan", "Qaror to'lanmagan\n50% chegirma").replace('440 000 UZS', '220 000 UZS 440 000')); ok(!F('f_x').paid && /аввал ёзилган/.test(t), 'тўланмаган жарима расми тўланган қилиб қўймайди');
 }
+// 26.12: Road24 «Jarima solish to'g'risidagi qaror». Ичида «transport vositasi» ва рақам бор: техпаспорт деб олинмайди, жарима бўлиб ёзилади (ўйлаб топилган матн)
+{
+  const DEC = (o = {}) => `23:58\nRoad24\n${o.ref || 'ST26000000555'} - raqamli Jarima solish to'g'risidagi qaror.\n${o.hd ?? '20,12.2026'}\nTEST SHAHRI\nMen, TEST SHAHRI YHXX INSPEKTORI TEST TESTOV\nmaxsus avtomatlashtirilgan foto va video moslamalari orqali qayd etilgan\nANIQLADIM:\n2026-yil 19-dekabr kuni soat 10:15 da\nTEST KO'CHASI\nTESTOV TEST TESTOVICH (01.01.1990)\nmas. Test 1, dom 2, kv. 3\nTEST CAR\nrusumli.\n${o.plate || '01A777AA'}\ndavlat ragam belgili transport vositasida 60km/h tezlik chegaralangan joyda 82km/h tezlikda harakatlanib kelgan, bu bilan MJtKning 128' moddasi 1-qismida nazarda tutilgan huquqbuzarlik sodir etgan.\nQAROR QILAMAN:\nTEST CAR rusumli, ${o.plate || '01A777AA'} davlat ragam belgili transport vositasi mulkdori TESTOV TEST\n(01.01.1990)ga MJtKning 128' moddasi 1-qismiga asosan ${o.sum || '440.000'} ( to'rt yuz qirq ming so'm 00 tiyin)\nmiqdorida jarima belgilansin.\nXABARNOMA\nBank kod 00000\nPut migdon\n440,000\n440,600\n(tort yuz girg ming so'm 00 syin)\nPut migdor\n440,000\n(tort yuz qirq ming so'm 00 tyin)`;
+  let d = parseFine(DEC());
+  ok(d && d.plate === '01A777AA' && d.amount === 440000 && d.date === '2026-12-20' && d.ref === 'ST26000000555' && !d.paid && d.sure && fineSure(d, '2026-12-26'), 'Road24 қарори: рақам, 440 000 (хато ўқилган 440 600 олинмайди), қарор санаси, рақами: ' + JSON.stringify(d));
+  ok(parseFine(DEC({ hd: '' })).date === '2026-12-19', 'қарор санаси ўқилмаса, ҳодиса куни олинади, туғилган сана эмас');
+  ok(looksFine(DEC()) && looksFine(DEC({ sum: 'xxx' }).replace(/440[.,]\d00/g, '')), 'қарор жарима деб танилади, суммаси ўқилмаса ҳам');
+  T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'fines' && r.coll !== 'documents');
+  const v0 = JSON.stringify(T.rp_docs.find((r) => r.id === 'v1').data);
+  t = await photo(DEC());
+  ok(fines().length === 1 && fines()[0].vehicle === 'v1' && fines()[0].amount === 440000 && fines()[0].date === '2026-12-20' && fines()[0].driver === 'd1' && forwarded === 0, 'бот орқали: жарима ёзилди, машина ва ҳайдовчи тўғри: ' + t.slice(0, 200));
+  ok(JSON.stringify(T.rp_docs.find((r) => r.id === 'v1').data) === v0 && !T.rp_docs.some((r) => r.coll === 'documents' && /Техпаспорт/.test(r.data?.kind || '')) && !/Техпаспорт/.test(t), 'машина маълумоти ўзгармади, техпаспорт деб сақланмади');
+  t = await photo(DEC()); ok(fines().length === 1 && /аввал ёзилган/.test(t), 'иккинчи одам ҳам юборса, такрор ёзилмайди');
+}
 const cs = globalThis.__t.cropScale, im = { width: 2, height: 4, data: new Uint8Array(32).map((_, i) => i % 4 === 3 ? 255 : Math.floor(i / 8) * 80) };
 const c1 = cs(im, 1, 2, 1), c3 = cs(im, 1, 2, 3);
 ok(c1.width === 2 && c1.height === 2 && c1.data[0] === 80 && c1.data[8] === 160 && c3.width === 6 && c3.height === 6 && c3.data[0] === 80 && c3.data[c3.data.length - 4] === 160, 'расм бўлаги тўғри кесилади ва катталашади');
