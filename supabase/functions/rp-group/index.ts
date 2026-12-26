@@ -2,12 +2,12 @@
 // Бу функция ҳисобга ҲЕЧ НАРСА ёзмайди: пул, жарима ва муддатларни фақат ўқийди. Ёзадигани: rp_config даги ўз ҳолати ва архивга ташланган файл (documents).
 // Кириш: 1) rp-hook2 дан гуруҳ хабари ва «gp:» тугмалари (webhook калити билан), 2) {ping:true} — янги чек тушди, 3) cron {job:"sync"}.
 // Эга гуруҳга «улаш» деб ёзиб, ботдаги «Шу гуруҳга улаш»ни босмагунча функция гуруҳга ҳеч нарса ёзмайди.
-// rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grf:<хабар> (ўқилиш навбатидаги файл), gfi:<файл> (Telegram'даги нусхаси, дарров очилади), grt:<гуруҳ>:<мавзу> (гуруҳда олдиндан бор мавзу кимники).
+// rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grf:<хабар> (ўқилиш навбатидаги файл), gfi:<файл> (Telegram'даги нусхаси, дарров очилади), grt:<гуруҳ>:<мавзу> (гуруҳда олдиндан бор мавзу кимники), grq:<мавзу> (юбориладиган ҳайдовчи ҳужжатлари навбати), grz:<хабар> (юборилган ҳужжат, «Орқага»да ёки 10 дақиқада олинади).
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
-import { SHELF, UNK, kbShelf, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
+import { SHELF, UNK, kbShelf, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot", REGION = "ap-south-1"; // база Мумбайда
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -97,7 +97,7 @@ async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, st
   const F = await gfis([...A]), rows: Doc[] = [];
   for (const t of TP) {
     const V = X.get(t.key)!, O: Doc = {};
-    for (const n of Object.keys(V)) { const v = V[n]; O[n] = { text: v.text, files: v.files.map((f: Doc) => slim(f, F.get(f.asset))), ...(v.pages ? { pages: v.pages } : {}) }; }
+    for (const n of Object.keys(V)) { const v = V[n]; O[n] = { text: v.text, files: v.files.map((f: Doc) => slim(f, F.get(f.asset))), ...(v.pages ? { pages: v.pages } : {}), ...(v.rows ? { rows: v.rows } : {}) }; }
     rows.push({ key: "grw:" + g.topics[t.key].card, value: JSON.stringify({ k: t.key, sig, rs, T, at: Date.now(), V: O }) });
   }
   for (let i = 0; i < rows.length; i += 10) must(await admin.from("rp_config").upsert(rows.slice(i, i + 10)));
@@ -423,6 +423,7 @@ async function button(cq: Doc): Promise<void> {
   if (d.startsWith("gp:k:")) { await shelve(g, cq, d.split(":"), say); return; }
   const [, , n, i] = d.split(":"), key = Object.keys(g.topics).find((k) => g.topics[k].card === mid);
   if (d === "gp:no" || !key) { await say(key ? "" : "Эскирган карточка"); return; }
+  if (d.startsWith("gp:s:")) { await sendDocs(g, key, d.slice(5), say); return; }
   let pre: Doc | null = null;
   if (num && w?.k === key && w.T === today() && w.V?.[n]) { const S = S0 || await fresh(g.uid); if (w.sig === S.sig && w.rs === S.rs) pre = w.V[n]; }
   // Телефондаги «кутиш» белгиси узоқ турмасин: 1,5 сонияда тугамаса, жавоб олдинроқ берилади
@@ -435,7 +436,7 @@ const fresh = async (uid: string) => { const [sig, rs] = await Promise.all([sign
 async function openView(g: Doc, key: string, mid: number, n: string, i: number, was: Doc | null, m: Doc, pre: Doc | null = null): Promise<string> {
   const s = g.topics[key], kind = key.startsWith("c:") ? "car" : "home", edit = (method: string, x: Doc) => tg(method, { chat_id: g.chat, message_id: mid, ...x }), good = (r: Doc) => r.ok || SAME.test(String(r.description));
   const fail = (r: Doc) => r.error_code === 429 ? `Telegram бироз кутишни сўради: ${+r.parameters?.retry_after || 30} сониядан кейин босинг` : "Очилмади, бироздан кейин қайта босинг";
-  if (n === "m") bg(unplay(s.th)); // эшитилган овозли хабар мавзуда қолмайди
+  if (n === "m") { bg(unplay(s.th)); bg(unsend(s.th)); } // эшитилган овозли хабар ва тугма юборган ҳужжатлар мавзуда қолмайди
   if (n === "m" && was?.b) { // карточканинг боши очилган пайтда эслаб қолинган, ҳеч нарса юкланмайди. Орада ўзгарган бўлса, синхронлаш янгилайди
     const x = { caption: was.b.caption, caption_entities: was.b.entities }, kb = kbMain(kind);
     const r = was.m && s.ph ? await edit("editMessageMedia", { media: { type: "photo", media: s.ph, ...x }, reply_markup: kb }) : was.m ? { ok: false } : await edit("editMessageCaption", { ...x, reply_markup: kb });
@@ -456,7 +457,7 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
     if (n === "m") { const r = await editCard(g, s, card(D, t, T, []), (x, y) => tg(x, y), !!was?.m); if (good(r)) await drop("grv:" + mid); return good(r) ? "" : fail(r); }
     v = kind === "car" ? carView(D, t.id, +n, T) : homeView(D, t, +n, T);
   }
-  const len = v.pages ? v.pages.length : v.files.length, idx = Math.min(i, Math.max(0, len - 1)), f = v.files[idx], kb = kbView(+n, idx, len);
+  const len = v.pages ? v.pages.length : v.files.length, idx = Math.min(i, Math.max(0, len - 1)), f = v.files[idx], kb = v.rows ? { inline_keyboard: [...v.rows, [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] } : kbView(+n, idx, len);
   if (v.pages?.length) { v.text = v.pages[idx].text; const B = v.pages[idx].play; for (let k = 0; k < B.length; k += 2) kb.inline_keyboard.splice(-1, 0, B.slice(k, k + 2)); }
   if (f && +n === 6 && !f.path) kb.inline_keyboard.splice(-1, 0, ...kbShelf(kind, String(f.id).slice(0, 13)));
   let r: Doc = { ok: false };
@@ -648,6 +649,8 @@ async function tidy(m: Doc, g: Doc): Promise<void> {
 async function sweep(): Promise<void> {
   const g = parse(await cfg("grp")); if (!g) return;
   await unplay(0);
+  await unsend(0);
+  await pump();
   await report(g);
   for (const x of (await many("grd:")).slice(0, 25)) {
     if (String(x.chat) !== String(g.chat)) { await drop(x.key); continue; }
@@ -690,6 +693,82 @@ async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) 
 }
 async function unplay(th: number): Promise<void> {
   for (const x of await many("grx:")) if (th ? x.th === th : Date.now() - (+x.at || 0) > 600000) { const r = await tg("deleteMessage", { chat_id: x.chat, message_id: +x.key.slice(4) }); if (r.ok || r.error_code !== 429) await drop(x.key); }
+}
+// ---- «🪪 Ҳайдовчи ҳужжатлари»даги учта тугма (эга, 26.12) ----
+// Ҳужжатлар мавзуга вақтинча юборилади: «Орқага» босилганда дарров, бўлмаса 10 дақиқадан кейин (cron) олинади. Файлнинг ўзи базада қолади, ҳеч нарса ўчмайди.
+// Ҳар ҳайдовчи: аввал исми, кейин фақат унинг ҳужжатлари (расмлар альбом бўлиб, PDF'лар алоҳида альбом). Telegram дақиқасига 20 тагача хабар олади: кўп бўлса секин, тартиби бузилмай боради.
+const TTL = 600000;
+async function sendDocs(g: Doc, key: string, mode: string, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
+  if (!key.startsWith("c:") || !/^[afo]$/.test(mode)) { await say(); return; }
+  const s = g.topics[key], D = await load(g.uid, ["documents", "drivers", "rentals", "vehicles"]), T = today(), plan = sendPlan(D, key.slice(2), mode, T) as Doc[];
+  const n = plan.filter((x) => x.files).reduce((a, x) => a + x.files.length, 0);
+  if (!n) { await say(mode === "a" ? "Бу ҳайдовчининг ҳужжати ҳали йўқ" : "Ҳужжати бор ҳайдовчи йўқ", true); return; }
+  const steps: Doc[] = []; // альбомлар: расм ва PDF алоҳида, 10 тадан
+  for (const x of plan) {
+    if (!x.files) { steps.push({ text: x.text }); continue; }
+    const F = await gfis(x.files.map((f: Doc) => f.asset)), L = x.files.map((f: Doc) => ({ ...f, gf: F.get(f.asset) || null, pdf: /\.pdf$/i.test(f.name || "") || F.get(f.asset)?.t === "document" }));
+    for (const part of [L.filter((f: Doc) => !f.pdf), L.filter((f: Doc) => f.pdf)]) for (let i = 0; i < part.length; i += 10) steps.push({ files: part.slice(i, i + 10) });
+  }
+  const id = crypto.randomUUID().slice(0, 8);
+  await unsend(s.th); // шу мавзуда олдинги юбориш тўхтайди, юборилганлари олинади
+  await put("grq:" + s.th, { id, chat: g.chat, th: s.th, uid: g.uid, at: Date.now(), i: 0, steps });
+  await say(`Юборилмоқда: ${n} та ҳужжат. «Орқага» босилса, олинади`);
+  bg(pump(s.th));
+}
+const qget = async (th: number) => parse(await cfg("grq:" + th));
+// Навбатдаги қадамлар биттадан. Орада «Орқага» босилса (навбат йўқолса ёки янгиси келса), юборилган хабар дарров олинади ва тўхтайди
+async function pump(only = 0): Promise<void> {
+  const t0 = Date.now(), Q = only ? [{ key: "grq:" + only }] : await many("grq:");
+  let more = false;
+  for (const { key } of Q) {
+    const th = +key.slice(4), L = await lock("grs:" + th, 120000); if (!L) continue;
+    try {
+      for (let q = await qget(th); q && q.i < q.steps.length; q = await qget(th)) {
+        if (Date.now() - (+q.at || 0) > TTL) { await drop(key); break; } // 10 дақиқадан эски навбат давом этмайди
+        if (Date.now() - t0 > 80000) { more = true; break; }
+        const id = q.id, st = q.steps[q.i], base = { chat_id: q.chat, message_thread_id: th, disable_notification: true };
+        const r = st.files ? await album(q, st.files, base) : await tg("sendMessage", { ...base, ...HTML, text: st.text });
+        if (r.error_code === 429) { const w = (+r.parameters?.retry_after || 5) * 1000; if (Date.now() - t0 + w > 80000) { more = true; break; } await new Promise((z) => setTimeout(z, w)); continue; }
+        const ids: number[] = r.ok ? ([] as Doc[]).concat(r.result).map((m: Doc) => m.message_id) : [];
+        for (const m of ids) await put("grz:" + m, { at: Date.now(), th, chat: q.chat });
+        const now = await qget(th);
+        if (!now || now.id !== id) { for (const m of ids) { await tg("deleteMessage", { chat_id: q.chat, message_id: m }); await drop("grz:" + m); } continue; } // янги тугма босилган бўлса, ўшаниси давом этади
+        if (!r.ok) console.error("rp-group send", String(r.description).slice(0, 160));
+        if (r.rest?.length) { // Telegram кутишни сўради: қолган файллар шу ҳайдовчида давом этади
+          now.steps[now.i] = { files: r.rest }; await put(key, now);
+          const w = (+r.parameters?.retry_after || 5) * 1000; if (Date.now() - t0 + w > 80000) { more = true; break; } await new Promise((z) => setTimeout(z, w)); continue;
+        }
+        await put(key, { ...now, i: now.i + 1 });
+      }
+      const q = await qget(th); if (q && q.i >= q.steps.length) await drop(key);
+    } finally { await admin.from("rp_config").delete().eq("key", "grs:" + th).eq("value", L); }
+  }
+  if (more) { const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/rp-group`, { method: "POST", headers: { "content-type": "application/json", "x-region": REGION, "x-cron-secret": await cfg("cron_secret") }, body: '{"pump":true}' }); await r.body?.cancel(); }
+}
+// Битта альбом (2–10 та) ёки битта файл. Альбом ўтмаса, файллар биттадан: аввал Telegram'даги нусхаси, кейин ҳавола, кейин файлнинг ўзи
+async function album(q: Doc, files: Doc[], base: Doc): Promise<Doc> {
+  const src = async (f: Doc) => f.gf?.fid || (await FILES().createSignedUrl(`${q.uid}/${f.asset}`, 600)).data?.signedUrl || "";
+  if (files.length > 1) {
+    const M = []; for (const f of files) { const m = await src(f); if (m) M.push({ type: f.pdf ? "document" : "photo", media: m, caption: f.cap, ...HTML }); }
+    const r = M.length > 1 ? await tg("sendMediaGroup", { ...base, media: M }) : { ok: false };
+    if (r.ok || r.error_code === 429) return r;
+  }
+  const out: Doc[] = [];
+  for (const f of files) {
+    const [m, field] = f.pdf ? ["sendDocument", "document"] : ["sendPhoto", "photo"], x = { ...base, caption: f.cap, ...HTML };
+    let r: Doc = { ok: false };
+    if (f.gf?.fid) r = await tg(f.gf.t === "document" ? "sendDocument" : m, { ...x, [f.gf.t === "document" ? "document" : field]: f.gf.fid });
+    if (!r.ok && r.error_code !== 429) { const u = (await FILES().createSignedUrl(`${q.uid}/${f.asset}`, 600)).data?.signedUrl; if (u) r = await tg(m, { ...x, [field]: u }); }
+    if (!r.ok && r.error_code !== 429) { const b = await fileOf(`${q.uid}/${f.asset}`); if (b) for (const [mm, ff] of f.pdf || b.name.endsWith("pdf") ? [["sendDocument", "document"]] : [["sendPhoto", "photo"], ["sendDocument", "document"]]) { r = await upload(mm, x, ff, b, (a, c) => tg(a, c)); if (r.ok || r.error_code === 429) break; } }
+    if (r.error_code === 429) return out.length ? { ok: true, result: out, rest: files.slice(files.indexOf(f)), parameters: r.parameters } : r; // қолгани кейин, тартиби бузилмайди
+    if (r.ok) out.push(r.result);
+  }
+  return out.length ? { ok: true, result: out } : { ok: false, description: "файл юборилмади" };
+}
+// Юборилган ҳужжатларни олиш: th — шу мавзуники дарров (навбат ҳам тўхтайди), 0 — 10 дақиқадан эскилари
+async function unsend(th: number): Promise<void> {
+  if (th) await drop("grq:" + th);
+  for (const x of await many("grz:")) if (th ? x.th === th : Date.now() - (+x.at || 0) > TTL) { const r = await tg("deleteMessage", { chat_id: x.chat, message_id: +x.key.slice(4) }); if (r.ok || r.error_code !== 429) await drop(x.key); }
 }
 // «-600 000 мой»: чек, «Квитанциялар»да туради
 const asRcpt = (kind: string, note: string) => kind === "Ҳужжат" && (/^\s*[-−–]\s?\d/.test(note) || SUM.test(note) && EXPENSE.test(note)) ? "Чек" : kind;
@@ -785,7 +864,7 @@ async function dry(uid: string): Promise<Doc> {
 let sec = "";
 Deno.serve(async (req: Request) => {
   const cron = req.headers.get("x-cron-secret");
-  if (cron) { if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 }); const b = await req.json().catch(() => ({})); if (b.dry) return Response.json(await dry(String(b.uid || ""))); if (b.recover) return Response.json(await recover(b.recover)); if (b.drain) { bg(drain()); return Response.json({ ok: true }); } if (b.resort) return Response.json(await resort(b)); if (b.preload) return Response.json(await preload()); bg(sweep()); bg(drain()); const out = await sync(!!b.force); bg(preload()); return Response.json(out); }
+  if (cron) { if (cron !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 }); const b = await req.json().catch(() => ({})); if (b.dry) return Response.json(await dry(String(b.uid || ""))); if (b.recover) return Response.json(await recover(b.recover)); if (b.drain) { bg(drain()); return Response.json({ ok: true }); } if (b.pump) { bg(pump()); return Response.json({ ok: true }); } if (b.resort) return Response.json(await resort(b)); if (b.preload) return Response.json(await preload()); bg(sweep()); bg(drain()); const out = await sync(!!b.force); bg(preload()); return Response.json(out); }
   const got = req.headers.get("x-telegram-bot-api-secret-token"); // калит хотирада туради: ҳар босишда базадан сўралмайди
   if (!sec || got !== sec) sec = await cfg("webhook_secret");
   if (!sec || got !== sec) return new Response("forbidden", { status: 403 });

@@ -145,6 +145,34 @@ function permitView(D, id, T, head, kind, name, field) {
   return { files, text: clip([`<b>${head}</b>`, ""], [...rows, ...(files.length ? [] : ["", NOFILE])]) };
 }
 const NOFILE = "Расми ҳали йўқ. Шу мавзуга ташласангиз, ўз жойига тушади.";
+// ---- «🪪 Ҳайдовчи ҳужжатлари» (эга, 26.12): ҳужжатлар тугма билан мавзуга юборилади ва вақтинча туради ----
+export const SENT_NOTE = "Тугмалар юборган ҳужжатлар «Орқага» босилганда дарров, бўлмаса 10 дақиқадан кейин мавзудан олинади. Файллар иловада сақланиб қолади.";
+const drvDocs = (D, d) => docs(D, ["d:" + d], /./);
+// Тепадаги битта расм: паспорт, бўлмаса гувоҳнома, бўлмаса ҳайдовчи расми, бўлмаса энг янгиси. PDF эмас, расм бўлгани яхши
+const RANK = [/^Паспорт$/, /^Паспорт/, /^Гувоҳнома$/, /^Гувоҳнома/, /^Фото/];
+const pick = (L) => { const img = L.filter((f) => !/\.pdf$/i.test(f.name || "")), A = img.length ? img : L; for (const re of RANK) { const f = A.find((f) => re.test(String(f.kind || ""))); if (f) return f; } return A[0]; };
+// Шу машинанинг ҳозирги ҳайдовчиси; ижарада бўлмаса охиргиси. on: ҳозир ижарада
+export function carDriver(D, id, T) {
+  const c = carRent(D, id, T); if (c && c.r.driver && D.drivers?.[c.r.driver] && !D.drivers[c.r.driver].void) return { d: c.r.driver, on: true };
+  const r = live(D, "rentals").filter((r) => r.vehicle === id && r.from && r.from <= T && r.driver && D.drivers?.[r.driver] && !D.drivers[r.driver].void).sort((a, b) => String(b.from).localeCompare(String(a.from)))[0];
+  return r ? { d: r.driver, on: false, till: r.end || r.to || "" } : null;
+}
+// Мавзуга юбориладиган навбат: ҳар ҳайдовчи учун аввал исми (сарлавҳа), кейин фақат унинг ҳужжатлари. Ҳайдовчилар аралашмайди.
+// mode: a — шу машинанинг ҳайдовчиси, f — ҳозир ижарада турган ҳамма ҳайдовчи, o — ҳозир ижарада бўлмаганлар
+export function sendPlan(D, id, mode, T) {
+  const V = live(D, "vehicles"), now = new Map();
+  for (const v of V.sort((a, b) => carLabel(a).localeCompare(carLabel(b), "ru"))) { const c = carRent(D, v.id, T); if (c?.r.driver && D.drivers?.[c.r.driver] && !D.drivers[c.r.driver].void && !now.has(c.r.driver)) now.set(c.r.driver, v); }
+  const last = (d) => live(D, "rentals").filter((r) => r.driver === d && r.from && r.from <= T).sort((a, b) => String(b.from).localeCompare(String(a.from)))[0];
+  let W;
+  if (mode === "a") { const x = carDriver(D, id, T); W = x ? [x.d] : []; }
+  else if (mode === "f") W = [...now.keys()];
+  else W = live(D, "drivers").filter((d) => !now.has(d.id)).map((d) => ({ d: d.id, r: last(d.id) })).sort((a, b) => String(b.r?.end || b.r?.to || b.r?.from || "").localeCompare(String(a.r?.end || a.r?.to || a.r?.from || "")) || String(D.drivers[a.d].name || "").localeCompare(String(D.drivers[b.d].name || ""), "ru")).map((x) => x.d);
+  const G = W.map((d) => ({ d, files: drvDocs(D, d) })), has = G.filter((x) => x.files.length), none = G.filter((x) => !x.files.length);
+  const line = (d) => { const v = now.get(d), r = v ? null : last(d); return v ? `🚗 ${esc(carLabel(v))}` : r ? `▫️ ${esc(carLabel(D.vehicles?.[r.vehicle]))}${r.end || r.to ? ", " + dmy(r.end || r.to) + " гача" : ""}` : "▫️ Ижарага олмаган"; };
+  const title = mode === "f" ? "🚖 Автопарк ҳайдовчилари" : mode === "o" ? "🗂 Чиқиб кетган ҳайдовчилар" : "📂 Ҳамма ҳужжатлари";
+  const head = mode === "a" ? [] : [{ text: clip([`<b>${title}</b>`, `${has.length} та ҳайдовчи, ${has.reduce((a, x) => a + x.files.length, 0)} та ҳужжат`], none.length ? ["", "Ҳужжати йўқ: " + none.map((x) => esc(D.drivers[x.d].name || "—")).join(", ")] : []) }];
+  return [...head, ...has.flatMap((x) => [{ text: `👤 <b>${esc(D.drivers[x.d].name || "—")}</b>\n${line(x.d)}\n📎 ${x.files.length} та ҳужжат` }, { files: x.files.map((f) => ({ asset: f.asset, name: f.name || "", cap: `${esc(D.drivers[x.d].name || "—")}: ${esc(f.kind || "Ҳужжат")}${f.date ? ", " + dmy(f.date) : ""}` })) }])];
+}
 const payRow = (D, o) => `${dm(o.date)} · <b>${num(o.amount)} сўм</b> · ${esc(drvName(D, D.rentals?.[o.rental] || { driver: o.driver }))}`;
 const outRow = (o) => `${dm(o.date)} · <b>${num(o.amount)} сўм</b> · ${esc(o.type || "Бошқа")}${o.note ? ", " + esc(String(o.note).replace(/\s+/g, " ").slice(0, 60)) : ""}`;
 function money(head, name, all, row, T) {
@@ -169,10 +197,11 @@ export function carView(D, id, n, T) {
   if (n === 10) return rcptView(h("🧾 Квитанциялар"), rcpts(D, "c:" + id, [L]), "Чек ҳали йўқ. Ҳайдовчи чекни ботга юборса, шу ерда туради.");
   if (n === 12) return noteView(D, [L], h("💬 Изоҳлар"));
   if (n === 11) {
-    // Ҳозирги ҳайдовчи биринчи, кейин шу машинани аввал ҳайдаганлар
-    const W = R.filter((r) => r.driver && D.drivers?.[r.driver] && !D.drivers[r.driver].void).map((r) => ({ d: r.driver, on: ropen(r, T) && r.from <= T })).sort((a, b) => +b.on - +a.on).filter((x, i, A) => A.findIndex((y) => y.d === x.d) === i);
-    const files = W.flatMap((x) => docs(D, ["d:" + x.d], /./).map((f) => ({ ...f, who: `${x.on ? "🟢" : "▫️"} ${D.drivers[x.d].name || "—"}` }))), no = W.filter((x) => !files.some((f) => f.link === "d:" + x.d));
-    return { files, text: clip([`<b>${h("🪪 Ҳайдовчи ҳужжатлари")}</b>`], [...(W.length ? [] : ["", "Ҳали ижарага берилмаган."]), ...no.filter((x) => x.on || !files.length).map((x) => `${x.on ? "🟢" : "▫️"} ${esc(D.drivers[x.d].name || "—")}: ҳужжати йўқ`)]) };
+    // Тепада шу машинанинг ҳозирги ҳайдовчиси: исми ва битта ҳужжат расми (эга, 26.12). Қолгани пастдаги тугмалар билан мавзуга юборилади
+    const x = carDriver(D, id, T), all = x ? drvDocs(D, x.d) : [], f = all.length ? [pick(all)] : [];
+    const rows = [...(x ? [[{ text: "📂 Ҳамма ҳужжатлари", callback_data: "gp:s:a" }]] : []), [{ text: "🚖 Автопарк ҳайдовчилари", callback_data: "gp:s:f" }], [{ text: "🗂 Чиқиб кетган ҳайдовчилар", callback_data: "gp:s:o" }]];
+    const who = x ? [`${x.on ? "🟢" : "▫️"} <b>${esc(D.drivers[x.d].name || "—")}</b>`, ...(x.on ? [] : [`Ҳозир ижарада эмас. Охирги ҳайдовчи, ${dmy(x.till)} гача`]), all.length ? `📎 Ҳужжатлари: ${all.length} та` : "Ҳужжати ҳали йўқ."] : ["Ҳали ижарага берилмаган."];
+    return { files: f, rows, text: clip([`<b>${h("🪪 Ҳайдовчи ҳужжатлари")}</b>`, ""], [...who, "", SENT_NOTE]) };
   }
   return { files: [], text: money(`<b>${h("💸 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out"), outRow, T) };
 }
