@@ -920,7 +920,9 @@ async function handle(req: Request): Promise<Response> {
         if (st && carImg) { await carPhoto(m, st); return new Response("ok"); }
       }
     }
-    if (m?.text && m.chat?.type === "private" && !String(m.text).trim().startsWith("/") && !m.reply_to_message) {
+    // Ходимларнинг яширин тугмалари (26.12): матни ботга (rp-bot) ўтади, харажат ёки савол деб ўқилмайди
+    const STAFF_BTN = /^(📊 Excel ҳозир|📋 Бугунги ҳисобот|⚠️ Қарздорлар|💾 Захира нусха|🔗 Ижарачи ҳаволаси|✖️ Ёпиш)$/;
+    if (m?.text && m.chat?.type === "private" && !String(m.text).trim().startsWith("/") && !m.reply_to_message && !STAFF_BTN.test(String(m.text).trim())) {
       const { data: st1 } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(m.from?.id)).maybeSingle();
       if (st1 && await expenseText(m)) return new Response("ok");
       if (st1 && await staffQA(m)) return new Response("ok");

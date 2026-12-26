@@ -1,17 +1,23 @@
-// 26.12: «📊 Excel ҳозир» тугмаси фақат ходимларда (рухсат берилганлар). Ҳайдовчи/ижарачи менюсига тегилмаган.
+// 26.12: ходимлар учун «📊 Excel ҳозир», яширин тугмалар ва /excel. Ҳайдовчи/ижарачи менюсига тегилмаган.
 import { readFileSync } from "node:fs";
-const s = readFileSync("supabase/functions/rp-bot/index.ts", "utf8");
+const s = readFileSync("supabase/functions/rp-bot/index.ts", "utf8"), h = readFileSync("supabase/functions/rp-hook2/index.ts", "utf8");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok " : "FAIL ") + m); if (!c) fails++; };
 const DKB = (s.match(/const DKB = \{[^\n]*/) || [""])[0];
-ok(!!DKB && !/Excel|xl:/.test(DKB), "ҳайдовчи тугмалари (DKB) ўзгармаган");
-ok(/const staffKb = \{ inline_keyboard: \[\[\{ text: "📱 Иловани очиш"[^\n]*\{ text: "📊 Excel ҳозир", callback_data: "xl:now" \}/.test(s), "ходимлар менюсида «📊 Excel ҳозир» бор");
+ok(!!DKB && !/Excel|xl:|Ёпиш/.test(DKB), "ҳайдовчи тугмалари (DKB) ўзгармаган");
+const KB = (s.match(/const staffReplyKb = \{[^\n]*/) || [""])[0];
+ok(/📊 Excel ҳозир/.test(KB) && /one_time_keyboard: true/.test(KB) && /is_persistent: false/.test(KB) && /resize_keyboard: true/.test(KB), "яширин тугмалар: ишлатилгач ўзи ёпилади, экранни эгалламайди");
+const labels = [...KB.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]);
+const map = s.match(/const STAFF_BTN: Record<string, string> = \{([^\n]*)\};/)[1];
+ok(labels.length === 6 && labels.every((l) => map.includes(JSON.stringify(l))), "ҳар бир тугма буйруққа боғланган");
+const hre = new RegExp(h.match(/const STAFF_BTN = \/(.*)\/;/)[1]);
+ok(labels.every((l) => hre.test(l)), "rp-hook2 тугма матнини харажат/савол деб ўқимайди");
 const onMsg = s.slice(s.indexOf("async function onMessage"), s.indexOf("async function allow("));
 const noRl = onMsg.indexOf('if (!rl) return tg("sendMessage", { chat_id: chat, text: "Бу бот ёпиқ.');
-ok(noRl > 0 && onMsg.indexOf('if (text === "/excel")') > noRl, "/excel фақат рухсат берилганларда ишлайди");
-ok(!/reply_markup: staffKb/.test(onMsg.slice(0, noRl).replace(/if \(rl\) return tg\("sendMessage", \{ chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffKb \}\);/, "")), "рухсатсизларга (ҳайдовчи, ижарачи) тугма кўрсатилмайди");
+ok(noRl > 0 && onMsg.indexOf("STAFF_BTN[text]") > noRl && onMsg.indexOf('if (text === "/excel")') > noRl, "тугмалар ва /excel фақат рухсат берилганларда ишлайди");
+ok(!/staffReplyKb/.test(onMsg.slice(0, noRl).replace(/if \(rl\) return tg\("sendMessage", \{ chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffReplyKb \}\);/, "")), "рухсатсизларга (ҳайдовчи, ижарачи) тугмалар юборилмайди");
 const onCb = s.slice(s.indexOf("async function onCallback"));
-ok(onCb.indexOf('if (!rl) return tg("answerCallbackQuery"') < onCb.indexOf('data === "xl:now"'), "тугма босилганда аввал рухсат текширилади");
+ok(onCb.indexOf('if (!rl) return tg("answerCallbackQuery"') < onCb.indexOf('data === "xl:now"'), "эски хабар остидаги тугма ҳам аввал рухсатни текширади");
 ok(/sheetXlsx\(await cfg\("sheet_cfg"\), await cfg\("sheet_export_key"\)\)/.test(s) && /openOn\(sheet\.bytes, monthSheet\(T\)/.test(s), "кунлик Excel билан бир хил: калит билан олинади, жорий ойда очилади");
 ok(/Date\.now\(\) - last < 60000/.test(s), "бир дақиқада бир марта (кетма-кет босилса такрорламайди)");
-console.log(fails ? `\n❌ ${fails} та хато` : "\n✅ «📊 Excel ҳозир» тугмаси: ҳаммаси жойида");
+console.log(fails ? `\n❌ ${fails} та хато` : "\n✅ Ходимлар тугмалари: ҳаммаси жойида");
 process.exit(fails ? 1 : 0);

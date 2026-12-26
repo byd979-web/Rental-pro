@@ -1079,7 +1079,9 @@ async function canApprove(tgId: string): Promise<boolean> {
 const HELP = `🏠 <b>${FIRM}</b>\n\n/bugun — бугунги ҳисобот\n/qarz — қарздорлар рўйхати\n/zaxira — охирги захира нусхани юбориш\n/excel — Google жадвални Excel қилиб юбориш\n/ijarachi — ижарачига юбориш ҳаволаси\n\nАдмин учун:\n/royxat — рухсат берилганлар\n/ruxsat ID — рухсат бериш\n/bloklash ID — рухсатни олиш\n\n💸 Инвесторга пул берсангиз: чек расми, скриншоти ёки PDF квитанциясини шу ерга юборинг. Бот қабул қилувчини аниқлайди, сиз бир марта тасдиқлайсиз ва инвестор ҳисобига ёзилади.`;
 const openKb = { inline_keyboard: [[{ text: "📱 Иловани очиш", web_app: { url: APP_URL } }]] };
 // 26.12: ходимлар (рухсат берилганлар) учун «📊 Excel ҳозир» тугмаси. Ҳайдовчи ва ижарачиларга кўрсатилмайди.
-const staffKb = { inline_keyboard: [[{ text: "📱 Иловани очиш", web_app: { url: APP_URL } }], [{ text: "📊 Excel ҳозир", callback_data: "xl:now" }]] };
+// Ходимларнинг яширин тугмалари (пастдаги ⌨️ белгида): бир марта босилгач ўзи ёпилади. Ҳайдовчиларнинг DKB тугмаларига тегилмайди.
+const STAFF_BTN: Record<string, string> = { "📊 Excel ҳозир": "/excel", "📋 Бугунги ҳисобот": "/bugun", "⚠️ Қарздорлар": "/qarz", "💾 Захира нусха": "/zaxira", "🔗 Ижарачи ҳаволаси": "/ijarachi", "✖️ Ёпиш": "close" };
+const staffReplyKb = { keyboard: [[{ text: "📊 Excel ҳозир" }, { text: "📋 Бугунги ҳисобот" }], [{ text: "⚠️ Қарздорлар" }, { text: "💾 Захира нусха" }], [{ text: "🔗 Ижарачи ҳаволаси" }, { text: "✖️ Ёпиш" }]], resize_keyboard: true, one_time_keyboard: true, is_persistent: false };
 const xlBusy = new Map<string, number>();
 // 1-Google жадвалнинг ўзини Excel қилиб шу чатга юборади (кунлик Excel билан бир хил, жорий ойда очилади)
 async function sendSheetExcel(chat: number | string, who: string) {
@@ -2066,7 +2068,7 @@ async function onMessage(m: any) {
     if (lk1?.length) return tg("sendMessage", { chat_id: chat, reply_markup: DKB, text: TENANT_HELP(`Ассалому алайкум! Бу ${FIRM} боти.`) });
   }
   if (text.startsWith("/start") || text === "/help" || text === "/yordam") {
-    if (rl) return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffKb });
+    if (rl) return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffReplyKb });
     return tg("sendMessage", {
       chat_id: chat, parse_mode: "HTML",
       text: `Ассалому алайкум! Бу <b>${FIRM}</b> боти.\n\nАгар сиз ижарачи бўлсангиз, қуйидаги тугма орқали телефон рақамингизни юборинг. ${FIRM} тасдиқлагандан кейин тўлов куни ҳақида эслатма оласиз.`,
@@ -2075,6 +2077,8 @@ async function onMessage(m: any) {
   }
   if (!rl) return tg("sendMessage", { chat_id: chat, text: "Бу бот ёпиқ. Ижарачи бўлсангиз, /start босиб рақамингизни юборинг." });
 
+  if (STAFF_BTN[text] === "close") { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); return; }
+  if (STAFF_BTN[text]) return onMessage({ ...m, text: STAFF_BTN[text] });
   if (text === "/excel") return sendSheetExcel(chat, from);
   if (m.reply_to_message && text && await payoutSaid(m)) return;
   if (text && await cashSaid(m)) return;
@@ -2113,7 +2117,7 @@ async function onMessage(m: any) {
     if (text.startsWith("/ruxsat") && /^\d{4,15}$/.test(arg)) return allow(chat, arg);
     if (text.startsWith("/bloklash") && /^\d{4,15}$/.test(arg)) return deny(chat, arg, true);
   }
-  return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffKb });
+  return tg("sendMessage", { chat_id: chat, text: HELP, parse_mode: "HTML", reply_markup: staffReplyKb });
 }
 async function allow(chat: number | string, id: string) {
   const { data: rq } = await admin.from("rp_requests").select("name,username").eq("tg_id", id).maybeSingle();
