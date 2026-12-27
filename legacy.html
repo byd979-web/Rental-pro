@@ -2006,8 +2006,8 @@ function ncItems() {
   }
   const fleet = rpFleet(), permits = list("permits").filter((p) => !p.void && p.until && !pmGone(p) && PKF[p.kind]);
   const has = new Set(permits.filter((p) => {
-    var _a3;
-    return !((_a3 = D.drivers[p.driver]) == null ? void 0 : _a3.void);
+    var _a3, _b2;
+    return !((_a3 = D.drivers[p.driver]) == null ? void 0 : _a3.void) && p.driver === ((_b2 = pmCurrent("vehicle", p.vehicle)) == null ? void 0 : _b2.driver);
   }).map((p) => p.vehicle + "|" + PKF[p.kind]));
   for (const p of permits) {
     const d = D.drivers[p.driver];
@@ -4276,7 +4276,10 @@ function remOf(kind, id) {
   if (kind === "v") {
     const v = D.vehicles[id];
     if (!v || v.void) return out;
-    const pmv = new Set(permitsOf("vehicle", id).map((p) => PKF[p.kind]));
+    const pmv = new Set(permitsOf("vehicle", id).filter((p) => {
+      var _a3;
+      return p.until && p.driver === ((_a3 = pmCurrent("vehicle", id)) == null ? void 0 : _a3.driver);
+    }).map((p) => PKF[p.kind]));
     for (const [k, l] of VD) {
       const x = k === "oilDate" ? "" : vdv(v, k, id);
       if (!x || pmv.has(k)) continue;
@@ -4532,12 +4535,32 @@ const VD = [["insuranceUntil", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["
 const PK = [["proxy", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"], ["liab", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A (my.gov.uz)"]], PKF = { proxy: "proxyUntil", liab: "liabilityUntil" };
 const pkL = (k) => (PK.find((x) => x[0] === k) || [k, k])[1].replace(/ \(my\.gov\.uz\)$/, "");
 const PKV = ["proxyUntil", "liabilityUntil"];
-const vdv = (v, k, id) => {
-  const x = v && v[k];
-  if (!x || !PKV.includes(k)) return x || "";
-  const vid = id || v.id;
-  return list("rentals").some((r) => r.vehicle === vid && ropen(r)) ? x : "";
-};
+function pmCurrent(f, id) {
+  return list("rentals").filter((r) => r[f] === id && assignedNow(r)).sort((a, b) => b.from.localeCompare(a.from))[0];
+}
+function pmRecord(vehicle, driver2, kind) {
+  return driver2 && permitsOf("vehicle", vehicle).find((p) => p.driver === driver2 && p.kind === kind && p.until);
+}
+function vdv(v, k, id) {
+  var _a2;
+  if (!v || !PKV.includes(k)) return (v == null ? void 0 : v[k]) || "";
+  const vid = id || v.id, r = pmCurrent("vehicle", vid);
+  if (!r) return "";
+  return ((_a2 = pmRecord(vid, r.driver, k === "proxyUntil" ? "proxy" : "liab")) == null ? void 0 : _a2.until) || v[k] || "";
+}
+function pmDate(vehicle, driver2, kind) {
+  var _a2, _b, _c;
+  return ((_a2 = pmRecord(vehicle, driver2, kind)) == null ? void 0 : _a2.until) || (((_b = pmCurrent("vehicle", vehicle)) == null ? void 0 : _b.driver) === driver2 ? (_c = D.vehicles[vehicle]) == null ? void 0 : _c[PKF[kind]] : "") || "";
+}
+function pmFill(form2) {
+  const e = form2.elements;
+  e.until.value = pmDate(e.vehicle.value, e.driver.value, e.kind.value);
+}
+document.addEventListener("change", (e) => {
+  var _a2;
+  const t = e.target;
+  if (((_a2 = t.form) == null ? void 0 : _a2.dataset.k) === "permits" && t.tagName === "SELECT") pmFill(t.form);
+});
 const pmGone = (p) => {
   const R = list("rentals", true).filter((r) => !r.void && r.driver === p.driver && r.vehicle === p.vehicle);
   return R.length > 0 && R.every((r) => !ropen(r)) && !(p.set > R.map((r) => r.end || r.to || "").sort().pop());
@@ -4558,12 +4581,16 @@ function pmData(f, id) {
   });
 }
 function permitBox(f, id) {
-  const P = permitsOf(f, id), key = "pm-" + f, cur2 = f === "driver" ? (list("rentals").find((r) => r.driver === id && ropen(r)) || {}).vehicle : "";
+  const P = permitsOf(f, id), key = "pm-" + f, r = pmCurrent(f, id), cur2 = f === "driver" ? r == null ? void 0 : r.vehicle : r == null ? void 0 : r.driver;
   const rows = P.length ? '<div data-rpr="permits" data-f="'.concat(f, '" data-id="').concat(esc(id), '" style="display:contents"></div>') : "";
-  const near = P.filter((p) => p.until).sort((a, b) => a.until.localeCompare(b.until))[0];
-  const opt = f === "driver" ? S_("\u041C\u0430\u0448\u0438\u043D\u0430", "vehicle", list("vehicles").filter((v) => !v.void).sort((a, b) => (b.id === cur2) - (a.id === cur2)).map((v) => [v.id, vname(v.id)])) : S_("\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438", "driver", list("drivers").filter((d) => !d.void).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))).map((d) => [d.id, d.name || "\u2014"]));
+  const near = PK.map(([kind]) => {
+    var _a2;
+    const date = cur2 ? pmDate(r.vehicle, r.driver, kind) : (_a2 = P.find((p) => p.kind === kind && p.until)) == null ? void 0 : _a2.until;
+    return date ? esc(pkL(kind)) + " \xB7 " + esc(fdt(date)) + " \u0433\u0430\u0447\u0430" : "";
+  }).filter(Boolean).join("<br>");
+  const opt = f === "driver" ? S_("\u041C\u0430\u0448\u0438\u043D\u0430", "vehicle", list("vehicles").filter((v) => !v.void).sort((a, b) => (b.id === cur2) - (a.id === cur2)).map((v) => [v.id, vname(v.id)])) : S_("\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438", "driver", list("drivers").filter((d) => !d.void).sort((a, b) => (b.id === cur2) - (a.id === cur2) || String(a.name || "").localeCompare(String(b.name || ""))).map((d) => [d.id, d.name || "\u2014"]));
   const fm = formH("permits", '<input type="hidden" name="'.concat(f, '" value="').concat(esc(id), '">').concat(S_("\u04B2\u0443\u0436\u0436\u0430\u0442", "kind", PK)).concat(opt).concat(F("\u049A\u0430\u0447\u043E\u043D\u0433\u0430\u0447\u0430", "until", "date"), '<button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button>'));
-  return '<details class="c buyd" id="'.concat(key, '" data-keep="').concat(key, '" ').concat(OPEN[key] ? "open" : "", "><summary><b>\u{1F4DC} \u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430 \u0432\u0430 \u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A (").concat(P.length, ")</b><br><small>").concat(near ? esc(pkL(near.kind)) + ": " + esc(fdt(near.until)) + " \u0433\u0430\u0447\u0430" : "\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", " \xB7 \u049B\u045E\u0448\u0438\u0448 \u0432\u0430 \u043A\u045E\u0440\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat(rows || empty("\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D."), "<small>\u042F\u043D\u0433\u0438\u0441\u0438\u043D\u0438 \u049B\u045E\u0448\u0438\u0448 \u0451\u043A\u0438 \u043C\u0443\u0434\u0434\u0430\u0442\u0438\u043D\u0438 \u044F\u043D\u0433\u0438\u043B\u0430\u0448</small>").concat(fm, "</details>");
+  return '<details class="c buyd" id="'.concat(key, '" data-keep="').concat(key, '" ').concat(OPEN[key] ? "open" : "", "><summary><b>\u{1F4DC} \u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430 \u0432\u0430 \u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A (").concat(P.length, ")</b><br><small>").concat(near || (P.length ? "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440\u043D\u0438 \u043A\u045E\u0440\u0438\u0448" : "\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D"), " \xB7 \u049B\u045E\u0448\u0438\u0448 \u0432\u0430 \u043A\u045E\u0440\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat(rows || empty("\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D."), "<small>\u042F\u043D\u0433\u0438\u0441\u0438\u043D\u0438 \u049B\u045E\u0448\u0438\u0448 \u0451\u043A\u0438 \u043C\u0443\u0434\u0434\u0430\u0442\u0438\u043D\u0438 \u044F\u043D\u0433\u0438\u043B\u0430\u0448</small>").concat(fm, "</details>");
 }
 const dleft = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
 const dueCls = (n) => n < 0 ? "r" : n < 7 ? "due-rb" : n < 15 ? "due-o" : n <= 30 ? "y" : "g";
@@ -5508,14 +5535,7 @@ const gpsBox = (v, part) => window.RPR && RPR.has("gps") ? '<div data-rpr="gps" 
 const gpsEl = (el) => ({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid });
 const GPSK = {};
 const k1c = (n) => n == null ? "k1n" : n <= 7 ? "k1r" : n <= 30 ? "k1y" : "k1g";
-const k1term = (v, k) => {
-  const pk = k === "proxyUntil" ? "proxy" : k === "liabilityUntil" ? "liab" : "";
-  if (pk) {
-    const p = permitsOf("vehicle", v.id).find((p2) => p2.kind === pk && p2.until);
-    if (p) return p.until;
-  }
-  return vdv(v, k, v.id);
-};
+const k1term = (v, k) => vdv(v, k, v.id);
 const k1n = (v, k) => {
   const x = k1term(v, k);
   return x ? dleft(x) : null;
@@ -5548,18 +5568,20 @@ function cvDash(v, R) {
   };
   const last = +v.oilLastKm || 0, oil = +v.oilKm > 0 ? +v.oilKm : last > 0 ? last + OIL_STEP : 0, km = +v.mileage > 0 ? vkm(v) : 0, ol = oil && km ? Math.round(oil - km) : null, on = ol == null ? null : ol <= 0 ? "k1r" : ol <= REM_KM ? "k1y" : "k1g";
   const pn = k1n(v, "proxyUntil"), ln = k1n(v, "licenseUntil");
-  return '<div class="k1wrap">'.concat(k1gps(v), '<div class="k1d">').concat(k1ring("\u{1F6DE}", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", k1n(v, "insuranceUntil"), ed)).concat(k1ring("\u{1F6A8}", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", k1n(v, "liabilityUntil"), ed), '</div><div class="k1d k1d3">').concat(dep).concat(g("inspectionUntil", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A")).concat(g("tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"), '</div><div class="k1c k1doc"><span class="k1di">\u{1F4C4}</span><div class="k1dt"><b>\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442</b><small>').concat(esc([v.year && v.year + " \u0439\u0438\u043B", v.color && v.color + " \u0440\u0430\u043D\u0433"].filter(Boolean).join(" \xB7 ") || "\u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D"), '</small></div><button type="button" class="k1see" data-scroll="cvdocs">\u041A\u045E\u0440\u0438\u0448</button></div><div class="k1d"><button type="button" class="k1c k1dc ').concat(k1c(pn), '" ').concat(ed, '><span class="k1h"><i>\u{1F4DC}</i><b>\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430</b></span><em>').concat(k1dt(pn), '</em></button><button type="button" class="k1c k1dc ').concat(on || "k1n", '" data-scroll="exdet"><span class="k1h"><i>\u26FD</i><b>\u041C\u043E\u0439</b></span><em>').concat(ol == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : ol <= 0 ? num(-ol) + " \u043A\u043C \u043E\u0448\u0434\u0438" : num(ol) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438", "</em></button>").concat(ln != null ? '<button type="button" class="k1c k1dc '.concat(k1c(ln), '" ').concat(ed, '><span class="k1h"><i>\u{1F4CB}</i><b>\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F</b></span><em>').concat(k1dt(ln), "</em></button>") : "", "</div></div>");
+  return '<div class="k1wrap">'.concat(k1gps(v), '<div class="k1d">').concat(k1ring("\u{1F6DE}", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", k1n(v, "insuranceUntil"), ed)).concat(k1ring("\u{1F6A8}", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", k1n(v, "liabilityUntil"), (c == null ? void 0 : c.driver) ? 'data-scroll="pm-vehicle" data-pm-kind="liab"' : ed), '</div><div class="k1d k1d3">').concat(dep).concat(g("inspectionUntil", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A")).concat(g("tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"), '</div><div class="k1c k1doc"><span class="k1di">\u{1F4C4}</span><div class="k1dt"><b>\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442</b><small>').concat(esc([v.year && v.year + " \u0439\u0438\u043B", v.color && v.color + " \u0440\u0430\u043D\u0433"].filter(Boolean).join(" \xB7 ") || "\u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D"), '</small></div><button type="button" class="k1see" data-scroll="cvdocs">\u041A\u045E\u0440\u0438\u0448</button></div><div class="k1d"><button type="button" class="k1c k1dc ').concat(k1c(pn), '" ').concat((c == null ? void 0 : c.driver) ? 'data-scroll="pm-vehicle" data-pm-kind="proxy"' : ed, '><span class="k1h"><i>\u{1F4DC}</i><b>\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430</b></span><em>').concat(k1dt(pn), '</em></button><button type="button" class="k1c k1dc ').concat(on || "k1n", '" data-scroll="exdet"><span class="k1h"><i>\u26FD</i><b>\u041C\u043E\u0439</b></span><em>').concat(ol == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : ol <= 0 ? num(-ol) + " \u043A\u043C \u043E\u0448\u0434\u0438" : num(ol) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438", "</em></button>").concat(ln != null ? '<button type="button" class="k1c k1dc '.concat(k1c(ln), '" ').concat(ed, '><span class="k1h"><i>\u{1F4CB}</i><b>\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F</b></span><em>').concat(k1dt(ln), "</em></button>") : "", "</div></div>");
 }
 function drvDash(d) {
   const { b, cur: cur2 } = drvTopParts(d.id), ed = 'data-edit="drivers:'.concat(esc(d.id), '"'), ph = d.phone || cur2 && cur2.phone || "";
   const ln = d.licenseUntil ? dleft(d.licenseUntil) : null, pn = d.passportUntil ? dleft(d.passportUntil) : null;
+  const active2 = pmCurrent("driver", d.id);
   const pm = (k) => {
-    const p = permitsOf("driver", d.id).find((p2) => p2.kind === k && p2.until);
-    return p ? dleft(p.until) : null;
+    var _a2;
+    const date = active2 ? pmDate(active2.vehicle, d.id, k) : (_a2 = permitsOf("driver", d.id).find((p) => p.kind === k && p.until)) == null ? void 0 : _a2.until;
+    return date ? dleft(date) : null;
   }, pxn = pm("proxy"), lbn = pm("liab");
   const pc = b.acc > 0 ? Math.max(0, Math.min(1, b.paid / b.acc)) : 1, dd = Math.round(parseFloat(String(dDays(b) || 0).replace(",", ".")) || 0), fn = fineChips("d", d.id).length;
   const acts = '<div class="cv-acts k1da">'.concat(cur2 ? '<button type="button" class="cv-a hm-gr" data-goform="vehicles:carpay:'.concat(esc(cur2.id), '">\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : "").concat(ph ? '<a class="cv-a k1tel" href="tel:'.concat(esc(String(ph).replace(/[^\d+]/g, "")), '">\u{1F4DE} \u049A\u045E\u043D\u0493\u0438\u0440\u043E\u049B</a>') : "", "</div>");
-  return '<div class="k1wrap">'.concat(acts, '<div class="k1d">').concat(k1ring("\u{1F4B3}", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", ln, ed)).concat(k1ring("\u{1F4D1}", "\u041F\u0430\u0441\u043F\u043E\u0440\u0442", pn, ed), '</div><div class="k1d k1d3">').concat(k1gauge(Math.round(pc * 100) + "%", "\u0442\u045E\u043B\u0430\u0433\u0430\u043D", "\u0422\u045E\u043B\u043E\u0432", pc, pc >= 0.9 ? "k1g" : pc >= 0.7 ? "k1y" : "k1r", 'data-scroll="dcal"')).concat(k1gauge(String(dd), "\u043A\u0443\u043D", "\u049A\u0430\u0440\u0437 \u043A\u0443\u043D\u043B\u0430\u0440\u0438", dd ? Math.min(1, dd / 30) : 0.03, dd ? dd > 7 ? "k1r" : "k1y" : "k1g", 'data-scroll="dcal"')).concat(k1gauge(String(fn), "\u0442\u0430", "\u0416\u0430\u0440\u0438\u043C\u0430", fn ? Math.min(1, fn / 5) : 0.03, fn ? "k1r" : "k1g", 'data-scroll="dfine"'), '</div><div class="k1d"><button type="button" class="k1c k1dc ').concat(k1c(pxn), '" data-scroll="pm-driver"><span class="k1h"><i>\u{1F4DC}</i><b>\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430</b></span><em>').concat(k1dt(pxn), '</em></button><button type="button" class="k1c k1dc ').concat(k1c(lbn), '" data-scroll="pm-driver"><span class="k1h"><i>\u{1F6A8}</i><b>\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A</b></span><em>').concat(k1dt(lbn), "</em></button></div></div>");
+  return '<div class="k1wrap">'.concat(acts, '<div class="k1d">').concat(k1ring("\u{1F4B3}", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", ln, ed)).concat(k1ring("\u{1F4D1}", "\u041F\u0430\u0441\u043F\u043E\u0440\u0442", pn, ed), '</div><div class="k1d k1d3">').concat(k1gauge(Math.round(pc * 100) + "%", "\u0442\u045E\u043B\u0430\u0433\u0430\u043D", "\u0422\u045E\u043B\u043E\u0432", pc, pc >= 0.9 ? "k1g" : pc >= 0.7 ? "k1y" : "k1r", 'data-scroll="dcal"')).concat(k1gauge(String(dd), "\u043A\u0443\u043D", "\u049A\u0430\u0440\u0437 \u043A\u0443\u043D\u043B\u0430\u0440\u0438", dd ? Math.min(1, dd / 30) : 0.03, dd ? dd > 7 ? "k1r" : "k1y" : "k1g", 'data-scroll="dcal"')).concat(k1gauge(String(fn), "\u0442\u0430", "\u0416\u0430\u0440\u0438\u043C\u0430", fn ? Math.min(1, fn / 5) : 0.03, fn ? "k1r" : "k1g", 'data-scroll="dfine"'), '</div><div class="k1d"><button type="button" class="k1c k1dc ').concat(k1c(pxn), '" data-scroll="pm-driver" data-pm-kind="proxy"><span class="k1h"><i>\u{1F4DC}</i><b>\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430</b></span><em>').concat(k1dt(pxn), '</em></button><button type="button" class="k1c k1dc ').concat(k1c(lbn), '" data-scroll="pm-driver" data-pm-kind="liab"><span class="k1h"><i>\u{1F6A8}</i><b>\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A</b></span><em>').concat(k1dt(lbn), "</em></button></div></div>");
 }
 function cvActs(c, v) {
   const A = c ? actsOf(c.id) : [], i = A.find((x) => x.type === "in");
@@ -5771,7 +5793,7 @@ const odoLine = (v) => {
 function carLine(v, R) {
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
   const rn = R.find((r) => r.vehicle === v.id && assignedNow(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
-  const ex = VD.filter(([k2]) => k2 !== "oilDate" && vdv(v, k2)).map(([k2, l]) => [l, dd(v[k2])]).sort((a, b) => a[1] - b[1])[0];
+  const ex = VD.filter(([k2]) => k2 !== "oilDate" && vdv(v, k2)).map(([k2, l]) => [l, dd(vdv(v, k2))]).sort((a, b) => a[1] - b[1])[0];
   const chips = [];
   if (ex && ex[1] <= 30) chips.push('<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>"));
   if (+v.oilKm > 0 && +v.mileage > 0) {
@@ -8266,7 +8288,7 @@ function carlist() {
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
   const rows = V.map((v) => {
     const rn = R.find((r) => r.vehicle === v.id && assignedNow(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
-    const ex = VD.filter(([k]) => k !== "oilDate" && vdv(v, k)).map(([k, l]) => [l, dd(v[k])]).sort((a, b) => a[1] - b[1])[0];
+    const ex = VD.filter(([k]) => k !== "oilDate" && vdv(v, k)).map(([k, l]) => [l, dd(vdv(v, k))]).sort((a, b) => a[1] - b[1])[0];
     const exs = ex ? '<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>") : "";
     const st = rn ? '<b class="y">'.concat(esc(vehicleLabel(v, rn)), "</b>").concat(dr ? " \xB7 ".concat(rd ? dImg(rd, "cl-dav") : "", '<b class="cl-dn">').concat(esc(dr), "</b>") : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(vehicleLabel(v, rn)), "</b>");
     return '<button type="button" class="rowb" data-vopen2="'.concat(esc(v.id), '"><div class="row"><div><b>').concat(swatch(v)).concat(esc(v.name), " ").concat(esc(v.plate), "</b><br><small>").concat(ownerShort(v) ? "\u{1F464} " + esc(ownerShort(v)) + " \xB7 " : "").concat(st, "</small></div><div>").concat(+v.mileage > 0 ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", "<br><small>").concat(exs, "</small> \u203A</div></div></button>");
@@ -8375,7 +8397,7 @@ function pgAnim() {
   a.classList.add(backward ? "pg-l" : "pg-r");
 }
 function render() {
-  var _a2, _b, _c;
+  var _a2, _b, _c, _d, _e, _f, _g, _h;
   if (page !== "home" || hmv() !== "all") HDO = 0;
   if (APAY && (page !== "contracts" || sel !== APAY)) APAY = null;
   try {
@@ -8444,10 +8466,18 @@ function render() {
     console.error(e);
   }
   const f = edit && $('form[data-k="'.concat(edit.k, '"]'));
-  if (f && ((_b = D[edit.k]) == null ? void 0 : _b[edit.id])) {
+  if (f && edit.k === "vehicles" && !edit.filled) {
+    const driver2 = (_b = pmCurrent("vehicle", edit.id)) == null ? void 0 : _b.driver;
+    edit.pm = { driver: driver2 };
+    for (const [kind, key] of Object.entries(PKF)) {
+      const p = pmRecord(edit.id, driver2, kind);
+      edit.pm[key] = { id: p == null ? void 0 : p.id, date: (p == null ? void 0 : p.until) || ((_c = D.vehicles[edit.id]) == null ? void 0 : _c[key]) || "" };
+    }
+  }
+  if (f && ((_d = D[edit.k]) == null ? void 0 : _d[edit.id])) {
     const paid = edit.k === "contracts" && ops().some((o) => o.contract === edit.id);
     for (const el of f.elements) if (el.name) {
-      if (!edit.filled) el.value = (_c = edit.k === "properties" && UTILS.some((u) => u[2] === el.name) ? accOf(edit.id, el.name) : D[edit.k][edit.id][el.name]) != null ? _c : "";
+      if (!edit.filled) el.value = (_h = edit.k === "properties" && UTILS.some((u) => u[2] === el.name) ? accOf(edit.id, el.name) : (_g = (_f = (_e = edit.pm) == null ? void 0 : _e[el.name]) == null ? void 0 : _f.date) != null ? _g : D[edit.k][edit.id][el.name]) != null ? _h : "";
       el.disabled = paid && ["property", "rent", "day", "start"].includes(el.name);
     }
     edit.filled = true;
@@ -9297,8 +9327,8 @@ async function pdfRun(from, to) {
         oilKm: +v.oilKm || 0,
         oilDate: v.oilDate,
         ins: v.insuranceUntil,
-        lia: v.liabilityUntil,
-        proxy: v.proxyUntil,
+        lia: vdv(v, "liabilityUntil"),
+        proxy: vdv(v, "proxyUntil"),
         insp: v.inspectionUntil,
         tint: v.tintUntil,
         lic: v.licenseUntil,
@@ -9324,7 +9354,7 @@ async function pdfRun(from, to) {
     });
     debts2.sort((a, b) => (a.u || 0) - (b.u || 0) || b.amt - a.amt);
     const alerts = [];
-    for (const v of V) for (const [kk, l] of VD) if (vdv(v, kk)) alerts.push({ what: l, who: vname(v.id), d: v[kk] });
+    for (const v of V) for (const [kk, l] of VD) if (vdv(v, kk)) alerts.push({ what: l, who: vname(v.id), d: vdv(v, kk) });
     list("drivers").filter((d) => d.licenseUntil && !d.void).forEach((d) => alerts.push({ what: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043B\u0438\u043A \u0433\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430\u0441\u0438", who: d.name, d: d.licenseUntil }));
     alerts.sort((a, b) => a.d.localeCompare(b.d));
     say("PDF \u0447\u0438\u0437\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
@@ -9677,6 +9707,15 @@ document.addEventListener("click", async (e) => {
   }
   if (b.dataset.scroll) {
     const el = document.getElementById(b.dataset.scroll);
+    if (el && b.dataset.pmKind) {
+      secReveal(el);
+      const form2 = el.querySelector('form[data-k="permits"]');
+      if (form2) {
+        form2.reset();
+        form2.elements.kind.value = b.dataset.pmKind;
+        pmFill(form2);
+      }
+    }
     if (!el && b.dataset.scroll === "dcal") return msg("\u0411\u0443 \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0443\u0447\u0443\u043D \u043A\u0443\u043D\u043B\u0438\u043A \u0438\u0436\u0430\u0440\u0430 \u0442\u0430\u049B\u0432\u0438\u043C\u0438 \u0439\u045E\u049B.");
     const dt = el && el.closest("details");
     if (dt) {
@@ -10555,7 +10594,7 @@ document.addEventListener("change", async (e) => {
   }
 });
 document.addEventListener("submit", async (e) => {
-  var _a2, _b;
+  var _a2, _b, _c;
   e.preventDefault();
   const f = e.target, k = f.dataset.k, v = Object.fromEntries(new FormData(f)), btn = f.querySelector(".p"), say = (t2, ok) => {
     msg(t2, ok);
@@ -10708,8 +10747,25 @@ document.addEventListener("submit", async (e) => {
     v.set = today;
     const dup = list("permits").find((p) => !p.void && p.id !== id && p.driver === v.driver && p.vehicle === v.vehicle && p.kind === v.kind);
     if (dup) {
-      Object.assign(v, { ...dup, ...v });
+      Object.assign(v, { ...D.permits[dup.id], ...v });
       id = dup.id;
+    }
+  }
+  const pmBatch = [];
+  if (k === "vehicles" && old && edit.pm) {
+    for (const [kind, key] of Object.entries(PKF)) {
+      if (!f.elements[key]) continue;
+      const initial = edit.pm[key], driver2 = (_a2 = pmCurrent("vehicle", id)) == null ? void 0 : _a2.driver, p = pmRecord(id, driver2, kind);
+      if (v[key] === initial.date) {
+        if (key in old) v[key] = old[key];
+        else delete v[key];
+        continue;
+      }
+      if (driver2 !== edit.pm.driver || initial.id !== (p == null ? void 0 : p.id) || initial.date !== ((p == null ? void 0 : p.until) || old[key] || "")) return say("\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0451\u043A\u0438 \u04B3\u0443\u0436\u0436\u0430\u0442 \u045E\u0437\u0433\u0430\u0440\u0434\u0438. \u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u043D\u0438 \u049B\u0430\u0439\u0442\u0430 \u043E\u0447\u0438\u043D\u0433.");
+      if (!p) continue;
+      if (!v[key]) return say("\u04B2\u0443\u0436\u0436\u0430\u0442\u043D\u0438 \u045E\u0447\u0438\u0440\u0438\u0448 \u0443\u0447\u0443\u043D \xAB\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430 \u0432\u0430 \u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A\xBB \u0431\u045E\u043B\u0438\u043C\u0438\u0433\u0430 \u043A\u0438\u0440\u0438\u043D\u0433.");
+      pmBatch.push(["permits", p.id, { ...D.permits[p.id], until: v[key], set: today }]);
+      v[key] = "";
     }
   }
   if (k === "vehicles" && !old) v.created = Date.now();
@@ -10753,7 +10809,7 @@ document.addEventListener("submit", async (e) => {
     const hk = houseKey(v.name), moved = !old || houseKey(old.name) !== hk;
     mates = list("properties").filter((p) => !p.void && p.id !== id && houseKey(p.name) === hk);
     for (const u of UTILS) if (u[2] in v) {
-      const nal = u[0] === "nalog", raw = String(v[u[2]]).replace(/\s/g, ""), n = raw.replace(/\D/g, ""), has = ((_a2 = mates.find((p) => p[u[2]])) == null ? void 0 : _a2[u[2]]) || "";
+      const nal = u[0] === "nalog", raw = String(v[u[2]]).replace(/\s/g, ""), n = raw.replace(/\D/g, ""), has = ((_b = mates.find((p) => p[u[2]])) == null ? void 0 : _b[u[2]]) || "";
       if (nal && /[^\d:\/-]/.test(raw)) return say("\u041A\u0430\u0434\u0430\u0441\u0442\u0440 \u0440\u0430\u049B\u0430\u043C\u0438\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u0441\u043E\u043D, \xAB:\xBB, \xAB/\xBB \u0432\u0430 \xAB-\xBB \u0431\u045E\u043B\u0430\u0434\u0438.");
       if (!n && v[u[2]]) return say(u[1] + " \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u0441\u0447\u0451\u0442\u0438\u043D\u0438 \u0440\u0430\u049B\u0430\u043C \u0431\u0438\u043B\u0430\u043D \u0451\u0437\u0438\u043D\u0433.");
       if (moved && has && (!n || old && n === String(accOf(id, u[2])).replace(/\D/g, ""))) {
@@ -10953,7 +11009,7 @@ document.addEventListener("submit", async (e) => {
       }
     }
     if (fresh) await saveNew(t, id, v);
-    else await save(t, id, v);
+    else await save(t, id, v, false, pmBatch);
     for (const p of mates) {
       const x = Object.fromEntries(UTILS.filter((u) => u[2] in v && (p[u[2]] || "") !== v[u[2]]).map((u) => [u[2], v[u[2]]]));
       if (Object.keys(x).length) await save("properties", p.id, { ...D.properties[p.id], ...x });
@@ -10995,10 +11051,21 @@ document.addEventListener("submit", async (e) => {
     f._rid = null;
     f.reset();
     const dt = f.closest("details");
-    if (dt) dt.open = false;
-    if (db || k === "drivers") say(k === "drivers" && !old ? "\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438. \u042D\u043D\u0434\u0438 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0432\u0430 \u0444\u0430\u0439\u043B\u043B\u0430\u0440\u043D\u0438 \u044E\u043A\u043B\u0430\u043D\u0433." : "\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438 \u2713", true);
-    if (db && t === "ops" && v.kind === "in" && !old) (_b = document.getElementById("flt")) == null ? void 0 : _b.classList.add("rp-confirmed");
+    if (dt) dt.open = k === "permits";
+    if (k === "permits" && dt) OPEN[dt.id] = true;
+    if (db && k === "permits") say(pkL(v.kind) + " \u0441\u0430\u049B\u043B\u0430\u043D\u0434\u0438 \xB7 " + fdt(v.until), true);
+    else if (db || k === "drivers") say(k === "drivers" && !old ? "\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438. \u042D\u043D\u0434\u0438 \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0432\u0430 \u0444\u0430\u0439\u043B\u043B\u0430\u0440\u043D\u0438 \u044E\u043A\u043B\u0430\u043D\u0433." : "\u0421\u0430\u049B\u043B\u0430\u043D\u0434\u0438 \u2713", true);
+    if (db && t === "ops" && v.kind === "in" && !old) (_c = document.getElementById("flt")) == null ? void 0 : _c.classList.add("rp-confirmed");
     render();
+    if (k === "permits" && dt) {
+      const box = document.getElementById(dt.id), form2 = box == null ? void 0 : box.querySelector("form");
+      if (form2) {
+        secReveal(box);
+        box.open = true;
+        for (const key of ["vehicle", "driver", "kind", "until"]) form2.elements[key].value = v[key];
+        box.scrollIntoView({ block: "start" });
+      }
+    }
   } catch (e2) {
     btn.disabled = false;
     if (e2 && e2.exists) return say("\u0411\u0443 \u0442\u045E\u043B\u043E\u0432 \u0430\u043B\u043B\u0430\u049B\u0430\u0447\u043E\u043D \u0451\u0437\u0438\u043B\u0433\u0430\u043D (\u0431\u043E\u0448\u049B\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0434\u0430\u043D \u0431\u045E\u043B\u0438\u0448\u0438 \u043C\u0443\u043C\u043A\u0438\u043D). \u0418\u043A\u043A\u0438\u043D\u0447\u0438 \u043C\u0430\u0440\u0442\u0430 \u0451\u0437\u0438\u043B\u043C\u0430\u0434\u0438.");
