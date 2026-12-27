@@ -549,9 +549,9 @@ async function qaText(text: string): Promise<string | null> {
   const { data: own } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle();
   const uid = await uidOf(String(own?.tg_id || ""));
   if (!uid) return null;
-  const rows = await docsOf(uid, ["vehicles", "rentals", "ops", "fines"]);
+  const rows = await docsOf(uid, ["vehicles", "rentals", "ops", "fines", "drivers"]);
   const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
-  return qaAnswer(text, { vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops"), fines: by("fines"), calc: { rtotal, rentPayment } }, today());
+  return qaAnswer(text, { drivers: by("drivers"), vehicles: by("vehicles"), rentals: by("rentals"), ops: by("ops"), fines: by("fines"), calc: { rtotal, rentPayment, rdailyNow } }, today());
 }
 async function staffQA(m: Doc): Promise<boolean> {
   let txt: string | null;
