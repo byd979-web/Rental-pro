@@ -3554,7 +3554,7 @@ async function fcoFix(id,ph){const src=await window.assetData(ph.asset);if(!src)
  const a=await assets.upload(blob);await save('documents',a.id,{link:'d:'+id,kind:'Фото',name:'yuz_'+today+'.jpg',asset:a.id,date:today,ts:Date.now(),fixedFrom:ph.asset,turned:best});fcoMark(ph.asset,'fixed');
  if(typeof render==='function'&&!(document.activeElement&&document.activeElement.closest('form')))render()}
 // v288: «⚠️ Тўлдирилмаган»: телефони, ҳужжати ёки расми йўқ ҳайдовчилар. Ҳозир машина минаётганлар биринчи.
-// v326: ҳар бир ҳайдовчи ва машина учун фақат ЙЎҚ нарса кўринади: паспорт, гувоҳнома (права), телефон, расм;
+// v327: ҳар бир ҳайдовчи ва машина учун фақат ЙЎҚ нарса кўринади: паспорт, гувоҳнома (права), телефон, расм;
 // машинада техпаспорт, суғурта (ОСАГО), техкўрик, лицензия, ижарадагида ишончнома ва жавобгарлик. Бор нарса кўрсатилмайди.
 const GWL={ok:false,busy:false,set:new Set()};
 async function gwLinked(){if(GWL.ok||GWL.busy||(profMe()||{}).role!=='owner')return;GWL.busy=true;try{const j=await gwCall({linked:1});if(Array.isArray(j.phones)){GWL.set=new Set(j.phones);GWL.ok=true;if(page==='gaps')render()}}catch(e){}finally{GWL.busy=false}}
@@ -3571,7 +3571,7 @@ function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.dri
   // v291: телефони бор, лекин Telegram ботга уланмаган (тезлик огоҳлантириши етиб бормайди)
   if(GWL.ok){const p9=[d.phone,d.phone2,d.phone3].map(x=>String(x||'').replace(/\D/g,'').slice(-9)).filter(x=>x.length===9);if(p9.length&&!p9.some(x=>GWL.set.has(x)))miss.push('🤖 ботга уланмаган')}
   return{d,miss,act:act.has(d.id)}}).filter(x=>x.miss.length).sort((a,b)=>(b.act-a.act)||(b.miss.length-a.miss.length)||String(a.d.name).localeCompare(String(b.d.name)))}
-// v326: машиналарнинг йўқ ҳужжатлари. Муддатлар машина карточкасидаги билан бир хил ҳисобланади (k1n).
+// v327: машиналарнинг йўқ ҳужжатлари. Муддатлар машина карточкасидаги билан бир хил ҳисобланади (k1n).
 function gapsCars(){const R=list('rentals');
  return list('vehicles').filter(v=>!v.void).map(v=>{const F=fileList('v:'+v.id),has=k=>F.some(x=>k.includes(x.kind)),miss=[],rent=carKind(v,R)==='rent',cur=rent?R.find(r=>r.vehicle===v.id&&assignedNow(r)):null;
   if(!has(['Техпаспорт','Техпаспорт (орқа)']))miss.push('📄 техпаспорт');
@@ -5458,12 +5458,12 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v326"></script>
-<script src="notif.js?v326"></script>
+<script src="report.js?v327"></script>
+<script src="notif.js?v327"></script>
 <script src="camera.js?v138"></script>
-<script src="nav.js?v326"></script>
-<script src="r/rp-react.js?v326"></script>
-<script src="cardbar.js?v326"></script>
+<script src="nav.js?v327"></script>
+<script src="r/rp-react.js?v327"></script>
+<script src="cardbar.js?v327"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
