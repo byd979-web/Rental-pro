@@ -84,6 +84,31 @@ ok(tidy1.length === 2, 'баланс хабари ва сўров ўчириш �
 s = await call(text(DRV, '/balans'));
 ok(s.some((x) => /Балансингиз/.test(x.text || '')), 'эски «/balans» буйруғи ҳам ишлайди');
 
+// Recreate the handler between messages. Only the mock database survives.
+await call(text(DRV,'↩️ Машинани қайтараман'));
+const firstPhoto = photo(DRV,'SIDE1');
+await call(firstPhoto);
+await import(build('rp-hook2'));
+const restarted = handler;
+await call(firstPhoto,restarted);
+ok(JSON.parse(cfgv('car:'+DRV)).files.length===1,'қайта келган хабар иккинчи расм бўлиб саналмади');
+s=await call(photo(DRV,'SIDE2'),restarted);
+ok(s.some(x=>/2\/4 қабул/.test(x.text||'')),'бот қайта ишга тушгач иккинчи расмдан давом этди');
+s=await call(text(DRV,'↩️ Машинани қайтараман'),restarted);
+ok(JSON.parse(cfgv('car:'+DRV)).files.length===2 && s.some(x=>/3\/4/.test(x.text||'')),'такрорий бошлаш аввалги расмларни сақлайди');
+s=await call(text(DRV,'🚗 Машинани қабул қилдим'),restarted);
+ok(JSON.parse(cfgv('car:'+DRV)).type==='out' && s.some(x=>/Бекор қилиш/.test(x.text||'')),'амални алмаштириш расмларни аралаштирмайди');
+const pendingCar=T.rp_config.find(x=>x.key==='car:'+DRV);
+pendingCar.value=JSON.stringify({...JSON.parse(pendingCar.value),ts:Date.now()-3*3600e3-100});
+s=await call(photo(DRV,'EXPIRED'),restarted);
+ok(!forwarded && !cfgv('car:'+DRV) && s.some(x=>/муддати/.test(x.text||'')),'муддатдан кейин машина расми чекка ўтмади');
+await call(photo(DRV,'NEXT-RECEIPT'),restarted);
+ok(forwarded===1,'кейинги оддий чек қабул қилинади');
+
+T.rp_config.find(x=>x.key==='car:'+DRV).value='{malformed';
+s=await call(photo(DRV,'BAD-STATE'),restarted);
+ok(!forwarded && !cfgv('car:'+DRV) && s.some(x=>/қабул қилинмади/.test(x.text||'')),'бузилган ҳолатда расм чекка ўтмади');
+
 // 2) «🚗 Машинани қабул қилдим» — 4 томондан расм
 s = await call(text(DRV, '🚗 Машинани қабул қилдим'));
 ok(s.some((x) => x.m === 'sendMessage' && /1\/4/.test(x.text) && /олд томонини/.test(x.text)), 'қабул қилиш: «1/4 олд томонини» деб сўрайди');
