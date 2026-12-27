@@ -1120,7 +1120,7 @@ const openKb = { inline_keyboard: [[{ text: "📱 Иловани очиш", web_
 // 26.12: ходимлар (рухсат берилганлар) учун «📊 Excel ҳозир» тугмаси. Ҳайдовчи ва ижарачиларга кўрсатилмайди.
 // Ходимларнинг яширин тугмалари (пастдаги ⌨️ белгида): бир марта босилгач ўзи ёпилади. Ҳайдовчиларнинг DKB тугмаларига тегилмайди.
 const STAFF_BTN: Record<string, string> = { "📊 Excel ҳозир": "/excel", "📋 Бугунги ҳисобот": "/bugun", "⚠️ Қарздорлар": "/qarz", "💾 Захира нусха": "/zaxira", "🔗 Ижарачи ҳаволаси": "/ijarachi", "✖️ Ёпиш": "close" };
-const staffReplyKb = { keyboard: [[{ text: "📊 Excel ҳозир" }, { text: "📋 Бугунги ҳисобот" }], [{ text: "⚠️ Қарздорлар" }, { text: "💾 Захира нусха" }], [{ text: "🔗 Ижарачи ҳаволаси" }, { text: "✖️ Ёпиш" }]], resize_keyboard: true, one_time_keyboard: true, is_persistent: false };
+const staffReplyKb = { keyboard: [[{ text: "📋 Бугунги ҳисобот" }, { text: "⚠️ Қарздорлар" }], [{ text: "📊 Excel ҳозир" }, { text: "💾 Захира нусха" }], [{ text: "🔗 Ижарачи ҳаволаси" }, { text: "✖️ Ёпиш" }]], resize_keyboard: true, one_time_keyboard: true, is_persistent: false };
 const xlBusy = new Map<string, number>();
 // 1-Google жадвалнинг ўзини Excel қилиб шу чатга юборади (кунлик Excel билан бир хил, жорий ойда очилади)
 async function sendSheetExcel(chat: number | string, who: string) {
@@ -2116,7 +2116,7 @@ async function onMessage(m: any) {
   }
   if (!rl) return tg("sendMessage", { chat_id: chat, text: "Бу бот ёпиқ. Ижарачи бўлсангиз, /start босиб рақамингизни юборинг." });
 
-  if (STAFF_BTN[text] === "close") { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); return; }
+  if (STAFF_BTN[text] === "close") return tg("sendMessage", { chat_id: chat, text: "Меню ёпилди. Қайта очиш учун /help ни босинг.", reply_markup: { remove_keyboard: true } });
   if (STAFF_BTN[text]) return onMessage({ ...m, text: STAFF_BTN[text] });
   if (text === "/excel") return sendSheetExcel(chat, from);
   if (m.reply_to_message && text && await payoutSaid(m)) return;
