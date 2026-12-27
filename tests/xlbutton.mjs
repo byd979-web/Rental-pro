@@ -8,7 +8,7 @@ const KB = (s.match(/const staffReplyKb = \{[^\n]*/) || [""])[0];
 ok(/📊 Excel ҳозир/.test(KB) && /one_time_keyboard: true/.test(KB) && /is_persistent: false/.test(KB) && /resize_keyboard: true/.test(KB), "яширин тугмалар: ишлатилгач ўзи ёпилади, экранни эгалламайди");
 const labels = [...KB.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]);
 const map = s.match(/const STAFF_BTN: Record<string, string> = \{([^\n]*)\};/)[1];
-ok(labels.length === 6 && labels.every((l) => map.includes(JSON.stringify(l))), "ҳар бир тугма буйруққа боғланган");
+ok(labels.length === 7 && labels.every((l) => map.includes(JSON.stringify(l))), "ҳар бир тугма буйруққа боғланган");
 const hre = new RegExp(h.match(/const STAFF_BTN = \/(.*)\/;/)[1]);
 ok(labels.every((l) => hre.test(l)), "rp-hook2 тугма матнини харажат/савол деб ўқимайди");
 const onMsg = s.slice(s.indexOf("async function onMessage"), s.indexOf("async function allow("));

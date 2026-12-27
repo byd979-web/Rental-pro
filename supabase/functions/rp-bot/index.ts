@@ -6,6 +6,7 @@ import { monthSheet, openOn } from "../rp-report/xlview.ts";
 import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
+import { text as audText, keyboard as audKb } from "../_shared/auditfmt.js";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 const BOT_USERNAME = "manzul_rentbot";
@@ -1078,12 +1079,34 @@ async function canApprove(tgId: string): Promise<boolean> {
   const r = await allowedRow(tgId);
   return r?.role === "owner" || r?.can_approve === true;
 }
-const HELP = `🏠 <b>${FIRM}</b>\n\n/bugun — бугунги ҳисобот\n/qarz — қарздорлар рўйхати\n/zaxira — охирги захира нусхани юбориш\n/excel — Google жадвални Excel қилиб юбориш\n/ijarachi — ижарачига юбориш ҳаволаси\n\nАдмин учун:\n/royxat — рухсат берилганлар\n/ruxsat ID — рухсат бериш\n/bloklash ID — рухсатни олиш\n\n💸 Инвесторга пул берсангиз: чек расми, скриншоти ёки PDF квитанциясини шу ерга юборинг. Бот қабул қилувчини аниқлайди, сиз бир марта тасдиқлайсиз ва инвестор ҳисобига ёзилади.`;
+// 🕓 Ким ўзгартирди (27.12, 4-босқич): ходимларга охирги ўзгаришлар. Фақат ўқийди (rp_audit), ҳеч нарса ёзмайди.
+async function audMsg(uid: string, f: string, p: number) {
+  const [{ data: rows }, { data: docs }] = await Promise.all([
+    admin.from("rp_audit").select("at,coll,doc,act,by_name,src,title,veh,drv,changes").eq("ws", uid).order("at", { ascending: false }).limit(300),
+    admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "drivers"]),
+  ]);
+  const M: { v: Record<string, Doc>; d: Record<string, Doc> } = { v: {}, d: {} };
+  for (const x of docs || []) (x.coll === "vehicles" ? M.v : M.d)[x.id] = { plate: x.data?.plate, name: x.data?.name };
+  const r = audText(rows || [], M, f, p, tashkentToday());
+  return { text: r.text, kb: audKb(f, p, r.more, APP_URL) };
+}
+async function audAnswer(q: Doc, data: string) {
+  const m = /^au:(all|today|pay|car|drv|doc):(\d{1,3})$/.exec(data), from = String(q.from?.id || "");
+  const done = (t = "") => tg("answerCallbackQuery", { callback_query_id: q.id, ...(t ? { text: t } : {}) });
+  if (!m) return done("Тушунмадим");
+  if (!(await allowedRow(from))) return done("Бу тугма фақат ходимлар учун");
+  const uid = await userIdByTg(from);
+  if (!uid) return done("Аввал иловани очинг");
+  const a = await audMsg(uid, m[1], +m[2]);
+  await done();
+  if (q.message?.chat?.id) await tg("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id, parse_mode: "HTML", text: a.text, reply_markup: a.kb });
+}
+const HELP = `🏠 <b>${FIRM}</b>\n\n/bugun — бугунги ҳисобот\n/qarz — қарздорлар рўйхати\n/zaxira — охирги захира нусхани юбориш\n/excel — Google жадвални Excel қилиб юбориш\n/ijarachi — ижарачига юбориш ҳаволаси\n/tarix — ким нимани ўзгартирди\n\nАдмин учун:\n/royxat — рухсат берилганлар\n/ruxsat ID — рухсат бериш\n/bloklash ID — рухсатни олиш\n\n💸 Инвесторга пул берсангиз: чек расми, скриншоти ёки PDF квитанциясини шу ерга юборинг. Бот қабул қилувчини аниқлайди, сиз бир марта тасдиқлайсиз ва инвестор ҳисобига ёзилади.`;
 const openKb = { inline_keyboard: [[{ text: "📱 Иловани очиш", web_app: { url: APP_URL } }]] };
 // 26.12: ходимлар (рухсат берилганлар) учун «📊 Excel ҳозир» тугмаси. Ҳайдовчи ва ижарачиларга кўрсатилмайди.
 // Ходимларнинг яширин тугмалари (пастдаги ⌨️ белгида): бир марта босилгач ўзи ёпилади. Ҳайдовчиларнинг DKB тугмаларига тегилмайди.
-const STAFF_BTN: Record<string, string> = { "📊 Excel ҳозир": "/excel", "📋 Бугунги ҳисобот": "/bugun", "⚠️ Қарздорлар": "/qarz", "💾 Захира нусха": "/zaxira", "🔗 Ижарачи ҳаволаси": "/ijarachi", "✖️ Ёпиш": "close" };
-const staffReplyKb = { keyboard: [[{ text: "📊 Excel ҳозир" }, { text: "📋 Бугунги ҳисобот" }], [{ text: "⚠️ Қарздорлар" }, { text: "💾 Захира нусха" }], [{ text: "🔗 Ижарачи ҳаволаси" }, { text: "✖️ Ёпиш" }]], resize_keyboard: true, one_time_keyboard: true, is_persistent: false };
+const STAFF_BTN: Record<string, string> = { "📊 Excel ҳозир": "/excel", "📋 Бугунги ҳисобот": "/bugun", "⚠️ Қарздорлар": "/qarz", "💾 Захира нусха": "/zaxira", "🔗 Ижарачи ҳаволаси": "/ijarachi", "🕓 Ким ўзгартирди": "/tarix", "✖️ Ёпиш": "close" };
+const staffReplyKb = { keyboard: [[{ text: "📊 Excel ҳозир" }, { text: "📋 Бугунги ҳисобот" }], [{ text: "⚠️ Қарздорлар" }, { text: "💾 Захира нусха" }], [{ text: "🕓 Ким ўзгартирди" }, { text: "🔗 Ижарачи ҳаволаси" }], [{ text: "✖️ Ёпиш" }]], resize_keyboard: true, one_time_keyboard: true, is_persistent: false };
 const xlBusy = new Map<string, number>();
 // 1-Google жадвалнинг ўзини Excel қилиб шу чатга юборади (кунлик Excel билан бир хил, жорий ойда очилади)
 async function sendSheetExcel(chat: number | string, who: string) {
@@ -2094,6 +2117,11 @@ async function onMessage(m: any) {
     }
     return tg("sendMessage", { chat_id: chat, text: briefText(b, tashkentToday()), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
   }
+  if (text === "/tarix") {
+    if (!uid) return tg("sendMessage", { chat_id: chat, text: "Аввал иловани очинг.", reply_markup: openKb });
+    const a = await audMsg(uid, "all", 0);
+    return tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: a.text, reply_markup: a.kb });
+  }
   if (text === "/ijarachi") {
     return tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: `Ижарачига шу ҳаволани юборинг, у босиб рақамини юборади:\nhttps://t.me/${BOT_USERNAME}?start=ijarachi\n\nРақам келгач, сизга тасдиқлаш учун хабар келади. Тасдиқлагандан кейин қарз ва тўлов куни ҳақида ботнинг ўзи эслатади.` });
   }
@@ -2146,6 +2174,7 @@ async function onCallback(q: any) {
   const rl = await role(from);
   if (!rl) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рухсат йўқ" });
   if (data === "xl:now") { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Excel тайёрланяпти" }); return sendSheetExcel(chat, from); }
+  if (data.startsWith("au:")) return audAnswer(q, data);
   if (data.startsWith("rc:")) return decideReceipt(q, data);
   if (data.startsWith("ch:")) return cashAnswer(q, data);
   if (data.startsWith("tn:")) return decideTenant(q, data);
