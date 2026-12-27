@@ -141,6 +141,45 @@ function brief(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
   return { rows, dueToday, dueTomorrow, dueIn2, debtors, expiries: [...expiries, ...endings, ...tasks].sort((a, b) => a.date.localeCompare(b.date)) };
 }
 
+function carReport(u: Awaited<ReturnType<typeof loadUser>>, today: string, debtsOnly: boolean) {
+  const lines: string[] = [];
+  const rentals = new Map(u.rentals.map(r => [r.id, r] as const));
+  const paid = new Map<string, number>();
+  const days = [today, addDays(today, -1)];
+  const receipts = days.map(() => new Map<string, number>());
+  const label = (id: string) => {
+    const v = u.vehicles.find(x => x.id === id);
+    return esc([v?.name, v?.plate].filter(Boolean).join(" ") || id || "Авто");
+  };
+  for (const o of u.ops) {
+    const r = rentals.get(o.rental);
+    if (!r || !rentPayment(o)) continue;
+    const amount = +o.amount || 0;
+    paid.set(r.id, (paid.get(r.id) || 0) + amount);
+    const day = receipts[days.indexOf(o.date)];
+    if (day && amount && r.vehicle) day.set(r.vehicle, (day.get(r.vehicle) || 0) + amount);
+  }
+  if (!debtsOnly && (u.vehicles.length || rentals.size)) {
+    for (const [i, day] of receipts.entries()) {
+      const sum = [...day.values()].reduce((a,b) => a+b, 0);
+      lines.push("", `🚗 <b>Автоижара · ${i ? "кеча" : "бугун"} · ${day.size} та машина · ${money(sum)} сўм</b>`);
+      for (const [id, amount] of day) lines.push(`• ${label(id)} · ${money(amount)} сўм`);
+    }
+  }
+  const debts = u.rentals.filter(r => r.from <= today && (r.daily || (r.to || r.end || "9") < today))
+    .map(r => ({r, debt: rtotal(r, today) - (paid.get(r.id) || 0)}))
+    .filter(x => x.debt > 0).sort((a,b) => b.debt - a.debt);
+  if (debts.length) {
+    lines.push("", `⚠️ <b>Автоижара қарзи · ${money(debts.reduce((a,x) => a+x.debt, 0))} сўм</b>`);
+    for (const {r, debt} of debts) {
+      const name = r.tenant || u.drivers.find(d => d.id === r.driver)?.name || "—";
+      const closed = r.end ? r.end <= today : !r.daily && r.to < today;
+      lines.push(`• ${esc(name)} · ${label(r.vehicle)} · ${money(debt)} сўм${closed ? " · ижара тугаган" : ""}`);
+    }
+  }
+  return lines;
+}
+
 function briefText(b: Brief, today: string, extra: string[] = []) {
   const L: string[] = [`📋 <b>Бугунги ҳисобот · ${niceDate(today)}</b>`];
   if (b.dueToday.length) {
@@ -164,9 +203,9 @@ function briefText(b: Brief, today: string, extra: string[] = []) {
     L.push("", `⏰ <b>Яқин муддатлар (7 кун):</b>`);
     for (const e of b.expiries.slice(0, 15)) L.push(`• ${esc(e.name)} · ${esc(e.what)} · ${e.date < today ? "❗" : ""}${niceDate(e.date)}`);
   }
-  if (extra.length) L.push("", ...extra);
+  if (extra.length) L.push(...extra);
   if (L.length === 1) L.push("", "✅ Бугун тўлов куни ва қарздор йўқ. Ҳамма тинч.");
-  return L.join("\n").slice(0, 3900);
+  return L.join("\n");
 }
 function briefKeyboard(b: Brief) {
   const kb: unknown[][] = [];
@@ -2085,12 +2124,25 @@ async function onMessage(m: any) {
   const uid = await userIdByTg(from);
   if (text === "/bugun" || text === "/qarz") {
     if (!uid) return tg("sendMessage", { chat_id: chat, text: "Аввал иловани очинг.", reply_markup: openKb });
-    const b = brief(await loadUser(uid), tashkentToday());
-    if (text === "/qarz") {
-      const t = b.debtors.length ? ["⚠️ <b>Қарздорлар:</b>", ...b.debtors.map((r) => `• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`)].join("\n") : "✅ Қарздор йўқ.";
-      return tg("sendMessage", { chat_id: chat, text: t.slice(0, 3900), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
+    const today = tashkentToday(), u = await loadUser(uid);
+    const b = brief(u, today);
+    const cars = carReport(u, today, text === "/qarz");
+    const lines = text === "/qarz" ? [...cars] : briefText(b, today, cars).split("\n");
+    if (text === "/qarz" && b.debtors.length) {
+      lines.push("", "🏠 <b>Уй ижараси қарздорлари</b>");
+      for (const r of b.debtors) lines.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`);
     }
-    return tg("sendMessage", { chat_id: chat, text: briefText(b, tashkentToday()), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
+    // Split only between complete HTML rows.
+    let page = "";
+    for (let line of lines) {
+      if (line.length > 3900) line = "Узун ёзувни иловада кўринг.";
+      if (page.length + line.length + 1 > 3900 && page.trim()) {
+        await tg("sendMessage", { chat_id: chat, text: page.trim(), parse_mode: "HTML" });
+        page = "";
+      }
+      page += (page ? "\n" : "") + line;
+    }
+    return tg("sendMessage", { chat_id: chat, text: page.trim() || "✅ Қарздор йўқ.", parse_mode: "HTML", reply_markup: briefKeyboard(b) });
   }
   if (text === "/ijarachi") {
     return tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text: `Ижарачига шу ҳаволани юборинг, у босиб рақамини юборади:\nhttps://t.me/${BOT_USERNAME}?start=ijarachi\n\nРақам келгач, сизга тасдиқлаш учун хабар келади. Тасдиқлагандан кейин қарз ва тўлов куни ҳақида ботнинг ўзи эслатади.` });
