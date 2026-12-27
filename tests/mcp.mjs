@@ -10,7 +10,7 @@ const BASE = 'https://test.supabase.co/functions/v1/rp-mcp';
 
 async function loadServer(file, tag) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpmcp-' + tag + '-'));
-  const src = fs.readFileSync(file, 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/actor\.js"/g, JSON.stringify(new URL('../supabase/functions/_shared/actor.js', import.meta.url).href)).replace(SAFE_RE, SAFE_FN);
+  const src = fs.readFileSync(file, 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href)).replace(SAFE_RE, SAFE_FN);
   fs.writeFileSync(path.join(tmp, 'srv.ts'), src);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'srv.ts')]);
   let h; globalThis.Deno = { env: { get: (k) => (k === 'SUPABASE_URL' ? 'https://test.supabase.co' : k === 'SUPABASE_SERVICE_ROLE_KEY' ? 'test-service-key-123' : '') }, serve: (fn) => { h = fn; } };
