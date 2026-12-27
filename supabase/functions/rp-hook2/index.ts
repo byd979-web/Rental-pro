@@ -1,7 +1,7 @@
 // Telegram webhook (1-қатлам): админ ёки ходим юборган ҳайдовчи ҳужжатлари (паспорт / ID карта / ҳайдовчилик гувоҳномасининг олди ва орқаси) расмини таниб, ҳайдовчи карточкасини ўзи яратади ёки тўлдиради.
 // Бу ҳужжатлар ҳеч қачон чек/тўлов сифатида ёзилмайди. Ҳужжат ҳайдовчиники бўлмаса — аслидек rp-hook га узатилади. Ҳар қандай хатода ҳам узатилади.
 // Шунингдек: ижарачи «баланс», топшириш акти ва ижара шартномаси («Розиман»), ҳисоблагич расми, ходимлар саволига жавоб ва «ҳисобот» (qa.js), харажат чеки расмдан, эрталабки огоҳлантириш.
-// v17 (15.12): ҳайдовчига пастда доим турадиган тугмалар: «💰 Баланс», «🚗 Машинани қабул қилдим», «↩️ Машинани қайтараман» (4 томондан расм ходимларга боради, иловага ўзи ёзилмайди).
+// v17 (15.12): ҳайдовчига пастда доим турадиган тугмалар: «💰 Баланс», «🚗 Машинани қабул қилдим», «↩️ Машинани қайтараман» (4 томондан расм ходимларга боради, қайтаришни фақат эгаси тасдиқлайди).
 //   Баланс хабари чек тасдиқлангач ўчади (rp_config «tidy:<чат>»). Ижара шартномасида «Розиман» тугмаси йўқ.
 // v14: паспорт / ID келганда «🚗 Ҳайдовчи ёки 🏠 Квартира ижарачиси?» деб сўрайди; квартира бўлса шартномага ёзади.
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади ({target:"hook"} — олдингисига қайтаради).
@@ -750,7 +750,7 @@ async function rentAnswer(cq: Doc) {
   for (const x of (st || []).filter((x: Doc) => x.role === "owner" || x.can_approve)) await tg("sendMessage", { chat_id: Number(x.tg_id), text: `📄 Ижара шартномаси (${esc(r.tenant || "")}, ${dmy(r.from)} дан): ҳайдовчи ${esc(who)} ${ok ? "✅ РОЗИ (Розиман)" : "❌ РОЗИ ЭМАС"}` });
 }
 
-// Ҳайдовчи машинани қабул қилганда ёки қайтарганда 4 томондан расм юборади. Расмлар эга ва тасдиқлаш ҳуқуқи бор ходимларга боради, иловага ўзи ёзилмайди.
+// Ҳайдовчи машинани қабул қилганда ёки қайтарганда 4 томондан расм юборади. Расмлар эга ва тасдиқлаш ҳуқуқи бор ходимларга боради, қайтаришни фақат эгаси тасдиқлайди.
 const CAR_IN = /^(🚗\s*)?машинани\s+қабул\s+қилдим$/i, CAR_OUT = /^(↩️?\s*)?машинани\s+қайтараман$/i, CAR_CANCEL = /^(❌\s*)?бекор\s+қилиш$/i;
 const SIDES = ["олд томонини", "орқа томонини", "чап томонини", "ўнг томонини"];
 const CAR_TTL = 3 * 3600e3;
@@ -758,55 +758,116 @@ async function carState(chat: number): Promise<Doc | null> {
   try { const v = JSON.parse((await cfg("car:" + chat)) || "null"); return v && Date.now() - (+v.ts || 0) < CAR_TTL ? v : null; } catch { return null; }
 }
 const carSave = (chat: number, v: Doc | null) => admin.from("rp_config").upsert({ key: "car:" + chat, value: v ? JSON.stringify(v) : "" });
-async function carWho(chat: number): Promise<{ name: string; car: string } | null> {
-  const { data: tc } = await admin.from("rp_tenant_chats").select("user_id,phone9").eq("chat_id", String(chat)).limit(1).maybeSingle();
+async function offerReturn(to: number, chat: number, target: Doc, caption: string) {
+  const owner = String(to);
+  if (await uidOf(owner) !== target.uid) return false;
+  const token = crypto.randomUUID().replace(/-/g, "");
+  const req = { ...target, token, owner };
+  const { error } = await admin.from("rp_config").upsert({ key: "carret:" + chat, value: JSON.stringify(req) });
+  if (error) return false;
+  const result = await tg("sendMessage", { chat_id: to,
+    text: `🚘 ${caption}\nҚайтариш санаси — ${dmy(target.date)}. Шу кундан ижара ҳақи ҳисобланмайди. Аввалги қарз сақланади.\nМашинани қабул қилдингизми?`,
+    reply_markup: { inline_keyboard: [[
+      { text: "✅ Қабул қилдим", callback_data: `ret:y:${chat}:${token}` },
+      { text: "❌ Бекор қилиш", callback_data: `ret:n:${chat}:${token}` },
+    ]] } });
+  return !!result?.ok;
+}
+async function returnAnswer(q: Doc) {
+  const owner = String(q.from?.id);
+  const m = /^ret:([yn]):(\d{1,16}):([a-f0-9]{32})$/.exec(String(q.data));
+  const reply = (text: string) => tg("answerCallbackQuery", { callback_query_id: q.id, text, show_alert: true });
+  if (!m || q.message?.chat?.type !== "private" || String(q.message.chat.id) !== owner || q.from?.is_bot) return reply("Рухсат йўқ.");
+  const uid = await uidOf(owner);
+  if (!uid) return reply("Рухсат йўқ.");
+  const { data, error } = await admin.rpc("rp_confirm_car_return", {
+    p_uid: uid, p_owner: owner, p_chat: m[2], p_token: m[3], p_accept: m[1] === "y",
+  });
+  if (error) return reply("Натижани текшириб бўлмади. Ижара ҳолатини иловадан текширинг.");
+  if (data === "denied") return reply("Рухсат йўқ.");
+  if (data === "stale") return reply("Сўров эскирган ёки ижара ўзгарган. Иловадан текширинг.");
+  const status: Record<string,string> = {
+    free: "✅ Ижара ёпилди. Машина бўш.",
+    closed: "✅ Ижара ёпилди. Машинанинг бошқа ҳолати сақланди.",
+    cancelled: "Қайтариш бекор қилинди. Ижара ўзгартирилмади.",
+  };
+  if (!status[data]) return reply("Иловадан текширинг.");
+  await reply(status[data]);
+  await tg("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id,
+    text: String(q.message.text || "").split("\n")[0] + "\n" + status[data] });
+}
+
+async function carWho(chat: number): Promise<{ name: string; car: string; target?: Doc } | null> {
+  const { data: tc } = await admin.from("rp_tenant_chats").select("user_id,phone9").eq("chat_id", String(chat)).maybeSingle();
   if (!tc) return null;
   const p9 = String(tc.phone9 || "").slice(-9), td = today();
-  const { data: rows } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", tc.user_id).in("coll", ["drivers", "rentals", "vehicles"]);
+  const rows = await docsOf(tc.user_id, ["drivers", "rentals", "vehicles"]);
   const by = (c: string) => (rows || []).filter((x: Doc) => x.coll === c && !x.data?.void).map((x: Doc) => ({ ...x.data, id: x.id }));
   const ph = (t: unknown) => String(t ?? "").replace(/\D/g, "").slice(-9);
   const D = by("drivers").filter((d: Doc) => p9 && ph(d.phone) === p9);
   const dIds = new Set(D.map((d: Doc) => d.id));
   const R = by("rentals").filter((r: Doc) => dIds.has(r.driver) || (p9 && ph(r.phone) === p9));
   const V: Doc = Object.fromEntries(by("vehicles").map((v: Doc) => [v.id, v]));
-  const open = R.filter((r: Doc) => !r.end || r.end >= td).sort((a: Doc, b: Doc) => String(b.from).localeCompare(String(a.from)));
+  const open = R.filter((r: Doc) => r.from && r.from <= td && (!r.end || r.end > td) && (+r.daily > 0 || r.to >= td)).sort((a: Doc, b: Doc) => String(b.from).localeCompare(String(a.from)));
   const car = [...new Set((open.length ? open : R.sort((a: Doc, b: Doc) => String(b.from).localeCompare(String(a.from))).slice(0, 1)).map((r: Doc) => { const v = V[r.vehicle] || {}; return [v.plate, [v.brand, v.model].filter(Boolean).join(" ") || v.name].filter(Boolean).join(" "); }).filter(Boolean))].join(", ");
-  return { name: D[0]?.name || open[0]?.tenant || R[0]?.tenant || "", car };
+  const r = open[0], v = V[r?.vehicle];
+  const target = open.length === 1 && v && car && +r.daily > 0 && !r.end && (r.driver || r.tenant) && /^\d{9}$/.test(p9)
+    ? { uid: tc.user_id, date: td, phone: p9, rental: r.id, vehicle: r.vehicle, plate: v.plate,
+        from: r.from, driver: r.driver, tenant: r.tenant } : undefined;
+  return { name: r?.tenant || D.find((d: Doc) => d.id === r?.driver)?.name || D[0]?.name || R[0]?.tenant || "", car, target };
 }
 async function carStart(m: Doc, type: "in" | "out") {
   const chat = m.chat.id;
   const who = await carWho(chat);
   if (!who) { await tg("sendMessage", { chat_id: chat, text: "Аввал телефон рақамингизни юборинг: /start босинг." }); return; }
-  await carSave(chat, { type, files: [], ts: Date.now() });
+  await carSave(chat, { type, files: [], ts: Date.now(), target: type === "out" ? who.target : undefined });
   await tg("sendMessage", { chat_id: chat, reply_markup: { keyboard: [[{ text: "❌ Бекор қилиш" }]], resize_keyboard: true, is_persistent: true },
     text: `📷 ${type === "in" ? "Машинани қабул қилиш" : "Машинани қайтариш"}: машинани 4 томондан расмга олиб юборинг (олди, орқаси, чап ва ўнг томони).\n\n1/4: машинанинг ${SIDES[0]} расмга олиб юборинг.` });
 }
 async function carPhoto(m: Doc, st: Doc) {
   const chat = m.chat.id;
   const f = m.photo ? { t: "photo", id: [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)).pop().file_id } : { t: "document", id: m.document.file_id };
-  const files: Doc[] = [...(st.files || []), f];
+  if (m.message_id && st.files?.some((x: Doc) => x.mid === m.message_id)) return;
+  if (st.files?.some((x: Doc) => x.id === f.id)) {
+    await tg("sendMessage", { chat_id: chat, text: "Бу расм аввал келган. Кейинги томонни расмга олиб юборинг." });
+    return;
+  }
+  const files: Doc[] = [...(st.files || []), { ...f, mid: m.message_id }];
   if (files.length < 4) {
     await carSave(chat, { ...st, files, ts: Date.now() });
     await tg("sendMessage", { chat_id: chat, text: `✅ ${files.length}/4 қабул қилинди.\n${files.length + 1}/4: машинанинг ${SIDES[files.length]} расмга олиб юборинг.` });
     return;
   }
   await carSave(chat, null);
-  const who = await carWho(chat) || { name: "", car: "" };
+  const who = await carWho(chat) || { name: "", car: "", target: undefined };
+  const target = st.type === "out" && who.target && JSON.stringify(st.target) === JSON.stringify(who.target) ? who.target : undefined;
   const tgName = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ");
   const now = new Date(Date.now() + 5 * 3600e3).toISOString();
-  const cap = [st.type === "in" ? "🚗 <b>Ҳайдовчи машинани қабул қилди</b>" : "↩️ <b>Ҳайдовчи машинани қайтарди</b>",
+  const cap = [st.type === "in" ? "🚗 <b>Ҳайдовчи машинани қабул қилди</b>" : "↩️ <b>Ҳайдовчи қайтариш учун расм юборди</b>",
     `👤 ${esc(who.name || tgName || "—")}${who.name && tgName ? ` (Telegram: ${esc(tgName)})` : ""}`,
     who.car ? `🚘 ${esc(who.car)}` : "", `🕒 ${dmy(now.slice(0, 10))} ${now.slice(11, 16)}`,
-    "📷 4 томондан расм: олди, орқаси, чап ва ўнг томони.", "Иловага ўзингиз киритасиз."].filter(Boolean).join("\n");
+    "📷 4 томондан расм: олди, орқаси, чап ва ўнг томони.", target ? "Эгаси тасдиқлагунча ижара очиқ қолади." : "Иловага ўзингиз киритасиз."].filter(Boolean).join("\n");
   const same = files.every((x) => x.t === files[0].t);
   const { data: stf } = await admin.from("rp_allowed").select("tg_id,role,can_approve");
-  let n = 0;
+  let n = 0, offered = false;
   for (const x of (stf || []).filter((x: Doc) => x.role === "owner" || x.can_approve)) {
     const to = Number(x.tg_id);
-    if (same) { const r = await tg("sendMediaGroup", { chat_id: to, media: files.map((y, i) => ({ type: y.t, media: y.id, ...(i === 0 ? { caption: cap, parse_mode: "HTML" } : {}) })) }); if (r?.ok) n++; }
-    else { const r = await tg("sendMessage", { chat_id: to, text: cap, parse_mode: "HTML" }); for (const y of files) await tg(y.t === "photo" ? "sendPhoto" : "sendDocument", { chat_id: to, [y.t]: y.id }); if (r?.ok) n++; }
+    let sent = false;
+    if (same) {
+      const r = await tg("sendMediaGroup", { chat_id: to, media: files.map((y, i) => ({ type: y.t, media: y.id, ...(i === 0 ? { caption: cap, parse_mode: "HTML" } : {}) })) });
+      sent = !!r?.ok;
+    } else {
+      sent = !!(await tg("sendMessage", { chat_id: to, text: cap, parse_mode: "HTML" }))?.ok;
+      for (const y of files) if (!(await tg(y.t === "photo" ? "sendPhoto" : "sendDocument", { chat_id: to, [y.t]: y.id }))?.ok) sent = false;
+    }
+    if (!sent) continue;
+    n++;
+    if (target && x.role === "owner" && !offered) {
+      offered = await offerReturn(to, chat, target, who.car + " · " + who.name);
+      if (!offered) await tg("sendMessage", { chat_id: to, text: "Тасдиқлаш тугмаси яратилмади. Ижарани иловадан текширинг." });
+    }
   }
-  await tg("sendMessage", { chat_id: chat, reply_markup: DKB, text: n ? "✅ 4 та расм юборилди. Раҳмат!" : "Расмларни юбориб бўлмади. Бироздан кейин қайта уриниб кўринг." });
+  await tg("sendMessage", { chat_id: chat, reply_markup: DKB, text: offered ? "✅ 4 та расм юборилди. Ижара эгаси тасдиқлаганидан кейин ёпилади." : n ? "✅ 4 та расм юборилди. Раҳмат!" : "Расмларни юбориб бўлмади. Бироздан кейин қайта уриниб кўринг." });
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
@@ -889,6 +950,7 @@ async function handle(req: Request): Promise<Response> {
     }
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
+    if (/^ret:/.test(String(upd.callback_query?.data || ""))) { await returnAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^ex:(ok|iv|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }
