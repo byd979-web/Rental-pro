@@ -2048,7 +2048,8 @@ function menuText(s){
 function ownerMenu(){
  const nav=MAINS(),custom=btnsOf(profMe());
  const hide=new Set([...nav,'objects','carlist','invest','rpDetail','hs_day','hs_add','hs_util']);
- if(nav.includes('objects'))hide.add('vehicles');
+ if(nav.includes('objects')){hide.add('vehicles');if(classic)hide.add('properties')}
+ if(classic&&[...custom.home,...custom.row].includes('hs_docs'))hide.add('remind');
  if(nav.includes('invest'))hide.add('investors');
  if(classic)for(const k of [...custom.home,...custom.row,'zalog','debts'])hide.add(k);
  const shown=new Set();
@@ -2063,7 +2064,10 @@ function ownerMenu(){
   return items.length?'<section data-menu-section><h2>'+title+'</h2><div class="grid">'+items.join('')+'</div></section>':'';
  };
  const groups=menuGroups.map(([title,keys])=>section(title,keys)).join('')+(classic?section('Бош саҳифа бўлимлари',Object.keys(pages).filter(k=>k.startsWith('hs_'))):'');
- return '<div class="ow rp-directory"><h1>Яна</h1><input id="menu-filter" type="search" aria-label="Бўлимни топиш" placeholder="Бўлимни топиш" autocomplete="off">'+groups+'<p role="status" hidden id="menu-empty">Бўлим топилмади. Бошқа сўз ёзинг.</p>'+rpModes()+'</div>';
+ const mode=classic?oBtn('data-thm="1"',RPTheme.eff()==='dark'?'☀ Кундузги режим':'☾ Тунги режим'):'';
+ const shortcuts=menuGroups.flatMap(g=>g[1]).filter(k=>hide.has(k)&&pages[k]);
+ const html='<div class="ow rp-directory" data-shortcuts="'+shortcuts.join(' ')+'"><h1>Яна</h1>'+mode+'<input id="menu-filter" type="search" aria-label="Бўлимни топиш" placeholder="Бўлимни топиш" autocomplete="off"><div class="grid" id="menu-quick" hidden></div>'+groups+'<p role="status" hidden id="menu-empty">Бўлим топилмади. Бошқа сўз ёзинг.</p>'+rpModes()+'</div>';
+ return classic?hxH(html):html;
 }
 document.addEventListener('input',e=>{
  if(e.target.id!=='menu-filter')return;
@@ -2077,6 +2081,17 @@ document.addEventListener('input',e=>{
   }
   section.hidden=!count;found+=count;
  }
+ const quick=root.querySelector('#menu-quick');
+ quick.replaceChildren();
+ if(term)for(const k of root.dataset.shortcuts.split(' ')){
+  if(!pages[k])continue;
+  const label=menuTitles[k]||pages[k][0];
+  if(!menuText([label,pages[k][0],menuTags[k]||''].join(' ')).includes(term))continue;
+  const b=document.createElement('button');
+  b.type='button';b.className='ow-btn';b.dataset.p=k;b.dataset.menuKey=k;b.textContent=label;
+  quick.appendChild(b);found++;
+ }
+ quick.hidden=!quick.childElementCount;
  const modes=root.querySelector('.rp-modes');
  modes.hidden=!!term&&!menuText(modes.textContent+' ранг мавзу режим').includes(term);
  root.querySelector('#menu-empty').hidden=!!found||!modes.hidden;
