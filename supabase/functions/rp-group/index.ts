@@ -844,15 +844,16 @@ async function file(m: Doc, g: Doc): Promise<Res> {
   kind = asRcpt(kind, note);
   if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent || Date.now(), arch: old, kind, till, cap: note }); await react(m, "🤔"); return "ask"; }
   const done = await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f, till, note); if (!done) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return "bad"; }
-  if (!old && key.startsWith("c:")) await permit(g.uid, key.slice(2), kind, till, t, anon(m) ? g.owner : m.from.id, anon(m) ? "гуруҳ" : [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" "));
+  if (!old && key.startsWith("c:")) await permit(g.uid, key.slice(2), kind, till, t, anon(m) ? g.owner : m.from.id, anon(m) ? "гуруҳ" : [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" "), b);
   if (here) await tidy(m, g); else await react(m, "👍");
   return done;
 }
 // Ишончнома ва жавобгарлик санаси машина карточкасига (ҳозирги ҳайдовчига) ёзилади, юборган одамга шахсий хабар: _shared/permit.js.
 // Хатоси файл сақланишига таъсир қилмайди. Эски (архив) файлларда ёзилмайди
-async function permit(uid: string, car: string, kind: string, till: string, text: string, chat: number, by: string): Promise<void> {
+// b: файлнинг ўзи; бошқа ҳайдовчиники чиқса, сақланган ёзуви ўша машинага ўтади
+async function permit(uid: string, car: string, kind: string, till: string, text: string, chat: number, by: string, b?: Uint8Array): Promise<void> {
   if (!PK[kind as keyof typeof PK]) return;
-  try { const v = (await load(uid, ["vehicles"])).vehicles[car] || {}; await applyPermit(admin, tg, { uid, vehicle: car, car: `${v.name || ""} ${v.plate || ""}`.trim(), kind, till, text, chat, by }); }
+  try { const v = (await load(uid, ["vehicles"])).vehicles[car] || {}, doc = b ? (await stored(uid, b, "v:" + car))?.id || "" : ""; await applyPermit(admin, tg, { uid, vehicle: car, car: `${v.name || ""} ${v.plate || ""}`.trim(), kind, till, text, chat, by, doc }); }
   catch (e) { console.error("permit", e); }
 }
 async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string, a?: boolean) => Promise<unknown>) {
@@ -863,7 +864,7 @@ async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string
   await drop("gra:" + id);
   await tidy(cq.message, g);
   await say(`${t.name}: сақланди`);
-  if (u.arch === false && key.startsWith("c:")) await permit(g.uid, key.slice(2), u.kind || "", u.till || "", "", cq.from?.id, [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(" "));
+  if (u.arch === false && key.startsWith("c:")) await permit(g.uid, key.slice(2), u.kind || "", u.till || "", "", cq.from?.id, [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(" "), b || undefined);
   bg(sync(true));
 }
 
