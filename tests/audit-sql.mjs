@@ -1,4 +1,4 @@
-// 🕓 Ким ўзгартирди, 1–2-босқич синови: node tests/audit-sql.mjs supabase/sql/2026-12-27-audit.sql supabase/sql/2026-12-27-audit2.sql (керак: npm i @electric-sql/pglite@0.2 бирор папкада)
+// 🕓 Ким ўзгартирди, 1–2б синови: node tests/audit-sql.mjs supabase/sql/2026-12-27-audit.sql supabase/sql/2026-12-27-audit2.sql supabase/sql/2026-12-27-audit3.sql (керак: npm i @electric-sql/pglite@0.2 бирор папкада)
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'fs';
 const db = new PGlite();
@@ -53,6 +53,15 @@ if(process.argv[3]){
  const want=[['Мухаммадали','222','bot','3'],['👤 Давидов Анвар','333','bot','4'],['Манзул','444','mcp','5'],['🤖 Бот',null,'bot','6'],['🤖 Бот',null,'bot','7'],['Дилмурод','111','app','8']];
  const got=z.rows.map(x=>[x.by_name,x.by_tg,x.src,x.a]);
  console.log(JSON.stringify(got)===JSON.stringify(want)?'STAGE2 OK':'STAGE2 FAIL '+JSON.stringify(got)); if(JSON.stringify(got)!==JSON.stringify(want))process.exitCode=1;
+}
+if(process.argv[4]){
+ for(const f of process.argv.slice(4))await db.exec(fs.readFileSync(f,'utf8'));
+ const n0=(await db.query(`select count(*)::int n from rp_audit`)).rows[0].n;
+ await q(`insert into rp_docs(user_id,coll,id,data) values ('${W}','ops','to1','{"amount":2,"note":"x"}') on conflict (user_id,coll,id) do update set data=excluded.data`);
+ await q(`update rp_docs set data = data || '{"gpsLat":1,"gpsTime":"t","kmLog":{"a":1}}' where id='to1'`);
+ await q(`insert into rp_docs(user_id,coll,id,data) values ('${W}','ops','new9','{"amount":9}') on conflict (user_id,coll,id) do update set data=excluded.data`);
+ const z=(await db.query(`select act,doc from rp_audit order by id offset ${n0}`)).rows.map(x=>x.act+':'+x.doc).join(',');
+ console.log(z==='edit:to1,add:new9'?'STAGE2B OK':'STAGE2B FAIL '+z); if(z!=='edit:to1,add:new9')process.exitCode=1;
 }
 const r=await db.query(`select to_char(at at time zone 'Asia/Tashkent','DD.MM HH24:MI') t,coll,doc,act,by_name,by_tg,src,title,veh,drv,changes from rp_audit order by id`);
 const bk=await db.query(`select count(*)::int n from rp_backup_20261227_audit`);console.log('BACKUP',bk.rows[0].n);
