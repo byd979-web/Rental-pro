@@ -754,10 +754,55 @@ async function rentAnswer(cq: Doc) {
 const CAR_IN = /^(🚗\s*)?машинани\s+қабул\s+қилдим$/i, CAR_OUT = /^(↩️?\s*)?машинани\s+қайтараман$/i, CAR_CANCEL = /^(❌\s*)?бекор\s+қилиш$/i;
 const SIDES = ["олд томонини", "орқа томонини", "чап томонини", "ўнг томонини"];
 const CAR_TTL = 3 * 3600e3;
+const carCancelKb = { keyboard: [[{ text: "❌ Бекор қилиш" }]], resize_keyboard: true, is_persistent: true };
 async function carState(chat: number): Promise<Doc | null> {
-  try { const v = JSON.parse((await cfg("car:" + chat)) || "null"); return v && Date.now() - (+v.ts || 0) < CAR_TTL ? v : null; } catch { return null; }
+  const { data, error } = await admin.from("rp_config").select("value").eq("key", "car:" + chat).maybeSingle();
+  if (error) throw error;
+  if (!data?.value) return null;
+  let v;
+  try { v = JSON.parse(data.value); } catch { return { expired: true }; }
+  if (!v || !["in","out"].includes(v.type) || !Array.isArray(v.files) || v.files.length >= SIDES.length ||
+      !Number.isFinite(v.ts) || Date.now() - v.ts >= CAR_TTL) return { expired: true };
+  return v;
 }
-const carSave = (chat: number, v: Doc | null) => admin.from("rp_config").upsert({ key: "car:" + chat, value: v ? JSON.stringify(v) : "" });
+async function carSave(chat: number, v: Doc | null) {
+  const { error } = await admin.from("rp_config").upsert({ key: "car:" + chat, value: v ? JSON.stringify(v) : "" });
+  if (error) throw error;
+}
+
+// Only photos outside a capture session can fall through to receipt handling.
+async function handleCarStep(m: Doc, tx: string): Promise<boolean> {
+  const chat = m.chat.id;
+  const type = CAR_IN.test(tx) ? "in" : CAR_OUT.test(tx) ? "out" : null;
+  const cancel = CAR_CANCEL.test(tx);
+  if (!type && !cancel && !m.photo && !/^image\//.test(m.document?.mime_type || "")) return false;
+  try {
+    const st = await carState(chat);
+    if (!st && !type) return false;
+    if (cancel) {
+      await carSave(chat, null);
+      await tg("sendMessage", { chat_id: chat, reply_markup: DKB, text: "Бекор қилинди." });
+    } else if (type && (!st || st.expired)) {
+      await carStart(m, type);
+    } else if (st?.expired) {
+      await carSave(chat, null);
+      await tg("sendMessage", { chat_id: chat, reply_markup: DKB,
+        text: "Расм юбориш муддати тугади. Бу расм қабул қилинмади. Машина учун қайта бошланг. Чек бўлса, уни қайта юборинг." });
+    } else if (st && type) {
+      const i = st.files.length;
+      const hint = type === st.type ? "Давом этинг." : "Бошқа амал учун аввал «Бекор қилиш»ни босинг.";
+      await tg("sendMessage", { chat_id: chat, reply_markup: carCancelKb,
+        text: `${hint}\n${i + 1}/4: машинанинг ${SIDES[i]} расмга олиб юборинг.` });
+    } else if (st) {
+      await carPhoto(m, st);
+    }
+    return true;
+  } catch {
+    // A failed lookup or upload must not reclassify a vehicle photo as payment.
+    await tg("sendMessage", { chat_id: chat, text: "Ҳолатни текшириб бўлмади. Бир оздан кейин амални такрорланг." }).catch(() => {});
+    return true;
+  }
+}
 async function offerReturn(to: number, chat: number, target: Doc, caption: string) {
   const owner = String(to);
   if (await uidOf(owner) !== target.uid) return false;
@@ -821,7 +866,7 @@ async function carStart(m: Doc, type: "in" | "out") {
   const who = await carWho(chat);
   if (!who) { await tg("sendMessage", { chat_id: chat, text: "Аввал телефон рақамингизни юборинг: /start босинг." }); return; }
   await carSave(chat, { type, files: [], ts: Date.now(), target: type === "out" ? who.target : undefined });
-  await tg("sendMessage", { chat_id: chat, reply_markup: { keyboard: [[{ text: "❌ Бекор қилиш" }]], resize_keyboard: true, is_persistent: true },
+  await tg("sendMessage", { chat_id: chat, reply_markup: carCancelKb,
     text: `📷 ${type === "in" ? "Машинани қабул қилиш" : "Машинани қайтариш"}: машинани 4 томондан расмга олиб юборинг (олди, орқаси, чап ва ўнг томони).\n\n1/4: машинанинг ${SIDES[0]} расмга олиб юборинг.` });
 }
 async function carPhoto(m: Doc, st: Doc) {
@@ -974,13 +1019,7 @@ async function handle(req: Request): Promise<Response> {
     // Ҳайдовчи: машинани қабул қилиш / қайтариш (4 томондан расм)
     if (m?.chat?.type === "private" && m.from?.id) {
       const tx = String(m.text || "").trim();
-      if (CAR_IN.test(tx) || CAR_OUT.test(tx)) { await carStart(m, CAR_IN.test(tx) ? "in" : "out"); return new Response("ok"); }
-      const carImg = !!(m.photo || (m.document && /^image\//.test(m.document.mime_type || "")));
-      if (CAR_CANCEL.test(tx) || carImg) {
-        const st = await carState(m.chat.id);
-        if (st && CAR_CANCEL.test(tx)) { await carSave(m.chat.id, null); await tg("sendMessage", { chat_id: m.chat.id, reply_markup: DKB, text: "Бекор қилинди." }); return new Response("ok"); }
-        if (st && carImg) { await carPhoto(m, st); return new Response("ok"); }
-      }
+      if (await handleCarStep(m, tx)) return new Response("ok");
     }
     // Ходимларнинг яширин тугмалари (26.12): матни ботга (rp-bot) ўтади, харажат ёки савол деб ўқилмайди
     const STAFF_BTN = /^(📊 Excel ҳозир|📋 Бугунги ҳисобот|⚠️ Қарздорлар|💾 Захира нусха|🔗 Ижарачи ҳаволаси|✖️ Ёпиш)$/;
