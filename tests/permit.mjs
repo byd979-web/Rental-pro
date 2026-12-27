@@ -1,0 +1,46 @@
+// Ишончнома ва жавобгарлик санаси машина карточкасига (_shared/permit.js). Ишга тушириш: node tests/permit.mjs
+// Эга (27.12): «Bot ochish kerak PDF faylni. Keyin o'zi avtomatik ravishda datasini kiritish kerak» ва «Сўрамасдан ёзсин».
+// Ҳақиқий мижоз маълумоти йўқ: исмлар ва саналар ўйлаб топилган.
+import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+const S = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'supabase/functions/_shared');
+const { permitPlan, applyPermit, named } = await import(pathToFileURL(path.join(S, 'permit.js')).href);
+let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
+const T = '2026-12-27';
+const base = () => ({
+  drivers: { d1: { name: 'Sinovov Birinchi Aliyevich' }, d2: { name: 'Тестов Иккинчи' }, d3: { name: 'Ketganov Uchinchi' }, own: { name: 'Egasov Bosh Egaevich' } },
+  rentals: { r1: { vehicle: 'v1', driver: 'd1', from: '2026-11-27', daily: 400000 }, r2: { vehicle: 'v2', driver: 'd2', from: '2026-12-01', daily: 300000 }, r3: { vehicle: 'v1', driver: 'd3', from: '2026-10-01', daily: 300000, end: '2026-11-26' } },
+  permits: { p1: { kind: 'proxy', driver: 'd1', vehicle: 'v1', until: '2026-12-26' } },
+});
+const ISH = (who, d) => `ISHONCHNOMA avtotransport vositasini boshqarish uchun. Ishonch bildiruvchi: EGASOV BOSH EGAEVICH. Ishonch bildirilgan shaxs: ${who}. Amal qilish muddati: ${d}`;
+
+ok(named(ISH('SINOVOV BIRINCHI ALIYEVICH', '26.01.2027'), 'Sinovov Birinchi Aliyevich') && named('TESTOV IKKINCHI', 'Тестов Иккинчи') && !named('SINOVOV', 'Sinovov Birinchi Aliyevich'), 'исм лотин ва кирилда топилади, фамилиянинг ўзи етмайди');
+let p = permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('SINOVOV BIRINCHI ALIYEVICH', '26.01.2027'), T);
+ok(p.act === 'later' && p.driver === 'd1' && p.old === '2026-12-26', 'янги сана кейинги: сўрамасдан ёзилади (808 ҳолати)');
+ok(permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'later', 'исм ўқилмаса ҳам (сканер) ҳозирги ҳайдовчига ёзилади');
+ok(permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('KETGANOV UCHINCHI', '26.01.2027'), T).act === 'later', 'кетган ҳайдовчи ёки эга исми халақит бермайди');
+ok(permitPlan(base(), 'v1', 'Ишончнома', '2026-12-26', '', T).act === 'same', 'сана бир хил: ҳеч нарса ўзгармайди');
+ok(permitPlan(base(), 'v1', 'Ишончнома', '2026-12-25', '', T).act === 'expired', 'муддати ўтган ҳужжат карточкага ёзилмайди');
+{ const D = base(); D.permits.p1.until = '2027-02-10'; ok(permitPlan(D, 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'ask', 'янги сана эскисидан олдин: сўралади'); }
+p = permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027'), T); ok(p.act === 'ask' && p.other === 'd2', 'ичида бошқа ижарадаги ҳайдовчи исми: сўралади');
+p = permitPlan(base(), 'v1', 'Жавобгарлик', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027'), T); ok(p.act === 'other', 'бошқа ҳайдовчи исми, ёзуви йўқ: ёзилмайди, айтилади');
+p = permitPlan(base(), 'v1', 'Жавобгарлик', '2027-01-26', '', T); ok(p.act === 'new' && p.pk === 'liab' && p.driver === 'd1', 'жавобгарлик ёзуви йўқ: янгиси очилади');
+ok(permitPlan(base(), 'v3', 'Ишончнома', '2027-01-26', '', T).act === 'free', 'машина бўш: ёзилмайди');
+ok(permitPlan(base(), 'v1', 'Ишончнома', '', '', T).act === 'nodate', 'сана ўқилмаса: айтилади');
+ok(permitPlan(base(), 'v1', 'Лицензия', '2027-01-26', '', T).act === 'skip', 'лицензия ва бошқалар: тегилмайди');
+{ const D = base(); D.rentals.r1.end = '2026-12-20'; ok(permitPlan(D, 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'free', 'ижара ёпилган: ёзилмайди'); }
+
+// applyPermit: базага ёзиш ва хабарлар (сохта база ва Telegram)
+const mk = (D) => { const rows = []; for (const [c, M] of Object.entries(D)) for (const [id, data] of Object.entries(M)) rows.push({ user_id: 'u', coll: c, id, data: JSON.parse(JSON.stringify(data)) }); const cfg = [];
+  const from = (t) => { const f = []; const b = { select: () => b, eq: (k, v) => { f.push((r) => r[k] === v); return b; }, in: (k, v) => { f.push((r) => v.includes(r[k])); return b; }, limit: () => b, maybeSingle: async () => ({ data: (t === 'rp_config' ? cfg : rows).filter((r) => f.every((p) => p(r)))[0] || null }),
+    upsert: async (x) => { const L = t === 'rp_config' ? cfg : rows; const i = L.findIndex((r) => t === 'rp_config' ? r.key === x.key : r.coll === x.coll && r.id === x.id); if (i >= 0) L[i] = x; else L.push(x); return { error: null }; }, then: (a, z) => Promise.resolve({ data: rows.filter((r) => f.every((p) => p(r))), error: null }).then(a, z) }; return b; };
+  return { admin: { from }, rows, cfg }; };
+const sent = []; const tg = async (m, b) => { sent.push({ m, ...b }); return { ok: true }; };
+{ const { admin, rows } = mk(base()); const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: 'BYD 01 E 808 RB', kind: 'Ишончнома', till: '2027-01-26', text: '', chat: 1, by: 'Test', doc: 'doc1' });
+  const p1 = rows.find((x) => x.id === 'p1').data; ok(r === 'later' && p1.until === '2027-01-26' && p1.prevUntil === '2026-12-26' && p1.history.at(-1).before.until === '2026-12-26' && p1.driver === 'd1' && p1.doc === 'doc1' && /Test/.test(p1.by), 'кейинги сана ёзилди, эскиси тарихда, ким юборгани кўринади');
+  ok(/26\.12\.2026 → <b>26\.01\.2027<\/b>/.test(sent.at(-1).text) && sent.at(-1).chat_id === 1, 'юборган одамга «26.12 → 26.01 ёзилди» хабари');
+  ok(rows.filter((x) => x.coll !== 'permits').every((x) => JSON.stringify(x.data) === JSON.stringify(base()[x.coll][x.id])), 'ижара ва ҳайдовчи ёзувларига тегилмади'); }
+{ const D = base(); D.permits.p1.until = '2027-02-10'; const { admin, rows, cfg } = mk(D); sent.length = 0; const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: '808', kind: 'Ишончнома', till: '2027-01-26', text: '', chat: 1, by: 'Test' });
+  ok(r === 'ask' && rows.find((x) => x.id === 'p1').data.until === '2027-02-10' && cfg.some((c) => c.key.startsWith('chg:')) && sent.some((c) => /Муддати: 10\.02\.2027 → <b>26\.01\.2027<\/b>/.test(c.text) && c.reply_markup), 'олдинги сана: ёзилмади, «✅ Ҳа / ❌ Йўқ» сўралди'); }
+{ const { admin, rows } = mk(base()); const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: '808', kind: 'Жавобгарлик', till: '2027-01-26', text: '', chat: 1, by: 'Test' });
+  const n = rows.filter((x) => x.coll === 'permits' && x.data.kind === 'liab'); ok(r === 'new' && n.length === 1 && n[0].data.driver === 'd1' && n[0].data.vehicle === 'v1' && n[0].data.until === '2027-01-26', 'жавобгарлик ёзуви янги очилди'); }
+console.log(fails ? `\n${fails} та хато` : '\nИшончнома/жавобгарлик санаси: ҳаммаси ўтди'); process.exit(fails ? 1 : 0);
