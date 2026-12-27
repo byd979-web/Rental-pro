@@ -115,8 +115,10 @@ s = await call(photo(DRV, 'CHECK2'));
 ok(forwarded === 1, 'бекор қилингандан кейин расм яна чек сифатида кетади');
 s = await call(text(DRV, '↩️ Машинани қайтараман'));
 for (const f of ['A', 'B', 'C', 'D']) s = await call(photo(DRV, f));
+const offers = s.filter(x => x.reply_markup?.inline_keyboard?.flat().some(b => b.callback_data?.startsWith('ret:')));
+ok(offers.length === 1 && String(offers[0].chat_id) === OWNER, 'қайтариш тугмалари фақат эгасига борди');
 const g2 = s.filter((x) => x.m === 'sendMediaGroup');
-ok(g2.length === 2 && /қайтарди/.test(g2[0].media[0].caption), 'қайтаришда ҳам 4 та расм ходимларга борди');
+ok(g2.length === 2 && g2.every(x => x.media.length === 4 && /қайтариш учун расм юборди/.test(x.media[0].caption)), 'қайтаришда ҳам 4 та расм ходимларга борди');
 
 // 5) шартнома: «Розиман» тугмаси йўқ
 sent = [];
