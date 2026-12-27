@@ -15,6 +15,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
+import { PK, applyPermit } from "../_shared/permit.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -95,7 +96,7 @@ async function topicRemember(uid: string, plate: string) {
   if (v) await admin.from("rp_config").upsert({ key: `topic:${c.group}:${c.thread}`, value: v.id });
 }
 // Гуруҳ: изоҳдаги давлат рақами ёки мавзу бўйича машинани топиб, файлни ўша машина карточкасига сақлайди
-async function groupAttach(uid: string, chat: number, caption: string, orig: Uint8Array, mime: string, kind = "Ҳужжат", till = ""): Promise<boolean> {
+async function groupAttach(uid: string, chat: number, caption: string, orig: Uint8Array, mime: string, kind = "Ҳужжат", till = "", text = ""): Promise<boolean> {
   const c = SENDER.getStore();
   if (!c?.group && !isPaper(kind)) return false; // ботнинг ўзига юборилган ишончнома, лицензия ва жавобгарликда ҳам изоҳдаги рақам ишлайди
   const cars = (await userDocs(uid, ["vehicles"]))("vehicles").filter((x) => !x.void);
@@ -104,7 +105,7 @@ async function groupAttach(uid: string, chat: number, caption: string, orig: Uin
   if (digs.length) { const hit = cars.filter((x) => (normPlate(x.plate).match(/\d{3}/g) || []).some((d: string) => digs.includes(d))); if (hit.length === 1) car = hit[0]; }
   if (!car && c?.group && c.thread) { const { data } = await admin.from("rp_config").select("value").eq("key", `topic:${c.group}:${c.thread}`).maybeSingle(); if (data?.value) car = cars.find((x) => x.id === String(data.value)); }
   if (!car) return false;
-  return !!(await attachToCar(uid, chat, String(car.plate || ""), "", kind, orig, mime, till));
+  return !!(await attachToCar(uid, chat, String(car.plate || ""), "", kind, orig, mime, till, isPaper(kind) ? text : ""));
 }
 
 const RU_M: Record<string, string> = { января: "01", февраля: "02", марта: "03", апреля: "04", мая: "05", июня: "06", июля: "07", августа: "08", сентября: "09", октября: "10", ноября: "11", декабря: "12" };
@@ -845,7 +846,13 @@ async function saveBackNoData(uid: string, chat: number, orig: Uint8Array, mime:
 }
 
 // Расмни/PDF ни автонинг карточкасига (Ҳужжатлар) сақлаш: Storage rp-files/<uid>/<id> + rp_docs documents {link:'v:<авто>'}
-async function attachToCar(uid: string, chat: number, plate: string, compactText: string, kind: string, bytes: Uint8Array, mime: string, till = "") {
+// Ишончнома ва жавобгарлик санаси машина карточкасига (ҳозирги ҳайдовчига) ёзилади: _shared/permit.js. Хатоси файл сақланишига таъсир қилмайди
+async function permit(uid: string, chat: number, v: Doc, kind: string, till: string, text: string, doc: string) {
+  if (!PK[kind as keyof typeof PK]) return;
+  try { await applyPermit(admin, tg, { uid, vehicle: v.id, car: `${v.name || ""} ${v.plate || ""}`.trim(), kind, till, text, chat, by: SENDER.getStore()?.byName || "", doc }); }
+  catch (e) { console.error("permit", e); }
+}
+async function attachToCar(uid: string, chat: number, plate: string, compactText: string, kind: string, bytes: Uint8Array, mime: string, till = "", text = "") {
   try {
     const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
     const np = normPlate(plate);
@@ -857,12 +864,13 @@ async function attachToCar(uid: string, chat: number, plate: string, compactText
     const name = `${kind}_${bytes.length}.${ext}`;
     const { data: ex } = await admin.from("rp_docs").select("id,data").eq("user_id", uid).eq("coll", "documents");
     const same = (ex || []).find((r: Doc) => !r.data?.void && r.data?.link === "v:" + v.id && r.data?.name === name);
-    if (same) { if (kind === "Техпаспорт") await admin.from("rp_docs").update({ data: { ...same.data, ts: Date.now() } }).eq("user_id", uid).eq("coll", "documents").eq("id", same.id); await tg("sendMessage", { chat_id: chat, text: `📎 Бу файл ${esc(v.name)} ${esc(v.plate)} карточкасида аввал сақланган.`, parse_mode: "HTML" }); return true; }
+    if (same) { if (kind === "Техпаспорт") await admin.from("rp_docs").update({ data: { ...same.data, ts: Date.now() } }).eq("user_id", uid).eq("coll", "documents").eq("id", same.id); await tg("sendMessage", { chat_id: chat, text: `📎 Бу файл ${esc(v.name)} ${esc(v.plate)} карточкасида аввал сақланган.`, parse_mode: "HTML" }); await permit(uid, chat, v, kind, till || same.data?.until || "", text, same.id); return true; }
     const aid = crypto.randomUUID();
     const up = await admin.storage.from("rp-files").upload(`${uid}/${aid}`, bytes, { contentType: mime || "image/jpeg", upsert: false });
     if (up.error) return false;
     await admin.from("rp_docs").upsert({ user_id: uid, coll: "documents", id: aid, data: { link: "v:" + v.id, kind, name, asset: aid, date: today(), ts: Date.now(), src: "bot", ...(till ? { until: till } : {}) } });
     await tg("sendMessage", { chat_id: chat, text: `📎 Файл <b>${esc(v.name)} ${esc(v.plate)}</b> карточкасига сақланди (Авто → ҳужжатлар, «${esc(kind)}»).`, parse_mode: "HTML" });
+    await permit(uid, chat, v, kind, till, text, aid);
     return true;
   } catch (e) { console.error("attach", e); return false; }
 }
@@ -1011,7 +1019,7 @@ async function handle(req: Request): Promise<Response> {
             const all = t2 + "\n" + t1, till = docUntil(t2) || docUntil(t1), cz = normPlate(all.toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
             const { data: ow } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle(), who = await uidOf(String(ow?.tg_id || m.from.id));
             await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: orig.length, kind: (isPdf ? "pdf:" : "") + "paper", t2: paper, t1: "" }); // матни сақланмайди: ичида ЖШШИР бор
-            if (who && (await attachToCar(who, m.chat.id, "", cz, paper, orig, mime, till) || await groupAttach(who, m.chat.id, String(m.caption || ""), orig, mime, paper, till) || await askCar(m, fid, mime, paper, till))) return new Response("ok");
+            if (who && (await attachToCar(who, m.chat.id, "", cz, paper, orig, mime, till, all) || await groupAttach(who, m.chat.id, String(m.caption || ""), orig, mime, paper, till, all) || await askCar(m, fid, mime, paper, till))) return new Response("ok");
             await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", text: `⚠️ Бу «${esc(paper)}», лекин ичидаги рақамли машина рўйхатингизда топилмади. Сақланмади.\nИзоҳга машина рақамини (масалан, 188) ёзиб қайта юборинг.` });
             return new Response("ok");
           }

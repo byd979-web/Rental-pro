@@ -7,6 +7,7 @@ import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
+import { PK, applyPermit } from "../_shared/permit.js";
 import { SHELF, UNK, kbShelf, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot", REGION = "ap-south-1"; // база Мумбайда
@@ -825,7 +826,8 @@ async function file(m: Doc, g: Doc): Promise<Res> {
   const p = pdf ? await readDoc(b, f.mime) : null; if (p) t = p.text;
   const paper = isPaper(docType(t)) || isPaper(kind) || (pdf && t.trim().length < 40);
   if (!old && !here.startsWith("h:") && !anon(m) && !paper) return await hook(); // гуруҳ номидан ташланган файлни аввалги йўл ўқимайди, у шу ерда сақланади
-  if (pdf || (old && (!key || kind === "Ҳужжат") && /^image/.test(f.mime))) {
+  // Ишончнома ёки жавобгарлик расми ҳам ўқилади: санаси карточкага тушсин (эга, 27.12: «har xil usullar bilan o'qish kerak»)
+  if (pdf || (/^image/.test(f.mime) && ((old && (!key || kind === "Ҳужжат")) || (!old && PK[kind as keyof typeof PK])))) {
     if (!pdf) t = await ocr(b, f.mime);
     if (!docType(t) && isPerson(t, cap)) { if (!anon(m)) return await hook(); await dm("🪪 Паспорт ёки гувоҳнома гуруҳ номидан ташланди, сақланмади. Уни ботнинг ўзига ташланг."); return "bot"; }
     // ID картанинг орқа томони ўша ҳайдовчиникига сақланади (номи аниқ мос келсагина)
@@ -842,8 +844,16 @@ async function file(m: Doc, g: Doc): Promise<Res> {
   kind = asRcpt(kind, note);
   if (!key) { await put("gra:" + crypto.randomUUID().slice(0, 8), { t: f.t, fid: f.fid, mime: f.mime, ts: sent || Date.now(), arch: old, kind, till, cap: note }); await react(m, "🤔"); return "ask"; }
   const done = await keep(g.uid, linkOf(key), kind, b, f.mime, old ? sent : Date.now(), old, f, till, note); if (!done) { await dm("⚠️ Гуруҳга ташланган файл сақланмади, қайта ташланг."); return "bad"; }
+  if (!old && key.startsWith("c:")) await permit(g.uid, key.slice(2), kind, till, t, anon(m) ? g.owner : m.from.id, anon(m) ? "гуруҳ" : [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" "));
   if (here) await tidy(m, g); else await react(m, "👍");
   return done;
+}
+// Ишончнома ва жавобгарлик санаси машина карточкасига (ҳозирги ҳайдовчига) ёзилади, юборган одамга шахсий хабар: _shared/permit.js.
+// Хатоси файл сақланишига таъсир қилмайди. Эски (архив) файлларда ёзилмайди
+async function permit(uid: string, car: string, kind: string, till: string, text: string, chat: number, by: string): Promise<void> {
+  if (!PK[kind as keyof typeof PK]) return;
+  try { const v = (await load(uid, ["vehicles"])).vehicles[car] || {}; await applyPermit(admin, tg, { uid, vehicle: car, car: `${v.name || ""} ${v.plate || ""}`.trim(), kind, till, text, chat, by }); }
+  catch (e) { console.error("permit", e); }
 }
 async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string, a?: boolean) => Promise<unknown>) {
   const u = parse(await cfg("gra:" + id));
@@ -853,6 +863,7 @@ async function assign(g: Doc, cq: Doc, id: string, key: string, say: (t?: string
   await drop("gra:" + id);
   await tidy(cq.message, g);
   await say(`${t.name}: сақланди`);
+  if (u.arch === false && key.startsWith("c:")) await permit(g.uid, key.slice(2), u.kind || "", u.till || "", "", cq.from?.id, [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(" "));
   bg(sync(true));
 }
 

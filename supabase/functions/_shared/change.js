@@ -5,7 +5,7 @@
 export const LBL = {
   owner: "Эгаси", color: "Ранги", modelFull: "Модели", ownerAddress: "Эгасининг манзили", techIssued: "Техпаспорт берилган сана", techUntil: "Техпаспорт муддати",
   ownerPinfl: "Эгасининг ЖШШИР", vin: "VIN", name: "Номи", insuranceUntil: "Суғурта", inspectionUntil: "Техкўрик", tintUntil: "Тонировка", liabilityUntil: "Жавобгарлик",
-  licenseUntil: "Гувоҳнома муддати", passportUntil: "Паспорт муддати", cat: "Гувоҳнома тоифаси",
+  licenseUntil: "Гувоҳнома муддати", passportUntil: "Паспорт муддати", cat: "Гувоҳнома тоифаси", until: "Муддати",
 };
 // Рақами кўрсатилмайдиган майдонлар (шахсий рақам): «янгиси ўқилди» деб ёзилади
 const HIDE = new Set(["ownerPinfl", "pinfl", "passport", "license"]);
