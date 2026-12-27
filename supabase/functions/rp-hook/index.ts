@@ -14,6 +14,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
+import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -60,6 +61,12 @@ async function tg(method: string, body: Doc) {
   const c = SENDER.getStore();
   if (c?.group && body && String(body.chat_id) === c.group) { c.msgs.push({ method, body }); return { ok: true, result: { message_id: 0 } }; }
   return await tgRaw(method, body);
+}
+// «Алмаштирайми?» саволи тугма билан боради: гуруҳдан келган ҳужжат бўлса, ташлаган одамга шахсий чатда (гуруҳда бот жим)
+async function tgAsk(method: string, body: Doc) {
+  const c = SENDER.getStore();
+  if (c?.group && c.from && body && String(body.chat_id) === c.group) return await tgRaw(method, { ...body, chat_id: c.from });
+  return await tg(method, body);
 }
 const Q_PROBLEM = /Аниқ ўқилмади|ўқий олмадим|ўқиб бўлмади|топилмади|билмадим|Ҳужжат сақланмади|⚠️|❗/;
 async function qFlush() {
@@ -722,16 +729,19 @@ async function saveVehicle(uid: string, chat: number, p: Doc) {
   const dup = live("vehicles").find((x) => normPlate(x.plate) === normPlate(p.plate) || (p.vin && x.vin === p.vin));
   if (dup) {
     const { id: did, ...dd } = dup;
-    const upd: Doc = { ...dd };
-    for (const k of FRONT_KEYS) if (p[k]) upd[k] = p[k];
-    if (p.vin && !vinOk(dd.vin)) upd.vin = p.vin;
-    else if (dd.vin && !vinShape(dd.vin)) upd.vin = "";
-    if (p.techpass && !dd.techpass) upd.techpass = p.techpass;
-    if (p.year && !dd.year) upd.year = String(p.year);
-    if (p.name && (!dd.name || /Номи киритилмаган/.test(String(dd.name)))) upd.name = p.name;
-    else if (dd.name && dedupName(dd.name) !== dd.name) upd.name = dedupName(dd.name);
-    await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: did, data: upd });
-    return say(head + `\n\n✅ Бу авто аввал бор эди (${esc(dup.name)} ${esc(dup.plate)}), маълумотлари янгиланди/тўлдирилди. Янги авто қўшилмади.`);
+    // 27.12 (эга: «Сўрасин»): бўш жой ўзи тўлади, бор қиймат бошқача бўлса юборган одамдан сўралади
+    const want: Doc = {};
+    for (const k of FRONT_KEYS) if (p[k]) want[k] = p[k];
+    if (p.vin && !vinOk(dd.vin)) want.vin = p.vin;
+    if (p.techpass && !dd.techpass) want.techpass = p.techpass;
+    if (p.year && !dd.year) want.year = String(p.year);
+    if (p.name && (!dd.name || /Номи киритилмаган/.test(String(dd.name)))) want.name = p.name;
+    else if (dd.name && dedupName(dd.name) !== dd.name) want.name = dedupName(dd.name);
+    const { fill, ask } = chgSplit(dd, want);
+    if (want.name && /Номи киритилмаган/.test(String(dd.name))) { fill.name = want.name; delete ask.name; } // «Номи киритилмаган» бўш деб олинади
+    if (Object.keys(fill).length) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: did, data: { ...dd, ...fill } });
+    const asked = await askChange(admin, tgAsk, { uid, coll: "vehicles", id: did, title: `${dup.name} ${dup.plate}`, chat, by: chat, cur: dd, ask });
+    return say(head + `\n\n✅ Бу авто аввал бор эди (${esc(dup.name)} ${esc(dup.plate)}). ${Object.keys(fill).length ? "Бўш жойлари тўлдирилди." : "Бўш жой йўқ эди."}${asked ? " Бошқача ўқилганлари алмаштирилмади, пастда сўралди." : ""} Янги авто қўшилмади.`);
   }
   const id = vidFor(p.plate);
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id, data: { name: p.name || "Номи киритилмаган", plate: p.plate, year: p.year ? String(p.year) : "", vin: p.vin || "", techpass: p.techpass || "", status: "Бўш", created: Date.now(), src: "bot", ...extra } }, { ignoreDuplicates: true });
@@ -746,7 +756,10 @@ async function saveSignal(uid: string, chat: number, s: NonNullable<ReturnType<t
   const plate = s.plate.replace(/^(\d{2})([A-Z])(\d{3})([A-Z]{2})$/, "$1 $2 $3 $4");
   if (v) {
     const { id: vid, ...data } = v;
-    await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: { ...data, ...s.fields, ...(!data.techpass && s.techpass ? { techpass: s.techpass } : {}) } });
+    const { fill, ask } = chgSplit(data, { ...s.fields, ...(!data.techpass && s.techpass ? { techpass: s.techpass } : {}) });
+    if (Object.keys(fill).length) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: { ...data, ...fill } });
+    await askChange(admin, tgAsk, { uid, coll: "vehicles", id: vid, title: `${v.name} ${v.plate}`, chat, by: chat, cur: data, ask });
+    if (Object.keys(ask).length && !Object.keys(fill).length) return say(`📋 <b>Дастур скриншоти ўқилди</b>\n${esc(v.name)} ${esc(v.plate)}\n${lines}\n\nИловада бошқа сана ёзилган. Алмаштирилмади, пастда сўралди.`);
     return say(`📋 <b>Дастур скриншоти ўқилди</b>\n${esc(v.name)} ${esc(v.plate)}\n${lines}\n\n✅ Иловага ёзилди. Саналар «кун қолди» дан ҳисобланди (бугун + кун), шундан бир кунга фарқ бўлиши мумкин.`);
   }
   const id = vidFor(plate);
@@ -767,8 +780,9 @@ async function savePolicy(uid: string, chat: number, p: NonNullable<ReturnType<t
   if (!p.until) return say(head + `\n\n⚠️ Санани ўқий олмадим, иловага ёзилмади. Расмни «Файл» сифатида (сиқилмаган ҳолда) юборинг, ёруғ, ҳужжат тўлиқ кўринсин.\n\nЎқилган матн:\n<i>${snip || "бўш"}</i>`);
   if (!v) return say(head + `\n\n⚠️ Автоларингиз орасидан мос рақам топилмади${p.plate ? "" : " (ҳужжатда рақам ўқилмади)"}. Расмни яқинроқдан қайта юборинг ёки аввал техпаспортни юборинг.`);
   const { id: vid, ...data } = v;
-  const rest: Doc = { ...data, [p.kind]: p.until };
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: rest });
+  const { fill, ask } = chgSplit(data, { [p.kind]: p.until });
+  if (Object.keys(fill).length) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: { ...data, ...fill } });
+  if (await askChange(admin, tgAsk, { uid, coll: "vehicles", id: vid, title: `${v.name} ${v.plate}`, chat, by: chat, cur: data, ask })) return say(head + `\n\nИловада <b>${esc(v.name)} ${esc(v.plate)}</b> учун бошқа сана ёзилган. Алмаштирилмади, пастда сўралди.`);
   return say(head + `\n\n✅ <b>${esc(v.name)} ${esc(v.plate)}</b> учун иловага ёзилди. Тугашидан 14 кун олдин иловада сариқ, ўтса қизил кўрсатилади. Санани текширинг.`);
 }
 
@@ -807,13 +821,15 @@ async function saveTechBack(uid: string, chat: number, tb: NonNullable<ReturnTyp
   ].filter(Boolean).join("\n");
   if (!v) { await say(`📄 <b>Техпаспортнинг орқа томони</b>\n${info}\n\n⚠️ Бу VIN/рақамда авто топилмади. Аввал техпаспортнинг олд томонини (давлат рақами билан) юборинг, кейин орқа томонини.`); return; }
   const { id: vid, ...data } = v;
-  const upd: Doc = { ...data };
-  if (!vinOk(data.vin) && tb.vin) upd.vin = tb.vin;
-  if (!data.techpass && tb.techpass) upd.techpass = tb.techpass;
-  if (data.name && dedupName(data.name) !== data.name) upd.name = dedupName(data.name);
-  if (!data.year && tb.year) upd.year = String(tb.year);
-  for (const k of ["bodyType", "engine", "power", "fuel", "seats", "massFull", "massEmpty"] as const) if (tb[k] && !data[k]) upd[k] = tb[k];
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: upd });
+  const want: Doc = {};
+  if (!vinOk(data.vin) && tb.vin) want.vin = tb.vin;
+  if (!data.techpass && tb.techpass) want.techpass = tb.techpass;
+  if (data.name && dedupName(data.name) !== data.name) want.name = dedupName(data.name);
+  if (!data.year && tb.year) want.year = String(tb.year);
+  for (const k of ["bodyType", "engine", "power", "fuel", "seats", "massFull", "massEmpty"] as const) if (tb[k] && !data[k]) want[k] = tb[k];
+  const { fill, ask } = chgSplit(data, want); // 27.12: бор VIN ёки номни ўзи алмаштирмайди, сўрайди
+  if (Object.keys(fill).length) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: { ...data, ...fill } });
+  await askChange(admin, tgAsk, { uid, coll: "vehicles", id: vid, title: `${v.name} ${v.plate}`, chat, by: chat, cur: data, ask });
   await say(`📄 <b>Техпаспортнинг орқа томони</b> — ${esc(v.name)} ${esc(v.plate)}\n${info}\n\n✅ Авто карточкасига уланди${guessed ? " (яқинда юборилган олд томон бўйича)" : ""}.${tb.vin ? "" : "\n⚠️ VIN ўқилмади, иловада қўлда киритинг."}`);
   await attachToCar(uid, chat, String(v.plate), compact, "Техпаспорт (орқа)", orig, mime);
 }
@@ -960,6 +976,7 @@ async function handle(req: Request): Promise<Response> {
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
     await qWho(upd.message?.from || upd.callback_query?.from);
+    if (/^chg:[yn]:/.test(String(upd.callback_query?.data || ""))) { await answerChange(admin, tg, upd.callback_query); return new Response("ok"); } // одатда rp-hook2 жавоб беради
     if (/^fp:[do]:/.test(String(upd.callback_query?.data || ""))) { await finePayer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;
     if (await qGate(m)) return new Response("ok");
