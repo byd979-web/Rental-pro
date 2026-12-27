@@ -11,6 +11,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { docType } from "../_shared/doctype.js";
 import { pdfText } from "../_shared/pdf.js";
+import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
@@ -56,6 +57,12 @@ async function tg(method: string, body: Doc) {
   const c = SENDER.getStore();
   if (c?.group && body && String(body.chat_id) === c.group) { c.msgs.push({ method, body }); return { ok: true, result: { message_id: 0 } }; }
   return await tgRaw(method, body);
+}
+// «Алмаштирайми?» саволи тугма билан боради: гуруҳдан келган ҳужжат бўлса, ташлаган одамга шахсий чатда (гуруҳда бот жим)
+async function tgAsk(method: string, body: Doc) {
+  const c = SENDER.getStore();
+  if (c?.group && c.from && body && String(body.chat_id) === c.group) return await tgRaw(method, { ...body, chat_id: c.from });
+  return await tg(method, body);
 }
 const Q_PROBLEM = /Аниқ ўқилмади|ўқий олмадим|ўқиб бўлмади|топилмади|билмадим|Ҳужжат сақланмади|⚠️|❗/;
 async function qFlush() {
@@ -232,15 +239,21 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   const data: Doc = d ? { ...d.data } : { name: p.name || "Номи ўқилмади", phone: "", created: today(), src: "bot" };
   data.botTs = Date.now(); if (by) data.botBy = by;
   const set = (k: string, v: unknown) => { if (v && !data[k]) data[k] = v; };
-  if (p.name && (!data.name || data.name === "Номи ўқилмади" || (String(p.name).length > String(data.name).length && String(p.name).toUpperCase().startsWith(String(data.name).toUpperCase())))) data.name = p.name;
+  // 27.12 (эга: «Сўрасин»): бор қийматни ўзи алмаштирмайди. Бўш жой ўзи тўлади, бошқачаси юборган одамдан сўралади (want → ask)
+  const want: Doc = {}, old: Doc = d ? { ...d.data } : {};
+  if (p.name && (!data.name || data.name === "Номи ўқилмади")) data.name = p.name;
+  else if (p.name && String(p.name).length > String(data.name).length && String(p.name).toUpperCase().startsWith(String(data.name).toUpperCase())) want.name = p.name;
   set("birth", p.birth); set("pinfl", p.pinfl);
   if (p.kind === "lic") {
-    set("license", p.license); if (p.until && (!data.licenseUntil || p.until > data.licenseUntil)) data.licenseUntil = p.until; // муддат фақат кейинроғи бўлса алмашади
-    if (p.cat) data.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
+    set("license", p.license); if (p.until && (!data.licenseUntil || p.until > data.licenseUntil)) want.licenseUntil = p.until; // муддат фақат кейинроғи бўлса
+    if (p.cat) want.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
     set("home", p.home);
     if (p.licIssuer && !String(data.note || "").includes(p.licIssuer)) data.note = [data.note, `Гувоҳномани берган: ${p.licIssuer}`].filter(Boolean).join(". ");
-  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); if (p.until && (!data.passportUntil || p.until > data.passportUntil)) data.passportUntil = p.until; }
+  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); if (p.until && (!data.passportUntil || p.until > data.passportUntil)) want.passportUntil = p.until; }
+  const { fill, ask } = chgSplit(data, want);
+  Object.assign(data, fill);
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
+  if (!isNew) await askChange(admin, tgAsk, { uid, coll: "drivers", id, title: String(data.name || "Ҳайдовчи"), chat, by, cur: { ...old, ...data }, ask });
   const saved = await attach(uid, "d:" + id, p.kind === "lic" ? "Гувоҳнома" : "Паспорт", bytes, mime, p.kind === "lic" ? "front" : String(p.side || ""));
   const L = [
     `Ф.И.Ш.: <b>${data.name && data.name !== "Номи ўқилмади" ? esc(data.name) : "⚠️ ўқилмади"}</b>`,
@@ -889,6 +902,7 @@ async function handle(req: Request): Promise<Response> {
     }
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
+    if (upd.callback_query && /^chg:[yn]:/.test(String(upd.callback_query.data || ""))) { await answerChange(admin, tg, upd.callback_query); return new Response("ok"); } // бор маълумотни алмаштириш саволи (_shared/change.js)
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^rent:(ok|no):/.test(String(upd.callback_query.data || ""))) { await rentAnswer(upd.callback_query); return new Response("ok"); }
     if (upd.callback_query && /^ex:(ok|iv|no):/.test(String(upd.callback_query.data || ""))) { await expenseAnswer(upd.callback_query); return new Response("ok"); }

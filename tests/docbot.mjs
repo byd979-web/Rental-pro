@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
 const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
 let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
-  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf|change)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
   .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
   .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
@@ -131,7 +131,20 @@ ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-0
   ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2031-05-05', 'карточкадаги кейинроқ муддат олдинроқ сана билан алмашмади');
   drv('Sinovov Ikkinchi').data.licenseUntil = '2028-01-01';
   await call(photo(OWNER));
-  ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2030-01-09', 'янги ҳужжатдаги кейинроқ муддат ёзилди');
+  // 27.12 (эга: «Сўрасин»): бор муддат ўзи алмашмайди, юборган одамдан «✅ Ҳа / ❌ Йўқ» билан сўралади
+  let q = sent.find((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
+  ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2028-01-01' && q && /Гувоҳнома муддати: 01\.01\.2028 → <b>09\.01\.2030<\/b>/.test(q.text), 'бор муддат ўзи алмашмади, сўралди: ' + (q?.text || '').slice(0, 160));
+  const yes = q.reply_markup.inline_keyboard[0][0].callback_data, no = q.reply_markup.inline_keyboard[0][1].callback_data;
+  await call(press('555', yes)); ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2028-01-01', 'бегона одам боса олмайди');
+  await call(press(OWNER, no)); ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2028-01-01' && sent.some((x) => x.m === 'editMessageText' && /Ўзгармади/.test(x.text)), '«Йўқ»: ҳеч нарса ўзгармади');
+  await call(press(OWNER, yes)); ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2028-01-01' && sent.some((x) => x.m === 'answerCallbackQuery' && /Аввал/.test(x.text)), 'жавоб берилган саволни қайта босиб бўлмайди');
+  await call(photo(OWNER)); q = sent.find((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
+  await call(press(OWNER, q.reply_markup.inline_keyboard[0][0].callback_data));
+  const dd = drv('Sinovov Ikkinchi').data, hh = dd.history?.at(-1);
+  ok(dd.licenseUntil === '2030-01-09' && hh?.before?.licenseUntil === '2028-01-01' && hh.src === 'bot' && sent.some((x) => x.m === 'editMessageText' && /Алмаштирилди/.test(x.text)), '«Ҳа»: янги муддат ёзилди, эскиси тарихда');
+  drv('Sinovov Ikkinchi').data.licenseUntil = '2029-02-02'; await call(photo(OWNER)); q = sent.find((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
+  drv('Sinovov Ikkinchi').data.licenseUntil = '2029-03-03'; await call(press(OWNER, q.reply_markup.inline_keyboard[0][0].callback_data));
+  ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2029-03-03' && sent.some((x) => /орада бошқа қиймат/.test(x.text || '')), 'орада бошқа одам ўзгартирган бўлса, «Ҳа» унга тегмайди');
 }
 
 // 4в) Гуруҳ (16.12): бот гуруҳга ҳеч нарса ёзмайди; паспорт сўралмасдан ҳайдовчига; муаммо бўлса ташлаган одамга шахсий хабар
@@ -215,7 +228,7 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
 
 // 7) Олдин ташланган техпаспортлардан (rp-hook): VIN, двигател; хато VIN рухсатсиз алмашмайди
 {
-  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN);
+  let hsrc = hook.replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(doctype|pdf|change)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN);
   fs.writeFileSync(path.join(tmp, 'hook.ts'), hsrc);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'hook.ts')]);
   const prev = handler;
@@ -274,6 +287,21 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
   OCR = front('01 F 666 FF', mk('LGXCE4CB0N2000066'));
   const ps = await call(photo(OWNER));
   ok(ps.some((x) => x.m === 'sendMessage' && /📨 Юборган: Test Ega/.test(x.text || '')), 'шахсий чатда: эганинг исми ёзилди');
+  // 27.12 (эга: «Сўрасин»): бор машинанинг ранги бошқача ўқилса, ўзи алмашмайди, сўралади. Бўш жой ўзи тўлади
+  const vf = () => T.rp_docs.find((r) => r.coll === 'vehicles' && /666/.test(r.data.plate || '')).data;
+  vf().color = 'Oq'; const c0 = vf().color; delete vf().owner;
+  OCR = front('01 F 666 FF', mk('LGXCE4CB0N2000066')).replace('3. OQ', '3. QORA');
+  let ss = await call(photo(OWNER)), qq = ss.find((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
+  ok(c0 && vf().color === c0 && qq && String(qq.chat_id) === OWNER && /Ранги: .+ → <b>/.test(qq.text) && !/Эгаси/.test(qq.text), 'техпаспорт: бор ранг ўзи алмашмади, сўралди: ' + (qq?.text || '').slice(0, 120));
+  ok(!!vf().owner, 'бўш жой (эгаси) сўралмасдан тўлдирилди');
+  ss = await call(press(OWNER, qq.reply_markup.inline_keyboard[0][0].callback_data));
+  ok(vf().color !== c0 && vf().history?.at(-1)?.before?.color === c0, '«Ҳа»: янги ранг ёзилди, эскиси тарихда');
+  // гуруҳдан: савол гуруҳга эмас, ташлаган ходимга шахсий чатда
+  const ve2 = () => T.rp_docs.find((r) => r.coll === 'vehicles' && /555/.test(r.data.plate || '')).data; ve2().color = 'Oq'; const e0 = ve2().color;
+  OCR = front('01 E 555 EE', vinE).replace('3. OQ', '3. QIZIL');
+  gs = await call(gphoto(STAFF, 77));
+  qq = gs.find((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
+  ok(toGroup(gs).length === 0 && qq && String(qq.chat_id) === STAFF && ve2().color === e0, 'гуруҳ: ранг ўзи алмашмади, савол ташлаган ходимга шахсий чатда, гуруҳга ҳеч нарса ёзилмади');
   handler = prev;
 }
 
