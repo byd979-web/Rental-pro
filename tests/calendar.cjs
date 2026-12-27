@@ -41,8 +41,8 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   await p.tap('.bn-h button');await tapG('c0',1);b=await bn();ok(good(b)&&/Ҳали келмаган кун Кунлик 400 000 сўм/.test(b.t),T+'келгуси кун');
   await p.tap('.bn-h button');await tapG('c0',-1);await p.tap('.bn-by');await p.waitForTimeout(500);ok(await p.evaluate(()=>dsel)==='d0',T+'баннердаги исм ҳайдовчини очади');
   // Ҳайдовчи: календар яшил карточканинг тагида, доим очиқ
-  const pos=await p.evaluate(()=>{const h=document.querySelector('#app .dhero'),k=h.nextElementSibling;return{next:k.matches('.kc'),days:k.querySelectorAll('[data-calday]').length,fold:!!document.querySelector('#dcal'),hid:k.querySelector('.cxs').hidden,h:k.offsetHeight}});
-  ok(pos.next&&pos.days===31&&!pos.fold&&pos.hid&&pos.h<720,T+'ҳайдовчи: календар яшил карточка тагида очиқ, узун қисми йиғилган '+JSON.stringify(pos));await shot('4-haydovchi');
+  const pos=await p.evaluate(()=>{const h=document.querySelector('#app .dhero'),k=h.nextElementSibling;return{next:k.matches('.kc'),days:k.querySelectorAll('[data-calday]').length,fold:!!k.closest('details:not([open])'),target:k===document.getElementById('dcal')&&document.querySelectorAll('#dcal').length===1,visible:k.getClientRects().length>0,hid:k.querySelector('.cxs').hidden,h:k.offsetHeight}});
+  ok(pos.next&&pos.days===31&&!pos.fold&&pos.target&&pos.visible&&pos.hid&&pos.h<720,T+'ҳайдовчи: календар яшил карточка тагида очиқ, узун қисми йиғилган '+JSON.stringify(pos));await shot('4-haydovchi');
   const green=await p.evaluate(()=>getComputedStyle(document.querySelector('.kc button.paid')).backgroundColor);ok(green==='rgb(21, 128, 61)',T+'тўланган кун яшил');
   const tapD=async(k,n)=>{const id=await p.evaluate(([k,n])=>k+'|'+day(n),[k,n]);await p.evaluate(id=>{const r=document.querySelector(`.cal [data-calday="${id}"]`).getBoundingClientRect();scrollBy(0,r.top-420)},id);await p.waitForTimeout(150);await p.tap(`.cal [data-calday="${id}"]`);await p.waitForTimeout(500)};
   await tapD('d:d0',-1);b=await bn();ok(good(b)&&/Қисман берди 200 000/.test(b.t),T+'ҳайдовчи календарида ҳам худди шу баннер '+JSON.stringify(b));await shot('5-haydovchi-banner');
