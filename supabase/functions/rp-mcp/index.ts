@@ -6,8 +6,10 @@
 //   Калит базада хеш ва шифрланган ҳолда (key_enc, AES-GCM, сервер калитидан ясалган) туради,
 //   эга ҳаволани истаган пайт кўриши учун. Шифрнинг калити кодда ҳам, базада ҳам йўқ.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false } });
+wrapServe(); // 🕓 ким ўзгартирди
 const OWNER_TG = "41567975";
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
@@ -392,7 +394,7 @@ async function mcp(req: Request, url: URL, pathKey = "") {
       case "tools/list": return J(rpc(msg.id, { tools: [...TOOLS, ...(who.can_write ? [T_ADD] : []), ...(who.can_edit ? [T_EDIT, T_DEL, T_LREC, T_EREC, T_DREC] : [])] }));
       case "tools/call": {
         try {
-          const r = await call(msg.params?.name, msg.params?.arguments || {}, who);
+          const r = await ACTOR.run({ tg: /^\d{3,15}$/.test(String(who.tg_id || "")) ? String(who.tg_id) : "", by: String(who.name || ""), src: "mcp" }, () => call(msg.params?.name, msg.params?.arguments || {}, who));
           return J(rpc(msg.id, { content: [{ type: "text", text: JSON.stringify(r, null, 1) }] }));
         } catch (e) { return J(rpc(msg.id, { content: [{ type: "text", text: "Хато: " + (e instanceof Error ? e.message : String(e)) }], isError: true })); }
       }

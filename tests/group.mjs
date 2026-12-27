@@ -4,7 +4,7 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFile
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpgroup-')), fn = path.join(root, 'supabase/functions/rp-group');
-fs.writeFileSync(path.join(tmp, 'g.ts'), fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace('import "../_shared/safe.ts";', '').replace(/"\.\.\/_shared\/(doctype|pdf|change)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace('"./view.js"', JSON.stringify(pathToFileURL(path.join(fn, 'view.js')).href)));
+fs.writeFileSync(path.join(tmp, 'g.ts'), fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/actor\.js"/g, JSON.stringify(new URL('../supabase/functions/_shared/actor.js', import.meta.url).href)).replace('import "../_shared/safe.ts";', '').replace(/"\.\.\/_shared\/(doctype|pdf|change)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace('"./view.js"', JSON.stringify(pathToFileURL(path.join(fn, 'view.js')).href)));
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'g.ts')]);
 const V = await import(pathToFileURL(path.join(fn, 'view.js')).href);
 

@@ -5,12 +5,14 @@
 // rp_config: grp (гуруҳ ва мавзулар), grc:<чек> (нусха қаерда), grv:<хабар> (очиқ бўлим), gra:<id> (аниқланмаган файл), grf:<хабар> (ўқилиш навбатидаги файл), gfi:<файл> (Telegram'даги нусхаси, дарров очилади), grt:<гуруҳ>:<мавзу> (гуруҳда олдиндан бор мавзу кимники), grq:<мавзу> (юбориладиган ҳайдовчи ҳужжатлари навбати), grz:<хабар> (юборилган ҳужжат, «Орқага»да ёки 10 дақиқада олинади).
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { SHELF, UNK, kbShelf, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot", REGION = "ap-south-1"; // база Мумбайда
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false } });
+wrapServe(); // 🕓 ким ўзгартирди
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
 type Topic = { key: string; kind: string; id?: string; rooms?: string[]; name: string; icon: string[] };

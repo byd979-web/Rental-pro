@@ -44,7 +44,7 @@ globalThis.fetch = async (url, o) => {
 };
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rptgp-'));
-const src = fs.readFileSync(path.join(root, 'supabase/functions/rp-tgphoto/index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(SAFE_RE, SAFE_FN);
+const src = fs.readFileSync(path.join(root, 'supabase/functions/rp-tgphoto/index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/actor\.js"/g, JSON.stringify(new URL('../supabase/functions/_shared/actor.js', import.meta.url).href)).replace(SAFE_RE, SAFE_FN);
 fs.writeFileSync(path.join(tmp, 'srv.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'srv.ts')]);
 let h; globalThis.Deno = { env: { get: (k) => (k === 'SUPABASE_URL' ? 'https://test.supabase.co' : k === 'SUPABASE_SERVICE_ROLE_KEY' ? 'svc' : '') }, serve: (fn) => { h = fn; } };

@@ -1,4 +1,4 @@
-// 🕓 Ким ўзгартирди, 1-босқич синови: node tests/audit-sql.mjs supabase/sql/2026-12-27-audit.sql (керак: npm i @electric-sql/pglite@0.2 бирор папкада)
+// 🕓 Ким ўзгартирди, 1–2-босқич синови: node tests/audit-sql.mjs supabase/sql/2026-12-27-audit.sql supabase/sql/2026-12-27-audit2.sql (керак: npm i @electric-sql/pglite@0.2 бирор папкада)
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'fs';
 const db = new PGlite();
@@ -9,7 +9,9 @@ create schema auth;
 create table auth.users(id uuid primary key, email text);
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''),'{}')::jsonb $$;
 create table public.rp_profiles(tg_id text, name text);
-insert into public.rp_profiles values ('111','Дилмурод');
+insert into public.rp_profiles values ('111','Дилмурод'),('222','Мухаммадали');
+create table public.rp_tenant_chats(chat_id bigint, name text);
+insert into public.rp_tenant_chats values (333,'Давидов Анвар');
 create table public.rp_docs(user_id uuid, coll text, id text, data jsonb, updated_at timestamptz default now(), primary key(user_id,coll,id));
 create function public.rp_ws() returns uuid language sql stable as $$ select '${W}'::uuid $$;
 `);
@@ -38,6 +40,20 @@ await q(`delete from rp_docs where id='tv1'`);
 await q(`insert into rp_docs(user_id,coll,id,data) values ('${W}','settings','ui','{"a":1}'),('${W}','errlog','e1','{"a":1}'),('${W}','settings','cash-1','{"sum":5}')`);
 await q(`insert into rp_docs(user_id,coll,id,data) values ('${W}','drivers','d9','[1,2]')`); // объект эмас: журнал ёзилмайди, лекин сақлаш тўхтамаслиги керак
 await q(`update rp_docs set data = data where id='d9'`);
+if(process.argv[3]){
+ await db.exec(fs.readFileSync(process.argv[3],'utf8'));
+ const H=(o)=>q(`select set_config('request.headers','${JSON.stringify(o)}',false)`);
+ await H({'x-rp-tg':'222','x-rp-src':'bot'}); await q(`update rp_docs set data = data || '{"amount":3}' where id='to1'`);
+ await H({'x-rp-tg':'333'}); await q(`update rp_docs set data = data || '{"amount":4}' where id='to1'`);
+ await H({'x-rp-tg':'444','x-rp-by':Buffer.from('Манзул').toString('base64'),'x-rp-src':'mcp'}); await q(`update rp_docs set data = data || '{"amount":5}' where id='to1'`);
+ await H({'x-rp-tg':'abc','x-rp-by':'!!!','x-rp-src':'DROP TABLE'}); await q(`update rp_docs set data = data || '{"amount":6}' where id='to1'`);
+ await q(`select set_config('request.headers','',false)`); await q(`update rp_docs set data = data || '{"amount":7}' where id='to1'`);
+ await q(`select set_config('request.jwt.claims','{"email":"tg111@users.rentalpro.app"}',false)`); await H({'x-rp-tg':'222'}); await q(`update rp_docs set data = data || '{"amount":8}' where id='to1'`);
+ const z=await db.query(`select by_name,by_tg,src,changes->'amount'->>1 a from rp_audit where doc='to1' and (changes->'amount'->>1)::int between 3 and 8 order by id`);
+ const want=[['Мухаммадали','222','bot','3'],['👤 Давидов Анвар','333','bot','4'],['Манзул','444','mcp','5'],['🤖 Бот',null,'bot','6'],['🤖 Бот',null,'bot','7'],['Дилмурод','111','app','8']];
+ const got=z.rows.map(x=>[x.by_name,x.by_tg,x.src,x.a]);
+ console.log(JSON.stringify(got)===JSON.stringify(want)?'STAGE2 OK':'STAGE2 FAIL '+JSON.stringify(got)); if(JSON.stringify(got)!==JSON.stringify(want))process.exitCode=1;
+}
 const r=await db.query(`select to_char(at at time zone 'Asia/Tashkent','DD.MM HH24:MI') t,coll,doc,act,by_name,by_tg,src,title,veh,drv,changes from rp_audit order by id`);
 const bk=await db.query(`select count(*)::int n from rp_backup_20261227_audit`);console.log('BACKUP',bk.rows[0].n);
 for(const x of r.rows)console.log(JSON.stringify(x));

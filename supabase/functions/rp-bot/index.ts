@@ -5,14 +5,16 @@ import { sheetXlsx } from "../rp-report/sheetx.ts";
 import { monthSheet, openOn } from "../rp-report/xlview.ts";
 import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 const BOT_USERNAME = "manzul_rentbot";
 const FIRM = "Rent Manzul";
 const FN_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rp-bot`;
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-  auth: { persistSession: false, autoRefreshToken: false },
+  global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false },
 });
+wrapServe(); // 🕓 ким ўзгартирди
 
 // ---------- ёрдамчилар ----------
 let botToken = "";
