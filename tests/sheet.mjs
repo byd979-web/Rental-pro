@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 // ---- 1) сервер ----
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpsh-'));
 const src = fs.readFileSync(path.join(root, 'supabase/functions/rp-sheet/index.ts'), 'utf8')
-  .replace('import "../_shared/safe.ts";', '').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;');
+  .replace('import "../_shared/safe.ts";', '').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/actor\.js"/g, JSON.stringify(new URL('../supabase/functions/_shared/actor.js', import.meta.url).href));
 fs.writeFileSync(path.join(tmp, 'f.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'f.ts')]);
 const DOCS = [

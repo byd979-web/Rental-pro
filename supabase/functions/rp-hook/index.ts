@@ -11,6 +11,7 @@
 // {job:"setup"} (x-cron-secret) вебхукни шу функцияга қаратади.
 import "../_shared/safe.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
@@ -19,7 +20,8 @@ import { PK, applyPermit } from "../_shared/permit.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
-const admin = createClient(BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const admin = createClient(BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false } });
+wrapServe(); // 🕓 ким ўзгартирди
 // deno-lint-ignore no-explicit-any
 type Doc = Record<string, any>;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
