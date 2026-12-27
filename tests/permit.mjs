@@ -18,11 +18,12 @@ let p = permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('SINOVO
 ok(p.act === 'later' && p.driver === 'd1' && p.old === '2026-12-26', 'янги сана кейинги: сўрамасдан ёзилади (808 ҳолати)');
 ok(permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'later', 'исм ўқилмаса ҳам (сканер) ҳозирги ҳайдовчига ёзилади');
 ok(permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('KETGANOV UCHINCHI', '26.01.2027'), T).act === 'later', 'кетган ҳайдовчи ёки эга исми халақит бермайди');
-ok(permitPlan(base(), 'v1', 'Ишончнома', '2026-12-26', '', T).act === 'same', 'сана бир хил: ҳеч нарса ўзгармайди');
-ok(permitPlan(base(), 'v1', 'Ишончнома', '2026-12-25', '', T).act === 'expired', 'муддати ўтган ҳужжат карточкага ёзилмайди');
-{ const D = base(); D.permits.p1.until = '2027-02-10'; ok(permitPlan(D, 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'ask', 'янги сана эскисидан олдин: сўралади'); }
-p = permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027'), T); ok(p.act === 'ask' && p.other === 'd2', 'ичида бошқа ижарадаги ҳайдовчи исми: сўралади');
-p = permitPlan(base(), 'v1', 'Жавобгарлик', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027'), T); ok(p.act === 'other', 'бошқа ҳайдовчи исми, ёзуви йўқ: ёзилмайди, айтилади');
+{ const D = base(); D.permits.p1.until = '2027-01-26'; ok(permitPlan(D, 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'same', 'сана бир хил: ҳеч нарса ўзгармайди'); }
+ok(permitPlan(base(), 'v1', 'Ишончнома', '2026-12-25', '', T).act === 'expired' && permitPlan(base(), 'v1', 'Ишончнома', '2026-12-26', '', T).act === 'expired', 'муддати ўтган ҳужжат (карточкадаги билан бир хил бўлса ҳам): «эски»');
+{ const D = base(); D.permits.p1.until = '2027-02-10'; ok(permitPlan(D, 'v1', 'Ишончнома', '2027-01-26', '', T).act === 'older', 'карточкадагидан эски ҳужжат: ёзилмайди, сўралмайди'); }
+p = permitPlan(base(), 'v1', 'Ишончнома', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027'), T); ok(p.act === 'new' && p.moved && p.driver === 'd2' && p.vehicle === 'v2', 'ичида бошқа ижарадаги ҳайдовчи исми: ўша ҳайдовчи ва унинг машинасига');
+p = permitPlan(base(), 'v3', 'Жавобгарлик', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027'), T); ok(p.act === 'new' && p.moved && p.vehicle === 'v2', 'бўш машина мавзусига ташланса ҳам эгасини топади');
+p = permitPlan(base(), 'v3', 'Жавобгарлик', '2027-01-26', ISH('TESTOV IKKINCHI', '26.01.2027') + ' SINOVOV BIRINCHI ALIYEVICH', T); ok(p.act === 'unclear' && p.names.length === 2, 'икки ҳайдовчи исми: тахмин қилинмайди');
 p = permitPlan(base(), 'v1', 'Жавобгарлик', '2027-01-26', '', T); ok(p.act === 'new' && p.pk === 'liab' && p.driver === 'd1', 'жавобгарлик ёзуви йўқ: янгиси очилади');
 ok(permitPlan(base(), 'v3', 'Ишончнома', '2027-01-26', '', T).act === 'free', 'машина бўш: ёзилмайди');
 ok(permitPlan(base(), 'v1', 'Ишончнома', '', '', T).act === 'nodate', 'сана ўқилмаса: айтилади');
@@ -36,11 +37,19 @@ const mk = (D) => { const rows = []; for (const [c, M] of Object.entries(D)) for
   return { admin: { from }, rows, cfg }; };
 const sent = []; const tg = async (m, b) => { sent.push({ m, ...b }); return { ok: true }; };
 { const { admin, rows } = mk(base()); const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: 'BYD 01 E 808 RB', kind: 'Ишончнома', till: '2027-01-26', text: '', chat: 1, by: 'Test', doc: 'doc1' });
-  const p1 = rows.find((x) => x.id === 'p1').data; ok(r === 'later' && p1.until === '2027-01-26' && p1.prevUntil === '2026-12-26' && p1.history.at(-1).before.until === '2026-12-26' && p1.driver === 'd1' && p1.doc === 'doc1' && /Test/.test(p1.by), 'кейинги сана ёзилди, эскиси тарихда, ким юборгани кўринади');
+  const p1 = rows.find((x) => x.id === 'p1').data; ok(r === 'later' && !sent.some((c) => c.reply_markup) && p1.until === '2027-01-26' && p1.prevUntil === '2026-12-26' && p1.history.at(-1).before.until === '2026-12-26' && p1.driver === 'd1' && p1.doc === 'doc1' && /Test/.test(p1.by), 'кейинги сана ёзилди, эскиси тарихда, ким юборгани кўринади');
   ok(/26\.12\.2026 → <b>26\.01\.2027<\/b>/.test(sent.at(-1).text) && sent.at(-1).chat_id === 1, 'юборган одамга «26.12 → 26.01 ёзилди» хабари');
   ok(rows.filter((x) => x.coll !== 'permits').every((x) => JSON.stringify(x.data) === JSON.stringify(base()[x.coll][x.id])), 'ижара ва ҳайдовчи ёзувларига тегилмади'); }
 { const D = base(); D.permits.p1.until = '2027-02-10'; const { admin, rows, cfg } = mk(D); sent.length = 0; const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: '808', kind: 'Ишончнома', till: '2027-01-26', text: '', chat: 1, by: 'Test' });
-  ok(r === 'ask' && rows.find((x) => x.id === 'p1').data.until === '2027-02-10' && cfg.some((c) => c.key.startsWith('chg:')) && sent.some((c) => /Муддати: 10\.02\.2027 → <b>26\.01\.2027<\/b>/.test(c.text) && c.reply_markup), 'олдинги сана: ёзилмади, «✅ Ҳа / ❌ Йўқ» сўралди'); }
+  ok(r === 'older' && rows.find((x) => x.id === 'p1').data.until === '2027-02-10' && !cfg.length && sent.length === 1 && /сиз эски ишончнома ташладингиз/.test(sent[0].text) && /26\.01\.2027 гача/.test(sent[0].text) && /10\.02\.2027 гача/.test(sent[0].text) && !sent[0].reply_markup, 'эски ҳужжат: ёзилмади, тугмасиз «сиз эски ишончнома ташладингиз»'); }
+{ const { admin, rows } = mk(base()); sent.length = 0; const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: '808', kind: 'Жавобгарлик', till: '2026-12-20', text: '', chat: 1, by: 'Test' });
+  ok(r === 'expired' && !rows.some((x) => x.coll === 'permits' && x.data.kind === 'liab') && /сиз эски жавобгарлик ташладингиз\. Муддати 20\.12\.2026 да тугаган\. Карточкага ёзилмади/.test(sent[0].text), 'муддати ўтган жавобгарлик: «сиз эски жавобгарлик ташладингиз»'); }
+{ const D = base(); D.vehicles = { v1: { name: 'BYD', plate: '01 E 808 RB' }, v2: { name: 'Song', plate: '01 V 260 ED' } }; D.documents = { doc9: { link: 'v:v1', kind: 'Ишончнома', name: 'Ишончнома_5.pdf' } };
+  const { admin, rows } = mk(D); sent.length = 0; const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: 'BYD 01 E 808 RB', kind: 'Ишончнома', till: '2027-01-26', text: ISH('TESTOV IKKINCHI', '26.01.2027'), chat: 1, by: 'Test', doc: 'doc9' });
+  const pm = rows.filter((x) => x.coll === 'permits' && x.data.driver === 'd2'), dc = rows.find((x) => x.id === 'doc9').data;
+  ok(r === 'new' && pm.length === 1 && pm[0].data.vehicle === 'v2' && pm[0].data.until === '2027-01-26' && rows.find((x) => x.id === 'p1').data.until === '2026-12-26', 'бошқа ҳайдовчиники: санаси ўша ҳайдовчига, 808 никига тегилмади');
+  ok(dc.link === 'v:v2' && dc.linkOld === 'v:v1', 'файли ҳам ўша машинага ўтди, аввалги жойи ёзиб қўйилди');
+  ok(/Бу ишончнома <b>BYD 01 E 808 RB<\/b> ники эмас, <b>Тестов Иккинчи<\/b> \(<b>Song 01 V 260 ED<\/b>\) ники экан/.test(sent[0].text) && /Song 01 V 260 ED<\/b> · Ишончнома: <b>26\.01\.2027<\/b> гача карточкага ёзилди/.test(sent[0].text), 'юборганга: «808 ники эмас, ... ники экан, ўшанга қўйилди»'); }
 { const { admin, rows } = mk(base()); const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: '808', kind: 'Жавобгарлик', till: '2027-01-26', text: '', chat: 1, by: 'Test' });
   const n = rows.filter((x) => x.coll === 'permits' && x.data.kind === 'liab'); ok(r === 'new' && n.length === 1 && n[0].data.driver === 'd1' && n[0].data.vehicle === 'v1' && n[0].data.until === '2027-01-26', 'жавобгарлик ёзуви янги очилди'); }
 console.log(fails ? `\n${fails} та хато` : '\nИшончнома/жавобгарлик санаси: ҳаммаси ўтди'); process.exit(fails ? 1 : 0);
