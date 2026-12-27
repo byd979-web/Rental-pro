@@ -3611,7 +3611,7 @@ function audVal(k,v){if(v==null||v==='')return '—';if(AUD_H.has(k))return 'ў�
  if(k==='driver'&&D.drivers&&D.drivers[v])return D.drivers[v].name||'—';if(k==='vehicle'&&D.vehicles&&D.vehicles[v])return D.vehicles[v].plate||D.vehicles[v].name||'—';
  if(typeof v==='number')return num(v);const s=String(v);if(/^\d{4}-\d\d-\d\d$/.test(s))return fdt(s);if(/^\[\d+ та\]$/.test(s))return s.slice(1,-1);return s.length>70?s.slice(0,70)+'…':s}
 const AUD_SKIP=new Set(['ts','botTs','created','src','asset','link','lastBy','lastAt','updatedAt','voidBy','voidAt','voidReason','usdRate','fid','uq','sentChat','signChat','chat','okAt','kindOld','notified','paidSeen']);
-function audLines(r){const ch=r.changes||{},K=Object.keys(ch).filter(k=>!AUD_SKIP.has(k)&&!k.startsWith('_'));
+function audLines(r){const ch=r.changes||{},K=Object.keys(ch).filter(k=>!AUD_SKIP.has(k)&&!k.startsWith('_')&&!k.startsWith('gps')&&k!=='kmLog'&&k!=='id');
  const pri=['amount','date','driver','vehicle','type','kind','status','note'];K.sort((a,b)=>((pri.indexOf(a)+1)||99)-((pri.indexOf(b)+1)||99));
  return K.map(k=>{const[o,n]=ch[k]||[];const f=esc(AUD_F[k]||k);
   if(r.act==='add')return `<i>${f}: <b>${esc(audVal(k,n))}</b></i>`;
@@ -3632,7 +3632,7 @@ function auditPage(){audLoad();const k=audKey(),c=AUD.c[k];
  if(!c)return head+'<p class="muted">⏳ Юкланмоқда…</p>';if(c.err)return head+`<p class="muted">${esc(c.err)}</p>`;
  const all=c.rows,day=r=>new Date(Date.parse(r.at)+5*3600e3).toISOString().slice(0,10);
  const G=AUD.f==='today'?all.filter(r=>day(r)===today):AUD_G[AUD.f]?all.filter(r=>AUD_G[AUD.f].includes(r.coll)):all;
- const who=[...new Set(all.map(r=>String(r.by_name||'—')))].slice(0,8),R=AUD.w?G.filter(r=>String(r.by_name||'—')===AUD.w):G;
+ const who=[...new Set(all.map(r=>String(r.by_name||'—')))].slice(0,8),R0=AUD.w?G.filter(r=>String(r.by_name||'—')===AUD.w):G,R=R0.filter(r=>r.act!=='edit'||audLines(r).length);
  const chip=(k,l)=>`<button type="button" class="pay-chip${AUD.f===k?' on':''}" data-audf="${k}">${l}</button>`;
  const wchip=(k,l)=>`<button type="button" class="pay-chip${AUD.w===k?' on':''}" data-audw="${esc(k)}">${esc(l)}</button>`;
  const bar=`<div class="pay-chips au-chips">${chip('all','Ҳаммаси')}${chip('today','Бугун')}${chip('pay','💵 Тўловлар')}${chip('car','🚗 Машиналар')}${chip('drv','👤 Ҳайдовчилар')}${chip('doc','📁 Ҳужжатлар')}</div>`+(who.length>1?`<div class="pay-chips au-chips">${wchip('','Ҳамма одам')}${who.map(w=>wchip(w,w)).join('')}</div>`:'');
