@@ -7,7 +7,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 let n = 0;
-const ok = (c, t) => { assert(c, t); n++; console.log('✅ ' + t); };
+const ok = (c, t) => { if (!c) console.log('✗ ' + t); assert(c, t); n++; console.log('✅ ' + t); };
 
 async function open(browser, reducedMotion) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, serviceWorkers: 'block' });
@@ -63,12 +63,18 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     const cv = await p.evaluate(() => RPCF.count());
     ok(cv >= 1, 'v0 тўлади → карточкада конфетти бор (' + cv + ' та)');
     // Бир хил маълумотда конфетти ўчиқ ва ёқиқ: карточкаларнинг жойи ва ўлчами бир хил бўлиши шарт
+    // Иловадаги кириш ва оғиш анимациялари ўлчовга аралашмасин
+    await p.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+    await p.evaluate(() => { document.documentElement.classList.remove('enter'); scrollTo(0, 0); });
+    await tick(p, 2800);
     const withCf = await boxes(p);
+    ok(JSON.stringify(withCf) === JSON.stringify(await boxes(p)), 'ўлчов барқарор (ўзгаришсиз икки марта бир хил)');
     await p.evaluate(() => RPCF.set(false));
     await tick(p);
     ok((await p.evaluate(() => RPCF.count())) === 0, 'ўчириш тугмаси (RPCF.set(false)) конфеттини олиб ташлайди');
     const noCf = await boxes(p);
-    ok(JSON.stringify(noCf) === JSON.stringify(withCf), 'дизайн ўлчамлари ўзгармади (жой, эни, бўйи бир хил)');
+    const diff = noCf.map((x, i) => (x === withCf[i] ? '' : x + ' → ' + withCf[i])).filter(Boolean);
+    ok(noCf.length === withCf.length && !diff.length, 'дизайн ўлчамлари ўзгармади (жой, эни, бўйи бир хил)' + (diff.length ? ': ' + diff.slice(0, 5).join(' | ') : ''));
     ok(await p.evaluate(() => !document.querySelector('.rp-paid') && ![...document.querySelectorAll('#app article')].some((a) => a.style.position)), 'ўчирилганда карточкада қўшимча синф ва услуб қолмайди');
     await p.evaluate(() => RPCF.set(true));
     await tick(p);
