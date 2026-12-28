@@ -3,10 +3,10 @@
 holder: Claude
 task: A2 — тўланган машинада кун бўйи конфетти ва яшил нур (docs/TASKS.md, docs/MODERNIZATION.md 2-бўлим)
 branch: design-confetti
-commit: 3279906
-pr: 72 (қоралама, синов нусхаси, main'га қўшилмаган, жонли иловага чиқмаган)
+commit: 0bd0ce3
+pr: 72 (тайёр, CI ўтди, main'га қўшилмаган — жонлига чиқиш эганинг алоҳида «ҳа»сини кутяпти)
 since: 2026-12-28 21:00 Тошкент
-updated: 2026-12-28 23:30 Тошкент
+updated: 2026-12-29 00:10 Тошкент
 
 ## Бажарилди
 - A0 Топшириш тизими: PR 70, main'га қўшилган (1c2339b). AGENTS.md, docs/HANDOFF.md, TASKS, BUGS, CHANGELOG, ARCHITECTURE, TESTS, MODERNIZATION, PROGRESS.
@@ -15,8 +15,8 @@ updated: 2026-12-28 23:30 Тошкент
 - Скриншотлар: катта карточка, очилган карточка ва рўйхат қаторида конфетти кўринади (қатор — айлантирилганда). GitHub текшируви тўлиқ ўтди, tests/paycf.cjs 24/24.
 
 ## Кейинги вазифа
-1. Эга скриншотларни кўриб «ҳа» дейишини кутиш.
-2. «ҳа»дан кейин: версия v329, PR 72 ни main'га қўшиш (жонлига чиқиш — алоҳида «ҳа»).
+1. Эга кўринишга «Ҳа, маъқул» деди (28.12 23:44). Версия v329 қилинди, STATUS/CHANGELOG ёзилди, CI ўтди.
+2. Жонлига чиқиш учун эганинг алоҳида «ҳа»си → PR 72 ни main'га қўшиш, кейин телефонда текшириш.
 3. A3 (ҳамма тўлаганда катта байрам).
 
 files: paycf.js, paystatus.js, index.html (2 script қатори), sw.js, tests/paycf.cjs, tests/shot.js, .github/workflows/check.yml, .github/workflows/shot.yml
