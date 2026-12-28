@@ -23,7 +23,8 @@ function val(k, v, M) {
   if (/^\[\d+ та\]$/.test(s)) return s.slice(1, -1);
   return s.length > 50 ? s.slice(0, 50) + "…" : s;
 }
-export const shown = (r) => Object.keys(r.changes || {}).filter((k) => !SKIP.has(k) && !k.startsWith("_") && !k.startsWith("gps"));
+// GPS одометри ўзи янгилайди (odoKm, odoDate, шу пайтдаги mileage): одам ўзгартиргани эмас, кўрсатилмайди
+export const shown = (r) => { const ch = r.changes || {}, auto = "odoDate" in ch || "odoKm" in ch; return Object.keys(ch).filter((k) => !SKIP.has(k) && !k.startsWith("_") && !k.startsWith("gps") && k !== "odoKm" && k !== "odoDate" && !(auto && k === "mileage")); };
 export const visible = (r) => r.act !== "edit" || shown(r).length > 0;
 export function lines(r, M) {
   const ch = r.changes || {}, pri = ["amount", "date", "driver", "vehicle", "type", "kind", "status", "note"];

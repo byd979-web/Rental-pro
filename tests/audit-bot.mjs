@@ -26,4 +26,5 @@ ok(keyboard('pay', 1, false, 'https://x/').inline_keyboard.flat().some((b) => b.
 ok(keyboard('all', 0, false).inline_keyboard.flat().every((b) => !b.callback_data || /^au:(all|today|pay|car|drv|doc):\d{1,3}$/.test(b.callback_data)), 'тугма маълумоти ботдаги текширувга мос');
 ok(text([], M, 'all', 0, T).text.includes('Ҳали ўзгариш ёзилмаган'), 'бўш бўлса тушунарли хабар');
 ok(text(Array.from({ length: 60 }, () => ({ ...R[0], changes: { note: [null, 'x'.repeat(400)] } })), M, 'all', 0, T).text.length <= 3900, 'хабар Telegram чегарасидан узун эмас');
+ok(!visible({ act: 'edit', changes: { odoKm: [1, 2], odoDate: ['a', 'b'], mileage: ['1', '2'] } }) && visible({ act: 'edit', changes: { mileage: ['1', '2'] } }), 'GPS одометри ўзгариши кўрсатилмайди, қўлда ёзилган пробег кўринади');
 console.log(bad ? `❌ ${bad} та хато` : 'Ҳаммаси ўтди'); process.exit(bad ? 1 : 0);
