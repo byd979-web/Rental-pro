@@ -143,7 +143,7 @@
     }
     return out;
   }
-  let busy = false;
+  let busy = false, on = true;
   function refresh() {
     if (busy) return;
     busy = true;
@@ -151,7 +151,7 @@
       const S = summary();
       const want = new Set();
       for (const [h, vid] of hosts()) {
-        const ok = !!(S && S.cars[vid] && S.cars[vid].state === 'paid');
+        const ok = on && !!(S && S.cars[vid] && S.cars[vid].state === 'paid');
         const cv = h.querySelector(':scope > canvas.rp-cf');
         if (ok) { want.add(cv || add(h)); }
         else if (cv) drop(cv);
@@ -179,7 +179,7 @@
     setInterval(soon, 60000); // 00:00 (Тошкент) да кун алмашса ҳам қайта ҳисобланади
     refresh();
   }
-  window.RPCF = { refresh, summary: () => summary(), count: () => live.size, running: () => !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
+  window.RPCF = { refresh, set: (v) => { on = !!v; refresh(); }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

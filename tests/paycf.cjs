@@ -58,13 +58,20 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     ok(await p.evaluate(() => !!window.RPPay && !!window.RPCF), 'paystatus.js ва paycf.js юкланди');
     ok((await p.evaluate(() => RPCF.count())) === 0, 'тўлов йўқ → конфетти йўқ');
 
-    const before = await boxes(p);
     await payAll(p, 'v0');
     await tick(p);
     const cv = await p.evaluate(() => RPCF.count());
     ok(cv >= 1, 'v0 тўлади → карточкада конфетти бор (' + cv + ' та)');
-    const after = await boxes(p);
-    ok(JSON.stringify(before) === JSON.stringify(after), 'дизайн ўлчамлари ўзгармади (жой, эни, бўйи бир хил)');
+    // Бир хил маълумотда конфетти ўчиқ ва ёқиқ: карточкаларнинг жойи ва ўлчами бир хил бўлиши шарт
+    const withCf = await boxes(p);
+    await p.evaluate(() => RPCF.set(false));
+    await tick(p);
+    ok((await p.evaluate(() => RPCF.count())) === 0, 'ўчириш тугмаси (RPCF.set(false)) конфеттини олиб ташлайди');
+    const noCf = await boxes(p);
+    ok(JSON.stringify(noCf) === JSON.stringify(withCf), 'дизайн ўлчамлари ўзгармади (жой, эни, бўйи бир хил)');
+    ok(await p.evaluate(() => !document.querySelector('.rp-paid') && ![...document.querySelectorAll('#app article')].some((a) => a.style.position)), 'ўчирилганда карточкада қўшимча синф ва услуб қолмайди');
+    await p.evaluate(() => RPCF.set(true));
+    await tick(p);
     ok(await p.evaluate(() => [...document.querySelectorAll('canvas.rp-cf')].every((c) => getComputedStyle(c).pointerEvents === 'none')), 'конфетти босишга халақит бермайди (pointer-events: none)');
     ok(await p.evaluate(() => {
       const b = document.querySelector('.rp-paid [data-vopen]'); if (!b) return false;
