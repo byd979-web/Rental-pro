@@ -84,3 +84,8 @@ jobs:
           echo "Олдин: $(node tests/perf.js /tmp/base)"
           node tests/perf.js > /tmp/perf.json; echo "Кейин: $(cat /tmp/perf.json)"
           node -e "const r=require('/tmp/perf.json');const ok=r.back.renders===1&&r.hold&&r.hold.held===0&&r.hold.after===1&&!r.errors.length;console.log(ok?'тезлик текшируви ўтди':'тезлик текшируви ЎТМАДИ: '+JSON.stringify({back:r.back,hold:r.hold,errors:r.errors}));process.exit(ok?0:1)"
+      - name: Тўлов ҳолати (конфетти шарти, Master update A1)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --experimental-strip-types --no-warnings tests/paystatus.mjs
