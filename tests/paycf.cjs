@@ -47,7 +47,7 @@ const payAll = (p, vid, extra = {}) =>
 const boxes = (p) =>
   p.evaluate(() => [...document.querySelectorAll('#app article.k1s, #app article.rp-listing, #app .cv-hero, #app [data-vopen]')].map((e) => {
     const r = e.getBoundingClientRect();
-    return [e.className, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(':');
+    return [e.tagName + '.' + String(e.className).replace(/\s*rp-paid\b/, ''), Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(':');
   }));
 const tick = (p, ms = 400) => p.waitForTimeout(ms);
 
