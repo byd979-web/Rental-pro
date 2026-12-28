@@ -18,6 +18,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
  const W=+process.env.W||390,TH=(process.env.TH||'light,dark').split(',');
  for(const theme of TH){const p=await b.newPage({viewport:{width:W,height:W>600?900:844},deviceScaleFactor:W>600?1:2,colorScheme:theme});
   if(process.env.STK)await p.addInitScript(()=>{window.STK_TEST=true});
+  if(process.env.AUD)await p.addInitScript(r=>{window.AUD_TEST=r},require('./audit-sample.js')());
   if(process.env.PAL)await p.addInitScript(v=>{try{localStorage.setItem('rp-pal',v)}catch{}},process.env.PAL);
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   await p.goto(URL);await p.waitForTimeout(1500);
