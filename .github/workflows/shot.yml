@@ -80,7 +80,7 @@ jobs:
         run: |
           for w in 360 412; do
             W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
-            PAYDEMO=2 DBGCF=$([ $w = 412 ] && echo 1) W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
+            PAYDEMO=2 W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
           done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
