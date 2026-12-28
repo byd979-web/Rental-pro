@@ -139,7 +139,7 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     const perf = await p.evaluate(() => new Promise((res) => { const T = []; let last = performance.now(); const f = (t) => { T.push(t - last); last = t; if (T.length < 60) requestAnimationFrame(f); else res(T.sort((a, b) => a - b)[Math.floor(T.length * 0.95)]); }; requestAnimationFrame(f); }));
     ok(perf < 50, '16 машина тўлаганда ҳам кадр 95% ҳолатда ' + Math.round(perf) + ' мс (< 50)');
     const S = await p.evaluate(() => RPCF.summary());
-    ok(S.allPaid === true && S.required === 16 && S.paid === 16, 'ҳамма тўлади: 16/16 (катта байрам шарти)');
+    ok(S.allPaid === true && S.required === 16 && S.paid === 16, 'ҳамма тўлади: 16/16 (катта байрам шарти)' + (S.allPaid ? '' : ' ' + JSON.stringify({ required: S.required, paid: S.paid, part: S.part, due: S.due, bad: Object.values(S.cars).filter((c) => c.state !== 'paid') })));
 
     // Орқа фонга ўтганда цикл тўхтайди
     await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
