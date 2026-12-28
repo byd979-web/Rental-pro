@@ -4,6 +4,9 @@
 > Bu qoidalar egasining (Aka's Rent) o'z so'zlari: 14.12.2026 18:50, 15.12.2026 00:08, 00:28 va 00:31 xabarlaridan.
 > Egasi dasturchi emas: hamma javob sodda o'zbek tilida, kirill harfida.
 
+> **28.12: ChatGPT ва Claude навбатма-навбат ишлайди.** Аввал `AGENTS.md` ва `docs/HANDOFF.md` ни ўқинг (ким ишлаяпти, ишни олиш ва топшириш). Вазифалар: `docs/TASKS.md`, хатолар: `docs/BUGS.md`, режа: `docs/MODERNIZATION.md`.
+> 28.12 «MASTER UPDATE»: мавжуд дизайн ўзгармайди; ходимлар: Бекзод — раҳбар, Муҳаммадали — иш юритувчи ва чек тасдиқловчи, Manzul — Муҳаммадалининг иккинчи аккаунти, Дилмурод — дастурни ривожлантирувчи ва назорат қилувчи. Эски бўлимларда бунга зид ёзув бўлса, шу устун.
+
 ---
 
 ## 0. Ishlash tartibi (14.12 18:50 xabari)
