@@ -134,7 +134,7 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     ok(vis[0] > vis[1], 'экрандан ташқаридаги карточка тўхтаб туради (жами ' + vis[0] + ', ҳаракатда ' + vis[1] + ')');
 
     // Кўп машина: 16 таси ҳам тўласа, кадр вақти
-    await p.evaluate(() => { for (let i = 0; i < 16; i++) { const r = D.rentals['r' + i]; D.ops['all' + i] = { kind: 'in', type: 'Автомобиль ижараси', rental: r.id, vehicle: r.vehicle, amount: rdebt(r) + 0, date: today }; } render(); });
+    await p.evaluate(() => { for (let i = 0; i < 16; i++) { const r = { ...D.rentals['r' + i], id: 'r' + i }; D.ops['all' + i] = { kind: 'in', type: 'Автомобиль ижараси', rental: r.id, vehicle: r.vehicle, amount: rdebt(r), date: today }; } render(); });
     await tick(p, 600);
     const perf = await p.evaluate(() => new Promise((res) => { const T = []; let last = performance.now(); const f = (t) => { T.push(t - last); last = t; if (T.length < 60) requestAnimationFrame(f); else res(T.sort((a, b) => a - b)[Math.floor(T.length * 0.95)]); }; requestAnimationFrame(f); }));
     ok(perf < 50, '16 машина тўлаганда ҳам кадр 95% ҳолатда ' + Math.round(perf) + ' мс (< 50)');
