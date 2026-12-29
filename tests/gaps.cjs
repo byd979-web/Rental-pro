@@ -14,7 +14,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const setup=()=>p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');ready=true;
   const far=calAdd(today,200),past=calAdd(today,-3),doc=(id,link,kind)=>D.documents[id]={link,kind,name:id+'.jpg',asset:'as_'+id,date:today,ts:1};
   // «a» машина: ҳамма ҳужжати бор, ижарада (r1, d1) — рўйхатда бўлмаслиги керак
-  Object.assign(D.vehicles.a,{insuranceUntil:far,inspectionUntil:far,licenseUntil:far});doc('ta','v:a','Техпаспорт');
+  Object.assign(D.vehicles.a,{buyPrice:125000,insuranceUntil:far,inspectionUntil:far,licenseUntil:far});doc('ta','v:a','Техпаспорт');
   D.permits={p1:{kind:'proxy',driver:'d1',vehicle:'a',until:far,set:today},p2:{kind:'liab',driver:'d1',vehicle:'a',until:far,set:today}};
   // «b» машина: техпаспорти бор, суғуртаси ўтган, техкўрик ва лицензия йўқ
   const vb=Object.keys(D.vehicles).find(i=>i!=='a'&&!D.vehicles[i].void);Object.assign(D.vehicles[vb],{insuranceUntil:past,inspectionUntil:'',licenseUntil:''});doc('tb','v:'+vb,'Техпаспорт');
@@ -22,6 +22,16 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   doc('pa','d:d1','Паспорт');D.drivers.d1.passportUntil=past;D.drivers.d1.phone='';
   page='gaps';vsel='';dsel='';render();return vb},DATA);
  const vb=await setup();await p.waitForTimeout(300);
+ const prices=await p.evaluate(()=>{
+   const snap=JSON.stringify(D.vehicles);
+   const probes=[{buyPrice:150000},{buyUsd:'12000'},{buyPrice:0,buyUsd:''},{buyPrice:-1},{void:true}];
+   probes.forEach((v,i)=>D.vehicles['probe'+i]={name:'Demo',...v});
+   const data=gapsData();
+   const ids=data.cars.filter(x=>x.id.startsWith('probe')&&x.miss.some(m=>m.includes('сотиб олинган нарх'))).map(x=>x.id).sort();
+   probes.forEach((v,i)=>delete D.vehicles['probe'+i]);
+   return {ids,same:snap===JSON.stringify(D.vehicles)};
+ });
+ ok(prices.same&&prices.ids.join(',')==='probe2,probe3','нарх: сўм, доллар, нол, манфий ва архив. Ёзувлар ўзгармади');
  const R=await p.evaluate(vb=>{const rows=[...document.querySelectorAll('#app .gp-row')],t=el=>el?el.textContent:'',car=id=>rows.find(r=>r.dataset.vopen===id),drv=id=>rows.find(r=>r.dataset.dopen===id);
   return{all:document.querySelector('#app').textContent,a:!!car('a'),b:t(car(vb)),d1:t(drv('d1')),hCars:/Машиналар/.test(t(document.querySelector('#app'))),hDrv:/Ҳайдовчилар/.test(t(document.querySelector('#app')))}},vb);
  ok(!R.a,'ҳамма ҳужжати бор машина рўйхатда йўқ');
@@ -51,3 +61,4 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  ok(await p.evaluate(vb=>page==='vehicles'&&vsel===vb,vb),'машина қаторини босганда машина карточкаси очилади');
  ok(!errs.length,'саҳифада JS хато йўқ'+(errs.length?': '+errs.join(' | ').slice(0,300):''));
  await b.close();srv.close();console.log(fail?'FAIL: '+fail:'ALL OK');process.exit(fail?1:0)})();
+
