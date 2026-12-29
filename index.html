@@ -4778,7 +4778,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)se
 let pgLast='',pgDepth=0;
 // 3-иш (эга 29.12): экран алмашган заҳоти айнан шу жойга тушган иккинчи босиш янги экрандаги бошқа тугмани босиб юбормасин (0,4 сония, 30 нуқта ичида)
 let tapWas=null;
-addEventListener('click',e=>{
+window.addEventListener('click',e=>{
  if(!e.isTrusted||(!e.clientX&&!e.clientY))return;
  const key=()=>[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|'),t=performance.now(),w=tapWas;
  if(w&&w.moved&&t-w.t<400&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<30){w.t=t;e.preventDefault();e.stopImmediatePropagation();return}
