@@ -59,10 +59,13 @@ const root=path.resolve(__dirname,'..');
  await pencil.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
  const was=await place();
  await pencil.tap();await p.evaluate(()=>{calM.c0='2024-01';scrollTo(0,0)});
+ console.log('DBG tap',await p.evaluate(()=>JSON.stringify([edit.ret.y,edit.ret.page,scrollY,document.body.scrollHeight])),JSON.stringify(was));
+ await p.evaluate(()=>{const o=window.scrollTo;window.scrollTo=function(...a){console.log('ST',JSON.stringify(a),new Error().stack.split('\n').slice(2,5).join('|'));return o.apply(this,a)}});p.on('console',m=>/^ST/.test(m.text())&&console.log('DBG',m.text(),Date.now()%100000));
  const form=p.locator('form[data-k=vehicles]');await form.locator('[name=year]').fill('2021');
  await p.evaluate(()=>{window.offline=true});await form.evaluate(f=>f.requestSubmit());await p.waitForTimeout(200);
  assert.equal(await form.locator('[name=year]').inputValue(),'2021','узилишда ёзилгани қолади');
  await p.evaluate(()=>{window.offline=false;window.writes=[]});await form.evaluate(f=>{f.requestSubmit();f.requestSubmit()});await p.waitForTimeout(400);
+ for(let i=0;i<4;i++){console.log('DBG after',await p.evaluate(()=>JSON.stringify([scrollY,document.body.scrollHeight,page,vsel,document.activeElement?.outerHTML.slice(0,80)])));await p.waitForTimeout(150)}
  near(await place(),was,'сақлаш');assert.equal(await p.evaluate(()=>writes.length),1);
  assert.equal(await p.evaluate(()=>Object.values(D.vehicles).filter(v=>v.year==='2021').length),1);
  // Ҳайдовчи карточкасидан очилган шакл ўша карточкага қайтади
