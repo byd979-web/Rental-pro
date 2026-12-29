@@ -9,7 +9,7 @@ type Tile = { cl: string; ic: string; l: string; val: string; lkm: string; gk: s
 type CT = {
   st: string; on: boolean; img: string; imgStk?: boolean; imgZoom?: string; rented: boolean; drv: Drv; tenantIni: string; tenant: string; since: string;
   sw: { bg: string; title: string } | null; title: string; plate: string; owner: string; odo: Odo;
-  extra: string; last: string; chips: { cls: string; t: string; fine?: string; on?: boolean; end?: number; cd?: string }[]; fq?: string; tiles: Tile[];
+  extra: string; last: string; chips: { cls: string; t: string; fine?: string; on?: boolean; end?: number; cd?: string }[]; fines?: string; fq?: string; tiles: Tile[];
 };
 
 function Small({ t }: { t: string }) {
@@ -26,7 +26,7 @@ export function CarTop(props: Record<string, unknown>) {
   const d = x.drv;
   return (
     <>
-      <section className="cv-hero">
+      <section className={'cv-hero' + (x.fines ? ' rp-fine-open' : '')}>
         <span className={'cv-st ' + (x.on ? 'on' : '')}>{'● ' + x.st}</span>
         <div className="cv-pair">
           {x.img ? <img className={x.imgStk ? 'cv-img stk' : 'cv-img'} src={x.img} alt="" data-zoom={x.imgZoom || undefined} /> : <div className="cv-img cv-ph">🚗</div>}
@@ -105,6 +105,7 @@ export function CarTop(props: Record<string, unknown>) {
         {x.last ? <small className="lastby">{x.last}</small> : null}
         {x.chips.length ? (
           <div className="rm-chips">
+            {x.fines ? <span className="rp-fine-count">{x.fines}</span> : null}
             {x.chips.map((c, i) =>
               c.fine ? (
                 <button key={i} type="button" className={'rm-chip ' + c.cls + (c.on ? ' on' : '')} data-fineq={c.fine} aria-expanded={!!c.on}>
