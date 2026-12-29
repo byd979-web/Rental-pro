@@ -4151,7 +4151,7 @@ let fleetTouch=false,fleetT=0;
 const fleetStep=w=>w.children.length>1?w.children[1].offsetLeft-w.children[0].offsetLeft:0;
 const fleetIdx=w=>{const s=fleetStep(w);return s?Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollLeft/s))):0};
 function fleetGo(w,i){const c=w.children[i];if(!c)return;const a=w.getBoundingClientRect(),b=c.getBoundingClientRect();w.scrollTo({left:w.scrollLeft+b.left-a.left-(a.width-b.width)/2,behavior:'instant'})}
-function fleetLoop(w){if(!w||!w.isConnected||!w.firstElementChild?.dataset.loop)return;const i=fleetIdx(w),n=w.children.length;if(i===0)fleetGo(w,n-2);else if(i===n-1)fleetGo(w,1)}
+function fleetLoop(w){if(!w||!w.isConnected||!w.firstElementChild?.dataset.loop)return;const C=w.children,i=fleetIdx(w),n=C.length,k=i===0?n-2:i===n-1?1:-1;if(k>0)w.scrollTo({left:w.scrollLeft+C[k].offsetLeft-C[i].offsetLeft,behavior:'instant'})}
 function fleetPosition(){const w=document.querySelector('#app .k1sw.fleet');return w&&w.children.length?w.children[fleetIdx(w)].querySelector('[data-vopen]')?.dataset.vopen||null:null}
 function restoreFleet(id){const w=document.querySelector('#app .k1sw.fleet');if(!w)return;const L=[...w.children],i=L.findIndex(x=>!x.dataset.loop&&x.querySelector('[data-vopen]')?.dataset.vopen===id),k=i<0?L.findIndex(x=>!x.dataset.loop):i;if(k>0)fleetGo(w,k);if(k>=0)fleetDots(w)}
 function fleetDots(w){const d=w.nextElementSibling;if(!d||!d.classList.contains('k1dots'))return;const n=w.children.length,m=d.children.length,i=w.firstElementChild.dataset.loop?(fleetIdx(w)-1+m)%m:Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(n-1));[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))}
