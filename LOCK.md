@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Claude Duet, Master update: v345 «Охирги операциялар», PR #118)
-branch: PR #118
-task: v345 ни чиқариш (эга 30.12 01:29 «Чиқар», фақат PR #118). Кейин навбат рўйхат ишларига қайтади: 5 (claude/5-ish-karusel), 2 (claude/2-ish-orqaga), 7 (claude/7-ish-kalendar), 3 (claude/3-ish-ravonlik), бир-бирининг устида шу тартибда, ҳеч бири жонлида эмас, ҳар бирига алоҳида «ҳа» керак. Улар учун кейинги рақам v346.
-updated: 2026-12-30 01:30 Тошкент (Claude)
+holder: бўш
+branch: —
+task: v345 жонлида (PR #118, main 28abacf, «Охирги операциялар» React). Навбат рўйхат ишларига қайтади: 5, 2, 7, 3 (ҳар бирига алоҳида «ҳа»), кейинги рақам v346.
+updated: 2026-12-30 01:45 Тошкент (Claude, Master update)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
-checkpoint: main 1c10383 — v344 ЖОНЛИДА (6-иш, PR #116, 43bafe5; орқага: revert 43bafe5). v343 6acd21c.
+checkpoint: main 28abacf — v345 ЖОНЛИДА (орқага: revert 28abacf). v344 43bafe5, v343 6acd21c.
 
 ## Аввалги топшириш маълумоти (тарих)
 ## ChatGPT шундай давом этади
