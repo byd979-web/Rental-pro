@@ -3,7 +3,7 @@ holder: ChatGPT
 branch: chatgpt/ci-review-v342
 task: 11 ва 12. GitHub CI синовлари ва MD журнал (фақат docs).
 updated: 2026-12-29 23:15 Тошкент (ChatGPT)
-checkpoint: 83172bdbbad25d9a18c05dc6145bac01eb31b532 Draft PR #113 docs/HANDOFF.md, docs/TASKS.md ва docs/TESTS.md ни шу тармоқдан ўқинг.
+checkpoint: 158acbc42ad5da69b5a06f5010bc5ce0739526d9 docs/PROGRESS.md · PR ва тармоқлар текширилди.
 last: main ad7485a → #108 → #109 → #110 → #111 → #112 → #113. Барчаси синовда. #95 қўшилмайди.
 next: Янгиланган PR’лар CI натижаси, Android ва Telegram синовлари, 8 ва 10 кўринишлари, 13 курс фарқи учун эга қарори. Нархлар, ҳисоблар, ҳисоботлар ўзгартирилмасин.
 
