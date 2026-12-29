@@ -117,10 +117,10 @@ jobs:
           rm -rf shots; git fetch -q --depth=1 origin main
           cp index.html /tmp/new.html
           git show FETCH_HEAD:index.html > index.html
-          for w in 360 412; do EDITCAR=1 W=$w TH=light,dark node tests/shot.js vehicles:a; done
+          for w in 360 412; do EDITCAR=1 W=$w TH=light,dark node tests/shot.js vehicles:a vehicles:b; done
           mkdir -p /tmp/o && for f in shots/*.png; do mv "$f" "/tmp/o/$(basename "$f" .png)-old.png"; done
           cp /tmp/new.html index.html
-          for w in 360 412; do EDITCAR=1 W=$w TH=light,dark node tests/shot.js vehicles:a; done
+          for w in 360 412; do EDITCAR=1 W=$w TH=light,dark node tests/shot.js vehicles:a vehicles:b; done
           mv /tmp/o/*.png shots/
       - name: Расмларни shots шохобчасига сақлаш
         run: |
