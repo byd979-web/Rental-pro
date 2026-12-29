@@ -86,6 +86,10 @@ jobs:
         if: contains(github.ref_name, 'prices')
         run: |
           for w in 360 412; do PRICES=1 W=$w TH=light,dark node tests/shot.js vehicles:a; done
+      - name: '«Тўлдирилмаган» React ва эски (8-босқич 2-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'gaps')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js gaps; REACTOFF=1 W=$w TH=light,dark node tests/shot.js gaps; done
       - name: 'Гуруҳ боти кўриниши (29.12): карточка ва мавзуга чиқадиган хабарлар'
         if: contains(github.ref_name, 'tgview')
         run: node tests/tgpreview.mjs

@@ -37,6 +37,15 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  await p.evaluate(()=>{delete D.permits.p1;D.vehicles.a.proxyUntil='';render()});await p.waitForTimeout(200);
  const a2=await p.evaluate(()=>{const r=document.querySelector('#app .gp-row[data-vopen="a"]');return r?r.textContent:''});
  ok(/ишончнома йўқ/.test(a2)&&!/жавобгарлик/.test(a2),'ижарадаги машинада йўқ ишончнома кўринади, бор жавобгарлик кўринмайди');
+ // 8-босқич 2-қадам: саҳифа React'да чизилади; эски (захира) кўриниш билан матн ва қаторлар бир хил
+ const cmp=await p.evaluate(()=>{const snap=()=>{const a=document.querySelector('#app');return{t:a.innerText.replace(/\s+/g,' ').trim(),rows:[...a.querySelectorAll('.gp-row')].map(r=>(r.dataset.vopen?'v:'+r.dataset.vopen:'d:'+r.dataset.dopen)+'|'+r.className+'|'+r.textContent.replace(/\s+/g,' ').trim()),chips:[...a.querySelectorAll('.gp-sum span')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),plates:a.querySelectorAll('.gp-row .plate').length}};
+  const react=!!document.querySelector('#app [data-rpr="gaps"]'),A=snap();RPR.off=true;render();const old=!document.querySelector('#app [data-rpr="gaps"]'),B=snap();RPR.off=false;render();
+  return{react,old,same:JSON.stringify(A)===JSON.stringify(B),n:A.rows.length,a:A.t.slice(0,200),b:B.t.slice(0,200),diff:A.rows.find((r,i)=>r!==B.rows[i])||'',diffB:B.rows.find((r,i)=>r!==A.rows[i])||''}});
+ ok(cmp.react&&cmp.old,'«Тўлдирилмаган» React\'да чизилди, ўчирилганда эски саҳифа чиқади');
+ ok(cmp.same&&cmp.n>0,'React ва эски саҳифада бир хил матн, қаторлар, белгилар ва рақамлар ('+cmp.n+' қатор) '+(cmp.same?'':JSON.stringify(cmp)));
+ // бўш ҳолат ҳам бир хил
+ const em=await p.evaluate(()=>{const keep=JSON.stringify({v:D.vehicles,d:D.drivers});D.vehicles={};D.drivers={};render();const a=document.querySelector('#app').innerText.replace(/\s+/g,' ').trim();RPR.off=true;render();const b=document.querySelector('#app').innerText.replace(/\s+/g,' ').trim();RPR.off=false;const k=JSON.parse(keep);D.vehicles=k.v;D.drivers=k.d;render();return{a,b}});
+ ok(em.a===em.b&&/тўлиқ ✅/.test(em.a),'бўш ҳолатда ҳам React ва эски бир хил: «ҳужжати тўлиқ ✅»');
  // машина қаторини босиш → машина карточкаси
  await p.click(`#app .gp-row[data-vopen="${vb}"]`);await p.waitForTimeout(400);
  ok(await p.evaluate(vb=>page==='vehicles'&&vsel===vb,vb),'машина қаторини босганда машина карточкаси очилади');

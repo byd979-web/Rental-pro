@@ -14,7 +14,7 @@ const DATA=(()=>{const D=JSON.parse(JSON.stringify(RAW)),FN=['Ali Valiyev','Sard
  return D})();
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.wasm':'application/wasm','.webp':'image/webp','.tflite':'application/octet-stream'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
-(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;fs.mkdirSync(path.join(ROOT,'shots'),{recursive:true});
+(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`,Q=process.env.REACTOFF?'?react=0':'';fs.mkdirSync(path.join(ROOT,'shots'),{recursive:true});
  const b=await chromium.launch();
  const W=+process.env.W||390,TH=(process.env.TH||'light,dark').split(',');
  for(const theme of TH){const p=await b.newPage({viewport:{width:W,height:W>600?900:844},deviceScaleFactor:W>600?1:2,colorScheme:theme});
@@ -22,7 +22,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
   if(process.env.AUD)await p.addInitScript(r=>{window.AUD_TEST=r},require('./audit-sample.js')());
   if(process.env.PAL)await p.addInitScript(v=>{try{localStorage.setItem('rp-pal',v)}catch{}},process.env.PAL);
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
-  await p.goto(URL);await p.waitForTimeout(1500);
+  await p.goto(URL+Q);await p.waitForTimeout(1500);
   for(const a of process.argv.slice(2)){let [page,vsel]=a.split(':');let hv='',ds='';if(page.includes('@'))[page,hv]=page.split('@');if(page.includes('#'))[page,ds]=page.split('#');
    await p.evaluate(([DATA,pg,vs,theme,pf])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.dataset.theme=theme;document.documentElement.classList.add('authed');document.documentElement.classList.remove('enter');ready=true;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';page=pg;if(vs)vsel=vs;if(pf)window.PROF=JSON.parse(pf);render()},[DATA,page,vsel||'',theme,process.env.PF||'']);
    // v255: бош саҳифа кўриниши (@all/@apt/@car), ҳайдовчи (#d1), 497 рақами (P497=машина id), катта шрифт (FZ=1.3)
@@ -40,7 +40,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.
      // ўзи «...» билан қисқарадиган ёзув чиқиб кетган ҳисобланмайди
      let ell=false;for(let x=el;x&&x!==box.parentElement;x=x.parentElement){const s=getComputedStyle(x);if((s.textOverflow==='ellipsis'&&s.overflowX!=='visible')||((s.overflowX==='auto'||s.overflowX==='scroll')&&x!==el)){ell=true;break}}if(ell)continue;let hid=false;for(let d=el.closest('details:not([open])');d;d=d.parentElement&&d.parentElement.closest('details:not([open])')){const sm=d.querySelector(':scope>summary');if(!sm||!sm.contains(el)){hid=true;break}}if(hid)continue;let vis=true;for(let x=el.parentElement;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(s.overflowX!=='visible'||s.overflowY!=='visible'){const c=x.getBoundingClientRect();if(t.left>=c.right-1||t.right<=c.left+1||t.top>=c.bottom-1||t.bottom<=c.top+1){vis=false;break}}}if(!vis)continue;const B=b;
      if(t.right>B.right+1.5||t.left<B.left-1.5||t.bottom>B.bottom+1.5)bad.push((box.className||box.tagName).toString().split(' ')[0]+' «'+n.textContent.trim().slice(0,28)+'» +'+Math.round(Math.max(t.right-B.right,B.left-t.left,t.bottom-B.bottom))+'px')}}return[...new Set(bad)]});
-   const nm=`${a.replace(/[:@#]/g,'-')}-${theme}-w${W}${fz!==1?'-fz'+fz:''}${process.env.PAL?'-'+process.env.PAL:''}${process.env.PAYDEMO?'-paid':''}${process.env.PRICES?'-prices':''}`;console.log('OVERFLOW '+nm+' n='+ov.length+(ov.length?'\n  '+ov.slice(0,30).join('\n  '):''));
+   const nm=`${a.replace(/[:@#]/g,'-')}-${theme}-w${W}${fz!==1?'-fz'+fz:''}${process.env.PAL?'-'+process.env.PAL:''}${process.env.PAYDEMO?'-paid':''}${process.env.PRICES?'-prices':''}${process.env.REACTOFF?'-old':''}`;console.log('OVERFLOW '+nm+' n='+ov.length+(ov.length?'\n  '+ov.slice(0,30).join('\n  '):''));
    if(process.env.FULLVP){await p.evaluate(()=>{const n=document.querySelector('#nav');if(n)n.style.display='none'});const vw=p.viewportSize(),H=await p.evaluate(()=>document.documentElement.scrollHeight);await p.setViewportSize({width:vw.width,height:Math.min(H,16000)});await p.waitForTimeout(300);await p.screenshot({path:path.join(ROOT,'shots',nm+'.png')});await p.setViewportSize(vw);}
    else await p.screenshot({path:path.join(ROOT,'shots',nm+'.png'),fullPage:true});}
   await p.close();}
