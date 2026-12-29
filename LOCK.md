@@ -1,5 +1,5 @@
 # LOCK
-holder: Claude
-branch: claude/group-all-at-once (PR 88)
-since: 2026-12-29 15:33 Тошкент
-task: эга «Чиқар» (29.12 15:32) — v334 гуруҳ тугмалари: стрелкасиз, ажратилган рўйхатлар, «💬 Умумий суҳбат», ботга матн харажат, каналга матнлар, рақам ёнида Telegram. rp-group, rp-hook2, rp-archive янгиланади.
+holder: бўш
+updated: 2026-12-29 16:15 Тошкент (Claude)
+last:
+- v334 ГУРУҲ ТУГМАЛАРИ ЖОНЛИДА (эга «Чиқар» 15:32): PR 88 main 2711eed, STATUS PR 90 (3e697ef). rp-group v15, rp-hook2 v45, rp-archive v3 (олдингилари v14 3d92ef8 / v44 d7aedd5 / v2 3d92ef8). Базага ёзилмади. Қайтариш: revert 2711eed + олдинги функция версиялари.
