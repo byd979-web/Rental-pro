@@ -18,6 +18,9 @@
  try{history.scrollRestoration='manual'}catch{}
  history.replaceState({s:last},'');
  let yT=0;addEventListener('scroll',()=>{if(yT)return;yT=setTimeout(()=>{yT=0;if(history.state&&history.state.s===last&&snap()===last)history.replaceState({...history.state,y:Math.round(scrollY)},'')},200)},{passive:true});
+ // Capture the scroll position and expanded sections before an action changes page state.
+ const remember=()=>{if(!applying&&snap()===last)lastV=view()};
+ document.addEventListener('click',remember,true);
  const orig=window.render;
  window.render=function(...a){
   const y0=Math.round(scrollY),r=orig.apply(this,a);
