@@ -1,5 +1,7 @@
 # LOCK
-holder: бўш (навбат ChatGPT'га ўтади, белгини Master update қўяди)
+holder: ChatGPT
+branch: chatgpt/fines-v342
+task: 6-иш синов тармоғида. Жонлига тегилмайди.
 updated: 2026-12-29 22:42 Тошкент (Claude)
 checkpoint: main ad7485a — v342 ЖОНЛИДА (илова 6cf0713), тўлиқ синов ўтди, Pages «success»
 
