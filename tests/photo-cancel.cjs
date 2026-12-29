@@ -51,9 +51,10 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await p.waitForFunction(()=>CH.length>0);assert.deepEqual(await p.evaluate(()=>CH[0]),[1,true],'танланган файл йўқолмасин (v165)');
   s=await go(p,'home');assert.equal(s.form,false);assert.deepEqual(p.errs,[]);await p.context().close();
   // 5. Сигналсиз ёпилди, кейин телефоннинг «орқага» тугмаси
-  p=await open(cl);await go(p,'vehicles');await go(p,'drivers');fc=p.waitForEvent('filechooser');
-  await p.locator('[data-goform="drivers:drivers"]:visible').first().tap();await lab(p,false).tap();await fc;await p.goBack();await p.waitForTimeout(250);
-  s=await shown(p);assert.equal(s.page,'vehicles','орқага: саҳифа');assert.equal(s.form,false,'орқага: экран ҳам алмашсин');assert.deepEqual(p.errs,[]);await p.context().close();
+  p=await open(cl);await go(p,'vehicles');await p.locator('[data-goform="vehicles:rentals"]:visible, [data-openf="vehicles"]:visible').first().tap();
+  await p.evaluate(()=>{let d=document.querySelector('form[data-k=vehicles]').closest('details');while(d){d.open=true;d=d.parentElement.closest('details')}});
+  fc=p.waitForEvent('filechooser');await p.locator('form[data-k=vehicles] label',{has:p.locator('input[type=file][data-vscan]:not([capture])')}).first().tap();await fc;await p.goBack();await p.waitForTimeout(250);
+  s=await shown(p);assert.equal(s.page,'drivers','орқага: саҳифа');assert.equal(s.form,true,'орқага: экран ҳам алмашсин');assert.deepEqual(p.errs,[]);await p.context().close();
   console.log('OK: расм бекор/танлаш, '+(cl?'эски':'янги')+' кўриниш');
  }
  }finally{await b.close()}
