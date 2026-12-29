@@ -178,11 +178,15 @@ export function makeCalc(D: Data, today: string) {
     };
   };
   // v265: жариманинг ҳозир тўланадиган қисми (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, кейин 100%
+  // v332 (эга 29.12): sysAt (PDF'даги «тизимга келиб тушган вақти») + 15/30 сутка, бўлмаса қарор санаси + 15/30 кун
   const fineNow = (x: Doc) => {
-    const base = Math.round(+x.amount || 0),
-      r = Math.round((Date.parse(today) - Date.parse(x.date || today)) / 864e5),
-      day = (r > 0 ? r : 0) + 1,
-      pct = day <= 15 ? 50 : day <= 30 ? 70 : 100;
+    const D = 864e5,
+      base = Math.round(+x.amount || 0),
+      d0 = Date.parse((x.date || today) + 'T00:00:00+05:00'),
+      s = x.sysAt ? Date.parse(String(x.sysAt)) : NaN,
+      an = !isNaN(s) ? s : isNaN(d0) ? NaN : d0 + D - 1000,
+      now = !isNaN(s) && today === new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) ? Date.now() : Date.parse(today + 'T00:00:00+05:00'),
+      pct = isNaN(an) || now < an + 15 * D ? 50 : now < an + 30 * D ? 70 : 100;
     return { pay: Math.round((base * pct) / 100) };
   };
   // v303: биз тўлаб берган жарима учун ҳайдовчи қарзи (иловадаги fineOwe билан бир хил)

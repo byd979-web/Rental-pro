@@ -212,15 +212,15 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const f=pn&&pn.querySelector('form[data-k="carpay"]');r.form=!!f&&f.elements.rental.value===R.id&&f.elements.date.value===d&&+f.elements.amount.value===rdaily(R,d)&&!!pn.querySelector('.daypay summary');
     delete D.ops.tq263;calD[k]='';OPEN.cvcal=false;vsel='';page='home';render();return r});
    ok(q.skip||(q.amt&&q.paid&&q.form),W+': v263б: календарда тўланган сумма кўринади, кунни босса «Шу кунга тўлади» формаси бор '+JSON.stringify(q));}
-  // v265: жарима: ҳайдовчи қарзига ҳозир тўланадигани қўшилади (1–15 кун 50%, 16–30 кун 70%, кейин 100%), карточкаларда ва катта ойнада «🚓 Жарима» огоҳлантириши
+  // v265: жарима: ҳайдовчи қарзига ҳозир тўланадигани қўшилади (v332: қарордан кейин 15 кун 50%, 30 кун 70%, кейин 100%), карточкаларда ва катта ойнада «🚓 Жарима» огоҳлантириши
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,350));const R=list('rentals').find(x=>!x.void&&ropen(x)&&x.driver&&D.drivers[x.driver]&&D.vehicles[x.vehicle]);if(!R)return{skip:1};
     const d={...D.drivers[R.driver],id:R.driver},b0=drvBal(d).fu;D.fines=D.fines||{};
     const put=n=>{D.fines.tqF={vehicle:R.vehicle,driver:R.driver,date:calAdd(today,-n),amount:440000,paid:false}};
-    put(4);r.p50=drvBal(d).fu-b0===220000;const c=fineChips('d',R.driver).find(x=>x.fine==='tqF');r.chip=!!c&&/ҳозир 220\s000 \(50%\)/.test(c.l)&&c.t==='11 кун қолди';
+    put(4);r.p50=drvBal(d).fu-b0===220000;const c=fineChips('d',R.driver).find(x=>x.fine==='tqF');r.chip=!!c&&/ҳозир 220\s000 \(50%\)/.test(c.l)&&c.t==='12 кун қолди'; // v332: қарор + 15 кун (эга 29.12)
     put(20);r.p70=drvBal(d).fu-b0===308000;put(40);r.p100=drvBal(d).fu-b0===440000&&fineChips('v',R.vehicle).some(x=>x.fine==='tqF'&&x.cls==='r');
     put(4);page='drivers';dsel=R.driver;vsel='';render();await w();r.card=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
     dsel='';page='vehicles';vsel=R.vehicle;render();await w();r.car=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
-    const P=remPopData();r.pop=P.Fn.some(x=>/220\s000/.test(x.a)&&/11 кун қолди/.test(x.w));
+    const P=remPopData();r.pop=P.Fn.some(x=>/220\s000/.test(x.a)&&/12 кун қолди/.test(x.w));
     delete D.fines.tqF;vsel='';page='home';render();r.back=drvBal(d).fu===b0;return r});
    ok(q.skip||Object.values(q).every(Boolean),W+': v265: жарима ҳозирги фоизи билан қарзга қўшилади, карточкада ва катта ойнада кўринади '+JSON.stringify(q));}
   // v266: «⏸ Тўхтатиш»: тўхтатилган кунлар ҳисобланмайди, календарда ⏸/🔧, «▶️ Давом эттириш» иккинчи босишда; бугундан ҳисоб қайта бошланади

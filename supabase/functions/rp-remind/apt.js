@@ -120,11 +120,14 @@ export function drvText(D, T) {
 }
 
 // v265: тўланмаган жарималар: ҳозир қанча тўланади (жарима санасидан 1–15 кун 50%, 16–30 кун 70%, кейин 100%) ва чегирмага неча кун қолди. Иловадаги fineNow билан бир хил.
+// v332 (эга 29.12): PDF'даги «тизимга келиб тушган вақти» (sysAt) + 15 сутка 50%, + 30 сутка 70%; sysAt йўқ бўлса қарор санаси + 15/30 кун.
 export function fineNow(x, T) {
-  const base = Math.round(+x.amount || 0), r = Math.round((Date.parse(T) - Date.parse(x.date || T)) / 864e5), day = (r > 0 ? r : 0) + 1;
-  const pct = day <= 15 ? 50 : day <= 30 ? 70 : 100, end = pct === 50 ? 15 : pct === 70 ? 30 : 0;
-  const last = end && !isNaN(Date.parse(x.date)) ? addDays(x.date, end - 1) : "";
-  return { base, pct, pay: Math.round(base * pct / 100), last, left: last ? end - day + 1 : 0 }; // бугунни ҳам қўшиб, иловадагидек
+  const D = 864e5, base = Math.round(+x.amount || 0), d0 = Date.parse((x.date || T) + "T00:00:00+05:00"), s = x.sysAt ? Date.parse(x.sysAt) : NaN;
+  const an = !isNaN(s) ? s : isNaN(d0) ? NaN : d0 + D - 1000, tk = (ms) => new Date(ms + 5 * 36e5).toISOString().slice(0, 10);
+  const now = !isNaN(s) && T === tk(Date.now()) ? Date.now() : Date.parse(T + "T00:00:00+05:00");
+  if (isNaN(an)) return { base, pct: 50, pay: Math.round(base / 2), last: "", left: 0, endAt: 0 };
+  const e50 = an + 15 * D, e70 = an + 30 * D, pct = now < e50 ? 50 : now < e70 ? 70 : 100, endAt = pct === 50 ? e50 : pct === 70 ? e70 : 0, last = endAt ? tk(endAt) : "";
+  return { base, pct, pay: Math.round(base * pct / 100), last, left: last ? Math.round((Date.parse(last) - Date.parse(T)) / D) + 1 : 0, endAt }; // бугунни ҳам қўшиб, иловадагидек
 }
 export function fineText(D, T) {
   const L = Object.entries(D.fines || {}).filter(([, v]) => !v.void && !v.paid && D.vehicles?.[v.vehicle]).map(([id, x]) => ({ x, q: fineNow(x, T) })).sort((a, b) => (a.q.pct === 100 ? 1e9 : a.q.left) - (b.q.pct === 100 ? 1e9 : b.q.left));
