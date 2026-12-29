@@ -4,7 +4,7 @@ jobs:
   t:
     runs-on: ubuntu-latest
     timeout-minutes: 6
-    strategy: {fail-fast: false, matrix: {f: [fleet-swipe.cjs]}}
+    strategy: {fail-fast: false, matrix: {f: [fleet-swipe.cjs], n: [1,2,3]}}
     steps:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
