@@ -1,0 +1,24 @@
+name: diag
+on: {push: {branches: ['diag-toldir']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy: {fail-fast: false, matrix: {f: [gaps.cjs, purchase.cjs, vehicle-edit.cjs, photo-cancel.cjs]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tests/${{ matrix.f }}
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: git worktree add -q /tmp/old c9a7632
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium && sudo apt-get install -y fonts-noto-color-emoji >/dev/null
+      - run: node diag/shot.cjs
+      - run: |
+          cd /tmp/out && git init -q && git checkout -q -b shots-toldir && git add *.png && git -c user.name=ci -c user.email=ci@local commit -qm shots
+          git push -q -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots-toldir

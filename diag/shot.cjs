@@ -1,0 +1,22 @@
+const fs=require('node:fs'),path=require('node:path');const {chromium}=require('playwright');fs.mkdirSync('/tmp/out',{recursive:true});
+(async()=>{const b=await chromium.launch();
+const one=async(root,tag,dark,form)=>{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return r.abort();return r.fulfill({path:f})});
+ await p.goto('http://rental.test/index.html');
+ await p.evaluate(([dark])=>{for(const k in D)D[k]={};const far=calAdd(today,200),doc=(id,l,k)=>D.documents[id]={link:l,kind:k,name:id+'.jpg',asset:'as'+id,date:today,ts:1};
+  const T={insuranceUntil:far,inspectionUntil:far,licenseUntil:far};
+  D.vehicles={c0:{name:'BYD Song Plus',plate:'01 A 101 AA',year:'2023',price:400000,status:'Ижарада',vin:'V',...T},c1:{name:'BYD Song Plus',plate:'01 A 102 AA',year:'2023',price:400000,status:'Бўш',buyUsd:17500,...T}};
+  doc('t0','v:c0','Техпаспорт');doc('t1','v:c1','Техпаспорт');
+  D.drivers={d0:{name:'Намуна Ҳайдовчи',phone:'+998 90 000 00 00',passport:'AA 0000000',birth:'1990-01-01',licenseUntil:far,passportUntil:far},d1:{name:'Синов Одам'}};
+  doc('p0','d:d0','Паспорт');doc('l0','d:d0','Гувоҳнома');doc('f0','d:d0','Фото');
+  D.rentals={r0:{vehicle:'c0',driver:'d0',tenant:'Намуна Ҳайдовчи',from:calAdd(today,-9),daily:400000,offDays:0}};D.permits={a:{kind:'proxy',driver:'d0',vehicle:'c0',until:far,set:today},b:{kind:'liab',driver:'d0',vehicle:'c0',until:far,set:today}};
+  document.documentElement.classList.add('authed');document.documentElement.dataset.theme=dark?'dark':'light';PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'user',buttons:{}}]};document.querySelector('#msg').textContent='';
+  ready=true;base='';page='gaps';edit=null;render()},[dark]);
+ await p.waitForTimeout(700);
+ if(form){await p.locator('.gp-f[data-rp-focus=buyPrice]').first().tap();await p.waitForTimeout(700)}
+ if(!form)await p.screenshot({path:'/tmp/out/'+tag+'-full.png',fullPage:true});
+ await p.screenshot({path:'/tmp/out/'+tag+'.png'});await p.close()};
+await Promise.all([one('/tmp/old','a-eski',0),one(process.cwd(),'b-yangi',0),one(process.cwd(),'c-tun',1),one(process.cwd(),'d-shakl',0,1)]);
+const p=await b.newPage();const im=n=>'data:image/png;base64,'+fs.readFileSync('/tmp/out/'+n+'.png').toString('base64');
+const mk=async(out,L)=>{await p.setViewportSize({width:420*L.length+20,height:930});await p.setContent('<body style="margin:0;background:#fff;font:600 22px sans-serif;display:flex;gap:20px;padding:10px;align-items:flex-start">'+L.map(([n,t])=>`<div style="width:390px"><div style="height:36px">${t}</div><img src="${im(n)}" style="width:390px;border:1px solid #bbb"></div>`).join(''));await p.waitForTimeout(200);await p.screenshot({path:'/tmp/out/'+out+'.png'})};
+await mk('1-eski-yangi',[['a-eski','Ҳозир'],['b-yangi','Янги']]);await mk('2-shakl-tun',[['d-shakl','Босилганда'],['c-tun','Тунги режим']]);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
