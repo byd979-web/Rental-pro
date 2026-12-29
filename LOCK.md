@@ -1,7 +1,10 @@
 # LOCK
-holder: Claude
-branch: claude/release-v331
-since: 2026-12-29 11:02 Тошкент
-task: эга «Тайёрла» — байрам (PR 73) жонлига тайёрлаш. Базага rp_fleet_days жадвали ва rp_claim_fleet_day функцияси қўшилди (11:00). v331 = main + PR 73. Жонлига алоҳида «ҳа» керак.
-db rollback: drop function public.rp_claim_fleet_day(date); drop table public.rp_fleet_days;
-checkpoint: main 51668f2
+holder: бўш
+updated: 2026-12-29 11:50 Тошкент (Claude)
+last:
+- v331 ЖОНЛИДА (эга «Чиқар», 29.12 11:42): PR 79 = v330 + PR 73 (катта байрам), main 033114d. Pages деплойи ўтди. Орқага: 033114d ни revert → v330. База: rp_fleet_days + rp_claim_fleet_day (29.12 11:00), қайтариш supabase/sql/2026-12-29-fleet-day.rollback.sql.
+- v330 (PR 78) ва v329 (PR 72) аввалдан жонлида. PR 73, 74, 75 бирлаштирилган, ёпилиши мумкин.
+- PR 77 (A7, ҳужжат ва синов) — текширув ўтган, эга «ҳа»сини кутади.
+- PR 76 (A6) — SQL ва жонли ваколат ўзгариши, «ҳа» керак; index.html SQL'сиз жонлига чиқмасин.
+next: эга қарори (A6, A7); A8.
+checkpoint: main 033114d
