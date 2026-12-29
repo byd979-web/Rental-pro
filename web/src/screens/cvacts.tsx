@@ -1,4 +1,4 @@
-// Машина карточкасидаги тугмалар: пул олиш / ижарага бериш, тўловлар, GPS, харажат, қайтариш, шартнома.
+// Машина карточкасидаги тугмалар: пул олиш / ижарага бериш, GPS, харажат, қайтариш, шартнома.
 // Маълумот эски коддан келади (cvActsData), бу ер фақат чизади. Кўриниши эски cvActs билан бир хил.
 type CA = { rid: string; vid: string; inAct: string };
 
@@ -16,9 +16,6 @@ export function CvActs(props: Record<string, unknown>) {
           🔑 Ижарага бериш
         </button>
       )}
-      <button type="button" className="cv-a k1pay" data-scroll="cvcal">
-        📅 Тўловлар
-      </button>
       <button type="button" className="cv-a k1gps" data-gpsk={x.vid}>
         📍 GPS
       </button>

@@ -21,11 +21,12 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
  await boot();
  const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),T=()=>+document.querySelector('.bh-h .sum b').textContent.replace(/\D/g,'');
   const rid=list('rentals').find(r=>ropen(r)&&!r.void).id,R=D.rentals[rid],ops0=JSON.parse(JSON.stringify(D.ops)),veh=JSON.parse(JSON.stringify(D.vehicles));
+  const v0=Object.keys(veh)[0],gps1=i=>({...veh,[v0]:{...veh[v0],gpsSpeed:10+i}}); // 3-иш: ўзгаришсиз ёзув умуман чизилмайди, шунинг учун GPS қиймати ҳар сафар бошқа
   let done;const gps=holdRender(()=>new Promise(r=>done=r));const a=T();
-  window.__n=0;for(let i=0;i<5;i++){window.__put('vehicles',veh);await w(60)}const held=window.__n;
+  window.__n=0;for(let i=0;i<5;i++){window.__put('vehicles',gps1(i));await w(60)}const held=window.__n;
   const t0=performance.now();window.__put('ops',{...ops0,sync1:{kind:'in',type:'Автомобиль ижараси',amount:77000,date:today,rental:rid,vehicle:R.vehicle,method:'Нақд'}});
   let ms=0;while(T()===a&&(ms=performance.now()-t0)<3000)await w(10);const b=T();
-  window.__n=0;window.__put('vehicles',veh);await w(80);const h2=window.__n;done();await gps;await w(100);return{a,b,ms:Math.round(ms),held,h2,after:window.__n}});
+  window.__n=0;window.__put('vehicles',gps1(9));await w(80);const h2=window.__n;done();await gps;await w(100);return{a,b,ms:Math.round(ms),held,h2,after:window.__n}});
  ok(r.b===r.a+77000&&r.ms<1000,'GPS янгиланаётганда келган тўлов дарров чиқади ('+r.ms+' мс)');
  ok(r.held===0&&r.h2===0&&r.after===1,'GPS нинг ўз ёзувлари экранни қайта-қайта чизмайди, охирида бир марта '+JSON.stringify(r));
  // форма тўлдирилган, кейин бошқа жой босилган: янги версия чиқса ҳам ўчмайди

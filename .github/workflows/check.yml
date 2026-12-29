@@ -82,6 +82,8 @@ jobs:
       - run: node tests/fleet-fines.cjs
       - run: node tests/fleet-swipe.cjs
       - run: node tests/return-place.cjs
+      - run: node tests/smooth.cjs
+      - run: node tests/car-card.cjs
       - run: node tests/shrink.cjs
       - name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
         run: bash tests/payout-sql.sh
@@ -100,7 +102,7 @@ jobs:
           [ -d /tmp/base ] || { git fetch -q --depth=1 origin main && git worktree add -q /tmp/base FETCH_HEAD; }
           echo "Олдин: $(node tests/perf.js /tmp/base)"
           node tests/perf.js > /tmp/perf.json; echo "Кейин: $(cat /tmp/perf.json)"
-          node -e "const r=require('/tmp/perf.json');const ok=r.back.renders===1&&r.hold&&r.hold.held===0&&r.hold.after===1&&!r.errors.length;console.log(ok?'тезлик текшируви ўтди':'тезлик текшируви ЎТМАДИ: '+JSON.stringify({back:r.back,hold:r.hold,errors:r.errors}));process.exit(ok?0:1)"
+          node -e "const r=require('/tmp/perf.json');const ok=r.same===0&&r.back.renders===1&&r.hold&&r.hold.held===0&&r.hold.after===1&&!r.errors.length;console.log(ok?'тезлик текшируви ўтди':'тезлик текшируви ЎТМАДИ: '+JSON.stringify({same:r.same,back:r.back,hold:r.hold,errors:r.errors}));process.exit(ok?0:1)"
       - name: Тўлов ҳолати (конфетти шарти, Master update A1)
         uses: actions/setup-node@v4
         with:
