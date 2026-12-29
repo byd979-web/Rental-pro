@@ -43,7 +43,8 @@ const root=path.resolve(__dirname,'..');
   const day=d=>{calM.c0=d.slice(0,7);render();const b=document.querySelector('[data-calday="c0|'+d+'"]');return b?b.className+' | '+b.title:''};
   const old=day(calAdd(today,-40)),off=day(calAdd(today,-3)),due=day(calAdd(today,-5));calM.c0=m;render();
   const c=document.querySelector('#cvcal'),open=c.open,cv=[...document.querySelector('.cv').children].filter(e=>e.getClientRects().length),last=cv.at(-1)===c||cv.at(-1).contains(c);
-  c.open=false;await new Promise(r=>setTimeout(r,60));render();return{old,off,due,open,last,closed:!document.querySelector('#cvcal').open,n:document.querySelectorAll('#cvcal .calnav').length}});
+  SECT.v='';render();const c0=document.querySelector('#cvcal'),free=!c0.dataset.sec&&!c0.classList.contains('sec-off')&&c0.getClientRects().length>0;if(!free)throw Error('бўлим танланмаганда календарь кўринмайди');
+  c0.open=false;await new Promise(r=>setTimeout(r,60));render();return{old,off,due,open,last,closed:!document.querySelector('#cvcal').open,n:document.querySelectorAll('#cvcal .calnav').length}});
  assert.match(r.old,/paid.*Demo Driver/);assert.match(r.off,/off.*Second/);assert.match(r.due,/due.*Second/);assert(r.open&&r.last&&r.closed,JSON.stringify(r));assert.equal(r.n,1);
  assert.deepEqual(errors,[]);console.log('OK empty calendar');
  }finally{await b.close()}

@@ -2924,7 +2924,7 @@ function secInfo(kind){const o={};try{
 function secOf(el,kind){if(!el||el.nodeType!==1)return'';
  const k=el.dataset.keep||'',id=el.id,h=el.querySelector(':scope>h2,:scope>summary,:scope>small,:scope>div>h2'),t=h?h.textContent:'';
  if(kind==='v'){
-  if(id==='cvrent'||id==='cvdep'||el.classList.contains('cv-h'))return'';
+  if(id==='cvrent'||id==='cvdep'||id==='cvcal'||el.classList.contains('cv-h'))return'';
   if(id==='exdet'||id==='cvfines')return'ex';if(id==='cvdocs'||k==='pm-vehicle'||el.querySelector(':scope>.carimg'))return'docs';if(id==='cvgps')return'gps';
   if(k==='buy'||k==='cost')return'buy';if(k==='prof')return'prof';if(k==='hist')return'hist';if(k==='set')return'set';
   if(/ижаралар тарихи/i.test(t))return'rents';if(/Жарима|ЙҲХХ|Эҳтиёт|Шина/i.test(t))return'ex';if(/Ҳужжат/.test(t))return'docs';return''}
