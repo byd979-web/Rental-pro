@@ -1,0 +1,11 @@
+name: diag
+on: {push: {branches: ['diag-karusel']}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy: {fail-fast: false, matrix: {f: [fleet-swipe.cjs, fleet-fines.cjs, drvswipe.cjs, paycf.cjs, check.js, design.js, cardbar.cjs, vehicle-edit.cjs, home.cjs, confetti.cjs, mobile.cjs, motion.cjs]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: test ! -f tests/${{ matrix.f }} || node tests/${{ matrix.f }}
