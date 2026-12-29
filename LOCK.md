@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш
-branch: chatgpt/audit-handoff-v342
-task: 12-иш. Синовлар топширилди, жонли v342 ўзгармади.
-updated: 2026-12-29 23:03 Тошкент (ChatGPT)
+holder: ChatGPT
+branch: chatgpt/ci-review-v342
+task: 11 ва 12. GitHub CI синовлари ва MD журнал (фақат docs).
+updated: 2026-12-29 23:15 Тошкент (ChatGPT)
 checkpoint: 83172bdbbad25d9a18c05dc6145bac01eb31b532 Draft PR #113 docs/HANDOFF.md, docs/TASKS.md ва docs/TESTS.md ни шу тармоқдан ўқинг.
 last: main ad7485a → #108 → #109 → #110 → #111 → #112 → #113. Барчаси синовда. #95 қўшилмайди.
 next: Янгиланган PR’лар CI натижаси, Android ва Telegram синовлари, 8 ва 10 кўринишлари, 13 курс фарқи учун эга қарори. Нархлар, ҳисоблар, ҳисоботлар ўзгартирилмасин.
