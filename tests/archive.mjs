@@ -21,7 +21,8 @@ const tbl = (t) => { const f = []; const b = { select() { return b; }, eq(k, v) 
 globalThis.__mock = { createClient: () => ({ from: tbl, rpc: async () => ({ data: 'T' }), storage: { from: () => ({
   list: async (p, { offset }) => ({ data: offset ? [] : (FILES[p] || []) }), download: async (p) => ({ data: new Blob([new Uint8Array(SIZES[p] || 0)], { type: 'image/jpeg' }) }), remove: async () => { removed++; return {}; } }) } }) };
 globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
-globalThis.fetch = async (url, o) => { const fd = o.body, cap = fd.get('caption'), file = fd.get('document'); posts.push(cap); names.push(file.name); return new Response(JSON.stringify({ ok: true, result: { message_id: posts.length, document: { file_id: 'F' + posts.length, file_size: telegramSize(file.size) } } })); };
+const texts = [];
+globalThis.fetch = async (url, o) => { if (/sendMessage$/.test(url)) { const j = JSON.parse(o.body); texts.push(j.text); return new Response(JSON.stringify({ ok: true, result: { message_id: 900 + texts.length } })); } const fd = o.body, cap = fd.get('caption'), file = fd.get('document'); posts.push(cap); names.push(file.name); return new Response(JSON.stringify({ ok: true, result: { message_id: posts.length, document: { file_id: 'F' + posts.length, file_size: telegramSize(file.size) } } })); };
 const m = await import(pathToFileURL(path.join(tmp, 'a.js')).href);
 let r = await m.run();
 ok(r.sent === 3 && r.left === 0, '3 та файл каналга юборилди, эски ҳисобот (exports) юборилмади: ' + JSON.stringify(r));
@@ -48,6 +49,10 @@ FILES[U].push({ name: 'a4', id: 6, metadata: { size: 11, mimetype: 'application/
 DOCS.push({ coll: 'documents', id: 'a4', data: { kind: 'Штраф', link: 'v:v1', date: '2026-12-29', on: '2026-12-15', ref: 'SB1', name: 'Штраф_11.pdf' } }, { coll: 'fines', id: 'f_SB1', data: { ref: 'SB1', date: '2026-12-16', vtype: 'қизил чироқ', driverName: 'Bektemirov Baxodirjon Ravilovich' } });
 r = await m.run();
 ok(r.sent === 1 && names[names.length - 1] === 'Жарима_358_16.12.2026_қизил чироқ_Bektemirov Baxodirjon.pdf' && /^📄 Жарима PDF · 358 · 16\.12\.2026 даги жарима · қизил чироқ · Bektemirov Baxodirjon Ravilovich/.test(posts[posts.length - 1]), 'жарима PDF: сана жариманинг ўзидан, тури ва ўша куни ҳайдаган ҳайдовчи: ' + names[names.length - 1] + ' / ' + posts[posts.length - 1]);
+// 29.12 (эга): ботга матн билан ёзилган харажат ва гуруҳдаги изоҳ ҳам каналга бир марта матн бўлиб тушади
+DOCS.push({ coll: 'pending', id: 'px_t1', data: { kind: 'expense', src: 'text', vehicle: 'v1', type: 'Таъмирлаш', amount: 5000000, date: '2026-12-29', note: '358 мотор таъмири, поршенлар', ts: 2 } }, { coll: 'gnotes', id: 'n1', data: { link: 'v:v1', text: 'бу қанақа жарима?', re: '📄 Жарима PDF · 358', by: 'Дилмурод', date: '2026-12-29', ts: 1 } }, { coll: 'gnotes', id: 'n2', data: { link: 'v:v1', t: 'voice', asset: 'x', ts: 3 } }, { coll: 'pending', id: 'px_p', data: { kind: 'expense', asset: 'y', vehicle: 'v1', amount: 5, ts: 4 } });
+r = await m.run(); ok(r.notes === 2 && texts.length === 2 && /^💬 Изоҳ · 358 · 29\.12\.2026 · Дилмурод\n↩️ 📄 Жарима PDF · 358\nбу қанақа жарима\?$/.test(texts[0]) && /^🧾 Харажат · 358 · 29\.12\.2026\nТаъмирлаш: 5 000 000 сўм\n📝 358 мотор таъмири, поршенлар$/.test(texts[1]), 'матнлар каналга: ' + JSON.stringify(texts));
+r = await m.run(); ok(r.notes === 0 && texts.length === 2, 'матн каналга иккинчи марта тушмайди');
 CFG.arch_chan = ''; r = await m.run();
 ok(r.skipped === 'no channel', 'канал уланмаган бўлса ҳеч нарса қилинмайди');
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Архив канали нусхалари: ҳаммаси жойида');
