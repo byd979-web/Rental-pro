@@ -82,6 +82,10 @@ jobs:
             W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
             PAYDEMO=2 W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
           done
+      - name: 'Харажат хабари (PR 74) 360 ва 412 эни'
+        if: contains(github.ref_name, 'a4-shots')
+        run: |
+          for w in 360 412; do EXPMSG=1250000 W=$w TH=light,dark node tests/shot.js home money; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
