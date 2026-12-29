@@ -111,6 +111,10 @@ jobs:
           cp /tmp/new.html index.html
           for w in 360 412; do PRICES=1 W=$w TH=light,dark node tests/shot.js vehicles:a money@debt reports; done
           mv /tmp/o/*.png shots/
+      - name: '«Қарздорлик» React ва эски (8-босқич 4-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'debts')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js debts; REACTOFF=1 W=$w TH=light,dark node tests/shot.js debts; done
       - name: '4-иш (нарх шакли): босилгандан кейинги экран, эски (жонли код) ва янги'
         if: contains(github.ref_name, 'shakl')
         run: |
