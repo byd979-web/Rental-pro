@@ -82,6 +82,11 @@ jobs:
             W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
             PAYDEMO=2 W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
           done
+      - name: 'Чек ҳолатлари (PR 75) расми'
+        if: contains(github.ref_name, 'v330-shots')
+        run: |
+          mkdir -p shots
+          A5_SHOTS=shots node tests/receipt-state.cjs
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
