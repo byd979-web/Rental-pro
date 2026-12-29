@@ -159,6 +159,13 @@ fs.rmSync(tmp, { recursive: true, force: true });
   ok(/^ex:iv:/.test(k[0]) && /5 000 000/.test(JSON.stringify(s).replace(/\u00a0|\u202f/g, ' ')) && px().length === n0 + 2, 'чексиз, матн билан: тасдиқ сўралади, ҳали ёзилмаган');
   await call(press(STAFF, k[0])); ok(px().length === n0 + 3 && px()[n0 + 2].data.payer === 'investor' && px()[n0 + 2].data.amount === 5000000, 'тасдиқдан кейин инвестор тўлаган деб ёзилди');
   s = await call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: +STAFF, type: 'private' }, text: '821 таъмирга инвестор қанча берди 2026?' } }); ok(!kbs(s).some((x) => /^ex:/.test(x)), 'савол харажат деб олинмайди');
+  // 29.12 (эга): «инвестор» сўзисиз оддий матн ҳам харажат бўлади, ёзилган матннинг ҳаммаси изоҳида сақланади
+  const txt = (t) => call({ message: { message_id: 1, from: { id: +STAFF }, chat: { id: +STAFF, type: 'private' }, text: t } }), pend = () => T.rp_docs.filter((r) => r.coll === 'pending' && r.data.src === 'text');
+  const long = '821 мотор таъмири 5 000 000 сўм кетди. Уста Анвар, поршенлар алмаштирилди, ' + 'тафсилот '.repeat(40);
+  const p0 = pend().length; s = await txt(long); k = kbs(s); ok(/^ex:ok:/.test(k[0]) && pend().length === p0 + 1 && pend().at(-1).data.amount === 5000000 && pend().at(-1).data.type === 'Таъмирлаш' && pend().at(-1).data.note === long.replace(/[ \t]+/g, ' ').trim() && px().length === n0 + 3, 'оддий матн: тасдиқ сўралади, тўлиқ матни сақланди, ҳали ҳисобга ёзилмади');
+  await call(press(STAFF, k[0])); ok(px().length === n0 + 4 && px()[n0 + 3].data.amount === 5000000 && px()[n0 + 3].data.note.includes('поршенлар') && !('payer' in px()[n0 + 3].data), '«✅ Ёзиш»дан кейин машинанинг харажатига матни билан ёзилди');
+  s = await txt('821 ишончнома нотариусга 450 000 кетди'); ok(pend().at(-1).data.type === 'Нотариус / ишончнома' && pend().at(-1).data.amount === 450000, 'нотариус ҳам ўз тури билан');
+  for (const t of ['821 ижара 400 000 тўлади', '821 жарима 220 000', 'инвесторга 5 000 000 бердим 821', '821 мойга қанча кетди', '999 таъмир 300 000']) { const n = pend().length; s = await txt(t); ok(pend().length === n && !kbs(s).some((x) => /^ex:/.test(x)), 'харажат эмас: ' + t); }
 }
 // Transport гуруҳидаги харажат чеки: rp-group беради, «✅ Ёзиш» босилгунча ҳисобга ёзилмайди
 {

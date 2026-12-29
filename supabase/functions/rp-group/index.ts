@@ -10,7 +10,7 @@ import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { PK, applyPermit } from "../_shared/permit.js";
 import { docName, extOf, renameKind } from "../_shared/docname.js";
-import { SHELF, UNK, kbShelf, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
+import { SHELF, UNK, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot", REGION = "ap-south-1"; // база Мумбайда
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false } });
@@ -91,7 +91,7 @@ async function gfis(A: string[]): Promise<Map<string, Doc>> {
   for (let i = 0; i < A.length; i += 100) for (const r of must(await admin.from("rp_config").select("key,value").in("key", A.slice(i, i + 100).map((a) => "gfi:" + a))).data || []) { const x = parse(r.value); if (x?.fid) M.set(r.key.slice(4), x); }
   return M;
 }
-const SLIM = ["id", "asset", "name", "kind", "date", "until", "on", "vt", "pl", "drv", "note", "who", "text", "fid", "path"];
+const SLIM = ["id", "asset", "name", "kind", "date", "until", "on", "vt", "pl", "drv", "note", "who", "text", "fid", "path", "cap", "kb"];
 const slim = (f: Doc, gf?: Doc) => { const o: Doc = {}; for (const k of SLIM) if (f[k] !== undefined && f[k] !== null && f[k] !== "") o[k] = f[k]; if (gf) o.gf = gf; return o; };
 async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, string>): Promise<number> {
   const [RC, rs] = await Promise.all([admin.from("rp_receipts").select(RCOLS).eq("user_id", g.uid).order("created_at", { ascending: false }).limit(1000), rsigOf(g.uid)]);
@@ -101,7 +101,7 @@ async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, st
   const F = await gfis([...A]), rows: Doc[] = [];
   for (const t of TP) {
     const V = X.get(t.key)!, O: Doc = {};
-    for (const n of Object.keys(V)) { const v = V[n]; O[n] = { text: v.text, files: v.files.map((f: Doc) => slim(f, F.get(f.asset))), ...(v.pages ? { pages: v.pages } : {}), ...(v.rows ? { rows: v.rows } : {}) }; }
+    for (const n of Object.keys(V)) { const v = V[n]; O[n] = { text: v.text, files: v.files.map((f: Doc) => slim(f, F.get(f.asset))), ...(v.more?.length ? { more: v.more } : {}), ...(v.play?.length ? { play: v.play } : {}), ...(v.rows ? { rows: v.rows } : {}) }; }
     rows.push({ key: "grw:" + g.topics[t.key].card, value: JSON.stringify({ k: t.key, sig, rs, T, at: Date.now(), V: O }) });
   }
   for (let i = 0; i < rows.length; i += 10) must(await admin.from("rp_config").upsert(rows.slice(i, i + 10)));
@@ -377,7 +377,8 @@ async function copies(D: Doc, R: Doc[], W: Record<string, string>, g: Doc, call:
   type C = { id: string; k: string; text: string; fid?: string; path?: string; skip?: boolean; done?: boolean; kb?: Doc };
   const box = (k: string) => /^[ch]:/.test(k);
   const lim = Date.now() - 14 * 864e5, L: C[] = R.map((r) => ({ id: String(r.id), k: rcptKey(D, r), text: rcptText(D, r, W[String(r.chat_id)] || ""), fid: r.tg_file_id || "", path: `${g.uid}/receipts/${r.id}.${r.flags?.ext || "jpg"}`, skip: r.status === "rejected", done: !["pending", "error"].includes(r.status) }));
-  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && x.asset && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), path: `${g.uid}/${x.asset}`, skip: x.done === "no", done: !!x.done, kb: x.done ? undefined : kbExp(id) });
+  // 29.12 (эга): ботга чексиз, матн билан ёзилган харажат ҳам машинасининг мавзусига тушади (расми йўқ: оддий хабар бўлиб)
+  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && (x.asset || x.src === "text") && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), ...(x.asset ? { path: `${g.uid}/${x.asset}` } : {}), skip: x.done === "no", done: !!x.done, kb: x.done ? undefined : kbExp(id) });
   for (const [id, f] of Object.entries(D.fines as Record<string, Doc>)) if (D.vehicles[f.vehicle]) L.push({ id: "f_" + id, k: "c:" + f.vehicle, text: f.void ? "⚪ <b>Жарима бекор қилинган</b>" : fineCopy(D, f), skip: true, done: true }); // жарима карточканинг ўзида турибди
   const S = new Map<string, Doc>(), keys = L.map((x) => "grc:" + x.id);
   for (let i = 0; i < keys.length; i += 80) for (const r of must(await admin.from("rp_config").select("key,value").in("key", keys.slice(i, i + 80))).data || []) S.set(r.key.slice(4), parse(r.value) || {});
@@ -432,6 +433,7 @@ async function button(cq: Doc): Promise<void> {
   if (d.startsWith("gp:p:")) { await play(g, cq, d.slice(5), say); return; }
   if (d.startsWith("gp:k:")) { await shelve(g, cq, d.split(":"), say); return; }
   if (d.startsWith("gp:x:")) { await closeDocs(g, +d.slice(5), say); return; }
+  if (d === "gp:no") { await say(); return; }
   const [, , n, i] = d.split(":"), key = Object.keys(g.topics).find((k) => g.topics[k].card === mid);
   if (d === "gp:no" || !key) { await say(key ? "" : "Эскирган карточка"); return; }
   if (d.startsWith("gp:s:")) { await sendDocs(g, key, d.slice(5), say); return; }
@@ -468,9 +470,10 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
     if (n === "m") { const r = await editCard(g, s, card(D, t, T, []), (x, y) => tg(x, y), !!was?.m); if (good(r)) await drop("grv:" + mid); return good(r) ? "" : fail(r); }
     v = kind === "car" ? carView(D, t.id, +n, T) : homeView(D, t, +n, T);
   }
-  const len = v.pages ? v.pages.length : v.files.length, idx = Math.min(i, Math.max(0, len - 1)), f = v.files[idx], kb = v.rows ? { inline_keyboard: [...v.rows, [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] } : kbView(+n, idx, len);
-  if (v.pages?.length) { v.text = v.pages[idx].text; const B = v.pages[idx].play; for (let k = 0; k < B.length; k += 2) kb.inline_keyboard.splice(-1, 0, B.slice(k, k + 2)); }
-  if (f && +n === 6 && !f.path) kb.inline_keyboard.splice(-1, 0, ...kbShelf(kind, String(f.id).slice(0, 13)));
+  // Стрелкалар йўқ (эга, 29.12: «bitta bossa hammasi chiqsin»): карточкада рўйхат, файллар ва сиғмаган рўйхат мавзуга бирданига юборилади.
+  // Фақат «🪪 Ҳайдовчи ҳужжатлари» (v.rows) тепасида битта расм туради, қолгани ўз тугмалари билан
+  const own = !!v.rows, f = own ? v.files[0] : undefined, B: Doc[] = v.play || [], P: Doc[][] = []; for (let k = 0; k < B.length; k += 2) P.push(B.slice(k, k + 2));
+  const kb = { inline_keyboard: [...(own ? v.rows : P), [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] };
   let r: Doc = { ok: false };
   if (f) {
     const text = v.text + (f.text ? "\n\n" + f.text : f.date ? `\n\n${f.who ? esc(f.who) + "\n" : ""}📎 ${esc(f.kind)}, ${dmy(f.date)}${f.until ? `\nҲужжатда муддати: ${until(f.until, T)}` : ""}` : "") + (f.note ? `\n📝 <b>${esc([...String(f.note)].slice(0, 400).join(""))}</b>` : ""), pdf = /\.pdf$/i.test(f.name || ""), path = `${g.uid}/${f.asset}`;
@@ -489,18 +492,42 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
     r = was?.m && s.ph ? await edit("editMessageMedia", { media: { type: "photo", media: s.ph, caption: text, ...HTML }, reply_markup: kb }) : await edit("editMessageCaption", { caption: text, ...HTML, reply_markup: kb });
     if (r.ok) await mark(false);
   }
+  if (good(r) && !own) { if (v.files.length || v.more?.length) await queueView(g, s, v); else bg(unsend(s.th)); } // бошқа бўлимдан қолган нусхалар олинади
   return good(r) ? "" : fail(r);
 }
+// Бўлимнинг ҳамма файли ва карточкага сиғмаган рўйхат мавзуга бирданига (ҳайдовчи ҳужжатларидек): биринчи ва охирги хабарда «← Орқага».
+// Бу фақат нусха: «Орқага» босилганда ёки 10 дақиқадан кейин мавзудан олинади, файлнинг ўзи базада ва архив каналида қолади
+async function queueView(g: Doc, s: Doc, v: Doc): Promise<void> {
+  const steps: Doc[] = [], title = String(v.text).split("\n")[0];
+  for (const m of v.more || []) { const R: Doc[][] = []; for (let k = 0; k < (m.play || []).length; k += 2) R.push(m.play.slice(k, k + 2)); steps.push({ text: m.text, ...(R.length ? { kb: { inline_keyboard: R } } : {}) }); }
+  const F = v.files.length ? await gfis(v.files.map((f: Doc) => f.asset)) : new Map();
+  const L = v.files.map((f: Doc) => { const gf = f.gf || F.get(f.asset) || (f.fid ? { t: "photo", fid: f.fid, n: 1 } : null); return { ...slim(f), gf, pdf: /\.pdf$/i.test(f.name || "") || gf?.t === "document" }; });
+  const rest = L.filter((f: Doc) => !f.kb);
+  for (const part of [rest.filter((f: Doc) => !f.pdf), rest.filter((f: Doc) => f.pdf)]) for (let i = 0; i < part.length; i += 10) steps.push({ files: part.slice(i, i + 10) });
+  for (const f of L.filter((f: Doc) => f.kb)) steps.push({ files: [f] }); // «Бошқа ҳужжатлар»: ҳар файл тагида ўз тури тугмалари
+  if (!steps.length) return;
+  const back = [{ text: "← Орқага", callback_data: "gp:x:" + s.th }];
+  if (steps[0].text) steps[0].kb = { inline_keyboard: [...(steps[0].kb?.inline_keyboard || []), back] };
+  else steps.unshift({ text: `${title}\n📎 ${L.length} та файл`, kb: { inline_keyboard: [back] } });
+  if (steps.length > 1) steps.push({ text: `✅ ${title}${L.length ? `: ${L.length} та файл` : ""}. «← Орқага» босилса, мавзудан олинади (бўлмаса 10 дақиқадан кейин ўзи олинади). Асли базада ва архивда сақланади.`, kb: { inline_keyboard: [back] } });
+  const id = crypto.randomUUID().slice(0, 8);
+  await unsend(s.th);
+  await put("grq:" + s.th, { id, chat: g.chat, th: s.th, uid: g.uid, at: Date.now(), i: 0, steps });
+  bg(pump(s.th));
+}
+// Тугма карточкадами ёки мавзуга юборилган хабардами: мавзу калити
+const keyAt = (g: Doc, msg: Doc) => Object.keys(g.topics).find((k) => g.topics[k].card === msg?.message_id) || Object.keys(g.topics).find((k) => msg?.message_thread_id && g.topics[k].th === msg.message_thread_id) || "";
 
 // «Бошқа ҳужжатлар»даги файлни одам ўз тугмасига ўтказади. Файлнинг ўзи ўзгармайди, аввалги тури ёзиб қўйилади
 async function shelve(g: Doc, cq: Doc, a: string[], say: (t?: string, x?: boolean) => Promise<unknown>) {
-  const mid = cq.message?.message_id, key = Object.keys(g.topics).find((k) => g.topics[k].card === mid) || "", kind = SHELF[key.startsWith("c:") ? "car" : "home"][+a[2]];
+  const mid = cq.message?.message_id, card = Object.keys(g.topics).some((k) => g.topics[k].card === mid), key = keyAt(g, cq.message), kind = SHELF[key.startsWith("c:") ? "car" : "home"][+a[2]];
   const D = await load(g.uid, ["documents"]), links = key.startsWith("c:") ? [linkOf(key)] : (g.topics[key]?.rooms || []).map((x: string) => "p:" + x);
   const L = Object.entries(D.documents as Record<string, Doc>).filter(([id, x]) => a[3]?.length >= 8 && id.startsWith(a[3]) && !x.void && links.includes(x.link));
   if (!kind || L.length !== 1) { await say("Топилмади, «Орқага» босиб қайта очинг", true); return; }
   await rekind(g.uid, L[0][0], L[0][1], kind);
   await say(`«${kind}» тугмасига ўтди`);
-  await openView(g, key, mid, "6", 0, parse(await cfg("grv:" + mid)), cq.message);
+  if (card) await openView(g, key, mid, "6", 0, parse(await cfg("grv:" + mid)), cq.message);
+  else await tg("editMessageReplyMarkup", { chat_id: g.chat, message_id: mid, reply_markup: { inline_keyboard: [[{ text: `✅ «${kind}» тугмасига ўтди`, callback_data: "gp:no" }]] } });
 }
 async function rekind(uid: string, id: string, x: Doc, kind: string, till = "") {
   // 29.12: тур ўзгарса, иловадаги номи ҳам («Ҳужжат_75922.pdf» → «Жавобгарлик_75922.pdf»), ҳажми ва кенгайтмаси қолади
@@ -688,13 +715,16 @@ async function saveNote(m: Doc, g: Doc): Promise<Res> {
       asset = crypto.randomUUID(); if ((await FILES().upload(`${g.uid}/${asset}`, b, { contentType: v.mime_type || (t === "voice" ? "audio/ogg" : t === "audio" ? "audio/mpeg" : "video/mp4"), upsert: false })).error) throw new Error("note upload");
     }
     const o = m.forward_origin, W = await names(), who = o ? W[String(o.sender_user?.id)] || o.sender_user?.first_name || o.sender_user_name || "" : anon(m) ? "" : W[String(m.from?.id)] || m.from?.first_name || "";
-    must(await admin.from("rp_docs").insert({ user_id: g.uid, coll: "gnotes", id, data: { link, text, ...(t ? { t, asset, fid: v.file_id, uq: v.file_unique_id, dur: +v.duration || 0 } : {}), by: String(who).slice(0, 60), ts, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), mid: m.message_id, src: "group" } }));
+    // Жавоб бўлса (масалан «бу қанақа ҳужжат?»), нимага жавоб экани ҳам сақланади (эга, 29.12: «o'sha tema bilan, tashagan narsasi bilan»)
+    const rt = m.reply_to_message, re = rt && rt.message_id !== m.message_thread_id ? String(rt.caption || rt.text || (rt.photo ? "Расм" : rt.document ? rt.document.file_name || "Файл" : rt.voice ? "Овозли хабар" : "")).split("\n").find((x: string) => x.trim()) || "" : "";
+    must(await admin.from("rp_docs").insert({ user_id: g.uid, coll: "gnotes", id, data: { link, text, ...(t ? { t, asset, fid: v.file_id, uq: v.file_unique_id, dur: +v.duration || 0 } : {}), ...(re ? { re: [...String(re)].slice(0, 150).join(""), reMid: rt.message_id } : {}), by: String(who).slice(0, 60), ts, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), mid: m.message_id, src: "group" } }));
   }
+  // Эга, 29.12 14:47: «Gaplar shu yerda ko'rilsin, atak mavzu toza tursin» — сақлангач мавзудан олинади, «💬 Умумий суҳбат» тугмасида туради
   await tidy(m, g); return same ? "dup" : "note";
 }
 // Карточка ичида овоз эшитилмайди: мавзуга вақтинча юборилади, «Орқага» босилганда ёки 10 дақиқадан кейин ўзи олинади
 async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
-  const key = Object.keys(g.topics).find((k) => g.topics[k].card === cq.message?.message_id) || "", s = g.topics[key], x = key ? (await load(g.uid, ["gnotes"])).gnotes[id] : null;
+  const key = keyAt(g, cq.message), s = g.topics[key], x = key ? (await load(g.uid, ["gnotes"])).gnotes[id] : null;
   if (!x?.asset || x.void || !SEND[x.t] || x.link !== linkOf(key)) { await say("Топилмади, «Орқага» босиб қайта очинг", true); return; }
   await say();
   await unplay(s.th);
@@ -773,7 +803,7 @@ async function album(q: Doc, files: Doc[], base: Doc): Promise<Doc> {
   }
   const out: Doc[] = [];
   for (const f of files) {
-    const [m, field] = f.pdf ? ["sendDocument", "document"] : ["sendPhoto", "photo"], x = { ...base, caption: f.cap, ...HTML };
+    const [m, field] = f.pdf ? ["sendDocument", "document"] : ["sendPhoto", "photo"], x = { ...base, caption: f.cap, ...HTML, ...(f.kb ? { reply_markup: f.kb } : {}) };
     let r: Doc = { ok: false };
     if (f.gf?.fid && fresh(f)) r = await tg(f.gf.t === "document" ? "sendDocument" : m, { ...x, [f.gf.t === "document" ? "document" : field]: f.gf.fid });
     if (!r.ok && r.error_code !== 429 && !f.pdf) { const u = (await FILES().createSignedUrl(`${q.uid}/${f.asset}`, 600)).data?.signedUrl; if (u) r = await tg(m, { ...x, [field]: u }); }

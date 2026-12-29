@@ -10,6 +10,7 @@ const DATA=(()=>{const D=JSON.parse(JSON.stringify(RAW)),FN=['Ali Valiyev','Sard
  for(const c of['rentals','contracts'])for(const id in D[c]||{}){const x=D[c][id];x.tenant=nm(x.tenant);for(const f of['passport','pinfl','phone','phone2','phone3','phone4','home','issuedBy'])if(x[f])x[f]='—'}
  for(const id in D.properties||{}){const x=D.properties[id];x.name='Uy '+(++k);if(x.address)x.address='Toshkent'}
  for(const id in D.investors||{})D.investors[id].name='Investor';
+ if(process.env.FAKEPH){let i=0;for(const id in D.drivers||{})D.drivers[id].phone='+998 90 000 00 0'+(i++%10);for(const id in D.rentals||{})if(D.rentals[id].phone)D.rentals[id].phone='+998 90 000 00 0'+(i++%10)}
  return D})();
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.wasm':'application/wasm','.webp':'image/webp','.tflite':'application/octet-stream'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});

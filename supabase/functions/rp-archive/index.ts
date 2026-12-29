@@ -99,6 +99,28 @@ async function sendOne(token: string, chat: number, it: Item, uid = ""): Promise
   if (doc.file_size && doc.file_size !== it.size) return null; // ҳажми бошқа: «текширилди» деб ёзилмайди
   return { mid: j.result.message_id, fid: doc.file_id, uq: doc.file_unique_id || "", size: it.size, at: new Date().toISOString(), ok: !!doc.file_size, sha: h };
 }
+// 29.12 (эга): «botga yozilganlari ... kanalga ham», «o'chib ketish kerak emas». Ботга матн билан ёзилган харажат ва гуруҳ мавзусига
+// ёзилган матн («💬 Изоҳлар») ҳам каналга бир марта матн бўлиб тушади: «arc:t:<бўлим>:<id>». Овозли хабарнинг файли юқоридаги йўлда кетади.
+export async function texts(uid: string): Promise<{ key: string; text: string }[]> {
+  const D: Doc = { vehicles: {}, drivers: {}, properties: {} }, X: Doc[] = [];
+  for (let off = 0; ; off += 1000) {
+    const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "properties", "pending", "gnotes"]).range(off, off + 999);
+    for (const r of data || []) { if (D[r.coll]) D[r.coll][r.id] = r.data; else X.push(r); }
+    if (!data || data.length < 1000) break;
+  }
+  const L: { key: string; ts: number; text: string }[] = [];
+  for (const r of X) {
+    const x = r.data || {};
+    if (x.void) continue;
+    if (r.coll === "pending" && x.kind === "expense" && x.src === "text" && +x.amount > 0) L.push({ key: `arc:t:pending:${r.id}`, ts: +x.ts || 0, text: [`🧾 Харажат · ${placeOf(D, "v:" + x.vehicle) || "машина"} · ${dmy(x.date)}`, `${x.type || "Бошқа"}: ${num(x.amount)} сўм`, x.note ? `📝 ${String(x.note).slice(0, 3500)}` : ""].filter(Boolean).join("\n") });
+    if (r.coll === "gnotes" && !x.t && String(x.text || "").trim()) L.push({ key: `arc:t:gnotes:${r.id}`, ts: +x.ts || 0, text: [`💬 Изоҳ · ${placeOf(D, x.link) || "мавзу"} · ${dmy(x.date)}${x.by ? " · " + x.by : ""}`, ...(x.re ? [`↩️ ${x.re}`] : []), String(x.text).slice(0, 3500)].join("\n") });
+  }
+  const done = new Set<string>();
+  for (let i = 0; i < L.length; i += 200) { const { data } = await admin.from("rp_config").select("key").in("key", L.slice(i, i + 200).map((x) => x.key)); for (const r of data || []) done.add(r.key); }
+  return L.filter((x) => !done.has(x.key)).sort((a, b) => a.ts - b.ts);
+}
+const dmy = (d: string) => /^\d{4}-\d\d-\d\d/.test(String(d || "")) ? `${String(d).slice(8, 10)}.${String(d).slice(5, 7)}.${String(d).slice(0, 4)}` : "";
+const num = (n: number) => Math.round(+n || 0).toLocaleString("ru-RU").replace(/\s/g, " ");
 export async function run() {
   const c = JSON.parse((await cfg("arch_chan")) || "{}"), chat = Number(c.id) || 0;
   const g = JSON.parse((await cfg("grp")) || "{}"), uid = String(g.uid || "");
@@ -113,7 +135,15 @@ export async function run() {
       if (res) { await admin.from("rp_config").upsert({ key: it.key, value: JSON.stringify(res) }); if (res.same) same++; else sent++; } else failed++;
     } catch (e) { failed++; console.error("arc", errText(e).slice(0, 200)); }
   }
-  return { sent, same, failed, left: Math.max(0, list.length - sent - same) };
+  // матнлар: файллардан кейин, шу айланишда қолган жойга
+  const T = await texts(uid);
+  let notes = 0;
+  for (const t of T.slice(0, Math.max(0, PER_RUN - sent - same - failed) + 4)) {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text: t.text, disable_notification: true }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.ok) { await admin.from("rp_config").upsert({ key: t.key, value: JSON.stringify({ mid: j.result.message_id, at: new Date().toISOString(), t: 1 }) }); notes++; } else { failed++; if (j.error_code === 429) break; }
+  }
+  return { sent, same, notes, failed, left: Math.max(0, list.length - sent - same), textsLeft: Math.max(0, T.length - notes) };
 }
 Deno.serve(async (req) => {
   if (req.method === "GET") return new Response("rp-archive");

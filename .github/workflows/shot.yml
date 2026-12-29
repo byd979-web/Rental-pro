@@ -90,6 +90,12 @@ jobs:
         if: contains(github.ref_name, 'gaps')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js gaps; REACTOFF=1 W=$w TH=light,dark node tests/shot.js gaps; done
+      - name: 'Гуруҳ боти кўриниши (29.12): карточка ва мавзуга чиқадиган хабарлар'
+        if: contains(github.ref_name, 'tgview')
+        run: node tests/tgpreview.mjs
+      - name: 'Иловада ҳайдовчи рақами ёнида Telegram (29.12)'
+        if: contains(github.ref_name, 'tgview')
+        run: for w in 360 412; do FAKEPH=1 W=$w TH=light,dark node tests/shot.js vehicles:a drivers#d1; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
