@@ -167,10 +167,20 @@ function parseFine(raw: string) {
   // 30% чегирмали нархнинг ўзи ўқилса, тўлиқ сумма = нарх / 0,7
   const third = uz && !half && !uzHalf && new Set(am).size === 1 && /(?<!\d)30 ?%/.test(t);
   // sure: ўзбекча саҳифада чегирма белгиси ёки иккала сумма ўқилган, яъни тўлиқ сумма аниқ
-  return { plate, uz, sure: half || third || pair, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": ") };
+  return { plate, uz, sure: half || third || pair, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": "), sysAt: "", dec: false };
 }
 // Қарорда сумма «440.000 ( to'rt yuz qirq ming so'm )» ва «Pul miqdori 440,000» бўлиб ёзилади. Энг кўп учраган сумма олинади (OCR битта нусхада адашиши мумкин).
 // Сана: «2026-yil 26-dekabr» (ҳодиса куни), бўлмаса тепадаги «26.12.2026». Туғилган сана (19xx) олинмайди.
+// v332 (эга 29.12): «(hodisa tizimga kelib tushgan vaqti: 2026-12-16 02:23:53)» — чегирма шу пайтдан 15/30 сутка. Тошкент вақти.
+// Қарор санасидан 30 кун олдин ёки 1 кундан кейин бўлса (OCR хатоси), олинмайди.
+function sysAtOf(t: string, date: string): string {
+  const m = String(t || "").replace(/\s+/g, " ").match(/kelib\s*tushgan\s*vaqti\s*[:;.]?\s*(20\d{2})[-.](\d{2})[-.](\d{2})\s*[T ]?\s*(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?/i);
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31 || +m[4] > 23 || +m[5] > 59) return "";
+  const v = `${m[1]}-${m[2]}-${m[3]}T${m[4].padStart(2, "0")}:${m[5]}:${m[6] || "00"}+05:00`, ms = Date.parse(v);
+  if (isNaN(ms)) return "";
+  if (date) { const d = Date.parse(date + "T00:00:00+05:00"); if (!isNaN(d) && (ms < d - 30 * 864e5 || ms > d + 2 * 864e5)) return ""; }
+  return v;
+}
 function decisionFine(t: string, plate: string) {
   const cand: number[] = [];
   for (const x of t.matchAll(/(?<![\d.,])(\d{1,3}(?:[ .,]\d{3})+)(?![\d])(?=\s*\()/g)) cand.push(+x[1].replace(/[ .,]/g, ""));
@@ -188,7 +198,7 @@ function decisionFine(t: string, plate: string) {
   const ref = (t.match(/\b[A-Z]{2}\d{11,12}\b/) || t.match(/\b\d{14}\b/) || [""])[0];
   const art = (t.match(/(\d{2,3})\W{0,3}\s*moddas\w*\s*(\d)-qism/i) || []) as string[];
   const paid = /to.?langan/i.test(t) && !/to.?lanmagan/i.test(t);
-  return { plate, uz: false, sure: true, amount: best[0], shown: 0, date, paid, ref, place: art[1] ? `MJtK ${art[1]}-модда ${art[2]}-қисм` : "" };
+  return { plate, uz: false, sure: true, amount: best[0], shown: 0, date, paid, ref, place: art[1] ? `MJtK ${art[1]}-модда ${art[2]}-қисм` : "", sysAt: sysAtOf(t, date), dec: true };
 }
 
 // Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
@@ -570,17 +580,21 @@ async function userDocs(uid: string, colls: string[]) {
   const all = (docs || []) as { coll: string; id: string; data: Doc }[];
   return (c: string) => all.filter((r) => r.coll === c && !r.data?.void).map((r) => ({ ...r.data, id: r.id }));
 }
-// Штраф чегирмаси (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, 31-кундан 100%. Кун қарор санасидан, қарор куни = 1-кун.
-function fineCalc(date: string, amount: number, on: string) {
-  const base = Math.round(+amount || 0), r = Math.round((Date.parse(on) - Date.parse(date || on)) / 864e5), day = (r > 0 ? r : 0) + 1;
-  const pct = day <= 15 ? 50 : day <= 30 ? 70 : 100, end = pct === 50 ? 15 : pct === 70 ? 30 : 0;
-  const last = end && !isNaN(Date.parse(date)) ? new Date(Date.parse(date) + (end - 1) * 864e5).toISOString().slice(0, 10) : "";
-  return { base, day, pct, pay: Math.round(base * pct / 100), last, left: end ? end - day + 1 : 0 };
+// Штраф чегирмаси (иловадаги fineNow билан бир хил): қарор санасидан кейин 15 кун ичида 50%, 30 кун ичида 70%, кейин 100% (v332, эга 29.12: жарима иловасидагидек, 16.12 → 31.12).
+function fineCalc(date: string, amount: number, on: string, sysAt = "") {
+  const D = 864e5, base = Math.round(+amount || 0), r = Math.round((Date.parse(on) - Date.parse(date || on)) / D), day = r > 0 ? r : 0;
+  const d0 = Date.parse((date || on) + "T00:00:00+05:00"), s = sysAt ? Date.parse(sysAt) : NaN, an = !isNaN(s) ? s : isNaN(d0) ? NaN : d0 + D - 1000;
+  const tk = (ms: number) => new Date(ms + 5 * 36e5).toISOString().slice(0, 10), now = !isNaN(s) && on === tk(Date.now()) ? Date.now() : Date.parse(on + "T00:00:00+05:00");
+  if (isNaN(an)) return { base, day, pct: 50, pay: Math.round(base / 2), last: "", left: 0, endAt: 0 };
+  const e50 = an + 15 * D, e70 = an + 30 * D, pct = now < e50 ? 50 : now < e70 ? 70 : 100, endAt = pct === 50 ? e50 : pct === 70 ? e70 : 0, last = endAt ? tk(endAt) : "";
+  return { base, day, pct, pay: Math.round(base * pct / 100), last, left: endAt ? Math.round((Date.parse(last) - Date.parse(on)) / D) + 1 : 0, endAt };
 }
-function fineLine(date: string, amount: number, on: string) {
-  const c = fineCalc(date, amount, on);
-  if (c.pct === 50) return `💡 Ҳозир 50% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)} гача, ${c.left} кун қолди)`;
-  if (c.pct === 70) return `💡 50% чегирма муддати ўтган. Ҳозир 70% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)} гача, ${c.left} кун қолди)`;
+const sysTxt = (v: string) => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}` : ""; };
+function fineLine(date: string, amount: number, on: string, sysAt = "") {
+  const c = fineCalc(date, amount, on, sysAt);
+  const hm = sysAt && c.endAt ? " " + new Date(c.endAt + 5 * 36e5).toISOString().slice(11, 16) : ""; // v332: келиб тушган вақт маълум бўлса соати ҳам
+  if (c.pct === 50) return `💡 Ҳозир 50% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)}${hm} гача, ${c.left} кун қолди)`;
+  if (c.pct === 70) return `💡 50% чегирма муддати ўтган. Ҳозир 70% тўланса: <b>${money(c.pay)} сўм</b> (${dmy(c.last)}${hm} гача, ${c.left} кун қолди)`;
   return `⚠️ Чегирма муддати ўтган, тўлиқ сумма тўланади: <b>${money(c.base)} сўм</b>`;
 }
 // Вилоят кодисиз ўқилган рақам («A332QC») → автолар рўйхатидаги тўлиқ рақам; фақат битта машина мос келса
@@ -625,7 +639,7 @@ function rentersOn(rentals: Doc[], vehicle: string, date: string): Doc[] {
 // (сумма аниқ бўлганда) ботда чиқади, акс ҳолда суммани одам иловада ёзади.
 const FP_ASK = "\n\n<b>Жаримани ким тўлади?</b>";
 function finePaidKb(f: Doc, T: string) {
-  const id = String(f.id), c = fineCalc(f.date, f.amount, T);
+  const id = String(f.id), c = fineCalc(f.date, f.amount, T, f.sysAt || "");
   if (f.payer || f.needsCheck || !f.driverName || id.length > 55) return null;
   return { inline_keyboard: [[{ text: "👤 Ҳайдовчи тўлади", callback_data: "fp:d:" + id }], ...(c.pct === 50 ? [[{ text: `💳 Мен тўладим · ${money(c.pay)} сўм`, callback_data: "fp:o:" + id }]] : [])] };
 }
@@ -653,7 +667,7 @@ async function finePayer(cq: Doc) {
     if (!f || f.void) return ans("Жарима иловада топилмади", true);
     if (f.payer) return ans(f.payer === "owner" ? "Аввал белгиланган: «Мен тўладим». Ўзгартириш иловада, «Хато» тугмаси билан." : "Аввал белгиланган: «Ҳайдовчи тўлади». Ўзгартириш иловада, «Хато» тугмаси билан.", true);
     if (f.needsCheck || !f.driverName) return ans("Аввал иловада, «Жарималар»да ҳайдовчини танланг.", true);
-    const d = f.paid && f.paidDate ? f.paidDate : T, c = fineCalc(f.date, f.amount, d), mine = all.filter((x) => x.coll === "ops" && x.data.kind === "out" && !x.data.void && x.id.startsWith("finex_" + id + "_"));
+    const d = f.paid && f.paidDate ? f.paidDate : T, c = fineCalc(f.date, f.amount, d, f.sysAt || ""), mine = all.filter((x) => x.coll === "ops" && x.data.kind === "out" && !x.data.void && x.id.startsWith("finex_" + id + "_"));
     let payOp = "";
     if (act === "o") {
       if (c.pct !== 50) return ans("Қанча тўланганини иловада, «Жарималар»да ёзинг.", true);
@@ -697,7 +711,18 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
     const st = was ? "✅ <b>Бу жарима иловада аввалдан тўланган деб турибди.</b>" : "✅ <b>Тўланган деб ўқилди, иловада жарима ёпилди.</b>\nТўланган куни расмда йўқ, бугунги сана қўйилди.";
     return say(head + "\n\n" + st + (dup.driverName && !dup.needsCheck ? `\nҲайдовчи: <b>${esc(dup.driverName)}</b>` : "") + (dup.payer ? (dup.payer === "owner" ? "\nКим тўлаган: биз" : "\nКим тўлаган: ҳайдовчи") : kb ? FP_ASK : "\nКим тўлаганини иловада, «Жарималар»да белгиланг."), kb);
   }
-  if (dup) return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
+  if (dup) {
+    // v332 (эга 29.12: «Ha yo yo'q deb so'rash shart emas. Faqat to'g'ri o'qib kiritish kerak»): қарор PDF'и келса, тўланмаган жариманинг санаси (қарор санаси)
+    // ва тизимга келиб тушган вақти PDF бўйича ўзи тузатилади, сўралмайди. Тўланганига тегилмайди (пул ҳисоби ўзгармасин).
+    const fixDate = f.dec && date && dup.date !== date && !dup.paid, fixSys = !!f.sysAt && dup.sysAt !== f.sysAt && !dup.paid;
+    if (fixDate || fixSys) {
+      const { id: did, ...dd } = dup, note = `${dmy(T)}: PDF бўйича ${fixDate ? "сана " + dmy(dup.date) + " → " + dmy(date) : ""}${fixDate && fixSys ? ", " : ""}${fixSys ? "келиб тушган вақт " + sysTxt(f.sysAt) : ""} (бот)`;
+      const { error } = await admin.from("rp_docs").update({ data: { ...dd, ...(fixDate ? { date, dateWas: dup.date } : {}), ...(fixSys ? { sysAt: f.sysAt } : {}), fixNote: [dd.fixNote, note].filter(Boolean).join("; ") } }).eq("user_id", uid).eq("coll", "fines").eq("id", did);
+      if (error) { console.error("fine fix", error); return say(head + "\n\n⚠️ Бу штраф аввал ёзилган, лекин санасини янгилаб бўлмади. PDF'ни яна бир марта юборинг."); }
+      return say(head + `\n\n✅ <b>Бу штраф аввал ёзилган.</b> PDF бўйича янгиланди: ${fixDate ? "сана " + dmy(dup.date) + " → <b>" + dmy(date) + "</b>" : ""}${fixDate && fixSys ? ", " : ""}${fixSys ? "тизимга келиб тушган вақти <b>" + sysTxt(f.sysAt) + "</b>" : ""}.\n\n` + fineLine(date, f.amount, T, f.sysAt));
+    }
+    return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
+  }
   const rs = rentersOn(live("rentals"), v.id, date);
   const names = [...new Set(rs.map((r) => String(r.tenant || "").trim()).filter(Boolean))];
   const driverName = names.length === 1 ? names[0] : "";
@@ -705,11 +730,11 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
   // рақамда 2 та белги фарқ қилса, машина тахмин: эгаси тасдиқлайди
   const needsCheck = !driverName || (near?.miss || 0) > 1;
   const id = "f_" + (f.ref || crypto.randomUUID().slice(0, 8));
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), ...(f.paid ? { paidSeen: T } : {}), created: T, ref: f.ref, src: "bot" } });
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), ...(f.paid ? { paidSeen: T } : {}), created: T, ref: f.ref, ...(f.sysAt ? { sysAt: f.sysAt } : {}), src: "bot" } });
   const paidKb = f.paid ? finePaidKb({ id, date, amount: f.amount, driverName, needsCheck }, T) : null;
   const nearMsg = near ? `\n🔎 Расмда рақам «${esc(near.read)}» деб ўқилди, рўйхатингиздаги энг ўхшаш машина олинди.${near.miss > 1 ? " Иловада Авто → Штрафлар бўлимида тасдиқланг." : ""}` : "";
   const who = driverName ? `Ҳайдовчи: <b>${esc(driverName)}</b>` : `Ҳайдовчи: ⚠️ <b>аниқ эмас</b> (${names.length > 1 ? "шу санада " + names.length + " та ижара бор: " + names.map(esc).join(", ") : "шу санада ижара йўқ"}).\nИловада Авто → Штрафлар бўлимида «⚠️ Текшириш керак» белгиси бор, ҳайдовчини ўзингиз танланг.`;
-  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}${nearMsg}\n${who}${f.paid ? (paidKb ? FP_ASK : "") : "\n\n" + fineLine(date, f.amount, T)}`, paidKb);
+  return say(head + `\n\n✅ <b>Иловага ёзилди</b> (Авто → Штрафлар)\nАвто: ${esc(v.name)} ${esc(v.plate)}${nearMsg}\n${who}${f.paid ? (paidKb ? FP_ASK : "") : "\n\n" + fineLine(date, f.amount, T, f.sysAt)}`, paidKb);
 }
 const vidFor = (plate: string) => "v_" + normPlate(plate).toLowerCase();
 // Техпаспорт олд томонидан олинган майдонлар

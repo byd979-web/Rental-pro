@@ -763,7 +763,12 @@ function targetsFor(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
 }
 // v303: биз тўлаб берган жарима бўйича ҳайдовчининг қолган қарзи (илова ва rp-hook2 билан бир хил)
 // Эга танлади (23.12): тўланмаган жарима қарзда ҳозир тўланадиган чегирмали сумма билан туради (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, кейин 100%
-const finePay = (f: Doc, T: string) => { const r = Math.round((Date.parse(T) - Date.parse(f.date || T)) / 864e5), day = (r > 0 ? r : 0) + 1; return Math.round(Math.round(+f.amount || 0) * (day <= 15 ? 50 : day <= 30 ? 70 : 100) / 100); };
+// v332 (эга 29.12): иловадаги fineNow билан бир хил: sysAt (PDF'даги «тизимга келиб тушган вақти») + 15/30 сутка, бўлмаса қарор санаси + 15/30 кун
+const finePay = (f: Doc, T: string) => {
+  const D = 864e5, base = Math.round(+f.amount || 0), d0 = Date.parse((f.date || T) + "T00:00:00+05:00"), s = f.sysAt ? Date.parse(f.sysAt) : NaN, an = !isNaN(s) ? s : isNaN(d0) ? NaN : d0 + D - 1000;
+  const now = !isNaN(s) && T === new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) ? Date.now() : Date.parse(T + "T00:00:00+05:00");
+  return Math.round(base * (isNaN(an) || now < an + 15 * D ? 50 : now < an + 30 * D ? 70 : 100) / 100);
+};
 const fineOwe = (f: Doc, ops: Doc[]) => !f.paid || f.payer !== "owner" ? 0 : Math.max(0, (+f.paidAmount || 0) - ops.filter((o) => !o.void && o.fine === f.id && o.kind === "in" && o.type !== "Депозит").reduce((a, o) => a + (+o.amount || 0), 0));
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
 // Ҳайдовчининг умумий ҳисоби: ҳамма ижараси + тўланмаган жарималар − тўловлари. rp-hook2 даги «💰 Баланс» билан айнан бир хил (тест солиштиради).
@@ -945,7 +950,15 @@ async function handleReceipt(m: any) {
   const head = `💸 <b>Янги тўлов чеки</b>${P.provider ? " · " + P.provider : ""}\n👤 ${who}\n${bal.debt > 0 ? `Қарзи: ${sm(bal.debt)}` : `Кейинги тўлов: ${row.next ? niceDate(row.next) : "—"}`}\n\n`;
   const no = [{ text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }];
   const kb = ready && (inApp || near) ? addKb(rec.id) : { inline_keyboard: ready ? [[{ text: "✅ Қабул қилинди", callback_data: `rc:ok:${rec.id}` }, ...no], ...(bal.fo > 0 ? [[{ text: `🚓 Жарима пули (қарзи ${money(bal.fo)})`, callback_data: `rc:fine:${rec.id}` }]] : [])] : [no, [{ text: "📱 Иловада қўлда киритиш", web_app: { url: APP_URL } }]] };
-  const sent = await toOwner(head + L.join("\n") + "\n\nПулнинг картангизга тушганини текширинг:", kb);
+  const cap = head + L.join("\n") + "\n\nПулнинг картангизга тушганини текширинг:";
+  // 29.12 (A6): тасдиқловчилар бўлса, тугмали чек уларга; эгага тугмасиз нусха (ҳолати иловадаги 🔔 да кўринади)
+  const appr = await receiptApprovers();
+  // deno-lint-ignore no-explicit-any
+  let sent: any = { ok: false };
+  if (appr) {
+    for (const to of appr) { const x = await toOwner(cap, kb, to); if (x?.ok && !sent.ok) sent = x; }
+    if (!appr.includes(owner)) await toOwner(head + L.join("\n") + "\n\n👀 Чекни Муҳаммадали тасдиқлайди.", undefined, owner);
+  } else sent = await toOwner(cap, kb);
   if (!sent.ok) return say(`${FIRM}га юбориб бўлмади. Кейинроқ қайта уриниб кўринг.`);
   // 3) юборганга жавоб: хато бўлса сабаби, кам бўлса яна қанча кераклиги
   const T: string[] = [];
@@ -977,8 +990,8 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   if (isAptRc(r)) return decideApt(q, act, r, uid);
   if (String(r.contract_id).startsWith("payout:")) return decidePayout(q, act, r, uid);
   if (r.status !== "pending") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
-  // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади ёки рад этади
-  if ((await allowedRow(from))?.role !== "owner") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чекни фақат эгаси қабул қилади" });
+  // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади; 29.12 (A6): «receipt_approvers» бўлса — фақат ўшалар (Муҳаммадали, Manzul)
+  if (!(await canDecideDriverReceipt(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: (await receiptApprovers()) ? "Чекни фақат Муҳаммадали тасдиқлайди" : "Чекни фақат эгаси қабул қилади", show_alert: true });
   if (!["ok", "add", "was", "no", "fine"].includes(act)) return tg("answerCallbackQuery", { callback_query_id: q.id });
   if (act !== "no" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
   const today = tashkentToday();
@@ -997,7 +1010,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шу суммадаги тўлов иловада аввал ёзилган. Икки марта ёзилмаслиги учун танланг.", show_alert: true });
     }
   }
-  const upd = await admin.from("rp_receipts").update({ status: act === "no" ? "rejected" : "approved", decided_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
+  const upd = await admin.from("rp_receipts").update({ status: act === "no" ? "rejected" : "approved", decided_at: new Date().toISOString(), decided_by: from }).eq("id", id).eq("status", "pending").select("id");
   if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   const mark = act === "no" ? "❌ РАД ЭТИЛДИ" : act === "was" ? "✅ АВВАЛ ЁЗИЛГАН, ТАКРОР ЁЗИЛМАДИ" : "✅ ҚАБУЛ ҚИЛИНДИ";
   const edit = (extra: string) => tg("editMessageCaption", { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: ((q.message.caption || "").replace(/\n\nПулнинг.*$/s, "") + `\n\n${mark}${extra}`).slice(0, 1020), reply_markup: { inline_keyboard: [] } });
@@ -1025,7 +1038,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     if (rest > 0) rows.push({ user_id: uid, coll: "ops", id: `rc_${r.id}`, data: { ...opData, amount: rest } });
     const { error: opErr } = await admin.from("rp_docs").upsert(rows);
     if (opErr) { // ёзилмаган тўлов «қабул қилинди» бўлиб қолмасин: чек яна кутилаётганга қайтади, тугмалар жойида
-      await admin.from("rp_receipts").update({ status: "pending", decided_at: null }).eq("id", id).eq("status", "approved");
+      await admin.from("rp_receipts").update({ status: "pending", decided_at: null, decided_by: null }).eq("id", id).eq("status", "approved");
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "⚠️ Сақланмади. Бироздан кейин «Қабул» тугмасини яна босинг.", show_alert: true });
     }
     const u1 = await loadUser(uid);
@@ -1078,6 +1091,19 @@ async function role(tgId: string): Promise<string | null> {
 async function canApprove(tgId: string): Promise<boolean> {
   const r = await allowedRow(tgId);
   return r?.role === "owner" || r?.can_approve === true;
+}
+// 29.12 (Master update A6, эга «Кичик йўл»): ҳайдовчи чекини фақат rp_config «receipt_approvers» даги ходимлар
+// (Муҳаммадали ва унинг Manzul аккаунти) тасдиқлайди. Калит йўқ ёки бўш бўлса — аввалги тартиб (фақат эга).
+async function receiptApprovers(): Promise<string[] | null> {
+  const { data } = await admin.from("rp_config").select("value").eq("key", "receipt_approvers").maybeSingle();
+  const ids = String(data?.value || "").split(/[,\s]+/).filter((x) => /^\d+$/.test(x));
+  const out: string[] = [];
+  for (const id of ids) if (!out.includes(id) && (await allowedRow(id))?.role) out.push(id);
+  return out.length ? out : null;
+}
+async function canDecideDriverReceipt(tgId: string): Promise<boolean> {
+  const L = await receiptApprovers();
+  return L ? L.includes(tgId) : (await allowedRow(tgId))?.role === "owner";
 }
 // 🕓 Ким ўзгартирди (27.12, 4-босқич): ходимларга охирги ўзгаришлар. Фақат ўқийди (rp_audit), ҳеч нарса ёзмайди.
 async function audMsg(uid: string, f: string, p: number) {

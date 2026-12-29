@@ -112,11 +112,11 @@ s = await send('D', hamkor());
 const got = /Қарзингиз: ([\d\s]+) сўм/.exec(toDrv(s))?.[1].trim().replace(/\s/g, ' ');
 ok(bal && bal === got && bal === '810 000', `қарз «Баланс» билан бир хил: ${bal} = ${got}`);
 ok(/жарима: 110 000/.test(toDrv(s)) && /Яна тўлашингиз керак: 510 000/.test(toDrv(s)), 'жарима чегирмаси билан (50%: 110 000) алоҳида кўрсатилди, яна 510 000');
-for (const [n, w] of [[14, 110000], [15, 154000], [29, 154000], [30, 220000]]) { // 15-, 16-, 30-, 31-кун: иловадаги fineNow билан бир хил
+for (const [n, w] of [[15, 110000], [16, 154000], [30, 154000], [31, 220000]]) { // v332: қарордан 15 кун кейин ҳам 50%, 16-кундан 70%, 31-кундан 100% (иловадаги fineNow билан бир хил)
   reset(); doc('fines', 'f1', { vehicle: 'v1', driver: 'd1', date: iso(n), amount: 220000 });
   const { driverDebt, loadUser, targetsFor } = globalThis.__p, u = await loadUser(T.rp_docs[0].user_id), d = driverDebt(u, iso(0), ['901112233'], targetsFor(u, iso(0), null).find((x) => x.id === 'r1'));
   const t = (await post({ message: { message_id: mid++, from: { id: +DRV }, chat: { id: +DRV, type: 'private' }, text: '💰 Баланс' } }, hook2)).map((x) => x.text || '').join('\n');
-  ok(d.fine === w && d.debt === 500000 + w && t.replace(/\s/g, '').includes('Қарзингиз:' + (500000 + w) + 'сўм'), `жарима ${n + 1}-куни: ${w}, иккала ботда бир хил`);
+  ok(d.fine === w && d.debt === 500000 + w && t.replace(/\s/g, '').includes('Қарзингиз:' + (500000 + w) + 'сўм'), `жарима қарордан ${n} кун кейин: ${w}, иккала ботда бир хил`);
 }
 
 // v303: жаримани ким тўлади. Ҳайдовчи ўзи тўласа қарз йўқ, биз тўласак тўланган сумма қарз; қайтарган пули ижарага кирмайди
@@ -195,6 +195,39 @@ ok(/Яна тўлашингиз керак: \$ 100 \(1 200 000 сўм\)/.test(to
 s = await press('rc:ok:' + last().id);
 { const o = ops().at(-1).data; ok(o.amount === 1200000 && o.usd === 100 && o.usdRate === 12000 && o.contract === 'c1', 'тасдиқда сўм, курс ва $ ёзувда қолади ' + JSON.stringify([o.amount, o.usd, o.usdRate])); }
 ok(s.some((x) => /= \$ 100 \(курс 12.000\)/.test(x.caption || '') && /Қолган қарз: \$ 100/.test(x.caption)), 'эгага: $ 100, курс, қолган қарз $ 100');
+
+// ---- 7) A6 (29.12): ҳайдовчи чекини фақат Муҳаммадали ва Manzul тасдиқлайди
+{
+  const M1 = '2001', M2 = '2002', BEK = '4000';
+  const pressAs = (who, data) => post({ callback_query: { id: 'q', from: { id: +who }, data, message: { chat: { id: +who }, message_id: 7, caption: 'x' } } });
+  const toId = (s, id) => s.find((x) => (x.m === 'sendPhoto' || x.m === 'sendDocument') && String(x.chat_id) === id) || {};
+  const setup = () => { reset(); T.rp_allowed.push({ tg_id: M1, role: 'user', shared: true, can_approve: true }, { tg_id: M2, role: 'user', shared: true, can_approve: true }, { tg_id: BEK, role: 'user', shared: true, can_approve: true }); };
+  setup(); T.rp_config.push({ key: 'receipt_approvers', value: M1 + ',' + M2 });
+  s = await send('A6a', hamkor({ sum: '100 000' }));
+  ok(btns(toId(s, M1)).some((x) => x.startsWith('rc:ok')) && btns(toId(s, M2)).some((x) => x.startsWith('rc:ok')), 'A6: тугмали чек Муҳаммадали ва Manzul аккаунтларига борди');
+  ok(!!toOwn(s).caption && !btns(toOwn(s)).some((x) => x.startsWith('rc:')) && /Муҳаммадали тасдиқлайди/.test(toOwn(s).caption), 'A6: эгага тугмасиз нусха, «Муҳаммадали тасдиқлайди»');
+  ok(!btns(toId(s, BEK)).length, 'A6: Бекзодга тугмали чек бормади');
+  const id = last().id;
+  s = await press('rc:ok:' + id);
+  ok(last().status === 'pending' && ops().length === 0 && s.some((x) => x.m === 'answerCallbackQuery' && /Муҳаммадали тасдиқлайди/.test(x.text || '')), 'A6: эга «Қабул»ни босса, ўтмайди, пул ёзилмайди');
+  s = await pressAs(BEK, 'rc:ok:' + id);
+  ok(last().status === 'pending' && ops().length === 0, 'A6: Бекзод «Қабул»ни босса, ўтмайди');
+  s = await pressAs(M2, 'rc:ok:' + id);
+  ok(last().status === 'approved' && last().decided_by === M2 && ops().length === 1 && ops()[0].data.amount === 100000, 'A6: Manzul аккаунти қабул қилди, ким қабул қилгани ёзилди, пул бир марта ёзилди');
+  s = await pressAs(M1, 'rc:ok:' + id);
+  ok(ops().length === 1 && s.some((x) => x.m === 'answerCallbackQuery' && /Аллақачон/.test(x.text || '')), 'A6: иккинчи аккаунт яна босса, иккинчи марта ёзилмайди');
+  s = await send('A6b', hamkor({ sum: '50 000', id: 'aaaa1111-2222-3333-4444-5555\n66667777' }));
+  s = await pressAs(M1, 'rc:no:' + last().id);
+  ok(last().status === 'rejected' && last().decided_by === M1, 'A6: Муҳаммадали рад этди, ким рад этгани ёзилди');
+  // калит йўқ: аввалги тартиб (фақат эга)
+  setup(); s = await send('A6c', hamkor({ sum: '100 000' }));
+  ok(btns(toOwn(s)).some((x) => x.startsWith('rc:ok')) && !toId(s, M1).caption, 'A6: калит бўлмаса аввалгидек: тугмали чек фақат эгада');
+  s = await pressAs(M1, 'rc:ok:' + last().id); ok(last().status === 'pending', 'A6: калит бўлмаса Муҳаммадали ҳам қабул қила олмайди (аввалги қоида)');
+  s = await press('rc:ok:' + last().id); ok(last().status === 'approved' && last().decided_by === OWNER, 'A6: калит бўлмаса эга қабул қилади, ким қабул қилгани ёзилади');
+  // рўйхатда бўлмаган ID калитда бўлса ҳисобга олинмайди
+  setup(); T.rp_config.push({ key: 'receipt_approvers', value: '9999' }); s = await send('A6d', hamkor({ sum: '100 000' }));
+  ok(btns(toOwn(s)).some((x) => x.startsWith('rc:ok')), 'A6: калитдаги ID ходимлар рўйхатида бўлмаса, аввалги тартиб қолади');
+}
 
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
