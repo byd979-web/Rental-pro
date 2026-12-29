@@ -1,5 +1,7 @@
 # LOCK
-holder: бўш
+holder: ChatGPT
+branch: chatgpt/vehicle-edit-visible
+task: 4-иш, таҳрирлаш шаклини очиш, нархларга тегмаслик
 updated: 2026-12-29 ChatGPT
 checkpoint: chatgpt/a8-checkpoint 0b9777c20c875730d151400021b59f4e9e2da072 docs/HANDOFF.md ва docs/TASKS.md. Код эмас, иш журнали.
 Эга: нарх, ҳисоблар ва ҳисоботлар қандай бўлса шундай қолсин, фақат текширилади. PR #95 ТЎХТАТИЛГАН, ундан код олманг, қўшманг. rp-carremind ўчиқ.
