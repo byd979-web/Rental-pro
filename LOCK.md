@@ -4,7 +4,7 @@ branch: claude/6-ish-jarima (chatgpt/fines-v342 устида)
 task: ChatGPT'нинг #108–#114 қораламаларини кўриб чиқиш, сўнг бирма-бир давом эттириш: 6, 5, 2, 7, 3
 updated: 2026-12-30 00:04 Тошкент (Claude)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
-checkpoint: ChatGPT ишлари жойида: #108 922c08e → #109 d91e92f → #110 f687877 → #111 bbdcc5d → #112 dfa3b27 → #113 83172bd → #114 0e219db. Жонлида v342 (ad7485a). Булар ҳали жонлида эмас.
+checkpoint: claude/6-ish-jarima 38868d3 (6-иш тайёр, тўлиқ CI 52593332933 кетяпти). ChatGPT ишлари жойида: #108 922c08e → #109 d91e92f → #110 f687877 → #111 bbdcc5d → #112 dfa3b27 → #113 83172bd → #114 0e219db. Жонлида v342 (ad7485a). Булар ҳали жонлида эмас.
 
 ## Аввалги топшириш маълумоти (тарих)
 ## ChatGPT шундай давом этади
