@@ -1,5 +1,7 @@
 # TESTS — синовлар
 
+A6 · receipt.mjs, payout.mjs (SQL бор ва йўқ), staffbot.mjs, receipt-roles.cjs. Сохта Telegram, иккита бир вақтдаги callback, қайта босиш, ҳуқуқ бекор қилиниши, кўриш ва рад этиш. tests/payout-sql.sh алоҳида вақтинчалик a6 базасида tests/receipt-roles.sql ва олтита параллел сўровни текширади. Бу скриптни жонли базада ишлатманг.
+
 ## Қандай ишга туширилади
 
 - Node 20+ (CI'да 20). Экран синовлари учун: `npm i --no-save playwright@1.49.1 && npx playwright install chromium`.

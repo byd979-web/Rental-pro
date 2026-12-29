@@ -28,3 +28,19 @@ echo 'ok захира ва тиклаш бир хил'
 "${P[@]}" -f supabase/sql/2026-12-23-investor-payout.rollback.sql
 [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL қайтариш маълумотни ўзгартирди'; exit 1; }
 echo 'ok қайтариш файли ёзувларга тегмайди'
+
+# A6 in an independent database inside the disposable cluster.
+"${P[@]}" -c "create database a6"
+P+=(-d a6)
+sed "s/create role anon; create role authenticated; create role service_role bypassrls;//" tests/fixtures/payout-schema.sql | "${P[@]}"
+"${P[@]}" -f supabase/sql/2026-12-23-investor-payout.sql
+"${P[@]}" -c "set rp.verified_primary='2000'; set rp.verified_secondary='3000'" -f supabase/sql/2026-12-29-receipt-roles.sql
+"${P[@]}" -f tests/receipt-roles.sql
+"${P[@]}" -c "insert into rp_receipts(id,user_id,contract_id,status,amount,paid_date,txn) values('00000000-0000-0000-0000-0000000000cc','11111111-1111-1111-1111-111111111111','payout:i1','pending',78000,'2026-12-01','RACE-0002')"
+for n in 2000 3000 2000 3000 2000 3000; do
+  "${P[@]}" -At -c "set role service_role; set request.headers='{\"x-rp-tg\":\"$n\"}'; select rp_payout_commit('00000000-0000-0000-0000-0000000000cc','$n','i1')->>'code'" &
+done > "$DIR/race"; wait
+[ "$(grep -c '^written$' "$DIR/race")" = 1 ] && [ "$(grep -c '^already$' "$DIR/race")" = 5 ] || { echo "FAIL пойга: $(sort "$DIR/race" | uniq -c)"; exit 1; }
+[ "$("${P[@]}" -At -c "select count(*) from rp_docs where coll='payouts' and data->>'receipt'='00000000-0000-0000-0000-0000000000cc'")" = 1 ] || { echo 'FAIL пойга: ёзувлар сони'; exit 1; }
+"${P[@]}" -f supabase/sql/2026-12-29-receipt-roles.rollback.sql
+echo 'A6 SQL OK'

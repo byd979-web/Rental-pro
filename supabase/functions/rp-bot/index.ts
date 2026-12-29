@@ -945,7 +945,12 @@ async function handleReceipt(m: any) {
   const head = `💸 <b>Янги тўлов чеки</b>${P.provider ? " · " + P.provider : ""}\n👤 ${who}\n${bal.debt > 0 ? `Қарзи: ${sm(bal.debt)}` : `Кейинги тўлов: ${row.next ? niceDate(row.next) : "—"}`}\n\n`;
   const no = [{ text: "❌ Рад этиш", callback_data: `rc:no:${rec.id}` }];
   const kb = ready && (inApp || near) ? addKb(rec.id) : { inline_keyboard: ready ? [[{ text: "✅ Қабул қилинди", callback_data: `rc:ok:${rec.id}` }, ...no], ...(bal.fo > 0 ? [[{ text: `🚓 Жарима пули (қарзи ${money(bal.fo)})`, callback_data: `rc:fine:${rec.id}` }]] : [])] : [no, [{ text: "📱 Иловада қўлда киритиш", web_app: { url: APP_URL } }]] };
-  const sent = await toOwner(head + L.join("\n") + "\n\nПулнинг картангизга тушганини текширинг:", kb);
+  const team = await receiptTeam(uid);
+  const caption = head + L.join("\n");
+  const recipients = team ?? [owner];
+  const deliveries = await Promise.allSettled(recipients.map(to => toOwner(caption + "\n\nПулнинг картангизга тушганини текширинг:", kb, to)));
+  const sent = { ok: deliveries.some(x => x.status === "fulfilled" && x.value?.ok) };
+  if (team) await toOwner(caption + (sent.ok ? "\nМуҳаммадали тасдиғини кутмоқда" : "\n⚠️ Тасдиқловчига етказилмади")).catch(() => {});
   if (!sent.ok) return say(`${FIRM}га юбориб бўлмади. Кейинроқ қайта уриниб кўринг.`);
   // 3) юборганга жавоб: хато бўлса сабаби, кам бўлса яна қанча кераклиги
   const T: string[] = [];
@@ -967,18 +972,41 @@ async function handleReceipt(m: any) {
   return done;
 }
 // deno-lint-ignore no-explicit-any
+async function receiptTeam(uid: string): Promise<string[] | null> {
+  // Only a missing rollout flag preserves the pre-A6 workflow. Never cache authorizations.
+  const flag = await admin.from("rp_config").select("value").eq("key", "receipt_roles_v1").maybeSingle();
+  if (flag.error) return [];
+  if (!flag.data) return null;
+  if (flag.data.value !== "1") return [];
+  const { data, error } = await admin.from("rp_allowed").select("tg_id,shared,role,person").eq("person", "muhammadali");
+  if (error || data?.length !== 2) return [];
+  const ids: string[] = [];
+  for (const row of data) {
+    const id = String(row.tg_id);
+    if (!/^\d+$/.test(id) || row.shared !== true || row.role !== "user" || row.person !== "muhammadali" ||
+        ids.includes(id) || await userIdByTg(id) !== uid) return [];
+    ids.push(id);
+  }
+  return ids;
+}
+async function receiptPermission(uid: string, from: string) {
+  const team = await receiptTeam(uid);
+  return team === null ? await canApprove(from) : team.includes(from);
+}
+// deno-lint-ignore no-explicit-any
 async function decideReceipt(q: Record<string, any>, data: string) {
   const [, act, id] = data.split(":");
   const from = String(q.from.id);
   const { data: r } = await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle();
   if (!r) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек топилмади" });
   const uid = await userIdByTg(from);
-  if (uid !== r.user_id || !(await canApprove(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Фақат тасдиқлаш ҳуқуқи борлар" });
+  const team = uid && uid === r.user_id ? await receiptTeam(uid) : [];
+  if (!uid || uid !== r.user_id || !(team === null ? await canApprove(from) : team.includes(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Фақат тасдиқлаш ҳуқуқи борлар" });
   if (isAptRc(r)) return decideApt(q, act, r, uid);
   if (String(r.contract_id).startsWith("payout:")) return decidePayout(q, act, r, uid);
   if (r.status !== "pending") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
-  // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади ёки рад этади
-  if ((await allowedRow(from))?.role !== "owner") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чекни фақат эгаси қабул қилади" });
+  // Legacy driver receipts were restricted to the owner.
+  if (team === null && (await allowedRow(from))?.role !== "owner") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чекни фақат эгаси қабул қилади" });
   if (!["ok", "add", "was", "no", "fine"].includes(act)) return tg("answerCallbackQuery", { callback_query_id: q.id });
   if (act !== "no" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
   const today = tashkentToday();
@@ -997,7 +1025,9 @@ async function decideReceipt(q: Record<string, any>, data: string) {
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шу суммадаги тўлов иловада аввал ёзилган. Икки марта ёзилмаслиги учун танланг.", show_alert: true });
     }
   }
+  if (team && !tg0 && act !== "no") return tg("answerCallbackQuery", {callback_query_id:q.id,text:"Шартнома топилмади"});
   const upd = await admin.from("rp_receipts").update({ status: act === "no" ? "rejected" : "approved", decided_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
+  if (upd.error) return tg("answerCallbackQuery", {callback_query_id:q.id,text:"Чек сақланмади. Қайта текширинг."});
   if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   const mark = act === "no" ? "❌ РАД ЭТИЛДИ" : act === "was" ? "✅ АВВАЛ ЁЗИЛГАН, ТАКРОР ЁЗИЛМАДИ" : "✅ ҚАБУЛ ҚИЛИНДИ";
   const edit = (extra: string) => tg("editMessageCaption", { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: ((q.message.caption || "").replace(/\n\nПулнинг.*$/s, "") + `\n\n${mark}${extra}`).slice(0, 1020), reply_markup: { inline_keyboard: [] } });
@@ -1700,6 +1730,8 @@ async function handleOwnerReceipt(m: any) {
   const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
   const uid = await userIdByTg(from);
   if (!uid) return say("Аввал иловани очинг.");
+  const team = await receiptTeam(uid);
+  if (team && !team.length && !DOC_CAP.test(String(m.caption || ""))) return say("Тасдиқловчилар текширилмади.");
   // изоҳида ҳужжат номи бўлса — чек эмас, ҳужжат
   if (DOC_CAP.test(String(m.caption || ""))) return await handleDocFile(m);
   let fid = "", uniq = "", mime = "image/jpeg", fname = "check.jpg", size = 0;
@@ -1774,13 +1806,25 @@ async function handleOwnerReceipt(m: any) {
   const up = await admin.storage.from("rp-files").upload(`${uid}/receipts/${id}.${ext}`, bytes, { contentType: mime, upsert: true });
   if (up?.error) console.error("receipt file", up.error);
   // Автоматик ёзиш: эга ёққан, инвестор аниқ, чек такрор эмас ВА банк ташқаридан тасдиқлаган бўлса. Базадаги функция ҳам шуни қайта текширади.
-  if (verified && M.inv && !same && (await cfg("payout_auto")) === "1") {
+  if (!team && verified && M.inv && !same && (await cfg("payout_auto")) === "1") {
     const c = await commitPayout(id, from, M.inv.id, false, true);
     if (c.ok) return say(await payoutDone(uid, row, M.inv.id, true));
   }
-  if (apt) return await aptReceipt(row, u, from, chat, P.conf === "high" && !ocr.clash && !same && !vague);
+  const targets = team ? team.map(Number) : [chat];
+  if (apt) {
+    if (!team) return await aptReceipt(row, u, from, chat, P.conf === "high" && !ocr.clash && !same && !vague);
+    const delivered = await Promise.allSettled(targets.map(to => aptReceipt(row, u, from, to, false)));
+    if (!delivered.some(d => d.status === "fulfilled" && d.value?.ok)) return say("⚠️ Чек сақланди, тасдиқловчига етказилмади.");
+    if (!targets.includes(chat)) return say("Чек Муҳаммадали тасдиғини кутмоқда.");
+    return;
+  }
   const FH = fineHits(u, row);
-  const card = await tg("sendMessage", { chat_id: chat, text: payoutCard(row, M.inv, FH.length ? fineAsk(u, FH) : isCarDoc(row) ? CAR_ASK : [M.why, jarWhy(row)].filter(Boolean).join("\n"), u), parse_mode: "HTML", reply_markup: R.state !== "bad" && FH.length ? await fineKb(id, u, FH) : isCarDoc(row) ? carKb(id) : R.state === "bad" ? { inline_keyboard: [[{ text: "❌ Бекор", callback_data: `rc:no:${id}` }]] } : M.inv ? okKb(id, M.inv.name, L.length > 1) : await pickKb(id, L) });
+  const sendCard = async (to: number) => tg("sendMessage", { chat_id: to, text: payoutCard(row, M.inv, FH.length ? fineAsk(u, FH) : isCarDoc(row) ? CAR_ASK : [M.why, jarWhy(row)].filter(Boolean).join("\n"), u), parse_mode: "HTML", reply_markup: R.state !== "bad" && FH.length ? await fineKb(id, u, FH) : isCarDoc(row) ? carKb(id) : R.state === "bad" ? { inline_keyboard: [[{ text: "❌ Бекор", callback_data: `rc:no:${id}` }]] } : M.inv ? okKb(id, M.inv.name, L.length > 1) : await pickKb(id, L) });
+  const delivery = await Promise.allSettled(targets.map(sendCard));
+  const own = delivery[targets.indexOf(chat)];
+  const card = own?.status === "fulfilled" ? own.value : null;
+  if (team && !delivery.some(d => d.status === "fulfilled" && d.value?.ok)) return say("⚠️ Чек сақланди, тасдиқловчига етказилмади.");
+  if (!targets.includes(chat)) return say("Чек Муҳаммадали тасдиғини кутмоқда.");
   if (card?.result?.message_id) await admin.from("rp_receipts").update({ flags: { ...row.flags, cardMid: card.result.message_id } }).eq("id", id).eq("status", "pending");
   return card;
 }
@@ -1795,7 +1839,7 @@ async function commitPlain(id: string, actor: string, invId: string, force: bool
   const must = <T>(x: { data: T; error: { message?: string } | null }) => { if (x.error) throw new Error(x.error.message || "база хатоси"); return x.data; };
   const r = must(await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle()) as Doc | null, pid = "po_" + id;
   if (!r) return no("no_receipt");
-  if (!(await canApprove(actor)) || (await userIdByTg(actor)) !== r.user_id) return no("forbidden");
+  if (!(await receiptPermission(r.user_id, actor)) || (await userIdByTg(actor)) !== r.user_id) return no("forbidden");
   if (r.status === "approved") return { ok: true, code: "already", payout: pid };
   if (r.status !== "pending" && r.status !== "error") return no("rejected");
   const f = r.flags || {}, amount = Number(r.amount), k = String(r.txn || "");
@@ -1990,7 +2034,7 @@ async function payoutSaid(m: any): Promise<boolean> {
   const r = data?.[0] as Doc | undefined;
   if (!r || !String(r.contract_id).startsWith("payout:") || r.status === "rejected") return false;
   const say = (text: string) => tg("sendMessage", { chat_id: m.chat.id, text, parse_mode: "HTML", reply_to_message_id: m.message_id });
-  if (!(await canApprove(from)) || (await userIdByTg(from)) !== r.user_id) return false;
+  if (!(await receiptPermission(r.user_id, from)) || (await userIdByTg(from)) !== r.user_id) return false;
   const up = await admin.from("rp_receipts").update({ flags: { ...r.flags, note: said } }).eq("id", r.id).select("id");
   let bad = !!up.error || !up.data?.length;
   if (!bad && r.status === "approved") {
@@ -2078,6 +2122,8 @@ async function onMessage(m: any) {
       if (lk?.length || !rl) return await handleReceipt(m);
       // v19: рухсат берилган ходим (can_approve) юборган чек ҳам худди бош админникидек ёзилади (бош ҳисобга)
       if (rl === "owner" || await canApprove(from)) return await handleOwnerReceipt(m);
+      const workspace = await userIdByTg(from);
+      if (workspace && (await receiptTeam(workspace))?.includes(from)) return await handleOwnerReceipt(m);
       if (rl && (m.document || DOC_CAP.test(String(m.caption || ""))) && await canApprove(from)) return await handleDocFile(m);
       if (rl) return await testReceipt(m);
     } catch (e) {

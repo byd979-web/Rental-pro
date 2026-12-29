@@ -106,7 +106,8 @@ ok(c.earned===400000&&c.exp===200000&&c.paid===200000&&c.kept===200000,'инве
 ok(invPaid(c,today,today)===150000&&invPaid(c,'2026-12-21','2026-12-21')===50000&&invPaid(c,'2026-12-01',today)===200000,'бугун, кеча ва шу ой берилган');
 D.payouts.e={investor:'i',date:today,amount:300000};ok(invKpis(I,invCalc(I)).includes('Ортиқча берилган</small><b class="r">'+num(100000)+'<'),'ортиқча берилган 100 000 кўринади');
 INVR=[{id:'x1',contract_id:'payout:i',status:'pending',amount:5,flags:{}},{id:'x2',contract_id:'payout:',status:'error',amount:6,flags:{}},{id:'x3',contract_id:'payout:i',status:'rejected',amount:7,flags:{}}];INVRS='ok';
-INVT='error';let h=invArchive();ok(h.includes('Қайта уриниш')&&h.includes('data-invsel="x2"')&&!h.includes('data-rcpt="x1"'),'сақланмаган чек: қайта уриниш ва инвестор танлаш');
+INVAUTO={receipt_approver:false};INVT='error';let h=invArchive();ok(!h.includes('data-invok=')&&!h.includes('data-invno=')&&h.includes('Муҳаммадали тасдиғини кутмоқда'),'A6: чек тасдиқловчи бўлмаган ходимда «Ёзиш» ва «Рад этиш» тугмалари йўқ');
+INVAUTO={receipt_approver:true};h=invArchive();ok(h.includes('Қайта уриниш')&&h.includes('data-invsel="x2"')&&!h.includes('data-rcpt="x1"'),'сақланмаган чек: қайта уриниш ва инвестор танлаш');
 INVT='pending';h=invArchive();ok(h.includes('data-invok="x1"')&&h.includes('Inv'),'кутилаётган чек: инвестор исми ва ёзиш тугмаси');
 
 // 10. Назорат маркази
