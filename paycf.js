@@ -25,18 +25,92 @@
   function summary() {
     if (typeof today === 'undefined' || typeof list !== 'function' || typeof rentDays !== 'function' || typeof rdebt !== 'function') return null;
     const O = list('ops'), R = list('rentals'), V = list('vehicles');
-    let s = 0, vd = 0;
-    for (const o of O) { s += +o.amount || 0; if (o.void) vd++; }
-    const key = today + '|' + O.length + '|' + s + '|' + vd + '|' + JSON.stringify(R).length + '|' + V.length;
+    // A reassignment or correction can keep the same sum and record count.
+    const key = JSON.stringify([today, O.map(o=>[o.rental,o.kind,o.type,o.amount,o.date,o.void]),R,V.map(v=>v.id)]);
     if (key === memoKey && memo) return memo;
     try {
-      memo = RPPay.daySummary({ today, vehicles: V, rentals: R, ops: O, rentDays, rdebt });
+      memo = rpBuild(() => RPPay.daySummary({ today, vehicles: V, rentals: R, ops: O, rentDays, rdebt }));
     } catch (e) {
       memo = null;
     }
     memoKey = key;
     return memo;
   }
+
+  // A3: use the same accounting as A2. Only the winner of the server claim displays it.
+  let doneDay = '', requesting = false, party = null, expiry = 0, retryAt = 0;
+  function clearParty() {
+    clearTimeout(expiry);
+    if (party) party.remove();
+    party = null;
+  }
+  function eligible(s) {
+    return on && s?.allPaid && s.required > 0 && s.today === rpTashkentDate() &&
+      !document.hidden && navigator.onLine && document.documentElement.matches('html.authed:not(.locked):not(.offline)') &&
+      window.RPDB?.paymentsReady && !document.activeElement?.closest('form');
+  }
+  function celebrate(s) {
+    const box = party = document.createElement('aside');
+    box.className = 'rp-party';
+    box.setAttribute('role','status');
+    box.innerHTML = '<div class="rp-win"><span>🏆</span><strong>Барча машиналар бугунги тўловни амалга оширди!</strong><div></div><b></b></div>';
+    box.querySelector('.rp-win div').textContent = s.paid + ' та машина · Бугунги тушум';
+    box.querySelector('b').textContent = num(s.income) + ' сўм';
+    if (!weak()) {
+      for (let i=0; i<96; i++) {
+        const paper = document.createElement('i');
+        paper.style.cssText = 'left:'+Math.random()*100+'%;background:'+COLORS[i%COLORS.length];
+        box.append(paper);
+        const drift = Math.random()*150-75;
+        paper.animate?.([
+          {transform:'translateY(-16px) rotate(0deg)'},
+          {transform:'translate('+drift+'px,105vh) rotate(880deg)'}
+        ],{duration:2600+Math.random()*1400,delay:Math.random()*1200});
+      }
+    }
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Ёпиш';
+    close.onclick = clearParty;
+    box.querySelector('.rp-win').append(close);
+    box.addEventListener('click', e => { e.stopPropagation(); clearParty(); });
+    document.body.append(box);
+    expiry = setTimeout(clearParty,6500);
+  }
+  async function checkDay(s) {
+    if (party && (!eligible(s) || doneDay !== s.today || party.dataset.total !== String(s.income) ||
+      party.dataset.count !== String(s.paid))) clearParty();
+    if (!eligible(s) || doneDay === s.today || requesting || Date.now()<retryAt) return;
+    requesting = true;
+    try {
+      const {data,error} = await RPDB.sb.rpc('rp_claim_fleet_day',{p_day:s.today});
+      if (error || typeof data !== 'boolean') throw new Error('claim');
+      doneDay = s.today;
+      if (!data) return;
+      const now = summary();
+      if (!eligible(now) || now.today !== doneDay) return;
+      celebrate(now);
+      party.dataset.total = String(now.income);
+      party.dataset.count = String(now.paid);
+    } catch {
+      retryAt = Date.now()+30000;
+    } finally { requesting = false; }
+  }
+  css.textContent += `
+    .rp-party{position:fixed;inset:0;z-index:9998;pointer-events:auto;overflow:hidden;display:grid;place-items:center;background:#032b323d;overscroll-behavior:contain;overflow-y:auto}
+    .rp-party button{margin-top:16px;border:1px solid #ffffff59;border-radius:22px;background:#ffffff14;color:white;padding:10px 30px;min-height:44px;font:inherit}
+    .rp-party i{pointer-events:none;position:absolute;top:-12px;width:7px;height:13px;border-radius:2px}
+    .rp-party .rp-win{position:relative;z-index:1;width:min(86%,365px);border:1px solid #ffffff52;border-radius:28px;
+      background:radial-gradient(ellipse at 50% 0,#107762,#073038 80%);box-shadow:0 20px 60px #001c2870;
+      text-align:center;color:white;padding:22px 18px 26px;line-height:1.25}
+    .rp-win span{font-size:46px;line-height:1.3}
+    .rp-win strong{display:block;font-size:21px;text-wrap:balance;margin:10px auto 18px}
+    .rp-win div{font-size:14px;color:#d1ede3;border-top:1px solid #ffffff36;padding-top:16px}
+    .rp-win b{display:block;margin-top:5px;color:#93ffd2;font-size:clamp(20px,6.5vw,28px);overflow-wrap:anywhere}
+    @media(prefers-reduced-motion:no-preference){.rp-win{animation:rp-win-in .42s ease-out}}
+    @keyframes rp-win-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
+    html.locked .rp-party,html:not(.authed) .rp-party{display:none}
+  `;
 
   // ---- зарралар
   const live = new Map(); // canvas -> {ctx,w,h,P,vis}
@@ -149,6 +223,7 @@
     busy = true;
     try {
       const S = summary();
+      checkDay(S);
       const want = new Set();
       for (const [h, vid] of hosts()) {
         const ok = on && !!(S && S.cars[vid] && S.cars[vid].state === 'paid');
@@ -176,6 +251,10 @@
     });
     mo.observe(app, { childList: true, subtree: true });
     window.addEventListener('resize', () => { for (const [cv, st] of live) size(cv, st); });
+    new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)clearParty();else soon()});
+    window.addEventListener('online',()=>{retryAt=0;soon()});
+    document.addEventListener('focusout',soon);
     setInterval(soon, 60000); // 00:00 (Тошкент) да кун алмашса ҳам қайта ҳисобланади
     refresh();
   }

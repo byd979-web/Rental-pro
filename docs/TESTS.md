@@ -43,3 +43,7 @@ A5 · node tests/receipt-state.cjs — сунъий база, Chromium. Кути
 | Молиявий ҳисоблар ўзгармаганлиги | `calcsame.js`, `calc6.js`, `formulas.mjs`, `sverka.mjs` | — |
 
 Қоида: хатони тузатишдан олдин уни кўрсатувчи синов ёзилади ва сақланади. Синов ўчирилмайди.
+
+## A3 · PR 73
+- node tests/paycf.cjs (Playwright, A3_SHOTS мавжуд папкага 360/412 PNG сақлайди).
+- node tests/fleet-day.mjs (@electric-sql/pglite 0.6.4, сунъий ходимлар). RPC сервер жавоби браузерда тақлид қилинади. Икки қурилмада, синов серверида бирга текширилсин.
