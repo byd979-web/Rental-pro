@@ -77,6 +77,6 @@ document.addEventListener('click',async e=>{
  e.preventDefault();
  const r=await shoot(t.hasAttribute('data-vscan')?[{t:'Техпаспортни рамкага сиғдиринг',r:1.58}]:stepsFor('',t.hasAttribute('data-scan')).slice(0,1).map(s=>t.hasAttribute('data-scan')?s:{t:'Суратга олинг',r:0}));
  if(r&&r.err){t._cam=1;t.click();setTimeout(()=>{t._cam=0},500);return}
- if(!r||!r.length)return;
+ if(!r||!r.length){t.dispatchEvent(new Event('cancel',{bubbles:true}));return} // бекор: саҳифа яна чизилаверсин
  const dt=new DataTransfer();dt.items.add(r[0]);t.files=dt.files;t.dispatchEvent(new Event('change',{bubbles:true}));
 },true);
