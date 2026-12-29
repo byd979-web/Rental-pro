@@ -640,7 +640,7 @@ html[data-pg="vehicles"] #bell{display:none!important}
 .k1sph{display:grid;place-items:center;font-size:64px;background:var(--card2);border-radius:16px}
 .k1sf{align-self:center;margin-top:-16px;position:relative;z-index:2;background:#C8262D;color:#fff;font-weight:700;font-size:13.5px;border-radius:99px;padding:6px 14px;box-shadow:0 6px 16px #E5484D55;text-align:center}
 .k1sd{display:block;text-align:center;color:var(--mut);font-size:13.5px;margin-top:4px}
-.k1dots{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}.k1dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.k1dots i.on{background:#16A34A;width:18px;border-radius:9px}
+.k1dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 10px}.k1dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.k1dots i.on{background:#16A34A;width:18px;border-radius:9px}
 .k1tiles{display:flex;gap:8px;overflow-x:auto;margin:0 -12px 10px;padding:4px 12px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
 .k1tiles::-webkit-scrollbar{display:none}
 .k1tl{flex:0 0 104px;min-height:96px;border-radius:18px!important;border:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px!important;color:#fff!important;font:inherit;text-align:center;scroll-snap-align:start;box-shadow:0 6px 16px #0000001f;cursor:pointer}
@@ -4112,7 +4112,7 @@ document.addEventListener('contextmenu',e=>{const im=e.target.closest&&e.target.
 document.addEventListener('keydown',e=>{const o=document.querySelector('.zoomov');if(o&&e.key==='Escape')o.remove()});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest&&e.target.closest('[data-drow]');if(!r||e.target!==r)return;e.preventDefault();drowGo(r)});
 // v270: «Машиналар» бўлими тепаси: катта машина расмлари ёнга суриладиган (энг фаол машина биринчи, кейин рўйхат тартибида), остида рангли плиткалар (улар ҳам ёнга сурилади)
-function carSwipe(F,R0){if(!F.length)return'';const L=F.slice(0,15);
+function carSwipe(F,R0){if(!F.length)return'';const L=F;
  const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&assignedNow(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id),d=c?rdebt(c):0;
   const photo=cd&&dPicI(cd),item=!classic&&c?.daily?dayItem(c):null;
   const avatar=cd?`<button type="button" class="rp-avatar" data-dopen="${esc(cd.id)}" aria-label="Ҳайдовчи профили · ${esc(cd.name)}">${photo?`<img class="k1sav" src="${esc(photo.src)}" alt="">`:`<span class="k1sav">${esc(dIni(cd))}</span>`}</button>`:c?.tenant?`<span class="k1sav rp-unlinked" title="Ҳайдовчи профили боғланмаган">${esc(dIni({name:c.tenant}))}</span>`:  '';
@@ -4145,6 +4145,23 @@ function carTiles(n){
  return `<div class="k1tiles">${n?t('t-gr','🔑','Ижарага бериш','data-goform="vehicles:rentals"'):''}${t('t-gn','📅','Машиналар календари','data-p="gantt"')}${t('t-bl','🛰','GPS янгилаш','data-gps="1"')}${t('t-te','🗺','Харита','data-gpsmap="1"')}${t('t-am','📄','PDF ҳисобот','data-pdf="1"')}${t('t-pu','📊','7 кунлик пробег','data-gpsweek="1"')}${t('t-gy','🔑','GoGPS логини','data-gpscred="1"')}<label class="k1tl t-or"><span>📥</span><b>Пробег Excel'дан</b><input type="file" accept=".xlsx,.xls,.csv" data-mileage hidden></label>${t('t-re','➕','Янги машина','data-openf="vehicles"')}</div>`}
 // v270: машина карточкасида яшил «ИЖАРАДА» белгиси босилса ҳайдовчи карточкаси очилади
 document.addEventListener('click',e=>{const st=e.target.closest&&e.target.closest('.cv-hero .cv-st.on');if(!st)return;const b=st.closest('.cv-hero').querySelector('[data-dopen]');if(b)b.click()});
+let edgeSwipe=null;
+document.addEventListener('touchstart',e=>{
+ const w=e.target.closest?.('.k1sw.fleet'),t=e.touches[0];
+ edgeSwipe=null;
+ if(!w||e.touches.length!==1||w.children.length<2)return;
+ const side=w.scrollLeft<=1?-1:w.scrollLeft+w.clientWidth>=w.scrollWidth-1?1:0;
+ if(side)edgeSwipe={side,w,x:t.clientX,y:t.clientY};
+},{passive:true});
+document.addEventListener('touchcancel',()=>{edgeSwipe=null});
+document.addEventListener('touchend',e=>{
+ const a=edgeSwipe,t=e.changedTouches[0];edgeSwipe=null;
+ if(!a||!t||!a.w.isConnected||e.touches.length)return;
+ const dx=(a.x-t.clientX)*a.side;
+ if(dx<50||dx<Math.abs(a.y-t.clientY)*1.5)return;
+ a.w.scrollTo({left:a.side>0?0:a.w.scrollWidth,behavior:'instant'});
+},{passive:true});
+
 document.addEventListener('scroll',e=>{const w=e.target;if(!w||!w.matches||!w.matches('[data-k1sw]'))return;const n=w.children.length,i=Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(n-1)),d=w.nextElementSibling;if(d&&d.classList.contains('k1dots'))[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))},true);
 // Машиналар тартиби: ижарадагилар, кейин 30 кунлик тушум, кейин рақам. CARF — рўйхатда ҳозир турганлари (фильтр ва қидирув билан)
 let CARF=null;
