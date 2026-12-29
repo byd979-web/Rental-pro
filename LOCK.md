@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш
-branch: chatgpt/ci-review-v342
-task: 11 ва 12. #108–113 CI ўтди. #114 фақат MD журнал.
-updated: 2026-12-29 23:18 Тошкент (ChatGPT)
+holder: ChatGPT
+branch: chatgpt/save-position-qa-v342
+task: 2 ва 3. Сақлашдан кейинги жой ва тезлик синови
+updated: 2026-12-29 23:21 Тошкент (ChatGPT)
 checkpoint: 0e219db2bec83ff5419d00a5f9f067964fd2941f Draft PR #114. docs/TESTS.md ва docs/HANDOFF.md ни шу тармоқдан ўқинг.
 last: main ad7485a → #108 → #109 → #110 → #111 → #112 → #113. Барчаси синовда. #95 қўшилмайди.
 next: #114 CI, 2-иш сақлашдан кейинги жой, 3-иш тезлик, Android Telegram, FSM, Excel, тиклаш. 8, 10, 13 қарор кутмоқда. Молия ва жонли тизимга тегилмасин.
