@@ -68,11 +68,12 @@ const root=path.resolve(__dirname,'..');
    ready=true;base='';page='vehicles';edit=null;vsel='';OPEN.caradd=false;render();
  });
  const doc=(c,i)=>p.evaluate(([c,i])=>JSON.parse(JSON.stringify(D[c][i])),[c,i]);
- const show=v=>p.evaluate(v=>{page='vehicles';edit=null;vsel=v;render()},v);
+ const show=v=>p.evaluate(v=>{page='vehicles';edit=null;SECT={v:'all',d:'all'};vsel=v;render()},v);
  const F=p.locator('form[data-k="vehicles"]'),field=n=>F.locator('[name="'+n+'"]'),flt=()=>p.evaluate(()=>document.getElementById('flt')?.textContent||'');
  const openCost=async v=>{await show(v);await p.locator('.sec-bar [data-sect=buy]').first().tap();const d=p.locator('[data-keep=cost]').first();if(!await d.evaluate(x=>x.open))await d.locator('summary').first().tap();await d.locator('[data-edit="vehicles:'+v+'"]').first().tap();assert(await F.evaluate(f=>f.checkVisibility()),'form visible '+v)};
  const v0=await doc('vehicles','c0'),r0=await doc('rentals','r0'),o0=await doc('ops','o1');
  await openCost('c0');
+ assert.equal(await p.evaluate(()=>edit.id),'c0');
  await p.waitForFunction(()=>document.activeElement?.name==='buyPrice');
  {const box=await field('buyPrice').boundingBox();assert(box.y>=0&&box.y<844,'price field on screen')}
  const diff=await p.evaluate(()=>[...document.querySelector('form[data-k="vehicles"]').elements].filter(e=>e.name&&e.type!=='file'&&e.value!==String(D.vehicles.c0[e.name]??'')).map(e=>e.name+'='+e.value));
@@ -85,6 +86,9 @@ const root=path.resolve(__dirname,'..');
  assert.deepEqual([await doc('rentals','r0'),await doc('ops','o1')],[r0,o0],'rent and money untouched');
  assert.equal(await p.evaluate(()=>vsel+T.calls),'c01');assert.match(await flt(),/Сақланди/);
  assert.equal(await p.evaluate(()=>{vsel='';render();return document.querySelector('details[data-keep=caradd]').open}),false,'add block closed again');
+ // «Сотиб олиш» блокидаги «Таҳрирлаш» ҳам нарх майдонида очилади
+ await show('c0');await p.locator('.sec-bar [data-sect=buy]').first().tap();{const d=p.locator('details[data-keep=buy]').first();if(!await d.evaluate(x=>x.open))await d.locator('summary').first().tap();await d.locator('[data-edit="vehicles:c0"]').first().tap()}
+ await p.waitForFunction(()=>document.activeElement?.name==='buyPrice');await F.locator('[data-cancel]').tap();
  // нархи йўқ машина: интернет узилса ёзилгани қолади, қайта босилса бир марта сақланади
  await openCost('c1');await field('buyPrice').fill('90000000');await field('buyUsd').fill('7000');
  await p.evaluate(()=>{T.calls=0;T.fail=true});await F.locator('button.p').tap();await p.waitForFunction(()=>/Сақланмади/.test(document.getElementById('flt')?.textContent||''));
