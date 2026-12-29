@@ -15,7 +15,7 @@ function botCalc(){
 (async()=>{
  const browser=await chromium.launch(),errors=[];
  try{
- const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block',deviceScaleFactor:SHOTS?2:1});
+ const p=await browser.newPage({hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block',deviceScaleFactor:SHOTS?2:1});
  p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
   if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({path:f})});
@@ -38,6 +38,53 @@ function botCalc(){
  });
  const N=t=>t.replace(/[\u00a0\u202f]/g,' '),txt=async s=>N(await p.locator(s).first().innerText()),go=(pg,x={})=>p.evaluate(([pg,x])=>{window._subBusy=false;MONP=x.m||'';vsel=x.v||'';page=pg;render();scrollTo(0,0)},[pg,x]);
  const LM=await p.evaluate(()=>LM);
+ // Mobile navigation must leave the underlying records and daily rates untouched.
+ const records=()=>p.evaluate(()=>JSON.stringify([D.rentals,D.ops,D.payouts,D.contracts,D.investors,D.settings]));
+ const baseline=await records();
+ const touch=async loc=>{
+   await loc.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   if(await loc.evaluate(e=>e.tagName==='SUMMARY'))await loc.tap({position:{x:9,y:10}});else await loc.tap();
+ };
+ const snapshots=[];
+ for(const legacy of [false,true]){
+   await p.evaluate(old=>{RPR.off=old},legacy);
+   await go('hs_cash');
+   await touch(p.locator('.kpp [data-p=hs_month]').first());
+   assert.equal(await p.evaluate(()=>page),'hs_month');
+   assert.equal(await p.locator('[data-rpr="month"]').count(),legacy?0:1);
+   const arrows=p.locator('.kp-mn button');
+   await touch(arrows.first());
+   assert.equal(await p.evaluate(()=>MONP),LM);
+   const rows=p.locator('.kpp details');
+   const count=await rows.count();
+   assert(count>=5,'investor and car breakdowns present');
+   const expanded=[];
+   for(let i=0;i<count;i++){
+     const row=rows.nth(i),summary=row.locator('summary');
+     await touch(summary);
+     assert(await row.evaluate(e=>e.open),'open row '+i);
+     expanded.push(N(await row.innerText()));
+     await touch(summary);
+     assert(!await row.evaluate(e=>e.open),'close row '+i);
+   }
+   snapshots.push(expanded);
+   await touch(arrows.first());
+   assert.equal(await p.evaluate(()=>MONP),await p.evaluate(()=>monShift(ym,-2)));
+   await touch(arrows.last());
+   assert.equal(await p.evaluate(()=>MONP),LM);
+   await touch(arrows.last());
+   assert(await arrows.last().isDisabled());
+   await touch(p.locator('.kpp [data-p=hs_cash]').first());
+   assert.equal(await p.evaluate(()=>page),'hs_cash');
+   await go("hs_month",{m:LM});
+   await touch(p.locator('.kpp summary .plate[title="01 A 103 AA"]').first());
+   assert.deepEqual(await p.evaluate(()=>[page,vsel]),["vehicles","c2"]);
+   await p.evaluate(()=>{vsel=""});
+   assert((await records())===baseline,'navigation changed records');
+ }
+ assert.deepEqual(snapshots[0],snapshots[1]);
+ await p.evaluate(()=>{RPR.off=false});
+ ok(true,'Сенсор: ойлар, '+snapshots[0].length+' та тафсилот, орқага қайтиш, ёзувлар ўзгармади');
  // 1. Ҳисоб
  const x=await p.evaluate(()=>monCalc(LM));
  ok(x.inc===14800000&&x.out===5350000&&x.pay===6500000&&x.left===2950000&&x.own===205000000,'тушди 14,8 − харажат 5,35 − инвесторга 6,5 = қолди 2,95 млн; депозит кирмади, инвестор тўлагани алоҳида');
