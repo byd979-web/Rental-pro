@@ -67,7 +67,7 @@ const root=path.resolve(__dirname,'..');
  assert.equal(await p.evaluate(()=>Object.values(D.vehicles).filter(v=>v.year==='2021').length),1);
  // Ҳайдовчи карточкасидан очилган шакл ўша карточкага қайтади
  await p.evaluate(()=>{LF.car='all';page='drivers';vsel='';dsel='d0';render()});
- const b=p.locator('#app [data-edit^="drivers:"]').first();if(await b.count()){await b.evaluate(e=>e.click());await p.locator('form[data-k=drivers] [data-cancel]').evaluate(e=>e.click());assert.deepEqual(await p.evaluate(()=>[page,dsel]),['drivers','d0'])}
+ const ed=p.locator('#app [data-edit^="drivers:"]').first();assert(await ed.count());{await ed.evaluate(e=>e.click());await p.locator('form[data-k=drivers] [data-cancel]').evaluate(e=>e.click());assert.deepEqual(await p.evaluate(()=>[page,dsel]),['drivers','d0'])}
  assert.deepEqual(errors,[]);console.log('OK return, refresh and cancel');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

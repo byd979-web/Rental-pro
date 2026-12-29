@@ -4797,7 +4797,7 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=(edit.k==='properties'&&UTILS.some(u=>u[2]===el.name)?accOf(edit.id,el.name):D[edit.k][edit.id][el.name])??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name);if(edit.k==='drivers'&&el.required&&el.name!=='name'&&!String(D.drivers[edit.id][el.name]??'').trim())el.required=false}edit.filled=true}
  for(const[kk,x]of Object.entries(keep)){const j=kk.lastIndexOf('#'),k=kk.slice(0,j),g=document.querySelectorAll(`#app form[data-k="${k}"]`)[+kk.slice(j+1)-1];if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v,derived]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v;if(n==='buyPrice'&&derived)el.dataset.derived=derived}}
  document.querySelectorAll('#app form[data-k="rentals"]').forEach(rbusyUpd);
- restoreFleet(restoreVehicle||oldFleet);restoreVehicle=null;
+ try{restoreFleet(restoreVehicle||oldFleet)}catch(e){console.error(e)}restoreVehicle=null;
  if(rpStrip){const strip=document.querySelector('#app .bh-ws');if(strip)strip.scrollLeft=rpStrip}
  purchasePanel();
  try{calPost()}catch(e){console.error(e)}
