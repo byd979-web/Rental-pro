@@ -12,12 +12,19 @@ const FILES = { [U]: [{ name: 'a1', id: 1, metadata: { size: 5 } }, { name: 'a2'
   [U + '/receipts']: [{ name: 'r1.jpg', id: 3, metadata: { size: 4 } }], [U + '/exports']: [{ name: '1-x.pdf', id: 4, metadata: { size: 9 } }] };
 const SIZES = { [U + '/a1']: 5, [U + '/a2']: 7, [U + '/receipts/r1.jpg']: 4 };
 const DOCS = [{ coll: 'documents', id: 'a1', data: { kind: 'Техпаспорт', link: 'v:v1', date: '2026-12-10', passport: 'AA0000000' } }, { coll: 'vehicles', id: 'v1', data: { name: 'Hongqi', plate: '01 Y 358 ED' } }];
-let removed = 0, telegramSize = (n) => n; const posts = [], names = [];
-const tbl = (t) => { const f = []; const b = { select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, like(k, v) { f.push([k, v, 'like']); return b; }, range() { return Promise.resolve({ data: t === 'rp_docs' ? DOCS : [] }); },
+let failRead = false, failMarker = false, removed = 0, telegramSize = (n) => n; const posts = [], names = [];
+const tbl = (t) => { const f = [], orders = []; const b = { select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, like(k, v) { f.push([k, v, 'like']); return b; }, order(k) { orders.push(k); return b; }, range(from, to) { 
+    if (failRead && t === 'rp_docs' && from >= 1000) return Promise.resolve({ data: null, error: new Error('synthetic second-page error') });
+    const cols = f.find(x => x[0] === 'coll' && x[2] === 'in')?.[1] || [];
+    const rows = t === 'rp_docs' ? DOCS.filter(r => !cols.length || cols.includes(r.coll)) : [];
+    // Without a stable order, simulate a changed physical row order on the next page.
+    if (orders.join(',') === 'coll,id') rows.sort((a,b) => a.coll.localeCompare(b.coll) || a.id.localeCompare(b.id));
+    else if (from > 0) rows.reverse();
+    return Promise.resolve({ data: rows.slice(from,to+1), error: null }); },
   maybeSingle() { const k = f.find((x) => x[0] === 'key')[1]; return Promise.resolve({ data: CFG[k] != null ? { value: CFG[k] } : null }); },
   upsert(r) { CFG[r.key] = r.value; return Promise.resolve({ error: null }); },
   then(res) { const L = f.filter((x) => x[2] === 'like'); if (L.length) { const re = (p) => new RegExp('^' + p.split('%').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 's'); return Promise.resolve({ data: Object.keys(CFG).filter((k) => L.every(([c, p]) => re(p).test(c === 'key' ? k : CFG[k]))).map((key) => ({ key, value: CFG[key] })) }).then(res); }
-    const keys = (f.find((x) => x[2] === 'in') || [, []])[1]; return Promise.resolve({ data: keys.filter((k) => CFG[k] != null).map((key) => ({ key })) }).then(res); }, delete() { removed++; return b; } }; return b; };
+    const keys = (f.find((x) => x[2] === 'in') || [, []])[1]; if (failMarker && t === 'rp_config' && keys.length) return Promise.resolve({ data: null, error: new Error('synthetic marker error') }).then(res); return Promise.resolve({ data: keys.filter((k) => CFG[k] != null).map((key) => ({ key })) }).then(res); }, delete() { removed++; return b; } }; return b; };
 globalThis.__mock = { createClient: () => ({ from: tbl, rpc: async () => ({ data: 'T' }), storage: { from: () => ({
   list: async (p, { offset }) => ({ data: offset ? [] : (FILES[p] || []) }), download: async (p) => ({ data: new Blob([new Uint8Array(SIZES[p] || 0)], { type: 'image/jpeg' }) }), remove: async () => { removed++; return {}; } }) } }) };
 globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
@@ -55,5 +62,24 @@ r = await m.run(); ok(r.notes === 2 && texts.length === 2 && /^💬 Изоҳ · 
 r = await m.run(); ok(r.notes === 0 && texts.length === 2, 'матн каналга иккинчи марта тушмайди');
 CFG.arch_chan = ''; r = await m.run();
 ok(r.skipped === 'no channel', 'канал уланмаган бўлса ҳеч нарса қилинмайди');
+// More than one page: no records missing or duplicated when the backend changes row order.
+for (let i = 0; i < 1001; i++) DOCS.push({ coll: 'gnotes', id: 'page_' + String(i).padStart(4,'0'), data: { link: 'v:v1', text: 'synthetic note ' + i, ts: 100 + i } });
+const paged = (await m.texts(U)).filter(x => x.key.startsWith('arc:t:gnotes:page_'));
+ok(paged.length === 1001 && new Set(paged.map(x => x.key)).size === 1001 && paged.some(x => x.key.endsWith('page_1000')), '1001 records: stable pagination, no duplicate or omitted keys');
+failRead = true;
+let refused = false;
+try { await m.texts(U); } catch (e) { refused = /synthetic second-page error/.test(String(e)); }
+ok(refused, 'second page read error: do not treat partial results as complete');
+failRead = false;
+failMarker = true;
+let markerRefused = false;
+try { await m.texts(U); } catch (e) { markerRefused = /synthetic marker error/.test(String(e)); }
+ok(markerRefused, 'text marker lookup error: do not resend already archived notes');
+CFG.arch_chan = JSON.stringify({id:-100});
+const postsBeforeMarkerError=posts.length, textsBeforeMarkerError=texts.length;
+let fileMarkerRefused = false;
+try { await m.run(); } catch (e) { fileMarkerRefused = /synthetic marker error/.test(String(e)); }
+ok(fileMarkerRefused && posts.length === postsBeforeMarkerError && texts.length === textsBeforeMarkerError, 'file marker error: abort before any Telegram sends');
+failMarker = false;
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Архив канали нусхалари: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
