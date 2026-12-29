@@ -1,0 +1,18 @@
+const fs=require('node:fs'),path=require('node:path');const {chromium}=require('playwright');fs.mkdirSync('/tmp/out',{recursive:true});
+(async()=>{const b=await chromium.launch();
+const one=async(root,tag,dark,form)=>{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return r.abort();return r.fulfill({path:f})});
+ await p.goto('http://rental.test/index.html');
+ await p.evaluate(([dark,form])=>{for(const k in D)D[k]={};
+  D.vehicles={c0:{name:'BYD Song Plus',plate:'01 A 101 AA',year:'2023',color:'Оқ',price:400000,mileage:24500},c1:{name:'Kia K5',plate:'01 A 102 AA',year:'2023',price:350000,mileage:18200}};
+  D.drivers={d0:{name:'Намуна Ҳайдовчи',phone:'+998 90 000 00 00'},d1:{name:'Синов Одам'}};
+  D.rentals={r0:{vehicle:'c0',driver:'d0',tenant:'Намуна Ҳайдовчи',from:calAdd(today,-9),daily:400000,offDays:0},r1:{vehicle:'c1',driver:'d1',tenant:'Синов Одам',from:calAdd(today,-5),daily:350000,offDays:0}};
+  D.fines={f1:{vehicle:'c0',driver:'d0',driverName:'Намуна Ҳайдовчи',date:calAdd(today,-3),amount:440000},f2:{vehicle:'c0',driver:'d0',driverName:'Намуна Ҳайдовчи',date:calAdd(today,-20),amount:200000}};
+  document.documentElement.classList.add('authed');document.documentElement.dataset.theme=dark?'dark':'light';PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'user',buttons:{}}]};document.querySelector('#msg').textContent='';
+  ready=true;base='';page='vehicles';vsel=form===1?'c0':'';edit=null;render();if(form===2){document.querySelector('.rp-listing')?.scrollIntoView({block:'center'})}},[dark,form]);
+ await p.waitForTimeout(900);
+ await p.screenshot({path:'/tmp/out/'+tag+'.png'});await p.close()};
+const N=process.cwd(),O='/tmp/old';const J=[];for(const [t,r] of [['e',O],['y',N]])for(const d of [0,1])for(const f of [0,1,2])J.push(one(r,t+d+f,d,f));await Promise.all(J);
+const p=await b.newPage();const im=n=>'data:image/png;base64,'+fs.readFileSync('/tmp/out/'+n+'.png').toString('base64');
+const mk=async(out,L)=>{await p.setViewportSize({width:420*L.length+20,height:930});await p.setContent('<body style="margin:0;background:#fff;font:600 22px sans-serif;display:flex;gap:20px;padding:10px;align-items:flex-start">'+L.map(([n,t])=>`<div style="width:390px"><div style="height:36px">${t}</div><img src="${im(n)}" style="width:390px;border:1px solid #bbb"></div>`).join(''));await p.waitForTimeout(200);await p.screenshot({path:'/tmp/out/'+out+'.png'})};
+for(const [n,f] of [['1-karusel',0],['2-kartochka',1],['3-royxat',2]])await mk(n,[['e0'+f,'Ҳозир'],['y0'+f,'Янги, кундузи'],['y1'+f,'Янги, тунда']]);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

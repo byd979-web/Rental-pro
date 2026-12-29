@@ -1,0 +1,22 @@
+name: diag
+on: {push: {branches: ['diag-jarima']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy: {fail-fast: false, matrix: {f: [fleet-fines.cjs, drvswipe.cjs, fine-payer.cjs, check.js, design.js, cardbar.cjs, vehicle-edit.cjs]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tests/${{ matrix.f }}
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: git fetch -q --depth=1 origin main && git worktree add -q /tmp/old FETCH_HEAD && node diag/shot.cjs
+      - run: |
+          cd /tmp/out && git init -q -b s && git add ?-*.png && git -c user.name=ci -c user.email=ci@local commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" s:shots-jarima
