@@ -901,6 +901,12 @@ body>img.rp-flight{position:fixed!important;margin:0!important;max-width:none!im
 #app .rp-grid button:active,#app .rp-links button:active,#app .k1tl:active{scale:.93}
 @media(prefers-reduced-motion:reduce){body>img.rp-flight{display:none}#app .rp-inflight{visibility:visible!important}}
 #app details[open] form:is([data-k=carpay],[data-k=carex],[data-k=in],[data-k=out]){animation:rpLift .31s ease-out}
+/* A4: only the existing success toast changes, no overlay on the controls. */
+#flt.ok.rp-expense{width:max-content;top:max(21vh,calc(70px + env(safe-area-inset-top,0px)))!important;background:linear-gradient(105deg,#fff1b2,#ffbf66);color:#552b05;border:1px solid #eb9a35;pointer-events:none;text-align:center;overflow-wrap:anywhere;box-shadow:0 7px 22px #ab580532}
+html.locked #flt.rp-expense{display:none}
+@media(prefers-reduced-motion:no-preference){#flt.rp-expense.on{animation:rpExpense .48s ease-out}}
+@media(prefers-reduced-motion:reduce){#flt.rp-expense{transition:none}}
+@keyframes rpExpense{from{opacity:0;transform:translate(-50%,-9px)}70%{transform:translate(-50%,2px)}to{opacity:1;transform:translate(-50%,0)}}
 #flt.rp-confirmed:before{content:'✓';border-radius:50%;background:#136638;color:white;display:inline-grid;place-items:center;width:26px;height:26px;animation:rpLift .28s ease-out}
 #app .e3d{position:relative;filter:none!important}
 #app .e3d>svg{position:absolute!important;inset:4%!important;margin:0!important;width:92%!important;height:92%!important;pointer-events:none;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linejoin:round;stroke-linecap:round;transform:none!important}
@@ -1409,6 +1415,10 @@ html.authed #app .cs-row .cs-drv{width:100%;font-size:15px;font-weight:600}.cs-m
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let msgT=0,tapY=null;document.addEventListener('pointerdown',e=>{tapY=e.clientY},true);document.addEventListener('submit',e=>{const b=e.target.querySelector&&e.target.querySelector('button.p,button:not([type=button])');if(b){const r=b.getBoundingClientRect();if(r.height)tapY=r.top+r.height/2}},true);
+function expenseSaved(amount,detail=''){
+ msg('Харажат сақланди · −'+num(amount)+' сўм'+(detail?' · '+detail:''),true);
+ document.getElementById('flt')?.classList.add('rp-expense');
+}
 const msg=(t,ok)=>{clearTimeout(msgT);let f=document.getElementById('flt');if(!f){f=document.createElement('div');f.id='flt';f.setAttribute('role','status');f.setAttribute('aria-live','polite');document.body.appendChild(f);f.addEventListener('click',()=>f.classList.remove('on'))}if(!t){f.classList.remove('on');return}const m=$('#msg');if(m&&m.textContent&&!m.querySelector('[data-retry]')&&!/^Юкланмоқда|^Базага|^База /.test(m.textContent))m.textContent='';f.textContent=(ok?'✓ ':'⚠️ ')+String(t).replace(/^✓\s*/,'').replace(/\s*✓$/,'');f.className=(ok?'ok':'er')+' on';const h=innerHeight,y=tapY==null?h*.45:tapY;f.style.top=Math.max(12,Math.min(h-110,y-82))+'px';msgT=setTimeout(()=>f.classList.remove('on'),ok?3200:7000)};
 const tel=p=>p?`<a class="tel" href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">${esc(p)}</a>`:'';
 const sms=(p,t)=>p?`<a class="btn" href="sms:${esc(String(p).replace(/[^\d+]/g,''))}?&body=${esc(encodeURIComponent(t))}">SMS</a>`:'';
@@ -4833,6 +4843,7 @@ async function fineOne(k,id){
  const who=fineWho(x),d=x.paid&&k!=='back'?x.paidDate||today:today,a=k==='back'?fineOwe(x):x.paid?fineCost(x):fineNow(x,d).pay;
  if(k==='owner'&&(x.paid||!who||fineExp(x,a,d)||paidTwin(a,d,1))){FPAY={k,id};msg('Текшириб тасдиқланг.');return}
  if(!await fineWrite(x,k,{a,d,m:'Банк картаси',exp:true}))return;
+ if(db&&k==='owner')return expenseSaved(a,who+'га қарз ёзилди.');
  msg(k==='driver'?'Жарима ёпилди: ҳайдовчи ўзи тўлаган, қарз йўқ.':k==='owner'?`Ижара пулидан ${num(a)} сўм айрилди, ${who}га қарз ёзилди.`:`Қарз тўланди: ${num(a)} сўм ижара пулига қайтди.`,true)}
 async function finePaySave(box){
  const id=box.dataset.fbox,k=FPAY&&FPAY.id===id?FPAY.k:'',x=D.fines[id]&&{...D.fines[id],id},g=n=>box.querySelector('[name="'+n+'"]');if(!x||x.void||!k)return;
@@ -5131,7 +5142,14 @@ document.addEventListener('click',async e=>{
   if(pop&&!remPop())pop.classList.remove('on');render();scrollTo(0,y);return}
  if(b.dataset.fpno){FPAY=null;const y=scrollY;render();scrollTo(0,y);return}
  if(b.dataset.fpok){if(window._fineBusy)return;window._fineBusy=true;b.disabled=true;let done=false;
-  try{done=await finePaySave(b.closest('[data-fbox]'));if(done){FPAY=null;msg('Сақланди.',true)}}
+  try{const box=b.closest('[data-fbox]'),fineId=box.dataset.fbox;
+   done=await finePaySave(box);
+   if(done){
+    const op=FPAY?.k==='owner'&&D.ops[D.fines[fineId]?.payOp];
+    FPAY=null;
+    if(db&&op?.kind==='out'&&!op.void&&op.amount>0)expenseSaved(op.amount);
+    else msg('Сақланди.',true);
+   }}
   catch(err){if(err&&err.exists){FPAY=null;done=true;msg('Бу ёзув аллақачон бор, иккинчи марта ёзилмади. Рўйхатни текширинг.')}else msg('Сақланмади. Интернетни текшириб, яна «Тасдиқлаш»ни босинг: икки марта ёзилмайди.')}
   finally{window._fineBusy=false;b.disabled=false}
   if(done){const y=scrollY;render();scrollTo(0,y)}return}
@@ -5407,7 +5425,9 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   if(t==='ops'&&v.hist&&D.history[v.hist])await save('history',v.hist,{...D.history[v.hist],cost:v.amount,date:v.date});
   const ret=old&&edit?.ret;if(ret)({sel,vsel,dsel}=ret);if(k==='contracts'&&old)sel=id;
   if(k==='drivers'){dsel=id;page='drivers'}edit=null;fix='';APAY=null;if(HOS&&f.closest('#hosh'))HOS=['util',HOS[1]];f._rid=null;f.reset();const dt=f.closest('details');if(dt)dt.open=false;
-  if(db||k==='drivers')say(k==='drivers'&&!old?'Сақланди. Энди паспорт ва файлларни юкланг.':'Сақланди ✓',true);
+  const spent=k==='history'?v.cost:(k==='carex'||k==='out')?v.amount:0;
+  if(db&&!old&&spent>0){expenseSaved(spent);scrollTo(0,0)}
+  else if(db||k==='drivers')say(k==='drivers'&&!old?'Сақланди. Энди паспорт ва файлларни юкланг.':'Сақланди ✓',true);
   if(db&&t==='ops'&&v.kind==='in'&&!old)document.getElementById('flt')?.classList.add('rp-confirmed');
   render()}catch(e){btn.disabled=false;if(e&&e.exists)return say('Бу тўлов аллақачон ёзилган (бошқа телефондан бўлиши мумкин). Иккинчи марта ёзилмади.');say('Сақланмади. Интернетни текшириб, қайта уриниб кўринг.')}finally{window._subBusy=false}
 });
