@@ -16,7 +16,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await p.evaluate(cl=>{for(const k in D)D[k]={};
    D.vehicles.c0={name:'Demo A',plate:'01 A 101 AA',year:'2023',price:300000,status:'Бўш'};D.drivers.d0={name:'Demo Driver',phone:'+998 90 111 11 11'};
    document.documentElement.classList.add('authed');PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}}]};document.querySelector('#msg').textContent='';
-   window.CH=[];document.addEventListener('change',e=>{if(e.target.type==='file'){CH.push([e.target.files.length,e.target.isConnected]);e.stopImmediatePropagation()}},false);
+   window.CH=[];document.addEventListener('change',e=>{if(e.target.type==='file'){CH.push([e.target.files.length,e.target.isConnected]);e.stopImmediatePropagation()}},true);
    db={collection:()=>({doc:()=>({set:async()=>{}})}),setMany:async()=>{}};classic=cl;ready=true;base='';page='drivers';edit=null;render()},classic);
   await p.locator('[data-goform="drivers:drivers"]:visible').first().tap();
   await p.locator('form[data-k=drivers] [name=name]').fill('Синов Одам');
