@@ -50,6 +50,7 @@ jobs:
       - run: node tests/debts.cjs
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs
+      - run: node tests/purchase.cjs
       - run: node tests/check.js
       - run: node tests/zalog.js
       - run: node tests/contract.js
