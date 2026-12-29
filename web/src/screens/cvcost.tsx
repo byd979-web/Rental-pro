@@ -79,13 +79,11 @@ export function CvCost(props: Record<string, unknown>) {
           />
         ) : null}
         <Row a={<b>Жами таннарх</b>} b={d.totalSub} c={<b>{d.total ? <Money m={d.total} /> : '—'}</b>} />
-        {d.hasBuy ? null : (
-          <p>
-            <button type="button" data-edit={'vehicles:' + d.vid}>
-              ✏️ Нархни киритиш
-            </button>
-          </p>
-        )}
+        <p>
+          <button type="button" data-edit={'vehicles:' + d.vid}>
+            {d.hasBuy ? '✏️ Нархни ўзгартириш' : '✏️ Нархни киритиш'}
+          </button>
+        </p>
       </div>
     </details>
   );
