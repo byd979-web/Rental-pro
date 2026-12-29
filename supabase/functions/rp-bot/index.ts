@@ -759,7 +759,7 @@ function targetsFor(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
     const paid = u.ops.filter((o) => o.rental === r.id && rentPayment(o)).reduce((a, o) => a + (+o.amount || 0), 0);
     const v = u.vehicles.find((x) => x.id === r.vehicle);
     const debt = Math.max(0, rtotal(r, today) - paid);
-    out.push({ key: "r:" + r.id, kind: "r", id: String(r.id), tenant: r.tenant, place: v ? `${v.name} ${v.plate || ""}`.trim() : "Авто", debt, days: 0, left: debt > 0 ? 0 : +r.daily || 0, doc: r });
+    out.push({ key: "r:" + r.id, kind: "r", id: String(r.id), tenant: r.tenant, place: v ? `${v.name} ${v.plate || ""}`.trim() : "Авто", debt, days: 0, left: debt > 0 ? 0 : rdailyNow(r, today), doc: r });
   }
   return out;
 }
