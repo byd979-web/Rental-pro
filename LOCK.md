@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Master update: v348 «Ким ўзгартирди», PR #120)
-branch: PR #120
+holder: ChatGPT (Claude'дан олди, сабаб: лимит; эга «Бошла»)
+branch: design-auditreact (PR #120)
 task: v347 жонлида (3 ва 8-иш, PR #122, main 28e0b2c). Энди v348 = PR #120, эга 30.12 02:31 «Чиқар». Кейин навбат рўйхат ишларига қайтади («Депозит» белгиси ва 10-иш, ҳар бирига алоҳида «ҳа»), уларга v349.
-updated: 2026-12-30 02:37 Тошкент (Claude)
+updated: 2026-12-30 Тошкент (ChatGPT)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
-checkpoint: main 28abacf — v345 ЖОНЛИДА (орқага: revert 28abacf). v344 43bafe5, v343 6acd21c.
+checkpoint: 36730eed2f6633962ac8e330115aac6a6f7ee659 — PR #120, CI 2/2 success; main v347 28e0b2c
 
 ## Аввалги топшириш маълумоти (тарих)
 ## ChatGPT шундай давом этади
