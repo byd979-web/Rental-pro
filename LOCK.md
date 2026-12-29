@@ -1,5 +1,7 @@
 # LOCK
-holder: бўш
+holder: ChatGPT
+task: A8 Android навигация синови
+branch: chatgpt/month-touch-qa
 updated: 2026-12-29 ChatGPT
 checkpoint: chatgpt/a8-checkpoint 4d291ebd778379c81cd50aa40404c0421b9e3368 docs/HANDOFF.md ва docs/TASKS.md (асос claude/vazifalar-12 ae48c3c, фақат ҳужжатлар).
 Эга: нарх, ҳисоблар ва ҳисоботлар қандай бўлса шундай қолсин, фақат текширилади. PR #95 ТЎХТАТИЛГАН, ундан код олманг, қўшманг. rp-carremind ўчиқ.
