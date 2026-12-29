@@ -141,6 +141,43 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     const S = await p.evaluate(() => RPCF.summary());
     ok(S.allPaid === true && S.required === 16 && S.paid === 16, 'ҳамма тўлади: 16/16 (катта байрам шарти)' + (S.allPaid ? '' : ' ' + JSON.stringify({ required: S.required, paid: S.paid, part: S.part, due: S.due, bad: Object.values(S.cars).filter((c) => c.state !== 'paid') })));
 
+    // A3: сервер ўрнига фақат синов жавоблари. Ҳеч қандай ташқи сўров йўқ.
+    await p.evaluate(() => {
+      document.getElementById('msg').textContent='';
+      window.claims = [];
+      window.RPDB = { paymentsReady: false, sb: { rpc: async (name, args) => {
+        claims.push([name,args.p_day]);
+        if (claims.length === 1) return {error:{message:'temporary'}};
+        return {data:true};
+      }}};
+      D.ops.all1.void = true; render();
+    });
+    await tick(p,500);
+    await p.evaluate(() => { RPDB.paymentsReady=true; RPCF.refresh(); });
+    await tick(p,500);
+    ok(await p.evaluate(()=>claims.length===0), 'A3: бекор қилинган тўловда байрам йўқ');
+    await p.evaluate(()=>{ RPDB.paymentsReady=false; delete D.ops.all1.void; render(); });
+    await tick(p,500);
+    ok(await p.evaluate(()=>claims.length===0), 'A3: кеш билан серверга белги қўйилмайди');
+    await p.evaluate(()=>{ RPDB.paymentsReady=true; RPCF.refresh(); });
+    await tick(p,800);
+    ok(await p.evaluate(()=>claims.length===1 && !document.querySelector('.rp-party')), 'A3: сервер хатосида байрам йўқ');
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await p.waitForSelector('.rp-party',{timeout:3000});
+    ok(await p.evaluate(()=>claims.length===2 && claims[1][0]==='rp_claim_fleet_day' && claims[1][1]===today && document.querySelector('.rp-party').textContent.includes(num(RPCF.summary().income))), 'A3: кун, сон ва тушум');
+    if(process.env.A3_SHOTS){
+      for(const width of [360,412]){
+        await p.setViewportSize({width,height:800});
+        await tick(p,850);
+        await p.screenshot({path:process.env.A3_SHOTS+'/Rental-Pro-A3-'+width+'.png'});
+      }
+    }
+    await p.evaluate(()=>{ for(let i=0;i<10;i++)RPCF.refresh(); });
+    ok(await p.evaluate(()=>claims.length===2 && document.querySelectorAll('.rp-party').length===1),'A3: қайта чизилганда такрорланмайди');
+    await p.evaluate(()=>{document.documentElement.classList.add('locked')});
+    await tick(p,150);
+    ok(await p.evaluate(()=>!document.querySelector('.rp-party')), 'A3: PIN ёпилганда сумма йўқолади');
+
     // Орқа фонга ўтганда цикл тўхтайди
     await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     await tick(p, 300);
@@ -154,6 +191,16 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     await payAll(r2.p, 'v0');
     await tick(r2.p, 600);
     ok((await r2.p.evaluate(() => RPCF.count())) >= 1 && !(await r2.p.evaluate(() => RPCF.running())), '«ҳаракатни камайтириш»да ҳаракатсиз доимий белги');
+    await r2.p.evaluate(()=>{
+      window.RPDB={paymentsReady:true,sb:{rpc:async()=>({data:true})}};
+      for (const r of list('rentals')) D.ops['rest'+r.id]={kind:'in',rental:r.id,date:today,amount:rdebt(r)};
+      render();
+    });
+    await r2.p.waitForSelector('.rp-party',{timeout:3000});
+    ok(await r2.p.locator('.rp-party i').count()===0,'A3: ҳаракат чекланса фақат табрик');
+    await r2.p.locator('.rp-party button').click();
+    await tick(r2.p);
+    ok(await r2.p.evaluate(()=>!document.querySelector('.rp-party') && page==='vehicles' && !vsel),'A3: ёпиш тугмаси ортидаги карточка очилмайди');
     await r2.ctx.close();
   } finally {
     await browser.close();
