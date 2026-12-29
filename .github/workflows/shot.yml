@@ -96,6 +96,10 @@ jobs:
       - name: 'Иловада ҳайдовчи рақами ёнида Telegram (29.12)'
         if: contains(github.ref_name, 'tgview')
         run: for w in 360 412; do FAKEPH=1 W=$w TH=light,dark node tests/shot.js vehicles:a drivers#d1; done
+      - name: '«Ойлик ҳисобот» React ва эски (8-босқич 3-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'month')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js hs_month; REACTOFF=1 W=$w TH=light,dark node tests/shot.js hs_month; done
       - name: '1-иш (молия): нарх ўзгаргандан кейинги экранлар, эски (жонли код) ва янги'
         if: contains(github.ref_name, 'narx')
         run: |
