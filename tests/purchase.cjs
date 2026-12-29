@@ -14,14 +14,18 @@ const root=path.resolve(__dirname,'..');
    return route.fulfill({path:file});
  });
  await p.goto('http://rental.test/index.html');
- await p.route('https://cbu.uz/**',async route=>{
-   const date=route.request().url().split('/').at(-2);
+ // Курс сервердаги rp-rate орқали келади (сохта жавоб), cbu.uz га тўғридан-тўғри сўров бўлмаслиги керак
+ let direct=0;await p.route('https://cbu.uz/**',r=>{direct++;return r.abort()});
+ await p.route('**/functions/v1/rp-rate',async route=>{
+   const date=JSON.parse(route.request().postData()).dates[0];
    if(date==='2025-01-01')await new Promise(r=>setTimeout(r,170));
-   await route.fulfill({json:[{Ccy:'USD',Date:date.split('-').reverse().join('.'),Nominal:1,Rate:date==='2025-01-02'?12345.67:date==='2025-01-03'?0:11000}]});
+   const rate=date==='2025-01-02'?12345.67:date==='2025-01-03'?0:11000;
+   await route.fulfill({json:{rates:rate?{[date]:rate}:{}},headers:{'access-control-allow-origin':'*'}});
  });
  await p.evaluate(()=>{
    for(const k in D)D[k]={};
    D.vehicles.a={name:'Demo',buyUsd:100,buyDate:'2025-01-02',buyPrice:111};
+   window.RPDB={sb:{auth:{getSession:async()=>({data:{session:{access_token:'t'}}})}}};
    document.documentElement.classList.add('authed');ready=true;page='vehicles';base='';render();
  });
  const result=await p.evaluate(async()=>{
@@ -43,6 +47,6 @@ const root=path.resolve(__dirname,'..');
    return [a,restored,noRate,manual,noDate,D.vehicles.a.buyPrice,document.querySelector('[data-keep=cost] .row strong')?.textContent];
  });
  assert.deepEqual(result,['1234567','1234567','','780','',111,'$ 100']);
- assert.deepEqual(errors,[]);console.log('OK purchase');
+ assert.equal(direct,0);assert.deepEqual(errors,[]);console.log('OK purchase');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
