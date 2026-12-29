@@ -2883,7 +2883,14 @@ function remOf(kind,id){const out=[];
  return out}
 const remWorst=a=>a.some(x=>x.cls==='r')?'r':a.some(x=>x.cls==='y')?'y':'';
 // v265: тўланмаган жарима: ҳозир қанча тўланади (жарима санасидан 1–15 кун 50%, 16–30 кун 70%, кейин 100%) ва чегирмага неча кун қолди
-function fineChips(kind,id){const nm=kind==='d'?norm(D.drivers[id]?.name):'';return list('fines').filter(x=>!x.void&&!x.paid&&(kind==='v'?x.vehicle===id:(x.driver===id||(nm&&norm(fineWho(x))===nm)))).map(x=>{const f=fineNow(x),n=f.pct<100?f.left:-(f.day-30);
+// Only reuse a vehicle's badges within one synchronous render.
+function fineChips(kind,id){
+ if(!rpFrame||kind!=='v')return makeFineChips(kind,id);
+ const cache=rpFrame.vehicleFines||(rpFrame.vehicleFines=new Map());
+ if(!cache.has(id))cache.set(id,makeFineChips(kind,id));
+ return cache.get(id)
+}
+function makeFineChips(kind,id){const nm=kind==='d'?norm(D.drivers[id]?.name):'';return list('fines').filter(x=>!x.void&&!x.paid&&(kind==='v'?x.vehicle===id:(x.driver===id||(nm&&norm(fineWho(x))===nm)))).map(x=>{const f=fineNow(x),n=f.pct<100?f.left:-(f.day-30);
  const tm=f.endAt&&f.endAt>Date.now()&&f.endAt-Date.now()<=3*864e5?f.endAt:0;
  return{kind,id,fine:x.id,end:tm,l:f.pct<100?'🚓 Жарима: ҳозир '+num(f.pay)+' ('+f.pct+'%)':'🚓 Жарима: '+num(f.pay)+' (тўлиқ)',n,cls:f.pct===50&&n>3?'y':'r',t:f.pct<100?(n<=1?'бугун охирги кун':n+' кун қолди'):'чегирма тугаган'}})}
 // v332 (эга 29.12): чегирма тугашига 3 кун ва ундан кам қолса, машина карточкасидаги жарима белгисида таймер (50% ва 70% учун). Ҳар 20 сонияда янгиланади.
@@ -4158,6 +4165,7 @@ let restoreVehicle=null;
 function fleetPosition(){
  const w=document.querySelector('#app .k1sw.fleet');
  if(!w||!w.children.length)return null;
+ if(!w.scrollLeft)return w.firstElementChild.querySelector('[data-vopen]')?.dataset.vopen||null;
  const i=Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(w.children.length-1));
  return w.children[i]?.querySelector('[data-vopen]')?.dataset.vopen||null;
 }
@@ -4166,7 +4174,7 @@ function restoreFleet(id){
  const w=document.querySelector('#app .k1sw.fleet');
  if(!w)return;
  const item=Array.from(w.children).find(x=>x.querySelector('[data-vopen]')?.dataset.vopen===id);
- if(item)w.scrollTo({left:item.offsetLeft-w.firstElementChild.offsetLeft,behavior:'instant'});
+ if(item&&item!==w.firstElementChild)w.scrollTo({left:item.offsetLeft-w.firstElementChild.offsetLeft,behavior:'instant'});
 }
 let edgeSwipe=null;
 document.addEventListener('touchstart',e=>{
@@ -4796,7 +4804,7 @@ function render(){
  if(page!=='home'||hmv()!=='all')HDO=0;if(APAY&&(page!=='contracts'||sel!==APAY))APAY=null; // v299: бошқа бўлимдан қайтганда плитка яна бугунда
 try{document.documentElement.classList.toggle('ow-on',!classic);document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
  if(picking()){pickWait=true;return}
- const oldFleet=fleetPosition();
+ const oldFleet=restoreVehicle||fleetPosition();
  const rpStrip=page==='home'?document.querySelector('#app .bh-ws')?.scrollLeft:0;
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
