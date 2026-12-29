@@ -48,6 +48,7 @@ jobs:
       - run: node tests/gps.cjs
       - run: node tests/gaps.cjs
       - run: node tests/debts.cjs
+      - run: node tests/zalog-react.cjs
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs
       - run: node tests/purchase.cjs
