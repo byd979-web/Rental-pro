@@ -29,11 +29,14 @@ for(let i=0;i<150;i++)D.ops['px'+i]={date:'2026-'+String(10+i%3).padStart(2,'0')
   const s0=performance.now();renders=0;rms=0;await start();for(let i=0;i<200&&!(ready&&got.size===ALL);i++)await sleep(20);await sleep(400);
   const first={ms:Math.round(performance.now()-s0),renders,render_ms:Math.round(rms)};
   // иловага қайтилганда: ҳамма бўлим қайта келади
-  renders=0;rms=0;const s1=performance.now();for(const c in cbs)cbs[c]({docs:Object.entries(DATA[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});await sleep(400);
+  // 3-иш: айнан ўша маълумот келса умуман чизилмайди, битта ёзув ўзгарган бўлса бир марта чизилади
+  const change=()=>{const k=Object.keys(DATA.ops)[0];DATA.ops[k]={...DATA.ops[k],note:'n'+Math.random()}};
+  renders=0;for(const c in cbs)cbs[c]({docs:Object.entries(DATA[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});await sleep(400);const same=renders;
+  change();renders=0;rms=0;const s1=performance.now();for(const c in cbs)cbs[c]({docs:Object.entries(DATA[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});await sleep(400);
   const back={ms:Math.round(performance.now()-s1-400),renders,render_ms:Math.round(rms)};
   // форма тўлдирилаётганда маълумот келса, экран чизилмаслиги, формадан чиқилганда чизилиши
   let hold=null;{page='drivers';dsel='';vsel='';sig='';R0();const inp=document.querySelector('#app form input:not([type=hidden]):not([type=file])');
-   if(inp){const dt=inp.closest('details');if(dt)dt.open=true;inp.focus();renders=0;for(const c in cbs)cbs[c]({docs:Object.entries(DATA[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});await sleep(300);const held=renders;inp.blur();await sleep(300);hold={held,after:renders}}}
+   if(inp){const dt=inp.closest('details');if(dt)dt.open=true;inp.focus();change();renders=0;for(const c in cbs)cbs[c]({docs:Object.entries(DATA[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});await sleep(300);const held=renders;inp.blur();await sleep(300);hold={held,after:renders}}}
   // ҳар бир саҳифа битта чизилиши
   const pg={};const one=async(name,set)=>{set();sig='';const a=performance.now();R0();pg[name]=Math.round(performance.now()-a);await sleep(30)};
   const reset=()=>{doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';asel='';actNew=null};
@@ -41,5 +44,5 @@ for(let i=0;i<150;i++)D.ops['px'+i]={date:'2026-'+String(10+i%3).padStart(2,'0')
   const v1=Object.keys(D.vehicles)[0],d1=Object.keys(D.drivers)[0];
   await one('car_card',()=>{reset();page='vehicles';vsel=v1});await one('driver_card',()=>{reset();page='drivers';dsel=d1});
   const tot=Object.values(pg).reduce((a,b)=>a+b,0);
-  return{hold,data:Object.fromEntries(Object.entries(DATA).map(([k,v])=>[k,Object.keys(v).length]).filter(x=>x[1])),first,back,pages:pg,pages_total:tot}},D);
+  return{hold,same,data:Object.fromEntries(Object.entries(DATA).map(([k,v])=>[k,Object.keys(v).length]).filter(x=>x[1])),first,back,pages:pg,pages_total:tot}},D);
  r.file_load_ms=load;r.errors=[...new Set(errs)].slice(0,15);console.log(JSON.stringify(r));await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});
