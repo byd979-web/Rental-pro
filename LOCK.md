@@ -1,11 +1,11 @@
 # LOCK
-holder: ChatGPT
+holder: бўш
 branch: chatgpt/ci-review-v342
-task: 11 ва 12. GitHub CI синовлари ва MD журнал (фақат docs).
-updated: 2026-12-29 23:15 Тошкент (ChatGPT)
-checkpoint: 158acbc42ad5da69b5a06f5010bc5ce0739526d9 docs/PROGRESS.md · PR ва тармоқлар текширилди.
+task: 11 ва 12. #108–113 CI ўтди. #114 фақат MD журнал.
+updated: 2026-12-29 23:18 Тошкент (ChatGPT)
+checkpoint: 0e219db2bec83ff5419d00a5f9f067964fd2941f Draft PR #114. docs/TESTS.md ва docs/HANDOFF.md ни шу тармоқдан ўқинг.
 last: main ad7485a → #108 → #109 → #110 → #111 → #112 → #113. Барчаси синовда. #95 қўшилмайди.
-next: Янгиланган PR’лар CI натижаси, Android ва Telegram синовлари, 8 ва 10 кўринишлари, 13 курс фарқи учун эга қарори. Нархлар, ҳисоблар, ҳисоботлар ўзгартирилмасин.
+next: #114 CI, 2-иш сақлашдан кейинги жой, 3-иш тезлик, Android Telegram, FSM, Excel, тиклаш. 8, 10, 13 қарор кутмоқда. Молия ва жонли тизимга тегилмасин.
 
 ## Аввалги топшириш маълумоти (тарих)
 ## ChatGPT шундай давом этади
