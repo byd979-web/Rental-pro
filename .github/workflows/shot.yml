@@ -75,6 +75,13 @@ jobs:
           npx -y -p node@24 node tests/refresh.mjs && echo "CHATGPT refresh OK" || echo "CHATGPT refresh FAIL"
       - run: AUD=1 TH=light,dark W=393 node tests/shot.js audit menu vehicles:a drivers#d1
         if: contains(github.ref_name, 'tarix')
+      - name: 'Конфетти (Master update A2) олдин ва кейин, 360 ва 412 эни'
+        if: contains(github.ref_name, 'confetti')
+        run: |
+          for w in 360 412; do
+            W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
+            PAYDEMO=2 W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
+          done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots

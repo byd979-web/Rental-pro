@@ -5,6 +5,8 @@
 
 ## 28.12.2026
 
+- **Илова v329** (PR 72): тўланган машинада кун бўйи конфетти ва яшил нур (`paycf.js`, `paystatus.js`). Дизайн ўзгармаган. Орқага: PR 72 merge коммитини revert → v328.
+- **Тўлов ҳолати ҳисоби** (PR 71, b81fa6c): `paystatus.js`, экранга тегмайди.
 - **Топшириш тизими (Claude, PR кутяпти):** `AGENTS.md`, `docs/HANDOFF.md`, `TASKS.md`, `BUGS.md`, `CHANGELOG.md`, `ARCHITECTURE.md`, `TESTS.md`, `MODERNIZATION.md`, `PROGRESS.md`; `handoff-lock` тармоғи. Фақат ҳужжат, иловага тегилмаган.
 - **Илова v328** (PR 68, b90b1c8): тунги GPS одометри пробеги «Ким ўзгартирди»да кўринмайди; «70% га N кун қолди» ранги. rp-bot v45. Орқага: v327, rp-bot v44 (b216da7).
 

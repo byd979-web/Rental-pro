@@ -55,6 +55,7 @@ jobs:
       - run: node tests/cash-ui.cjs
       - run: node tests/home.cjs
       - run: node tests/cash-hold.cjs
+      - run: node tests/paycf.cjs
       - run: npm i -g typescript >/dev/null && node tests/month.cjs
       - run: node tests/apt-usd.cjs
       - run: node tests/apt-util.cjs
