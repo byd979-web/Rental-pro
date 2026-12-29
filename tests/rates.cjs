@@ -26,9 +26,10 @@ const root = path.resolve(__dirname,'..');
     const normal=x=>x.replace(/[\u00a0\u202f]/g,' ');
     return [normal(cvTopData(v,[r],[]).tiles[0].val),debtCarRows([r])[0].daily,
       normal(carTop(v,[r],[])).includes('420 000'),normal(calView('v','Demo')).includes('720 000'),
-      normal(repHero()).includes('420 000'),rdebt(r),rdaily(r,'2027-01-04'),rdaily(r,'2027-01-06')];
+      normal(repHero()).includes('420 000'),rdebt(r),rdaily(r,'2027-01-04'),rdaily(r,'2027-01-06'),
+      String(debtCarRows([r])[0].days).replace('.',','),dDays(drvBal({id:'d',...D.drivers.d}))];
   });
-  assert.deepEqual(result,['420 000 сўм',420000,true,true,true,920000,300000,500000]);
+  assert.deepEqual(result,['420 000 сўм',420000,true,true,true,920000,300000,500000,'2,2','2,2']);
   assert.deepEqual(errors,[]);
   console.log('Rate UI OK');
  }finally{await b.close()}

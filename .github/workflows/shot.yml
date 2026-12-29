@@ -96,10 +96,21 @@ jobs:
       - name: 'Иловада ҳайдовчи рақами ёнида Telegram (29.12)'
         if: contains(github.ref_name, 'tgview')
         run: for w in 360 412; do FAKEPH=1 W=$w TH=light,dark node tests/shot.js vehicles:a drivers#d1; done
+      - name: '1-иш (молия): нарх ўзгаргандан кейинги экранлар, эски (жонли код) ва янги'
+        if: contains(github.ref_name, 'narx')
+        run: |
+          rm -rf shots; git fetch -q --depth=1 origin main
+          cp index.html /tmp/new.html
+          git show FETCH_HEAD:index.html > index.html
+          for w in 360 412; do PRICES=1 W=$w TH=light,dark node tests/shot.js vehicles:a money@debt reports; done
+          mkdir -p /tmp/o && for f in shots/*.png; do mv "$f" "/tmp/o/$(basename "$f" .png)-old.png"; done
+          cp /tmp/new.html index.html
+          for w in 360 412; do PRICES=1 W=$w TH=light,dark node tests/shot.js vehicles:a money@debt reports; done
+          mv /tmp/o/*.png shots/
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
           git init -q -b shots
           git -c user.name=ci -c user.email=ci@local add -A
           git -c user.name=ci -c user.email=ci@local commit -qm "shots ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots${{ contains(github.ref_name, 'narx') && ':shots-narx' || '' }}

@@ -131,6 +131,14 @@ for(const r of R.filter(r=>!r.end && r.prices)){
  ok(card.includes(rate(r,T).toLocaleString('en-US').replaceAll(',',' ')), 'group price '+r.id);
  ok(debt(r)?card.includes(debt(r).toLocaleString('en-US').replaceAll(',',' ')):card.includes('қарзи йўқ'), 'group balance '+r.id);
 }
+// «Неча кунлик қарз»: ҳамма жойда битта қоида (v244): қарз ÷ бугунги кунлик нарх. Нарх ўзгарган куни бот ва гуруҳ ҳар хил сон чиқармасин.
+const {carRent}=await import('../supabase/functions/rp-group/view.js');
+const dayN=new Map(drvList(D,T).map(x=>[x.name+'|'+x.debt,x.days]));let dayC=0;
+for(const r of R.filter(r=>!r.end&&r.daily&&debt(r)>=2*rate(r,T))){
+ const want=Math.floor(debt(r)/rate(r,T)),g=carRent(D,r.vehicle,T);dayC++;
+ ok([...dayN].some(([k,d])=>k.endsWith('|'+debt(r))&&d===want)&&g.days===want,'неча кунлик қарз '+r.id);
+}
+ok(dayC>5,dayC+' та қарздорда кунлар сони эслатма ва гуруҳда бир хил');
 // 4. Offline car reminders. Keep the real edge function and scheduler disabled.
 const {rentalBalance,reminderDue,tashkentDay}=await import('../supabase/functions/_shared/rent.js');
 eq(tashkentDay(Date.parse('2027-01-04T18:59:59Z')),'2027-01-04','before midnight');
