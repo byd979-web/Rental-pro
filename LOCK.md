@@ -1,8 +1,8 @@
 # LOCK
-holder: Claude (чиқариш: Master update, квартира рўйхатлари React v343, PR #115)
+holder: бўш
 branch: claude/6-ish-jarima (chatgpt/fines-v342 устида)
-task: 1) PR #115 v343 жонлига (эга 30.12 00:21 «Квартирани чикар», Master update хабарига кўра). 2) 6-иш claude/6-ish-jarima тайёр, эганинг жонлига «ҳа»сини кутади, v344. 3) 5-иш синов тармоғида давом этяпти (main га тегмайди).
-updated: 2026-12-30 00:26 Тошкент (Claude)
+task: v343 жонлида (PR #115, main 6acd21c, квартира рўйхатлари React). Кейинги: 6-иш v344, эга «ҳа»сини кутади.
+updated: 2026-12-30 00:42 Тошкент (Claude, Master update)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
 checkpoint: claude/6-ish-jarima 38868d3 (6-иш тайёр, тўлиқ CI 52593332933 кетяпти). ChatGPT ишлари жойида: #108 922c08e → #109 d91e92f → #110 f687877 → #111 bbdcc5d → #112 dfa3b27 → #113 83172bd → #114 0e219db. Жонлида v342 (ad7485a). Булар ҳали жонлида эмас.
 
