@@ -1,8 +1,8 @@
 # LOCK
-holder: Claude (Жорий вазифалар рўйхати, v347 чиқариляпти)
-branch: claude/v347 (PR #122)
-task: v347 = 3 ва 8-иш, эга 30.12 02:17 «Ҳа, иккаласини чиқар». Кейин «Депозит» плиткасидаги сумма (claude/8-ish-kartochka) ва 10-иш, ҳар бирига алоҳида «ҳа».
-updated: 2026-12-30 02:19 Тошкент (Claude)
+holder: Claude (Master update: v348 «Ким ўзгартирди», PR #120)
+branch: PR #120
+task: v347 жонлида (3 ва 8-иш, PR #122, main 28e0b2c). Энди v348 = PR #120, эга 30.12 02:31 «Чиқар». Кейин навбат рўйхат ишларига қайтади («Депозит» белгиси ва 10-иш, ҳар бирига алоҳида «ҳа»), уларга v349.
+updated: 2026-12-30 02:37 Тошкент (Claude)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
 checkpoint: main 28abacf — v345 ЖОНЛИДА (орқага: revert 28abacf). v344 43bafe5, v343 6acd21c.
 
