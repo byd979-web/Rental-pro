@@ -2,7 +2,7 @@
 // Суммалар ва матн эски коддан тайёр келади (opsData: homeData, money, aptAmt), бу ер фақат чизади.
 // Эски hsPage('ops') билан бир хил синфлар ва матн. «Чек» тугмаси эски умумий босиш ишловчиси (data-doc) орқали ишлайди.
 
-type R = { id: string; type: string; info: string; inc: boolean; amt: string };
+type R = { id: string; type: string; info: string; inc: boolean; amt: string; sub: string };
 export type OpsD = { rows: R[] };
 
 export function Ops(props: Record<string, unknown>) {
@@ -22,7 +22,10 @@ export function Ops(props: Record<string, unknown>) {
                 <small>{r.info}</small>
               </div>
               <div>
-                <span className={r.inc ? 'g' : 'r'}>{r.amt}</span>
+                <span className={r.inc ? 'g' : 'r'}>
+                  {r.amt}
+                  {r.sub ? <small className="usd">{r.sub}</small> : null}
+                </span>
                 <br />
                 <small>
                   {r.inc ? (
