@@ -87,7 +87,7 @@ jobs:
         run: |
           for w in 360 412; do
             FINEDEMO=list W=$w TH=light,dark node tests/shot.js vehicles:a
-            FINEDEMO=open W=$w TH=light,dark node tests/shot.js vehicles:a
+            FINEDEMO=open FULLVP=1 W=$w TH=light,dark node tests/shot.js vehicles:a
           done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
