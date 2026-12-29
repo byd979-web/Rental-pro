@@ -1,7 +1,6 @@
 # LOCK
-holder: бўш
-updated: 2026-12-29 13:50 Тошкент (Claude)
-last:
-- PDF НОМЛАРИ ЖОНЛИДА (эга «Ха янгила»): PR 83 main 3d92ef8. Фақат бот: rp-hook v50, rp-group v14, rp-archive v2. Олдингилари: rp-hook v49 (b676ec5), rp-group v13 (4c96363), rp-archive v1 (706f54e).
-- База: захира rp_backup_20261229_docnames; 15 та documents.name (эскиси nameOld), 7 жарима PDF ref/on/vt, 7 жарима vtype/vdate/модда. Пулга тегилмади.
-- Орқага: 3d92ef8 ни revert + функцияларни олдинги версияга. STATUS: PR 86.
+holder: Claude
+branch: design-prices (PR 85)
+since: 2026-12-29 14:17 Тошкент
+task: эга «Чиқар» (29.12 14:16) — v333 кунлик нарх рўйхати жонлига: ижаралар захираси, PR 85 (PR 84 билан) main'га, rp-bot/rp-hook2/rp-mcp/rp-pdfreport/rp-remind янгиланади, 6 та ижаранинг 2-ойдан нархи prices га кўчирилади.
+checkpoint: main 043a78d
