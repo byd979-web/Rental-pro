@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш
+holder: Claude (Claude Duet, чиқариш: 6-иш v344, PR #116)
 branch: claude/6-ish-jarima (chatgpt/fines-v342 устида)
-task: v343 жонлида (PR #115, main 6acd21c, квартира рўйхатлари React). Кейинги: 6-иш v344, эга «ҳа»сини кутади.
-updated: 2026-12-30 00:42 Тошкент (Claude, Master update)
+task: 6-иш v344 жонлига (эга 30.12 00:26 «Ҳа, жонлига чиқар»). Лимит тугаса: PR #116 синовлари ўтган бўлса merge, Pages «success», docs/STATUS.md. 5-иш синов тармоғида: claude/5-ish-karusel.
+updated: 2026-12-30 00:44 Тошкент (Claude)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
 checkpoint: claude/6-ish-jarima 38868d3 (6-иш тайёр, тўлиқ CI 52593332933 кетяпти). ChatGPT ишлари жойида: #108 922c08e → #109 d91e92f → #110 f687877 → #111 bbdcc5d → #112 dfa3b27 → #113 83172bd → #114 0e219db. Жонлида v342 (ad7485a). Булар ҳали жонлида эмас.
 
