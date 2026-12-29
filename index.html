@@ -3932,12 +3932,21 @@ function dsSkip(t){
 // v312: ёзилаётган ёки ҳали сақланмаган форма борми? Бўлса, янги версия чиққанда илова кутиб туради, қайта юкланмайди.
 function formBusy(){return !!(picking()||window._subBusy||document.activeElement?.matches?.('input,textarea,select')||[...document.querySelectorAll('input,textarea')].some(e=>e.type==='file'?e.files.length:!/^(hidden|checkbox|radio|submit|button)$/.test(e.type)&&e.value!==e.defaultValue))}
 // Қўшни карточканинг юқори қисми: ўша driver() ёки carView() чизади, React'сиз; тўлиғи бармоқ қўйиб юборилганда render() билан очилади
+function markVehicleFines(root){
+  const hero=root.querySelector('.cv-hero'),count=hero?.querySelectorAll('[data-fineq]').length;
+  if(count&&!hero.querySelector('.rp-fine-count')){
+   hero.classList.add('rp-fine-open');
+   const tag=document.createElement('span');tag.className='rp-fine-count';tag.textContent=fineLabel(count);
+   hero.querySelector('.rm-chips').before(tag);
+  }
+ }
 function dsPane(id,n){
  const app=$('#app'),k=dsKind(),K=DSK[k],was=dsId(),R=window.RPR,cv=CVT,box=document.createElement('div'),tpl=document.createElement('template');
  try{dsSet(k,id);window.RPR=null;tpl.innerHTML=rpBuild(K.draw)}catch(e){console.error(e)}finally{dsSet(k,was);window.RPR=R;CVT=cv}
  if(k==='v'){const w=tpl.content.querySelector('.cv'),m=w&&w.querySelector(':scope>'+K.top);while(m&&m.nextSibling)m.nextSibling.remove()}
  else for(const e of [...tpl.content.children])if(!e.matches(K.top))e.remove();
  box.append(tpl.content);
+ if(k==='v')markVehicleFines(box);
  box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  try{plateify(box);e3dDom(box)}catch(e){console.error(e)}
  box.className='ds-pane';box.inert=true;box.setAttribute('aria-hidden','true');
@@ -4798,14 +4807,7 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  translate();
  try{plateify($('#app'))}catch(e){console.error(e)}
  try{secTabs()}catch(e){console.error(e)}
- if(page==='vehicles'&&vsel){
-  const hero=document.querySelector('#app .cv-hero'),count=hero?.querySelectorAll('[data-fineq]').length;
-  if(count){
-   hero.classList.add('rp-fine-open');
-   const tag=document.createElement('span');tag.className='rp-fine-count';tag.textContent=fineLabel(count);
-   hero.querySelector('.rm-chips').before(tag);
-  }
- }
+ if(page==='vehicles'&&vsel)markVehicleFines($('#app'));
  try{e3dDom($('#app'))}catch(e){console.error(e)}
  const f=edit&&$(`form[data-k="${edit.k}"]`);
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=(edit.k==='properties'&&UTILS.some(u=>u[2]===el.name)?accOf(edit.id,el.name):D[edit.k][edit.id][el.name])??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name);if(edit.k==='drivers'&&el.required&&el.name!=='name'&&!String(D.drivers[edit.id][el.name]??'').trim())el.required=false}edit.filled=true}
