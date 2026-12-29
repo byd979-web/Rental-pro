@@ -6,7 +6,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpfine-'));
 const src = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8')
-  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href)).replace(/"\.\.\/_shared\/(doctype|pdf|change|permit)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href))
+  .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href)).replace(/"\.\.\/_shared\/(doctype|pdf|change|permit|docname)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href))
   .replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '') + '\n(globalThis as any).__t = { parseFine, fullPlate, looksFine, fineSure, rentersOn, cropScale, nearPlate, pngGray, grayPng, grayParts };\n';
 fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
@@ -181,6 +181,16 @@ t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB2600000
   t = await photo(DEC({ sys: '2026-12-19 13:00:00' })); ok(fines()[0].date === '2026-12-18' && fines()[0].sysAt === '2026-12-19T12:00:05+05:00', 'тўланган жаримага тегилмайди (пул ҳисоби ўзгармайди)');
   T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'fines');
   t = await photo(DEC({ sys: '2026-12-19 12:00:05' })); ok(fines().length === 1 && fines()[0].sysAt === '2026-12-19T12:00:05+05:00', 'янги жаримага келиб тушган вақти ёзилди');
+  // 29.12 (эга): «O'sha kuni kim mingan bo'lsa, shunga yozilishi kerak» — ҳайдовчи ҳодиса кунига қараб, қарор кунига эмас
+  ok(parseFine(DEC()).vdate === '2026-12-19' && parseFine(DEC()).date === '2026-12-20', 'ҳодиса куни (19.12) ва қарор санаси (20.12) алоҳида ўқилди');
+  { const R1 = T.rp_docs.find((r) => r.id === 'r1'), was = { ...R1.data }; R1.data = { ...R1.data, end: '2026-12-19' }; T.rp_docs.push({ user_id: UID, coll: 'rentals', id: 'r9', data: { vehicle: 'v1', from: '2026-12-20', daily: 300000, tenant: 'Янги Ҳайдовчи', driver: 'd9' } });
+    T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'fines'); await photo(DEC({ ref: 'ST26000000777' }));
+    ok(fines()[0]?.driver === 'd1' && fines()[0]?.vdate === '2026-12-19', 'жарима ҳодиса куни ҳайдаган d1 га ёзилди (20.12 дан бошқа ҳайдовчи): ' + fines()[0]?.driver);
+    R1.data = was; T.rp_docs = T.rp_docs.filter((r) => r.id !== 'r9' && r.coll !== 'fines'); await photo(DEC({ sys: '2026-12-19 12:00:05' })); }
+  // 29.12: жарима тури ва модда (128' → OCR «1283» ҳам) номга ва карточкага ёзилади
+  ok(fines()[0].vtype === 'тезлик 82 (60 ўрнига)', 'жарима тури ўқилди: ' + fines()[0].vtype);
+  ok(parseFine(DEC().replace(/128' moddasi/g, '1283 moddasi')).place === 'MJtK 128³-модда 1-қисм', '«1283 moddasi» 128³ деб ўқилди, 283 эмас: ' + parseFine(DEC().replace(/128' moddasi/g, '1283 moddasi')).place);
+  ok(parseFine(DEC().replace('60km/h tezlik chegaralangan joyda 82km/h tezlikda harakatlanib kelgan, bu bilan', "Xaydovchi svetoforning tagiqlovchi ishorasiga bo ysunmagan O'zbekiston Respublikasi")).vtype === 'қизил чироқ', 'қизил чироқ жаримаси танилди');
 }
 const cs = globalThis.__t.cropScale, im = { width: 2, height: 4, data: new Uint8Array(32).map((_, i) => i % 4 === 3 ? 255 : Math.floor(i / 8) * 80) };
 const c1 = cs(im, 1, 2, 1), c3 = cs(im, 1, 2, 3);

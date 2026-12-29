@@ -2,6 +2,7 @@
 // Қарз ва жарима формулалари rp-remind/apt.js дан олинади: иловадаги билан бир хил, бу ерда янги формула йўқ.
 import { aptPaid, contractState, docList, fineNow, rchains, rdaily, ropen, rtotal } from "../rp-remind/apt.js";
 import { docType, lat } from "../_shared/doctype.js";
+import { fineOf, placeOf } from "../_shared/docname.js";
 
 export const esc = (t) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 export const num = (n) => Math.round(+n || 0).toLocaleString("ru-RU").replace(/\s/g, " ");
@@ -104,7 +105,8 @@ export const kbMain = (kind) => { const B = kind === "car" ? CAR_BTN : HOME_BTN;
 export const SHELF = { car: ["Техпаспорт", "Суғурта", "Ишончнома", "Жавобгарлик", "Лицензия", "Шартнома", "Техкўрик"], home: ["Кадастр", "Шартнома"] };
 export const kbShelf = (kind, id) => { const B = SHELF[kind].map((t, i) => ({ text: "→ " + t, callback_data: `gp:k:${i}:${id}` })), R = []; for (let i = 0; i < B.length; i += 2) R.push(B.slice(i, i + 2)); return R; };
 export const kbView = (n, i, files) => ({ inline_keyboard: [...(files > 1 ? [[{ text: "‹", callback_data: `gp:v:${n}:${(i + files - 1) % files}` }, { text: `${i + 1} / ${files}`, callback_data: "gp:no" }, { text: "›", callback_data: `gp:v:${n}:${(i + 1) % files}` }]] : []), ...(files > 10 ? [[{ text: "« 10", callback_data: `gp:v:${n}:${Math.max(0, i - 10)}` }, { text: "10 »", callback_data: `gp:v:${n}:${Math.min(files - 1, i + 10)}` }]] : []), [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] });
-const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes(d.link) && d.asset && re.test(String(d.kind || ""))).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))
+// pl: файл номи учун машина рақами, ҳайдовчи ёки уй (29.12, _shared/docname.js)
+const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes(d.link) && d.asset && re.test(String(d.kind || ""))).map((d) => { const { who, ...f } = fineOf(d, D.fines, D.drivers); return { ...d, pl: placeOf(D, d.link), ...f, ...(who ? { drv: who } : {}) }; }).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))
   // айнан бир файл икки хил ном билан сақланган бўлса (ҳажми охиргача бир хил), бир марта кўринади
   .filter((d, i, L) => { const z = (x) => x.link + (String(x.name || "").match(/_\d+\.\w+$/) || [x.id])[0]; return L.findIndex((x) => z(x) === z(d)) === i; });
 // Бошқа тугмада чиқмайдиган ҳамма файл. Паспорт ва гувоҳнома фақат «Ҳайдовчи ҳужжатлари»да очилади (эга, 25.12).
@@ -203,7 +205,7 @@ export function sendPlan(D, id, mode, T) {
   const line = (d) => { const v = now.get(d); return v ? `🚗 ${esc(carLabel(v))}\n${since(D, v.id, T)}` : worked(D, d, T).join("\n"); };
   const title = mode === "f" ? "🚖 Автопарк ҳайдовчилари" : mode === "o" ? "🗂 Чиқиб кетган ҳайдовчилар" : "📂 Ҳамма ҳужжатлари";
   const head = mode === "a" ? [] : [{ text: clip([`<b>${title}</b>`, `${has.length} та ҳайдовчи, ${has.reduce((a, x) => a + x.files.length, 0)} та ҳужжат`], none.length ? ["", "Ҳужжати йўқ: " + none.map((x) => esc(D.drivers[x.d].name || "—")).join(", ")] : []) }];
-  return [...head, ...has.flatMap((x) => [{ text: `👤 <b>${esc(D.drivers[x.d].name || "—")}</b>\n${line(x.d)}\n📎 ${x.files.length} та ҳужжат` }, { files: x.files.map((f) => ({ asset: f.asset, name: f.name || "", cap: `${esc(D.drivers[x.d].name || "—")}: ${esc(f.kind || "Ҳужжат")}${f.date ? ", " + dmy(f.date) : ""}` })) }])];
+  return [...head, ...has.flatMap((x) => [{ text: `👤 <b>${esc(D.drivers[x.d].name || "—")}</b>\n${line(x.d)}\n📎 ${x.files.length} та ҳужжат` }, { files: x.files.map((f) => ({ asset: f.asset, name: f.name || "", kind: f.kind, date: f.date, until: f.until, pl: f.pl, cap: `${esc(D.drivers[x.d].name || "—")}: ${esc(f.kind || "Ҳужжат")}${f.date ? ", " + dmy(f.date) : ""}` })) }])];
 }
 const payRow = (D, o) => `${dm(o.date)} · <b>${num(o.amount)} сўм</b> · ${esc(drvName(D, D.rentals?.[o.rental] || { driver: o.driver }))}`;
 const outRow = (o) => `${dm(o.date)} · <b>${num(o.amount)} сўм</b> · ${esc(o.type || "Бошқа")}${o.note ? ", " + esc(String(o.note).replace(/\s+/g, " ").slice(0, 60)) : ""}`;
