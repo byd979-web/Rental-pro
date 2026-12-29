@@ -685,6 +685,11 @@ html .fleet .k1s,html .cv-hero,html .dhero{
 .fleet .k1si{aspect-ratio:1.95;object-fit:contain}
 .fleet .k1sph,.cv-hero .cv-img.cv-ph{background:#ffffff13!important}
 .fleet .k1sf{display:inline-block}
+#app :is(.rp-listing,.k1s,.cv-hero).rp-fine-open{outline:2px solid #df414b;outline-offset:-2px;background-image:linear-gradient(#ef44441c,#ef44441c)}
+html.authed[data-theme] body #app .k1sw.fleet article.k1s.rp-fine-open.rp-fine-open{background:linear-gradient(145deg,#a62939,#632335)!important;color:white!important}
+#app .rp-fine-count{display:inline-flex;align-items:center;justify-content:center;background:#b42330;color:#fff;font-size:13px;font-weight:700;line-height:1.35;padding:4px 10px;border-radius:16px;width:fit-content}
+#app .rp-listing>.rp-fine-count{grid-column:1/-1}
+#app .cv-hero>.rp-fine-count{margin:6px 0}
 .fleet .rp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px;margin:6px 0}
 .fleet .rp-foot .plate{zoom:.76}
 .fleet .k1sd{color:#e3fff5!important;font-size:15px;overflow-wrap:anywhere}
@@ -3525,7 +3530,9 @@ const gTodayKm=v=>{const L=GLIVE[v.id];return L&&L.d===today?L.km:(v.gpsToday&&v
 function vkm(v){const m=+v.mileage||0;if(!(m>0))return 0;if(!(v.odoDate&&+v.odoKm>0)||v.odoDate>=today)return m;const kl=v.kmLog||{};let gap=0;for(const d in kl)if(d>v.odoDate&&d<today)gap+=+kl[d]||0;return Math.round(m+gap+(gTodayKm(v)||0))}
 function ltd(v){const k=gTodayKm(v);if(k==null)return '';const L=GLIVE[v.id],at=L&&L.at?new Date(L.at):v.gpsToday&&v.gpsToday.at?new Date(v.gpsToday.at):null,hm=at&&!isNaN(at)?new Date(at.getTime()+5*36e5).toISOString().slice(11,16):'';return `<br><small>🛰 Бугун ${(Math.round(k*10)/10).toLocaleString('ru-RU')} км юрди${hm?' · '+hm+' да янгиланди':''}</small>`}
 const odoLine=v=>{const m=vkm(v),b=+v.buyKm||0;return m>0?`<p class="odo"><b>🛣 Умумий пробег: <span data-lkm="${esc(v.id)}">${num(m)} км</span></b>${b>0&&m>=b?` <small>· олингандан бери ${num(m-b)} км юрган</small>`:''}${gpsSince(v)}<span data-ltd="${esc(v.id)}">${ltd(v)}</span>${yKm(v)}</p>`:`<p class="odo"><small>Пробег киритилмаган</small></p>`};
+const fineLabel=n=>'⚠ '+n+' та жарима';
 function carLine(v,R){
+ const unpaid=fineChips('v',v.id).length;
  const dd=d=>Math.round((new Date(d)-new Date(today))/864e5);
  const rn=R.find(r=>r.vehicle===v.id&&assignedNow(r)),rd=rn&&rn.driver&&D.drivers[rn.driver]?{...D.drivers[rn.driver],id:rn.driver}:null,dr=rn?(rd?.name||rn.tenant||''):'';
  const ex=VD.filter(([k])=>k!=='oilDate'&&vdv(v,k)).map(([k,l])=>[l,dd(v[k])]).sort((a,b)=>a[1]-b[1])[0];
@@ -3537,7 +3544,7 @@ function carLine(v,R){
  const status=vehicleLabel(v,rn);
  const details=[rn?.from?esc(fdt(rn.from))+' дан':'',owner?'Эгаси: '+esc(owner):'',+v.mileage>0?num(v.mileage)+' км':'',yk!=null?'Кеча '+num(Math.round(+yk))+' км':''].filter(Boolean);
  const avatar=rd&&dPicI(rd);
- return `<article class="row cline rp-listing">
+ return `<article class="row cline rp-listing${unpaid?" rp-fine-open":""}">
   <button type="button" class="rowb rp-vehicle" data-vopen="${esc(v.id)}">
    ${photo?`<img class="rp-thumb" src="${esc(photo.src)}" alt="" loading="lazy">`:'<span class="rp-thumb rp-no-pic">Расм йўқ</span>'}
    <span class="rp-model"><strong>${swatch(v)}${esc(v.name||'Машина')}</strong>${plateH(v.plate)}</span>
@@ -3545,6 +3552,7 @@ function carLine(v,R){
   </button>
   ${rd?`<button type="button" class="rp-person" data-dopen="${esc(rd.id)}">${avatar?`<img class="cl-dav" alt="" loading="lazy" src="${esc(avatar.src)}">`:`<span class="cl-dav drv-ini">${esc(dIni(rd))}</span>`}<b>${esc(rd.name||dr||'Ҳайдовчи')}</b> ›</button>`:`<span class="rp-person">${esc(dr||'Ҳайдовчи йўқ')}</span>`}
   <button type="button" class="rp-edit" aria-label="${esc(v.name)} · таҳрирлаш" data-edit="vehicles:${esc(v.id)}">✎</button>
+  ${unpaid?`<span class="rp-fine-count">${fineLabel(unpaid)}</span>`:''}
   ${details.length?`<small class="rp-info">${details.join(' · ')}</small>`:''}
   ${chips.length?`<div class="rp-alerts">${chips.join(' · ')}</div>`:''}
  </article>`;
@@ -4096,11 +4104,11 @@ document.addEventListener('keydown',e=>{const o=document.querySelector('.zoomov'
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest&&e.target.closest('[data-drow]');if(!r||e.target!==r)return;e.preventDefault();drowGo(r)});
 // v270: «Машиналар» бўлими тепаси: катта машина расмлари ёнга суриладиган (энг фаол машина биринчи, кейин рўйхат тартибида), остида рангли плиткалар (улар ҳам ёнга сурилади)
 function carSwipe(F,R0){if(!F.length)return'';const L=F.slice(0,15);
- const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&assignedNow(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id)[0],d=c?rdebt(c):0;
+ const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&assignedNow(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id),d=c?rdebt(c):0;
   const photo=cd&&dPicI(cd),item=!classic&&c?.daily?dayItem(c):null;
   const avatar=cd?`<button type="button" class="rp-avatar" data-dopen="${esc(cd.id)}" aria-label="Ҳайдовчи профили · ${esc(cd.name)}">${photo?`<img class="k1sav" src="${esc(photo.src)}" alt="">`:`<span class="k1sav">${esc(dIni(cd))}</span>`}</button>`:c?.tenant?`<span class="k1sav rp-unlinked" title="Ҳайдовчи профили боғланмаган">${esc(dIni({name:c.tenant}))}</span>`:  '';
-  return `<article class="k1s ${k==='free'?'rp-vacant':''}"><div class="k1sh">${avatar}<span><b>${esc(String(v.name||vname(v.id)).replace(/^byd\s+byd\s+/i,"BYD "))}</b><span class="k1sst ${k}">● ${item?.state==='pause'?'ПАССИВ':st}</span>${item?'<br>'+esc(cd?.name||c.tenant||''):''}</span></div>
-  <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi?`<span class="k1sf">🚓 ${esc(fi.l.replace(/^🚓\s*/,''))}</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b class="rp-rate">${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${item?['Бугун · '+item.label,item.left?'Қолдиқ '+num(item.left):'',item.old?'Аввалги қарз '+num(item.old)+' сўм':'',rpTerm(c)].filter(Boolean).join(' · '):[rpTerm(c),c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button>${k==='free'?`<button type="button" class="rp-offer" data-goform="vehicles:rentals:${esc(v.id)}">Ижарага бериш ›</button>`:''}</article>`};
+  return `<article class="k1s ${fi.length?"rp-fine-open ":""}${k==='free'?'rp-vacant':''}"><div class="k1sh">${avatar}<span><b>${esc(String(v.name||vname(v.id)).replace(/^byd\s+byd\s+/i,"BYD "))}</b><span class="k1sst ${k}">● ${item?.state==='pause'?'ПАССИВ':st}</span>${item?'<br>'+esc(cd?.name||c.tenant||''):''}</span></div>
+  <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi.length?`<span class="k1sf rp-fine-count" title="${esc(fi.map(x=>x.l).join(' · '))}">${fineLabel(fi.length)}</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b class="rp-rate">${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${item?['Бугун · '+item.label,item.left?'Қолдиқ '+num(item.left):'',item.old?'Аввалги қарз '+num(item.old)+' сўм':'',rpTerm(c)].filter(Boolean).join(' · '):[rpTerm(c),c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button>${k==='free'?`<button type="button" class="rp-offer" data-goform="vehicles:rentals:${esc(v.id)}">Ижарага бериш ›</button>`:''}</article>`};
  return `<div class="k1sw fleet" data-k1sw>${L.map(sl).join('')}</div>${L.length>1?`<div class="k1dots">${L.map((v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
 // v276: умумий Машиналар календари: ҳар машина бир қатор, ҳар кун бир катак, ранги тўлов ҳолати. Фақат кўрсатади, ҳисоблар ўзгармайди.
 let GM='',GD='',GXL=-1;
@@ -4752,6 +4760,14 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  translate();
  try{plateify($('#app'))}catch(e){console.error(e)}
  try{secTabs()}catch(e){console.error(e)}
+ if(page==='vehicles'&&vsel){
+  const hero=document.querySelector('#app .cv-hero'),count=hero?.querySelectorAll('[data-fineq]').length;
+  if(count){
+   hero.classList.add('rp-fine-open');
+   const tag=document.createElement('span');tag.className='rp-fine-count';tag.textContent=fineLabel(count);
+   hero.querySelector('.rm-chips').before(tag);
+  }
+ }
  try{e3dDom($('#app'))}catch(e){console.error(e)}
  const f=edit&&$(`form[data-k="${edit.k}"]`);
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=(edit.k==='properties'&&UTILS.some(u=>u[2]===el.name)?accOf(edit.id,el.name):D[edit.k][edit.id][el.name])??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name);if(edit.k==='drivers'&&el.required&&el.name!=='name'&&!String(D.drivers[edit.id][el.name]??'').trim())el.required=false}edit.filled=true}
