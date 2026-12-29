@@ -333,4 +333,15 @@ tHomes(); await send('v1', slip()); s = await press('rc:kd:' + last().id); s = a
 // Уйники бўлмаган солиқ аввалгидек
 for (const [n, x] of [['даромад солиғи', 'Даромад солиғи'], ['транспорт', 'Транспортный налог'], ['ҚҚС', 'Налог НДС']]) { tHomes(); s = await send('z' + n, svc('Услуга', x)); ok(!kx().length && !String(last().contract_id).startsWith('apt:'), n + ': уй солиғи деб олинмади'); }
 { const p = parseReceipt(tax); ok(p.amount === 412000 && p.time === '14:20' && p.txn === '3344556677', 'кадастр ва СТИР сумма, вақт ёки тўлов рақами деб олинмади: ' + JSON.stringify(p)); }
+base([A]);
+const reviewers=['8101','8102'];
+T.rp_allowed.push(...reviewers.map(tg_id=>({tg_id,shared:true,role:'user',person:'muhammadali',can_approve:true})));
+T.rp_config.push({key:'receipt_roles_v1',value:'1'});
+s=await send('a6p',slip());
+ok(reviewers.every(id=>kb(s.filter(x=>String(x.chat_id)===id)).includes('rc:ok:'+last().id))&&!kb(s.filter(x=>String(x.chat_id)===OWNER)).length,'A6 payout routes');
+await press('rc:ok:'+last().id,OWNER);
+ok(!pays().length && last().status==='pending','A6 owner cannot confirm payout');
+await press('rc:ok:'+last().id,reviewers[1]);
+await press('rc:ok:'+last().id,reviewers[0]);
+ok(pays().length===1 && last().status==='approved','A6 payout once');
 console.log(fails ? `\n${fails} та хато` : '\n✅ Инвестор чеки: ҳаммаси жойида'); process.exit(fails ? 1 : 0);

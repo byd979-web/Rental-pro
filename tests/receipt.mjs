@@ -196,5 +196,28 @@ s = await press('rc:ok:' + last().id);
 { const o = ops().at(-1).data; ok(o.amount === 1200000 && o.usd === 100 && o.usdRate === 12000 && o.contract === 'c1', 'тасдиқда сўм, курс ва $ ёзувда қолади ' + JSON.stringify([o.amount, o.usd, o.usdRate])); }
 ok(s.some((x) => /= \$ 100 \(курс 12.000\)/.test(x.caption || '') && /Қолган қарз: \$ 100/.test(x.caption)), 'эгага: $ 100, курс, қолган қарз $ 100');
 
+// A6: real callback handler, no live services.
+reset();
+const members=['7001','7002'];
+T.rp_config.push({key:'receipt_roles_v1',value:'1'});
+T.rp_allowed.push(...members.map(tg_id=>({tg_id,person:'muhammadali',shared:true,role:'user',can_approve:false})),
+ {tg_id:'7003',role:'user',shared:true,can_approve:true,note:'Manzul'});
+const notice=await send('a6',hamkor());
+const recipient=id=>notice.find(x=>String(x.chat_id)===id && x.m==='sendPhoto')||{};
+ok(members.every(id=>btns(recipient(id)).includes('rc:ok:'+last().id)) && !btns(toOwn(notice)).length,'A6 both accounts, no owner actions');
+const act6=(id,cmd)=>post({callback_query:{id:'q',from:{id:+id},data:'rc:'+cmd+':'+last().id,message:{chat:{id:+id},message_id:8,caption:'x'}}});
+const start6=ops().length;
+await act6(OWNER,'ok');await act6('7003','no');
+ok(last().status==='pending'&&ops().length===start6,'A6 owner and matching name refused');
+await Promise.all(members.map(id=>act6(id,'ok')));
+ok(last().status==='approved'&&ops().length===start6+1,'A6 one payment');
+await send('a6b',click());
+T.rp_allowed.find(x=>x.tg_id===members[1]).person=null;
+await act6(members[1],'no');
+ok(last().status==='pending','A6 revoked account denied');
+T.rp_allowed.find(x=>x.tg_id===members[1]).person='muhammadali';
+await act6(members[1],'no');
+ok(last().status==='rejected'&&ops().length===start6+1,'A6 secondary account rejection');
+
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
