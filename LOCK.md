@@ -1,8 +1,6 @@
 # LOCK
-holder: бўш
-updated: 2026-12-29 13:20 Тошкент (Claude)
-last:
-- PR 77 (A7: docs/SYNC.md + tests/sync-recipients.mjs, TASKS A3/A6/A7 ✅) main'да: 523cd50. Илова ва ботга тегилмади, функцияларни қайта деплой қилиш шарт эмас.
-- Жонлида: v332 (b676ec5, жарима вазифаси), rp-bot v47 (b676ec5, A6 чек ваколати ичида).
-- Master update A0–A7 тугади. A8 (ички модернизация) эга «ҳа»сини кутади.
+holder: Claude
+branch: claude/doc-names
+since: 2026-12-29 13:25 Тошкент
+task: эга «Бошла» (29.12 13:02) — PDF ҳужжат номи билан (тури, машина, сана, жарима тури), архив канали ва гуруҳга такрор ташланмайди. Фақат бот: rp-archive, rp-group, rp-hook, _shared/docname.js. Илова (index.html) ўзгармайди.
 checkpoint: main 523cd50
