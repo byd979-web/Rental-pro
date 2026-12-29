@@ -1,8 +1,6 @@
 # LOCK
-holder: ChatGPT
-branch: chatgpt/molia-narx
-task: 1-иш, Claude ae48c3c режасидан, синов. Жонлига рухсат йўқ.
-checkpoint: 4cecc42877b491f9c88f3681b30b92d33d2fcda1 PR #95, React синови #94 5d82534
-A7 қўшимча PR #93 038dba28db5982e3db81942399671424175ccd4e. Алоҳида синов.
-
-React: PR 92 синовини алоҳида chatgpt/month-test-v336 тармоғида тузатиш, tests/month.cjs.
+holder: бўш
+updated: 2026-12-29 ChatGPT
+checkpoint: chatgpt/molia-narx 0740951af1c9ce6e2ff7038cbd4552db11a43de0 PR #95 (код 4cecc42, асос claude/vazifalar-12 ae48c3c). docs/TASKS.md ва docs/HANDOFF.md шу тармоқда.
+last: A7 #77 давоми PR #93 chatgpt/a7-sync-v335 038dba2. A8 React 3-қадам #92 design-month учун синов тузатиши #94 chatgpt/month-test-v336 5d82534. #92 + #94 + #95 маҳаллий month.cjs, rates.cjs ўтди.
+next: CI натижаларини текшириш. Эга телефонда #92 ни кўриши керак. PR лар алоҳида, ҳеч бири қўшилмаган. main 13c1a62 v335. Жонлига ва қўшишга алоҳида тасдиқ керак. rp-carremind ўчиқ қолади.
