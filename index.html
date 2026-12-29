@@ -4784,8 +4784,8 @@ let tapWas=null;
 window.addEventListener('click',e=>{
  if(!e.isTrusted||(!e.clientX&&!e.clientY))return;
  const key=()=>[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|'),t=performance.now(),w=tapWas;
- if(w&&w.moved&&t-w.t<400&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<30){w.t=t;e.preventDefault();e.stopImmediatePropagation();return}
- const k=key(),n=tapWas={t,x:e.clientX,y:e.clientY,moved:false};setTimeout(()=>{n.moved=key()!==k},0)},true);
+ if(w&&w.moved&&w.moved===key()&&t-w.t<400&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<30){w.t=t;e.preventDefault();e.stopImmediatePropagation();return}
+ const k=key(),n=tapWas={t,x:e.clientX,y:e.clientY,moved:''};setTimeout(()=>{const z=key();n.moved=z!==k?z:''},0)},true);
 function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(k===pgLast)return;const dep=(doc||actNew||asel?2:0)+(sel||dsel||vsel?1:0),M=MAINS(),i0=M.indexOf(pgLast.split('|')[0]),i1=M.indexOf(page);
  const fwd=pgLast===''?null:dep!==pgDepth?dep>pgDepth:(i0>=0&&i1>=0?i1>=i0:true);pgLast=k;pgDepth=dep;if(fwd===null)return;
  const a=document.getElementById('app');if(!a||rpReduce())return;
