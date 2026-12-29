@@ -90,7 +90,7 @@ files: ўзгараётган файллар (масалан index.html, supabas
 - **Босилса:** ✏️ белгиси шу майдонни очади (data-edit + data-rp-focus), сақлангач белги чиқиб кетади, рўйхат ўз жойида қолади. Қолган белги ва исм карточкани очади.
 - **Эски ҳайдовчи:** аввалдан бўш мажбурий майдон бошқа майдонни сақлашга тўсиқ бўлмайди. Янги ҳайдовчида телефон ва паспорт аввалгидек мажбурий.
 - **Курс:** харид кунидаги Марказий банк курси энди сервердаги rp-rate орқали олинади (браузердан cbu.uz эмас), ҳеч нарса базага ёзилмайди.
-- **Файллар:** index.html (gapsList, gapsCars, gapsData, gapsPage, purchaseQuote, edit.ret), web/src/screens/gaps.tsx, r/rp-react.js, tests/gaps.cjs, tests/purchase.cjs. База ва бот ўзгармади.
+- **Файллар:** index.html (gapsList, gapsCars, gapsData, gapsPage, purchaseQuote, edit.ret), web/src/screens/gaps.tsx, r/rp-react.js, tests/gaps.cjs, tests/purchase.cjs. База ва бот ўзгармади. GitHub CI 52569909752 тўлиқ ўтди. Ҳақиқий телефонда синалмаган.
 
 ## 29.12.2026 21:30 Тошкент · Claude · 14-иш: расм ойнаси ёпилганда қотиш (синов нусхаси)
 
