@@ -7,6 +7,8 @@
 - **Ҳозир:** `handoff-lock` тармоғидаги `LOCK.md` га қаранг (тартиби `docs/HANDOFF.md` да). 28.12 дан шу ер асосий.
 - 28.12: Claude «MASTER UPDATE» A0 (топшириш файллари, тармоқ `claude/handoff-docs`).
 
+- 29.12: A3 · [PR 73](https://github.com/byd979-web/Rental-pro/pull/73), design-confetti-a3, 6297d0b. Фақат синов. Ҳамма тўлаганда кунлик табрик ва серверда бир марталик белги. Жонли илова v329 (PR 72).
+
 ## Қоидалар (ҳар ким учун)
 
 1. Ишни бошлашдан олдин `AGENTS.md`, `docs/HANDOFF.md`, шу файл ва `CLAUDE.md` ни тўлиқ ўқинг.
