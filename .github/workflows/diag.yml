@@ -1,0 +1,14 @@
+name: diag
+on: {push: {branches: ['diag-ravonlik']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy
+    timeout-minutes: 12
+    strategy: {fail-fast: false, matrix: {include: [{"n": 0, "r": "node tests/sw.mjs && node tests/empty-calendar.cjs"}, {"n": 1, "r": "node tests/refresh.mjs && node tests/calcsame.js && node tests/cleanup.cjs"}, {"n": 2, "r": "node tests/sync.cjs && node tests/cash.mjs && node tests/app-debt.cjs"}, {"n": 3, "r": "node tests/gps.cjs && node tests/cash-ui.cjs && node tests/fine-payer.cjs"}, {"n": 4, "r": "node tests/gaps.cjs && node tests/home.cjs && node tests/fleet-fines.cjs"}, {"n": 5, "r": "node tests/debts.cjs && node tests/cash-hold.cjs && node tests/fleet-swipe.cjs"}, {"n": 6, "r": "node tests/zalog-react.cjs && node tests/paycf.cjs && node tests/return-place.cjs"}, {"n": 7, "r": "node tests/aptlist.cjs && node tests/expense-effect.cjs && node tests/smooth.cjs"}, {"n": 8, "r": "node tests/ops-react.cjs && node tests/receipt-state.cjs && node tests/shrink.cjs"}, {"n": 9, "r": "node tests/vehicle-edit.cjs && node tests/rates.cjs"}, {"n": 10, "r": "node tests/photo-cancel.cjs && node tests/apt-usd.cjs"}, {"n": 11, "r": "node tests/purchase.cjs && node tests/apt-util.cjs"}, {"n": 12, "r": "node tests/apt-page.cjs"}, {"n": 13, "r": "node tests/zalog.js && node tests/drvswipe.cjs"}, {"n": 14, "r": "node tests/contract.js && node tests/cardbar.cjs"}, {"n": 15, "r": "node tests/rentbtn.js && node tests/calendar.cjs"}, {"n": 16, "r": "node tests/check.js"}, {"n": 17, "r": "node tests/design.js"}]}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: git config --global --add safe.directory '*' && npm i --no-save playwright@1.49.1
+      - run: ${{ matrix.r }}
