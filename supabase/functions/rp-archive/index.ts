@@ -42,12 +42,14 @@ async function todo(uid: string): Promise<Item[]> {
   const keys = objs.map((o) => "arc:" + String(o.name).slice(uid.length + 1));
   const done = new Set<string>();
   for (let i = 0; i < keys.length; i += 200) {
-    const { data } = await admin.from("rp_config").select("key").in("key", keys.slice(i, i + 200));
+    const { data, error } = await admin.from("rp_config").select("key").in("key", keys.slice(i, i + 200));
+    if (error || !data) throw error || Error("archive marker read");
     for (const r of data || []) done.add(r.key);
   }
   const docs: Record<string, Doc> = {};
   for (let off = 0; ; off += 1000) {
-    const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["documents", "vehicles", "drivers", "properties", "fines"]).range(off, off + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["documents", "vehicles", "drivers", "properties", "fines"]).order("coll").order("id").range(off, off + 999);
+    if (error || !data) throw error || Error("archive documents read");
     for (const r of data || []) docs[r.coll + ":" + r.id] = r.data;
     if (!data || data.length < 1000) break;
   }
@@ -104,7 +106,8 @@ async function sendOne(token: string, chat: number, it: Item, uid = ""): Promise
 export async function texts(uid: string): Promise<{ key: string; text: string }[]> {
   const D: Doc = { vehicles: {}, drivers: {}, properties: {} }, X: Doc[] = [];
   for (let off = 0; ; off += 1000) {
-    const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "properties", "pending", "gnotes"]).range(off, off + 999);
+    const { data, error } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["vehicles", "properties", "pending", "gnotes"]).order("coll").order("id").range(off, off + 999);
+    if (error || !data) throw error || Error("archive texts read");
     for (const r of data || []) { if (D[r.coll]) D[r.coll][r.id] = r.data; else X.push(r); }
     if (!data || data.length < 1000) break;
   }
@@ -116,7 +119,7 @@ export async function texts(uid: string): Promise<{ key: string; text: string }[
     if (r.coll === "gnotes" && !x.t && String(x.text || "").trim()) L.push({ key: `arc:t:gnotes:${r.id}`, ts: +x.ts || 0, text: [`💬 Изоҳ · ${placeOf(D, x.link) || "мавзу"} · ${dmy(x.date)}${x.by ? " · " + x.by : ""}`, ...(x.re ? [`↩️ ${x.re}`] : []), String(x.text).slice(0, 3500)].join("\n") });
   }
   const done = new Set<string>();
-  for (let i = 0; i < L.length; i += 200) { const { data } = await admin.from("rp_config").select("key").in("key", L.slice(i, i + 200).map((x) => x.key)); for (const r of data || []) done.add(r.key); }
+  for (let i = 0; i < L.length; i += 200) { const { data, error } = await admin.from("rp_config").select("key").in("key", L.slice(i, i + 200).map((x) => x.key)); if (error || !data) throw error || Error("archive text marker read"); for (const r of data) done.add(r.key); }
   return L.filter((x) => !done.has(x.key)).sort((a, b) => a.ts - b.ts);
 }
 const dmy = (d: string) => /^\d{4}-\d\d-\d\d/.test(String(d || "")) ? `${String(d).slice(8, 10)}.${String(d).slice(5, 7)}.${String(d).slice(0, 4)}` : "";
