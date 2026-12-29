@@ -82,6 +82,13 @@ jobs:
             W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
             PAYDEMO=2 W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
           done
+      - name: 'Жарима: ким тўлади ойнаси ва таймер (v332), 360 ва 412 эни'
+        if: contains(github.ref_name, 'fineq')
+        run: |
+          for w in 360 412; do
+            FINEDEMO=list W=$w TH=light,dark node tests/shot.js vehicles:a
+            FINEDEMO=open W=$w TH=light,dark node tests/shot.js vehicles:a
+          done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
