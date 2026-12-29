@@ -1361,6 +1361,9 @@ html[data-theme=dark] #app#app :is(.bh-row.o :is(em,.bh-i),.bh-row.y :is(em,.bh-
 html[data-theme=dark] #app#app :is(.bh-in .g,.bh-r .g){color:#6fe3ae}
 @media(prefers-reduced-motion:reduce){#app#app .bh-h .pr u{animation:none!important}}
 @keyframes bh-gr{from{width:0}}
+html[data-still] #app#app .bh-h .pr u{animation:none}
+/* 3-иш: саҳифа алмашганда суриладиган экран телефон ойнасини кенгайтирмасин. Олдин 0,3 сония пастки қатор экрандан чиқиб, ҳамма нарса сакраб кетарди */
+@media (max-width:900px){html.authed main{overflow-x:clip}}
 #app#app .bh-row .plate{font-size:11px!important;margin:0!important;border-width:2px}#app#app .bh-row .m>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#app#app span.bh-nm{display:flex;align-items:center}
 @media(max-width:350px){#app#app .bh-r .cr{gap:6px}#app#app .bh-r .cr .nh-car{width:50px}#app#app .bh-r .plate{font-size:10px!important}#app#app .bh-r .mn b{font-size:16px}}
 #app#app .bh-d>.ow-btn{min-height:44px;margin:0 0 6px}
@@ -4770,6 +4773,13 @@ document.addEventListener('cancel',e=>{const t=e.target;if(t&&t.type==='file')pi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)setTimeout(()=>{if(pickAt&&Date.now()-pickAt>4000)pickDone()},4000)});
 // v263: саҳифа алмашганда ёндан сурилиб очилади (ичкарига — ўнгдан, орқага — чапдан). Тугма кечикмайди, анимация босишга халақит бермайди.
 let pgLast='',pgDepth=0;
+// 3-иш (эга 29.12): экран алмашган заҳоти айнан шу жойга тушган иккинчи босиш янги экрандаги бошқа тугмани босиб юбормасин (0,4 сония, 30 нуқта ичида)
+let tapWas=null;
+addEventListener('click',e=>{
+ if(!e.isTrusted||(!e.clientX&&!e.clientY))return;
+ const key=()=>[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|'),t=performance.now(),w=tapWas;
+ if(w&&w.moved&&t-w.t<400&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<30){w.t=t;e.preventDefault();e.stopImmediatePropagation();return}
+ const k=key(),n=tapWas={t,x:e.clientX,y:e.clientY,moved:false};setTimeout(()=>{n.moved=key()!==k},0)},true);
 function pgAnim(){const k=[page,sel,dsel,vsel,doc,asel,actNew?1:0].join('|');if(k===pgLast)return;const dep=(doc||actNew||asel?2:0)+(sel||dsel||vsel?1:0),M=MAINS(),i0=M.indexOf(pgLast.split('|')[0]),i1=M.indexOf(page);
  const fwd=pgLast===''?null:dep!==pgDepth?dep>pgDepth:(i0>=0&&i1>=0?i1>=i0:true);pgLast=k;pgDepth=dep;if(fwd===null)return;
  const a=document.getElementById('app');if(!a||rpReduce())return;
@@ -4786,12 +4796,15 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
  if(s===sig){const cnt={};document.querySelectorAll('#app form[data-k]').forEach(f=>{const n=cnt[f.dataset.k]=(cnt[f.dataset.k]||0)+1;keep[f.dataset.k+'#'+n]={open:!!f.closest('details')?.open&&!f.closest('details').dataset.ao,vals:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='hidden').map(el=>[el.name,el.value,el.dataset.derived])}})}
+ const barW=()=>document.querySelector('#app .bh-h .pr u')?.style.width||'',bar0=s===sig?barW():'';lastDraw=Date.now();
  sig=s;
  const MAINN=MAINS(),NL=NAVL();$('#nav').classList.toggle('nav-sec',Object.keys(NL).length>0);$('#nav').innerHTML=MAINN.map(k=>[k,pages[k]]).map(([k,v])=>`<button data-p="${k}" class="${k==='menu'?'mm':''} ${k===page||(k==='objects'&&OBJP.includes(page))||(k==='home'&&page.startsWith('hs_')&&page!=='hs_add')||(k==='menu'&&!MAINN.includes(page)&&!page.startsWith('hs_')&&!(MAINN.includes('objects')&&OBJP.includes(page)))?'on':''}">${ICON[k]||ICON2[k]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON2[k]}"/></svg>`:''}<span>${NL[k]||SHORT[k]||v[0]}</span></button>`).join('');
  calPre();rprOut();
  try{$('#app').innerHTML=ready?rpBuild(()=>{try{ncSync()}catch(err){console.warn('control',err)}return (doc?docView():actNew?actForm():asel&&D.acts[asel]&&!D.acts[asel].void?actView():vsel&&D.vehicles[vsel]?carView():dsel&&D.drivers[dsel]?driver():sel?tenant():(pages[page]||pages.home)[1]())}):'<div class="rp-skeleton" role="status" aria-label="Юкланмоқда"></div>';pgAnim()}
  catch(err){console.error(err);$('#app').innerHTML=card('Бу саҳифани кўрсатиб бўлмади','<p class="m">Баъзи ёзувларда маълумот етишмаяпти. Бошқа бўлимни очиб кўринг.</p>'+act('p','home','Бош саҳифа'))}
- try{rprIn()}catch(e){console.error(e)}try{e3dDom($('#app'))}catch(e){console.error(e)}
+ try{rprIn()}catch(e){console.error(e)}
+ document.documentElement.toggleAttribute('data-still',!!bar0&&bar0===barW()); // 3-иш: ўзгармаган чизиқ қайта «ўсмайди»
+ try{e3dDom($('#app'))}catch(e){console.error(e)}
  translate();
  try{plateify($('#app'))}catch(e){console.error(e)}
  try{secTabs()}catch(e){console.error(e)}
@@ -5643,6 +5656,8 @@ const ALL=Object.keys(D).length,got=new Set(),unsub={};let tmr=0,starting=false,
 // v232: бир нечта бўлим кетма-кет келса (иловага қайтилганда 18 та), экран 18 марта эмас, бир марта чизилади.
 // Форма тўлдирилаётганда чизилмайди (клавиатура ёпилмасин), ундан чиқилганда чизилади. GPS айланишида охирида бир марта.
 let rsT=0,rsHold=0,rsWait=false;
+// 3-иш (эга 29.12): илова қайта очилганда айнан ўша маълумот яна келса, экран бекорга қайта чизилмайди (чақнамасин). Бир дақиқадан ошса чизилади: «неча дақиқа олдин» ёзувлари эскирмасин.
+const SNAPS={};var lastDraw=0;
 // v312: GPS фақат машина ёзувларини янгилайди, шунинг учун фақат улар кутади. Тўлов ва бошқа бўлимлар GPS тугашини кутмасдан чизилади.
 function renderSoon(t){if(rsHold>0&&t==='vehicles'){rsWait=true;return}if(rsT)return;rsT=setTimeout(()=>{rsT=0;
  if(document.activeElement?.closest('form')){if(!rsWait){rsWait=true;document.addEventListener('focusout',()=>setTimeout(()=>{rsWait=false;renderSoon()},0),{once:true})}return}
@@ -5659,9 +5674,10 @@ function partFail(){
 function sub(t){
  try{typeof unsub[t]==='function'&&unsub[t]()}catch{}
  unsub[t]=db.collection(base+t).onSnapshot(s=>{
-  D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(t==='vehicles')glOver();got.add(t);
+  const was=ready&&SNAPS[t]?JSON.stringify(D[t]):'',raw=JSON.stringify(D[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));if(t==='vehicles')glOver();got.add(t);
+ const same=was&&raw===SNAPS[t]&&was===JSON.stringify(D[t])&&Date.now()-lastDraw<6e4;SNAPS[t]=raw;
   if(got.size===ALL&&!booted){booted=true;clearTimeout(tmr);if(!ready||$('#msg [data-retry]'))$('#msg').textContent='';ready=true;render();if(classic)setTimeout(remPopAuto,1200);setTimeout(gpsLiveStart,1500);if(localStorage.getItem('rp-gpswatch')==='1'&&(profMe()||{}).role==='owner')setTimeout(gwStart,9000)}
-  else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';renderSoon(t)}
+  else if(ready){if(got.size===ALL&&$('#msg [data-retry]'))$('#msg').textContent='';if(!same)renderSoon(t)}
   else progress();
  },()=>{got.delete(t);clearTimeout(tmr);partFail()});
 }
