@@ -31,7 +31,7 @@ function shoot(steps){return new Promise(async(res)=>{
   fr.style.display=R.none?'none':'block';
   if(!R.none){fr.style.left=R.x+'px';fr.style.top=R.y+'px';fr.style.width=R.w+'px';fr.style.height=R.h+'px'}
   ck.style.display=(i>0&&s.skip!==false&&steps.length>1)?'block':'none';
-  cs.textContent="📸 Олиш";busy=false;try{v.play()}catch{}};
+  cs.textContent="📸 Олиш";busy=false;try{v.play()?.catch?.(()=>{})}catch{}};
  const crop=()=>{const R=rect(),cw=w.clientWidth,ch=w.clientHeight,vw=v.videoWidth,vh=v.videoHeight,s=Math.max(cw/vw,ch/vh),ox=(cw-vw*s)/2,oy=(ch-vh*s)/2;
   const sx=(R.x-ox)/s,sy=(R.y-oy)/s,sw=R.w/s,sh=R.h/s,k=Math.min(1,2400/Math.max(sw,sh));
   const c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(vw,sw),Math.min(vh,sh),0,0,c.width,c.height);return c};
