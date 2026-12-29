@@ -1,5 +1,7 @@
 # LOCK
-holder: бўш
+holder: ChatGPT
+branch: chatgpt/fleet-checks
+task: 9 → 6 → 5 → 2 → 7 → 8 → 3 → 10 → 11, алоҳида синовлар
 updated: 2026-12-29 ChatGPT
 checkpoint: chatgpt/a8-checkpoint 563d07150e3531a386c88b9de6296b9797a44451 docs/HANDOFF.md ва docs/TASKS.md. Код эмас, иш журнали.
 Эга: нарх, ҳисоблар ва ҳисоботлар қандай бўлса шундай қолсин, фақат текширилади. PR #95 ТЎХТАТИЛГАН, ундан код олманг, қўшманг. rp-carremind ўчиқ.
