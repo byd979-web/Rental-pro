@@ -1,8 +1,7 @@
 # LOCK
-holder: бўш
-updated: 2026-12-29 12:35 Тошкент (Claude)
-last:
-- A6 ЖОНЛИДА (эга «Ха», 29.12 12:25): PR 81 main'да (70de700). База: rp_receipts.decided_by устуни. rp-bot v46 = 70de700 (олдин v45 = b90b1c8). rp_config receipt_approvers = ходимлар рўйхатидаги Manzul ва Мухаммадали (2 та). Бот GET 200 текширилди.
-- Қайтариш: rp_config «receipt_approvers» ни ўчириш (бот дарҳол аввалги тартибга), керак бўлса rp-bot'ни b90b1c8 га қайта деплой, supabase/sql/2026-12-29-receipt-decided-by.rollback.sql.
-- v331 жонлида (033114d). PR 77 (A7) «ҳа» кутади. PR 80 (жарима, бошқа вазифа) ҳам rp-bot'га тегади — у чиқарилганда rp-bot шу main'дан деплой қилинсин.
-checkpoint: main 70de700
+holder: Claude
+task: v332 — жарима (эга 29.12 «Ха» 12:31): машина карточкасидаги «Жарима» → кичик ойна 2 тугма; чегирма PDF'даги «тизимга келиб тушган вақти» + 15/30 сутка; 3 кун қолганда таймер; бот қарор санаси ва вақтини ўзи тузатади. Жонлига чиқарилмоқда.
+branch: claude/fine-chip-banner (PR 80)
+since: 2026-12-29 12:33 Тошкент
+checkpoint: main 70de700 (A6, rp-bot v46) PR 80 га бирлаштирилди; rp-bot шу main + PR 80 дан деплой қилинади
+files: index.html, sw.js, web/src/screens/cartop.tsx, web/src/calc.ts, r/rp-react.js, supabase/functions/rp-hook, rp-bot, rp-hook2, rp-remind/apt.js, tests
