@@ -1,10 +1,7 @@
 # LOCK
-holder: бўш
-updated: 2026-12-29 11:50 Тошкент (Claude)
-last:
-- v331 ЖОНЛИДА (эга «Чиқар», 29.12 11:42): PR 79 = v330 + PR 73 (катта байрам), main 033114d. Pages деплойи ўтди. Орқага: 033114d ни revert → v330. База: rp_fleet_days + rp_claim_fleet_day (29.12 11:00), қайтариш supabase/sql/2026-12-29-fleet-day.rollback.sql.
-- v330 (PR 78) ва v329 (PR 72) аввалдан жонлида. PR 73, 74, 75 бирлаштирилган, ёпилиши мумкин.
-- PR 77 (A7, ҳужжат ва синов) — текширув ўтган, эга «ҳа»сини кутади.
-- PR 76 (A6) — SQL ва жонли ваколат ўзгариши, «ҳа» керак; index.html SQL'сиз жонлига чиқмасин.
-next: эга қарори (A6, A7); A8.
-checkpoint: main 033114d
+holder: Claude
+task: жарима (эга 29.12): машина карточкасидаги қизил «Жарима» → кичик ойна 2 тугма; чегирма PDF'даги «тизимга келиб тушган вақти» + 15/30 сутка; 3 кун қолганда таймер; бот қарор санаси ва вақтини ўзи тузатади
+branch: claude/fine-chip-banner
+since: 2026-12-29 11:55 Тошкент
+checkpoint: main 033114d (v331) устидан бошланади
+files: index.html, web/src/screens/cartop.tsx, web/src/calc.ts, r/rp-react.js, supabase/functions/rp-hook, rp-bot, rp-hook2, rp-remind/apt.js, tests/fine.js, finebot.js, finephoto.mjs, remind.mjs, receipt.mjs
