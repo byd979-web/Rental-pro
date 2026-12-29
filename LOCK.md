@@ -1,8 +1,8 @@
 # LOCK
-holder: Claude (Жорий вазифалар рўйхати: 5, 2, 7, 3 синов тармоқларида)
-branch: —
-task: v345 жонлида (PR #118, main 28abacf, «Охирги операциялар» React). Навбат рўйхат ишларига қайтади: 5, 2, 7, 3 (ҳар бирига алоҳида «ҳа»), кейинги рақам v346.
-updated: 2026-12-30 01:45 Тошкент (Claude, Master update)
+holder: Claude (Жорий вазифалар рўйхати, v346 чиқариляпти)
+branch: claude/v346 (PR #119)
+task: v346 = 5, 2 ва 7-иш, эга 30.12 01:33 «Ҳа, учаласини чиқар». Кейин 3 (claude/3-ish-ravonlik) ва 8 (claude/8-ish-kartochka) синовда, ҳар бирига алоҳида «ҳа».
+updated: 2026-12-30 01:47 Тошкент (Claude)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
 checkpoint: main 28abacf — v345 ЖОНЛИДА (орқага: revert 28abacf). v344 43bafe5, v343 6acd21c.
 
