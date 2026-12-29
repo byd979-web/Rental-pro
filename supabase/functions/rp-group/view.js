@@ -133,7 +133,7 @@ export function noteView(D, links, head) {
   for (const x of live(D, "gnotes").filter((x) => links.includes(x.link)).sort((a, b) => (+b.ts || 0) - (+a.ts || 0) || (+b.mid || 0) - (+a.mid || 0))) {
     // узун изоҳ кесилмайди: 600 белгидан бўлакларга бўлинади, ҳаммаси мавзуга чиқади
     const L = [...String(x.text || "")], cut = []; for (let i = 0; i < L.length; i += 600) cut.push(esc(L.slice(i, i + 600).join("")));
-    const re = x.re ? `↩️ <i>${esc(x.re)}</i>га жавоб\n` : "";
+    const re = x.re ? `↩️ Жавоб: <i>${esc(x.re)}</i>\n` : "";
     if (x.t) I.push({ t: `🎙 <b>${noteHead(x)}</b>\n${re}${VOICE[x.t] || "Файл"}${+x.dur ? ", " + clock(+x.dur) : ""}${cut.length ? "\n" + cut.shift() : ""}`, b: { text: `▶️ ${dm(x.date)}${+x.dur ? " · " + clock(+x.dur) : ""}`, callback_data: "gp:p:" + x.id } });
     else I.push({ t: `💬 <b>${noteHead(x)}</b>\n${re}${cut.shift() || ""}` });
     for (const c of cut) I.push({ t: c, join: true });
@@ -269,7 +269,7 @@ export function carView(D, id, n, T) {
   const R = live(D, "rentals").filter((r) => r.vehicle === id && r.from).sort((a, b) => String(b.from).localeCompare(String(a.from))), mk = marks(D, R, T);
   if (n === 0) return filesView([`<b>${h("📄 Техпаспорт")}</b>`, `<code>${esc(v.plate || "")}</code>`, ...[[v.year && v.year + " йил", v.color].filter(Boolean).map(esc).join(", ")].filter(Boolean), ""], docs(D, [L], /^Техпаспорт/), T, "car");
   if (n === 1) { const P = [["insuranceUntil", "🛡 Суғурта"], ["inspectionUntil", "🔍 Техкўрик"]].filter(([k]) => isD(v[k])).map(([k, t]) => `${t}: ${until(v[k], T)}`); return filesView([`<b>${h("🛡 Суғурта, техкўрик")}</b>`, "", ...(P.length ? P.flatMap((x, i) => i ? [SEP, x] : [x]) : ["Муддати ёзилмаган."]), ""], docs(D, [L], /^(Суғурта|ОСАГО|Техкўрик)/), T, "car"); }
-  if (n === 2) return { files: [], ...stack([`<b>${h("👤 Ҳайдовчилар")}</b>`, `🟢 ҳозир ҳайдаяпти, бошқа ранг — олдин ҳайдаган`, ""], R.map((r) => { const on = ropen(r, T) && r.from <= T, ph = D.drivers?.[r.driver]?.phone || r.phone, x = span(r, T); return `${mk(r)} <b>${esc(drvName(D, r))}</b>\n🗓 ${dmy(r.from)} – ${on ? "ҳозиргача" : dmy(r.end || r.to)}, ${x.n} кун${phoneLine(ph) ? "\n" + phoneLine(ph) : ""}`; }), "Ҳали ижарага берилмаган.") };
+  if (n === 2) return { files: [], ...stack([`<b>${h("👤 Ҳайдовчилар")}</b>`, `🟢 ҳозир ҳайдаяпти, бошқа ранглар олдин ҳайдаганлар`, ""], R.map((r) => { const on = ropen(r, T) && r.from <= T, ph = D.drivers?.[r.driver]?.phone || r.phone, x = span(r, T); return `${mk(r)} <b>${esc(drvName(D, r))}</b>\n🗓 ${dmy(r.from)} – ${on ? "ҳозиргача" : dmy(r.end || r.to)}, ${x.n} кун${phoneLine(ph) ? "\n" + phoneLine(ph) : ""}`; }), "Ҳали ижарага берилмаган.") };
   if (n === 3) {
     const r = R.find((r) => ropen(r, T) && r.from <= T) || R[0], files = docs(D, [L, ...(r?.driver ? ["d:" + r.driver] : [])], /^(Шартнома|Тилхат)/);
     const info = r ? [`${mk(r)} Ҳайдовчи: <b>${esc(drvName(D, r))}</b>`, `🗓 ${dmy(r.from)} дан ${ropen(r, T) ? "давом этмоқда" : dmy(r.end || r.to) + " гача"}`, ...(+r.daily > 0 ? [`💰 Кунлик тўлов: <b>${num(rdaily(r, T))} сўм</b>`] : []), ...(+r.depositUsd > 0 ? [`💵 Залог: <b>${usd(r.depositUsd)}</b>`] : [])] : ["Шартнома ҳали йўқ."];
