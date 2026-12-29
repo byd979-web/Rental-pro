@@ -47,7 +47,7 @@ const root=path.resolve(__dirname,'..');
   await drag(d);await at(22,width+' яна ўнгга');
   await drag(-d);await drag(-d);await at(0,width+' чапга: охиргисидан биринчисига');
   await drag(-d);await at(1,width+' чапга');
-  await drag(-15);await at(1,width+' озгина сурилса жойида қолади');
+  await drag(-40);await at(1,width+' озгина сурилса жойида қолади');
   // Тез силтаб сурилса ҳам четда қотмайди: ҳар доим ҳақиқий карточкада тўхтайди
   await p.evaluate(()=>restoreFleet(''));for(let i=0;i<3;i++){await drag(d,true);const r=await now();assert.equal(r.loop,false,width+' тез '+i);assert(r.d<2,width+' тез ўртада '+r.d);assert.equal(r.dot,order.indexOf(r.id),width+' тез нуқта')}
   assert.notEqual((await now()).id,order[0],width+' тез сурилганда айланди');await p.evaluate(id=>restoreFleet(id),order[1]);
