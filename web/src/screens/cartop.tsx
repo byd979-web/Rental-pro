@@ -9,7 +9,7 @@ type Tile = { cl: string; ic: string; l: string; val: string; lkm: string; gk: s
 type CT = {
   st: string; on: boolean; img: string; imgStk?: boolean; imgZoom?: string; rented: boolean; drv: Drv; tenantIni: string; tenant: string; since: string;
   sw: { bg: string; title: string } | null; title: string; plate: string; owner: string; odo: Odo;
-  extra: string; last: string; chips: { cls: string; t: string }[]; tiles: Tile[];
+  extra: string; last: string; chips: { cls: string; t: string; fine?: string; on?: boolean; end?: number; cd?: string }[]; fq?: string; tiles: Tile[];
 };
 
 function Small({ t }: { t: string }) {
@@ -105,13 +105,21 @@ export function CarTop(props: Record<string, unknown>) {
         {x.last ? <small className="lastby">{x.last}</small> : null}
         {x.chips.length ? (
           <div className="rm-chips">
-            {x.chips.map((c, i) => (
-              <span key={i} className={'rm-chip ' + c.cls}>
-                {c.t}
-              </span>
-            ))}
+            {x.chips.map((c, i) =>
+              c.fine ? (
+                <button key={i} type="button" className={'rm-chip ' + c.cls + (c.on ? ' on' : '')} data-fineq={c.fine} aria-expanded={!!c.on}>
+                  {c.t}
+                  {c.end ? <span data-fend={String(c.end)}>{c.cd}</span> : null}
+                </button>
+              ) : (
+                <span key={i} className={'rm-chip ' + c.cls}>
+                  {c.t}
+                </span>
+              ),
+            )}
           </div>
         ) : null}
+        {x.fq ? <div dangerouslySetInnerHTML={{ __html: x.fq }} /> : null}
       </section>
       <div className="cv-tiles">
         {x.tiles.map((t, i) => (

@@ -763,7 +763,12 @@ function targetsFor(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
 }
 // v303: биз тўлаб берган жарима бўйича ҳайдовчининг қолган қарзи (илова ва rp-hook2 билан бир хил)
 // Эга танлади (23.12): тўланмаган жарима қарзда ҳозир тўланадиган чегирмали сумма билан туради (иловадаги fineNow билан бир хил): 1–15 кун 50%, 16–30 кун 70%, кейин 100%
-const finePay = (f: Doc, T: string) => { const r = Math.round((Date.parse(T) - Date.parse(f.date || T)) / 864e5), day = (r > 0 ? r : 0) + 1; return Math.round(Math.round(+f.amount || 0) * (day <= 15 ? 50 : day <= 30 ? 70 : 100) / 100); };
+// v332 (эга 29.12): иловадаги fineNow билан бир хил: sysAt (PDF'даги «тизимга келиб тушган вақти») + 15/30 сутка, бўлмаса қарор санаси + 15/30 кун
+const finePay = (f: Doc, T: string) => {
+  const D = 864e5, base = Math.round(+f.amount || 0), d0 = Date.parse((f.date || T) + "T00:00:00+05:00"), s = f.sysAt ? Date.parse(f.sysAt) : NaN, an = !isNaN(s) ? s : isNaN(d0) ? NaN : d0 + D - 1000;
+  const now = !isNaN(s) && T === new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) ? Date.now() : Date.parse(T + "T00:00:00+05:00");
+  return Math.round(base * (isNaN(an) || now < an + 15 * D ? 50 : now < an + 30 * D ? 70 : 100) / 100);
+};
 const fineOwe = (f: Doc, ops: Doc[]) => !f.paid || f.payer !== "owner" ? 0 : Math.max(0, (+f.paidAmount || 0) - ops.filter((o) => !o.void && o.fine === f.id && o.kind === "in" && o.type !== "Депозит").reduce((a, o) => a + (+o.amount || 0), 0));
 const nrm = (t: unknown) => String(t ?? "").toLowerCase().replace(/[^a-zа-яёўқғҳ0-9]/gi, "");
 // Ҳайдовчининг умумий ҳисоби: ҳамма ижараси + тўланмаган жарималар − тўловлари. rp-hook2 даги «💰 Баланс» билан айнан бир хил (тест солиштиради).
