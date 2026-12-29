@@ -13,7 +13,7 @@ const one=async(root,tag,dark,form)=>{const p=await b.newPage({viewport:{width:3
   for(let i=0;i<5;i++)D.ops['b'+i]={kind:'in',type:'Автомобиль ижараси',rental:'r0',vehicle:'c0',amount:400000,date:calAdd(today,-9+i+(i>2?1:0))};
   D.history={h1:{vehicle:'c0',type:'Уста / таъмир',date:calAdd(today,-12),note:'Тормоз',cost:300000}};
   document.documentElement.classList.add('authed');document.documentElement.dataset.theme=dark?'dark':'light';PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'user',buttons:{}}]};document.querySelector('#msg').textContent='';
-  ready=true;base='';page='vehicles';vsel=form===2?'c1':'c0';if(form===2){D.rentals={};D.ops={};D.history={h1:{vehicle:'c1',type:'Уста / таъмир',date:calAdd(today,-2),note:'Тормоз'}}}edit=null;SECT={v:'all',d:'all'};OPEN.cvcal=form>0;if(form)calD[vsel]=calAdd(today,form===2?-2:-7);render();},[dark,form]);
+  ready=true;base='';page='vehicles';vsel=form===2?'c1':'c0';if(form===2){D.rentals={};D.ops={};D.history={h1:{vehicle:'c1',type:'Уста / таъмир',date:calAdd(today,-2),note:'Тормоз'}}}edit=null;SECT={v:'all',d:'all'};if(form)OPEN.cvcal=true;if(form)calD[vsel]=calAdd(today,form===2?-2:-7);render();},[dark,form]);
  await p.waitForTimeout(900);
  const H=await p.evaluate(()=>document.body.scrollHeight);if(form!==0){await p.evaluate(()=>document.querySelector('#cvcal')?.scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-70));await p.waitForTimeout(500)}else{await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(500)}
  await p.screenshot({path:'/tmp/out/'+tag+'.png'});await p.close()};
