@@ -130,6 +130,10 @@ jobs:
         if: contains(github.ref_name, 'zalog')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js zalog; REACTOFF=1 W=$w TH=light,dark node tests/shot.js zalog; done
+      - name: 'Квартира тўловлари React ва эски (8-босқич 6-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'aptlist')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js hs_late hs_soon; REACTOFF=1 W=$w TH=light,dark node tests/shot.js hs_late hs_soon; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
