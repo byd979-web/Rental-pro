@@ -1,9 +1,8 @@
 # LOCK
 holder: бўш
-updated: 2026-12-29 12:45 Тошкент (Claude)
+updated: 2026-12-29 12:35 Тошкент (Claude)
 last:
-- v331 жонлида (main 033114d).
-- A6 кичик йўл: PR 81 (claude/a6-receipt-approvers, cb9bc76), текширув ўтди. Жонлига эга «ҳа»си билан: 1) supabase/sql/2026-12-29-receipt-decided-by.sql, 2) rp-bot деплой, 3) rp_config receipt_approvers. Захира: rp_backup_20261229_allowed, rp_backup_20261229_receipts.
-- PR 80 (жарима, бошқа вазифа) ҳам rp-bot ва tests/receipt.mjs га тегади; PR 81 билан зиддият йўқ (текширилди).
-- PR 76 ўрнига PR 81 (эга «Кичик йўл»). PR 77 (A7) «ҳа» кутади.
-checkpoint: main 033114d
+- A6 ЖОНЛИДА (эга «Ха», 29.12 12:25): PR 81 main'да (70de700). База: rp_receipts.decided_by устуни. rp-bot v46 = 70de700 (олдин v45 = b90b1c8). rp_config receipt_approvers = ходимлар рўйхатидаги Manzul ва Мухаммадали (2 та). Бот GET 200 текширилди.
+- Қайтариш: rp_config «receipt_approvers» ни ўчириш (бот дарҳол аввалги тартибга), керак бўлса rp-bot'ни b90b1c8 га қайта деплой, supabase/sql/2026-12-29-receipt-decided-by.rollback.sql.
+- v331 жонлида (033114d). PR 77 (A7) «ҳа» кутади. PR 80 (жарима, бошқа вазифа) ҳам rp-bot'га тегади — у чиқарилганда rp-bot шу main'дан деплой қилинсин.
+checkpoint: main 70de700
