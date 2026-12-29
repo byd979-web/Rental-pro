@@ -56,3 +56,21 @@ const same=(e,got)=>C.every(c=>{const w=e.S.rows.filter(r=>r.coll===c);return Ob
  e.S.status('SUBSCRIBED');await tick();ok(got.ops.zz1.amount===5,'қайта уланганда орада келган тўлов ўзи чиқади');
 }
 console.log('✅ синхронизация');
+{
+ const e=make(data(2)),got=watch(e);await tick();
+ e.S.rows.push({coll:'documents',id:'missed',data:{name:'new'}});
+ e.S.status('SUBSCRIBED');await tick();
+ ok(got.documents.missed?.name==='new','first subscription catches up after snapshot');
+ for(const coll of ['documents','tasks','ops','vehicles']){
+  e.S.live({new:{user_id:'other',coll,id:'wrong',data:{name:'foreign'}}});
+  ok(!got[coll].wrong,'ignore another workspace '+coll);
+  e.S.live({new:{user_id:'s',coll,id:'fresh',data:{name:'updated'}}});
+  ok(got[coll].fresh.name==='updated','live '+coll);
+ }
+ await tick(120);
+ const offline=make([],Object.fromEntries(e.map));offline.S.down=true;
+ const cached=watch(offline);await tick();
+ ok(cached.documents.fresh?.name==='updated'&&cached.tasks.fresh?.name==='updated','offline after realtime');
+ e.S.live({eventType:'DELETE',old:{user_id:'s',coll:'tasks',id:'fresh'}});
+ await tick();ok(!got.tasks.fresh,'removed tasks reconciled');
+}

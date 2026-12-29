@@ -1,5 +1,7 @@
 # TESTS — синовлар
 
+29.12 · ChatGPT · A7 қўшимча синов · chatgpt/a7-sync-v335 (13c1a62 асосида). backend.js, notif.js, rp-gpswatch. Биринчи уланиш, чек янгиланиши, офлайн нусха, GPS ходимлари. Жонлига чиқмади. Маҳаллий refresh, sync, gps, receipt-state, gps-staff, sync-recipients, remind, group, archive ва archchan ўтди. Ҳақиқий Telegram ва сервер текширилмади. Кейинги қадам CI ва staging.
+
 ### A4 · PR #74
 node tests/expense-effect.cjs — 390×820, сунъий маълумот. Эски версияда сумма чиқмади. Янги версияда авто, уй, сервис, сақлаш хатоси, кейинги оддий хабар, ҳаракатни камайтириш ва тўлов эффекти текширилди. Маҳаллий Chromium синови ўтди. paystatus, sw, fine-payer, cash-ui, paycf ва cash-hold ҳам ўтди. cash-hold учун етишмаган бот файли олиниб қайта синалди.
 A5 · node tests/receipt-state.cjs — сунъий база, Chromium. Кутиш, қисман, тасдиқ, рад, сақлаш хатоси, Тошкент санаси, маълум ва номаълум ходим, decided_by йўқ схема, алоқа узилиши ва матнни хавфсиз чиқариш. Бот ва жонли база ўзгармаган.

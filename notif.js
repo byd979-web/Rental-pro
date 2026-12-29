@@ -63,9 +63,10 @@ function paint(){
    <small>${e([type,r.provider,r.paid_date?.split('-').reverse().join('.'),r.paid_time,'Юборилди '+sent].filter(Boolean).join(' · '))}${r.txn?'<br>Тўлов №: '+e(r.txn):''}</small>${hint?'<small>'+hint+'</small>':''}</div>`
  }).join(''):stale?'':'<p style="color:var(--mut)">Ҳозирча чек келмаган.</p>')+'<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">Ботни очиш</a></p>';
 }
-let loading=false,hasActor=true;
+let loading=false,hasActor=true,queued=false,started=false;
 async function load(){
- const db=window.RPDB;if(!db||!db.sb||!db.uid||loading)return;
+ const db=window.RPDB;if(!db||!db.sb||!db.uid)return;
+ if(loading){queued=true;return}
  loading=true;
  const before=JSON.stringify(ncReceipts),status=ncReceiptState;
  try{
@@ -94,6 +95,7 @@ async function load(){
  }catch{ncReceiptState='error';if(pop.classList.contains('on'))paint()}
  finally{
   loading=false;
+  if(queued){queued=false;queueMicrotask(load)}
   if(ready&&!classic&&(status!==ncReceiptState||before!==JSON.stringify(ncReceipts))&&(page==='control'||page==='home'&&!vsel&&!dsel&&!sel)&&!document.activeElement?.closest('form'))render()
  }
 }
@@ -104,8 +106,8 @@ window.ncShowReceipts=()=>{paint();
   const a=ownerDay(),dates=rpDates(rpFleet()).filter(d=>d.n<=30);
   alerts.innerHTML='<p>Кунлик авто · бугунги қолдиқ <b>'+money(a.left)+'</b> сўм<br>Аввалги қарз <b>'+money(a.old)+'</b> сўм</p><details><summary>Ўтган ва яқин муддатлар · '+dates.length+'</summary>'+dates.map(d=>'<p>'+e(d.label)+' · '+e(d.name)+' · '+e(d.date)+'</p>').join('')+'</details>'
  }catch{}pop.classList.add('on')};$('#rcx').onclick=()=>pop.classList.remove('on');pop.addEventListener('click',ev=>{if(ev.target===pop)pop.classList.remove('on')});
-function start(){load();setInterval(()=>{if(!document.hidden)load()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
- try{const db=window.RPDB;db.sb.channel('rp-rcpt').on('postgres_changes',{event:'*',schema:'public',table:'rp_receipts'},load).subscribe()}catch{}}
+function start(){if(started)return;started=true;load();window.addEventListener("online",load);setInterval(()=>{if(!document.hidden)load()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+ try{const db=window.RPDB;db.sb.channel('rp-rcpt').on('postgres_changes',{event:'*',schema:'public',table:'rp_receipts',filter:'user_id=eq.'+db.uid},load).subscribe(s=>{if(s==='SUBSCRIBED')load()})}catch{}}
 document.addEventListener('rp-authed',()=>setTimeout(start,800),{once:true});
 if(document.documentElement.classList.contains('authed'))setTimeout(start,800);
 })();

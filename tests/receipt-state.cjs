@@ -31,7 +31,7 @@ const root = path.resolve(__dirname,'..');
     window.items=[{...item,id:'a',status:'pending'},{...done,decided_by:'demo',id:'b',status:'approved'},
       {...done,id:'c',status:'rejected'},{...done,id:'d',status:'approved',contract_id:'apt:h',amount:500000}];
     window.RPDB={uid:'demo',sb:{
-     channel:()=>({on:(type,q,fn)=>{window.refreshTest=fn;return {subscribe(){}}}}),
+     channel:()=>({on:(type,q,fn)=>{window.refreshTest=fn;return {subscribe(cb){window.joinTest=cb}}}}),
      from:()=>({select:fields=>({order(){return this},in(){return this},
       limit:()=>window.failed?{error:{code:'offline'}}:fields.includes('decided_by')&&(++window.actorReads)&&!window.newSchema?{error:{code:'42703'}}:{data:items.map(r=>fields.includes('decided_by')?r:{...r,decided_by:null})},
       range:()=>({data:items.filter(r=>['pending','error'].includes(r.status))})})})
@@ -65,6 +65,25 @@ const root = path.resolve(__dirname,'..');
   await p.evaluate(async()=>{window.failed=true;await refreshTest()});
   assert.match(await p.locator('#rcl').innerText(),/янгиланмади/);
   assert.equal(await p.locator('#rcl .it').count(),4);
+  await p.evaluate(async()=>{
+    window.failed=false;
+    const orig=RPDB.sb.from;
+    let unblock;
+    const gate=new Promise(r=>unblock=r);
+    window.readCount=0;
+    RPDB.sb.from=()=>({select(...args){
+      const q=orig().select(...args),range=q.range;
+      q.range=async()=>{const snapshot=structuredClone(range());if(++readCount===1)await gate;return snapshot};
+      return q;
+    }});
+    const active=refreshTest();
+    while(!readCount)await new Promise(r=>setTimeout(r,5));
+    items[0].status='approved';
+    refreshTest();refreshTest();unblock();await active;
+  });
+  await p.waitForFunction(()=>readCount===2&&ncReceipts.length===0,null,{timeout:3000});
+  await p.evaluate(()=>{items[0].status='pending';joinTest('SUBSCRIBED')});
+  await p.waitForFunction(()=>ncReceipts.length===1,null,{timeout:3000});
   assert.deepEqual(errors,[]);
   console.log('A5 OK');
  } finally {await b.close()}

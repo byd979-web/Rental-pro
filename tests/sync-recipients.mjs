@@ -28,7 +28,7 @@ for (const f of fns) {
 // 4. GPS: ҳайдовчига матн фақат ўз машинаси ижарасидаги телефонлар бўйича, эгага алоҳида
 const g = src('rp-gpswatch');
 ok(/rp_tenant_chats"\)\.select\("chat_id"\)\.eq\("user_id", uid\)\.in\("phone9", ph\)/.test(g), 'GPS: ҳайдовчи фақат ижара телефони орқали топилади');
-ok(/ownerChats\(\)/.test(g) && /gps_alert_to/.test(g), 'GPS: эга ва gps_alert_to алоҳида рўйхат');
+ok(/ownerChats\(\)/.test(g) && /rp_allowed/.test(g) && /r.shared === true/.test(g) && !g.includes('cfg("gps_alert_to")'), 'GPS: эга ва умумий иш майдонидаги ходимлар');
 
 // 5. Тўлов эслатмаси: ҳайдовчига фақат ўз қарзи, эгага қисқа рўйхат user_metadata орқали
 const c = src('rp-carremind');

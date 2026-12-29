@@ -1,5 +1,7 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+29.12 · ChatGPT · A7 қўшимча синов · chatgpt/a7-sync-v335 (13c1a62 асосида). backend.js, notif.js, rp-gpswatch. Биринчи уланиш, чек янгиланиши, офлайн нусха, GPS ходимлари. Жонлига чиқмади. Маҳаллий refresh, sync, gps, receipt-state, gps-staff, sync-recipients, remind, group, archive ва archchan ўтди. Ҳақиқий Telegram ва сервер текширилмади. Кейинги қадам CI ва staging.
+
 ### 29.12.2026 08:32 Тошкент · ChatGPT · A4
 - chatgpt/a4-expense · bed594b · PR #74. index.html да янги харажат суммаси муваффақиятли сақланганда чиқади. tests/expense-effect.cjs ва .github/workflows/check.yml янгиланди.
 - Маҳаллий синовлар ўтди (TESTS.md). GitHub натижасини қайта текширинг. Ҳақиқий телефон ва жонли база синалмади.
