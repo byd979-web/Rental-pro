@@ -3594,6 +3594,7 @@ function gapsList(){const act=new Set(list('rentals').filter(ropen).map(r=>r.dri
 // v328: машиналарнинг йўқ ҳужжатлари. Муддатлар машина карточкасидаги билан бир хил ҳисобланади (k1n).
 function gapsCars(){const R=list('rentals');
  return list('vehicles').filter(v=>!v.void).map(v=>{const F=fileList('v:'+v.id),has=k=>F.some(x=>k.includes(x.kind)),miss=[],rent=carKind(v,R)==='rent',cur=rent?R.find(r=>r.vehicle===v.id&&assignedNow(r)):null;
+  if(![v.buyPrice,v.buyUsd].some(x=>Number.isFinite(+x)&&+x>0))miss.push('💰 сотиб олинган нарх');
   if(!has(['Техпаспорт','Техпаспорт (орқа)']))miss.push('📄 техпаспорт');
   const term=(k,files,ic,l)=>{const n=k1n(v,k);if(n==null&&!has(files))miss.push(ic+' '+l);else if(n!=null&&n<0)miss.push('⛔ '+l+' муддати ўтган')};
   term('insuranceUntil',['Суғурта'],'🛡','суғурта (ОСАГО)');
@@ -3604,7 +3605,7 @@ function gapsCars(){const R=list('rentals');
 // 8-босқич 2-қадам (29.12): «⚠️ Тўлдирилмаган» React'да (web/src/screens/gaps.tsx). Маълумот шу ерда, эски gapsPage захирада.
 function gapsData(){gwLinked();const G=gapsList(),C=gapsCars(),n=k=>G.filter(x=>x.miss.includes(k)).length,nc=p=>C.filter(x=>x.miss.some(m=>m.includes(p))).length,ch=(l,k)=>({l,k});
  return{empty:!G.length&&!C.length,
-  sumC:[ch('📄 Техпаспорт йўқ',nc('техпаспорт')),ch('🛡 Суғурта',nc('суғурта')),ch('🔧 Техкўрик',nc('техкўрик')),ch('📋 Лицензия',nc('лицензия')),ch('📜 Ишончнома',nc('ишончнома')),ch('🚨 Жавобгарлик',nc('жавобгарлик'))].filter(x=>x.k),
+  sumC:[ch('💰 Сотиб олинган нарх',nc('сотиб олинган нарх')),ch('📄 Техпаспорт йўқ',nc('техпаспорт')),ch('🛡 Суғурта',nc('суғурта')),ch('🔧 Техкўрик',nc('техкўрик')),ch('📋 Лицензия',nc('лицензия')),ch('📜 Ишончнома',nc('ишончнома')),ch('🚨 Жавобгарлик',nc('жавобгарлик'))].filter(x=>x.k),
   sumD:[ch('📞 Телефон йўқ',n('📞 телефон')),ch('🪪 Паспорт йўқ',n('🪪 паспорт')),ch('🚘 Гувоҳнома йўқ',n('🚘 гувоҳнома (права)')),ch('👤 Расм йўқ',n('👤 расм')),ch('📅 Муддат',G.filter(x=>x.miss.some(m=>m.startsWith('📅')||/^⛔/.test(m))).length),...(GWL.ok?[ch('🤖 Ботга уланмаган',n('🤖 ботга уланмаган'))]:[])].filter(x=>x.k),
   cars:C.map(x=>({id:String(x.v.id),plate:String(x.v.plate||''),name:String(x.v.name||''),rent:!!x.rent,drv:x.drv?String(x.drv):'',miss:x.miss.map(m=>(m+' йўқ').replace(' муддати ўтган йўқ',' муддати ўтган'))})),
   drv:G.map(x=>({id:String(x.d.id),name:String(x.d.name||'—'),act:!!x.act,miss:x.miss.map(m=>m+(/^(📞|🪪|🚘|👤)/.test(m)?' йўқ':/^📅/.test(m)?' ёзилмаган':''))}))}}
@@ -3613,7 +3614,7 @@ function gapsPage(){gwLinked();const G=gapsList(),C=gapsCars(),n=k=>G.filter(x=>
  const head=`<h1>⚠️ Тўлдирилмаган</h1><p class="muted">Фақат йўқ ёки муддати ўтган ҳужжатлар кўринади. Ҳозир ишлаётганлар тепада. Машина ёки исмни босинг, карточкаси очилади.</p>`;
  if(!G.length&&!C.length)return head+empty('Ҳамма ҳайдовчи ва машинанинг ҳужжати тўлиқ ✅');
  const chip=(l,k)=>k?`<span>${l} <b>${k}</b></span>`:'';
- const sumC=[chip('📄 Техпаспорт йўқ',nc('техпаспорт')),chip('🛡 Суғурта',nc('суғурта')),chip('🔧 Техкўрик',nc('техкўрик')),chip('📋 Лицензия',nc('лицензия')),chip('📜 Ишончнома',nc('ишончнома')),chip('🚨 Жавобгарлик',nc('жавобгарлик'))].join('');
+ const sumC=[chip('💰 Сотиб олинган нарх',nc('сотиб олинган нарх')),chip('📄 Техпаспорт йўқ',nc('техпаспорт')),chip('🛡 Суғурта',nc('суғурта')),chip('🔧 Техкўрик',nc('техкўрик')),chip('📋 Лицензия',nc('лицензия')),chip('📜 Ишончнома',nc('ишончнома')),chip('🚨 Жавобгарлик',nc('жавобгарлик'))].join('');
  const sumD=[chip('📞 Телефон йўқ',n('📞 телефон')),chip('🪪 Паспорт йўқ',n('🪪 паспорт')),chip('🚘 Гувоҳнома йўқ',n('🚘 гувоҳнома (права)')),chip('👤 Расм йўқ',n('👤 расм')),chip('📅 Муддат',G.filter(x=>x.miss.some(m=>m.startsWith('📅')||/^⛔/.test(m))).length),GWL.ok?chip('🤖 Ботга уланмаган',n('🤖 ботга уланмаган')):''].join('');
  const cars=C.length?`<h2 class="gp-h">🚗 Машиналар · ${C.length}</h2><div class="gp-sum">${sumC}</div><div class="gp-list">${C.map(x=>`<button type="button" class="gp-row${x.rent?' gp-act':''}" data-vopen="${esc(x.v.id)}"><b>${plateH(x.v.plate)||esc(x.v.plate||'')} ${esc(x.v.name||'')}</b>${x.rent?`<small class="gp-now">🚗 ижарада${x.drv?' · '+esc(x.drv):''}</small>`:''}<span>${x.miss.map(m=>`<i>${esc(m)} йўқ</i>`.replace(' муддати ўтган йўқ',' муддати ўтган')).join('')}</span></button>`).join('')}</div>`:'';
  const drv=G.length?`<h2 class="gp-h">👤 Ҳайдовчилар · ${G.length}</h2><div class="gp-sum">${sumD}</div><div class="gp-list">${G.map(x=>`<button type="button" class="gp-row${x.act?' gp-act':''}" data-dopen="${esc(x.d.id)}"><b>${esc(x.d.name||'—')}</b>${x.act?'<small class="gp-now">🚗 ҳозир машинада</small>':''}<span>${x.miss.map(m=>`<i>${esc(m)}${/^(📞|🪪|🚘|👤)/.test(m)?' йўқ':/^📅/.test(m)?' ёзилмаган':''}</i>`).join('')}</span></button>`).join('')}</div>`:'';
