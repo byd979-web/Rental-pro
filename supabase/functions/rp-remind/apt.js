@@ -63,6 +63,9 @@ const autoOff = (n, days) => {
 };
 const offD = (r) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
 const d2From = (r) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
+// v333: кунлик нарх рўйхати (r.prices: [{from,daily,by,ts}]). Ходим «шу кундан шунча» деб киритади. Рўйхат бўлмаса эски daily2 қоидаси ўқилади.
+const rpPrices = (r) => { const P = (Array.isArray(r.prices) ? r.prices : []).filter((p) => p && /^\d{4}-\d\d-\d\d$/.test(p.from || "") && +p.daily > 0).map((p) => ({ from: String(p.from), daily: +p.daily })).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0); if (P.length) return P; const s = d2From(r); return s ? [{ from: s, daily: +r.daily2 }] : []; };
+const rpPriceAt = (r, d) => { let v = +r.daily || 0; for (const p of rpPrices(r)) { if (p.from > d) break; v = p.daily; } return v; };
 const norm = (s) => String(s || "").replace(/\s/g, "").toUpperCase();
 // v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
 function pauseLess(r, last) {
@@ -71,7 +74,6 @@ function pauseLess(r, last) {
   const add = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const L = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
   const mA = (d) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
-  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
   const seen = new Set();
   let c = 0;
   for (const p of P) {
@@ -83,7 +85,7 @@ function pauseLess(r, last) {
       seen.add(d);
       const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
       if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
-      c += s && d >= s ? +r.daily2 : +r.daily;
+      c += rpPriceAt(r, d);
     }
   }
   return c;
@@ -93,11 +95,11 @@ function rtotal0(r, T) {
   if (!r.daily) return +r.total || 0; if (r.from > T) return 0;
   const n = Math.round((Date.parse(r.end || T) - Date.parse(r.from)) / 864e5) + (r.end ? 0 : 1);
   const L = offSet(r), last = r.end ? addDays(r.end, -1) : T, off = L ? [...L].filter((d) => d >= r.from && d <= last).length : autoOff(n, offD(r));
-  const base = Math.max(0, n - off) * r.daily, s = d2From(r); if (!s || s > last) return base;
-  const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1), off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
-  return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
+  let t = Math.max(0, n - off) * r.daily, prev = +r.daily || 0;
+  for (const p of rpPrices(r)) { if (p.from > last) break; const s2 = p.from < r.from ? r.from : p.from, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1), off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r)); t += Math.max(0, n2 - off2) * (p.daily - prev); prev = p.daily; }
+  return t;
 }
-export const rdaily = (r, d) => { const s = d2From(r); return s && d >= s ? +r.daily2 : +r.daily || 0; };
+export const rdaily = (r, d) => rpPriceAt(r, d);
 export const ropen = (r, T) => r.daily ? !r.end : r.to >= T;
 export function rchains(R, T) {
   const A = [...R].filter((r) => !r.void && r.from).sort((a, b) => a.from.localeCompare(b.from) || String(a.end || a.to || "").localeCompare(String(b.end || b.to || ""))), C = [];

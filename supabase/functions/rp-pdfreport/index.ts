@@ -21,7 +21,6 @@ function pauseLess(r: any, last: string): number {
   const add = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const L = Array.isArray(r.offDates) && r.offDates.length ? new Set<string>(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
   const mA = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
-  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
   const seen = new Set<string>();
   let c = 0;
   for (const p of P) {
@@ -33,13 +32,16 @@ function pauseLess(r: any, last: string): number {
       seen.add(d);
       const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
       if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
-      c += s && d >= s ? +r.daily2 : +r.daily;
+      c += rpPriceAt(r, d);
     }
   }
   return c;
 }
 const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, last))).toISOString().slice(0, 10); };
 const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
+// v333: кунлик нарх рўйхати (r.prices: [{from,daily,by,ts}]). Ходим «шу кундан шунча» деб киритади. Рўйхат бўлмаса эски daily2 қоидаси ўқилади.
+const rpPrices = (r: Doc): { from: string; daily: number }[] => { const P = (Array.isArray(r.prices) ? r.prices : []).filter((p: Doc) => p && /^\d{4}-\d\d-\d\d$/.test(p.from || "") && +p.daily > 0).map((p: Doc) => ({ from: String(p.from), daily: +p.daily })).sort((a: Doc, b: Doc) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0); if (P.length) return P; const s = d2From(r); return s ? [{ from: s, daily: +r.daily2 }] : []; };
+const rpPriceAt = (r: Doc, d: string) => { let v = +r.daily || 0; for (const p of rpPrices(r)) { if (p.from > d) break; v = p.daily; } return v; };
 const PKF: Record<string, string> = { proxy: "proxyUntil", liab: "liabilityUntil" };
 let fonts: { r: Uint8Array; b: Uint8Array } | null = null;
 
@@ -137,11 +139,14 @@ Deno.serve(async (req) => {
       const L: Set<string> | null = Array.isArray(r.offDates) && r.offDates.length ? new Set(r.offDates as string[]) : null;
       const last = r.end ? calAdd(r.end, -1) : T;
       const off = L ? [...L].filter((d) => d >= r.from && d <= last).length : autoOff(n, offD(r));
-      const base = Math.max(0, n - off) * r.daily, s = d2From(r);
-      if (!s || s > last) return base;
-      const s2 = s < r.from ? r.from : s, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1);
-      const off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
-      return base - Math.max(0, n2 - off2) * (r.daily - r.daily2);
+      let t = Math.max(0, n - off) * r.daily, prev = +r.daily || 0;
+      for (const p of rpPrices(r)) {
+        if (p.from > last) break;
+        const s2 = p.from < r.from ? r.from : p.from, n2 = Math.round((Date.parse(r.end || T) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1);
+        const off2 = L ? [...L].filter((d) => d >= s2 && d <= last).length : off - autoOff(n - n2, offD(r));
+        t += Math.max(0, n2 - off2) * (p.daily - prev); prev = p.daily;
+      }
+      return t;
     };
     // v5: ишончнома ва жавобгарлик ҳайдовчиники: фақат ижара очиқ бўлса кўринади (илова ва кундалик бот каби)
     const openR = (vid: string, did?: string) => rentals.some((r) => r.vehicle === vid && (!did || r.driver === did) && r.from <= T && ropen(r));

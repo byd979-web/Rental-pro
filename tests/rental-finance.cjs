@@ -48,14 +48,20 @@ for(const opts of [{},{offDays:0},{offDays:''},{offDays:4},{offDays:30},
   {daily2:75000,daily2From:'2026-12-30'},
   {daily2:125000,from:'2024-01-31'},
   {offDates:['2026-12-02','2026-12-02','2026-12-29']},
-  {pauses:[{from:'2026-12-28',to:'2027-01-01'},{from:'2026-12-31',to:'2027-01-02'}]}]){
+  {pauses:[{from:'2026-12-28',to:'2027-01-01'},{from:'2026-12-31',to:'2027-01-02'}]},
+  // v333: ходим киритган нарх рўйхати (арзонлаш, қимматлаш, тартибсиз, эски daily2 билан бирга)
+  {prices:[{from:'2027-01-10',daily:150000},{from:'2026-12-20',daily:80000}]},
+  {prices:[{from:'2026-12-01',daily:90000}],offDays:4},
+  {prices:[{from:'2026-12-15',daily:70000}],daily2:50000,daily2From:'2026-12-05',pauses:[{from:'2026-12-14',to:'2026-12-16'}]},
+  {prices:[{from:'2026-12-10',daily:60000}],offDates:['2026-12-09','2026-12-10','2026-12-30']}]){
   const lease={...r,...opts};
   app.setDay(date(lease.from,64));
   const calendar=app.rentDays(lease).st;
   let amount=0;
   for(let i=0;i<65;i++){
     const d=date(lease.from,i);
-    if(calendar[d]==='due')amount+=lease.daily2&&d>=(lease.daily2From||'2024-02-29')?lease.daily2:lease.daily;
+    const P=(lease.prices||[]).slice().sort((a,b)=>a.from.localeCompare(b.from)),px=P.length?P.filter(p=>p.from<=d).reduce((v,p)=>p.daily,lease.daily):lease.daily2&&d>=(lease.daily2From||'2024-02-29')?lease.daily2:lease.daily;
+    if(calendar[d]==='due')amount+=px;
     check(lease,d,amount);
     if(i===28||i===29)check({...lease,end:date(d,1)},date(d,10),amount);
   }
@@ -69,4 +75,4 @@ const fixed={...r,daily:0,total:456000};
 assert.equal(app.nhTodayRows({C:[{r:fixed,dd:0,debt:456000}]})[0].off,false);
 app.setDay('2026-12-29');
 assert.equal(app.nhTodayRows({C:[{r,dd:r.daily,debt:2800000}]})[0].off,true);
-console.log('Rental finance:',checks,'dates across 5 calculators and 7 payment scenarios passed');
+console.log('Rental finance:',checks,'dates across 5 calculators and 7 payment scenarios passed (with staff price lists)');

@@ -82,6 +82,10 @@ jobs:
             W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
             PAYDEMO=2 W=$w TH=light,dark node tests/shot.js vehicles vehicles:a
           done
+      - name: 'Кунлик нарх рўйхати (v333), 360 ва 412 эни'
+        if: contains(github.ref_name, 'prices')
+        run: |
+          for w in 360 412; do PRICES=1 W=$w TH=light,dark node tests/shot.js vehicles:a; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
