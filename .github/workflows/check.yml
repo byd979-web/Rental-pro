@@ -78,6 +78,7 @@ jobs:
       - run: node tests/fine-payer.cjs
       - run: node tests/fleet-fines.cjs
       - run: node tests/fleet-swipe.cjs
+      - run: node tests/return-place.cjs
       - run: node tests/shrink.cjs
       - name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
         run: bash tests/payout-sql.sh

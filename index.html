@@ -1679,8 +1679,14 @@ function cashPage(){
  (L.map(byCar?cashCarRow:cashOpRow).join('')||empty('Бу даврда тушум йўқ.'))+(N.length>L.length?'<button type="button" class="pay-more" data-paymore="1">Яна кўрсатиш ('+(N.length-L.length)+' та)</button>':'')+due+'</div>'
 }
 // Орқага қайтганда саҳифадаги фильтрлар ўша ҳолатига қайтади (nav.js чақиради).
-const viewState=()=>({cash:[CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO],pay:[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS],nc:[ncScope,ncPeriod,ncCat],rep:[rf,rt,scope],lf:{...LF},cal:[CALM,CALV,CALO,CALD],q,rp:rpSelection,inv:[invDay,INVT],bh:{...BHD},max:rpFleetMax});
+const viewState=()=>({fleet:fleetPosition(),months:{...calM},days:{...calD},folds:{...OPEN},sections:{...SECT},audit:{f:AUD.f,w:AUD.w,veh:AUD.veh,drv:AUD.drv,n:AUD.n},cash:[CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO],pay:[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS],nc:[ncScope,ncPeriod,ncCat],rep:[rf,rt,scope],lf:{...LF},cal:[CALM,CALV,CALO,CALD],q,rp:rpSelection,inv:[invDay,INVT],bh:{...BHD},max:rpFleetMax});
 function viewRestore(v){if(!v)return;try{
+ restoreVehicle=v.fleet||null;
+ if(v.months)calM={...v.months};
+ if(v.days)calD={...v.days};
+ if(v.sections)Object.assign(SECT,v.sections);
+ if(v.audit)Object.assign(AUD,v.audit);
+ if(v.folds){for(const k of Object.keys(OPEN))delete OPEN[k];Object.assign(OPEN,v.folds)}
  [CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO]=v.cash;[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS]=v.pay;[ncScope,ncPeriod,ncCat]=v.nc;[rf,rt,scope]=v.rep;Object.assign(LF,v.lf);[CALM,CALV,CALO,CALD]=v.cal;q=v.q;rpSelection=v.rp;[invDay,INVT]=v.inv;if(v.bh)BHD=v.bh;rpFleetMax=v.max
 }catch(e){console.warn('view',e)}}
 function cashOpen(v){const[p,g,w]=v.split(':');CASHP=CASHPS[p]?p:'today';CASHG=CASHGS[g]?g:'car';CASHV=w==='ops'?'ops':'cars';CASHD=CASH1=CASH2=CASHO='';PAYN=60;page='cash';doc=sel=dsel=vsel=asel=fix=armed=q='';edit=actNew=null;render();scrollTo(0,0)}
@@ -4136,6 +4142,20 @@ function carTiles(n){
  return `<div class="k1tiles">${n?t('t-gr','🔑','Ижарага бериш','data-goform="vehicles:rentals"'):''}${t('t-gn','📅','Машиналар календари','data-p="gantt"')}${t('t-bl','🛰','GPS янгилаш','data-gps="1"')}${t('t-te','🗺','Харита','data-gpsmap="1"')}${t('t-am','📄','PDF ҳисобот','data-pdf="1"')}${t('t-pu','📊','7 кунлик пробег','data-gpsweek="1"')}${t('t-gy','🔑','GoGPS логини','data-gpscred="1"')}<label class="k1tl t-or"><span>📥</span><b>Пробег Excel'дан</b><input type="file" accept=".xlsx,.xls,.csv" data-mileage hidden></label>${t('t-re','➕','Янги машина','data-openf="vehicles"')}</div>`}
 // v270: машина карточкасида яшил «ИЖАРАДА» белгиси босилса ҳайдовчи карточкаси очилади
 document.addEventListener('click',e=>{const st=e.target.closest&&e.target.closest('.cv-hero .cv-st.on');if(!st)return;const b=st.closest('.cv-hero').querySelector('[data-dopen]');if(b)b.click()});
+let restoreVehicle=null;
+function fleetPosition(){
+ const w=document.querySelector('#app .k1sw.fleet');
+ if(!w||!w.children.length)return null;
+ const i=Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(w.children.length-1));
+ return w.children[i]?.querySelector('[data-vopen]')?.dataset.vopen||null;
+}
+function restoreFleet(id){
+ if(!id)return;
+ const w=document.querySelector('#app .k1sw.fleet');
+ if(!w)return;
+ const item=Array.from(w.children).find(x=>x.querySelector('[data-vopen]')?.dataset.vopen===id);
+ if(item)w.scrollTo({left:item.offsetLeft-w.firstElementChild.offsetLeft,behavior:'instant'});
+}
 let edgeSwipe=null;
 document.addEventListener('touchstart',e=>{
  const w=e.target.closest?.('.k1sw.fleet'),t=e.touches[0];
@@ -4764,6 +4784,7 @@ function render(){
  if(page!=='home'||hmv()!=='all')HDO=0;if(APAY&&(page!=='contracts'||sel!==APAY))APAY=null; // v299: бошқа бўлимдан қайтганда плитка яна бугунда
 try{document.documentElement.classList.toggle('ow-on',!classic);document.documentElement.dataset.pg=page+(vsel||dsel||sel?'-one':'')}catch(e){}
  if(picking()){pickWait=true;return}
+ const oldFleet=fleetPosition();
  const rpStrip=page==='home'?document.querySelector('#app .bh-ws')?.scrollLeft:0;
  const s=[page,sel,dsel,vsel,doc,fix,edit?.k||'',edit?.id||''].join('|'),keep={};
  // v230: бир хил номли формалар (масалан машина тарихи ва календардаги воқеа) ўз тартиби билан сақланади; яширин майдонлар (сана, машина, ҳайдовчи) ҳар доим янгидан ёзилади
@@ -4790,6 +4811,7 @@ try{document.documentElement.classList.toggle('ow-on',!classic);document.documen
  if(f&&D[edit.k]?.[edit.id]){const paid=edit.k==='contracts'&&ops().some(o=>o.contract===edit.id);for(const el of f.elements)if(el.name){if(!edit.filled)el.value=(edit.k==='properties'&&UTILS.some(u=>u[2]===el.name)?accOf(edit.id,el.name):D[edit.k][edit.id][el.name])??'';el.disabled=paid&&['property','rent','day','start'].includes(el.name);if(edit.k==='drivers'&&el.required&&el.name!=='name'&&!String(D.drivers[edit.id][el.name]??'').trim())el.required=false}edit.filled=true}
  for(const[kk,x]of Object.entries(keep)){const j=kk.lastIndexOf('#'),k=kk.slice(0,j),g=document.querySelectorAll(`#app form[data-k="${k}"]`)[+kk.slice(j+1)-1];if(!g)continue;const d=g.closest('details');if(d&&x.open)d.open=true;for(const[n,v,derived]of x.vals){const el=g.elements[n];if(!el||el.disabled||!('value' in el)||el instanceof RadioNodeList)continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))continue;el.value=v;if(n==='buyPrice'&&derived)el.dataset.derived=derived}}
  document.querySelectorAll('#app form[data-k="rentals"]').forEach(rbusyUpd);
+ restoreFleet(restoreVehicle||oldFleet);restoreVehicle=null;
  if(rpStrip){const strip=document.querySelector('#app .bh-ws');if(strip)strip.scrollLeft=rpStrip}
  purchasePanel();
  try{calPost()}catch(e){console.error(e)}
@@ -5381,7 +5403,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.goform){const[pg,k,pre]=b.dataset.goform.split(':');doc='';sel='';dsel='';vsel='';asel='';actNew=null;fix='';armed='';edit=null;q='';page=pg;render();const f=$(`form[data-k="${k}"]`);if(f){let d=f.closest('details');while(d){d.open=true;if(d.dataset.keep)OPEN[d.dataset.keep]=true;d=d.parentElement&&d.parentElement.closest('details')}if(pre){const el=f.elements.rental||f.elements.vehicle||f.elements.property;if(!classic&&(!el||![...el.options||[]].some(o=>o.value===pre))){f.closest('details').open=false;msg('Танланган ёзув топилмади.');return}if(el&&[...el.options||[]].some(o=>o.value===pre)){el.value=pre;el.dispatchEvent(new Event('change',{bubbles:true}))}}if(!rpReduce())f.classList.add('rp-fx-lift');f.scrollIntoView({block:'start'})}return}  if(b.dataset.newd){doc='';sel='';dsel='';edit=null;q='';page='drivers';render();const f=$('form[data-k="drivers"]');if(f){f.closest('details').open=true;f.scrollIntoView();f.elements.name?.focus()}return}
  if(b.dataset.logout){window.RP&&RP.logout();return}
  if(b.dataset.back){doc='';render();scrollTo(0,0);return}
- if(b.dataset.cancel){const ret=edit?.ret;if(ret)({sel,vsel,dsel}=ret);if(ret?.page)page=ret.page;edit=null;fix='';render();scrollTo(0,ret?.y||0);return}
+ if(b.dataset.cancel){const ret=edit?.ret;if(ret)({sel,vsel,dsel}=ret);if(ret?.page)page=ret.page;if(ret?.view)viewRestore(ret.view);edit=null;fix='';render();scrollTo(0,ret?.y||0);return}
  if(b.dataset.retry){b.disabled=true;$('#msg').textContent='Қайта юкланмоқда…';return start()}
  const r=b.dataset.r;
  if(r){rt=r==='a'?'':today;rf=r==='a'?'':r==='m'?ym+'-01':r==='q'?qStart():r==='y'?today.slice(0,4)+'-01-01':day(-r);render()}
@@ -5410,7 +5432,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.restore2&&pendAll){b.disabled=true;try{for(const x of pendAll)await save(...x,true);pending=null;pendAll=null;msg('Захирадан тўлиқ тикланди.',true);render()}catch{b.disabled=false;msg('Тиклаш тўлиқ бажарилмади. Қайта урининг.')}}
  if(b.dataset.restore&&pending){b.disabled=true;try{for(const x of pending)await save(...x,true);pending=null;msg('Захирадан тикланди.',true);render()}catch{b.disabled=false;msg('Тиклаш тўлиқ бажарилмади. Қайта урининг.')}}
  if(b.dataset.open){doc='';fix='';vsel='';dsel='';edit=null;armed='';sel=b.dataset.open;render();scrollTo(0,0)}
- if(b.dataset.edit){const[k,i]=b.dataset.edit.split(':');edit={k,id:i,ret:{sel,vsel,dsel,...(page==='gaps'?{page,y:scrollY}:{})}};page=k==='rentals'?'vehicles':k;doc='';fix='';sel='';dsel='';vsel='';q='';render();$(`form[data-k="${k}"]`)?.scrollIntoView()}
+ if(b.dataset.edit){const[k,i]=b.dataset.edit.split(':');edit={k,id:i,ret:{sel,vsel,dsel,...(page==='gaps'?{page}:{}),y:scrollY,view:viewState()}};page=k==='rentals'?'vehicles':k;doc='';fix='';sel='';dsel='';vsel='';q='';render();$(`form[data-k="${k}"]`)?.scrollIntoView()}
  if(b.dataset.p){asel='';actNew=null;fix='';doc='';armed='';pending=null;sel='';dsel='';vsel='';edit=null;page=b.dataset.p==='objects'?'vehicles':b.dataset.p;q='';$('#msg').textContent=db?'':$('#msg').textContent;render();scrollTo(0,0)}
  const id=b.dataset.void;
  if(id){if(armed!==id){armed=id;return render()}
@@ -5625,7 +5647,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   if(db&&!old&&spent>0){expenseSaved(spent);scrollTo(0,0)}
   else if(db||k==='drivers')say(k==='drivers'&&!old?'Сақланди. Энди паспорт ва файлларни юкланг.':'Сақланди ✓',true);
   if(db&&t==='ops'&&v.kind==='in'&&!old)document.getElementById('flt')?.classList.add('rp-confirmed');
-  render();if(ret?.page)scrollTo(0,ret.y||0)}catch(e){btn.disabled=false;if(e&&e.exists)return say('Бу тўлов аллақачон ёзилган (бошқа телефондан бўлиши мумкин). Иккинчи марта ёзилмади.');say('Сақланмади. Интернетни текшириб, қайта уриниб кўринг.')}finally{window._subBusy=false}
+  if(ret?.view)viewRestore(ret.view);render();if(ret?.page||ret?.view)scrollTo(0,ret.y||0)}catch(e){btn.disabled=false;if(e&&e.exists)return say('Бу тўлов аллақачон ёзилган (бошқа телефондан бўлиши мумкин). Иккинчи марта ёзилмади.');say('Сақланмади. Интернетни текшириб, қайта уриниб кўринг.')}finally{window._subBusy=false}
 });
 const NAMES={permits:'Ишончномалар',acts:'Актлар',fines:'Штрафлар',investors:'Инвесторлар',payouts:'Инвесторга тўловлар',properties:'Объектлар',contracts:'Шартномалар',ops:'Тўловлар',settings:'Созламалар',meters:'Ҳисоблагичлар',readings:'Кўрсаткичлар',vehicles:'Авто',rentals:'Авто ижара',tasks:'Эслатмалар',documents:'Ҳужжатлар',categories:'Категориялар',drivers:'Ҳайдовчилар',history:'Авто тарихи'};
 const ALL=Object.keys(D).length,got=new Set(),unsub={};let tmr=0,starting=false,booted=false;
