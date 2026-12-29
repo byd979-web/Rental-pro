@@ -1,5 +1,34 @@
 # TESTS — синовлар
 
+### 29.12.2026 · 11-иш · GitHub Actions натижалари
+
+Текширув бошида 327 тармоқ ва 16 очиқ PR. Ҳар PR учун асосга нисбатан коммитлар сони қавсда. CI устунида «Иловани текшириш» натижаси. Эски тармоқнинг ўтган синови бугунги main билан мослигини кафолатламайди. #95 қўшилмасин.
+
+| PR | Асос → тармоқ | Охирги SHA (сони) | CI | Машиналар / карточка, мс, main → PR |
+|---|---|---|---|---|
+| [#113](https://github.com/byd979-web/Rental-pro/pull/113) | chatgpt/smooth-fleet-v342 → chatgpt/audit-handoff-v342 | 83172bdbb (1) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52581247974) | 116 → 173 / 230 → 227 |
+| [#112](https://github.com/byd979-web/Rental-pro/pull/112) | chatgpt/car-calendar-v342 → chatgpt/smooth-fleet-v342 | dfa3b27c9 (2) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52580909127) | 170 → 272 / 331 → 393 |
+| [#111](https://github.com/byd979-web/Rental-pro/pull/111) | chatgpt/return-place-v342 → chatgpt/car-calendar-v342 | bbdcc5da5 (2) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52580883234) | 162 → 249 / 308 → 377 |
+| [#110](https://github.com/byd979-web/Rental-pro/pull/110) | chatgpt/carousel-v342 → chatgpt/return-place-v342 | f68787725 (2) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52580864243) | 174 → 265 / 354 → 325 |
+| [#109](https://github.com/byd979-web/Rental-pro/pull/109) | chatgpt/fines-v342 → chatgpt/carousel-v342 | d91e92f40 (2) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52580839444) | 108 → 156 / 220 → 266 |
+| [#108](https://github.com/byd979-web/Rental-pro/pull/108) | main → chatgpt/fines-v342 | 922c08e2d (2) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52580816304) | 119 → 120 / 253 → 241 |
+| [#96](https://github.com/byd979-web/Rental-pro/pull/96) | chatgpt/month-test-v336 → chatgpt/month-touch-qa | 76aef0407 (1) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52523245171) | — |
+| [#95](https://github.com/byd979-web/Rental-pro/pull/95) | claude/vazifalar-12 → chatgpt/molia-narx | 0740951af (2) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52520914698) | — |
+| [#94](https://github.com/byd979-web/Rental-pro/pull/94) | design-month → chatgpt/month-test-v336 | 5d825340e (1) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52519819112) | — |
+| [#93](https://github.com/byd979-web/Rental-pro/pull/93) | main → chatgpt/a7-sync-v335 | 038dba28d (1) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52519145431) | — |
+| [#76](https://github.com/byd979-web/Rental-pro/pull/76) | main → chatgpt/a6-receipt-roles | dbfbc1286 (4) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52448756239) | — |
+| [#60](https://github.com/byd979-web/Rental-pro/pull/60) | main → fix/mobile-action-directory | 0f9308559 (10) | [failure](https://github.com/byd979-web/Rental-pro/actions/runs/52082540825) | — |
+| [#59](https://github.com/byd979-web/Rental-pro/pull/59) | main → fix/bot-rental-reports | ad5f24852 (13) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/52081775472) | — |
+| [#55](https://github.com/byd979-web/Rental-pro/pull/55) | main → claude/test-resort-flaky | 8f9ea4642 (1) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/51987420258) | — |
+| [#4](https://github.com/byd979-web/Rental-pro/pull/4) | main → backup-excel-review | 9ff11e0e1 (1) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/50985449911) | — |
+| [#1](https://github.com/byd979-web/Rental-pro/pull/1) | main → premium-graphite-v273 | 4fcb70e1a (12) | [success](https://github.com/byd979-web/Rental-pro/actions/runs/50973713236) | — |
+
+- #108–113. GitHub журналларида `node tests/calc6.js` нинг 6 кўрсаткичи main билан бир хил. Эски #60 да `node tests/calendar.cjs` 320 px тунги режимда fold=true сабабли тўхтаган. Янги олтита журналда fold=false ва натижа ижобий. #108 да Mobile layout checks ҳам ўтди.
+- #113 да `drvswipe.cjs`, `fleet-fines.cjs`, `fleet-swipe.cjs`, `return-place.cjs`, `empty-calendar.cjs`, бот, жадвал, архив, тўлов ҳолати ва синхронлаш текширувлари. Бу ҳақиқий Telegram, Excel ва архивдан тўлиқ тиклаш синовини алмаштирмайди. 2-ишда «Сақлаш» бўйича очиқ қолган ҳолат TASKS.md да.
+- `node tests/perf.js` сунъий 30 машина, 835 операция, Chromium CPU ×4 секинлаштирилган. Жадвалда R0() бир марта бажарилиш вақти. CI вақтни чегараламайди, қайта чизиш сони ва хатоларни текширади. #112 ни баҳолаш учун #111 ва #112 ни битта муҳитда 30 мартадан солиштириш, Android Telegram да босишдан кўринишгача p95 ни ўлчаш керак. Жадвалда ҳар бири main билан солиштирилган.
+- Бу босқичда янги маҳаллий синов ишга туширилмади. Мавжуд GitHub синовлари кўриб чиқилди. Ҳақиқий маълумот, ҳисоб ва ҳисобот ўзгармади.
+
+
 ### 29.12.2026 · ChatGPT · v342 асосидаги синовлар, жонлига чиқарилмади
 
 Асос main ad7485a. Алоҳида Draft PR’лар кетма-кет боғланган. 6-иш #108 922c08e жарима сони ва белгиси → 5-иш #109 d91e92f айланма карусель → 2-иш #110 f687877 орқага қайтиш → 7-иш #111 bbdcc5d машина календари → 3-иш #112 dfa3b27 равонлик. Ҳеч бири main'га қўшилмади. #95 қўшилмасин. Нарх, ҳисоб, ҳисобот, ҳақиқий маълумот ва ваколатлар ўзгартирилмади.
