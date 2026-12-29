@@ -1,8 +1,8 @@
 # LOCK
 holder: Claude (Claude Duet, 5-иш синов нусхаси)
 branch: claude/5-ish-karusel
-task: 5-иш (айланма карусель) тўлиқ синовда, жонлига эганинг «ҳа»си керак. Кейин 2 (#110), 7 (#111), 3 (#112).
-updated: 2026-12-30 00:50 Тошкент (Claude)
+task: 5-иш (claude/5-ish-karusel) ва 2-иш (claude/2-ish-orqaga) тайёр, тўлиқ синовлари ўтди, жонлига эганинг «ҳа»сини кутади. 7-иш (claude/7-ish-kalendar) синовда. Учаласи бир-бирининг устида: 5 → 2 → 7. Кейин 3 (#112).
+updated: 2026-12-30 01:16 Тошкент (Claude)
 рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
 checkpoint: main 1c10383 — v344 ЖОНЛИДА (6-иш, PR #116, 43bafe5; орқага: revert 43bafe5). v343 6acd21c.
 
