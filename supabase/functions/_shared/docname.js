@@ -23,14 +23,24 @@ function when(x) {
 }
 const clean = (s) => String(s || "").replace(/[\\/:*?"<>|\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
 export const extOf = (name, mime = "") => (String(name || "").match(/\.(pdf|jpe?g|png|webp|ogg|mp4)$/i)?.[1] || (/pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : /ogg/.test(mime) ? "ogg" : /mp4/.test(mime) ? "mp4" : "jpg")).toLowerCase();
-// x: { kind, place, date, until, on, vt (жарима тури), ext }
+// Ҳайдовчининг фамилияси ва исми (отасининг исми номга сиғмайди)
+const short = (w) => clean(w).split(" ").slice(0, 2).join(" ");
+// Жарима PDF'и учун: жариманинг ўзидан (сана тузатилган бўлса ҳам) қарор санаси, тури ва ўша куни ҳайдаган ҳайдовчи.
+// d: documents ёзуви, F: fines (id → ёзув), Dr: drivers (id → ёзув)
+export function fineOf(d, F, Dr) {
+  if (!d?.ref || !F) return {};
+  const f = F["f_" + d.ref] || Object.values(F).find((x) => x && x.ref === d.ref);
+  if (!f || f.void) return {};
+  return { on: f.date || d.on, vt: f.vtype || d.vt, who: f.needsCheck ? "" : String(f.driverName || Dr?.[f.driver]?.name || "") };
+}
+// x: { kind, place, date, until, on, vt (жарима тури), who (ҳайдовчи), ext }
 export function docName(x) {
-  const parts = [kindName(x.kind), x.place, when(x).file, x.vt].map(clean).filter(Boolean);
+  const parts = [kindName(x.kind), x.place, when(x).file, x.vt, short(x.who)].map(clean).filter(Boolean);
   return parts.join("_").slice(0, 90) + "." + (x.ext || "jpg");
 }
 // Изоҳнинг биринчи қатори: «📄 Жарима PDF · 332 · 16.12.2026 даги жарима»
 export function docCap(x) {
-  return ["📄 " + kindName(x.kind) + (x.ext === "pdf" ? " PDF" : ""), clean(x.place), when(x).cap, clean(x.vt)].filter(Boolean).join(" · ");
+  return ["📄 " + kindName(x.kind) + (x.ext === "pdf" ? " PDF" : ""), clean(x.place), when(x).cap, clean(x.vt), clean(x.who)].filter(Boolean).join(" · ");
 }
 // Тур ўзгарганда базадаги ном ҳам ўзгаради, ҳажми ва кенгайтмаси қолади: «Ҳужжат_75922.pdf» → «Жавобгарлик_75922.pdf»
 export function renameKind(name, kind) {

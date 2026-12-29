@@ -2,7 +2,7 @@
 // Қарз ва жарима формулалари rp-remind/apt.js дан олинади: иловадаги билан бир хил, бу ерда янги формула йўқ.
 import { aptPaid, contractState, docList, fineNow, rchains, rdaily, ropen, rtotal } from "../rp-remind/apt.js";
 import { docType, lat } from "../_shared/doctype.js";
-import { placeOf } from "../_shared/docname.js";
+import { fineOf, placeOf } from "../_shared/docname.js";
 
 export const esc = (t) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 export const num = (n) => Math.round(+n || 0).toLocaleString("ru-RU").replace(/\s/g, " ");
@@ -106,7 +106,7 @@ export const SHELF = { car: ["Техпаспорт", "Суғурта", "Ишон
 export const kbShelf = (kind, id) => { const B = SHELF[kind].map((t, i) => ({ text: "→ " + t, callback_data: `gp:k:${i}:${id}` })), R = []; for (let i = 0; i < B.length; i += 2) R.push(B.slice(i, i + 2)); return R; };
 export const kbView = (n, i, files) => ({ inline_keyboard: [...(files > 1 ? [[{ text: "‹", callback_data: `gp:v:${n}:${(i + files - 1) % files}` }, { text: `${i + 1} / ${files}`, callback_data: "gp:no" }, { text: "›", callback_data: `gp:v:${n}:${(i + 1) % files}` }]] : []), ...(files > 10 ? [[{ text: "« 10", callback_data: `gp:v:${n}:${Math.max(0, i - 10)}` }, { text: "10 »", callback_data: `gp:v:${n}:${Math.min(files - 1, i + 10)}` }]] : []), [{ text: "← Орқага", callback_data: "gp:v:m:0" }]] });
 // pl: файл номи учун машина рақами, ҳайдовчи ёки уй (29.12, _shared/docname.js)
-const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes(d.link) && d.asset && re.test(String(d.kind || ""))).map((d) => ({ ...d, pl: placeOf(D, d.link) })).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))
+const docs = (D, links, re) => live(D, "documents").filter((d) => links.includes(d.link) && d.asset && re.test(String(d.kind || ""))).map((d) => { const { who, ...f } = fineOf(d, D.fines, D.drivers); return { ...d, pl: placeOf(D, d.link), ...f, ...(who ? { drv: who } : {}) }; }).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))
   // айнан бир файл икки хил ном билан сақланган бўлса (ҳажми охиргача бир хил), бир марта кўринади
   .filter((d, i, L) => { const z = (x) => x.link + (String(x.name || "").match(/_\d+\.\w+$/) || [x.id])[0]; return L.findIndex((x) => z(x) === z(d)) === i; });
 // Бошқа тугмада чиқмайдиган ҳамма файл. Паспорт ва гувоҳнома фақат «Ҳайдовчи ҳужжатлари»да очилади (эга, 25.12).

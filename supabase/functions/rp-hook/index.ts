@@ -168,7 +168,7 @@ function parseFine(raw: string) {
   // 30% чегирмали нархнинг ўзи ўқилса, тўлиқ сумма = нарх / 0,7
   const third = uz && !half && !uzHalf && new Set(am).size === 1 && /(?<!\d)30 ?%/.test(t);
   // sure: ўзбекча саҳифада чегирма белгиси ёки иккала сумма ўқилган, яъни тўлиқ сумма аниқ
-  return { plate, uz, sure: half || third || pair, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": "), sysAt: "", dec: false, vtype: fineType(desc) };
+  return { plate, uz, sure: half || third || pair, amount: half ? mx * 2 : third ? Math.round(mx / 0.7) : mx, shown: half ? mx : uzHalf, date, paid, ref, place: [art ? "ст. " + art : "", desc].filter(Boolean).join(": "), sysAt: "", dec: false, vtype: fineType(desc), vdate: "" };
 }
 // Қарорда сумма «440.000 ( to'rt yuz qirq ming so'm )» ва «Pul miqdori 440,000» бўлиб ёзилади. Энг кўп учраган сумма олинади (OCR битта нусхада адашиши мумкин).
 // Сана: «2026-yil 26-dekabr» (ҳодиса куни), бўлмаса тепадаги «26.12.2026». Туғилган сана (19xx) олинмайди.
@@ -194,13 +194,15 @@ function decisionFine(t: string, plate: string) {
   // Қарор санаси (эга: кунлар қарор санасидан): тепадаги «26.12.2026», ўқилмаса ҳодиса куни «2026-yil 26-dekabr»
   let date = "";
   const d5 = t.match(/(\d{2})[.,](\d{2})[.,](20\d{2})/), d4 = t.match(new RegExp("(20\\d{2})-yil (\\d{1,2})-(" + Object.keys(UZ_M).join("|") + ")", "i"));
+  // Ҳодиса (қоидабузарлик) куни: ўша куни ҳайдаган ҳайдовчига ёзилади (эга, 29.12: «O'sha kuni kim mingan bo'lsa, shunga yozilishi kerak»)
+  const vdate = d4 ? `${d4[1]}-${UZ_M[d4[3].toLowerCase()]}-${d4[2].padStart(2, "0")}` : "";
   if (d5 && +d5[2] >= 1 && +d5[2] <= 12) date = `${d5[3]}-${d5[2]}-${d5[1]}`;
-  else if (d4) date = `${d4[1]}-${UZ_M[d4[3].toLowerCase()]}-${d4[2].padStart(2, "0")}`;
+  else if (vdate) date = vdate;
   const ref = (t.match(/\b[A-Z]{2}\d{11,12}\b/) || t.match(/\b\d{14}\b/) || [""])[0];
   // «1284 moddasi» = 128⁴-модда (юқори индекс оддий рақам бўлиб ўқилади): аввал «284» деб ёзиларди (29.12)
   const art = (t.match(/(?<!\d)(\d{2,4})\W{0,3}\s*moddas\w*\s*(\d)\s*-\s*qism/i) || []) as string[];
   const paid = /to.?langan/i.test(t) && !/to.?lanmagan/i.test(t);
-  return { plate, uz: false, sure: true, amount: best[0], shown: 0, date, paid, ref, place: art[1] ? `MJtK ${article(art[1])}-модда ${art[2]}-қисм` : "", sysAt: sysAtOf(t, date), dec: true, vtype: fineType(t) };
+  return { plate, uz: false, sure: true, amount: best[0], shown: 0, date, paid, ref, place: art[1] ? `MJtK ${article(art[1])}-модда ${art[2]}-қисм` : "", sysAt: sysAtOf(t, date), dec: true, vtype: fineType(t), vdate: vdate && vdate <= date ? vdate : "" };
 }
 
 // Техпаспорт расмидан маълумот (иловадаги vdoc.js нинг нусхаси)
@@ -727,14 +729,14 @@ async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typ
     }
     return say(head + "\n\n🔴 <b>Бу штраф аввал ёзилган.</b> Янги ёзув қўшилмади.");
   }
-  const rs = rentersOn(live("rentals"), v.id, date);
+  const rs = rentersOn(live("rentals"), v.id, f.vdate || date); // ҳодиса куни ҳайдаган ҳайдовчи
   const names = [...new Set(rs.map((r) => String(r.tenant || "").trim()).filter(Boolean))];
   const driverName = names.length === 1 ? names[0] : "";
   const driver = driverName ? String(rs.find((r) => r.driver)?.driver || "") : "";
   // рақамда 2 та белги фарқ қилса, машина тахмин: эгаси тасдиқлайди
   const needsCheck = !driverName || (near?.miss || 0) > 1;
   const id = "f_" + (f.ref || crypto.randomUUID().slice(0, 8));
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), ...(f.paid ? { paidSeen: T } : {}), created: T, ref: f.ref, ...(f.sysAt ? { sysAt: f.sysAt } : {}), ...(f.vtype ? { vtype: f.vtype } : {}), src: "bot" } });
+  await admin.from("rp_docs").upsert({ user_id: uid, coll: "fines", id, data: { vehicle: v.id, date, amount: f.amount, place: f.place.slice(0, 120), note: f.ref ? "Safe Road №" + f.ref : "Бот орқали", driverName, ...(driver ? { driver } : {}), ...(needsCheck ? { needsCheck: true } : {}), paid: f.paid, ...(f.paid ? { paidDate: T } : {}), ...(f.paid ? { paidSeen: T } : {}), created: T, ref: f.ref, ...(f.sysAt ? { sysAt: f.sysAt } : {}), ...(f.vtype ? { vtype: f.vtype } : {}), ...(f.vdate ? { vdate: f.vdate } : {}), src: "bot" } });
   const paidKb = f.paid ? finePaidKb({ id, date, amount: f.amount, driverName, needsCheck }, T) : null;
   const nearMsg = near ? `\n🔎 Расмда рақам «${esc(near.read)}» деб ўқилди, рўйхатингиздаги энг ўхшаш машина олинди.${near.miss > 1 ? " Иловада Авто → Штрафлар бўлимида тасдиқланг." : ""}` : "";
   const who = driverName ? `Ҳайдовчи: <b>${esc(driverName)}</b>` : `Ҳайдовчи: ⚠️ <b>аниқ эмас</b> (${names.length > 1 ? "шу санада " + names.length + " та ижара бор: " + names.map(esc).join(", ") : "шу санада ижара йўқ"}).\nИловада Авто → Штрафлар бўлимида «⚠️ Текшириш керак» белгиси бор, ҳайдовчини ўзингиз танланг.`;

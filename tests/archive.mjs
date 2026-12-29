@@ -45,9 +45,9 @@ ok(r.same === 1 && JSON.parse(CFG['arc:a3']).same === 'a1', 'a1 билан би�
 ok(posts.length === before + 1 && names[names.length - 1] === 'a2.jpg', 'фақат йўқ файл (a2) юборилди: ' + names.slice(before).join(', '));
 ok(!!JSON.parse(CFG['arc:a1']).sha, 'эски ёзувга ҳам «sha» ёзиб қўйилди');
 FILES[U].push({ name: 'a4', id: 6, metadata: { size: 11, mimetype: 'application/pdf' } }); SIZES[U + '/a4'] = 11;
-DOCS.push({ coll: 'documents', id: 'a4', data: { kind: 'Штраф', link: 'v:v1', date: '2026-12-29', on: '2026-12-16', name: 'Штраф_11.pdf' } });
+DOCS.push({ coll: 'documents', id: 'a4', data: { kind: 'Штраф', link: 'v:v1', date: '2026-12-29', on: '2026-12-15', ref: 'SB1', name: 'Штраф_11.pdf' } }, { coll: 'fines', id: 'f_SB1', data: { ref: 'SB1', date: '2026-12-16', vtype: 'қизил чироқ', driverName: 'Bektemirov Baxodirjon Ravilovich' } });
 r = await m.run();
-ok(r.sent === 1 && names[names.length - 1] === 'Жарима_358_16.12.2026.pdf' && /^📄 Жарима PDF · 358 · 16\.12\.2026 даги жарима/.test(posts[posts.length - 1]), 'жарима PDF «Жарима_358_16.12.2026.pdf» номи билан: ' + names[names.length - 1] + ' / ' + posts[posts.length - 1]);
+ok(r.sent === 1 && names[names.length - 1] === 'Жарима_358_16.12.2026_қизил чироқ_Bektemirov Baxodirjon.pdf' && /^📄 Жарима PDF · 358 · 16\.12\.2026 даги жарима · қизил чироқ · Bektemirov Baxodirjon Ravilovich/.test(posts[posts.length - 1]), 'жарима PDF: сана жариманинг ўзидан, тури ва ўша куни ҳайдаган ҳайдовчи: ' + names[names.length - 1] + ' / ' + posts[posts.length - 1]);
 CFG.arch_chan = ''; r = await m.run();
 ok(r.skipped === 'no channel', 'канал уланмаган бўлса ҳеч нарса қилинмайди');
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Архив канали нусхалари: ҳаммаси жойида');

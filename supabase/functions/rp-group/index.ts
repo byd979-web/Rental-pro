@@ -91,7 +91,7 @@ async function gfis(A: string[]): Promise<Map<string, Doc>> {
   for (let i = 0; i < A.length; i += 100) for (const r of must(await admin.from("rp_config").select("key,value").in("key", A.slice(i, i + 100).map((a) => "gfi:" + a))).data || []) { const x = parse(r.value); if (x?.fid) M.set(r.key.slice(4), x); }
   return M;
 }
-const SLIM = ["id", "asset", "name", "kind", "date", "until", "on", "vt", "pl", "note", "who", "text", "fid", "path"];
+const SLIM = ["id", "asset", "name", "kind", "date", "until", "on", "vt", "pl", "drv", "note", "who", "text", "fid", "path"];
 const slim = (f: Doc, gf?: Doc) => { const o: Doc = {}; for (const k of SLIM) if (f[k] !== undefined && f[k] !== null && f[k] !== "") o[k] = f[k]; if (gf) o.gf = gf; return o; };
 async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, string>): Promise<number> {
   const [RC, rs] = await Promise.all([admin.from("rp_receipts").select(RCOLS).eq("user_id", g.uid).order("created_at", { ascending: false }).limit(1000), rsigOf(g.uid)]);
@@ -149,7 +149,7 @@ const FILES = () => admin.storage.from("rp-files");
 // nm: файлнинг номи (29.12, эга: «PDF'ни очмай туриб, қанақа ҳужжатлиги билиниши керак»). Бўлмаса аввалгидек
 async function fileOf(path: string, nm = ""): Promise<{ blob: Blob; name: string } | null> { const { data } = await FILES().download(path); return data ? { blob: data, name: nm || (data.type === "application/pdf" ? "hujjat.pdf" : "rasm.jpg") } : null; }
 // Гуруҳга юбориладиган файлнинг номи: «Жарима_332_16.12.2026_қизил чироқ.pdf»
-const niceName = (f: Doc, pdf = /\.pdf$/i.test(f.name || "")) => docName({ kind: f.kind, place: f.pl, date: f.date, until: f.until, on: f.on, vt: f.vt, ext: pdf ? "pdf" : extOf(f.name) });
+const niceName = (f: Doc, pdf = /\.pdf$/i.test(f.name || "")) => docName({ kind: f.kind, place: f.pl, date: f.date, until: f.until, on: f.on, vt: f.vt, who: f.drv, ext: pdf ? "pdf" : extOf(f.name) });
 
 // ---- гуруҳни улаш ----
 const STEPS = "1. Гуруҳ номини босинг, кейин «Изменить» (қаламча).\n2. «Темы»ни ёқинг.\n3. «Администраторы» → бот → «Управление темами» ва «Закрепление сообщений»ни ёқинг.";

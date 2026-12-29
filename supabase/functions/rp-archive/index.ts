@@ -2,7 +2,7 @@
 // Кириш: pg_cron (x-cron-secret). Ҳар чақирувда кўпи билан N та файл. Юборилгани rp_config "arc:<файл>" да ёзилади.
 // Текширув: Telegram қайтарган ҳужжат ҳажми файл ҳажми билан бир хил бўлсагина «ok». Бир хил бўлмаса, қайта уринилади.
 import { errText } from "../_shared/safe.ts";
-import { docCap, docName, extOf, placeOf } from "../_shared/docname.js";
+import { docCap, docName, extOf, fineOf, placeOf } from "../_shared/docname.js";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -20,7 +20,7 @@ export function caption(kind: string, place: string, date: string, note: string)
 }
 // 29.12 (эга): «PDF'ни очмай туриб, қанақа ҳужжатлиги билиниши керак» — файл номи ва изоҳнинг биринчи қатори турини айтади
 export function docCaption(d: Doc, place: string) {
-  return [docCap({ kind: d.kind, place, date: d.date, until: d.until, on: d.on, ext: extOf(d.name) }), String(d.note || "").slice(0, 200)].filter(Boolean).join("\n").slice(0, 900);
+  return [docCap({ kind: d.kind, place, date: d.date, until: d.until, on: d.on, vt: d.vt, who: d.who, ext: extOf(d.name) }), String(d.note || "").slice(0, 200)].filter(Boolean).join("\n").slice(0, 900);
 }
 // rp-bot даги storageFiles каби: папкаларни ичма-ич ўқийди
 async function files(prefix: string, depth = 0): Promise<{ name: string; metadata: Doc }[]> {
@@ -47,20 +47,20 @@ async function todo(uid: string): Promise<Item[]> {
   }
   const docs: Record<string, Doc> = {};
   for (let off = 0; ; off += 1000) {
-    const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["documents", "vehicles", "drivers", "properties"]).range(off, off + 999);
+    const { data } = await admin.from("rp_docs").select("coll,id,data").eq("user_id", uid).in("coll", ["documents", "vehicles", "drivers", "properties", "fines"]).range(off, off + 999);
     for (const r of data || []) docs[r.coll + ":" + r.id] = r.data;
     if (!data || data.length < 1000) break;
   }
-  const M: Doc = { vehicles: {}, drivers: {}, properties: {} };
+  const M: Doc = { vehicles: {}, drivers: {}, properties: {}, fines: {} };
   for (const [k, v] of Object.entries(docs)) { const [c, id] = k.split(":"); if (M[c]) M[c][id] = v; }
   const place = (link: string) => placeOf(M, link);
   const out: Item[] = [];
   for (const o of objs) {
     const rel = String(o.name).slice(uid.length + 1), key = "arc:" + rel, size = Number(o.metadata?.size || 0);
     if (done.has(key) || !size || size > 45e6 || rel.startsWith("exports/")) continue; // эски ҳисобот файллари архивланмайди
-    const d = docs["documents:" + rel];
+    const d0 = docs["documents:" + rel], d = d0 ? { ...d0, ...fineOf(d0, M.fines, M.drivers) } : d0;
     const cap = rel.startsWith("receipts/") ? caption("Чек", "", "", rel.slice(9)) : d ? docCaption(d, place(d.link)) : caption("Файл", "", "", rel);
-    const name = d ? docName({ kind: d.kind, place: place(d.link), date: d.date, until: d.until, on: d.on, ext: extOf(d.name, String(o.metadata?.mimetype || "")) }) : "";
+    const name = d ? docName({ kind: d.kind, place: place(d.link), date: d.date, until: d.until, on: d.on, vt: d.vt, who: d.who, ext: extOf(d.name, String(o.metadata?.mimetype || "")) }) : "";
     out.push({ key, path: String(o.name), caption: cap, size, ...(name ? { name } : {}) });
   }
   return out;
