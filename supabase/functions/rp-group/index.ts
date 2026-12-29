@@ -377,7 +377,8 @@ async function copies(D: Doc, R: Doc[], W: Record<string, string>, g: Doc, call:
   type C = { id: string; k: string; text: string; fid?: string; path?: string; skip?: boolean; done?: boolean; kb?: Doc };
   const box = (k: string) => /^[ch]:/.test(k);
   const lim = Date.now() - 14 * 864e5, L: C[] = R.map((r) => ({ id: String(r.id), k: rcptKey(D, r), text: rcptText(D, r, W[String(r.chat_id)] || ""), fid: r.tg_file_id || "", path: `${g.uid}/receipts/${r.id}.${r.flags?.ext || "jpg"}`, skip: r.status === "rejected", done: !["pending", "error"].includes(r.status) }));
-  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && x.asset && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), path: `${g.uid}/${x.asset}`, skip: x.done === "no", done: !!x.done, kb: x.done ? undefined : kbExp(id) });
+  // 29.12 (эга): ботга чексиз, матн билан ёзилган харажат ҳам машинасининг мавзусига тушади (расми йўқ: оддий хабар бўлиб)
+  for (const [id, x] of Object.entries(D.pending as Record<string, Doc>)) if (x.kind === "expense" && (x.asset || x.src === "text") && +x.amount > 0 && D.vehicles[x.vehicle] && (g.first ? x.done !== "no" : +x.ts > lim)) L.push({ id, k: "c:" + x.vehicle, text: x.done === "no" ? "🔴 <b>Рад этилди</b>\nҲисобга ёзилмади" : expText(D, { ...x, id }, W[String(x.by)] || ""), ...(x.asset ? { path: `${g.uid}/${x.asset}` } : {}), skip: x.done === "no", done: !!x.done, kb: x.done ? undefined : kbExp(id) });
   for (const [id, f] of Object.entries(D.fines as Record<string, Doc>)) if (D.vehicles[f.vehicle]) L.push({ id: "f_" + id, k: "c:" + f.vehicle, text: f.void ? "⚪ <b>Жарима бекор қилинган</b>" : fineCopy(D, f), skip: true, done: true }); // жарима карточканинг ўзида турибди
   const S = new Map<string, Doc>(), keys = L.map((x) => "grc:" + x.id);
   for (let i = 0; i < keys.length; i += 80) for (const r of must(await admin.from("rp_config").select("key,value").in("key", keys.slice(i, i + 80))).data || []) S.set(r.key.slice(4), parse(r.value) || {});
@@ -714,9 +715,12 @@ async function saveNote(m: Doc, g: Doc): Promise<Res> {
       asset = crypto.randomUUID(); if ((await FILES().upload(`${g.uid}/${asset}`, b, { contentType: v.mime_type || (t === "voice" ? "audio/ogg" : t === "audio" ? "audio/mpeg" : "video/mp4"), upsert: false })).error) throw new Error("note upload");
     }
     const o = m.forward_origin, W = await names(), who = o ? W[String(o.sender_user?.id)] || o.sender_user?.first_name || o.sender_user_name || "" : anon(m) ? "" : W[String(m.from?.id)] || m.from?.first_name || "";
-    must(await admin.from("rp_docs").insert({ user_id: g.uid, coll: "gnotes", id, data: { link, text, ...(t ? { t, asset, fid: v.file_id, uq: v.file_unique_id, dur: +v.duration || 0 } : {}), by: String(who).slice(0, 60), ts, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), mid: m.message_id, src: "group" } }));
+    // Жавоб бўлса (масалан «бу қанақа ҳужжат?»), нимага жавоб экани ҳам сақланади (эга, 29.12: «o'sha tema bilan, tashagan narsasi bilan»)
+    const rt = m.reply_to_message, re = rt && rt.message_id !== m.message_thread_id ? String(rt.caption || rt.text || (rt.photo ? "Расм" : rt.document ? rt.document.file_name || "Файл" : rt.voice ? "Овозли хабар" : "")).split("\n").find((x: string) => x.trim()) || "" : "";
+    must(await admin.from("rp_docs").insert({ user_id: g.uid, coll: "gnotes", id, data: { link, text, ...(t ? { t, asset, fid: v.file_id, uq: v.file_unique_id, dur: +v.duration || 0 } : {}), ...(re ? { re: [...String(re)].slice(0, 150).join(""), reMid: rt.message_id } : {}), by: String(who).slice(0, 60), ts, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), mid: m.message_id, src: "group" } }));
   }
-  await tidy(m, g); return same ? "dup" : "note";
+  // Гуруҳга ёзилган матн ва овозли хабар мавзуда қолади (эга, 29.12: «pastida ham turib turaversin»), «💬 Изоҳлар»да ҳам туради
+  if (!same) await react(m, "👍"); return same ? "dup" : "note";
 }
 // Карточка ичида овоз эшитилмайди: мавзуга вақтинча юборилади, «Орқага» босилганда ёки 10 дақиқадан кейин ўзи олинади
 async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {

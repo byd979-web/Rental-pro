@@ -630,20 +630,26 @@ function ocrAmount(t: string): number {
 const INV_RE = /инвестор|investor/i;
 const expKb = (id: string, inv: boolean) => ({ inline_keyboard: [[{ text: inv ? "✅ Ёзиш: инвестор тўлаган" : "✅ Ёзиш", callback_data: `ex:${inv ? "iv" : "ok"}:${id}` }, { text: "❌ Бекор", callback_data: "ex:no:" + id }], [inv ? { text: "Мухаммадали тўлаган", callback_data: "ex:ok:" + id } : { text: "💼 Инвестор тўлаган (катта таъмир)", callback_data: "ex:iv:" + id }]] });
 const expPayer = (inv: boolean) => inv ? "💼 Тўлади: <b>Инвестор</b> (қўлдаги пулдан айрилмайди)" : "👤 Тўлади: Мухаммадали, ижара пулидан";
-// Чексиз, матн билан: «821 таъмир 5000000 инвестор». «инвестор» сўзи, битта машина, тури ва 10 000 дан катта сумма бўлсагина; саволлар ўз йўлида қолади.
+// Чексиз, матн билан: «332 таъмир 5 000 000, мотор очилди» (эга, 29.12: «tekstda yozsa ham shuni yozib saqlash kerak o'sha rasxodiga»).
+// Битта машина рақами, 10 000 дан катта сумма ва харажат сўзи бўлсагина; саволлар, ижара, қарз ва жарима ўз йўлида қолади.
+// Ҳисобга фақат «✅ Ёзиш» босилгач ёзилади. Ёзилган матннинг ҳаммаси изоҳида сақланади; гуруҳдаги мавзуга ва архив каналига ҳам тушади.
+const TEXT_TYPES: [RegExp, string][] = [[/нотариус|notarius|ишончнома|ishonchnoma|доверен/i, "Нотариус / ишончнома"], [/суғурта|sug'?urta|осаго|osago|страхов/i, "Суғурта (ОСАГО)"], [/техкўрик|texko'?rik|техосмотр/i, "Техкўрик"], [/рўйхатдан|ro'?yxatdan|регистрац|расмийлаш|rasmiylash/i, "Рўйхатдан ўтказиш"], ...EXP_TYPES];
+const SPENT = /харажат|xarajat|расход|rasxod|сарфлан|sarflan|кетди|ketdi|тўладим|to'?ladim/i, TO_INV = /инвесторга|investorga/i;
 async function expenseText(m: Doc): Promise<boolean> {
-  const cap = String(m.text || "").trim(), type = expType(cap);
-  if (!INV_RE.test(cap) || !type || /\?|қанча|канча|qancha|неча|necha|сколько/i.test(cap)) return false;
-  const dig = [...cap.matchAll(/(?<!\d)(\d{3})(?!\d)/g)][0]?.[1];
-  const amount = dig ? capAmount(cap.replace(/(?<!\d)\d{3}(?!\d)/, " ")) : 0;
-  if (amount < 10000) return false;
+  const cap = String(m.text || "").trim(), type = TEXT_TYPES.find(([re]) => re.test(cap))?.[1] || null;
+  if (!(INV_RE.test(cap) || type || SPENT.test(cap)) || EXP_IN.test(cap) || TO_INV.test(cap) || /\?|қанча|канча|qancha|неча|necha|сколько/i.test(cap)) return false;
+  const digs = [...new Set([...cap.matchAll(/(?<![\d ])(\d{3})(?![\d])|(?<!\d)(\d{3})(?! ?\d)/g)].map((x) => x[1] || x[2]).filter((d) => d && d !== "000"))];
+  if (!digs.length) return false;
   const o = await ownerData(["vehicles"]);
-  const cars = (o?.by("vehicles") || []).filter((v: Doc) => (String(v.plate || "").replace(/\s/g, "").match(/\d{3}/g) || []).includes(dig!));
+  const cars = (o?.by("vehicles") || []).filter((v: Doc) => !v.void && (String(v.plate || "").replace(/\s/g, "").match(/\d{3}/g) || []).some((d: string) => digs.includes(d)));
   if (!o || cars.length !== 1) return false;
-  const v = cars[0], id = "px_" + crypto.randomUUID().slice(0, 8), note = cap.replace(/\s+/g, " ").slice(0, 200);
-  const up = await admin.from("rp_docs").upsert({ user_id: o.uid, coll: "pending", id, data: { kind: "expense", vehicle: v.id, type, amount, note, date: today(), asset: "", by: String(m.from.id), chat: m.chat.id, ts: Date.now() } });
+  const v = cars[0], dig = digs.find((d) => (String(v.plate || "").replace(/\s/g, "").match(/\d{3}/g) || []).includes(d))!;
+  const amount = capAmount(cap.replace(new RegExp(`(?<!\\d)${dig}(?! ?\\d{3})(?!\\d)`), " "));
+  if (amount < 10000) return false;
+  const inv = INV_RE.test(cap), id = "px_" + crypto.randomUUID().slice(0, 8), note = cap.replace(/[ \t]+/g, " ").slice(0, 1500);
+  const up = await admin.from("rp_docs").upsert({ user_id: o.uid, coll: "pending", id, data: { kind: "expense", vehicle: v.id, type: type || "Бошқа", amount, note, date: today(), asset: "", by: String(m.from.id), chat: m.chat.id, ts: Date.now(), src: "text" } });
   if (up.error) { await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Сақланмади. Бироздан кейин қайта ёзинг." }); return true; }
-  await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", reply_markup: expKb(id, true), text: `🧾 <b>Харажат</b> (чексиз)\n🚗 ${esc(`${v.plate || ""} ${[v.brand, v.model].filter(Boolean).join(" ") || v.name || ""}`.trim())}\n📂 ${type}\n💰 <b>${num(amount)} сўм</b>\n📅 ${dmy(today())}\n${expPayer(true)}\n📝 ${esc(note)}` });
+  await tg("sendMessage", { chat_id: m.chat.id, parse_mode: "HTML", reply_markup: expKb(id, inv), text: `🧾 <b>Харажат</b> (чексиз)\n🚗 ${esc(`${v.plate || ""} ${[v.brand, v.model].filter(Boolean).join(" ") || v.name || ""}`.trim())}\n📂 ${type || "Бошқа"}\n💰 <b>${num(amount)} сўм</b>\n📅 ${dmy(today())}\n${expPayer(inv)}\n📝 ${esc(note.slice(0, 600))}\n\nТўғри бўлса «✅ Ёзиш» ни босинг. Ёзилгач, иловада шу машинанинг харажатида, гуруҳда ва архив каналида туради.` });
   return true;
 }
 async function expensePhoto(m: Doc, fid: string, mime: string): Promise<boolean> {

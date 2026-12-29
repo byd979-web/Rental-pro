@@ -133,8 +133,9 @@ export function noteView(D, links, head) {
   for (const x of live(D, "gnotes").filter((x) => links.includes(x.link)).sort((a, b) => (+b.ts || 0) - (+a.ts || 0) || (+b.mid || 0) - (+a.mid || 0))) {
     // узун изоҳ кесилмайди: 600 белгидан бўлакларга бўлинади, ҳаммаси мавзуга чиқади
     const L = [...String(x.text || "")], cut = []; for (let i = 0; i < L.length; i += 600) cut.push(esc(L.slice(i, i + 600).join("")));
-    if (x.t) I.push({ t: `🎙 <b>${noteHead(x)}</b>\n${VOICE[x.t] || "Файл"}${+x.dur ? ", " + clock(+x.dur) : ""}${cut.length ? "\n" + cut.shift() : ""}`, b: { text: `▶️ ${dm(x.date)}${+x.dur ? " · " + clock(+x.dur) : ""}`, callback_data: "gp:p:" + x.id } });
-    else I.push({ t: `💬 <b>${noteHead(x)}</b>\n${cut.shift() || ""}` });
+    const re = x.re ? `↩️ <i>${esc(x.re)}</i>га жавоб\n` : "";
+    if (x.t) I.push({ t: `🎙 <b>${noteHead(x)}</b>\n${re}${VOICE[x.t] || "Файл"}${+x.dur ? ", " + clock(+x.dur) : ""}${cut.length ? "\n" + cut.shift() : ""}`, b: { text: `▶️ ${dm(x.date)}${+x.dur ? " · " + clock(+x.dur) : ""}`, callback_data: "gp:p:" + x.id } });
+    else I.push({ t: `💬 <b>${noteHead(x)}</b>\n${re}${cut.shift() || ""}` });
     for (const c of cut) I.push({ t: c, join: true });
   }
   return { files: [], ...stack([`<b>${head}</b>`, ""], I, "Изоҳ ҳали йўқ. Шу мавзуга ёзсангиз ёки овозли хабар юборсангиз, шу ерда туради.") };
@@ -256,7 +257,7 @@ export function sendPlan(D, id, mode, T) {
 }
 // Тўлов ва харажат: ҳар бири ўз блокида. Тепада шу ойнинг жами (харажатда турлари бўйича)
 const cut60 = (t) => esc(String(t).replace(/\s+/g, " ").slice(0, 60));
-const outItem = (o) => `${iconOf(o.type)} <b>${esc(o.type || "Бошқа")}</b> · <b>${num(o.amount)} сўм</b>\n🗓 ${dmy(o.date)}${o.note ? "\n📝 " + cut60(o.note) : ""}`;
+const outItem = (o) => `${iconOf(o.type)} <b>${esc(o.type || "Бошқа")}</b> · <b>${num(o.amount)} сўм</b>\n🗓 ${dmy(o.date)}${o.payer === "investor" ? "\n💼 Инвестор тўлаган" : ""}${o.note && o.note !== o.type ? "\n📝 " + esc([...String(o.note).replace(/\s+/g, " ")].slice(0, 300).join("")) : ""}`;
 function money(head, name, all, item, T, cats = false) {
   const L = all.sort(newest), M = L.filter((o) => String(o.date || "").startsWith(T.slice(0, 7))), by = {};
   if (cats) for (const o of M) { const k = o.type || "Бошқа"; by[k] = (by[k] || 0) + (+o.amount || 0); }
@@ -389,7 +390,7 @@ export function rcptText(D, r, who = "") {
   return clip([STAT[rcptState(D, r)], "", `<b>${title}</b>`], [amt ? `Сумма: <b>${amt}</b>` : "Сумма ўқилмади", `Сана: ${isD(r.paid_date) ? dmy(r.paid_date) : "ўқилмади"}${r.paid_time ? ", " + esc(String(r.paid_time).slice(0, 5)) : ""}`,
     ...(v ? [`Машина: ${esc(carLabel(v))}`] : p ? [`Уй: ${esc(k === "apt" ? houseName(p.name) : p.name)}`] : []), ...(f.note ? [`Изоҳ: ${esc(String(f.note).slice(0, 150))}`] : []), ...(by && by !== "—" ? [`Ташлаган: ${esc(by)}`] : [])]);
 }
-export const expText = (D, x, who = "") => clip([x.done === "ok" || x.done === "iv" ? D.ops?.["bx_" + x.id.slice(3)]?.void ? STAT.void : STAT.ok : STAT.wait, "", `<b>🧾 ${esc(x.type || "Харажат")}</b>`], [`Сумма: <b>${num(x.amount)} сўм</b>`, `Сана: ${dmy(x.date)}`, `Машина: ${esc(carLabel(D.vehicles?.[x.vehicle]))}`, ...(x.twin && !x.done ? [`⚠️ Шу сумма ${dmy(x.twin)} куни шу машинага аввал ёзилган. Такрор бўлса, «Бекор»ни босинг.`] : []), ...(x.done === "iv" ? ["💼 Инвестор тўлаган"] : []), ...(x.note ? [`Изоҳ: ${esc(x.note)}`] : []), ...(who ? [`Ташлаган: ${esc(who)}`] : [])]);
+export const expText = (D, x, who = "") => clip([x.done === "ok" || x.done === "iv" ? D.ops?.["bx_" + x.id.slice(3)]?.void ? STAT.void : STAT.ok : STAT.wait, "", `<b>🧾 ${esc(x.type || "Харажат")}</b>`], [`Сумма: <b>${num(x.amount)} сўм</b>`, `Сана: ${dmy(x.date)}`, `Машина: ${esc(carLabel(D.vehicles?.[x.vehicle]))}`, ...(x.twin && !x.done ? [`⚠️ Шу сумма ${dmy(x.twin)} куни шу машинага аввал ёзилган. Такрор бўлса, «Бекор»ни босинг.`] : []), ...(x.done === "iv" ? ["💼 Инвестор тўлаган"] : []), ...(x.note ? [`Изоҳ: ${esc([...String(x.note)].slice(0, 600).join(""))}`] : []), ...(who ? [`Ташлаган: ${esc(who)}`] : [])]);
 // Жарима: санага боғлиқ қолган кун ёзилмайди, шунда хабар ҳар куни қайта ўзгармайди
 export function fineCopy(D, f) {
   const base = Math.round(+f.amount || 0), L = [`<b>🚓 Жарима</b>`, "", `Суммаси: <b>${num(base)} сўм</b>`, `Қарор санаси: ${dmy(f.date)}`, ...(f.driverName && !f.needsCheck ? [`Ҳайдовчи: ${esc(f.driverName)}`] : ["Ҳайдовчи аниқланмаган"])];
