@@ -117,9 +117,9 @@ export function CarTop(props: Record<string, unknown>) {
                 </span>
               ),
             )}
+            {x.fq ? <div className="fn-qw" dangerouslySetInnerHTML={{ __html: x.fq }} /> : null}
           </div>
         ) : null}
-        {x.fq ? <div dangerouslySetInnerHTML={{ __html: x.fq }} /> : null}
       </section>
       <div className="cv-tiles">
         {x.tiles.map((t, i) => (
