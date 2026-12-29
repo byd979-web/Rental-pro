@@ -5461,7 +5461,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
  if(k==='vehicles'){
   const field=f.elements.buyPrice;
   if(field?.dataset.derived===v.buyPrice&&field?.dataset.buyRate)v.buyRate=+field.dataset.buyRate;
-  if(+v.buyUsd>0&&!v.buyPrice&&(!old||+old.buyUsd!==+v.buyUsd||old.buyDate!==v.buyDate))return say('Харид кунидаги курс олинмади. Курсни кутинг ёки сўмдаги нархни текширинг.');
+  if(+v.buyUsd>0&&!v.buyPrice&&(!old||+old.buyUsd!==+v.buyUsd||old.buyDate!==v.buyDate))return say(v.buyDate?'Харид кунидаги курс олинмади. Бироз кутинг ёки сўмдаги нархни ёзинг.':'Сотиб олинган санани киритинг, курс шу кун бўйича олинади. Ёки сўмдаги нархни ёзинг.');
  }
  if(k==='vehicles'&&!old)v.created=Date.now();
  if(k==='vehicles'&&v.plate&&list('vehicles').some(c=>c.id!==id&&norm(c.plate)===norm(v.plate)))return say('Бу давлат рақами билан автомобиль аллақачон киритилган.');
