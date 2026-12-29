@@ -51,7 +51,7 @@ const root=path.resolve(__dirname,'..');
        assert.match(await row.innerText(),/2 та жарима/);
        assert.equal(await row.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
        assert.equal(await p.locator(cls).filter({has:p.locator('[data-vopen="c1"]')}).locator('.rp-fine-count').count(),0);
-       if(cls==='.k1s'){assert.match(await row.innerText(),/ҳозир 150 000 сўм/);await look(row,theme)}
+       if(cls==='.k1s'){assert.match(await row.innerText(),/ҳозир\s150\s000\sсўм/);await look(row,theme)}
        if(process.env.SHOTS&&width===390)await row.screenshot({path:process.env.SHOTS+'/'+theme+cls+'.png'});
      }
      for(const off of [false,true]){
