@@ -37,7 +37,7 @@ function screen(n, title) {
   }
   return out.join('');
 }
-const pages = [['drivers', 2, '👤 Ҳайдовчилар'], ['expenses', 5, '💸 Харажатлар'], ['payments', 4, '💵 Тўловлар'], ['texpas', 0, '📄 Техпаспорт'], ['other', 6, '📎 Бошқа ҳужжатлар'], ['notes', 12, '💬 Изоҳлар']];
+const pages = [['drivers', 2, '👤 Ҳайдовчилар'], ['expenses', 5, '💸 Харажатлар'], ['payments', 4, '💵 Тўловлар'], ['texpas', 0, '📄 Техпаспорт'], ['other', 6, '📎 Бошқа ҳужжатлар'], ['notes', 12, '💬 Умумий суҳбат']];
 const css = (dark) => `body{margin:0;font:15px/1.38 -apple-system,Roboto,sans-serif;background:${dark ? '#0e1621' : '#99b48c'};padding:10px}.m{background:${dark ? '#182533' : '#fff'};color:${dark ? '#f5f5f5' : '#000'};border-radius:12px;padding:0 0 6px;margin:8px 0 2px;max-width:92%;overflow:hidden}.tx{padding:6px 10px 0}.ph{height:120px;background:${dark ? '#2b3a4a' : '#dfe6dc'};display:flex;align-items:center;justify-content:center;font-size:28px}.pdf{padding:10px;border-bottom:1px solid ${dark ? '#2b3a4a' : '#eee'}}a{color:${dark ? '#6ab3f3' : '#168acd'};text-decoration:none}code{font-family:monospace}.kb{max-width:92%}.kb .r{display:flex;gap:4px;margin-top:4px}.kb span{flex:1;text-align:center;background:${dark ? 'rgba(24,37,51,.75)' : 'rgba(0,0,0,.18)'};color:#fff;border-radius:8px;padding:8px 4px;font-size:13px}.lbl{color:#fff;background:rgba(0,0,0,.35);display:inline-block;border-radius:10px;padding:2px 10px;margin:14px 0 0;font-size:13px}`;
 const { chromium } = await import('playwright');
 fs.mkdirSync(path.join(ROOT, 'shots'), { recursive: true });

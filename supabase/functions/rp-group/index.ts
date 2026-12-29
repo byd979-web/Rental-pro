@@ -719,8 +719,8 @@ async function saveNote(m: Doc, g: Doc): Promise<Res> {
     const rt = m.reply_to_message, re = rt && rt.message_id !== m.message_thread_id ? String(rt.caption || rt.text || (rt.photo ? "Расм" : rt.document ? rt.document.file_name || "Файл" : rt.voice ? "Овозли хабар" : "")).split("\n").find((x: string) => x.trim()) || "" : "";
     must(await admin.from("rp_docs").insert({ user_id: g.uid, coll: "gnotes", id, data: { link, text, ...(t ? { t, asset, fid: v.file_id, uq: v.file_unique_id, dur: +v.duration || 0 } : {}), ...(re ? { re: [...String(re)].slice(0, 150).join(""), reMid: rt.message_id } : {}), by: String(who).slice(0, 60), ts, date: new Date(ts + 5 * 3600e3).toISOString().slice(0, 10), mid: m.message_id, src: "group" } }));
   }
-  // Гуруҳга ёзилган матн ва овозли хабар мавзуда қолади (эга, 29.12: «pastida ham turib turaversin»), «💬 Изоҳлар»да ҳам туради
-  if (!same) await react(m, "👍"); return same ? "dup" : "note";
+  // Эга, 29.12 14:47: «Gaplar shu yerda ko'rilsin, atak mavzu toza tursin» — сақлангач мавзудан олинади, «💬 Умумий суҳбат» тугмасида туради
+  await tidy(m, g); return same ? "dup" : "note";
 }
 // Карточка ичида овоз эшитилмайди: мавзуга вақтинча юборилади, «Орқага» босилганда ёки 10 дақиқадан кейин ўзи олинади
 async function play(g: Doc, cq: Doc, id: string, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {

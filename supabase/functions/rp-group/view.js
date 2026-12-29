@@ -97,8 +97,8 @@ export function homeMain(D, t, T) {
 
 // ---- тугмалар ----
 // Тугманинг рақами унинг ўрни эмас, бўлими: чатдаги эски карточкалар ҳам ишлайверсин деб рақамлар ўзгартирилмайди. Тартиби CAR_ROWS, HOME_ROWS да
-export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта, техкўрик", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари", "💬 Изоҳлар"];
-export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "🧾 Квитанциялар", "💬 Изоҳлар"];
+export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта, техкўрик", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари", "💬 Умумий суҳбат"];
+export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "🧾 Квитанциялар", "💬 Умумий суҳбат"];
 const CAR_ROWS = [[0, 1], [8, 7], [9, 3], [2, 11], [4, 10], [5, 6], [12]], HOME_ROWS = [[0, 1], [2, 3], [4, 7], [5, 6], [8]];
 export const kbMain = (kind) => { const B = kind === "car" ? CAR_BTN : HOME_BTN; return { inline_keyboard: (kind === "car" ? CAR_ROWS : HOME_ROWS).map((R) => R.map((i) => ({ text: B[i], callback_data: `gp:v:${i}:0` }))) }; };
 // «Бошқа ҳужжатлар»да файл очиқ турганда: бир босишда ўз тугмасига ўтказиш
@@ -281,7 +281,7 @@ export function carView(D, id, n, T) {
   if (n === 8) return permitView(D, id, T, h("✍️ Ишончнома"), "proxy", "Ишончнома", "proxyUntil");
   if (n === 9) { const files = docs(D, [L], /^Лицензия/); return filesView([`<b>${h("🚕 Лицензия")}</b>`, "", ...(isD(v.licenseUntil) ? [`Муддати: ${until(v.licenseUntil, T)}`] : files.some((f) => isD(f.until)) ? [] : ["Муддати ёзилмаган."]), ""], files, T, "car"); }
   if (n === 10) return rcptView(h("🧾 Квитанциялар"), rcpts(D, "c:" + id, [L]), "Чек ҳали йўқ. Ҳайдовчи чекни ботга юборса, шу ерда туради.");
-  if (n === 12) return noteView(D, [L], h("💬 Изоҳлар"));
+  if (n === 12) return noteView(D, [L], h("💬 Умумий суҳбат"));
   if (n === 11) {
     // Тепада шу машинанинг ҳозирги ҳайдовчиси: исми ва битта ҳужжат расми (эга, 26.12). Қолгани пастдаги тугмалар билан мавзуга юборилади
     const x = carDriver(D, id, T), all = x ? drvDocs(D, x.d) : [], f = all.length ? [pick(all)] : [];
@@ -322,7 +322,7 @@ export function homeView(D, t, n, T) {
     return { files: [], ...stack([`<b>${h("💵 Тўловлар")}</b>`, ""], X.map((o) => { const c = C.find((c) => c.id === o.contract); return `${c && on(c) ? "🟢" : "🔵"} <b>${+o.usd > 0 ? usd(o.usd) : num(o.amount) + " сўм"}</b> · ${dmy(o.date)}\n👤 ${c ? room(c.property) + esc(c.tenant || "") : esc(o.note || "—")}`; }), "Тўлов ҳали йўқ.") };
   }
   if (n === 6) return other(h("📎 Бошқа ҳужжатлар"), docs(D, pl, OTHER_HOME), T, "home");
-  if (n === 8) return noteView(D, pl, h("💬 Изоҳлар"));
+  if (n === 8) return noteView(D, pl, h("💬 Умумий суҳбат"));
   if (n === 7) return rcptView(h("🧾 Квитанциялар"), rcpts(D, t.key, pl), "Чек ҳали йўқ.");
   return { files: [], ...money(`<b>${h("💸 Харажатлар")}</b>`, "Харажат", ops.filter((o) => o.kind === "out" && o.type !== "Коммунал" && t.rooms.includes(o.property)), outItem, T, true) };
 }
