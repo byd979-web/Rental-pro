@@ -325,7 +325,7 @@ async function financeWorkbook(docs: Snapshot) {
   const summary = book.addWorksheet("UZS");
   summary.addRow(["Жадвал", "Ёзувлар (бекор қилинганлар билан)"]);
   // Explicit fields: never copy auth settings, identity documents, photos or arbitrary metadata to Excel.
-  const fields = "kind type date amount usd usdRate capex void method rental contract property vehicle driver investor from to end daily daily2 daily2From total deposit depositUsd offDays offDates pauses rent monthly price cost sum currency buyPrice buyUsd buyRate buyDate rate meter value reading paid due balance".split(" ");
+  const fields = "kind type date amount usd usdRate capex void method rental contract property vehicle driver investor from to end daily daily2 daily2From prices total deposit depositUsd offDays offDates pauses rent monthly price cost sum currency buyPrice buyUsd buyRate buyDate rate meter value reading paid due balance".split(" ");
   for (const coll of ["ops","contracts","rentals","vehicles","properties","investors","payouts","fines","history","meters","readings","acts"]) {
     const records = docs.filter(d => d.coll === coll);
     if (!records.length) continue;
@@ -708,8 +708,11 @@ const offD = (r: Doc) => (r.offDays === "" || r.offDays == null) ? 2 : +r.offDay
 // 2-ойдан нарх (иловадаги rtotal билан бир хил, v185): daily2 бўлса, бошланган кундан 1 ой ўтгач кунлик нарх daily2
 const monAdd = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
 const d2From = (r: Doc) => +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : monAdd(r.from)) : "";
-const rdailyNow = (r: Doc, td: string) => { const s = d2From(r); return s && td >= s ? +r.daily2 : +r.daily || 0; };
-const d2Less = (r: Doc, td: string, n: number, off: number, L: string[] | null, last: string, oD: number) => { const s = d2From(r); if (!s || s > last) return 0; const s2 = s < r.from ? r.from : s; const n2 = Math.round((Date.parse(r.end || td) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1); const off2 = L ? new Set(L.filter((d) => d >= s2 && d <= last)).size : off - autoOff(n - n2, oD); return Math.max(0, n2 - off2) * (r.daily - r.daily2); };
+// v333: кунлик нарх рўйхати (r.prices: [{from,daily,by,ts}]). Ходим «шу кундан шунча» деб киритади. Рўйхат бўлмаса эски daily2 қоидаси ўқилади.
+const rpPrices = (r: Doc): { from: string; daily: number }[] => { const P = (Array.isArray(r.prices) ? r.prices : []).filter((p: Doc) => p && /^\d{4}-\d\d-\d\d$/.test(p.from || "") && +p.daily > 0).map((p: Doc) => ({ from: String(p.from), daily: +p.daily })).sort((a: Doc, b: Doc) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0); if (P.length) return P; const s = d2From(r); return s ? [{ from: s, daily: +r.daily2 }] : []; };
+const rpPriceAt = (r: Doc, d: string) => { let v = +r.daily || 0; for (const p of rpPrices(r)) { if (p.from > d) break; v = p.daily; } return v; };
+const rdailyNow = (r: Doc, td: string) => rpPriceAt(r, td);
+const d2Less = (r: Doc, td: string, n: number, off: number, L: string[] | null, last: string, oD: number) => { let less = 0, prev = +r.daily || 0; for (const p of rpPrices(r)) { if (p.from > last) break; const s2 = p.from < r.from ? r.from : p.from; const n2 = Math.round((Date.parse(r.end || td) - Date.parse(s2)) / 864e5) + (r.end ? 0 : 1); const off2 = L ? new Set(L.filter((d) => d >= s2 && d <= last)).size : off - autoOff(n - n2, oD); less += Math.max(0, n2 - off2) * (prev - p.daily); prev = p.daily; } return less; };
 // v266: тўхтатилган кунлар (r.pauses) ҳайдовчига ҳисобланмайди. Иловадаги pauseCost билан бир хил: дам олиш куни билан устма-уст келса айрилмайди.
 // deno-lint-ignore no-explicit-any
 function pauseLess(r: any, last: string): number {
@@ -718,7 +721,6 @@ function pauseLess(r: any, last: string): number {
   const add = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const L = Array.isArray(r.offDates) && r.offDates.length ? new Set<string>(r.offDates) : null, oD = (r.offDays === "" || r.offDays == null) ? 2 : +r.offDays || 0;
   const mA = (d: string) => { const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number); const ld = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(dd, ld))).toISOString().slice(0, 10); };
-  const s = +r.daily2 > 0 && r.from ? (/^\d{4}-\d\d-\d\d$/.test(r.daily2From || "") ? r.daily2From : mA(r.from)) : "";
   const seen = new Set<string>();
   let c = 0;
   for (const p of P) {
@@ -730,7 +732,7 @@ function pauseLess(r: any, last: string): number {
       seen.add(d);
       const i = Math.round((Date.parse(d) - Date.parse(r.from)) / 864e5);
       if (L ? L.has(d) : (oD && i % 30 >= 30 - oD)) continue;
-      c += s && d >= s ? +r.daily2 : +r.daily;
+      c += rpPriceAt(r, d);
     }
   }
   return c;
