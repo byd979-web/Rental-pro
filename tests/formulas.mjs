@@ -25,6 +25,7 @@ for (let i = 0; i < 60; i++) {
   if (i % 5 === 3) r.daily2 = daily - 50000;
   if (i % 7 === 4) r.pauses = [{ from: add(from, 5), to: add(from, 8) }];
   if (i === 6) { r.daily = 0; r.total = 5000000; } // эски ижара: кунлик эмас, жами суммага, фақат end ёзилган
+  if (i%4===0) r.prices=[{from:add(from,11),daily:daily+35000},{from:add(from,19),daily:daily-10000},{from:add(T,2),daily:800000}];
   R.push(put('rentals', 'r' + String(i).padStart(2, '0'), r));
 }
 for (const r of R) {
@@ -42,13 +43,14 @@ ok(OPS.length > 2000, OPS.length + ' та пул ёзуви (1000 дан кўп)
 
 // ---- тўғри жавоб: ҳар кун алоҳида ----
 const month = (d) => { const [y, m, x] = d.split('-').map(Number), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(x, last))).toISOString().slice(0, 10); };
+const rate=(r,d)=>r.prices?.length?r.prices.reduce((v,p)=>p.from<=d?p.daily:v,r.daily):r.daily2&&d>=month(r.from)?r.daily2:r.daily;
 function due(r) {
   if (!r.daily) return r.total;
   let s = 0; const last = r.end ? add(r.end, -1) : T;
   for (let d = r.from, i = 0; d <= last; d = add(d, 1), i++) {
     if (r.offDates ? r.offDates.includes(d) : i % 30 >= 30 - (r.offDays ?? 2)) continue;
     if ((r.pauses || []).some((p) => d >= p.from && d <= p.to)) continue;
-    s += r.daily2 && d >= month(r.from) ? r.daily2 : r.daily;
+    s += rate(r,d);
   }
   return s;
 }
@@ -68,16 +70,16 @@ const from = (t) => {
     if (ord) x.sort((a, b) => (a.coll + '|' + a.id < b.coll + '|' + b.id ? -1 : 1));
     return { data: rg ? x.slice(rg[0], Math.min(rg[1] + 1, rg[0] + 1000)) : x.slice(0, lim), error: null };
   };
-  const b = { select: () => b, update: () => b, insert: () => b, upsert: () => b, delete: () => b, eq: (k, v) => (f.push((r) => String(r[k]) === String(v)), b), in: (k, v) => (f.push((r) => v.includes(r[k])), b), order: () => ((ord = true), b), range: (a, z) => ((rg = [a, z]), b), limit: (n) => ((lim = n), b),
+  const b = { gte:(k,v)=>(f.push(r=>r[k]>=v),b), select: () => b, update: () => b, insert: () => b, upsert: () => b, delete: () => b, eq: (k, v) => (f.push((r) => String(r[k]) === String(v)), b), in: (k, v) => (f.push((r) => v.includes(r[k])), b), order: () => ((ord = true), b), range: (a, z) => ((rg = [a, z]), b), limit: (n) => ((lim = n), b),
     maybeSingle: async () => ({ data: run().data?.[0] || null }), then: (res, rej) => new Promise((r) => r(run())).then(res, rej) };
   return b;
 };
-const admin = { from, rpc: async (n) => ({ data: n === 'rp_user_ids' ? ['u1'] : 'TOKEN' }), auth: { admin: { listUsers: async () => ({ data: { users: [{ id: 'u1', email: 'tg1000@users.rentalpro.app' }, { id: 'u1', email: 'tg41567975@users.rentalpro.app' }] } }) } } };
+const admin = { from, rpc: async (n) => ({ data: n === 'rp_user_ids' ? ['u1'] : 'TOKEN' }), auth: { admin: { getUserById:async()=>({data:{user:{user_metadata:{}}}}), listUsers: async () => ({ data: { users: [{ id: 'u1', email: 'tg1000@users.rentalpro.app' }, { id: 'u1', email: 'tg41567975@users.rentalpro.app' }] } }) } } };
 let pdf = null; globalThis.__m = { createClient: () => ({ ...admin }), fetchFonts: async () => ({}), buildPdf: async (d) => ((pdf = d), new Uint8Array([1])), errText: (e) => String(e?.message || e), hideTok: String };
 let sent = 0; globalThis.fetch = async () => { sent++; return new Response('{"ok":true,"result":{}}'); };
 async function load(name) {
   let h; globalThis.Deno = { env: { get: () => 'x' }, serve: (x) => { h = x; } };
-  const src = fs.readFileSync(path.join(FN, name, 'index.ts'), 'utf8').replace(/^import \{([^}]*)\} from "(npm:[^"]+|\.\/pdfs\.ts|\.\.\/_shared\/safe\.ts)";$/gm, 'const {$1} = globalThis.__m;').replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(FN, '_shared', n + '.js')).href))
+  const src = fs.readFileSync(path.join(FN, name, 'index.ts'), 'utf8').replace(/^import \{([^}]*)\} from "(npm:[^"]+|\.\/pdfs\.ts|\.\.\/_shared\/safe\.ts)";$/gm, 'const {$1} = globalThis.__m;').replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|actor|auditfmt|docname|rent)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(FN, '_shared', n + '.js')).href))
     .replace(/from "\.\/([\w.]+\.js)"/g, (_m, f) => 'from ' + JSON.stringify(pathToFileURL(path.join(FN, name, f)).href));
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rpf-')), 'i.mjs');
   fs.writeFileSync(file, ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);
@@ -120,9 +122,51 @@ eq(JSON.parse(j.result.content[0].text).jami, ALL, 'Claude уланиши: жа�
 const pdfr = await load('rp-pdfreport'); await job(pdfr, {});
 eq(pdf.debts.filter((x) => !x.u).reduce((s, x) => s + x.amt, 0), ALL, 'PDF: жами қарз');
 const { drvList } = await import(pathToFileURL(path.join(FN, 'rp-remind/apt.js')).href), D = {}; for (const x of DB) (D[x.coll] ||= {})[x.id] = x.data;
-const wantL = R.filter((r) => !r.end && r.daily).filter((r) => debt(r) >= 2 * (r.daily2 && T >= month(r.from) ? r.daily2 : r.daily)).map(debt).sort((a, b) => b - a);
+const wantL = R.filter((r) => !r.end && r.daily).filter((r) => debt(r) >= 2 * rate(r,T)).map(debt).sort((a, b) => b - a);
 eq(JSON.stringify(drvList(D, T).map((x) => x.debt)), JSON.stringify(wantL), 'эслатма: 2 кундан кўп қарзи борлар');
 
+const { carMain } = await import('../supabase/functions/rp-group/view.js');
+for(const r of R.filter(r=>!r.end && r.prices)){
+ const card=nums(carMain(D,r.vehicle,T));
+ ok(card.includes(rate(r,T).toLocaleString('en-US').replaceAll(',',' ')), 'group price '+r.id);
+ ok(debt(r)?card.includes(debt(r).toLocaleString('en-US').replaceAll(',',' ')):card.includes('қарзи йўқ'), 'group balance '+r.id);
+}
+// 4. Offline car reminders. Keep the real edge function and scheduler disabled.
+const {rentalBalance,reminderDue,tashkentDay}=await import('../supabase/functions/_shared/rent.js');
+eq(tashkentDay(Date.parse('2027-01-04T18:59:59Z')),'2027-01-04','before midnight');
+eq(tashkentDay(Date.parse('2027-01-04T19:00:00Z')),'2027-01-05','after midnight');
+ok(R.every(r=>rentalBalance(r,DB.filter(x=>x.coll==='ops').map(x=>x.data),T)===debt(r)),'car reminders: 60 balances incl void, deposit, overpayment');
+const rr={id:'test',from:add(T,-2),daily:300000,prices:[{from:T,daily:420000}],offDays:0};
+for(const free of [{offDates:[T]},{offDates:[T],bonusDates:[T]},{pauses:[{from:T}]},{end:T},{offDays:28}]){
+ eq(reminderDue({...rr,...free},[],T),0,'non-billable day '+JSON.stringify(free));
+}
+const remind=await load('rp-carremind');
+const backup=TB.rp_docs;
+TB.rp_docs=Array.from({length:2001},(_,i)=>({user_id:'u1',coll:'ops',id:'f'+i,data:{rental:'elsewhere'}}));
+putMock('rentals','test',{...rr,phone:'555111222'});
+function putMock(coll,id,data){TB.rp_docs.push({user_id:'u1',coll,id,data})}
+putMock('ops','pay',{rental:'test',amount:100000,kind:'in'});
+putMock('ops','deposit',{rental:'test',amount:5000000,type:'Депозит',kind:'in'});
+TB.rp_tenant_chats=[{user_id:'u1',phone9:'555111222',chat_id:1}];
+const requests=[];
+globalThis.fetch=async(_,o)=>{requests.push(JSON.parse(o.body));return Response.json({ok:true})};
+for(const status of ['pending','approved','rejected']){
+ TB.rp_receipts=[{user_id:'u1',contract_id:'r:test',status}];
+ requests.length=0;const answer=await job(remind,{});
+ eq(answer.sent,status==='pending'?0:1,'reminder status '+status);
+ if(status!=='pending')ok(requests.length===1&&requests[0].text.includes('920 000'),'rate, partial payment, 2000+ rows');
+}
+requests.length=0;
+putMock('rentals','zz',{...rr,phone:'555111222'});
+const origFrom=admin.from;
+let receipts=0;
+admin.from=table=>{const q=origFrom(table);if(table==='rp_receipts'&&++receipts===2)q.limit=()=>({error:Error('offline')});return q};
+const fault=await load('rp-carremind');
+const saveErr=console.error;console.error=()=>{};
+const stopped=await job(fault,{});console.error=saveErr;
+ok(stopped.error&&requests.length===0,'late read failure prevents all sends');
+admin.from=origFrom;TB.rp_docs=backup;
+globalThis.fetch=async()=>{sent++;return Response.json({ok:true})};
 // 4) База хато берса, чала рақам чиқмайди
 broken = true; pdf = null; sent = 0; const err = console.error; console.error = () => {};
 t = (await job(hook2, { job: 'balance', user_id: 'u1', phone9: '901000050' })).text;

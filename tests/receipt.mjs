@@ -229,5 +229,16 @@ ok(s.some((x) => /= \$ 100 \(курс 12.000\)/.test(x.caption || '') && /Қол
   ok(btns(toOwn(s)).some((x) => x.startsWith('rc:ok')), 'A6: калитдаги ID ходимлар рўйхатида бўлмаса, аввалги тартиб қолади');
 }
 
+// No outstanding balance: the expected amount follows today's tariff.
+reset();
+const simulated=await globalThis.__p.loadUser(OUID);
+const contract=simulated.rentals[0];
+contract.from=iso(0);
+contract.daily=300000;
+contract.prices=[{from:iso(0),daily:420000}];
+simulated.ops.push({kind:'in',rental:contract.id,amount:420000,date:iso(0)});
+const price=globalThis.__p.targetsFor(simulated,iso(0),null).find(x=>x.key==='r:'+contract.id);
+ok(price?.debt===0&&price.left===420000,'paid rental expects current daily rate');
+
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
