@@ -30,6 +30,7 @@ function gen(seed) {
     const r = { vehicle: 'tv' + Math.floor(rnd() * 6), driver: 'td' + Math.floor(rnd() * 8), tenant: 'Тест ҳайдовчи', from, daily };
     if (rnd() < 0.6) r.end = day(from, 5 + Math.floor(rnd() * 90)); if (r.end && r.end > TODAY) r.end = TODAY;
     if (rnd() < 0.5) { r.daily2 = daily - 50000; if (rnd() < 0.3) r.daily2From = day(from, 20 + Math.floor(rnd() * 20)); }
+    if (rnd() < 0.4) r.prices = [{ from: day(from, Math.floor(rnd() * 60)), daily: pick([200000, 300000, 450000]) }, ...(rnd() < 0.5 ? [{ from: day(from, Math.floor(rnd() * 90)), daily: pick([250000, 400000]) }] : [])]; // v333: ходим нархи
     const oc = rnd(); if (oc < 0.3) r.offDates = Array.from({ length: Math.floor(rnd() * 6) }, () => day(from, Math.floor(rnd() * 60))).sort(); else if (oc < 0.5) r.offDays = pick(['', 0, 1, 2, 3, 4]);
     if (rnd() < 0.1) { r.daily = 0; r.total = pick([1000000, 5000000]); r.to = day(from, 30); delete r.end; }
     D.rentals[id] = r;
@@ -43,7 +44,7 @@ function gen(seed) {
 // Иловадаги формулалар (index.html дан айнан олинади)
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const grab = (re) => { const m = html.match(re); if (!m) throw new Error('index.html: топилмади ' + re); return m[0]; };
-const appSrc = [/const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
+const appSrc = [/const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const plist=r=>[^\n]*/, /const rdaily=\(r,d=today\)=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
 let pdfData = null;
 globalThis.__stub = {
   fetchFonts: async () => ({ r: new Uint8Array(), b: new Uint8Array() }),
