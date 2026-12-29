@@ -16,7 +16,7 @@ function botCalc(){
  const browser=await chromium.launch(),errors=[];
  try{
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block',deviceScaleFactor:SHOTS?2:1});
- p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));
+ p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));const cerr=[];p.on('console',m=>{if(m.type()==='error')cerr.push(m.text().slice(0,300))});
  await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
   if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({path:f})});
  await p.goto('http://rental.test/index.html');
@@ -59,7 +59,7 @@ function botCalc(){
  // 3б. 8-босқич 3-қадам: «Ойлик ҳисобот» React'да; эски (захира) кўриниш билан матн, рақамлар ва очиладиган қаторлар бир хил (2 ой)
  {const cmp=await p.evaluate(async LM=>{const snap=()=>{const a=document.querySelector('#app');return{t:a.innerText.replace(/\s+/g,' ').trim(),q:[...a.querySelectorAll('.kpp .q')].map(x=>x.textContent.replace(/\s+/g,' ').trim()+'|'+(x.querySelector(':scope>b')||{}).className),det:a.querySelectorAll('.kpp details').length,dis:[...a.querySelectorAll('.kp-mn button')].map(b=>b.disabled+':'+b.dataset.monp)}};
    const out=[];for(const m of [LM,ym]){MONP=m;page='hs_month';render();const react=!!document.querySelector('#app [data-rpr="month"]'),A=snap();RPR.off=true;render();const old=!document.querySelector('#app [data-rpr="month"]'),B=snap();RPR.off=false;render();out.push({m,react,old,same:JSON.stringify(A)===JSON.stringify(B),n:A.q.length,diff:A.q.find((r,i)=>r!==B.q[i])||'',diffB:B.q.find((r,i)=>r!==A.q[i])||'',ta:A.t.slice(0,160),tb:B.t.slice(0,160)})}return out},LM);
-  ok(cmp.every(c=>c.react&&c.old),'«Ойлик ҳисобот» React\'да чизилди, ўчирилганда эски саҳифа чиқади');
+  ok(cmp.every(c=>c.react&&c.old),'«Ойлик ҳисобот» React\'да чизилди, ўчирилганда эски саҳифа чиқади'+(cmp.every(c=>c.react&&c.old)?'':' '+JSON.stringify({cmp:cmp.map(c=>[c.m,c.react,c.old]),cerr,has:0})));
   ok(cmp.every(c=>c.same&&c.n>5),'React ва эски: 2 ойда бир хил матн, рақамлар, ранглар ва очиладиган қаторлар ('+cmp.map(c=>c.n).join('/')+' қатор) '+(cmp.every(c=>c.same)?'':JSON.stringify(cmp)))}
  // 4. Харажат формаси
  const add=(k,a,pay)=>p.evaluate(([k,a,pay])=>{window._subBusy=false;const f=document.querySelector('form[data-k='+k+']');for(const[n,v]of[['amount',a],['date',today],['note','синов '+a]]){const i=f.querySelector('[name='+n+']');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}const s=f.querySelector('[name=payer]');s.value=pay;s.dispatchEvent(new Event('change',{bubbles:true}));f.requestSubmit()},[k,a,pay]);
