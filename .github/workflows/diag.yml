@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1.49.1
-      - run: git config --global --add safe.directory '*' && git fetch -q --depth=1 origin main && git worktree add -q /tmp/old FETCH_HEAD && node diag/shot.cjs
+      - run: git config --global --add safe.directory '*' && git fetch -q --depth=1 origin claude/v347 && git worktree add -q /tmp/old FETCH_HEAD && node diag/shot.cjs
       - run: |
           cd /tmp/out && git init -q -b s && git add ?-*.png && git -c user.name=ci -c user.email=ci@local commit -qm shots
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" s:shots-kartochka
