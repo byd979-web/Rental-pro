@@ -1,6 +1,6 @@
 # LOCK
-holder: бўш
-updated: 2026-12-29 20:00 Тошкент (Claude)
+holder: Claude (8-босқич 3-қадам: «Ойлик ҳисобот» React, v337, PR #92 — эга «Ха» 19:50)
+updated: 2026-12-29 19:53 Тошкент (Claude)
 last:
 - 1-ИШ (молия) ЖОНЛИДА: v336, main de0db6b (PR #98), rp-bot v49. Орқага: de0db6b ни revert, rp-bot d7aedd5. rp-carremind ўчиқ. PR #95 шу ичига кирган.
 - Ҳужжатлар: PR claude/status-v336 (фақат docs).
