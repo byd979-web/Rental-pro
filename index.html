@@ -4627,7 +4627,7 @@ const pickDone=()=>{if(!pickAt)return;pickAt=0;if(pickWait){pickWait=false;setTi
 // 29.12 (14-иш): файл ойнаси ёпилгани ҳақида сигнал келмаса, бутун илова 2 дақиқагача қотарди. Энди эга саҳифани ўзи босса ёки орқага қайтса, кутиш тугайди. Фақат фондаги қайта чизиш кутади.
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=file]')){pickAt=Date.now();return}
  if(pickAt&&!(t&&t.closest&&t.closest('#camov,label'))){pickAt=0;if(pickWait){pickWait=false;renderSoon()}}},true);
-addEventListener('popstate',()=>{pickAt=0;pickWait=false},true);
+window.addEventListener('popstate',()=>{pickAt=0;pickWait=false},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file')setTimeout(pickDone,0)},true);
 document.addEventListener('cancel',e=>{const t=e.target;if(t&&t.type==='file')pickDone()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pickAt)setTimeout(()=>{if(pickAt&&Date.now()-pickAt>4000)pickDone()},4000)});
