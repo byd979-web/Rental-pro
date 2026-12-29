@@ -1,5 +1,6 @@
 // «Қарздорлик» саҳифаси (8-босқич 4-қадам, 29.12). Қарзлар эски коддан тайёр келади (debtsData: state, rdebt),
 // бу ер фақат чизади. Эски debts() билан бир хил синфлар ва матн. Тугмалар эски илова каби data-open / data-dopen / data-vopen орқали.
+// Матн бўлаклари эскисидагидек битта матн тугунида (чизиқ нуқталари бир хил чиқиши учун).
 // SMS тугмаси ҳеч нарса юбормайди: телефондаги SMS дастурини матни билан очади.
 
 type Av = { src?: string; stk?: boolean; zoom?: string; ini?: string } | null;
@@ -100,9 +101,9 @@ export function Debts(props: Record<string, unknown>) {
                 b={
                   <>
                     <button type="button" className="lnk-v" data-vopen={r.vid}>
-                      🚗 {r.vname}
+                      {'🚗 ' + r.vname}
                     </button>
-                    , {r.from} дан
+                    {', ' + r.from + ' дан'}
                   </>
                 }
                 c={
