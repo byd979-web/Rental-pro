@@ -2082,9 +2082,10 @@ function owCall(x){if(!x.left&&!x.old)return '';const p=owPhone(x.r);if(!p)retur
  return '<div class="ow-call"><a class="ow-tel" href="tel:+'+p+'">📞 Қўнғироқ</a><a class="ow-tg" href="https://t.me/+'+p+'" target="_blank" rel="noopener">✈️ Telegram</a></div>'}
 function ownerMenu(){
  const group=(title,keys)=>'<h2>'+title+'</h2><div class="grid">'+keys.map(k=>oLink(k,({investors:'Инвесторлар',btns:'Тугмаларим'})[k])).join('')+'</div>';
- return '<div class="ow"><h1>Яна</h1>'+group('Ижара ва назорат',['control','drivers','properties','contracts','calendar','gantt','debts','remind','fines','files','find','faces','gaps','gpswatch','audit'])+
+ return '<div class="ow"><h1>Яна</h1>'+group('Ҳар куни',['control','debts','fines','drivers','properties','find'])+
+ group('Календар ва ҳужжат',['calendar','gantt','remind','files','contracts','gaps'])+
  group('Молия',['hs_month','reports','zalog','investors','backup'])+
- group('Бошқарув',['profile','settings','btns','perm','mcpkeys'])+rpModes()+'</div>'
+ '<details class="c buyd" data-keep="mnrare" '+(OPEN.mnrare?'open':'')+'><summary><b>⚙️ Созлама ва кам керак бўладиганлар</b><br><small>профил, рухсатлар, тугмалар, GPS кузатувчи, ким ўзгартирди · 8 та</small></summary>'+group('Бошқарув',['profile','settings','btns','perm','mcpkeys','gpswatch','audit','faces'])+'</details>'+rpModes()+'</div>'
 }
 function ownerRank(){
  const a=list('vehicles').map(v=>({v,...carEcon(v)}));
