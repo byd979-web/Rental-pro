@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v343"></script>
+<script src="backend.js?v344"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -685,6 +685,19 @@ html .fleet .k1s,html .cv-hero,html .dhero{
 .fleet .k1si{aspect-ratio:1.95;object-fit:contain}
 .fleet .k1sph,.cv-hero .cv-img.cv-ph{background:#ffffff13!important}
 .fleet .k1sf{display:inline-block}
+/* 6-иш: тўланмаган жаримаси бор машина. Кундузи оч қизғиш, тунда тўқ қизил, чегараси доим қизил */
+#app .rp-fine-open{outline:2px solid #df414b;outline-offset:-2px}
+#app .rp-listing.rp-fine-open{background-image:linear-gradient(#ef44441f,#ef44441f)}
+html:not([data-theme="dark"]) #app#app#app :is(article.k1s,.cv-hero).rp-fine-open{background:linear-gradient(160deg,#fff4f3,#ffd6d6)!important;color:#43100f!important}
+html:not([data-theme="dark"]) #app#app#app :is(article.k1s,.cv-hero).rp-fine-open :is(h1,.k1sh b,.rp-open,.rp-rate,.k1sd,.k1sd b,.lastby,.lastby *,.cv-meta,.cv-meta *,.cv-dname,.cv-drv b,.cv-drv small){color:#43100f!important}
+html:not([data-theme="dark"]) #app#app#app article.k1s.rp-fine-open .k1sd .r{color:#b42330!important}
+html:not([data-theme="dark"]) #app#app#app article.k1s.rp-fine-open .k1sd .g{color:#0b6b3a!important}
+html[data-theme="dark"] #app#app#app :is(article.k1s,.cv-hero).rp-fine-open{background:linear-gradient(160deg,#6b1f29,#2f0d13)!important}
+html #app#app#app article.k1s.rp-fine-open:before{background:none!important}
+#app .rp-fine-count{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#b42330;color:#fff;font-size:14px;font-weight:700;line-height:1.35;padding:4px 12px;border-radius:16px;width:fit-content}
+html:not([data-theme="dark"]) #app#app#app .cv-hero.rp-fine-open .fn-q .fn-b button:not(.p){background:#ffffffb3!important;color:#43100f!important;border:1px solid #43100f66!important}
+#app .rp-listing>.rp-fine-count{grid-column:1/-1}
+#app .rm-chips>.rp-fine-count{flex:0 1 auto;margin:0 calc(50% - 75px)}
 .fleet .rp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px;margin:6px 0}
 .fleet .rp-foot .plate{zoom:.76}
 .fleet .k1sd{color:#e3fff5!important;font-size:15px;overflow-wrap:anywhere}
@@ -2877,11 +2890,11 @@ const remWorst=a=>a.some(x=>x.cls==='r')?'r':a.some(x=>x.cls==='y')?'y':'';
 // v265: тўланмаган жарима: ҳозир қанча тўланади (жарима санасидан 1–15 кун 50%, 16–30 кун 70%, кейин 100%) ва чегирмага неча кун қолди
 function fineChips(kind,id){const nm=kind==='d'?norm(D.drivers[id]?.name):'';return list('fines').filter(x=>!x.void&&!x.paid&&(kind==='v'?x.vehicle===id:(x.driver===id||(nm&&norm(fineWho(x))===nm)))).map(x=>{const f=fineNow(x),n=f.pct<100?f.left:-(f.day-30);
  const tm=f.endAt&&f.endAt>Date.now()&&f.endAt-Date.now()<=3*864e5?f.endAt:0;
- return{kind,id,fine:x.id,end:tm,l:f.pct<100?'🚓 Жарима: ҳозир '+num(f.pay)+' ('+f.pct+'%)':'🚓 Жарима: '+num(f.pay)+' (тўлиқ)',n,cls:f.pct===50&&n>3?'y':'r',t:f.pct<100?(n<=1?'бугун охирги кун':n+' кун қолди'):'чегирма тугаган'}})}
+ return{kind,id,fine:x.id,pay:f.pay,end:tm,l:f.pct<100?'🚓 Жарима: ҳозир '+num(f.pay)+' ('+f.pct+'%)':'🚓 Жарима: '+num(f.pay)+' (тўлиқ)',n,cls:f.pct===50&&n>3?'y':'r',t:f.pct<100?(n<=1?'бугун охирги кун':n+' кун қолди'):'чегирма тугаган'}})}
 // v332 (эга 29.12): чегирма тугашига 3 кун ва ундан кам қолса, машина карточкасидаги жарима белгисида таймер (50% ва 70% учун). Ҳар 20 сонияда янгиланади.
 const fineCd=ms=>{const v=Math.max(0,ms-Date.now()),d=Math.floor(v/864e5),h=Math.floor(v%864e5/36e5),m=Math.floor(v%36e5/6e4);return (d?d+' кун : ':'')+h+' соат : '+m+' дақиқа'};
 if(!window._fineTick)window._fineTick=setInterval(()=>{let gone=false;document.querySelectorAll('[data-fend]').forEach(el=>{const e=+el.dataset.fend;if(e<=Date.now())gone=true;else el.textContent=fineCd(e)});if(gone&&typeof render==='function'){const y=scrollY;render();scrollTo(0,y)}},20000);
-const fqChips=vid=>{const a=fineChips('v',vid);return a.length?`<div class="rm-chips">${a.slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n).map(x=>`<button type="button" class="rm-chip ${x.cls}${FQ===x.fine?' on':''}" data-fineq="${esc(x.fine)}" aria-expanded="${FQ===x.fine}">${x.end?`${esc(x.l)} · ⏱ <span data-fend="${x.end}">${esc(fineCd(x.end))}</span>`:esc(x.l)+' · '+esc(x.t)}</button>`).join('')}${fineQ(vid)}</div>`:''};
+const fqChips=vid=>{const a=fineChips('v',vid);return a.length?`<div class="rm-chips"><span class="rp-fine-count">${fineLabel(a.length)}</span>${a.slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n).map(x=>`<button type="button" class="rm-chip ${x.cls}${FQ===x.fine?' on':''}" data-fineq="${esc(x.fine)}" aria-expanded="${FQ===x.fine}">${x.end?`${esc(x.l)} · ⏱ <span data-fend="${x.end}">${esc(fineCd(x.end))}</span>`:esc(x.l)+' · '+esc(x.t)}</button>`).join('')}${fineQ(vid)}</div>`:''};
 const remChips=a=>a.length?`<div class="rm-chips">${a.slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n).map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.t)}</span>`).join('')}</div>`:'';
 function remAll(){const busy=new Set(list('rentals').filter(r=>ropen(r)&&r.driver&&D.drivers[r.driver]).map(r=>r.driver));
  return [...list('vehicles').filter(v=>!v.void).flatMap(v=>remOf('v',v.id)),...[...busy].flatMap(id=>remOf('d',id))].filter(x=>x.cls!=='g').sort((a,b)=>(a.cls===b.cls?0:a.cls==='r'?-1:1)||a.n-b.n)}
@@ -3392,7 +3405,7 @@ function carTop(v,R,photos){
  const c=R.find(assignedNow),dp=c?depSom(c,today):0,day=(c&&rdaily(c,today))||+v.price||0,st=vehicleLabel(v,c),ph=photos&&photos[0];
  const tile=(cl,ic,l,val,go)=>`<button type="button" class="cv-t ${cl}" ${go}><small>${ic} ${l}</small><b>${val}</b></button>`;
  const cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null;
- return `<section class="cv-hero"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span><div class="cv-pair">${vPicI(v.id)?`<img class="cv-img${vPicI(v.id).stk?' stk':''}" src="${vPicI(v.id).src}" alt="" data-zoom="${esc(vPicI(v.id).zoom)}">`:'<div class="cv-img cv-ph">🚗</div>'}<div class="cv-drv">${c?`${cd?`<button type="button" class="cv-dbtn" data-dopen="${esc(cd.id)}">${dImg(cd,'cv-dav').replace(/ data-zoom="[^"]*"/g,'')}</button>`:`<span class="cv-dav drv-ini">${esc(String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`}${cd?`<button type="button" class="cv-dbtn cv-dname" data-dopen="${esc(cd.id)}">${esc(cd.name)}</button>`:`<b>${esc(c.tenant||'—')}</b>`}<small>Ҳайдовчи · ${esc(fdt(rstart(c)))} дан</small>`:'<span class="cv-dav cv-free">—</span><b>Бўш</b><small>Ҳозир ҳайдовчи йўқ</small>'}</div></div><h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div>${lastLine(v)}${fqChips(v.id)}</section><div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
+ return `<section class="cv-hero${fineChips('v',v.id).length?' rp-fine-open':''}"><span class="cv-st ${c?'on':''}">● ${esc(st.toUpperCase())}</span><div class="cv-pair">${vPicI(v.id)?`<img class="cv-img${vPicI(v.id).stk?' stk':''}" src="${vPicI(v.id).src}" alt="" data-zoom="${esc(vPicI(v.id).zoom)}">`:'<div class="cv-img cv-ph">🚗</div>'}<div class="cv-drv">${c?`${cd?`<button type="button" class="cv-dbtn" data-dopen="${esc(cd.id)}">${dImg(cd,'cv-dav').replace(/ data-zoom="[^"]*"/g,'')}</button>`:`<span class="cv-dav drv-ini">${esc(String(c.tenant||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?')}</span>`}${cd?`<button type="button" class="cv-dbtn cv-dname" data-dopen="${esc(cd.id)}">${esc(cd.name)}</button>`:`<b>${esc(c.tenant||'—')}</b>`}<small>Ҳайдовчи · ${esc(fdt(rstart(c)))} дан</small>`:'<span class="cv-dav cv-free">—</span><b>Бўш</b><small>Ҳозир ҳайдовчи йўқ</small>'}</div></div><h1>${swatch(v)}${esc(v.plate?v.name:vname(vsel))}</h1>${plateH(v.plate)}<div class="cv-meta">${carMeta(v)}${[v.color&&'Ранги: '+esc(v.color),v.year&&'Йили: '+esc(v.year)].filter(Boolean).join(' · ')}</div>${lastLine(v)}${fqChips(v.id)}</section><div class="cv-tiles">${tile('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll="cvrent"')}${tile('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll="cvdep"':'data-p="zalog"')}${tile('cv-te','⏱','Пробег',+v.mileage?`<span data-lkm="${esc(v.id)}">${num(vkm(v))} км</span>`:'—','data-scroll="cvgps"')}${tile('cv-or','⛽','Ёқилғи',v.fuel?esc(v.fuel):'—','data-edit="vehicles:'+esc(v.id)+'"')}</div>`;
 }
 // carTop маълумоти React учун (cartop экрани). Кўриниш carTop билан бир хил бўлиши тестда текширилади.
 const htx=h=>{if(!h)return'';const e=document.createElement('div');e.innerHTML=h;return e.textContent};
@@ -3408,7 +3421,7 @@ function cvTopData(v,R,photos){
   sw:h?{bg:h,title:String(v.color)}:null,title:String(v.plate?v.name:vname(vsel)),plate:String(v.plate||''),owner:ownerShort(v),
   odo:m>0?{id:String(v.id),km:num(m),buy:b>0&&m>=b?num(m-b):'',gps:htx(gpsSince(v)),ltd:htx(ltd(v)),y:htx(yKm(v))}:null,
   extra:[v.color&&'Ранги: '+v.color,v.year&&'Йили: '+v.year].filter(Boolean).join(' · '),last:htx(lastLine(v)),
-  chips:fineChips('v',v.id).slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n).map(x=>({cls:x.cls,t:x.end?x.l+' · ⏱ ':x.l+' · '+x.t,end:x.end||0,cd:x.end?fineCd(x.end):'',fine:x.fine,on:FQ===x.fine})),fq:fineQ(v.id),
+  chips:fineChips('v',v.id).slice().sort((x,y)=>({r:0,y:1,g:2}[x.cls]-{r:0,y:1,g:2}[y.cls])||x.n-y.n).map(x=>({cls:x.cls,t:x.end?x.l+' · ⏱ ':x.l+' · '+x.t,end:x.end||0,cd:x.end?fineCd(x.end):'',fine:x.fine,on:FQ===x.fine})),fines:(n=>n?fineLabel(n):'')(fineChips('v',v.id).length),fq:fineQ(v.id),
   tiles:[T('hm-b','🚗','Кунига',day?num(day)+' сўм':'—','data-scroll','cvrent'),T('hm-go','🔒','Залог',dp?depLbl(c):'—',c?'data-scroll':'data-p',c?'cvdep':'zalog'),
    +v.mileage?T('cv-te','⏱','Пробег',num(vkm(v))+' км','data-scroll','cvgps',String(v.id)):T('cv-te','⏱','Пробег','—','data-scroll','cvgps'),
    T('cv-or','⛽','Ёқилғи',v.fuel?String(v.fuel):'—','data-edit','vehicles:'+v.id)]}
@@ -3528,7 +3541,9 @@ const gTodayKm=v=>{const L=GLIVE[v.id];return L&&L.d===today?L.km:(v.gpsToday&&v
 function vkm(v){const m=+v.mileage||0;if(!(m>0))return 0;if(!(v.odoDate&&+v.odoKm>0)||v.odoDate>=today)return m;const kl=v.kmLog||{};let gap=0;for(const d in kl)if(d>v.odoDate&&d<today)gap+=+kl[d]||0;return Math.round(m+gap+(gTodayKm(v)||0))}
 function ltd(v){const k=gTodayKm(v);if(k==null)return '';const L=GLIVE[v.id],at=L&&L.at?new Date(L.at):v.gpsToday&&v.gpsToday.at?new Date(v.gpsToday.at):null,hm=at&&!isNaN(at)?new Date(at.getTime()+5*36e5).toISOString().slice(11,16):'';return `<br><small>🛰 Бугун ${(Math.round(k*10)/10).toLocaleString('ru-RU')} км юрди${hm?' · '+hm+' да янгиланди':''}</small>`}
 const odoLine=v=>{const m=vkm(v),b=+v.buyKm||0;return m>0?`<p class="odo"><b>🛣 Умумий пробег: <span data-lkm="${esc(v.id)}">${num(m)} км</span></b>${b>0&&m>=b?` <small>· олингандан бери ${num(m-b)} км юрган</small>`:''}${gpsSince(v)}<span data-ltd="${esc(v.id)}">${ltd(v)}</span>${yKm(v)}</p>`:`<p class="odo"><small>Пробег киритилмаган</small></p>`};
+const fineLabel=n=>'⚠ '+n+' та жарима';
 function carLine(v,R){
+ const unpaid=fineChips('v',v.id).length;
  const dd=d=>Math.round((new Date(d)-new Date(today))/864e5);
  const rn=R.find(r=>r.vehicle===v.id&&assignedNow(r)),rd=rn&&rn.driver&&D.drivers[rn.driver]?{...D.drivers[rn.driver],id:rn.driver}:null,dr=rn?(rd?.name||rn.tenant||''):'';
  const ex=VD.filter(([k])=>k!=='oilDate'&&vdv(v,k)).map(([k,l])=>[l,dd(v[k])]).sort((a,b)=>a[1]-b[1])[0];
@@ -3540,7 +3555,7 @@ function carLine(v,R){
  const status=vehicleLabel(v,rn);
  const details=[rn?.from?esc(fdt(rn.from))+' дан':'',owner?'Эгаси: '+esc(owner):'',+v.mileage>0?num(v.mileage)+' км':'',yk!=null?'Кеча '+num(Math.round(+yk))+' км':''].filter(Boolean);
  const avatar=rd&&dPicI(rd);
- return `<article class="row cline rp-listing">
+ return `<article class="row cline rp-listing${unpaid?" rp-fine-open":""}">
   <button type="button" class="rowb rp-vehicle" data-vopen="${esc(v.id)}">
    ${photo?`<img class="rp-thumb" src="${esc(photo.src)}" alt="" loading="lazy">`:'<span class="rp-thumb rp-no-pic">Расм йўқ</span>'}
    <span class="rp-model"><strong>${swatch(v)}${esc(v.name||'Машина')}</strong>${plateH(v.plate)}</span>
@@ -3548,6 +3563,7 @@ function carLine(v,R){
   </button>
   ${rd?`<button type="button" class="rp-person" data-dopen="${esc(rd.id)}">${avatar?`<img class="cl-dav" alt="" loading="lazy" src="${esc(avatar.src)}">`:`<span class="cl-dav drv-ini">${esc(dIni(rd))}</span>`}<b>${esc(rd.name||dr||'Ҳайдовчи')}</b> ›</button>`:`<span class="rp-person">${esc(dr||'Ҳайдовчи йўқ')}</span>`}
   <button type="button" class="rp-edit" aria-label="${esc(v.name)} · таҳрирлаш" data-edit="vehicles:${esc(v.id)}">✎</button>
+  ${unpaid?`<span class="rp-fine-count">${fineLabel(unpaid)}</span>`:''}
   ${details.length?`<small class="rp-info">${details.join(' · ')}</small>`:''}
   ${chips.length?`<div class="rp-alerts">${chips.join(' · ')}</div>`:''}
  </article>`;
@@ -4099,11 +4115,11 @@ document.addEventListener('keydown',e=>{const o=document.querySelector('.zoomov'
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest&&e.target.closest('[data-drow]');if(!r||e.target!==r)return;e.preventDefault();drowGo(r)});
 // v270: «Машиналар» бўлими тепаси: катта машина расмлари ёнга суриладиган (энг фаол машина биринчи, кейин рўйхат тартибида), остида рангли плиткалар (улар ҳам ёнга сурилади)
 function carSwipe(F,R0){if(!F.length)return'';const L=F.slice(0,15);
- const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&assignedNow(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id)[0],d=c?rdebt(c):0;
+ const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&assignedNow(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id),d=c?rdebt(c):0;
   const photo=cd&&dPicI(cd),item=!classic&&c?.daily?dayItem(c):null;
   const avatar=cd?`<button type="button" class="rp-avatar" data-dopen="${esc(cd.id)}" aria-label="Ҳайдовчи профили · ${esc(cd.name)}">${photo?`<img class="k1sav" src="${esc(photo.src)}" alt="">`:`<span class="k1sav">${esc(dIni(cd))}</span>`}</button>`:c?.tenant?`<span class="k1sav rp-unlinked" title="Ҳайдовчи профили боғланмаган">${esc(dIni({name:c.tenant}))}</span>`:  '';
-  return `<article class="k1s ${k==='free'?'rp-vacant':''}"><div class="k1sh">${avatar}<span><b>${esc(String(v.name||vname(v.id)).replace(/^byd\s+byd\s+/i,"BYD "))}</b><span class="k1sst ${k}">● ${item?.state==='pause'?'ПАССИВ':st}</span>${item?'<br>'+esc(cd?.name||c.tenant||''):''}</span></div>
-  <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi?`<span class="k1sf">🚓 ${esc(fi.l.replace(/^🚓\s*/,''))}</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b class="rp-rate">${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${item?['Бугун · '+item.label,item.left?'Қолдиқ '+num(item.left):'',item.old?'Аввалги қарз '+num(item.old)+' сўм':'',rpTerm(c)].filter(Boolean).join(' · '):[rpTerm(c),c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button>${k==='free'?`<button type="button" class="rp-offer" data-goform="vehicles:rentals:${esc(v.id)}">Ижарага бериш ›</button>`:''}</article>`};
+  return `<article class="k1s ${fi.length?"rp-fine-open ":""}${k==='free'?'rp-vacant':''}"><div class="k1sh">${avatar}<span><b>${esc(String(v.name||vname(v.id)).replace(/^byd\s+byd\s+/i,"BYD "))}</b><span class="k1sst ${k}">● ${item?.state==='pause'?'ПАССИВ':st}</span>${item?'<br>'+esc(cd?.name||c.tenant||''):''}</span></div>
+  <button type="button" class="rp-open" data-vopen="${esc(v.id)}" aria-label="Машина профили · ${esc(vname(v.id))}">${pi?`<img class="k1si${pi.stk?' stk':''}" src="${pi.src}" alt="" loading="lazy">`:'<span class="k1si k1sph">🚗</span>'}${fi.length?`<span class="k1sf rp-fine-count" title="${esc(fi.map(x=>x.l).join(' · '))}">${fineLabel(fi.length)} · ҳозир ${num(fi.reduce((a,x)=>a+x.pay,0))} сўм</span>`:''}<span class="rp-foot">${plateH(v.plate)}<b class="rp-rate">${c?.daily?num(rdaily(c))+' сўм/кун':!c&&+v.price?num(v.price)+' сўм/кун':''}</b></span><small class="k1sd">${item?['Бугун · '+item.label,item.left?'Қолдиқ '+num(item.left):'',item.old?'Аввалги қарз '+num(item.old)+' сўм':'',rpTerm(c)].filter(Boolean).join(' · '):[rpTerm(c),c?esc(c.tenant||cd?.name||''):'',d>0?'<b class="r">қарз '+num(d)+'</b>':c?'<b class="g">қарзи йўқ</b>':''].filter(Boolean).join(' · ')}</small></button>${k==='free'?`<button type="button" class="rp-offer" data-goform="vehicles:rentals:${esc(v.id)}">Ижарага бериш ›</button>`:''}</article>`};
  return `<div class="k1sw fleet" data-k1sw>${L.map(sl).join('')}</div>${L.length>1?`<div class="k1dots">${L.map((v,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}
 // v276: умумий Машиналар календари: ҳар машина бир қатор, ҳар кун бир катак, ранги тўлов ҳолати. Фақат кўрсатади, ҳисоблар ўзгармайди.
 let GM='',GD='',GXL=-1;
@@ -5644,14 +5660,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v343"></script>
-<script src="notif.js?v343"></script>
+<script src="report.js?v344"></script>
+<script src="notif.js?v344"></script>
 <script src="camera.js?v2"></script>
-<script src="nav.js?v343"></script>
-<script src="r/rp-react.js?v343"></script>
-<script src="cardbar.js?v343"></script>
-<script src="paystatus.js?v343"></script>
-<script src="paycf.js?v343"></script>
+<script src="nav.js?v344"></script>
+<script src="r/rp-react.js?v344"></script>
+<script src="cardbar.js?v344"></script>
+<script src="paystatus.js?v344"></script>
+<script src="paycf.js?v344"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
