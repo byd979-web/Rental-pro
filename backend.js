@@ -95,12 +95,33 @@
       throw e}}
   const reloadAll=()=>{if(uid)Object.keys(subs).forEach(c=>loadColl(c).then(()=>emit(c)).catch(()=>{}))};
   // Жонли алоқа узилиб қайта уланса, орада келган ёзувлар йўқолмасин: кетаётган юклаш тугагач яна бир марта ўқилади
-  const reloadAfter=()=>{Promise.allSettled([...loading.values()].map(j=>j.promise)).then(reloadAll)};let joined=false;
+  let queued=false,joined=false;
+  function reloadAfter(){
+    if(queued)return;
+    queued=true;
+    Promise.allSettled([...loading.values()].map(j=>j.promise)).then(()=>{queued=false;reloadAll()});
+  }
+  // Batch offline snapshots across a burst of live changes.
+  const dirty=new Set();
+  function persistSoon(c){
+    if(dirty.has(c))return;
+    dirty.add(c);
+    setTimeout(()=>{dirty.delete(c);try{localStorage.setItem(snapKey(c),JSON.stringify(cache[c]))}catch{}},60)
+  }
   addEventListener('online',reloadAll);
   addEventListener('offline',()=>H.classList.add('offline'));
   function live(){if(chan)return;
     chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
-      const r=p.new&&p.new.coll?p.new:null;if(!r)return;if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;if(!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe(s=>{if(s!=='SUBSCRIBED')return;if(joined)reloadAfter();joined=true})}
+      if(p.eventType==='DELETE'){
+        if(!p.old?.user_id||p.old.user_id===uid)reloadAfter();
+        return
+      }
+      const r=p.new;
+      if(!r?.coll||!r.id||(r.user_id&&r.user_id!==uid)||!Object.hasOwn(subs,r.coll))return;
+      if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;
+      if(!cache[r.coll])return;
+      cache[r.coll][r.id]=r.data;persistSoon(r.coll);emit(r.coll)
+    }).subscribe(s=>{if(s==='SUBSCRIBED'){if(joined||!bq)reloadAfter();joined=true}})}
   addEventListener('visibilitychange',()=>{if(!document.hidden)reloadAll()});
   const db={async setMany(batch){
     if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
@@ -112,18 +133,18 @@
       if(loading.has(coll))loading.get(coll).delta[id]=data;
       (cache[coll]=cache[coll]||{})[id]=JSON.parse(JSON.stringify(data));
     }
-    for(const coll of new Set(rows.map(r=>r.coll)))emit(coll);
+    for(const coll of new Set(rows.map(r=>r.coll))){persistSoon(coll);emit(coll)}
   },collection:p=>{const c=collOf(p);return{
     doc:id=>({set:async v=>{
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
       const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
-      if(error)throw error;if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)},
+      if(error)throw error;if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));persistSoon(c);emit(c)},
       // Фақат янги ёзув. Рақам банд бўлса (бошқа телефон ёки қайта уриниш) устидан ёзмайди: PK (user_id,coll,id) буни базанинг ўзида тўсади.
       create:async v=>{
         if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
         const{error}=await sb.from('rp_docs').insert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()});
         if(error){if(error.code==='23505'){loadColl(c).then(()=>emit(c)).catch(()=>{});throw Object.assign(new Error('exists'),{exists:true})}throw error}
-        if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
+        if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));persistSoon(c);emit(c)}}),
     onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);if(!cache[c]){try{const s=localStorage.getItem(snapKey(c));if(s){cache[c]=JSON.parse(s);emit(c)}}catch{}}loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
   }}};
 

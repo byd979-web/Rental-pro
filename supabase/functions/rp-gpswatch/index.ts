@@ -4,7 +4,7 @@
 // {linked:1}          — ботга уланган телефонлар рўйхати (бош админ JWT)
 // {speed:{...},dry?}  — тезлик ошди: ҳайдовчига ва эгасига хабар (бош админ JWT). dry=1 — ҳеч нарса юбормайди, матнни қайтаради
 // {job:"check"}       — cron (x-cron-secret): кузатувчи 10 дақиқа жим бўлса эгасига бир марта ёзади
-// Созламалар rp_config'да: gps_speed_limit (100), gps_alert_gap_min (15), gps_alert_to (бўш = фақат эга, вергул билан tg id'лар)
+// Созламалар rp_config'да: gps_speed_limit (100), gps_alert_gap_min (15), gps_alert_to (эски рўйхат ваколат бермайди)
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
@@ -26,9 +26,16 @@ async function tg(chat: string | number, text: string) {
   try { const r = await fetch(`https://api.telegram.org/bot${await token()}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text }) }); return r.ok; } catch { return false; }
 }
 async function ownerChats(): Promise<string[]> {
-  const extra = String(await cfg("gps_alert_to") || "").split(/[,\s]+/).filter((x) => /^\d+$/.test(x));
-  const { data } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner");
-  return [...new Set([...(data || []).map((x) => String(x.tg_id)), ...extra])];
+  // gps_alert_to is not proof of staff membership. Use current shared workspace members only.
+  const { data, error } = await admin.from("rp_allowed").select("tg_id,role,shared");
+  if (error || !data) throw new Error("staff unavailable");
+  const staff = new Set<string>();
+  for (const r of data) {
+    if (r.role !== "owner" && !(r.role === "user" && r.shared === true)) continue;
+    const id = String(r.tg_id);
+    if (/^[1-9]\d{0,14}$/.test(id)) staff.add(id);
+  }
+  return [...staff];
 }
 const tkNow = () => new Date(Date.now() + 5 * 3600e3);
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
@@ -50,7 +57,7 @@ Deno.serve(async (req) => {
       if ((await cfg("gps_watch_warned")) === "1") return J({ skip: "warned" });
       let sent = 0;
       for (const c of await ownerChats()) if (await tg(c, `📡 GPS кузатувчи телефон ${beat ? hm(new Date(beat).toISOString()) + " дан бери" : ""} жим турибди.\nТезлик огоҳлантиришлари келмайди. Телефон ёниқ, зарядда ва интернетда эканини, Rental Pro очиқ турганини текширинг.`)) sent++;
-      await setCfg("gps_watch_warned", "1");
+      if (sent > 0) await setCfg("gps_watch_warned", "1");
       return J({ warned: sent });
     }
     let me = await owner(req);
@@ -91,7 +98,8 @@ Deno.serve(async (req) => {
       const v = all.find((r) => r.coll === "vehicles" && r.id === vid);
       if (!v) return J({ skip: "no_vehicle" });
       const day = ymd(new Date(Date.parse(at) + 5 * 3600e3));
-      const rn = all.find((r) => r.coll === "rentals" && !r.data.void && !r.data.closed && r.data.vehicle === vid && String(r.data.from || "") <= day && (r.data.daily ? (!r.data.end || r.data.end >= day) : String(r.data.to || "9") >= day));
+      const active = all.filter((r) => r.coll === "rentals" && !r.data.void && !r.data.closed && r.data.vehicle === vid && String(r.data.from || "") <= day && (r.data.daily ? (!r.data.end || r.data.end > day) : String(r.data.to || "9") >= day));
+      const rn = active.length === 1 ? active[0] : undefined;
       const drv = rn?.data?.driver ? all.find((r) => r.coll === "drivers" && r.id === rn.data.driver) : undefined;
       const who = clean(drv?.data?.name || rn?.data?.tenant || rn?.data?.name || "", 60);
       const car = clean(`${v.data.name || ""} ${v.data.plate || ""}`, 60);
@@ -105,7 +113,7 @@ Deno.serve(async (req) => {
       const chats = [...new Set((tc || []).map((c) => String(c.chat_id)))];
       let dsent = 0;
       if (!dry) for (const c of chats) if (await tg(c, drvText)) dsent++;
-      const note = !rn ? "ℹ️ Бу пайтда машина ижарада эмас." : !who ? "ℹ️ Ҳайдовчи номи топилмади." : !ph.length ? "📵 Ҳайдовчига юборилмади: телефон рақами ёзилмаган." : !chats.length ? "🤖 Ҳайдовчига юборилмади: ботга уланмаган." : dsent || dry ? "✅ Ҳайдовчига юборилди." : "❌ Ҳайдовчига юборилмади: Telegram хатоси.";
+      const note = active.length > 1 ? "⚠️ Бир нечта ижара бор. Ҳайдовчига юборилмади." : !rn ? "ℹ️ Бу пайтда машина ижарада эмас." : !who ? "ℹ️ Ҳайдовчи номи топилмади." : !ph.length ? "📵 Ҳайдовчига юборилмади: телефон рақами ёзилмаган." : !chats.length ? "🤖 Ҳайдовчига юборилмади: ботга уланмаган." : dsent || dry ? "✅ Ҳайдовчига юборилди." : "❌ Ҳайдовчига юборилмади: Telegram хатоси.";
       const ownText = `🛰 GPS: тезлик ${limit} дан ошди\n${body}${map ? "\n🗺 " + map : ""}\n\n${note}${chats.length ? "\n\nҲайдовчига кетган хабар:\n«" + drvText + "»" : ""}`;
       if (dry) return J({ dry: true, driver_text: chats.length ? drvText : null, owner_text: ownText, note });
       let osent = 0;
