@@ -9,6 +9,7 @@ import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { PK, applyPermit } from "../_shared/permit.js";
+import { docName, extOf, renameKind } from "../_shared/docname.js";
 import { SHELF, UNK, kbShelf, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, kbView, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot", REGION = "ap-south-1"; // база Мумбайда
@@ -90,7 +91,7 @@ async function gfis(A: string[]): Promise<Map<string, Doc>> {
   for (let i = 0; i < A.length; i += 100) for (const r of must(await admin.from("rp_config").select("key,value").in("key", A.slice(i, i + 100).map((a) => "gfi:" + a))).data || []) { const x = parse(r.value); if (x?.fid) M.set(r.key.slice(4), x); }
   return M;
 }
-const SLIM = ["id", "asset", "name", "kind", "date", "until", "note", "who", "text", "fid", "path"];
+const SLIM = ["id", "asset", "name", "kind", "date", "until", "on", "vt", "pl", "note", "who", "text", "fid", "path"];
 const slim = (f: Doc, gf?: Doc) => { const o: Doc = {}; for (const k of SLIM) if (f[k] !== undefined && f[k] !== null && f[k] !== "") o[k] = f[k]; if (gf) o.gf = gf; return o; };
 async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, string>): Promise<number> {
   const [RC, rs] = await Promise.all([admin.from("rp_receipts").select(RCOLS).eq("user_id", g.uid).order("created_at", { ascending: false }).limit(1000), rsigOf(g.uid)]);
@@ -110,15 +111,18 @@ async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, st
 // Гуруҳга файл ташланаётган пайтда ишламайди. Бир айланишда 6 тагача.
 async function preload(): Promise<Doc> {
   const g = parse(await cfg("grp")); if (!g?.owner || g.hold) return { off: true };
+  if (+g.wait > Date.now()) return { wait: true }; // Telegram «кутинг» деган бўлса, юкламайди
   const q = await admin.from("rp_config").select("key", { count: "exact", head: true }).like("key", "grf:%");
   if (q.count) return { busy: q.count };
   const need = new Map<string, Doc>();
-  for (const r of must(await admin.from("rp_config").select("value").like("key", "grw:%")).data || []) { const x = parse(r.value); for (const v of Object.values(x?.V || {}) as Doc[]) for (const f of v.files || []) if (f.asset && !f.gf && !f.fid) need.set(f.asset, f); }
+  // PDF'нинг аввалги нусхаси эски ном билан («hujjat.pdf») бўлса ҳам қайта юкланади (n:1 = янги ном)
+  const oldPdf = (f: Doc) => /\.pdf$/i.test(f.name || "") && f.gf && !f.gf.n;
+  for (const r of must(await admin.from("rp_config").select("value").like("key", "grw:%")).data || []) { const x = parse(r.value); for (const v of Object.values(x?.V || {}) as Doc[]) for (const f of v.files || []) if (f.asset && ((!f.gf && !f.fid) || oldPdf(f))) need.set(f.asset, f); }
   const have = await gfis([...need.keys()]), t0 = Date.now(), out: Doc[] = []; let n = 0, done = 0;
   for (const [a, f] of need) {
-    if (have.has(a)) continue;
+    if (have.has(a) && (!/\.pdf$/i.test(f.name || "") || have.get(a)?.n)) continue;
     if (n++ >= 6 || Date.now() - t0 > 20000) break;
-    const t1 = Date.now(), b = await fileOf(`${g.uid}/${a}`); if (!b) { out.push({ a: a.slice(0, 8), no: "file" }); continue; }
+    const t1 = Date.now(), b = await fileOf(`${g.uid}/${a}`, niceName(f)); if (!b) { out.push({ a: a.slice(0, 8), no: "file" }); continue; }
     let r: Doc = { ok: false };
     for (const [m, field] of /\.pdf$/i.test(f.name || "") || b.name.endsWith("pdf") ? [["sendDocument", "document"]] : [["sendPhoto", "photo"], ["sendDocument", "document"]]) { r = await upload(m, { chat_id: g.owner, disable_notification: true }, field, b, (x, y) => tg(x, y)); if (r.ok || r.error_code === 429) break; }
     out.push({ a: a.slice(0, 8), kb: Math.round(b.blob.size / 1024), ms: Date.now() - t1, ...(r.ok ? {} : { e: String(r.description || r.error_code).slice(0, 80) }) });
@@ -126,7 +130,7 @@ async function preload(): Promise<Doc> {
     if (!r.ok) continue;
     await tg("deleteMessage", { chat_id: g.owner, message_id: r.result.message_id });
     const p = r.result.photo, fid = p ? p[p.length - 1].file_id : r.result.document?.file_id;
-    if (fid) { await put("gfi:" + a, { t: p ? "photo" : "document", fid }); done++; }
+    if (fid) { await put("gfi:" + a, { t: p ? "photo" : "document", fid, ...(p ? {} : { n: 1 }) }); done++; }
   }
   return { need: need.size - have.size, done, out };
 }
@@ -142,7 +146,10 @@ async function staff(id: unknown): Promise<Doc | null> {
   return data && (data.role === "owner" || data.can_approve) ? data : null;
 }
 const FILES = () => admin.storage.from("rp-files");
-async function fileOf(path: string): Promise<{ blob: Blob; name: string } | null> { const { data } = await FILES().download(path); return data ? { blob: data, name: data.type === "application/pdf" ? "hujjat.pdf" : "rasm.jpg" } : null; }
+// nm: файлнинг номи (29.12, эга: «PDF'ни очмай туриб, қанақа ҳужжатлиги билиниши керак»). Бўлмаса аввалгидек
+async function fileOf(path: string, nm = ""): Promise<{ blob: Blob; name: string } | null> { const { data } = await FILES().download(path); return data ? { blob: data, name: nm || (data.type === "application/pdf" ? "hujjat.pdf" : "rasm.jpg") } : null; }
+// Гуруҳга юбориладиган файлнинг номи: «Жарима_332_16.12.2026_қизил чироқ.pdf»
+const niceName = (f: Doc, pdf = /\.pdf$/i.test(f.name || "")) => docName({ kind: f.kind, place: f.pl, date: f.date, until: f.until, on: f.on, vt: f.vt, ext: pdf ? "pdf" : extOf(f.name) });
 
 // ---- гуруҳни улаш ----
 const STEPS = "1. Гуруҳ номини босинг, кейин «Изменить» (қаламча).\n2. «Темы»ни ёқинг.\n3. «Администраторы» → бот → «Управление темами» ва «Закрепление сообщений»ни ёқинг.";
@@ -496,7 +503,8 @@ async function shelve(g: Doc, cq: Doc, a: string[], say: (t?: string, x?: boolea
   await openView(g, key, mid, "6", 0, parse(await cfg("grv:" + mid)), cq.message);
 }
 async function rekind(uid: string, id: string, x: Doc, kind: string, till = "") {
-  must(await admin.from("rp_docs").update({ data: { ...x, kind, ...(x.kind !== kind ? { kindOld: x.kindOld || x.kind } : {}), ...(till ? { until: till } : {}) } }).eq("user_id", uid).eq("coll", "documents").eq("id", id));
+  // 29.12: тур ўзгарса, иловадаги номи ҳам («Ҳужжат_75922.pdf» → «Жавобгарлик_75922.pdf»), ҳажми ва кенгайтмаси қолади
+  must(await admin.from("rp_docs").update({ data: { ...x, kind, ...(x.kind !== kind ? { kindOld: x.kindOld || x.kind, name: renameKind(x.name, kind) } : {}), ...(till ? { until: till } : {}) } }).eq("user_id", uid).eq("coll", "documents").eq("id", id));
 }
 
 // ---- архив: эски файллар. Тўлов, харажат, жарима ёки муддат ҲЕЧ ҚАЧОН ёзилмайди, фақат расм сақланади ----
@@ -527,7 +535,7 @@ async function keep(uid: string, link: string, kind: string, b: Uint8Array, mime
 }
 async function annotate(uid: string, d: { id: string; x: Doc }, note: string, kind = ""): Promise<void> {
   const up = kind === "Чек" && d.x.kind === "Ҳужжат", add = !!note && !String(d.x.note || "").includes(note);
-  if (add || up) must(await admin.from("rp_docs").update({ data: { ...d.x, ...(add ? { note: [d.x.note, note].filter(Boolean).join("\n").slice(0, 1000) } : {}), ...(up ? { kind, kindOld: d.x.kindOld || d.x.kind } : {}) } }).eq("user_id", uid).eq("coll", "documents").eq("id", d.id));
+  if (add || up) must(await admin.from("rp_docs").update({ data: { ...d.x, ...(add ? { note: [d.x.note, note].filter(Boolean).join("\n").slice(0, 1000) } : {}), ...(up ? { kind, kindOld: d.x.kindOld || d.x.kind, name: renameKind(d.x.name, kind) } : {}) } }).eq("user_id", uid).eq("coll", "documents").eq("id", d.id));
 }
 // PDF: аввал ичидаги матн, бўлмаса OCR, у ҳам бўлмаса ичидаги расм (сканер қилинган катта файл)
 async function readDoc(b: Uint8Array, mime: string): Promise<{ text: string; locked: boolean }> {
@@ -756,7 +764,9 @@ async function pump(only = 0): Promise<void> {
 // Битта альбом (2–10 та) ёки битта файл. Альбом ўтмаса, файллар биттадан: аввал Telegram'даги нусхаси, кейин ҳавола, кейин файлнинг ўзи
 async function album(q: Doc, files: Doc[], base: Doc): Promise<Doc> {
   const src = async (f: Doc) => f.gf?.fid || (await FILES().createSignedUrl(`${q.uid}/${f.asset}`, 600)).data?.signedUrl || "";
-  if (files.length > 1) {
+  // PDF номи (29.12): аввалги нусхаси «hujjat.pdf» бўлса, файлнинг ўзи янги ном билан юкланади, кейингиси учун сақланади
+  const fresh = (f: Doc) => !f.pdf || !!f.gf?.n;
+  if (files.length > 1 && files.every(fresh)) {
     const M = []; for (const f of files) { const m = await src(f); if (m) M.push({ type: f.pdf ? "document" : "photo", media: m, caption: f.cap, ...HTML }); }
     const r = M.length > 1 ? await tg("sendMediaGroup", { ...base, media: M }) : { ok: false };
     if (r.ok || r.error_code === 429) return r;
@@ -765,11 +775,11 @@ async function album(q: Doc, files: Doc[], base: Doc): Promise<Doc> {
   for (const f of files) {
     const [m, field] = f.pdf ? ["sendDocument", "document"] : ["sendPhoto", "photo"], x = { ...base, caption: f.cap, ...HTML };
     let r: Doc = { ok: false };
-    if (f.gf?.fid) r = await tg(f.gf.t === "document" ? "sendDocument" : m, { ...x, [f.gf.t === "document" ? "document" : field]: f.gf.fid });
-    if (!r.ok && r.error_code !== 429) { const u = (await FILES().createSignedUrl(`${q.uid}/${f.asset}`, 600)).data?.signedUrl; if (u) r = await tg(m, { ...x, [field]: u }); }
-    if (!r.ok && r.error_code !== 429) { const b = await fileOf(`${q.uid}/${f.asset}`); if (b) for (const [mm, ff] of f.pdf || b.name.endsWith("pdf") ? [["sendDocument", "document"]] : [["sendPhoto", "photo"], ["sendDocument", "document"]]) { r = await upload(mm, x, ff, b, (a, c) => tg(a, c)); if (r.ok || r.error_code === 429) break; } }
+    if (f.gf?.fid && fresh(f)) r = await tg(f.gf.t === "document" ? "sendDocument" : m, { ...x, [f.gf.t === "document" ? "document" : field]: f.gf.fid });
+    if (!r.ok && r.error_code !== 429 && !f.pdf) { const u = (await FILES().createSignedUrl(`${q.uid}/${f.asset}`, 600)).data?.signedUrl; if (u) r = await tg(m, { ...x, [field]: u }); }
+    if (!r.ok && r.error_code !== 429) { const b = await fileOf(`${q.uid}/${f.asset}`, niceName(f, !!f.pdf)); if (b) for (const [mm, ff] of f.pdf || b.name.endsWith("pdf") ? [["sendDocument", "document"]] : [["sendPhoto", "photo"], ["sendDocument", "document"]]) { r = await upload(mm, x, ff, b, (a, c) => tg(a, c)); if (r.ok || r.error_code === 429) break; } }
     if (r.error_code === 429) return out.length ? { ok: true, result: out, rest: files.slice(files.indexOf(f)), parameters: r.parameters } : r; // қолгани кейин, тартиби бузилмайди
-    if (r.ok) out.push(r.result);
+    if (r.ok) { out.push(r.result); if (f.pdf && !fresh(f) && r.result?.document?.file_id) await put("gfi:" + f.asset, { t: "document", fid: r.result.document.file_id, n: 1 }); }
   }
   return out.length ? { ok: true, result: out } : { ok: false, description: "файл юборилмади" };
 }
