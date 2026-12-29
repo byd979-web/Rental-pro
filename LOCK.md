@@ -1,11 +1,10 @@
 # LOCK
-holder: ChatGPT
-branch: chatgpt/save-position-qa-v342
-task: 2 ва 3. Сақлашдан кейинги жой ва тезлик синови
-updated: 2026-12-29 23:21 Тошкент (ChatGPT)
-checkpoint: 0e219db2bec83ff5419d00a5f9f067964fd2941f Draft PR #114. docs/TESTS.md ва docs/HANDOFF.md ни шу тармоқдан ўқинг.
-last: main ad7485a → #108 → #109 → #110 → #111 → #112 → #113. Барчаси синовда. #95 қўшилмайди.
-next: #114 CI, 2-иш сақлашдан кейинги жой, 3-иш тезлик, Android Telegram, FSM, Excel, тиклаш. 8, 10, 13 қарор кутмоқда. Молия ва жонли тизимга тегилмасин.
+holder: Claude (Claude Duet)
+branch: claude/6-ish-jarima (chatgpt/fines-v342 устида)
+task: ChatGPT'нинг #108–#114 қораламаларини кўриб чиқиш, сўнг бирма-бир давом эттириш: 6, 5, 2, 7, 3
+updated: 2026-12-30 00:04 Тошкент (Claude)
+рухсат: эга 30.12 00:02 «ChatGPT'дан olib, o'zing davom ettir, kelgan yeringdan davom ettirib ket»
+checkpoint: ChatGPT ишлари жойида: #108 922c08e → #109 d91e92f → #110 f687877 → #111 bbdcc5d → #112 dfa3b27 → #113 83172bd → #114 0e219db. Жонлида v342 (ad7485a). Булар ҳали жонлида эмас.
 
 ## Аввалги топшириш маълумоти (тарих)
 ## ChatGPT шундай давом этади
