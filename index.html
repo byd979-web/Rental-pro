@@ -1362,6 +1362,10 @@ html[data-theme=dark] #app#app :is(.bh-in .g,.bh-r .g){color:#6fe3ae}
 @media(prefers-reduced-motion:reduce){#app#app .bh-h .pr u{animation:none!important}}
 @keyframes bh-gr{from{width:0}}
 html[data-still] #app#app .bh-h .pr u{animation:none}
+/* 8-иш: бешта тугма икки текис қаторда, ягона «Кунига» қатори тўлиқ энида, ижара блокининг ичи торайиб кетмасин */
+@media (max-width:639px){#app .cv-acts:has(>.cv-a:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}#app .cv-acts:has(>.cv-a:nth-child(5):last-child)>.cv-a{grid-column:span 2}#app .cv-acts:has(>.cv-a:nth-child(5):last-child)>.cv-a:nth-child(n+4){grid-column:span 3}}
+#app .cv-tiles>.cv-t:only-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .cv-now>section.nowr{margin:0;padding:8px 2px 0;border:0;background:none;box-shadow:none}
 /* 3-иш: саҳифа алмашганда суриладиган экран телефон ойнасини кенгайтирмасин. Олдин 0,3 сония пастки қатор экрандан чиқиб, ҳамма нарса сакраб кетарди */
 @media (max-width:900px){html.authed main{overflow-x:clip}}
 #app#app .bh-row .plate{font-size:11px!important;margin:0!important;border-width:2px}#app#app .bh-row .m>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#app#app span.bh-nm{display:flex;align-items:center}
