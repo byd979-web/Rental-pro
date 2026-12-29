@@ -14,7 +14,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const setup=()=>p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');ready=true;
   const far=calAdd(today,200),past=calAdd(today,-3),doc=(id,link,kind)=>D.documents[id]={link,kind,name:id+'.jpg',asset:'as_'+id,date:today,ts:1};
   // «a» машина: ҳамма ҳужжати бор, ижарада (r1, d1) — рўйхатда бўлмаслиги керак
-  Object.assign(D.vehicles.a,{buyPrice:125000,price:300000,vin:'TEST',insuranceUntil:far,inspectionUntil:far,licenseUntil:far});doc('ta','v:a','Техпаспорт');
+  Object.assign(D.vehicles.a,{buyPrice:125000,price:300000,vin:'TEST',insuranceUntil:far,inspectionUntil:far,licenseUntil:far});doc('ta','v:a','Техпаспорт');doc('fa','v:a','Расм');
   D.permits={p1:{kind:'proxy',driver:'d1',vehicle:'a',until:far,set:today},p2:{kind:'liab',driver:'d1',vehicle:'a',until:far,set:today}};
   // «b» машина: техпаспорти бор, суғуртаси ўтган, техкўрик ва лицензия йўқ
   const vb=Object.keys(D.vehicles).find(i=>i!=='a'&&!D.vehicles[i].void);Object.assign(D.vehicles[vb],{insuranceUntil:past,inspectionUntil:'',licenseUntil:''});doc('tb','v:'+vb,'Техпаспорт');
@@ -65,7 +65,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const chip=(e,f)=>p.locator(`#app .gp-f[data-edit="${e}"][data-rp-focus="${f}"]`);
  const dt=await p.evaluate(()=>gapsData().drv.map(x=>[x.id,x.miss.filter(m=>m.f).map(m=>m.f).join()]));
  ok(JSON.stringify(Object.fromEntries(dt))===JSON.stringify({n1:'phone,passport,pinfl,license,birth,home',n2:''}),'ҳайдовчида фақат ёзилмаган маълумот чиқади '+JSON.stringify(dt));
- const fill=async(e,f,v)=>{const k=e.split(':')[0];await chip(e,f).scrollIntoViewIfNeeded();const y=await p.evaluate(()=>scrollY);await chip(e,f).click();await p.waitForFunction(f=>document.activeElement?.name===f,f);
+ const fill=async(e,f,v)=>{const k=e.split(':')[0];await chip(e,f).scrollIntoViewIfNeeded();await chip(e,f).evaluate(b=>b.addEventListener('click',()=>{window.Y0=scrollY},{capture:true,once:true}));await chip(e,f).click();const y=await p.evaluate(()=>Y0);await p.waitForFunction(f=>document.activeElement?.name===f,f);
   if(v===null){await p.locator(`form[data-k="${k}"] [data-cancel]`).click()}else{await p.locator(`form[data-k="${k}"] [name="${f}"]`).fill(v);await p.locator(`form[data-k="${k}"] button.p`).click()}
   await p.waitForFunction(()=>page==='gaps');await p.waitForTimeout(120);return{y,y2:await p.evaluate(()=>scrollY),left:await chip(e,f).count(),val:await p.evaluate(([k,i,f])=>D[k][i][f],[...e.split(':'),f])}};
  let r=await fill('vehicles:'+vb,'buyPrice',null);ok(r.left===1&&!r.val&&Math.abs(r.y-r.y2)<60,'бекор: ҳеч нарса ёзилмади, рўйхат жойида '+JSON.stringify(r));
