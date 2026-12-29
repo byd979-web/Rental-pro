@@ -47,3 +47,6 @@ A5 · node tests/receipt-state.cjs — сунъий база, Chromium. Кути
 ## A3 · PR 73
 - node tests/paycf.cjs (Playwright, A3_SHOTS мавжуд папкага 360/412 PNG сақлайди).
 - node tests/fleet-day.mjs (@electric-sql/pglite 0.6.4, сунъий ходимлар). RPC сервер жавоби браузерда тақлид қилинади. Икки қурилмада, синов серверида бирга текширилсин.
+
+### A8.1 · Vitest (29.12)
+`cd web && npm test` — `web/src/calc.test.ts`, 12 синов, сунъий маълумот. Синов ишлашини текшириш учун танаффус ҳисоби атайлаб бузилганда 2 таси йиқилди, тикланганда ҳаммаси ўтди.
