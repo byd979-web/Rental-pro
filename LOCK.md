@@ -1,11 +1,9 @@
 # LOCK
-holder: Claude (фақат ҳужжатлар, кодга тегмайди)
-task: 12 та иш, битта рўйхат (docs/TASKS.md)
-branch: claude/vazifalar-12
-since: 2026-12-29 17:25 Тошкент
-updated: 2026-12-29 17:00 Тошкент (Claude)
+holder: бўш
+updated: 2026-12-29 17:35 Тошкент (Claude)
 last:
-- v335 «⚠️ ТЎЛДИРИЛМАГАН» REACT'ДА ЖОНЛИДА (эга «Чиқар» 15:43): PR 89 main b296740. 8-босқич 2-қадам. Фақат илова (index.html gapsData/gapsScreen, web/src/screens/gaps.tsx, r/rp-react.js, RPR v43, 42 бўлак). Бот ва база ўзгармади.
-- Орқага: b296740 ни revert (→ v334) ёки ?react=0. STATUS: PR 91.
-checkpoint: main 13c1a62
-next: 8-босқич 3-қадам — эганинг «ҳа»сини кутади.
+- 12 ТА ИШ РЎЙХАТИ (эга 29.12 17:03): ягона рўйхат docs/TASKS.md, тармоқ claude/vazifalar-12, коммит ae48c3c. Фақат ҳужжатлар, код ўзгармади. main'га ҳали қўшилмаган (эганинг «ҳа»сисиз қўшилмайди).
+- v335 жонлида: main 13c1a62. Орқага: b296740 ни revert (→ v334) ёки ?react=0.
+- PR 92 (design-month, «Ойлик ҳисобот» React'да): алоҳида иш, эганинг «ҳа»сини кутади; index.html га тегади.
+checkpoint: claude/vazifalar-12 ae48c3c
+next: 1-иш (молия), режаси docs/TASKS.md да. Эганинг «ҳа»сини кутади, унгача код ёзилмайди.
