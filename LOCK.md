@@ -1,10 +1,7 @@
 # LOCK
-holder: бўш
-updated: 2026-12-29 10:55 Тошкент (Claude)
-last:
-- v330 ЖОНЛИДА (эга «Чиқар», 29.12 10:37): PR 78 = PR 74 (харажат хабари) + PR 75 (чек ҳолатлари), main 51668f2. Pages деплойи ўтди. Орқага: 51668f2 ни revert → v329.
-- PR 74, PR 75 энди керак эмас (PR 78 ичида), ёпилиши мумкин.
-- PR 77 (A7, ҳужжат ва синов) — текширув ўтган, эга «ҳа»сини кутади.
-- PR 73 (A3) кўриниши маъқул; база жадвали ва «ҳа» керак. PR 76 (A6) — SQL ва жонли ваколат ўзгариши, «ҳа» керак.
-next: эга қарори; A8.
+holder: Claude
+branch: claude/release-v331
+since: 2026-12-29 11:02 Тошкент
+task: эга «Тайёрла» — байрам (PR 73) жонлига тайёрлаш. Базага rp_fleet_days жадвали ва rp_claim_fleet_day функцияси қўшилди (11:00). v331 = main + PR 73. Жонлига алоҳида «ҳа» керак.
+db rollback: drop function public.rp_claim_fleet_day(date); drop table public.rp_fleet_days;
 checkpoint: main 51668f2
