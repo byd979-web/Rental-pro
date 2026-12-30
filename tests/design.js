@@ -127,7 +127,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(h.name&&h.fit&&h.up===0&&h.up2===2&&h.carW>=40&&h.days&&h.h1===1,W+': ҳайдовчи карточкаси тепаси: исм сиғди, ҳужжатлар '+h.docs+'/'+h.want+', расм тугмалари Ҳужжатларда ('+h.up2+'), машина расми '+Math.round(h.carW)+'px '+JSON.stringify(h));
    ok(h.dd.join('|')==='2|1,5||1,5',W+': қарз неча кунлик: 800 000 ÷ 400 000 = 2, 600 000 ÷ 400 000 = 1,5, қайтарилган машина охирги нарх ('+h.dd.join('|')+')');
    const z=await p.evaluate(()=>{const L=drvSort(list('drivers').filter(d=>!d.void)).filter(x=>x.b.bal<0);const x=L[0];if(!x)return null;dsel=x.d.id;render();const t=document.querySelector('#app .dh-qz');return{t:t?t.textContent:'',want:dDays(x.b)}});
-   if(z)ok(z.want&&z.t.includes(z.want+' кунлик қарз'),W+': қарзи бор ҳайдовчи карточкасида «'+(z&&z.want)+' кунлик қарз» ёзилди');}
+   if(z)ok(z.want&&z.t.includes(z.want+' кун қарз'),W+': қарзи бор ҳайдовчи карточкасида «'+(z&&z.want)+' кун қарз» ёзилди');}
   // v245: қора рўйхат: қарз билан кетган ўзи тушади (бошқа карточкаси ҳам), қўлда қўшиш ва чиқариш, карточка ва рўйхатда белги
   {const q=await p.evaluate(async()=>{const vid=Object.keys(D.vehicles)[0];D.drivers.tbl1={name:'Синов Бир',passport:'ZZ0000001'};D.drivers.tbl2={name:'Синов Икки',passport:'ZZ 0000001'};D.drivers.tbl3={name:'Синов Уч'};
     D.rentals.tblr={driver:'tbl1',vehicle:vid,tenant:'Синов Бир',from:'2026-01-01',end:'2026-01-05',daily:100000};
