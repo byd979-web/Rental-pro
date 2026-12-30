@@ -99,8 +99,10 @@ export function homeMain(D, t, T) {
 // Тугманинг рақами унинг ўрни эмас, бўлими: чатдаги эски карточкалар ҳам ишлайверсин деб рақамлар ўзгартирилмайди. Тартиби CAR_ROWS, HOME_ROWS да
 export const CAR_BTN = ["📄 Техпаспорт", "🛡 Суғурта, техкўрик", "👤 Ҳайдовчилар", "📝 Шартномалар", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "⚖️ Жавобгарлик", "✍️ Ишончнома", "🚕 Лицензия", "🧾 Квитанциялар", "🪪 Ҳайдовчи ҳужжатлари", "💬 Умумий суҳбат"];
 export const HOME_BTN = ["📄 Кадастр", "📝 Шартномалар", "👤 Ижарачилар", "💡 Коммунал", "💵 Тўловлар", "💸 Харажатлар", "📎 Бошқа ҳужжатлар", "🧾 Квитанциялар", "💬 Умумий суҳбат"];
+const NEW = "🆕 ";
 const CAR_ROWS = [[0, 1], [8, 7], [9, 3], [2, 11], [4, 10], [5, 6], [12]], HOME_ROWS = [[0, 1], [2, 3], [4, 7], [5, 6], [8]];
-export const kbMain = (kind) => { const B = kind === "car" ? CAR_BTN : HOME_BTN; return { inline_keyboard: (kind === "car" ? CAR_ROWS : HOME_ROWS).map((R) => R.map((i) => ({ text: B[i], callback_data: `gp:v:${i}:0` }))) }; };
+// fresh: янги ҳужжат тушган бўлимлар рақами, тугмасининг олдида 🆕 туради (20-иш, эга 30.12 «Ҳа, тайёрла»)
+export const kbMain = (kind, fresh = []) => { const B = kind === "car" ? CAR_BTN : HOME_BTN; return { inline_keyboard: (kind === "car" ? CAR_ROWS : HOME_ROWS).map((R) => R.map((i) => ({ text: (fresh.includes(i) ? NEW : "") + B[i], callback_data: `gp:v:${i}:0` }))) }; };
 // «Бошқа ҳужжатлар»да файл очиқ турганда: бир босишда ўз тугмасига ўтказиш
 export const SHELF = { car: ["Техпаспорт", "Суғурта", "Ишончнома", "Жавобгарлик", "Лицензия", "Шартнома", "Техкўрик"], home: ["Кадастр", "Шартнома"] };
 export const kbShelf = (kind, id) => { const B = SHELF[kind].map((t, i) => ({ text: "→ " + t, callback_data: `gp:k:${i}:${id}` })), R = []; for (let i = 0; i < B.length; i += 2) R.push(B.slice(i, i + 2)); return R; };
@@ -140,6 +142,26 @@ export function noteView(D, links, head) {
   }
   return { files: [], ...stack([`<b>${head}</b>`, ""], I, "Изоҳ ҳали йўқ. Шу мавзуга ёзсангиз ёки овозли хабар юборсангиз, шу ерда туради.") };
 }
+// ---- 🆕: бўлимга ходим охирги марта очгандан кейин ҳужжат ёки чек тушганми ----
+const NEW_RE = { car: { 0: /^Техпаспорт/, 1: /^(Суғурта|ОСАГО|Техкўрик)/, 3: /^(Шартнома|Тилхат)/, 6: OTHER_CAR, 7: /^Жавобгарлик/, 8: /^Ишончнома/, 9: /^Лицензия/ }, home: { 0: /^Кадастр/, 1: /^Шартнома/, 6: OTHER_HOME } };
+// Бўлимдаги энг янги файлнинг вақти: { 0: ts, 10: ts, … }. Архивга ташланган эски файл ўз санаси билан туради, янги ҳисобланмайди
+export function newestIn(D, t, T) {
+  const car = t.kind === "car", out = {}, put = (n, ts) => { if (+ts > (out[n] || 0)) out[n] = +ts; }, own = car ? ["v:" + t.id] : t.rooms.map((id) => "p:" + id);
+  const R = car ? live(D, "rentals").filter((r) => r.vehicle === t.id && r.from).sort((a, b) => String(b.from).localeCompare(String(a.from))) : [], r = R.find((r) => ropen(r, T) && r.from <= T) || R[0], who = car ? carDriver(D, t.id, T)?.d : "";
+  const more = car ? (r?.driver ? ["d:" + r.driver] : []) : live(D, "contracts").filter((c) => t.rooms.includes(c.property)).map((c) => "c:" + c.id);
+  for (const d of live(D, "documents")) {
+    if (!d.asset) continue;
+    const k = String(d.kind || ""), mine = own.includes(d.link);
+    for (const [n, re] of Object.entries(NEW_RE[t.kind])) if ((mine || (+n === (car ? 3 : 1) && more.includes(d.link))) && re.test(k)) put(n, d.ts);
+    if (who && d.link === "d:" + who) put(11, d.ts);
+  }
+  for (const f of rcpts(D, t.key, own)) put(car ? 10 : 7, f.at);
+  return out;
+}
+// seen: { бўлим: шу вақтгача бўлгани очиб кўрилган }, base: белги ишга тушган вақт (ундан олдингиси янги эмас)
+export const freshIn = (newest, seen, base) => Object.keys(newest).filter((n) => newest[n] > Math.max(base, +seen?.[n] || 0)).map(Number);
+// Очилаётган карточканинг тугмаларидан: қайси бўлимларда 🆕 бор
+export const freshOf = (markup) => (markup?.inline_keyboard || []).flat().filter((b) => String(b.text || "").startsWith(NEW)).map((b) => +String(b.callback_data).split(":")[2]).filter((n) => n >= 0);
 // Чеклар: ҳар бири ўз расми ва ҳолати билан мавзуга юборилади, энг янги 30 таси (қолгани иловада)
 const RCPT_MAX = 30;
 const rcptView = (head, files, none) => ({ files: files.slice(0, RCPT_MAX).map((f) => ({ ...f, cap: f.text + (f.note ? `\n📝 <b>${esc([...String(f.note)].slice(0, 400).join(""))}</b>` : "") })), more: [], play: [], text: files.length ? clip([`<b>${head}</b>`, ""], [`🧾 ${files.length} та чек`, files.length > RCPT_MAX ? `👇 Энг янги ${RCPT_MAX} таси пастда, қолгани иловада` : "👇 Ҳаммаси пастда, ҳар бири ўз ҳолати билан"]) : clip([`<b>${head}</b>`, ""], [none]) });
