@@ -19,10 +19,11 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   D.ops.x1={kind:'out',type:'Коммунал',property:'p1',util:'svet',amount:150000,date:today,receipt:'x1',method:'Банк картаси'};
   document.documentElement.classList.add('authed');ready=true;page='properties';q='';vsel='';dsel='';sel='';doc='';hoClose();render()});
  await p.waitForTimeout(300);
- const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app').cloneNode(true),w=a.querySelector('[data-rpr="holist"]');if(w)w.replaceWith(...w.childNodes);
+ const snap=()=>p.evaluate(()=>{// Шу саҳифадаги «Янги объект» формаси ҳам React бўлаги (formbox), RPR.off уни ҳам ўчиради; шунинг учун фақат уйлар рўйхати (.ho-l) солиштирилади
+  const a=document.querySelector('#app .ho-l').cloneNode(true),w=a.querySelector('[data-rpr="holist"]');if(w)w.replaceWith(...w.childNodes);
   // React атрибутлар тартибини ва style ёзилишини бошқача беради; кўринишга таъсири йўқ, шунинг учун тартибланиб, style CSSOM орқали солиштирилади
   for(const e of a.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
-  return{t:document.querySelector('#app').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .rm').length,houses:document.querySelectorAll('#app .ho').length,react:!!document.querySelector('#app [data-rpr="holist"]')}});
+  return{t:document.querySelector('#app .ho-l').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .rm').length,houses:document.querySelectorAll('#app .ho').length,react:!!document.querySelector('#app [data-rpr="holist"]')}});
  const cmp=async(label,set)=>{await p.evaluate(set||(()=>{}));await p.evaluate(()=>render());await p.waitForTimeout(80);const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});await p.waitForTimeout(80);
   let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
   ok(A.react&&!B.react,label+': React\'да чизилди, ўчирилганда эски плиткалар чиқади');
