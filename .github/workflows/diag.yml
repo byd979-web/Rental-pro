@@ -1,0 +1,17 @@
+name: diag-tez
+on: {push: {branches: [diag-tez]}}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-noble
+    timeout-minutes: 12
+    strategy: {fail-fast: false, matrix: {n: [0,1,2,3,4,5,6,7]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1 && (cd web && npm ci --silent || true)
+      - shell: bash
+        run: |
+          set +e
+          i=0; bad=0
+          while read -r c; do if [ $((i % 8)) = ${{ matrix.n }} ]; then timeout 420 $c > /tmp/o 2>&1 </dev/null; r=$?; echo "RC $r $c"; [ $r = 0 ] || { bad=1; grep -iE '^  C [0-9]|^  C [0-9]|FAIL|Error|✗|❌' /tmp/o | head -14; tail -5 /tmp/o; }; fi; i=$((i+1)); done < .github/shards.txt
+          exit $bad
