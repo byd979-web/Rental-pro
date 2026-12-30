@@ -1,4 +1,13 @@
 # LOCK
+holder: бўш (ChatGPT 30-иш қораламаси тайёр)
+branch: main
+task: PR #167 ҳайдовчи ҳужжатлари ва 3D белгилар; 171 браузер синови, TypeScript, 22 Vitest, permit/file tests ўтди; CI кутилмоқда. 31-иш архив файлига рухсатли кириш керак. #165 Claude ва #155 Dot қораламалари сақланади.
+updated: 2026-12-31 02:56 Тошкент (Dot)
+рухсат: main/деплой ва ҳақиқий маълумот алоҳида тасдиқ
+checkpoint: chatgpt/driver-document-slots-v366 47312d3dfd5fda0860b8d413b61726d960a5d58d; main 3a833882bd09c10acf5b33c4681d466c23d1a014; жонли ўзгармади.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Claude лимити тугади, эга 31.12 02:45 хабар берди)
 branch: chatgpt/driver-document-slots-v366
 task: Ҳайдовчи ҳужжатлари тури ва файл боғланиши, PDF манзил, 3D белгилар; аввал синов нусхаси. Claude PR #165 сақланади.
