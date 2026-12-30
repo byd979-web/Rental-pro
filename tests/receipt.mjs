@@ -16,8 +16,9 @@ function build(name, tail = '') {
 }
 const OWNER = '1000', DRV = '5000', OUID = 'u-owner';
 const iso = (n) => new Date(Date.now() + 5 * 36e5 - n * 864e5).toISOString().slice(0, 10), dm = (d) => d.split('-').reverse().join('.');
-const T = {}; let nid = 1, files = {}, ocr = {}, ocrCalls = 0, failReceiptRange = -1;
+const T = {}; let nid = 1, files = {}, ocr = {}, ocrCalls = 0, failReceiptRange = -1, failReceiptUpload = false, failReceiptInsert = false, uploadedReceiptFiles = new Set();
 function reset() {
+  failReceiptUpload = false; failReceiptInsert = false; uploadedReceiptFiles.clear();
   Object.assign(T, {
     rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }], rp_config: [{ key: 'webhook_secret', value: 'S' }],
     rp_tenant_chats: [{ user_id: OUID, phone9: '901112233', chat_id: +DRV }], rp_receipts: [],
@@ -33,7 +34,7 @@ function q(t) {
   const f = []; let mode = 'select', lim = 0, val, start = null, end = null;
   const rows = () => { const x = (T[t] ||= []).filter((r) => f.every((g) => g(r))); return start != null ? x.slice(start, end + 1) : lim ? x.slice(0, lim) : t === "rp_receipts" ? x.slice(0, 1000) : x; };
   const run = () => {
-    if (mode === 'insert') { if (t === 'rp_receipts' && T[t].some((r) => r.tg_unique && r.tg_unique === val.tg_unique)) return { data: null, error: { message: 'duplicate' } }; const r = { id: 'rc' + String(nid++).padStart(6, '0') + '-x', created_at: new Date().toISOString(), ...val }; (T[t] ||= []).push(r); return { data: [r], error: null }; }
+    if (mode === 'insert') { if (t === 'rp_receipts' && failReceiptInsert) return { data: null, error: { message: 'synthetic insert failure' } }; if (t === 'rp_receipts' && T[t].some((r) => r.tg_unique && r.tg_unique === val.tg_unique)) return { data: null, error: { message: 'duplicate' } }; const r = { id: 'rc' + String(nid++).padStart(6, '0') + '-x', created_at: new Date().toISOString(), ...val }; (T[t] ||= []).push(r); return { data: [r], error: null }; }
     if (t === 'rp_receipts' && start != null && start === failReceiptRange) return { data: null, error: { message: 'synthetic storage error' } };
     const d = rows();
     if (mode === 'update') d.forEach((r) => Object.assign(r, val));
@@ -50,7 +51,7 @@ function q(t) {
   };
   return b;
 }
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async () => ({ error: null }) }) }, auth: { admin: { getUserById: async () => ({ data: { user: { user_metadata: { tg_id: OWNER } } } }), listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) }, getUser: async () => ({ data: {} }) } }) };
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async (key) => { if (failReceiptUpload === 'throw') throw Error('synthetic network failure'); if (failReceiptUpload) return { error: { message: 'synthetic upload failure' } }; uploadedReceiptFiles.add(key); return { error: null }; } }) }, auth: { admin: { getUserById: async () => ({ data: { user: { user_metadata: { tg_id: OWNER } } } }), listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) }, getUser: async () => ({ data: {} }) } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 let sent = [];
 globalThis.fetch = async (url, o = {}) => {
@@ -266,5 +267,34 @@ const failedDecision = await press('rc:ok:' + pendingId);
 ok(last().status === 'pending' && !ops().length && failedDecision.some(x => x.m === 'answerCallbackQuery' && /қайта урининг/i.test(x.text || '')), 'receipt approval: failed history check leaves pending state and balance unchanged');
 failReceiptRange = -1;
 
+// Receipt attachment save must succeed before a receipt can await a decision.
+reset();
+failReceiptUpload = true;
+const failedFile = await send('file-failure', click({ no: '9999990004' }));
+ok(T.rp_receipts.length === 0 && ops().length === 0 && !btns(toOwn(failedFile)).some(x => x.startsWith('rc:')) && /қайта юборинг/i.test(toDrv(failedFile)), 'receipt attachment: storage failure leaves no pending receipt, prompt to retry');
+failReceiptUpload = false;
+const retriedFile = await send('file-failure', click({ no: '9999990004' }));
+ok(T.rp_receipts.length === 1 && last().status === 'pending' && uploadedReceiptFiles.has(OUID + '/receipts/' + last().id + '.jpg') && btns(toOwn(retriedFile)).some(x => x.startsWith('rc:ok')), 'receipt attachment: same file can be retried, one stored receipt');
+await send('file-failure', click({ no: '9999990004' }));
+ok(T.rp_receipts.length === 1 && ops().length === 0, 'receipt attachment: repeated delivery creates no duplicate');
+const ownerReceipt = async (fid, txt) => {
+  files[fid] = 'BYTES-' + fid; ocr['BYTES-' + fid] = { one: txt };
+  return post({ message: { message_id: mid++, from: { id: +OWNER, first_name: 'S' }, chat: { id: +OWNER, type: 'private' }, photo: [{ file_id: fid, file_unique_id: 'U' + fid, file_size: 1000 }] } });
+};
+reset(); failReceiptUpload = true;
+const ownerFailed = await ownerReceipt('owner-file-failure', click({no:'9999990005'}));
+ok(T.rp_receipts.length === 0 && ops().length === 0 && ownerFailed.some(x => x.m === 'sendMessage' && /қайта юборинг/i.test(x.text || '')) && !ownerFailed.some(x => btns(x).some(y => y.startsWith('rc:'))), 'owner attachment: failed upload cannot open payout approval');
+failReceiptUpload = false;
+await ownerReceipt('owner-file-failure', click({no:'9999990005'}));
+ok(T.rp_receipts.length === 1 && uploadedReceiptFiles.has(OUID + '/receipts/' + last().id + '.jpg'), 'owner attachment: same file retries successfully');
+reset(); failReceiptUpload = 'throw';
+const thrownFile = await send('file-throw', click({no:'9999990006'}));
+ok(!T.rp_receipts.length && !ops().length && /қайта юборинг/i.test(toDrv(thrownFile)), 'receipt attachment: network exception prompts retry');
+reset(); failReceiptInsert = true;
+const failedInsert = await send('file-insert', click({no:'9999990007'}));
+ok(!T.rp_receipts.length && !ops().length && /қайта юборинг/i.test(toDrv(failedInsert)), 'receipt attachment: insert failure prompts retry, no operation created');
+failReceiptInsert = false;
+await send('file-insert', click({no:'9999990007'}));
+ok(T.rp_receipts.length === 1 && uploadedReceiptFiles.has(OUID + '/receipts/' + last().id + '.jpg'), 'receipt attachment: failed insert can retry safely');
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
