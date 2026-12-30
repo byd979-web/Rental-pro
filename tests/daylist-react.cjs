@@ -18,12 +18,14 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   const R=(id,c,x)=>D.rentals[id]={vehicle:'c'+c,driver:'d'+c,tenant:nm[c],offDays:0,daily:300000,...x};
   R('r0',0,{from:day(-3)});R('r1',1,{from:day(-5)});R('r2',2,{from:day(-20)});R('r3',3,{from:day(-2),driver:'',tenant:'Ҳайдовчисиз Ижарачи'});R('r4',4,{from:day(-4),daily:250000});
   const P=(id,r,d,a)=>D.ops[id]={kind:'in',type:'Автомобиль ижараси',rental:r,vehicle:D.rentals[r].vehicle,date:day(d),amount:a,method:'Банк картаси'};
-  P('o1','r0',0,300000);P('o2','r1',-1,300000);P('o3','r2',0,100000);P('o4','r2',-1,300000);
+  P('o1','r0',0,300000);P('o5','r0',-3,900000);P('o2','r1',-1,300000);P('o3','r2',0,100000);P('o4','r2',-1,300000);
   ncReceipts=[{id:'h1',contract_id:'r:r4',status:'pending',amount:250000,provider:'Click',paid_date:today}];ncReceiptState='ok';
   Object.assign(VDISP,{'01A101AA':'car979.jpg','01A103AA':'car979.jpg'});
   document.documentElement.classList.add('authed');ready=true;BHD.k='none';BHD.o=0;page='hs_day';q='';vsel='';dsel='';sel='';doc='';render()});
  await p.waitForTimeout(300);
  const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app').cloneNode(true),w=a.querySelector('[data-rpr="daylist"]');if(w)w.replaceWith(...w.childNodes);
+  // React <img> атрибутлари тартибини бошқача ёзади (src охирида); кўринишга таъсири йўқ, шунинг учун атрибутлар алифбо тартибида солиштирилади
+  for(const e of a.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
   return{t:document.querySelector('#app').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .bh-r').length,react:!!document.querySelector('#app [data-rpr="daylist"]')}});
  const cmp=async(label,set)=>{await p.evaluate(set||(()=>{}));await p.evaluate(()=>render());await p.waitForTimeout(80);const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});await p.waitForTimeout(80);
   let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
