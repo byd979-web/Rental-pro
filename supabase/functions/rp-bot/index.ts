@@ -300,7 +300,7 @@ async function backupFiles(uid: string) {
   return { copied, failed, pending: missing.length - copied };
 }
 // Иловадан юклаб олинган ҳисобот файллари (exports/) фақат 10 дақиқалик ҳавола учун ёзилади.
-// 7 кундан эскиси ўчади, лекин фақат захирада худди шу ўлчамдаги нусхаси бор бўлса. Бошқа папкага тегилмайди.
+// 7 кундан эскиси ўчади, лекин фақат захирада байтма-байт бир хил ўқиладиган нусха бўлса. Бошқа папкага тегилмайди.
 const EXPORT_DAYS = 7;
 async function cleanExports(uid: string, now = Date.now()) {
   const prefix = uid + "/exports";
@@ -308,10 +308,23 @@ async function cleanExports(uid: string, now = Date.now()) {
   const old = (await storageFiles("rp-files", prefix, false)).filter(f => {
     const name = f.path.slice(prefix.length + 1), m = /^(\d{13})-[^/]+$/.exec(name);
     return !!m && +m[1] < now - EXPORT_DAYS * 864e5 && f.size > 0 && have.get(uid + "/files/exports/" + name) === f.size;
-  }).map(f => f.path);
+  });
+  // A matching path and size alone does not establish recoverability. Verify bounded candidates before removal.
+  const verified: string[] = [];
+  for (const f of old.slice(0, 40)) {
+    const check = async (bucket: string, path: string) => retryBackup(async () => {
+      const { data, error } = await admin.storage.from(bucket).download(path);
+      if (error || !data || data.size !== f.size) throw Error("backup read failed");
+      return new Uint8Array(await data.arrayBuffer());
+    });
+    const a = await check("rp-files", f.path);
+    const b = await check("rp-backups", uid + "/files/exports/" + f.path.slice(prefix.length + 1));
+    if (a.length !== b.length || a.some((x, i) => x !== b[i])) throw Error("backup content mismatch");
+    verified.push(f.path);
+  }
   let cleaned = 0;
-  for (let i = 0; i < old.length; i += 100) {
-    const part = old.slice(i, i + 100);
+  for (let i = 0; i < verified.length; i += 100) {
+    const part = verified.slice(i, i + 100);
     const { error } = await admin.storage.from("rp-files").remove(part);
     if (error) throw error;
     cleaned += part.length;
@@ -366,9 +379,9 @@ async function runBackup() {
         excel++;
       } catch { console.error("backup workbook failed"); }
       Object.assign(status, await backupFiles(uid));
-      try { status.cleaned = await cleanExports(uid); } catch { console.error("exports cleanup failed"); }
+      try { status.cleaned = await cleanExports(uid); } catch { status.failed++; console.error("exports cleanup failed"); }
       files += status.copied;
-      if (!status.pending && status.excel && status.docs) {
+      if (!status.pending && !status.failed && status.excel && status.docs) {
         for (const [folder, ext] of [[uid, ".json"], [uid + "/excel", ".xlsx"]]) {
           const old = (await storageFiles("rp-backups", folder, false)).map(f => f.path)
             .filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.slice(folder.length + 1, -ext.length)) && p.endsWith(ext)).sort().slice(0, -30);
