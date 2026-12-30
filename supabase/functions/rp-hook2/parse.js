@@ -115,7 +115,7 @@ export function parseDriverDoc(raw, hint = false) {
     if (nums[0]) out.license = nums[0];
     else { const f5 = fieldNo(lines, 5).join(" ").replace(/\s+/g, " ").match(/\b([A-Z]{2}) ?(\d{7})(?!\d)/); if (f5) out.license = f5[1] + " " + f5[2]; }
   }
-  else { if (mrzNo) out.mrzOk = true; const p = mrzNo ? mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2) : nums[0]; if (p) out.passport = p; }
+  else { if (mrzNo) out.mrzNo = mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2); const p = mrzNo ? mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2) : nums[0]; if (p) out.passport = p; }
   let sur = "", giv = "", pat = "";
   for (const l of mrzLines) { const m = l.match(/^(?:P<[A-Z]{3})?([A-Z]{2,})<<([A-Z<]+?)<*$/); if (m) { sur = m[1]; giv = m[2].replace(/</g, " ").trim(); break; } }
   if (kindLic) {

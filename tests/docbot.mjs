@@ -159,7 +159,7 @@ ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-0
   OCR = LIC.replace('0000002', '0000009'); await call(photo(OWNER));
   ok(D().license === 'AF 0000002' && ask().length === 1 && /Гувоҳнома рақами: …002 → <b>…009<\/b>/.test(ask()[0].text) && !/AF ?0000009/.test(ask()[0].text), 'гувоҳнома рақами бошқача: сўралди, рақамнинг фақат охирги 3 таси кўринди');
   await call(press(OWNER, yesBtn(ask()[0]))); ok(D().license === 'AF 0000009' && D().history.at(-1).before.license === 'AF 0000002', '«Ҳа»: янги рақам ёзилди, эскиси тарихда'); D().license = 'AF 0000002';
-  OCR = LIC.replace('05.03.1985', '06.03.1985').replace('30503850000022', '30603850000022'); D().licenseUntil = '2029-01-01'; await call(photo(OWNER));
+  OCR = LIC.replace('05.03.1985', '06.03.1985').replace('30503850000022', '30603850000022').replace('9. B', '9. B, C'); D().licenseUntil = '2029-01-01'; await call(photo(OWNER));
   ok(!ask().length && D().licenseUntil === '2029-01-01' && /бошқа одамники бўлиши мумкин/.test(say(sent)), 'туғилган санаси бошқа: алмаштириш таклиф қилинмади, огоҳлантирилди');
   OCR = LIC.replace('09.01.2030', '09.01.2025').replace('10.01.2020', '10.01.2015'); D().licenseUntil = '2030-01-09'; await call(photo(OWNER));
   ok(!ask().length && D().licenseUntil === '2030-01-09' && /муддати ўтган \(09\.01\.2025\)/.test(say(sent)), 'муддати ўтган эски ҳужжат: таклиф қилинмади, айтилди');

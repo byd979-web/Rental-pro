@@ -255,12 +255,12 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   if (p.kind === "lic") {
     set("license", p.license); if (askTill(data.licenseUntil)) want.licenseUntil = p.until;
     if (sure && p.license && data.license && norm(p.license) !== norm(data.license)) want.license = p.license;
-    if (p.cat) want.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
+    if (p.cat && (!alien || !data.cat)) want.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
     set("home", p.home);
     if (p.licIssuer && !String(data.note || "").includes(p.licIssuer)) data.note = [data.note, `Гувоҳномани берган: ${p.licIssuer}`].filter(Boolean).join(". ");
   } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); 
     if (askTill(data.passportUntil)) want.passportUntil = p.until;
-    if (sure && p.mrzOk && data.passport && norm(p.passport) !== norm(data.passport)) want.passport = p.passport; // фақат назорат рақами тўғри чиққан рақам
+    if (sure && p.mrzNo && data.passport && norm(p.mrzNo) !== norm(data.passport)) want.passport = p.mrzNo; // фақат назорат рақами тўғри чиққан рақам
     if (p.issued && (want.passport || (want.passportUntil && old.passportUntil))) want.issued = p.issued; }
   const { fill, ask } = chgSplit(data, want);
   Object.assign(data, fill);
