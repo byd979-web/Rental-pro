@@ -1,4 +1,13 @@
 # LOCK
+holder: бўш (ChatGPT 30-иш #167 қайта синовда)
+branch: main
+task: #167 иккита дизайн сабаби тузатилди: 6 плитка ва календар матни. Маҳаллий design.js 533/533, 390/1280px. Янги GitHub CI 52851341689 ва 52851341730 давом этмоқда. Эга 02:59 архивдан PDF кўчиришни бекор қилди; 31-иш бекор.
+updated: 2026-12-31 03:18 Тошкент (Dot)
+рухсат: main/деплой алоҳида тасдиқ
+checkpoint: chatgpt/driver-document-slots-v366 62e8784cbe77de1c4cb98abf3bbb6006a75a7cc4; main v366 3a83388. Жонли ўзгармади.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/driver-document-slots-v366
 task: PR #167 умумий дизайн синовидаги 4 текширувни тузатиш; жонлига тегилмайди.
