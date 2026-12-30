@@ -1,0 +1,17 @@
+name: diag
+on: {push: {branches: ['diag-fix']}}
+permissions: {contents: write}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        c: [n1, n2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$PWD" && git fetch -q --depth=1 origin main && git update-ref refs/remotes/origin/main FETCH_HEAD && npm i --no-save playwright@1.49.1
+      - run: |
+          for i in 1 2 3; do node tests/paycf.cjs > o.txt 2>&1 && echo "R|ok" || { echo "R|FAIL"; tail -12 o.txt; }; node tests/audit-fixes.cjs && echo "R|af ok"; done
