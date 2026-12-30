@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/dot-p0-receipt-history
+task: P0 — чек тарихини тўлиқ текшириш ва синтетик синов; молиявий формула, ҳақиқий маълумот ва жонлига тегилмайди.
+updated: 2026-12-30 13:40 Тошкент (Dot)
+checkpoint: main fcadae6 v353; #124/#125 PR #134 ичида
+
+## Олдинги қулф
+# LOCK
 holder: бўш (жонли v353, кейинги v354)
 branch: main
 task: v353 жонлида (PR #136, dada06e, 16–19-иш; rp-hook v51). Ҳар чиқаришда версиядан кейин ./build-legacy.sh. Кейинги рақам v354.
