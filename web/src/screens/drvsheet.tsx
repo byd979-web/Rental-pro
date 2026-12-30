@@ -6,7 +6,7 @@ import { Permits } from './permits';
 
 type Day = { t: string; a: string };
 type Rent = { id: string; car: string; per: string; sum: string; cls: string; tot: string; days: Day[] };
-type Debt = { pct: number; pay: string; rents: Rent[]; more: string; bal: unknown; pays: Day[] };
+type Debt = { pct: number; pay: string; rents: Rent[]; fine: { n: string; a: string; go: string } | null; more: string; bal: unknown; pays: Day[] };
 export type DrvSheetD = {
   k: 'b' | 's' | 'p';
   t: string;
@@ -34,7 +34,7 @@ function DebtBox({ d }: { d: Debt }) {
           💵 Пул олиш
         </button>
       ) : null}
-      {d.rents.length ? <h3>Нимадан йиғилган</h3> : null}
+      {d.rents.length || d.fine ? <h3>Нимадан йиғилган</h3> : null}
       {d.rents.map((r) => (
         <div className="fs-r ds-r" key={r.id}>
           <div className="ds-1">
@@ -48,6 +48,15 @@ function DebtBox({ d }: { d: Debt }) {
           ))}
         </div>
       ))}
+      {d.fine ? (
+        <button type="button" className="fs-r ds-r ds-f" {...(d.fine.go ? { 'data-fsh': d.fine.go } : { 'data-p': 'fines' })}>
+          <span className="ds-1">
+            <b>{'🚓 ' + d.fine.n}</b>
+            <strong className="r">{d.fine.a}</strong>
+          </span>
+          <small>Бугунги чегирма билан · кўриш ›</small>
+        </button>
+      ) : null}
       {d.more ? <small className="ds-m">{d.more}</small> : null}
       {d.rents.length ? (
         <div className="ds-pc">
