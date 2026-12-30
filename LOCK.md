@@ -1,7 +1,7 @@
 # LOCK
-holder: Claude (Вазифалар рўйхати: v353, 16–19-иш, эга 30.12 13:18 «Davom etaver»)
-branch: claude/v353
-task: v353 ва rp-hook ни чиқариш. Кейин белги бўшатилади.
+holder: бўш (жонли v353, кейинги v354)
+branch: main
+task: v353 жонлида (PR #136, dada06e, 16–19-иш; rp-hook v51). Ҳар чиқаришда версиядан кейин ./build-legacy.sh. Кейинги рақам v354.
 updated: 2026-12-30 12:25 Тошкент (Claude, Master update)
 рухсат: main/деплой, молиявий қарор, маълумот ўчириш ва ваколат учун алоҳида эга тасдиғи
 checkpoint: main 1eaa58a — v352 ЖОНЛИДА (орқага: revert 1eaa58a). v351 ee7fb4b.
