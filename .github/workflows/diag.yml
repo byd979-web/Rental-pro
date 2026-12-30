@@ -1,0 +1,13 @@
+name: diag
+on: {push: {branches: ['diag-yana']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy
+    timeout-minutes: 12
+    strategy: {fail-fast: false, matrix: {f: [more-menu.cjs, car-card.cjs, gpswatch.js, home.cjs, motion.cjs, cleanup.cjs, zalog.js, apt-page.cjs, cash-ui.cjs, photo-cancel.cjs, month.cjs, design.js, mobile.cjs, faces.js, smooth.cjs, return-place.cjs]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1
+      - run: node tests/${{ matrix.f }}
