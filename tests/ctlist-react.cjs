@@ -36,7 +36,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  ok(A.n===3&&/Қарз \$/.test(A.t)&&/Қарз йўқ/.test(A.t)&&/Тўланди/.test(A.t),'3 шартнома: қарзли («✅ Тўланди» билан) ва қарзсиз');
  await cmp('қидирув',()=>{q='иккинчи'});
  await cmp('ҳеч нарса топилмади',()=>{q='йўқ-бундай'});
- await p.evaluate(()=>{q=''});
+ await p.evaluate(()=>{q='';render()});await p.waitForTimeout(100);
  const r1=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="ctlist"] [data-void="k3"]');x.click();await new Promise(r=>setTimeout(r,300));const y=document.querySelector('#app [data-rpr="ctlist"] [data-void="k3"]');return{arm:armed,txt:y&&y.textContent,still:!!D.contracts.k3&&!D.contracts.k3.void}});
  ok(r1.arm==='k3'&&r1.txt==='Тасдиқлайсизми?'&&r1.still,'«🗑» биринчи босишда фақат «Тасдиқлайсизми?» деб сўрайди, ҳеч нарса ўчмайди '+JSON.stringify(r1));
  await cmp('«Тасдиқлайсизми?» ҳолати');
