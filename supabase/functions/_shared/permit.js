@@ -77,7 +77,19 @@ export async function applyPermit(admin, tg, o) {
   else if (p.act === "unclear") await say(`⚠️ <b>${esc(o.car)}</b> · ${esc(o.kind)}: ичида бир нечта ҳайдовчининг исми бор (${p.names.map(dn).join(", ")}). Кимники эканини аниқлай олмадим, карточкага ёзилмади.`);
   else if (p.act === "expired") await say(`${pre}⚠️ ${head}: сиз эски ${kl} ташладингиз. Муддати ${dmy(o.till)} да тугаган. Карточкага ёзилмади.`);
   else if (p.act === "older") await say(`${pre}⚠️ ${head}: сиз эски ${kl} ташладингиз. Бу ҳужжат ${dmy(o.till)} гача, карточкада янгиси турибди: ${dmy(p.old)} гача. Карточка ўзгармади.`);
-  else if (p.act === "same") await say(`${pre}✅ ${head}: карточкада ҳам шу сана турибди, ${dmy(o.till)} гача (${dn(p.driver)}).`);
+  else if (p.act === "same") {
+    // Муддат ўзгармайди. Аниқ мос келган PDF учун аввал бўш бўлган файл боғланишини тўлдирамиз.
+    if (o.doc && p.row && !p.row.doc && named(o.text, D.drivers[p.driver]?.name)) {
+      const { data: dr, error: de } = await admin.from("rp_docs").select("id,data").eq("user_id",o.uid).eq("coll","documents").eq("id",o.doc).maybeSingle();
+      const f = dr?.data;
+      if (!de && f && !f.void && f.kind === o.kind && f.link === "v:" + p.vehicle && f.until === o.till && /^[\w-]+$/.test(f.asset || "")) {
+        const { id, ...next } = p.row;
+        const { error } = await admin.from("rp_docs").upsert({user_id:o.uid,coll:"permits",id,data:{...next,doc:o.doc}});
+        if (error) { await say(`${pre}⚠️ ${head}: файлни карточкага боғлаб бўлмади.`); throw error; }
+      }
+    }
+    await say(`${pre}✅ ${head}: карточкада ҳам шу сана турибди, ${dmy(o.till)} гача (${dn(p.driver)}).`);
+  }
   else if (p.act === "new" || p.act === "fill" || p.act === "later") {
     const at = new Date().toISOString(), src = { by: "Бот (" + by + ")", set: T, src: "bot", ...(o.doc ? { doc: o.doc } : {}) };
     const id = p.row ? p.row.id : `pm_${p.pk}_${p.vehicle}_${Date.now().toString(36)}`;

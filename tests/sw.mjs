@@ -68,5 +68,12 @@ let fail = 0; const t = (c, m) => { console.log((c ? '✓ ' : '✗ FAIL ') + m);
 { // 8. ўрнатиш: сайтдан янгиси (cache: reload), эски кэш ўчади
   const s = make(); let w; s.L.install({ waitUntil: (p) => (w = p) }); await w;
   t(s.store.get('index.html') === 'NEW:index.html', 'янги версия ўрнатилганда нусхалар янгиланади');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const scripts = [...html.matchAll(/<script src="([^"]+\?v\d+)"[^>]*><\/script>/g)].map(m => m[1]);
+  t(scripts.length >= 8 && scripts.every(k => s.store.has(k)), 'релиздаги барча версияланган скриптлар биринчи ўрнатишда кэшланади');
+  s.net.mode = 'down';
+  const offline = await Promise.all(scripts.map(k => s.go(k)));
+  t(offline.every(x => x.ok), 'релиз скриптлари аввалги кэшга боғлиқ эмас, интернетсиз очилади');
+
 }
 console.log(fail ? 'sw: ' + fail + ' та хато' : 'sw: ҳамма текширув ўтди'); process.exit(fail ? 1 : 0);
