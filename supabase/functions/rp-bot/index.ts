@@ -144,6 +144,29 @@ function brief(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
   return { rows, dueToday, dueTomorrow, dueIn2, debtors, expiries: [...expiries, ...endings, ...tasks].sort((a, b) => a.date.localeCompare(b.date)) };
 }
 
+// 30.12 (эга, 12-ўринлик рўйхат, 24-иш): «Қарздорлар» ва «Бугунги ҳисобот» машина ижарасини ҳам кўрсатади. Ҳисоб иловадаги «Қарздорлик» саҳифаси билан бир хил (rDue + rdebt).
+function carDebtors(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
+  const paid = new Map<string, number>();
+  for (const o of u.ops) if (o.rental && rentPayment(o)) paid.set(String(o.rental), (paid.get(String(o.rental)) || 0) + (+o.amount || 0));
+  const car = (id: string) => { const v = u.vehicles.find((x) => x.id === id); return `${v?.name || ""} ${v?.plate || ""}`.trim() || "Машина"; };
+  return u.rentals.filter((r) => r.from <= today && (r.daily || (r.to || r.end || "9") < today))
+    .map((r) => ({ name: String(r.tenant || u.drivers.find((d) => d.id === r.driver)?.name || "—"), car: car(r.vehicle), over: !!(r.end || (!r.daily && r.to < today)), debt: rtotal(r, today) - (paid.get(String(r.id)) || 0) }))
+    .filter((x) => x.debt > 0).sort((x, y) => y.debt - x.debt);
+}
+function carDebtLines(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
+  const d = carDebtors(u, today);
+  if (!d.length) return [];
+  return [`🚗 <b>Автоижара қарздорлари (${d.length}), жами ${money(d.reduce((a, x) => a + x.debt, 0))} сўм:</b>`, ...d.map((x) => `• ${esc(x.name)} · ${esc(x.car)} · <b>${money(x.debt)} сўм</b>${x.over ? " · ижараси тугаган" : ""}`)];
+}
+function carTodayLines(u: Awaited<ReturnType<typeof loadUser>>, today: string) {
+  const by = new Map<string, number>();
+  for (const o of u.ops) if (o.date === today && o.rental && rentPayment(o)) { const r = u.rentals.find((x) => x.id === o.rental); if (r) by.set(String(r.vehicle), (by.get(String(r.vehicle)) || 0) + (+o.amount || 0)); }
+  if (!by.size) return [];
+  return [`🚗 <b>Бугун тўлаган машиналар: ${by.size} та, ${money([...by.values()].reduce((a, x) => a + x, 0))} сўм</b>`];
+}
+// Узун хабар қатор ўртасидан (HTML белгиси ичидан) кесилмасин
+const fitLines = (t: string, max = 3900) => { if (t.length <= max) return t; const c = t.slice(0, max - 40); return c.slice(0, c.lastIndexOf("\n")) + "\n… қолгани иловада"; };
+
 function briefText(b: Brief, today: string, extra: string[] = []) {
   const L: string[] = [`📋 <b>Бугунги ҳисобот · ${niceDate(today)}</b>`];
   if (b.dueToday.length) {
@@ -160,7 +183,7 @@ function briefText(b: Brief, today: string, extra: string[] = []) {
   }
   if (b.debtors.length) {
     const total = b.debtors.reduce((s, r) => s + cents(r.s.debt), 0) / 100;
-    L.push("", `⚠️ <b>Қарздорлар (${b.debtors.length}), жами ${usdT(total)}:</b>`);
+    L.push("", `🏠 <b>Квартира қарздорлари (${b.debtors.length}), жами ${usdT(total)}:</b>`);
     for (const r of b.debtors.slice(0, 15)) L.push(`• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`);
   }
   if (b.expiries.length) {
@@ -169,7 +192,7 @@ function briefText(b: Brief, today: string, extra: string[] = []) {
   }
   if (extra.length) L.push("", ...extra);
   if (L.length === 1) L.push("", "✅ Бугун тўлов куни ва қарздор йўқ. Ҳамма тинч.");
-  return L.join("\n").slice(0, 3900);
+  return fitLines(L.join("\n"));
 }
 function briefKeyboard(b: Brief) {
   const kb: unknown[][] = [];
@@ -808,7 +831,13 @@ function driverDebt(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
 // шу чек олдин келганми? Эски чеклар ҳам янги усулда қайта ўқилади (ocr матни сақланган)
 // deno-lint-ignore no-explicit-any
 async function findSame(uid: string, P: Key, skip = ""): Promise<{ hit: Record<string, any>; sure: boolean } | null> {
-  const { data } = await admin.from("rp_receipts").select("*").eq("user_id", uid).in("status", ["pending", "error", "approved", "rejected"]);
+  const data: Record<string, any>[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const page = await admin.from("rp_receipts").select("*").eq("user_id", uid).in("status", ["pending", "error", "approved", "rejected"]).order("id").range(offset, offset + 499);
+    if (page.error || !Array.isArray(page.data)) throw Error("receipt history unavailable");
+    data.push(...page.data);
+    if (page.data.length < 500) break;
+  }
   // deno-lint-ignore no-explicit-any
   let maybe: Record<string, any> | null = null;
   const rank = { approved: 0, pending: 1, error: 1, rejected: 2 } as Record<string, number>;
@@ -920,7 +949,8 @@ async function handleReceipt(m: any) {
     return say(NOT_SAY[why]);
   }
   // 2) эски чек қайта юборилган (янги скриншот бўлса ҳам): ёзилмайди, иккала томонга хабар
-  const same = await findSame(uid, P);
+  let same: Awaited<ReturnType<typeof findSame>>;
+  try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status !== "rejected") {
     if (!(await save("rejected", { auto: "dup", of: same.hit.id, lines: [RESEND] }))) return;
     await resendAlert(same.hit, fid, mime, who);
@@ -1020,7 +1050,10 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   const owed = act === "fine" && tg0 ? debtOf(u0, tg0).owed : [];
   if (act === "fine" && !owed.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Жарима қарзи қолмаган. «Қабул қилинди»ни босинг.", show_alert: true });
   if ((act === "ok" || act === "fine") && tg0) {
-    const twin = await findSame(uid, { amount: Number(r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id);
+    let twin: Awaited<ReturnType<typeof findSame>>;
+    try { twin = await findSame(uid, { amount: Number(r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id); } catch {
+      return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Кейин қайта урининг.", show_alert: true });
+    }
     if ((twin?.sure && twin.hit.status === "approved") || opAlready(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date) || fineNear(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date)) {
       await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: addKb(r.id) });
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шу суммадаги тўлов иловада аввал ёзилган. Икки марта ёзилмаслиги учун танланг.", show_alert: true });
@@ -1790,7 +1823,8 @@ async function handleOwnerReceipt(m: any) {
   let amount = P.amount;
   if (amount == null) { const cm = note.replace(/\s/g, "").match(/\d{4,}/); if (cm) amount = +cm[0]; }
   const fp = P.amount && P.date ? [P.amount, P.date, P.time || "", P.card || ""].join("|") : null;
-  const same = await findSame(uid, P);
+  let same: Awaited<ReturnType<typeof findSame>>;
+  try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status !== "rejected") return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
   if (amount == null) return say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
   const HL = homesOf(u.properties), NH = noteHomes(note, HL as unknown as { id: string; name: string }[]), saidKind = kindIn(note) || (NH.length && utilOf(note) ? "kom" : ""), kind0 = payKind(ocr.text, R, note), kind = saidKind ? saidKind : A.hits.length || (A.read && kind0 === "bsh") ? "kom" : kind0;
@@ -2152,12 +2186,14 @@ async function onMessage(m: any) {
   const uid = await userIdByTg(from);
   if (text === "/bugun" || text === "/qarz") {
     if (!uid) return tg("sendMessage", { chat_id: chat, text: "Аввал иловани очинг.", reply_markup: openKb });
-    const b = brief(await loadUser(uid), tashkentToday());
+    const u = await loadUser(uid), today = tashkentToday(), b = brief(u, today), cars = carDebtLines(u, today);
     if (text === "/qarz") {
-      const t = b.debtors.length ? ["⚠️ <b>Қарздорлар:</b>", ...b.debtors.map((r) => `• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`)].join("\n") : "✅ Қарздор йўқ.";
-      return tg("sendMessage", { chat_id: chat, text: t.slice(0, 3900), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
+      const homes = b.debtors.length ? ["🏠 <b>Квартира қарздорлари:</b>", ...b.debtors.map((r) => `• ${esc(r.c.tenant)} · ${esc(r.place)} · <b>${usdT(r.s.debt)}</b> · ${r.s.days} кун`)] : [];
+      const t = cars.length || homes.length ? [...cars, ...(cars.length && homes.length ? [""] : []), ...homes].join("\n") : "✅ Қарздор йўқ.";
+      return tg("sendMessage", { chat_id: chat, text: fitLines(t), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
     }
-    return tg("sendMessage", { chat_id: chat, text: briefText(b, tashkentToday()), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
+    const now = carTodayLines(u, today);
+    return tg("sendMessage", { chat_id: chat, text: briefText(b, today, [...now, ...(now.length && cars.length ? [""] : []), ...cars]), parse_mode: "HTML", reply_markup: briefKeyboard(b) });
   }
   if (text === "/tarix") {
     if (!uid) return tg("sendMessage", { chat_id: chat, text: "Аввал иловани очинг.", reply_markup: openKb });
