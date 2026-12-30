@@ -1,6 +1,6 @@
 // Бот калити журналга тушмаслигини текширади (supabase/functions/_shared/safe.ts).
 import { execFileSync } from 'child_process';
-execFileSync(process.env.ESB||'web/node_modules/.bin/esbuild',['supabase/functions/_shared/safe.ts','--format=esm','--outfile=/tmp/rp-safe.mjs','--log-level=error']);
+execFileSync(process.env.ESB||'web/node_modules/.bin/esbuild',['supabase/functions/_shared/safe.ts','--bundle','--format=esm','--outfile=/tmp/rp-safe.mjs','--log-level=error']);
 const out=[];let handler;
 globalThis.Deno={serve:(...a)=>{handler=a.find(x=>typeof x==='function')||a[0]?.handler;return{}}};
 const realErr=console.error,realLog=console.log;console.error=(...a)=>out.push(a.join(' '));console.log=(...a)=>out.push(a.join(' '));
