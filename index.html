@@ -513,6 +513,11 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 .zoomov{position:fixed;inset:0;z-index:9999;background:#000e;display:flex;align-items:center;justify-content:center;padding:12px}.zoomov img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}.zoomov .zx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:22px;line-height:44px;padding:0;min-height:0}img:not(.zoomov img){-webkit-touch-callout:none;-webkit-user-drag:none}
 
 .cv-dname{color:#fff;font-weight:700;text-align:center;font-size:13px}
+/* аудит Г (эга 30.12): исмларнинг кўриниши ўша-ўша, босиладиган жойи каттароқ */
+.row .lnk-d,.row .lnk-v,.cv-hero .cv-dname{position:relative}
+.row .lnk-d::after,.row .lnk-v::after,.cv-hero .cv-dname::after{content:"";position:absolute;inset:-11px 0}
+.row div:has(.lnk-v) .lnk-d::after{inset:-12px 0 -1px}
+.row .lnk-v::after{inset:-2px 0 -14px}
 
 /* v176: нархи ва расмийлаштириш тугмаси */
 .cv-cost{margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);overflow:hidden}
@@ -5338,7 +5343,7 @@ document.addEventListener('click',async e=>{
  }
  if(!classic){
   if(b.dataset.ownerDay){ownerFilter=b.dataset.ownerDay;ledger=false;page='money';sel=doc=dsel=vsel=asel=fix=q='';edit=actNew=null;render();scrollTo(0,0);return}
-  if(b.dataset.ledger){payReset();ledger=true;render();scrollTo(0,0);return}
+  if(b.dataset.ledger){payReset();ledger=true;page='money';render();scrollTo(0,0);return}
   if(b.dataset.ownerSort){ownerSort=b.dataset.ownerSort;OPEN.rank=true;render();return}
   if(b.dataset.vehicleTool){
    const k=b.dataset.vehicleTool;
@@ -5664,7 +5669,7 @@ if(k==='rentals'&&'daily2' in v){const x=+v.daily2;v.daily2=x>0?x:'';if(v.daily2
   Object.assign(v,{...D.settings.bot,...v})
  }
  if(k==='history'){v.cost=+v.cost||0;v.mileage=+v.mileage||0;v.ts=Date.now();if(!D.vehicles[v.vehicle])return say('Автомобиль топилмади.')}
- if(k==='history'&&v.cost>0){const sg='h|'+v.vehicle+'|'+v.type+'|'+v.cost+'|'+v.note;if(ops().some(o=>recentDup(o)&&o.vehicle===v.vehicle&&o.amount===v.cost&&o.type===v.type&&(o.note||'')===(v.note||''))){return say('Бундай харажат яқинда киритилган, такрор ёзилмайди. Бошқа бўлса, изоҳни ўзгартиринг.')}}
+ if(k==='history'&&v.cost>0){const sg='h|'+v.vehicle+'|'+v.type+'|'+v.cost+'|'+v.note;if(ops().some(o=>o.id!=='h'+id&&recentDup(o)&&o.vehicle===v.vehicle&&o.amount===v.cost&&o.type===v.type&&(o.note||'')===(v.note||''))){return say('Бундай харажат яқинда киритилган, такрор ёзилмайди. Бошқа бўлса, изоҳни ўзгартиринг.')}}
  const fresh=!old&&k!=='fix'&&t==='ops'&&v.kind==='in'&&(v.rental||v.contract);
  if(fresh){id=payId(v);v.by=myName()}
  if(window._subBusy)return;window._subBusy=true;btn.disabled=true;
@@ -5740,7 +5745,7 @@ render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
 <script src="report.js?v350"></script>
 <script src="notif.js?v350"></script>
-<script src="camera.js?v2"></script>
+<script src="camera.js?v3"></script>
 <script src="nav.js?v350"></script>
 <script src="r/rp-react.js?v350"></script>
 <script src="cardbar.js?v350"></script>
