@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v361, кейинги v362)
-branch: main
-task: v361 «Харажатлар ва графиклар» React (PR #156, main 8bf4241) жонлида, main CI + Pages ўтди. PR #159 («Тафсилотлар», v362) синов нусхасида, эганинг «Чиқар»ини кутади.
-updated: 2026-12-30 23:35 Тошкент (Claude, Master update)
+holder: Claude (Жорий вазифалар рўйхати, v362 чиқариляпти, эга 30.12 23:06 «Ха»)
+branch: claude/v362
+task: v362 хато журнали (27-иш, PR #160): илова, сўнг rp-errdigest, cron, rp-hook, rp-hook2, rp-bot, rp-group.
+updated: 2026-12-30 23:35 Тошкент (Claude, Жорий вазифалар рўйхати)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
