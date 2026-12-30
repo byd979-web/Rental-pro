@@ -1,7 +1,7 @@
 # LOCK
-holder: бўш (жонли v352, кейинги v353)
-branch: main
-task: v352 жонлида (PR #133, main 1eaa58a, «Инвестор панели» React). Навбат рўйхат ишларига қайтади, кейинги рақам v353.
+holder: Claude (Вазифалар рўйхати: v353, 16–19-иш, эга 30.12 13:18 «Davom etaver»)
+branch: claude/v353
+task: v353 ва rp-hook ни чиқариш. Кейин белги бўшатилади.
 updated: 2026-12-30 12:25 Тошкент (Claude, Master update)
 рухсат: main/деплой, молиявий қарор, маълумот ўчириш ва ваколат учун алоҳида эга тасдиғи
 checkpoint: main 1eaa58a — v352 ЖОНЛИДА (орқага: revert 1eaa58a). v351 ee7fb4b.
