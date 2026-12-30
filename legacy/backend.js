@@ -5,11 +5,11 @@
   const cache = {}, subs = {}, BL = {}, BP = {};
   let rt = 0;
   const $ = (s) => document.querySelector(s);
-  const say = (t, bad) => {
+  const say = (t, bad2) => {
     const m = $("#lmsg");
     if (m) {
       m.textContent = t;
-      m.className = bad ? "bad" : "";
+      m.className = bad2 ? "bad" : "";
     }
   };
   async function finish(session) {
@@ -246,12 +246,16 @@
   addEventListener("visibilitychange", () => {
     if (!document.hidden) reloadAll();
   });
+  const bad = (e, c) => {
+    if (c !== "errlog") console.error(e);
+    return e;
+  };
   const db = { async setMany(batch) {
     if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
     const updated_at = (/* @__PURE__ */ new Date()).toISOString();
     const rows = batch.map(([coll, id, data]) => ({ user_id: uid, coll, id, data, updated_at }));
     const { error } = await sb.from("rp_docs").upsert(rows, { onConflict: "user_id,coll,id" });
-    if (error) throw error;
+    if (error) throw bad(error);
     for (const { coll, id, data } of rows) {
       if (loading.has(coll)) loading.get(coll).delta[id] = data;
       (cache[coll] = cache[coll] || {})[id] = JSON.parse(JSON.stringify(data));
@@ -264,7 +268,7 @@
         set: async (v) => {
           if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
           const { error } = await sb.from("rp_docs").upsert({ user_id: uid, coll: c, id, data: v, updated_at: (/* @__PURE__ */ new Date()).toISOString() }, { onConflict: "user_id,coll,id" });
-          if (error) throw error;
+          if (error) throw bad(error, c);
           if (loading.has(c)) loading.get(c).delta[id] = v;
           (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
           emit(c);
@@ -279,7 +283,7 @@
               });
               throw Object.assign(new Error("exists"), { exists: true });
             }
-            throw error;
+            throw bad(error, c);
           }
           if (loading.has(c)) loading.get(c).delta[id] = v;
           (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
