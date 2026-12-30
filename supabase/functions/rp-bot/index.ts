@@ -808,7 +808,13 @@ function driverDebt(u: Awaited<ReturnType<typeof loadUser>>, today: string, phon
 // шу чек олдин келганми? Эски чеклар ҳам янги усулда қайта ўқилади (ocr матни сақланган)
 // deno-lint-ignore no-explicit-any
 async function findSame(uid: string, P: Key, skip = ""): Promise<{ hit: Record<string, any>; sure: boolean } | null> {
-  const { data } = await admin.from("rp_receipts").select("*").eq("user_id", uid).in("status", ["pending", "error", "approved", "rejected"]);
+  const data: Record<string, any>[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const page = await admin.from("rp_receipts").select("*").eq("user_id", uid).in("status", ["pending", "error", "approved", "rejected"]).order("id").range(offset, offset + 499);
+    if (page.error || !Array.isArray(page.data)) throw Error("receipt history unavailable");
+    data.push(...page.data);
+    if (page.data.length < 500) break;
+  }
   // deno-lint-ignore no-explicit-any
   let maybe: Record<string, any> | null = null;
   const rank = { approved: 0, pending: 1, error: 1, rejected: 2 } as Record<string, number>;
@@ -920,7 +926,8 @@ async function handleReceipt(m: any) {
     return say(NOT_SAY[why]);
   }
   // 2) эски чек қайта юборилган (янги скриншот бўлса ҳам): ёзилмайди, иккала томонга хабар
-  const same = await findSame(uid, P);
+  let same: Awaited<ReturnType<typeof findSame>>;
+  try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status !== "rejected") {
     if (!(await save("rejected", { auto: "dup", of: same.hit.id, lines: [RESEND] }))) return;
     await resendAlert(same.hit, fid, mime, who);
@@ -1020,7 +1027,10 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   const owed = act === "fine" && tg0 ? debtOf(u0, tg0).owed : [];
   if (act === "fine" && !owed.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Жарима қарзи қолмаган. «Қабул қилинди»ни босинг.", show_alert: true });
   if ((act === "ok" || act === "fine") && tg0) {
-    const twin = await findSame(uid, { amount: Number(r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id);
+    let twin: Awaited<ReturnType<typeof findSame>>;
+    try { twin = await findSame(uid, { amount: Number(r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id); } catch {
+      return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Кейин қайта урининг.", show_alert: true });
+    }
     if ((twin?.sure && twin.hit.status === "approved") || opAlready(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date) || fineNear(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date)) {
       await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: addKb(r.id) });
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шу суммадаги тўлов иловада аввал ёзилган. Икки марта ёзилмаслиги учун танланг.", show_alert: true });
@@ -1790,7 +1800,8 @@ async function handleOwnerReceipt(m: any) {
   let amount = P.amount;
   if (amount == null) { const cm = note.replace(/\s/g, "").match(/\d{4,}/); if (cm) amount = +cm[0]; }
   const fp = P.amount && P.date ? [P.amount, P.date, P.time || "", P.card || ""].join("|") : null;
-  const same = await findSame(uid, P);
+  let same: Awaited<ReturnType<typeof findSame>>;
+  try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status !== "rejected") return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
   if (amount == null) return say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
   const HL = homesOf(u.properties), NH = noteHomes(note, HL as unknown as { id: string; name: string }[]), saidKind = kindIn(note) || (NH.length && utilOf(note) ? "kom" : ""), kind0 = payKind(ocr.text, R, note), kind = saidKind ? saidKind : A.hits.length || (A.read && kind0 === "bsh") ? "kom" : kind0;
