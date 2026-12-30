@@ -24,7 +24,11 @@ const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'';const ok=(c,
   return{m:payCovMap(ops()),same:JSON.stringify(D)===was,debt,debt2:[rdebt({...D.rentals.r1,id:'r1'}),rdebt({...D.rentals.r2,id:'r2'})]}});
  const m=Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,v.replace(/\s/g,' ')]));
  ok(m.a1==='10.12.2026 (1 кун)',T+'шу куни тўлади: '+m.a1);
- ok(m.a2==='11.12.2026 – 14.12.2026 (3 кун)',T+'дам куни саналмайди: '+m.a2);
+ ok(m.a2==='11.12.2026 – 14.12.2026 (3 кун; 13.12 дам куни, ҳисобга кирмайди)',T+'орадаги дам куни саналмайди ва ёзиб қўйилади: '+m.a2);
+ // Оралиқдаги саналар = ёпилган кунлар + ҳисобга кирмаган кунлар: чегара бир кунга ҳам силжимайди
+ const g=await p.evaluate(()=>{const r={...D.rentals.r1,id:'r1'},x=rentDays(r),days=Object.entries(x.al).filter(([d,A])=>A.some(a=>a[0]==='2026-12-14')).map(e=>e[0]);return{days,off:x.st['2026-12-13'],gap:payGap({'2026-12-02':'pause','2026-12-03':'pause rep','2026-12-04':'off bon','2026-12-05':'off','2026-12-06':'off','2026-12-07':'off','2026-12-08':'off'},'2026-12-01','2026-12-09')}});
+ ok(g.days.join()==='2026-12-11,2026-12-12,2026-12-14'&&g.off==='off',T+'900 000 сўм: 11, 12 ва 14-декабрь, 13-декабрь дам куни');
+ ok(g.gap==='02.12 тўхтатилган, 03.12 таъмирда, 04.12 бонус куни, 4 кун дам куни',T+'тўхтатилган, таъмир ва бонус кунлари ҳам айтилади: '+g.gap);
  ok(m.a3==='15.12.2026 (1 кун), 16.12.2026 учун 200 000 сўм',T+'қисман ёпилган кун: '+m.a3);
  ok(m.a4==='17.12.2026 (1 кун), 16.12.2026 учун 100 000 сўм',T+'бир кунда иккинчи тўлов давомини ёпади: '+m.a4);
  ok(m.b1==='22.12.2026 – 24.12.2026 (3 кун), 100 000 сўм аванс',T+'ортиғи аванс: '+m.b1);
@@ -33,6 +37,6 @@ const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'';const ok=(c,
  await p.waitForTimeout(300);const row=p.locator('.pay-row',{hasText:'900'}).first();await row.locator('summary').tap();await p.waitForTimeout(300);
  const v=await row.evaluate(e=>({t:e.querySelector('.pay-det').innerText.replace(/\s+/g,' '),s:e.querySelector('summary').innerText,over:[...e.querySelectorAll('.pay-det *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1).map(x=>x.tagName+' '+x.className),page:document.documentElement.scrollWidth>innerWidth,sw:[e.scrollWidth,e.clientWidth]}));
  if(SHOTS&&file==='index.html')await p.screenshot({path:`${SHOTS}/tolov-${width}.png`});
- ok(/Ёпган кунлари: 11\.12\.2026 – 14\.12\.2026 \(3 кун\)/.test(v.t)&&!/Ёпган/.test(v.s),T+'қатор очилганда чиқади, ёпиқ қаторда йўқ');ok(!v.over.length&&!v.page,T+'экрандан чиқмайди '+JSON.stringify([v.over,v.page,v.sw]));
+ ok(/Ёпган кунлари: 11\.12\.2026 – 14\.12\.2026 \(3 кун; 13\.12 дам куни, ҳисобга кирмайди\)/.test(v.t)&&!/Ёпган/.test(v.s),T+'қатор очилганда чиқади, ёпиқ қаторда йўқ');ok(!v.over.length&&!v.page,T+'экрандан чиқмайди '+JSON.stringify([v.over,v.page,v.sw]));
  await c.close()}
  assert.deepEqual(errors,[]);console.log('Ҳаммаси ўтди')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -3145,8 +3145,8 @@ function payCovMap(L) {
   for (const id of new Set(L.filter((o) => o.rental && rentPayment(o)).map((o) => o.rental))) {
     const r = D.rentals[id];
     if (!r || !+r.daily || !r.from) continue;
-    const Q = {}, ts = (o) => +o.ts || 0;
-    for (const [d, A] of Object.entries(rentDays({ ...r, id }).al)) for (const [pd, a] of A) (Q[pd] = Q[pd] || []).push([d, a]);
+    const Q = {}, ts = (o) => +o.ts || 0, RD = rentDays({ ...r, id });
+    for (const [d, A] of Object.entries(RD.al)) for (const [pd, a] of A) (Q[pd] = Q[pd] || []).push([d, a]);
     for (const o of rentalPayments(id).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || ts(a) - ts(b) || String(a.id).localeCompare(String(b.id)))) {
       let n = +o.amount || 0;
       const T = [], q2 = Q[o.date] || [];
@@ -3157,14 +3157,23 @@ function payCovMap(L) {
         q2[0][1] -= t;
         if (q2[0][1] <= 0) q2.shift();
       }
-      M[o.id] = payCovT(r, T, n);
+      M[o.id] = payCovT(r, T, n, RD.st);
     }
   }
   return M;
 }
-const payCovT = (r, T, free) => {
+const payGap = (st, a, b) => {
+  const G = {};
+  for (let d = calAdd(a, 1); d < b; d = calAdd(d, 1)) {
+    const c = st[d] || "", k = /^off/.test(c) ? /\bbon\b/.test(c) ? "\u0431\u043E\u043D\u0443\u0441 \u043A\u0443\u043D\u0438" : "\u0434\u0430\u043C \u043A\u0443\u043D\u0438" : /^pause/.test(c) ? /\brep\b/.test(c) ? "\u0442\u0430\u044A\u043C\u0438\u0440\u0434\u0430" : "\u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D" : "";
+    if (k) (G[k] = G[k] || []).push(d);
+  }
+  return Object.entries(G).map(([k, L]) => (L.length > 3 ? L.length + " \u043A\u0443\u043D" : L.map((d) => d.slice(8, 10) + "." + d.slice(5, 7)).join(", ")) + " " + k).join(", ");
+};
+const payCovT = (r, T, free, st) => {
   const full = T.filter((x) => x[1] >= rdaily(r, x[0])), part = T.filter((x) => x[1] < rdaily(r, x[0]));
-  return [full.length ? (full.length > 1 ? fdt(full[0][0]) + " \u2013 " + fdt(full[full.length - 1][0]) : fdt(full[0][0])) + " (".concat(full.length, " \u043A\u0443\u043D)") : "", ...part.map((x) => "".concat(fdt(x[0]), " \u0443\u0447\u0443\u043D ").concat(num(x[1]), " \u0441\u045E\u043C")), free > 0 ? "".concat(num(free), " \u0441\u045E\u043C \u0430\u0432\u0430\u043D\u0441") : ""].filter(Boolean).join(", ");
+  const gap = full.length > 1 ? payGap(st, full[0][0], full[full.length - 1][0]) : "";
+  return [full.length ? (full.length > 1 ? fdt(full[0][0]) + " \u2013 " + fdt(full[full.length - 1][0]) : fdt(full[0][0])) + " (".concat(full.length, " \u043A\u0443\u043D").concat(gap ? "; " + gap + ", \u04B3\u0438\u0441\u043E\u0431\u0433\u0430 \u043A\u0438\u0440\u043C\u0430\u0439\u0434\u0438" : "", ")") : "", ...part.map((x) => "".concat(fdt(x[0]), " \u0443\u0447\u0443\u043D ").concat(num(x[1]), " \u0441\u045E\u043C")), free > 0 ? "".concat(num(free), " \u0441\u045E\u043C \u0430\u0432\u0430\u043D\u0441") : ""].filter(Boolean).join(", ");
 };
 let PCOV = {};
 const payCov = (o) => PCOV[o.id] ? "\u{1F4C5} \u0401\u043F\u0433\u0430\u043D \u043A\u0443\u043D\u043B\u0430\u0440\u0438: " + PCOV[o.id] : "";
