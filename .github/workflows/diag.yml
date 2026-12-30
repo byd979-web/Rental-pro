@@ -1,0 +1,20 @@
+name: diag
+on: {push: {branches: ['diag-qolgan']}}
+permissions: {contents: write}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        c: [pay-days, shot]
+    steps:
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$PWD" && npm i --no-save playwright@1.49.1
+      - run: |
+          case "${{ matrix.c }}" in
+          shot) mkdir /tmp/out; SHOTS=/tmp/out node tests/pay-days.cjs || true; cd /tmp/out; git init -q; git add .; git -c user.name=x -c user.email=x@x commit -qm s; git push -qf "https://x:${{ github.token }}@github.com/${{ github.repository }}" HEAD:shots-qolgan;;
+          *) F=tests/${{ matrix.c }}; [ -f $F.cjs ] && node $F.cjs || node $F.js;;
+          esac
