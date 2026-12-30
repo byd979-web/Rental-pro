@@ -58,6 +58,7 @@ function shoot(steps) {
       return { x: (cw - fw) / 2, y: Math.max(60, (ch - fh) / 2 - 30), w: fw, h: fh };
     };
     const show = () => {
+      var _a, _b;
       const s = steps[i], R = rect();
       ti.innerHTML = (steps.length > 1 ? "".concat(i + 1, "/").concat(steps.length, " \xB7 ") : "") + (s.t || "\u0421\u0443\u0440\u0430\u0442\u0433\u0430 \u043E\u043B\u0438\u043D\u0433") + (R.none ? "" : '<div style="font:400 13px sans-serif;margin-top:4px">\u04B2\u0443\u0436\u0436\u0430\u0442\u043D\u0438 \u0440\u0430\u043C\u043A\u0430\u0433\u0430 \u0441\u0438\u0493\u0434\u0438\u0440\u0438\u043D\u0433</div>');
       fr.style.display = R.none ? "none" : "block";
@@ -71,7 +72,8 @@ function shoot(steps) {
       cs.textContent = "\u{1F4F8} \u041E\u043B\u0438\u0448";
       busy = false;
       try {
-        v.play();
+        (_b = (_a = v.play()) == null ? void 0 : _a.catch) == null ? void 0 : _b.call(_a, () => {
+        });
       } catch (e) {
       }
     };
@@ -130,12 +132,17 @@ document.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopPropagation();
     const kind = btn.dataset.kind || "\u0411\u043E\u0448\u049B\u0430", st = stepsFor(kind, false);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("\u041A\u0430\u043C\u0435\u0440\u0430 \u043E\u0447\u0438\u043B\u043C\u0430\u0434\u0438.");
+    const r2 = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? await shoot(st) : { err: 1 };
+    if (r2 && r2.err) {
+      try {
+        msg("\u041A\u0430\u043C\u0435\u0440\u0430 \u043E\u0447\u0438\u043B\u043C\u0430\u0434\u0438: \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0440\u0443\u0445\u0441\u0430\u0442 \u0431\u0435\u0440\u043C\u0430\u0434\u0438 \u0451\u043A\u0438 \u043A\u0430\u043C\u0435\u0440\u0430 \u0431\u0430\u043D\u0434. \u0420\u0430\u0441\u043C\u043D\u0438 \u0444\u0430\u0439\u043B\u0434\u0430\u043D \u0442\u0430\u043D\u043B\u0430\u043D\u0433.");
+      } catch (e2) {
+      }
+      const f = btn.previousElementSibling && btn.previousElementSibling.querySelector("input[type=file]");
+      if (f) f.click();
       return;
     }
-    const r2 = await shoot(st);
-    if (!r2 || r2.err || !r2.length) return;
+    if (!r2 || !r2.length) return;
     for (let k = 0; k < r2.length; k++) {
       const kk = st.length > 1 ? "".concat(kind, " \u2014 ").concat(SIDE[k] || k + 1) : kind;
       try {
@@ -162,7 +169,10 @@ document.addEventListener("click", async (e) => {
     }, 500);
     return;
   }
-  if (!r || !r.length) return;
+  if (!r || !r.length) {
+    t.dispatchEvent(new Event("cancel", { bubbles: true }));
+    return;
+  }
   const dt = new DataTransfer();
   dt.items.add(r[0]);
   t.files = dt.files;

@@ -158,6 +158,19 @@ t = await photo(UZ({ plate: 'B 556 BB' }).replaceAll('SB26000000001', 'SB2600000
   base(8); T.rp_docs = T.rp_docs.filter((r) => r.coll !== 'fines'); t = await photo(R(day(8), yy(day(8)) + '000000778')); ok(fines().length === 1 && fines()[0].paid && kbd().length === 2 && !/тўланса/.test(t), 'янги, лекин тўланган жарима: тўланган ҳолида ёзилади ва ким тўлагани сўралади');
   t = await photo(base(8).replace("v Qaror to'langan", "Qaror to'lanmagan\n50% chegirma").replace('440 000 UZS', '220 000 UZS 440 000')); ok(!F('f_x').paid && /аввал ёзилган/.test(t), 'тўланмаган жарима расми тўланган қилиб қўймайди');
 }
+// 17-иш: MIB иловасининг русча экрани. Рақам ва сана йўқ: чек деб кетмайди, тахмин билан ёзилмайди (ўйлаб топилган қарор рақами)
+{
+  const MIB = (ref, o = {}) => `23:57\n${ref}\n50%\n30%\nБез скидки\nMIB\nСкидка 50% заканчивается через\n14 дней : 16 часов : 38 минут\nНарушение\nПревышение водителями транспортных средств\nустановленной скорости движения\nСтатья нарушения\nШтрафные баллы\nСтоимость штрафа\n440 000 сум\n${o.st || 'К оплате:\n220 000 сум'}\nОбновить\nОплатит друг\nОплатить`;
+  const keep = T.rp_docs; T.rp_docs = T.rp_docs.filter((r) => r.coll === 'vehicles'); const n0 = JSON.stringify(T.rp_docs);
+  let t = await photo(MIB('ST26000000901'));
+  ok(forwarded === 0 && !fines().length && JSON.stringify(T.rp_docs) === n0, 'русча MIB экрани: чек ботига ўтмайди, ҳеч нарса ёзилмайди');
+  ok(/440 000/.test(t.replace(/\s/g, ' ')) && /220 000/.test(t.replace(/\s/g, ' ')) && /рақами ва сана йўқ/.test(t) && /PDF/.test(t), 'нима юбориш кераклиги айтилади');
+  T.rp_docs.push({ user_id: UID, coll: 'fines', id: 'f_ST26000000901', data: { vehicle: 'v1', date: '2026-12-20', amount: 440000, ref: 'ST26000000901', driverName: 'Тест Ҳайдовчи' } }); const n1 = JSON.stringify(T.rp_docs);
+  t = await photo(MIB('ST26000000901')); ok(/аввал ёзилган/.test(t) && /01 A 777 AA/.test(t) && /Тест Ҳайдовчи/.test(t) && JSON.stringify(T.rp_docs) === n1, 'иловада бор бўлса: машинаси ва ҳайдовчиси айтилади, ёзув ўзгармайди');
+  t = await photo(MIB('ST26000000902')); ok(!/аввал ёзилган/.test(t), 'бошқа рақамли жарима билан адашмайди');
+  t = await photo('Успешно\nОплата штрафа\nСтоимость штрафа\n440 000 сум\nК оплате:\n220 000 сум\nКвитанция'); ok(forwarded === 1, 'тўланган чек аввалгидек чек ботига ўтади');
+  T.rp_docs = keep;
+}
 // 26.12: Road24 «Jarima solish to'g'risidagi qaror». Ичида «transport vositasi» ва рақам бор: техпаспорт деб олинмайди, жарима бўлиб ёзилади (ўйлаб топилган матн)
 {
   const DEC = (o = {}) => `23:58\nRoad24\n${o.ref || 'ST26000000555'} - raqamli Jarima solish to'g'risidagi qaror.\n${o.hd ?? '20,12.2026'}\nTEST SHAHRI\nMen, TEST SHAHRI YHXX INSPEKTORI TEST TESTOV\nmaxsus avtomatlashtirilgan foto va video moslamalari orqali qayd etilgan\nANIQLADIM:\n2026-yil 19-dekabr kuni soat 10:15 da${o.sys ? ' (hodisa tizimga\\nkelib tushgan vaqti: ' + o.sys + ')' : ''}\nTEST KO'CHASI\nTESTOV TEST TESTOVICH (01.01.1990)\nmas. Test 1, dom 2, kv. 3\nTEST CAR\nrusumli.\n${o.plate || '01A777AA'}\ndavlat ragam belgili transport vositasida 60km/h tezlik chegaralangan joyda 82km/h tezlikda harakatlanib kelgan, bu bilan MJtKning 128' moddasi 1-qismida nazarda tutilgan huquqbuzarlik sodir etgan.\nQAROR QILAMAN:\nTEST CAR rusumli, ${o.plate || '01A777AA'} davlat ragam belgili transport vositasi mulkdori TESTOV TEST\n(01.01.1990)ga MJtKning 128' moddasi 1-qismiga asosan ${o.sum || '440.000'} ( to'rt yuz qirq ming so'm 00 tiyin)\nmiqdorida jarima belgilansin.\nXABARNOMA\nBank kod 00000\nPut migdon\n440,000\n440,600\n(tort yuz girg ming so'm 00 syin)\nPut migdor\n440,000\n(tort yuz qirq ming so'm 00 tyin)`;
