@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v363, кейинги v364)
-branch: main
-task: v363 ҳайдовчи карточкаси ойналари (28-иш, PR #161, main 66cdc29 + docs) жонлида, RPR v59. Кейинги: PR #159 («Тафсилотлар», v364, RPR v60), эга 23:54 «Чиқар» (Master update).
-updated: 2026-12-31 00:07 Тошкент (Claude, Жорий вазифалар рўйхати)
+holder: Claude (Master update: v364 «Тафсилотлар» React, PR #159)
+branch: design-rpdetreact
+task: v364 чиқарилмоқда (эга 23:54 «Чиқар»). Илова v363, main 76018aa.
+updated: 2026-12-31 00:15 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
