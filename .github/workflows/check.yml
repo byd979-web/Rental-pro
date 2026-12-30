@@ -54,6 +54,7 @@ jobs:
       - run: node tests/audit-react.cjs
       - run: node tests/invest-react.cjs
       - run: node tests/carlist-react.cjs
+      - run: node tests/daylist-react.cjs
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs
       - run: node tests/purchase.cjs
