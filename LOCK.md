@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Master update: v352 «Инвестор панели» React, PR #133)
-branch: design-investreact (PR #133)
-task: v352 ни чиқариш (эга 30.12 12:00 «Чиқар», фақат PR #133). Кейин белги бўшатилади.
-updated: 2026-12-30 12:08 Тошкент (Claude, Master update)
+holder: бўш (жонли v352, кейинги v353)
+branch: main
+task: v352 жонлида (PR #133, main 1eaa58a, «Инвестор панели» React). Навбат рўйхат ишларига қайтади, кейинги рақам v353.
+updated: 2026-12-30 12:25 Тошкент (Claude, Master update)
 рухсат: main/деплой, молиявий қарор, маълумот ўчириш ва ваколат учун алоҳида эга тасдиғи
-checkpoint: main v350 46c4fde + ҳужжатлар
+checkpoint: main 1eaa58a — v352 ЖОНЛИДА (орқага: revert 1eaa58a). v351 ee7fb4b.
 
 ## Олдинги қулф
 # LOCK
