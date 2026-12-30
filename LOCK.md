@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Master update: v354 «Автомобиллар» React, PR #143)
-branch: design-carlistreact (PR #143)
-task: v354 ни чиқариш (эга 30.12 15:00 «Чиқар», фақат PR #143), build-legacy.sh билан. Кейин белги бўшатилади.
-updated: 2026-12-30 15:03 Тошкент (Claude, Master update)
+holder: бўш (жонли v354, кейинги v355)
+branch: main
+task: v354 жонлида (PR #143, main cb7c2ba, «Автомобиллар» React, legacy.html қайта ясалди). Кейинги рақам v355.
+updated: 2026-12-30 15:40 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
-checkpoint: PR #138 5633688e86a940286d911054f00782b811d2c455; main fcadae6 v353; #124/#125 PR #134 ичида
+checkpoint: main cb7c2ba — v354 ЖОНЛИДА (орқага: revert cb7c2ba).
 
 ## Олдинги қулф
 # LOCK
