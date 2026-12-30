@@ -37,7 +37,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const sl=await p.evaluate(()=>document.querySelector('.gx-wrap').scrollLeft);ok(sl>0,'жадвал бугунги кунга ўзи айланди (scrollLeft '+sl+')');
  await cmp('ўтган ой',()=>{GM=calAdd(today.slice(0,7)+'-01',-1).slice(0,7)});
  await cmp('келгуси ой',()=>{GM=calAdd(today.slice(0,7)+'-28',10).slice(0,7)});
- await p.evaluate(()=>{GM=''});
+ await p.evaluate(()=>{GM='';render()});await p.waitForTimeout(80);
  const c1=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="gantt"] [data-gday$="|'+calAdd(today,-5)+'"]');const g=x.dataset.gday;x.click();await new Promise(r=>setTimeout(r,400));return{g,GD,bn:!!document.querySelector('#app .bn'),sel:!!document.querySelector('#app [data-rpr="gantt"] .gx-sel')}});
  ok(c1.GD===c1.g&&c1.bn&&c1.sel,'катак босилса шу кун ойнаси очилади ва катак белгиланади '+JSON.stringify(c1));
  await cmp('танланган катак билан');
