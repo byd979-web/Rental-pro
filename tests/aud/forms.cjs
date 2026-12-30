@@ -1,0 +1,16 @@
+// Ҳар шакл: тўлдириш, икки марта босиш (секин интернет), интернет узилиши, қайта уриниш
+const L=require('./lib.cjs');(async()=>{const {b,p,errs}=await L.open(390);const V=await L.views(p);for(const [k,c] of [['vehicles','vehicles'],['rentals','rentals'],['drivers','drivers'],['contracts','contracts'],['properties','properties'],['tasks','tasks']]){const id=Object.keys(L.F[c]||{})[0];if(id)V.push({page:k==='rentals'?'vehicles':k,edit:{k,id,ret:{}}})}
+ const seen=new Set();console.log('FORMS');
+ for(const v of V){const K=await p.evaluate(([DATA,v])=>{__load(DATA,{...v,db:1});return[...document.querySelectorAll('#app form')].map((f,i)=>[i,f.dataset.k||f.id||f.className])},[L.F,v]);
+  for(const [i,k] of K){const key=k+(v.edit?'/edit':'')+(v.vsel?'/v':v.dsel?'/d':v.sel?'/c':'');if(seen.has(key))continue;seen.add(key);
+   for(const mode of ['ok','fail','fail2']){errs.length=0;
+    const r=await p.evaluate(async([DATA,v,i,mode])=>{const W=ms=>new Promise(r=>setTimeout(r,ms));__load(DATA,{...v,db:1});await W(30);const f=document.querySelectorAll('#app form')[i];if(!f)return{skip:1};for(let d=f.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;await W(20);
+     for(const e of f.elements){if(!e.name||e.type==='hidden'||e.type==='file'||e.disabled)continue;if(e.tagName==='SELECT'){if(!e.value){const o=[...e.options].find(o=>o.value);if(o)e.value=o.value}}else if(e.type==='date'){if(!e.value)e.value=today}else if(e.type==='time'){if(!e.value)e.value='00:01'}else if(e.type==='number'){if(!e.value)e.value=/share/.test(e.name)?10:/day/.test(e.name)?5:e.name==='year'?today.slice(0,4):137000}else if(e.type==='checkbox'||e.type==='radio'){}else if(!e.value){e.value=e.pattern?'':/phone/i.test(e.name)?'+998901234567':'Синов 137'}
+      e.dispatchEvent(new Event('change',{bubbles:true}))}
+     const bad=[...f.elements].filter(e=>e.willValidate&&!e.checkValidity()).map(e=>e.name);const val=()=>JSON.stringify([...new FormData(f)].filter(x=>typeof x[1]==='string'));
+     __w.length=0;__mode=mode;__ms=250;document.querySelector('#msg').textContent='';const v0=val(),b=f.querySelector('button.p,button[type=submit],button:not([type=button])');if(!b)return{nobtn:1};
+     b.click();await W(20);b.click();await W(1300);const n1=__w.length,L1=JSON.stringify(__w.map(x=>x.L)),m1=document.querySelector('#msg').textContent,keep=f.isConnected&&val()===v0,dis=f.isConnected&&b.disabled;
+     let m2='',n2=0,L2='';if(mode!=='ok'&&n1){__mode='ok';__w.length=0;const f2=f.isConnected?f:document.querySelectorAll('#app form')[i],b2=f2&&f2.querySelector('button.p,button[type=submit],button:not([type=button])');document.querySelector('#msg').textContent='';if(b2){b2.click();await W(900);b2.isConnected&&!n2;n2=__w.length;L2=JSON.stringify(__w.map(x=>x.L));m2=document.querySelector('#msg').textContent}}
+     __mode='ok';__ms=0;return{bad,n1,L1:L1.slice(0,260),m1:m1.slice(0,110),keep,dis,n2,L2:L2.slice(0,260),m2:m2.slice(0,110)}},[L.F,v,i,mode]).catch(e=>({crash:e.message.slice(0,200)}));
+    console.log('F|'+key+' ['+mode+'] '+JSON.stringify(r)+(errs.filter(x=>!L.IGN.test(x)).length?' ERR '+errs.filter(x=>!L.IGN.test(x)).join('||').slice(0,300):''));if(r.skip||r.nobtn||(mode==='ok'&&!r.n1))break}}}
+ console.log('END');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
