@@ -25,13 +25,14 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app').cloneNode(true),w=a.querySelector('[data-rpr="expg"]');if(w)w.replaceWith(...w.childNodes);
   // React атрибутлар тартибини ва style ёзилишини бошқача беради; кўринишга таъсири йўқ, шунинг учун тартибланиб, style CSSOM орқали солиштирилади
   for(const e of a.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
-  return{t:document.querySelector('#app').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .two section.c').length,react:!!document.querySelector('#app [data-rpr="expg"]')}});
+  return{t:document.querySelector('#app').textContent.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .two section.c').length,react:!!document.querySelector('#app [data-rpr="expg"]')}});
  const cmp=async(label,set)=>{await p.evaluate(set||(()=>{}));await p.evaluate(()=>render());await p.waitForTimeout(80);const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});await p.waitForTimeout(80);
   let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
   ok(A.react&&!B.react,label+': React\'да чизилди, ўчирилганда эски саҳифа чиқади');
   ok(A.h===B.h&&A.t===B.t,label+': React ва эски HTML айнан бир хил'+(A.h===B.h?'':' фарқ: '+JSON.stringify([A.h.slice(Math.max(0,i-80),i+120),B.h.slice(Math.max(0,i-80),i+120)])));return A};
  const A=await cmp('харажатлар ва графиклар');
  ok(!/NaN|undefined|\[object Object\]/.test(A.t),'матнда NaN ёки undefined йўқ');
+ // «Графиклар» ёпиқ details ичида, шунинг учун innerText эмас, textContent текширилади
  ok(/Ёқилғи/.test(A.t)&&/Бошқа/.test(A.t)&&/Жами:/.test(A.t)&&/\$/.test(A.t)&&/Қарзсиз шартнома/.test(A.t)&&/Ижарада эмас/.test(A.t),'харажат турлари, жами, доллар, бандлик ва тўлов ҳолати кўринади');
  await cmp('курс йўқ',()=>{for(const k of Object.keys(D.settings))delete D.settings[k]});
  await cmp('бу ой харажат йўқ',()=>{for(const [k,o] of Object.entries(D.ops))if(o.kind==='out'&&o.date.startsWith(ym))delete D.ops[k]});
