@@ -243,15 +243,25 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   const set = (k: string, v: unknown) => { if (v && !data[k]) data[k] = v; };
   // 27.12 (эга: «Сўрасин»): бор қийматни ўзи алмаштирмайди. Бўш жой ўзи тўлади, бошқачаси юборган одамдан сўралади (want → ask)
   const want: Doc = {}, old: Doc = d ? { ...d.data } : {};
+  // 30.12 (эга: «Ҳа, тузат»): муддат иловадагидан олдинроқ ёки рақам бошқача бўлса ҳам индамай қолмайди, юборган одамдан сўрайди.
+  // Туғилган сана ёки ЖШШИР бошқа бўлса — ҳужжат бошқа одамники бўлиши мумкин: алмаштириш таклиф қилинмайди, огоҳлантирилади.
+  // Муддати ўтган (эски) ҳужжат ҳам таклиф қилинмайди. Олдинроқ сана фақат муддат аниқ ўқилганда (берилган санаси ёки MRZ бор) сўралади.
+  const alien = !!d && !!((p.birth && old.birth && p.birth !== old.birth) || (p.pinfl && old.pinfl && p.pinfl !== old.pinfl));
+  const clear = !!(p.issued || p.side === "mrz"), expired = !!p.until && p.until < today() && clear, sure = !alien && !expired;
+  const askTill = (cur: unknown) => !!p.until && (!cur || (!alien && (p.until > String(cur) || (p.until < String(cur) && clear && !expired))));
   if (p.name && (!data.name || data.name === "Номи ўқилмади")) data.name = p.name;
   else if (p.name && String(p.name).length > String(data.name).length && String(p.name).toUpperCase().startsWith(String(data.name).toUpperCase())) want.name = p.name;
   set("birth", p.birth); set("pinfl", p.pinfl);
   if (p.kind === "lic") {
-    set("license", p.license); if (p.until && (!data.licenseUntil || p.until > data.licenseUntil)) want.licenseUntil = p.until; // муддат фақат кейинроғи бўлса
-    if (p.cat) want.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
+    set("license", p.license); if (askTill(data.licenseUntil)) want.licenseUntil = p.until;
+    if (sure && p.license && data.license && norm(p.license) !== norm(data.license)) want.license = p.license;
+    if (p.cat && (!alien || !data.cat)) want.cat = p.cat; // олд томондаги 9-майдон — фақат берилган тоифалар
     set("home", p.home);
     if (p.licIssuer && !String(data.note || "").includes(p.licIssuer)) data.note = [data.note, `Гувоҳномани берган: ${p.licIssuer}`].filter(Boolean).join(". ");
-  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); if (p.until && (!data.passportUntil || p.until > data.passportUntil)) want.passportUntil = p.until; }
+  } else { set("passport", p.passport); set("issued", p.issued); set("issuedBy", p.issuedBy); 
+    if (askTill(data.passportUntil)) want.passportUntil = p.until;
+    if (sure && p.mrzNo && data.passport && norm(p.mrzNo) !== norm(data.passport)) want.passport = p.mrzNo; // фақат назорат рақами тўғри чиққан рақам
+    if (p.issued && (want.passport || (want.passportUntil && old.passportUntil))) want.issued = p.issued; }
   const { fill, ask } = chgSplit(data, want);
   Object.assign(data, fill);
   await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
@@ -267,8 +277,9 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
     p.licIssuer ? `Гувоҳномани берган: ${esc(p.licIssuer)}` : "",
     data.home ? `Яшаш манзили: ${esc(data.home)}` : "",
   ].filter(Boolean).join("\n");
+  const warn = alien ? "\n⚠️ Туғилган сана ёки ЖШШИР карточкадагидан бошқа. Ҳужжат бошқа одамники бўлиши мумкин, текшириб кўринг." : expired ? `\n⚠️ Бу ҳужжатнинг муддати ўтган (${dmy(p.until)}).` : "";
   const who = by ? await senderName(by) : "";
-  await say(`👤 <b>Ҳайдовчи ҳужжати ўқилди</b> (${p.kind === "lic" ? "ҳайдовчилик гувоҳномаси" : "паспорт / ID карта"})\n${L}\n\n✅ ${isNew ? "Янги ҳайдовчи қўшилди" : "Ҳайдовчи карточкаси тўлдирилди"} (Ҳайдовчилар)${saved === "new" ? ", расм карточкага сақланди" : saved === "dup" ? ", бу ҳужжат расми карточкада аллақачон бор, қайта сақланмади" : ""}. Бу чек ёки тўлов эмас, ҳисобга ёзилмади.${data.name === "Номи ўқилмади" || !data.name ? "\n⚠️ Исмни ўқий олмадим, иловада тўғрилаб қўйинг." : ""}${p.kind === "lic" && !p.license ? "\n⚠️ Гувоҳнома рақамини ўқий олмадим. Ёруғроқ жойда, ялтирамасдан қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${p.kind === "id" && !p.passport ? "\n⚠️ Паспорт рақамини ўқий олмадим. Ёруғроқ жойда қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${data.phone ? "" : "\nТелефон рақамини иловада киритинг."}${unclearTxt(p)}${who ? "\n📨 Юборган: " + esc(who) : ""}`);
+  await say(`👤 <b>Ҳайдовчи ҳужжати ўқилди</b> (${p.kind === "lic" ? "ҳайдовчилик гувоҳномаси" : "паспорт / ID карта"})\n${L}\n\n✅ ${isNew ? "Янги ҳайдовчи қўшилди" : "Ҳайдовчи карточкаси тўлдирилди"} (Ҳайдовчилар)${saved === "new" ? ", расм карточкага сақланди" : saved === "dup" ? ", бу ҳужжат расми карточкада аллақачон бор, қайта сақланмади" : ""}. Бу чек ёки тўлов эмас, ҳисобга ёзилмади.${warn}${data.name === "Номи ўқилмади" || !data.name ? "\n⚠️ Исмни ўқий олмадим, иловада тўғрилаб қўйинг." : ""}${p.kind === "lic" && !p.license ? "\n⚠️ Гувоҳнома рақамини ўқий олмадим. Ёруғроқ жойда, ялтирамасдан қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${p.kind === "id" && !p.passport ? "\n⚠️ Паспорт рақамини ўқий олмадим. Ёруғроқ жойда қайта суратга олиб юборинг ёки иловада қўлда киритинг." : ""}${data.phone ? "" : "\nТелефон рақамини иловада киритинг."}${unclearTxt(p)}${who ? "\n📨 Юборган: " + esc(who) : ""}`);
 }
 
 // v18 (16.12): олдин ташланган ҳужжат матнларидан (rp_ocrlog) фақат БЎШ майдонларни тўлдириш.
