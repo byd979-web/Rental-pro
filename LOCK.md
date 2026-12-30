@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v355, кейинги v356)
-branch: main
-task: 23 ва 24-иш жонлида (PR #148, 25b635f; rp-bot v51). Илова v355. Кейинги рақам v356.
-updated: 2026-12-30 16:58 Тошкент (Claude, Master update)
+holder: Claude (Master update: v356 «Машиналар календари» React, PR #149)
+branch: design-ganttreact
+task: v356 чиқарилмоқда (эга 18:06 «Чиқар»). Илова v355, main 3e92c0e.
+updated: 2026-12-30 18:07 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: main 6662d43 — v355 ЖОНЛИДА (орқага: revert 6662d43).
 
