@@ -1,0 +1,14 @@
+name: diag
+on: {push: {branches: ['diag-arx']}}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm i --no-save exceljs@4.4.0 >/dev/null && node tests/backup.mjs
+      - run: npm i -g typescript >/dev/null; for i in 1 2 3; do node tests/archive.mjs | tail -1; node tests/exports-clean.mjs; done
+      - uses: denoland/setup-deno@v2
+      - run: deno check supabase/functions/rp-archive/index.ts supabase/functions/rp-bot/index.ts || true
