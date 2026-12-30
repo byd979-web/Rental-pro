@@ -9,6 +9,7 @@ export type DrvSideD = {
   rate: { go: string; open: boolean; st: string; b: string } | null;
   debt: { go: string; open: boolean; b: string; c: string; t: string };
   pm: { go: string; open: boolean };
+  full: { go: string; open: boolean };
   moons: Moon[];
   fine: Pill | null;
 };
@@ -59,6 +60,10 @@ export function DrvSide(props: Record<string, unknown>) {
           <b>✅ Жарима йўқ</b>
         </div>
       )}
+      {/* 29-иш: «Тўлиқ маълумот» расмнинг бурчагидаги белгида */}
+      <button type="button" className="dh-i" data-fsh={d.full.go} aria-expanded={d.full.open} aria-label="Тўлиқ маълумот">
+        ℹ️
+      </button>
     </>
   );
 }

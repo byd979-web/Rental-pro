@@ -8,7 +8,9 @@ type Day = { t: string; a: string };
 type Rent = { id: string; car: string; per: string; sum: string; cls: string; tot: string; days: Day[] };
 type Debt = { pct: number; pay: string; rents: Rent[]; fine: { n: string; a: string; go: string } | null; more: string; bal: unknown; pays: Day[] };
 export type DrvSheetD = {
-  k: 'b' | 's' | 'p';
+  k: 'b' | 's' | 'p' | 'x';
+  // 29-иш: карточка бўлими. Мазмуни (data-slot) эски кодда тайёр турган қисмдан кўчиб келади (drsFill), React бу жойга тегмайди
+  bag?: string;
   t: string;
   s: string;
   debt?: Debt;
@@ -49,7 +51,7 @@ function DebtBox({ d }: { d: Debt }) {
         </div>
       ))}
       {d.fine ? (
-        <button type="button" className="fs-r ds-r ds-f" {...(d.fine.go ? { 'data-fsh': d.fine.go } : { 'data-p': 'fines' })}>
+        <button type="button" className="fs-r ds-r ds-f" data-fsh={d.fine.go}>
           <span className="ds-1">
             <b>{'🚓 ' + d.fine.n}</b>
             <strong className="r">{d.fine.a}</strong>
@@ -102,6 +104,7 @@ export function DrvSheet(props: Record<string, unknown>) {
           </button>
         </div>
         <div className="cxs-b">
+          {d.k === 'x' ? <div className="ds-x" data-slot={d.bag}></div> : null}
           {d.k === 'b' && d.debt ? <DebtBox d={d.debt} /> : null}
           {d.k === 's' ? <DrvScore d={d.score} /> : null}
           {d.k === 'p' ? <PermitBox d={d} /> : null}
