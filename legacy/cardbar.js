@@ -74,7 +74,7 @@
     };
     const im = q(car ? ".cv-img" : ".dphoto"), iw = car ? Math.min(78, W * 0.21) : 46, tx = car ? 12 : 61, end = car ? rx - (im ? iw + 10 : 0) : rx;
     if (im && im.offsetWidth) {
-      const k = iw / im.offsetWidth;
+      const k = car ? iw / im.offsetWidth : Math.min(iw / im.offsetWidth, 46 / im.offsetHeight);
       A.push(place(im, car ? rx - iw - 7 : 7, (SLIM - im.offsetHeight * k) / 2 - 1, k));
     }
     const n = q("h1");
