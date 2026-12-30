@@ -4,7 +4,7 @@ import { Mini, type MiniD } from './mini';
 
 type I = { a: string; v: string };
 type Du = { a: string; sub: string; tag: { cls: string; t: string } | null };
-type W = { id: string; info: I[]; due: Du[]; armed: boolean };
+type W = { id: string; info: I[]; due: Du[]; armed: boolean; tel2: { v: string; h: string } };
 
 export function DrvWho(props: Record<string, unknown>) {
   const w = props.d as W;
@@ -23,7 +23,15 @@ export function DrvWho(props: Record<string, unknown>) {
             <small></small>
           </div>
           <div>
-            {x.v ? x.v : <small>киритилмаган</small>}
+            {x.a === 'Қўшимча телефон' && w.tel2.h ? (
+              <a className="tel" href={w.tel2.h}>
+                {x.v}
+              </a>
+            ) : x.v ? (
+              x.v
+            ) : (
+              <small>киритилмаган</small>
+            )}
             <br />
             <small></small>
           </div>
@@ -43,6 +51,16 @@ export function DrvWho(props: Record<string, unknown>) {
           </div>
         </div>
       ))}
+      {w.tel2.v ? null : (
+        <form data-k="drvtel" className="ds-tel">
+          <input type="hidden" name="drv" defaultValue={w.id} />
+          <label>
+            Қўшимча телефон
+            <input type="tel" name="phone2" required placeholder="+998 90 123 45 67" />
+          </label>
+          <button className="p">➕ Рақам қўшиш</button>
+        </form>
+      )}
       <button type="button" data-edit={'drivers:' + w.id}>
         Таҳрирлаш
       </button>{' '}

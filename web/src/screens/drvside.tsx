@@ -1,12 +1,14 @@
-// Ҳайдовчи карточкасида расм ёнидаги қисм (25-иш, 30.12): рейтинг, ишончнома ва жавобгарликнинг ярим ой ёйи,
-// жарималар сони ва энг яқин муддати (босилса finesheet.tsx ойнаси пастдан чиқади).
+// Ҳайдовчи карточкасида расм ёнидаги қисм (25-иш, 28-иш, 30.12): рейтинг, қарзи ва неча кунлиги, ишончнома ва жавобгарликнинг ярим ой ёйи,
+// жарималар сони ва энг яқин муддати (ҳар бири босилса ойна пастдан чиқади: drvsheet.tsx, finesheet.tsx).
 // Ҳисоб эски кодда (dhData) тайёр бўлиб келади, бу ер фақат чизади. Босишлар эски умумий ишловчи орқали ишлайди.
 
 import { FinePill, type Pill } from './finesheet';
 
 type Moon = { c: string; a: string; l: string; b: string; u: boolean; ar: string };
 export type DrvSideD = {
-  rate: { st: string; b: string; c: string; t: string } | null;
+  rate: { go: string; open: boolean; st: string; b: string } | null;
+  debt: { go: string; open: boolean; b: string; c: string; t: string };
+  pm: { go: string; open: boolean };
   moons: Moon[];
   fine: Pill | null;
 };
@@ -18,35 +20,38 @@ export function DrvSide(props: Record<string, unknown>) {
   if (!d) return null;
   return (
     <>
-      {d.rate ? (
-        <button type="button" className="dh-box dh-rt" data-drate="1">
-          <span className="stars" aria-hidden="true">
-            {d.rate.st}
-          </span>
-          <b>{d.rate.b}</b>
-          <small className={d.rate.c}>{d.rate.t}</small>
+      <div className="dh-ms">
+        {d.rate ? (
+          <button type="button" className="dh-box dh-rt" data-fsh={d.rate.go} aria-expanded={d.rate.open}>
+            <span className="stars" aria-hidden="true">
+              {d.rate.st}
+            </span>
+            <b>{d.rate.b}</b>
+          </button>
+        ) : (
+          <div className="dh-box dh-rt">
+            <b>Рейтинг</b>
+            <small>ҳали йўқ</small>
+          </div>
+        )}
+        <button type="button" className={'dh-box dh-qz ' + d.debt.c} data-fsh={d.debt.go} aria-expanded={d.debt.open}>
+          <b>{d.debt.b}</b>
+          <small>{d.debt.t}</small>
         </button>
-      ) : (
-        <div className="dh-box dh-rt">
-          <b>⭐ Рейтинг</b>
-          <small>ҳали ижара олмаган</small>
-        </div>
-      )}
-      {d.moons.length ? (
-        <div className="dh-ms">
-          {d.moons.map((m) => (
-            <button type="button" className={'dh-box dh-mn ' + m.c} data-scroll="pm-driver" aria-label={m.a} key={m.l}>
-              <svg viewBox="0 0 80 44" aria-hidden="true">
-                <path d={ARC} className="dh-tr" />
-                {m.ar ? <path d={ARC} className="dh-ar" strokeDasharray={m.ar} /> : null}
-              </svg>
-              <b>{m.b}</b>
-              {m.u ? <i>кун</i> : null}
-              <small>{m.l}</small>
-            </button>
-          ))}
-        </div>
-      ) : null}
+      </div>
+      <div className="dh-ms">
+        {d.moons.map((m) => (
+          <button type="button" className={'dh-box dh-mn ' + m.c} data-fsh={d.pm.go} aria-expanded={d.pm.open} aria-label={m.a} key={m.l}>
+            <svg viewBox="0 0 80 44" aria-hidden="true">
+              <path d={ARC} className="dh-tr" />
+              {m.ar ? <path d={ARC} className="dh-ar" strokeDasharray={m.ar} /> : null}
+            </svg>
+            <b>{m.b}</b>
+            {m.u ? <i>кун</i> : null}
+            <small>{m.l}</small>
+          </button>
+        ))}
+      </div>
       {d.fine ? (
         <FinePill p={d.fine} className="dh-box r dh-fine" />
       ) : (
