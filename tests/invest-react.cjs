@@ -16,9 +16,10 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   const v=Object.keys(D.vehicles)[0];D.ops.zo1={kind:'out',type:'Таъмир',date:calAdd(today,-40),vehicle:v,amount:99000000,note:'синов зарари'};
   page='investors';vsel='';dsel='';sel='';doc='';render()},DATA);
  await p.waitForTimeout(200);
- const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app');return{t:a.innerText.replace(/\s+/g,' ').trim(),
+ const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app');return{t:(a.innerText.split('🤝 Инвесторга ҳисоб')[0]).replace(/\s+/g,' ').trim(),
   // React style'ни «width: 37%;» деб ёзади, эскиси «width:37%»: маъноси бир хил, шунинг учун фақат шу ёзилиш тенглаштирилади
-  h:a.innerHTML.replace(/<!--.*?-->/g,'').replace(/style="width: ([^;"]+);"/g,'style="width:$1"').replace(/<div data-rpr="invest" style="display:contents">([\s\S]*?)<\/div><h2 class="inv-h">/,'$1<h2 class="inv-h">'),
+  h:a.innerHTML.replace(/<!--.*?-->/g,'').replace(/style="width: ([^;"]+);"/g,'style="width:$1"').replace(/<div data-rpr="invest" style="display:contents">([\s\S]*?)<\/div><h2 class="inv-h">/,'$1<h2 class="inv-h">').split('<h2 class="inv-h">')[0],
+  // пастки «Инвесторга ҳисоб ва пул топшириш» қисми бу қадамда ўзгармайди (унинг формаси аввалдан ўз React бўлаги билан), шунинг учун фақат панел солиштирилади
   rows:a.querySelectorAll('.rowb[data-vopen]').length,bars:a.querySelectorAll('.ibar').length,react:!!a.querySelector('[data-rpr="invest"]')}});
  const cmp=async label=>{await p.evaluate(()=>render());const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});
   let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
