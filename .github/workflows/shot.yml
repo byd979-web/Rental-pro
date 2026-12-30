@@ -174,6 +174,10 @@ jobs:
         if: contains(github.ref_name, 'rpdetreact')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js rpDetail; REACTOFF=1 W=$w TH=light,dark node tests/shot.js rpDetail; done
+      - name: 'Шартномалар React ва эски (8-босқич 18-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'ctreact')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js contracts; REACTOFF=1 W=$w TH=light,dark node tests/shot.js contracts; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
