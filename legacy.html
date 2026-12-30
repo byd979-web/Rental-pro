@@ -172,7 +172,7 @@ document.addEventListener("click", function(e) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v363"></script>
+<script src="legacy/backend.js?v364"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -2779,7 +2779,11 @@ function rpOverview(inc, out, debt, debtU = 0) {
     return true;
   }).map(rpRing).join(""), "</div></section>");
 }
+const RPDET_R = ["received", "spent", "net", "dates", "expected"];
 function rpDetail() {
+  return window.RPR && RPR.has("rpdet") && RPDET_R.includes(rpSelection) ? '<div data-rpr="rpdet" style="display:contents"></div>' : rpDetailH();
+}
+function rpDetailH() {
   const k = rpSelection, F2 = rpFleet();
   let body = "";
   if (["received", "spent", "net"].includes(k)) {
@@ -2797,6 +2801,26 @@ function rpDetail() {
     body = F2.filter((o) => rpInGroup(o, k)).map((o) => carLine(o.v, R)).join("");
   }
   return '<button type="button" data-p="home">\u2039 \u0411\u043E\u0448 \u0441\u0430\u04B3\u0438\u0444\u0430</button>' + card(rpSections[k], body || empty("\u0401\u0437\u0443\u0432 \u0439\u045E\u049B"));
+}
+function opRowD(o) {
+  var _a2;
+  return { id: String(o.id), type: String(o.type), info: [o.date, (_a2 = D.contracts[o.contract]) == null ? void 0 : _a2.tenant, opInvL(o), o.method, o.note].filter(Boolean).join(", "), inc: o.kind === "in", ...((m) => {
+    const r = /^(.*?) <small class="usd">(.*)<\/small>$/.exec(m);
+    return r ? { amt: (o.kind === "in" ? "+" : "\u2212") + r[1] + " ", sub: r[2] } : { amt: (o.kind === "in" ? "+" : "\u2212") + m, sub: "" };
+  })(aptIn(o) ? aptAmt(o) : money(o.amount, +o.usdRate || rate(o.date))) };
+}
+function rpDetData() {
+  const k = rpSelection, F2 = rpFleet(), d = { t: rpSections[k], kind: k === "dates" ? "dates" : k === "expected" ? "exp" : "ops", ops: [], dates: [], exp: [] };
+  if (["received", "spent", "net"].includes(k)) d.ops = ops().filter((o) => {
+    var _a2;
+    return ((_a2 = o.date) == null ? void 0 : _a2.startsWith(ym)) && (k !== "spent" && isIn(o) || k !== "received" && o.kind === "out");
+  }).sort((x, y) => y.date.localeCompare(x.date)).map(opRowD);
+  else if (k === "dates") d.dates = rpDates(F2).map((x) => {
+    const m = /^data-(vopen|hopen)="(.*)"$/.exec(x.attr) || [];
+    return { at: m[1] || "vopen", id: (m[2] || "").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)), c: x.n <= 7 ? "red" : x.n <= 30 ? "amber" : "green", u: String(x.n < 0 ? 0 : x.n <= 3 ? 1 : x.n <= 7 ? 2 : x.n <= 14 ? 3 : x.n <= 30 ? 4 : 5), dash: Math.min(100, Math.max(3, x.n * 100 / 90)) + " 100", b: String(x.n < 0 ? "!" : x.n), label: x.label, sm: (x.n < 0 ? -x.n + " \u043A\u0443\u043D \u045E\u0442\u0434\u0438" : x.n ? "\u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : "\u0411\u0443\u0433\u0443\u043D") + " \xB7 " + x.name };
+  });
+  else if (k === "expected") d.exp = rpExpected().map((c) => ({ id: String(c.r.vehicle), t: vname(c.r.vehicle) + " \xB7 " + c.r.tenant, b: num(c.left) + " \u0441\u045E\u043C" }));
+  return d;
 }
 function rpTimeline(O, I, start2, n) {
   const dates = Array.from({ length: n }, (_, i) => calAdd(start2, i)), days = dates.map((d) => '<th scope="col">' + d.slice(8) + "</th>").join("");
@@ -3991,10 +4015,10 @@ function rprOut() {
 const RPRP = { hxbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hxform: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), formbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), paychips: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homebtns: (el) => (CHN[el.dataset.k] || { d: { cls: "", items: [] } }).d, homeocc: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), homemoney: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hometiles: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homerow: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homelist: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homedrv: (el) => ({ d: (CHN[el.dataset.k] || { d: null }).d }), homesecs: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
   const g = CHN[el.dataset.k] || { w0: 0, cells: [] };
   return { w0: g.w0, cells: g.cells };
-}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), expg: () => ({ d: expData() }), holist: () => ({ d: hoListData() }), cashlist: () => ({ d: cashListData() }), gantt: () => ({ d: ganttData() }), finesheet: () => ({ d: fsData() }), drvside: (el) => ({ d: dhData(el.dataset.did) }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
+}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), rpdet: () => ({ d: rpDetData() }), expg: () => ({ d: expData() }), holist: () => ({ d: hoListData() }), cashlist: () => ({ d: cashListData() }), gantt: () => ({ d: ganttData() }), finesheet: () => ({ d: fsData() }), drvside: (el) => ({ d: dhData(el.dataset.did) }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), expg: () => expBodyH(), holist: () => hoListH(), cashlist: () => cashRowsH(), gantt: () => ganttRowsH(ganttG()), finesheet: () => fsH(), drvside: (el) => '<div class="dh-side" data-did="'.concat(esc(el.dataset.did), '">').concat(dhSideH(el.dataset.did), "</div>"), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
+} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), rpdet: () => rpDetailH(), expg: () => expBodyH(), holist: () => hoListH(), cashlist: () => cashRowsH(), gantt: () => ganttRowsH(ganttG()), finesheet: () => fsH(), drvside: (el) => '<div class="dh-side" data-did="'.concat(esc(el.dataset.did), '">').concat(dhSideH(el.dataset.did), "</div>"), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
   const g = CHN[el.dataset.k];
   return g ? hmDrvH(g.h) : "";
 }, homesecs: (el) => (CHN[el.dataset.k] || { h: "" }).h, payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
@@ -12265,14 +12289,14 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v363"></script>
-<script src="legacy/notif.js?v363"></script>
+<script src="legacy/report.js?v364"></script>
+<script src="legacy/notif.js?v364"></script>
 <script src="legacy/camera.js?v3"></script>
-<script src="legacy/nav.js?v363"></script>
-<script src="r/rp-react.js?v363"></script>
-<script src="legacy/cardbar.js?v363"></script>
-<script src="legacy/paystatus.js?v363"></script>
-<script src="legacy/paycf.js?v363"></script>
+<script src="legacy/nav.js?v364"></script>
+<script src="r/rp-react.js?v364"></script>
+<script src="legacy/cardbar.js?v364"></script>
+<script src="legacy/paystatus.js?v364"></script>
+<script src="legacy/paycf.js?v364"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

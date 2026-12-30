@@ -170,6 +170,10 @@ jobs:
         if: contains(github.ref_name, 'expreact')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js hs_exp; REACTOFF=1 W=$w TH=light,dark node tests/shot.js hs_exp; done
+      - name: 'Тафсилотлар рўйхатлари React ва эски (8-босқич 16-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'rpdetreact')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js rpDetail; REACTOFF=1 W=$w TH=light,dark node tests/shot.js rpDetail; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
