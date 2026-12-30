@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v354, кейинги v355)
-branch: main
-task: 22-иш жонлида (PR #145, d2abeb2; rp-hook v53, rp-hook2 v47). Илова v354. Кейинги рақам v355 («Кунлик рўйхат», PR #146, эганинг ҳаси керак).
-updated: 2026-12-30 15:40 Тошкент (Claude, Master update)
+holder: Claude (Master update: v355 «Кунлик рўйхат» React, PR #146)
+branch: design-daylistreact
+task: v355 чиқарилмоқда (эга 16:33 «Чиқар»). Илова v354, main 0b793c7.
+updated: 2026-12-30 16:34 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: main cb7c2ba — v354 ЖОНЛИДА (орқага: revert cb7c2ba).
 
