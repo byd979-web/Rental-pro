@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш
+holder: Claude (Жорий вазифалар рўйхати, v349 чиқариляпти, эга 30.12 08:25 «Ҳа, иккаласини чиқар»)
 branch: chatgpt/dot-p0-backup-integrity
 task: P0 — захира мазмун текшируви PR #125; сунъий тест ўтди, CI кутилмоқда. Archive PR #124 CI 2/2 ўтди. Claude v349 синовда тайёр, жонлига рухсат кутиляпти.
-updated: 2026-12-30 07:40 Тошкент (Dot)
+updated: 2026-12-30 08:26 Тошкент (Claude)
 рухсат: main/деплой, молиявий қарор, маълумот ўчириш ва ваколат учун алоҳида эга тасдиғи
 checkpoint: PR #125 7aedec20adf444faa2e6b2131ce828bad7b2558e; #124 ff97656; main e18deb1 v348; claude/v349 f0e9f5d
 
