@@ -40,8 +40,9 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   await drag(-150,0,{hold:()=>p.evaluate(()=>render())});s=await st();ok(s.id===order[2]&&clean(s),'суриш пайтида маълумот янгиланса ҳам кейингиси очилади');
   await drag(150,0,{wait:0});await drag(150);s=await st();ok(s.id===order[0]&&clean(s),'кетма-кет тез суриш');
   // Карточка ичидаги ёнга айланадиган қатор ва ёзилаётган изоҳ
-  const bar=await p.evaluate(()=>{const b=document.querySelector('#app .sec-bar');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return{y:r.top+r.height/2,o:b.scrollWidth-b.clientWidth}});
-  if(bar.o>4){await drag(-150,0,{y:bar.y});s=await st();ok(s.id===order[0]&&await p.evaluate(()=>document.querySelector('#app .sec-bar').scrollLeft>0),'плиткалар қатори ўзи айланади, карточка алмашмайди')}
+  // 29-иш: ҳайдовчида ёнга сурилувчи қатор йўқ, бўлим пастдан чиқади; ойна ичида сурилса карточка алмашмайди
+  await p.evaluate(()=>{document.querySelector('#app .dt-notes').click()});await p.waitForTimeout(350);const bar=await p.evaluate(()=>{const r=document.querySelector('#app .fsh .cxs-p')?.getBoundingClientRect();return{y:r?r.top+r.height/2:0,no:!document.querySelector('#app .sec-bar')}});
+  await drag(-150,0,{y:bar.y});s=await st();ok(bar.no&&bar.y>0&&s.id===order[0]&&await p.evaluate(()=>!!document.querySelector('#app .fsh')),'очиқ ойна устида сурилса карточка алмашмайди');await p.evaluate(()=>csClose());await p.waitForTimeout(400);
   await p.evaluate(()=>{scrollTo(0,0);document.querySelector('#app form[data-k="dnote"] textarea').value='Ёзилаётган изоҳ'});
   await drag(-150);s=await st();ok(s.id===order[0]&&await p.evaluate(()=>/Ёзилаётган/.test(document.querySelector('#app form[data-k="dnote"] textarea').value)),'сақланмаган изоҳ бор бўлса карточка алмашмайди');
   // Фильтр: фақат «Пассив» рўйхатидан очилса, фақат ўшалар орасида юради

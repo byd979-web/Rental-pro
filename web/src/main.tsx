@@ -57,6 +57,8 @@ import { install as errInstall } from './errlog';
 import { DrvSide } from './screens/drvside';
 import { FineSheet } from './screens/finesheet';
 import { DrvSheet } from './screens/drvsheet';
+import { DrvTiles } from './screens/drvtiles';
+import { icon, icons } from './icons3d';
 import { Cashlist } from './screens/cashlist';
 import { Holist } from './screens/holist';
 import { Rpdet } from './screens/rpdet';
@@ -66,7 +68,7 @@ type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
+const screens: Record<string, ScreenFn> = { gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -84,7 +86,10 @@ function isOff(): boolean {
 errInstall();
 
 const RPR = {
-  version: 60,
+  version: 61,
+  // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
+  icon,
+  icons,
   // 2-босқич: пул ҳисоблари (эски формулалар билан бир хил, тестда солиштирилади)
   calc: makeCalc,
   off: isOff(),
