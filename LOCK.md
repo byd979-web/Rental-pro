@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v365, кейинги v366)
-branch: main
-task: v365 ҳайдовчи карточкаси, ҳамма бўлим пастдан, 3D белгилар (PR #164, main fa923bb) жонлида, CI + Pages ўтди. RPR v61, 59 бўлак.
-updated: 2026-12-31 01:28 Тошкент (Claude, Жорий вазифалар рўйхати)
+holder: Claude (Master update: v366 «🔔 Эслатмалар» React, PR #163)
+branch: design-remreact
+task: v366 чиқарилмоқда (эга 31.12 01:23 «Чиқар»). Илова v365, main 045fa27. PR #165 («Шартномалар») синов нусхасида.
+updated: 2026-12-31 01:50 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
