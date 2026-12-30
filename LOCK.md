@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Master update: v355 «Кунлик рўйхат» React, PR #146)
-branch: design-daylistreact
-task: v355 чиқарилмоқда (эга 16:33 «Чиқар»). Илова v354, main 0b793c7.
-updated: 2026-12-30 16:34 Тошкент (Claude, Master update)
+holder: бўш (жонли v355, кейинги v356)
+branch: main
+task: v355 жонлида (PR #146, main 6662d43, «Кунлик рўйхат» React, legacy.html қайта ясалди). Кейинги рақам v356.
+updated: 2026-12-30 16:58 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
-checkpoint: main cb7c2ba — v354 ЖОНЛИДА (орқага: revert cb7c2ba).
+checkpoint: main 6662d43 — v355 ЖОНЛИДА (орқага: revert 6662d43).
 
 ## Олдинги қулф
 # LOCK
