@@ -115,7 +115,7 @@ export function parseDriverDoc(raw, hint = false) {
     if (nums[0]) out.license = nums[0];
     else { const f5 = fieldNo(lines, 5).join(" ").replace(/\s+/g, " ").match(/\b([A-Z]{2}) ?(\d{7})(?!\d)/); if (f5) out.license = f5[1] + " " + f5[2]; }
   }
-  else { const p = mrzNo ? mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2) : nums[0]; if (p) out.passport = p; }
+  else { if (mrzNo) out.mrzOk = true; const p = mrzNo ? mrzNo[1].slice(0, 2) + " " + mrzNo[1].slice(2) : nums[0]; if (p) out.passport = p; }
   let sur = "", giv = "", pat = "";
   for (const l of mrzLines) { const m = l.match(/^(?:P<[A-Z]{3})?([A-Z]{2,})<<([A-Z<]+?)<*$/); if (m) { sur = m[1]; giv = m[2].replace(/</g, " ").trim(); break; } }
   if (kindLic) {
@@ -131,7 +131,9 @@ export function parseDriverDoc(raw, hint = false) {
   const name = [sur, giv, pat].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   if (name && /^[A-Z' -]{4,70}$/.test(name)) out.name = cap(name);
   const dts = [];
-  for (const x of flat.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 1930 && y <= 2070 && realDate(x[1], x[2], x[3])) dts.push(iso(x[1], x[2], x[3])); }
+  // Telegram скриншотининг ўз санаси («11.06.2025, 07:42») ҳужжат санаси эмас
+  const doc = flat.replace(/\d{2}[./-]\d{2}[./-]\d{4},? ?\d{1,2}:\d{2}(?!\d)/g, " ");
+  for (const x of doc.matchAll(/(\d{2})[./-](\d{2})[./-](\d{4})/g)) { const y = +x[3]; if (y >= 1930 && y <= 2070 && realDate(x[1], x[2], x[3])) dts.push(iso(x[1], x[2], x[3])); }
   let mrzDates = null; for (const l of mrzLines) { const m = l.match(/(\d{6})(\d)[MF<](\d{6})(\d)/); const mm = m && mrzDigit(m[1]) === +m[2] && mrzDigit(m[3]) === +m[4] ? [m[0], m[1].slice(0, 2), m[1].slice(2, 4), m[1].slice(4, 6), m[3].slice(0, 2), m[3].slice(2, 4), m[3].slice(4, 6)] : null; if (mm && +mm[2] <= 12 && +mm[3] <= 31 && +mm[5] <= 12 && +mm[6] <= 31) { mrzDates = mm; break; } }
   if (mrzDates) { const yy = +mrzDates[1], by = yy > (new Date().getFullYear() % 100) ? 1900 + yy : 2000 + yy; out.birth = iso(mrzDates[3], mrzDates[2], String(by)); out.until = iso(mrzDates[6], mrzDates[5], String(2000 + +mrzDates[4])); }
   const uniq = [...new Set(dts)].sort();
