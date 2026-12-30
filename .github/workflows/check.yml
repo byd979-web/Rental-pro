@@ -61,6 +61,7 @@ jobs:
       - run: node tests/holist-react.cjs
       - run: node tests/expg-react.cjs
       - run: node tests/rpdet-react.cjs
+      - run: node tests/remlist-react.cjs
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs
       - run: node tests/purchase.cjs
