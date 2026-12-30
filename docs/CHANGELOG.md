@@ -1,7 +1,7 @@
 # CHANGELOG — версиялар тарихи
 
 ### 30.12 · v353 · 16–19-иш (Claude)
-Эга 30.12 12:07: «Qolgan ishlarni qil… Agar buzilmaydigan bo'lsa, hozir davom ettir».
+Эга 30.12 12:07: «Qolgan ishlarni qil… Agar buzilmaydigan bo'lsa, hozir davom ettir»; чиқаришга 13:18 «Davom etaver». PR #136, rp-hook v51.
 - 16: «Тўловлар» қатори очилганда тўлов қайси ижара кунларини ёпгани («📅 Ёпган кунлари»), орадаги дам, бонус, тўхтатилган ва таъмир кунлари ҳам айтилади. Фақат кўрсатади (`payCovMap`, `rentDays`). `tests/pay-days.cjs`.
 - 17: `rp-hook`: MIB иловасининг русча жарима экрани чек деб кетмайди; қарор рақами иловада бўлса машинасини айтади, бўлмаса PDF сўрайди. Ҳеч нарса ёзмайди. `tests/finephoto.mjs`.
 - 18: `legacy.html` ва `legacy/` қайта йиғилди, `paycf.js` ва `paystatus.js` ҳам қўшилди, `Object.hasOwn` тўлдирмаси. Энди ҳар чиқаришда `./build-legacy.sh`.
