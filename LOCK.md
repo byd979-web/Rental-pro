@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v360, кейинги v361)
-branch: main
-task: v360, 26-иш: жарималар ойнаси пастдан чиқади (PR #157, main e6673c4) жонлида, Pages ўтди. PR #156 («Харажатлар ва графиклар») рақами v361 бўлиши керак.
-updated: 2026-12-30 22:50 Тошкент (Claude, вазифалар рўйхати)
+holder: Claude (Master update: v361 «Харажатлар ва графиклар» React, PR #156)
+branch: design-expreact
+task: v361 чиқарилмоқда (эга 22:53 «Xarajatlarni chiqar»). Илова v360, main e6673c4. PR #159 («Тафсилотлар», v362) синов нусхасида.
+updated: 2026-12-30 22:55 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
