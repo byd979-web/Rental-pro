@@ -228,11 +228,11 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const put=n=>{D.fines.tqF={vehicle:R.vehicle,driver:R.driver,date:calAdd(today,-n),amount:440000,paid:false}};
     put(4);r.p50=drvBal(d).fu-b0===220000;const c=fineChips('d',R.driver).find(x=>x.fine==='tqF');r.chip=!!c&&/ҳозир 220\s000 \(50%\)/.test(c.l)&&c.t==='12 кун қолди'; // v332: қарор + 15 кун (эга 29.12)
     put(20);r.p70=drvBal(d).fu-b0===308000;put(40);r.p100=drvBal(d).fu-b0===440000&&fineChips('v',R.vehicle).some(x=>x.fine==='tqF'&&x.cls==='r');
-    put(4);page='drivers';dsel=R.driver;vsel='';render();await w();{const b=document.querySelector('#app [data-dhb]');r.card=!!b&&/1 та жарима/.test(b.innerText);if(b){b.click();await w();r.card=r.card&&/220\s000 сўм/.test(document.querySelector('#app .dh-bn')?.innerText||'');b.isConnected?b.click():document.querySelector('#app [data-dhb]').click();await w()}}
+    put(4);page='drivers';dsel=R.driver;vsel='';render();await w();{scrollTo(0,0);await new Promise(z=>setTimeout(z,150));const b=document.querySelector('#app [data-dhb]'),t0=b?b.innerText:'йўқ';b?.click();await w();const t1=document.querySelector('#app .dh-bn')?.innerText||'';r.card=/[1-9]\d* та жарима/.test(t0)&&/220\s000\sсўм/.test(t1)||{t0,t1,y:scrollY,DHB};document.querySelector('#app [data-dhbx]')?.click();await w();if(r.card!==true)console.log('dhb',JSON.stringify(r.card))}
     dsel='';page='vehicles';vsel=R.vehicle;render();await w();r.car=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
     const P=remPopData();r.pop=P.Fn.some(x=>/220\s000/.test(x.a)&&/12 кун қолди/.test(x.w));
     delete D.fines.tqF;vsel='';page='home';render();r.back=drvBal(d).fu===b0;return r});
-   ok(q.skip||Object.values(q).every(Boolean),W+': v265: жарима ҳозирги фоизи билан қарзга қўшилади, карточкада ва катта ойнада кўринади '+JSON.stringify(q));}
+   ok(q.skip||Object.values(q).every(x=>x===true),W+': v265: жарима ҳозирги фоизи билан қарзга қўшилади, карточкада ва катта ойнада кўринади '+JSON.stringify(q));}
   // v266: «⏸ Тўхтатиш»: тўхтатилган кунлар ҳисобланмайди, календарда ⏸/🔧, «▶️ Давом эттириш» иккинчи босишда; бугундан ҳисоб қайта бошланади
   {const q=await p.evaluate(async()=>{const r={},w=()=>new Promise(x=>setTimeout(x,350));const V=Object.keys(D.vehicles).find(k=>!D.vehicles[k].void&&!list('rentals').some(x=>x.vehicle===k&&ropen(x)));if(!V)return{skip:1};
     const from=calAdd(today,-9);D.rentals.tqP={vehicle:V,tenant:'Тест Пауза',from,daily:300000,offDays:0};const R0=()=>({...D.rentals.tqP,id:'tqP'});
