@@ -50,7 +50,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  await tap('[data-dhb]');await tap('.dh-go');ok(await p.evaluate(()=>page==='fines'&&!DHB),'«Жарималар бўлими» саҳифани очади');
  await p.evaluate(()=>{page='drivers';dsel='d0';render()});await tap('[data-drate]');ok(await p.evaluate(()=>[...document.querySelectorAll('#app .c h2')].some(h=>/рейтинг/i.test(h.textContent)&&h.getBoundingClientRect().height>0)),'рейтинг босилса рейтинг карточкаси очилади');
  // Баннерда «Ким тўлади?» (эга 30.12 18:51): машина карточкасидаги билан бир хил ёзади
- await p.evaluate(()=>{page='drivers';dsel='d0';base='';window.SAVES=[];db={collection:c=>({doc:id=>({set:async v=>{SAVES.push(c);D[c][id]=v},create:async v=>{if(D[c][id])throw Object.assign(Error('exists'),{exists:true});SAVES.push(c);D[c][id]=v}})})};render()});
+ await p.evaluate(()=>{SECT.d='';page='drivers';dsel='d0';base='';window.SAVES=[];db={collection:c=>({doc:id=>({set:async v=>{SAVES.push(c);D[c][id]=v},create:async v=>{if(D[c][id])throw Object.assign(Error('exists'),{exists:true});SAVES.push(c);D[c][id]=v}})})};render()});
  const sv=()=>p.evaluate(()=>({n:SAVES.length,f:JSON.parse(JSON.stringify(D.fines)),ops:Object.values(D.ops).filter(o=>!o.void&&o.fine).map(o=>({k:o.kind,a:o.amount,t:o.type})),fo:drvBal({...D.drivers.d0,id:'d0'}).fo}));
  await tap('[data-dhb]');await tap('[data-dhq="f0"]');let w1=await sv(),pb=await p.evaluate(()=>[...document.querySelectorAll('#app .dh-pb')].map(x=>x.innerText.trim()));
  ok(w1.n===0&&pb.length===2&&/Муҳаммадали тўлади/.test(pb[0])&&/Ҳайдовчи ўзи тўлади/.test(pb[1]),'жарима босилса «Ким тўлади?» чиқади, ҳали ҳеч нарса ёзилмайди: '+pb.join(' | '));
