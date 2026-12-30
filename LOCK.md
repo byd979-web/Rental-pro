@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Master update: v358 «Тушум» рўйхати React, PR #151)
-branch: design-cashreact
-task: v358 чиқарилмоқда (эга 19:28 «Чиқар»). Илова v357, main eb90ba7.
-updated: 2026-12-30 19:52 Тошкент (Claude, Master update)
+holder: бўш (жонли v358, кейинги v359)
+branch: main
+task: v358 жонлида (PR #151, main 635fe6f, «Тушум» рўйхати React, RPR v55, 54 қисм, legacy.html қайта ясалди). Кейинги рақам v359.
+updated: 2026-12-30 20:40 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
-checkpoint: main eb90ba7 — v357 ЖОНЛИДА (орқага: revert eb90ba7).
+checkpoint: main 635fe6f — v358 ЖОНЛИДА (орқага: revert 635fe6f).
 
 ## Олдинги қулф
 # LOCK
