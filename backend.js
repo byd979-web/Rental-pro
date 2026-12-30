@@ -102,12 +102,14 @@
     chan=sb.channel('rp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'rp_docs',filter:'user_id=eq.'+uid},p=>{
       const r=p.new&&p.new.coll?p.new:null;if(!r)return;if(loading.has(r.coll))loading.get(r.coll).delta[r.id]=r.data;if(!cache[r.coll])return;cache[r.coll][r.id]=r.data;emit(r.coll)}).subscribe(s=>{if(s!=='SUBSCRIBED')return;if(joined)reloadAfter();joined=true})}
   addEventListener('visibilitychange',()=>{if(!document.hidden)reloadAll()});
+  // Серверда рад этилган сақлаш хато журналига ҳам тушади (журналнинг ўзидан ташқари)
+  const bad=(e,c)=>{if(c!=='errlog')console.error(e);return e};
   const db={async setMany(batch){
     if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
     const updated_at=new Date().toISOString();
     const rows=batch.map(([coll,id,data])=>({user_id:uid,coll,id,data,updated_at}));
     const {error}=await sb.from('rp_docs').upsert(rows,{onConflict:'user_id,coll,id'});
-    if(error)throw error;
+    if(error)throw bad(error);
     for(const {coll,id,data} of rows){
       if(loading.has(coll))loading.get(coll).delta[id]=data;
       (cache[coll]=cache[coll]||{})[id]=JSON.parse(JSON.stringify(data));
@@ -117,12 +119,12 @@
     doc:id=>({set:async v=>{
       if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
       const{error}=await sb.from('rp_docs').upsert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});
-      if(error)throw error;if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)},
+      if(error)throw bad(error,c);if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)},
       // Фақат янги ёзув. Рақам банд бўлса (бошқа телефон ёки қайта уриниш) устидан ёзмайди: PK (user_id,coll,id) буни базанинг ўзида тўсади.
       create:async v=>{
         if(ro)throw new Error('Сизда фақат кўриш ҳуқуқи бор.');
         const{error}=await sb.from('rp_docs').insert({user_id:uid,coll:c,id,data:v,updated_at:new Date().toISOString()});
-        if(error){if(error.code==='23505'){loadColl(c).then(()=>emit(c)).catch(()=>{});throw Object.assign(new Error('exists'),{exists:true})}throw error}
+        if(error){if(error.code==='23505'){loadColl(c).then(()=>emit(c)).catch(()=>{});throw Object.assign(new Error('exists'),{exists:true})}throw bad(error,c)}
         if(loading.has(c))loading.get(c).delta[id]=v;(cache[c]=cache[c]||{})[id]=JSON.parse(JSON.stringify(v));emit(c)}}),
     onSnapshot:(f,err)=>{(subs[c]=subs[c]||[]).push(f);if(!cache[c]){try{const s=localStorage.getItem(snapKey(c));if(s){cache[c]=JSON.parse(s);emit(c)}}catch{}}loadColl(c).then(()=>emit(c)).catch(e=>{console.error(e);err&&err(e)});live();return()=>{subs[c]=subs[c].filter(x=>x!==f)}}
   }}};
