@@ -1,4 +1,13 @@
 # LOCK
+holder: ChatGPT (Claude лимити тугади, эга 31.12 02:45 хабар берди)
+branch: chatgpt/driver-document-slots-v366
+task: Ҳайдовчи ҳужжатлари тури ва файл боғланиши, PDF манзил, 3D белгилар; аввал синов нусхаси. Claude PR #165 сақланади.
+updated: 2026-12-31 02:47 Тошкент (Dot)
+рухсат: эга 03:12 мустақил оддий иш; main/деплой, молиявий қарор, ўчириш ва ваколат алоҳида
+checkpoint: main 3a833882bd09c10acf5b33c4681d466c23d1a014; Claude #165 design-ctreact fb1cd59 қоралама.
+
+## Олдинги қулф
+# LOCK
 holder: Claude (Master update: v366 «🔔 Эслатмалар» React, PR #163)
 branch: design-remreact
 task: v366 чиқарилмоқда (эга 31.12 01:23 «Чиқар»). Илова v365, main 045fa27. PR #165 («Шартномалар») синов нусхасида.
