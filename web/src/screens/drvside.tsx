@@ -3,7 +3,7 @@
 // Ҳисоб эски кодда (dhData) тайёр бўлиб келади, бу ер фақат чизади. Босишлар эски умумий ишловчи орқали ишлайди.
 
 type Moon = { c: string; a: string; l: string; b: string; u: boolean; ar: string };
-type Row = { k: string; pay: string; pct: string; end: number; left: string; w: number; s: string };
+type Row = { k: string; on: boolean; chk: boolean; own: string; form: string; pay: string; pct: string; end: number; left: string; w: number; s: string };
 export type DrvSideD = {
   id: string;
   open: boolean;
@@ -25,6 +25,33 @@ function Left({ end, left }: { end: number; left: string }) {
         {left}
       </span>
     </em>
+  );
+}
+
+// «Ким тўлади?»: машина карточкасидаги билан бир хил тугмалар. Сумма ёки санани аниқлаш керак бўлса,
+// эски кодда ҳамма жой учун битта турган тасдиқ формаси (form) чиқади.
+function Pay({ r }: { r: Row }) {
+  if (r.form) return <div className="dh-pay" dangerouslySetInnerHTML={{ __html: r.form }} />;
+  if (!r.on) return null;
+  return (
+    <div className="dh-pay">
+      <b>Ким тўлади?</b>
+      {r.chk ? (
+        <button type="button" className="dh-pb" data-p="fines">
+          Аввал ҳайдовчини тасдиқланг ›
+        </button>
+      ) : (
+        <>
+          <button type="button" className="dh-pb p" data-fone={'owner|' + r.k}>
+            💳 Муҳаммадали тўлади
+          </button>
+          <button type="button" className="dh-pb" data-fone={'driver|' + r.k}>
+            👤 Ҳайдовчи ўзи тўлади
+          </button>
+          <small>{r.own}</small>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -83,17 +110,23 @@ export function DrvSide(props: Record<string, unknown>) {
           <div className="dh-bl">
             {d.rows.map((r) => (
               <div className="dh-br" key={r.k}>
-                <div className="dh-b1">
-                  <strong>{r.pay}</strong>
-                  <span className="dh-pc">{r.pct}</span>
-                  <Left end={r.end} left={r.left} />
-                </div>
-                {r.end ? (
-                  <div className="bn-b">
-                    <i style={{ width: r.w + '%' }}></i>
-                  </div>
-                ) : null}
-                <small>{r.s}</small>
+                <button type="button" className="dh-bt" data-dhq={r.k} aria-expanded={r.on || !!r.form}>
+                  <span className="dh-b1">
+                    <strong>{r.pay}</strong>
+                    <span className="dh-pc">{r.pct}</span>
+                    <Left end={r.end} left={r.left} />
+                  </span>
+                  {r.end ? (
+                    <span className="bn-b">
+                      <i style={{ width: r.w + '%' }}></i>
+                    </span>
+                  ) : null}
+                  <small>
+                    {r.s}
+                    <u>{r.on || r.form ? 'ёпиш' : 'тўланди ›'}</u>
+                  </small>
+                </button>
+                <Pay r={r} />
               </div>
             ))}
           </div>

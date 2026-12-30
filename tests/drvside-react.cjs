@@ -45,13 +45,33 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  ok(q&&q.t.indexOf('220 000 сўм 50%')<q.t.indexOf('165 000 сўм')&&q.t.indexOf('154 000')<q.t.indexOf('100 000 сўм 100%'),'муддати яқини тепада, ўтгани охирида');
  await cmp('баннер очиқ');
  await tap('#app .dh-n');ok(!await bn(),'ташқари босилса ёпилади');
- await tap('[data-dhb]');console.log('   оралиқ:',await p.evaluate(()=>[DHB,page,dsel,document.querySelectorAll('[data-dhb]').length,scrollY,document.querySelector('.dh-side').dataset.did]));await tap('[data-dhb]');ok(!await bn(),'жарима қайта босилса ёпилади');
+ await tap('[data-dhb]');await tap('[data-dhb]');ok(!await bn(),'жарима қайта босилса ёпилади');
  await tap('[data-dhb]');await tap('[data-dhbx]');ok(!await bn(),'✕ босилса ёпилади');
  await tap('[data-dhb]');await tap('.dh-go');ok(await p.evaluate(()=>page==='fines'&&!DHB),'«Жарималар бўлими» саҳифани очади');
  await p.evaluate(()=>{page='drivers';dsel='d0';render()});await tap('[data-drate]');ok(await p.evaluate(()=>[...document.querySelectorAll('#app .c h2')].some(h=>/рейтинг/i.test(h.textContent)&&h.getBoundingClientRect().height>0)),'рейтинг босилса рейтинг карточкаси очилади');
+ // Баннерда «Ким тўлади?» (эга 30.12 18:51): машина карточкасидаги билан бир хил ёзади
+ await p.evaluate(()=>{page='drivers';dsel='d0';base='';window.SAVES=[];db={collection:c=>({doc:id=>({set:async v=>{SAVES.push(c);D[c][id]=v},create:async v=>{if(D[c][id])throw Object.assign(Error('exists'),{exists:true});SAVES.push(c);D[c][id]=v}})})};render()});
+ const sv=()=>p.evaluate(()=>({n:SAVES.length,f:JSON.parse(JSON.stringify(D.fines)),ops:Object.values(D.ops).filter(o=>!o.void&&o.fine).map(o=>({k:o.kind,a:o.amount,t:o.type})),fo:drvBal({...D.drivers.d0,id:'d0'}).fo}));
+ await tap('[data-dhb]');await tap('[data-dhq="f0"]');let w1=await sv(),pb=await p.evaluate(()=>[...document.querySelectorAll('#app .dh-pb')].map(x=>x.innerText.trim()));
+ ok(w1.n===0&&pb.length===2&&/Муҳаммадали тўлади/.test(pb[0])&&/Ҳайдовчи ўзи тўлади/.test(pb[1]),'жарима босилса «Ким тўлади?» чиқади, ҳали ҳеч нарса ёзилмайди: '+pb.join(' | '));
+ await cmp('«Ким тўлади?» очиқ');
+ await tap('[data-dhq="f0"]');ok(!await p.evaluate(()=>document.querySelector('#app .dh-pay')),'қайта босилса «Ким тўлади?» ёпилади');
+ await tap('[data-dhq="f0"]');await tap('[data-fone="driver|f0"]');w1=await sv();
+ ok(w1.f.f0.paid&&w1.f.f0.payer==='driver'&&w1.f.f0.paidAmount===220000&&!w1.ops.length&&!w1.fo,'«Ҳайдовчи ўзи тўлади»: 220 000 тўланди, харажат ва қарз ёзилмади');
+ q=await bn();ok(q&&q.rows===3,'баннер очиқ қолади, 3 та жарима қолди');
+ await tap('[data-dhq="f1"]');await tap('[data-fone="owner|f1"]');w1=await sv();
+ ok(w1.f.f1.paid&&w1.f.f1.payer==='owner'&&w1.ops.length===1&&w1.ops[0].k==='out'&&w1.ops[0].a===165000&&w1.fo===165000,'«Муҳаммадали тўлади»: 165 000 харажат ва ҳайдовчига шунча қарз ёзилди '+JSON.stringify([w1.ops,w1.fo]));
+ ok(!w1.f.f2.paid&&!w1.f.f3.paid,'қолган жарималарга тегилмади');
+ // Шу пул аввал харажат қилиб ёзилган бўлса, ўзи ёзмайди, баннер ичида тасдиқ сўрайди
+ await p.evaluate(()=>{D.ops.xf={kind:'out',type:'Бошқа',vehicle:'c0',date:today,amount:154000,note:'Жарима 154 000'};render()});
+ const n0=(await sv()).n;await tap('[data-dhq="f2"]');await tap('[data-fone="owner|f2"]');
+ ok((await sv()).n===n0&&await p.evaluate(()=>!!document.querySelector('#app .dh-pay [data-fbox="f2"]')),'такрор бўлиши мумкин бўлса ёзмайди, баннер ичида тасдиқ формаси чиқади');
+ await cmp('тасдиқ формаси очиқ');await tap('.dh-pay [data-fpno]');ok((await sv()).n===n0&&!(await sv()).f.f2.paid,'«Йўқ» босилса ҳеч нарса ёзилмайди');
+ for(const k of ['f2','f3']){await p.evaluate(()=>{delete D.ops.xf;render()});if(!await p.evaluate(k=>!!document.querySelector('[data-fone="driver|'+k+'"]'),k))await tap('[data-dhq="'+k+'"]');await tap('[data-fone="driver|'+k+'"]')}
+ ok(!await bn()&&/Жарима йўқ/.test((await snap()).t),'ҳаммаси тўлангач баннер ёпилади, «Жарима йўқ» чиқади');
+ await N(4);await p.evaluate(()=>{for(const k in D.fines){D.fines[k]={...D.fines[k],paid:false};delete D.fines[k].payer}DHB='';render()});
  const nofine=await p.evaluate(()=>{const b={fines:JSON.stringify(D.fines),ops:JSON.stringify(D.ops)};document.querySelector('[data-dhb]')?.click();return b.fines===JSON.stringify(D.fines)&&b.ops===JSON.stringify(D.ops)});ok(nofine,'баннер очилиши ҳеч қандай ёзувни ўзгартирмайди');
  await cmp('ижараси йўқ ҳайдовчи',()=>{dsel='d1'});
- await p.evaluate(()=>{dsel='d0';render()});await tap('[data-dhb]');await p.evaluate(async()=>{scrollTo(0,300);await new Promise(r=>setTimeout(r,500))});ok(!await bn()&&await p.evaluate(()=>getComputedStyle(document.querySelector('.dh-side')).visibility==='hidden'),'саҳифа айлантирилса баннер ёпилади, кичрайган сарлавҳада белгилар яширинади');await p.evaluate(()=>scrollTo(0,0));
  for(const w of [360,320]){await p.setViewportSize({width:w,height:844});await p.evaluate(()=>{dsel='d0';render()});await tap('[data-dhb]');const o=await p.evaluate(()=>({sw:document.documentElement.scrollWidth-innerWidth,ov:[...document.querySelectorAll('#app .dh-side *')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('svg')).map(e=>e.className)}));ok(o.sw<=0&&!o.ov.length,w+' px: ҳеч нарса чиқиб кетмайди '+JSON.stringify(o));await tap('#app .dh-n')}
  ok(!errs.length,'саҳифада JS хато йўқ'+(errs.length?': '+errs.join(' | ').slice(0,300):''));
  await b.close();srv.close();console.log(fail?'FAIL: '+fail:'ALL OK');process.exit(fail?1:0)})();
