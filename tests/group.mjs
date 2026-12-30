@@ -393,4 +393,40 @@ ok(calls.some((c) => /1 500 000 сўм<\/b>, 1500 та/.test(c.text || '')), '10
   ok(JSON.stringify(DB.rp_docs) === D0, 'ўтишда ҳисоб ва ҳужжатлар ўзгармади');
 }
 
+// 20-иш: 🆕 янги ҳужжат белгиси. Мавзудаги карточканинг ўз тугмасида чиқади, ходим очса йўқолади
+{ const C2 = '-1002'; OCR = ''; PDFT = { text: '', locked: false }; fail = {}; await full();
+  const T1 = () => grp().topics['c:v1'], labels = (kb) => (kb?.inline_keyboard || []).flat().map((b) => b.text), nw = (kb) => labels(kb).filter((t) => t.startsWith('🆕'));
+  const last = (id) => [...calls].reverse().find((c) => /^editMessage/.test(c.m) && c.message_id === id && c.reply_markup)?.reply_markup;
+  const tap = (data, id, kb, from = STAFF) => post({ callback_query: { id: 'q', from: { id: +from }, data, message: { message_id: id, message_thread_id: T1().th, chat: { id: +C2 }, caption: 'боши', reply_markup: kb } } });
+  const add = (id, x) => DB.rp_docs.push({ ...doc('documents', id, { asset: id, name: id + '_77.jpg', date: T, ts: Date.now() + 5, ...x }), updated_at: new Date(Date.now() + 1000).toISOString() });
+  const id = T1().card, base = V.kbMain('car'), keep = JSON.stringify(DB.rp_docs.filter((r) => r.coll !== 'documents')), n0 = DB.rp_docs.length;
+  ok(+get('gns0') > 0 && !DB.rp_config.some((r) => /^gns:/.test(r.key) && /as1/.test(r.value)), 'аввалдан бор ҳужжатлар янги ҳисобланмайди');
+  await new Promise((r) => setTimeout(r, 10));
+  // янги суғурта тушди: фақат шу машинанинг фақат шу тугмаси белгиланади
+  add('nw1', { link: 'v:v1', kind: 'Суғурта' }); let L = await full(); let kb = [...L].reverse().find((c) => c.message_id === id && c.reply_markup)?.reply_markup;
+  ok(nw(kb).join() === '🆕 🛡 Суғурта, техкўрик' && labels(kb).length === labels(base).length, 'янги ҳужжатда ўз тугмасининг олдида 🆕: ' + nw(kb).join());
+  ok(!L.some((c) => c.message_id !== id && nw(c.reply_markup).length), 'бошқа машина ва уйларнинг карточкасида белги йўқ');
+  ok(L.filter((c) => /^send/.test(c.m) && +c.chat_id < 0).length === 0, 'мавзуга алоҳида хабар ёзилмайди');
+  await full(); ok(!calls.some((c) => /^editMessage/.test(c.m) && c.message_id === id), 'белги турганда карточка қайта-қайта ёзилмайди');
+  // иккинчи бўлимга ҳам, кейин биттаси очилади: фақат очилгани йўқолади
+  add('nw2', { link: 'v:v1', kind: 'Лицензия' }); L = await full(); kb = [...L].reverse().find((c) => c.message_id === id && c.reply_markup)?.reply_markup; ok(nw(kb).length === 2, 'икки бўлимда икки белги');
+  await tap('gp:v:0:0', id, kb); await tap('gp:v:m:0', id, null); ok(nw(last(id)).length === 2, 'белгисиз бўлим очилса, 🆕 қолади');
+  await tap('gp:v:1:0', id, last(id)); await tap('gp:v:m:0', id, null); ok(nw(last(id)).join() === '🆕 🚕 Лицензия', 'очилган бўлимнинг белгиси йўқолди, иккинчиси турибди: ' + nw(last(id)).join());
+  kb = last(id); add('nw3', { link: 'v:v1', kind: 'Суғурта', ts: Date.now() + 50 }); L = await full(); kb = [...L].reverse().find((c) => c.message_id === id && c.reply_markup)?.reply_markup; ok(nw(kb).length === 2, 'кўрилган бўлимга яна янги ҳужжат тушса, 🆕 қайтади');
+  // ҳайдовчининг ҳужжати ва чек ҳам, архивга ташланган эски файл эса йўқ
+  for (const n of ['1', '9']) { await tap(`gp:v:${n}:0`, id, kb); await tap('gp:v:m:0', id, null); kb = last(id); } ok(!nw(kb).length, 'ҳаммаси очилди: белги қолмади');
+  add('nw4', { link: 'd:' + (V.carDriver(Object.fromEntries(['vehicles', 'drivers', 'rentals'].map((c) => [c, Object.fromEntries(DB.rp_docs.filter((r) => r.coll === c).map((r) => [r.id, r.data]))])), 'v1', T)?.d), kind: 'Паспорт' }); add('nw5', { link: 'v:v1', kind: 'Техпаспорт', arch: true, ts: Date.parse('2026-01-05') });
+  DB.rp_receipts.push({ id: 'nwrc', user_id: UID, contract_id: 'r:' + DB.rp_docs.find((r) => r.coll === 'rentals' && r.data.vehicle === 'v1' && !r.data.void).id, chat_id: 5000, tg_file_id: 'F1', status: 'approved', amount: 1, paid_date: T, flags: {}, created_at: new Date(Date.now() + 60).toISOString(), decided_at: new Date(Date.now() + 60).toISOString() });
+  L = await full(); kb = [...L].reverse().find((c) => c.message_id === id && c.reply_markup)?.reply_markup; ok(nw(kb).sort().join() === ['🆕 🧾 Квитанциялар', '🆕 🪪 Ҳайдовчи ҳужжатлари'].sort().join(), 'ҳайдовчи ҳужжати ва янги чек белгиланади, архивдаги эски файл йўқ: ' + nw(kb).join());
+  await tap('gp:v:10:0', id, kb, DRIVER); await tap('gp:v:m:0', id, null, DRIVER); ok(!get('gns:c:v1')?.[10], 'ходим бўлмаган одам белгини олиб ташлай олмайди');
+  // тест рўйхати бўлимлар билан бир хилми: ҳар тугмадаги энг янги файл
+  const all = Object.fromEntries(['vehicles', 'properties', 'drivers', 'rentals', 'permits', 'ops', 'fines', 'contracts', 'investors', 'settings', 'documents', 'pending', 'payouts', 'gnotes'].map((c) => [c, Object.fromEntries(DB.rp_docs.filter((r) => r.coll === c).map((r) => [r.id, r.data]))])); all.receipts = DB.rp_receipts;
+  let bad = []; for (const t of V.topicsOf(all).filter((t) => t.kind === 'car' || t.kind === 'home')) { const N = V.newestIn(all, t, T); for (let n = 0; n < (t.kind === 'car' ? 13 : 9); n++) { if (t.kind === 'car' && n === 11) continue; const v = t.kind === 'car' ? V.carView(all, t.id, n, T) : V.homeView(all, t, n, T), mx = Math.max(0, ...v.files.map((f) => +(f.at ?? f.ts) || 0)); if ((N[n] || 0) !== mx) bad.push([t.key, n, N[n], mx]); } }
+  ok(!bad.length, 'белги ҳисоби бўлимдаги файллар билан бир хил ' + JSON.stringify(bad));
+  // уй мавзуси: белги ва «← Орқага»
+  const hk = Object.keys(grp().topics).find((k) => k.startsWith('h:')), hs = grp().topics[hk]; add('nw6', { link: 'p:p1', kind: 'Кадастр', ts: Date.now() + 90 }); L = await full(); kb = [...L].reverse().find((c) => c.message_id === hs.card && c.reply_markup)?.reply_markup; ok(nw(kb).join() === '🆕 📄 Кадастр', 'уй мавзусида ҳам ишлайди');
+  await post({ callback_query: { id: 'q', from: { id: +STAFF }, data: 'gp:v:0:0', message: { message_id: hs.card, message_thread_id: hs.th, chat: { id: +C2 }, caption: 'боши', reply_markup: kb } } });
+  await post({ callback_query: { id: 'q', from: { id: +STAFF }, data: 'gp:x:' + hs.th, message: { message_id: 1, message_thread_id: hs.th, chat: { id: +C2 } } } }); ok(last(hs.card) && !nw(last(hs.card)).length && !calls.some((c) => /Эскирган/.test(c.text || '')), 'уйда ҳужжатлар тагидаги «← Орқага» ишлайди');
+  ok(JSON.stringify(DB.rp_docs.filter((r) => r.coll !== 'documents')) === keep && DB.rp_docs.length === n0 + 6, 'белги ҳужжат, тўлов ва бошқа ёзувларга тегмайди'); }
+
 console.log(fails ? `\n${fails} та хато` : '\nҲаммаси ўтди'); process.exit(fails ? 1 : 0);

@@ -10,7 +10,7 @@ import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { PK, applyPermit } from "../_shared/permit.js";
 import { docName, extOf, renameKind } from "../_shared/docname.js";
-import { SHELF, UNK, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, kbMain, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
+import { SHELF, UNK, sendPlan, dmy, plateNum, until, carMain, carView, esc, expText, fineCopy, homeMain, homeView, idBackOf, NEED, invText, isIdBack, isPerson, freshIn, freshOf, kbMain, newestIn, keyFrom, kindFrom, noteHead, nowText, rcptKey, rcptText, topicKey, topicsOf } from "./view.js";
 
 const SITE = "https://byd979-web.github.io/Rental-pro/", BOT_URL = "https://t.me/manzul_rentbot", REGION = "ap-south-1"; // база Мумбайда
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false } });
@@ -100,8 +100,8 @@ async function prep(g: Doc, D: Doc, T: string, sig: string, W: Record<string, st
   for (const t of TP) { const V: Doc = {}; for (const n of VIEWS[t.kind]) { const v = t.kind === "car" ? carView(E, t.id, n, T) : homeView(E, t, n, T); V[n] = v; for (const f of v.files) if (f.asset) A.add(f.asset); } X.set(t.key, V); }
   const F = await gfis([...A]), rows: Doc[] = [];
   for (const t of TP) {
-    const V = X.get(t.key)!, O: Doc = {};
-    for (const n of Object.keys(V)) { const v = V[n]; O[n] = { text: v.text, files: v.files.map((f: Doc) => slim(f, F.get(f.asset))), ...(v.more?.length ? { more: v.more } : {}), ...(v.play?.length ? { play: v.play } : {}), ...(v.rows ? { rows: v.rows } : {}) }; }
+    const V = X.get(t.key)!, O: Doc = {}, N: Doc = newestIn(E, t, T);
+    for (const n of Object.keys(V)) { const v = V[n]; O[n] = { nt: N[n] || 0, text: v.text, files: v.files.map((f: Doc) => slim(f, F.get(f.asset))), ...(v.more?.length ? { more: v.more } : {}), ...(v.play?.length ? { play: v.play } : {}), ...(v.rows ? { rows: v.rows } : {}) }; }
     rows.push({ key: "grw:" + g.topics[t.key].card, value: JSON.stringify({ k: t.key, sig, rs, T, at: Date.now(), V: O }) });
   }
   for (let i = 0; i < rows.length; i += 10) must(await admin.from("rp_config").upsert(rows.slice(i, i + 10)));
@@ -268,6 +268,9 @@ async function run(force: boolean): Promise<Doc> {
   const rsig = hash(JSON.stringify(R.map((r) => [r.id, r.status, r.contract_id, r.amount, r.paid_date, r.flags?.kind, r.flags?.util])));
   if (!force && !g.more && !stale.length && U.every((u) => u.pm) && g.sig === sig && g.rsig === rsig && g.vsig === vs && g.day === T && t0 - (+g.at || 0) < 3600000) return { same: true };
   const D = await load(g.uid), W = await names(), TP = topicsOf(D) as Topic[];
+  // 🆕 белгиси: биринчи марта ишлаганда ҳозиргача бор ҳужжатлар «кўрилган» ҳисобланади
+  const SN = new Map((await many("gns:")).map((x) => [x.key.slice(4), x])); let base = +(await cfg("gns0")); if (!base) { base = t0; await put("gns0", String(base)); }
+  const RD: Doc = { ...D, receipts: R, who: W }, news = (t: Topic) => /^[ch]:/.test(t.key) ? freshIn(newestIn(RD, t, T), SN.get(t.key), base) : [];
   let n = 0, more = false;
   const save = () => put("grp", g);
   // Гуруҳга ёзадиган ҳар бир чақирув шу ердан ўтади: чегара, 429 ва йўқолган мавзу шу ерда ушланади
@@ -307,7 +310,8 @@ async function run(force: boolean): Promise<Doc> {
       if (s.closed) { await call("reopenForumTopic", { chat_id: g.chat, message_thread_id: s.th }); delete s.closed; await save(); }
       if (!s.own && s.name !== t.name) { const r = await call("editForumTopic", { chat_id: g.chat, message_thread_id: s.th, name: t.name.slice(0, 120) }); if (lost(r)) { await gone(t.key); continue; } s.name = t.name; await save(); }
       if (t.rooms) s.rooms = t.rooms;
-      const c = card(D, t, T, R), open = s.card && V.find((v) => v.key === "grv:" + s.card), old = open && stale.includes(open);
+      const c = card(D, t, T, R, news(t)), sn = SN.get(t.key); if (sn) c.h = hash(c.h + JSON.stringify(sn)); // бўлим очилиб, яна янги файл тушса ҳам карточка янгиланади
+      const open = s.card && V.find((v) => v.key === "grv:" + s.card), old = open && stale.includes(open);
       if (!s.card) {
         const r = await sendCard(g, s, c, call);
         if (lost(r)) { await gone(t.key); continue; }
@@ -340,9 +344,9 @@ async function run(force: boolean): Promise<Doc> {
   return { ok: true, calls: n, more, prepped };
 }
 type Card = { text: string; kb: Doc; h: string; pi: string; photo?: { url?: string; asset?: string } };
-function card(D: Doc, t: Topic, T: string, R: Doc[]): Card {
+function card(D: Doc, t: Topic, T: string, R: Doc[], fresh: number[] = []): Card {
   const text = t.kind === "car" ? carMain(D, t.id, T) : t.kind === "home" ? homeMain(D, t, T) : t.kind === "now" ? nowText(D, T, R.filter((r) => r.status === "pending").length) : t.kind === "inv" ? invText(D, T) : UNK;
-  const box = t.kind === "car" || t.kind === "home", kb = box ? kbMain(t.kind) : t.kind === "now" ? kbNow : { inline_keyboard: [] };
+  const box = t.kind === "car" || t.kind === "home", kb = box ? kbMain(t.kind, fresh) : t.kind === "now" ? kbNow : { inline_keyboard: [] };
   let photo: Card["photo"];
   if (box) {
     // Уйга «расм» изоҳи билан ташланган расм бўлса, карточкада ўша туради
@@ -451,13 +455,13 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
   const fail = (r: Doc) => r.error_code === 429 ? `Telegram бироз кутишни сўради: ${+r.parameters?.retry_after || 30} сониядан кейин босинг` : "Очилмади, бироздан кейин қайта босинг";
   if (n === "m") { bg(unplay(s.th)); bg(unsend(s.th)); } // эшитилган овозли хабар ва тугма юборган ҳужжатлар мавзуда қолмайди
   if (n === "m" && was?.b) { // карточканинг боши очилган пайтда эслаб қолинган, ҳеч нарса юкланмайди. Орада ўзгарган бўлса, синхронлаш янгилайди
-    const x = { caption: was.b.caption, caption_entities: was.b.entities }, kb = kbMain(kind);
+    const x = { caption: was.b.caption, caption_entities: was.b.entities }, kb = kbMain(kind, was.nw || []);
     const r = was.m && s.ph ? await edit("editMessageMedia", { media: { type: "photo", media: s.ph, ...x }, reply_markup: kb }) : was.m ? { ok: false } : await edit("editMessageCaption", { ...x, reply_markup: kb });
     if (good(r)) { await drop("grv:" + mid); return ""; }
     if (r.error_code === 429) return fail(r);
   }
   // Аввал белгилаб қўйилади: шу пайтда синхронлаш карточкани бошига қайтариб юбормайди
-  const b = was ? was.b : m.caption ? { caption: m.caption, entities: m.caption_entities || [] } : undefined, mark = (media: boolean) => put("grv:" + mid, { at: Date.now(), m: media, ...(b ? { b } : {}) });
+  const b = was ? was.b : m.caption ? { caption: m.caption, entities: m.caption_entities || [] } : undefined, nw = (was ? (was.nw || []) as number[] : freshOf(m.reply_markup)).filter((x) => x !== +n), mark = (media: boolean) => put("grv:" + mid, { at: Date.now(), m: media, ...(b ? { b } : {}), ...(nw.length ? { nw } : {}) });
   const T = today();
   let v: Doc;
   if (pre && n !== "m") v = pre; // олдиндан тайёр: база қайта ўқилмайди (белги файл билан бирга, пастда)
@@ -467,8 +471,8 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
     if (RC) { D.receipts = must(RC as { data: Doc[]; error: unknown }).data || []; D.who = W; }
     const t = (topicsOf(D) as Topic[]).find((t) => t.key === key);
     if (!t) return "Топилмади";
-    if (n === "m") { const r = await editCard(g, s, card(D, t, T, []), (x, y) => tg(x, y), !!was?.m); if (good(r)) await drop("grv:" + mid); return good(r) ? "" : fail(r); }
-    v = kind === "car" ? carView(D, t.id, +n, T) : homeView(D, t, +n, T);
+    if (n === "m") { const r = await editCard(g, s, card(D, t, T, [], nw), (x, y) => tg(x, y), !!was?.m); if (good(r)) await drop("grv:" + mid); return good(r) ? "" : fail(r); }
+    v = kind === "car" ? carView(D, t.id, +n, T) : homeView(D, t, +n, T); v.nt = newestIn(D, t, T)[+n] || 0;
   }
   // Стрелкалар йўқ (эга, 29.12: «bitta bossa hammasi chiqsin»): карточкада рўйхат, файллар ва сиғмаган рўйхат мавзуга бирданига юборилади.
   // Фақат «🪪 Ҳайдовчи ҳужжатлари» (v.rows) тепасида битта расм туради, қолгани ўз тугмалари билан
@@ -493,8 +497,11 @@ async function openView(g: Doc, key: string, mid: number, n: string, i: number, 
     if (r.ok) await mark(false);
   }
   if (good(r) && !own) { if (v.files.length || v.more?.length) await queueView(g, s, v); else bg(unsend(s.th)); } // бошқа бўлимдан қолган нусхалар олинади
+  if (good(r) && v.nt) bg(seenAt(key, n, +v.nt));
   return good(r) ? "" : fail(r);
 }
+// 🆕: бўлим очилди, ундаги энг янги файлгача бўлгани кўрилган. Ҳамма ходимга битта
+async function seenAt(key: string, n: string, ts: number): Promise<void> { const x = parse(await cfg("gns:" + key)) || {}; if (!(+x[n] >= ts)) await put("gns:" + key, { ...x, [n]: ts }); }
 // Бўлимнинг ҳамма файли ва карточкага сиғмаган рўйхат мавзуга бирданига (ҳайдовчи ҳужжатларидек): биринчи ва охирги хабарда «← Орқага».
 // Бу фақат нусха: «Орқага» босилганда ёки 10 дақиқадан кейин мавзудан олинади, файлнинг ўзи базада ва архив каналида қолади
 async function queueView(g: Doc, s: Doc, v: Doc): Promise<void> {
@@ -815,7 +822,7 @@ async function album(q: Doc, files: Doc[], base: Doc): Promise<Doc> {
 }
 // Ҳужжатлар тагидаги «← Орқага»: юборилганлар дарров олинади, карточка бошига қайтади
 async function closeDocs(g: Doc, th: number, say: (t?: string, a?: boolean) => Promise<unknown>): Promise<void> {
-  const key = Object.keys(g.topics).find((k) => k.startsWith("c:") && g.topics[k].th === th);
+  const key = Object.keys(g.topics).find((k) => /^[ch]:/.test(k) && g.topics[k].th === th);
   if (!key) { await say("Эскирган тугма"); return; }
   await say();
   const mid = g.topics[key].card, was = mid ? parse(await cfg("grv:" + mid)) : null;
