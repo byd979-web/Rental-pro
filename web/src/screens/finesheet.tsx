@@ -4,11 +4,13 @@
 
 export type Pill = { go: string; t: string; end: number; left: string; open: boolean };
 type Row = { k: string; on: boolean; chk: boolean; own: string; form: string; pay: string; pct: string; end: number; left: string; w: number; s: string };
-export type FineSheetD = { t: string; sum: string; rows: Row[] };
+// Биз тўлаб берган, ҳайдовчи ҳали қайтармаган жарима (29-иш): тугмалари ҳамма жойдаги билан бир хил (h)
+type Owe = { k: string; b: string; s: string; h: string };
+export type FineSheetD = { t: string; sum: string; rows: Row[]; owes: Owe[] };
 
 // Қолган вақт: сонини эски код ўзи янгилаб туради (data-fend)
 function Left({ end, left }: { end: number; left: string }) {
-  if (!end) return <em>чегирма ўтган</em>;
+  if (!end) return <em>{left || 'чегирма ўтган'}</em>;
   return (
     <em>
       {'⏱ '}
@@ -47,6 +49,9 @@ function Pay({ r }: { r: Row }) {
           </button>
           <button type="button" data-fone={'driver|' + r.k}>
             👤 Ҳайдовчи ўзи тўлади
+          </button>
+          <button type="button" className="fn-s" data-fpay={'sel|' + r.k}>
+            ✏️ Бошқа сумма ёки сана
           </button>
           <small>{r.own}</small>
         </>
@@ -91,6 +96,17 @@ export function FineSheet(props: Record<string, unknown>) {
                 </small>
               </button>
               <Pay r={r} />
+            </div>
+          ))}
+          {d.owes.length ? <h3>Сиз тўлаган, ҳали қайтармаган</h3> : null}
+          {d.owes.map((o) => (
+            <div className="fs-r fs-o" key={o.k}>
+              <div className="ds-1">
+                <b>Қарзи</b>
+                <strong className="r">{o.b}</strong>
+              </div>
+              <small>{o.s}</small>
+              <div className="fs-pay" dangerouslySetInnerHTML={{ __html: o.h }} />
             </div>
           ))}
           <button type="button" className="fs-go" data-p="fines">

@@ -177,7 +177,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     page='vehicles';render();await w();r.c4=A.querySelectorAll('.add-all').length===1&&!A.querySelector('.carbtn [data-newd]')&&!A.querySelector('.carbtn [data-p="drivers"]');const aa=A.querySelector('.add-all');r.c6=!!aa&&!aa.open;
     const br=A.querySelector('[data-goform="vehicles:rentals"]');if(br){br.click();await w();const f=document.querySelector('form[data-k="rentals"]');r.c4b=vis(f)}else r.c4b=true;
     const v=list('vehicles').find(x=>!x.void&&list('rentals').some(y=>y.vehicle===x.id));if(v){page='vehicles';vsel=v.id;delete OPEN.cvcal;render();await w();const cf=A.querySelector('details.cal-fold');r.c9=!!cf&&cf.open;/* 7-иш (эга 29.12): машина календари пастда очиқ туради, босилса ёпилади ва қайта очилади */if(cf){cf.querySelector('summary').click();await w();r.c9=r.c9&&!A.querySelector('details.cal-fold').open;cf.querySelector('summary').click();await w();r.c9o=vis(A.querySelector('details.cal-fold .cal'))}else r.c9o=false;const df=A.querySelector('details.dep-fold');r.c7=!df||!df.open}else{r.c9=r.c9o=r.c7=true}
-    const d=list('drivers').find(x=>!x.void&&list('rentals').some(y=>y.driver===x.id));if(d){vsel='';page='drivers';dsel=d.id;render();await w();const t=[...A.querySelectorAll('[data-sect="pay"]')].map(x=>x.textContent).join(' ');r.d8=!/қарз/.test(t);const dc=A.querySelector('.dhero')?.nextElementSibling;r.d9=!!dc&&dc.matches('.kc')&&vis(dc.querySelector('.cal'))&&dc.querySelector('.cxs').hidden}else{r.d8=r.d9=true}
+    const d=list('drivers').find(x=>!x.void&&list('rentals').some(y=>y.driver===x.id));if(d){vsel='';page='drivers';dsel=d.id;render();await w();const t=[...A.querySelectorAll('.dt-pay')].map(x=>x.textContent).join(' ');r.d8=!!t&&!/қарз/.test(t);const dc=A.querySelector('.dhero')?.nextElementSibling;r.d9=!!dc&&dc.matches('.kc')&&vis(dc.querySelector('.cal'))&&dc.querySelector('.cxs').hidden}else{r.d8=r.d9=true}
     dsel='';vsel='';localStorage.setItem('rp-hmv','all');page='menu';render();await w();const M=[...A.querySelectorAll('.grid .c[data-p]')].map(b=>b.dataset.p);r.m10=!M.some(k=>['objects','carlist','debts'].includes(k));
     page='money';PAYF='all';render();await w();const fi=document.querySelector('.pay-forms form[data-k="in"]');r.p11=!vis(fi);const ob=A.querySelector('[data-openf="in"]');if(ob){ob.click();await w();r.p11o=vis(document.querySelector('.pay-forms form[data-k="in"]'))}else r.p11o=false;
     page='reports';render();await w();r.r12=!/Турлар бўйича/.test(A.innerText);
@@ -330,13 +330,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const bd=document.querySelector('#app .sec-t[data-sect="docs"]');if(bd){bd.click();r.dshow=document.getElementById('cvdocs').offsetParent!==null&&C('#app [data-sec]').filter(e=>e.dataset.sec!=='docs').every(e=>e.classList.contains('sec-off'));bd.click();r.dhide=SECT.v===''&&document.getElementById('cvdocs').closest('[data-sec]').classList.contains('sec-off')}
     const bg=document.querySelector('#app .sec-t[data-sect="gps"]');if(bg){bg.click();const g=document.getElementById('cvgps');r.gopen=!!g&&g.open&&g.offsetParent!==null;bg.click()}
     D.vehicles.tv248={name:'Синов 248'};D.drivers.td248={name:'Синов Ҳайдовчи'};D.rentals.tr248={vehicle:'tv248',driver:'td248',tenant:'Синов Ҳайдовчи',from:'2026-12-01',daily:100000};D.ops.to248={kind:'in',rental:'tr248',vehicle:'tv248',amount:100000,date:today,method:'Нақд'};
-    page='drivers';dsel='td248';vsel='';render();const U=C('#app .sec-tiles .sec-t');r.dn=U.length;r.dk=U.map(b=>b.dataset.sect).join(',');r.dallow=U.every(b=>SECT_D.some(x=>x[0]===b.dataset.sect));
-    const pn=document.querySelector('#app .sec-t[data-sect="pay"] .sec-n');r.pay=pn?pn.textContent:'';
+    page='drivers';dsel='td248';vsel='';render();const U=C('#app .dt-t');r.dn=U.length;r.dk=U.map(b=>b.dataset.fsh.split('|')[0]).join(',');r.dallow=!C('#app .sec-bar').length&&U.every(b=>DRB[b.dataset.fsh.split('|')[0]]);
+    const pn=document.querySelector('#app .dt-pay .sec-n');r.pay=pn?pn.textContent:'';
     r.cal=C('#app section,#app details').filter(e=>/Календар/.test((e.querySelector(':scope>h2,:scope>summary,:scope>small')||{}).textContent||'')).every(e=>!e.dataset.sec);
     r.top=!!document.querySelector('#app .dhero')&&document.querySelector('#app .dhero').offsetParent!==null;
     delete D.vehicles.tv248;delete D.drivers.td248;delete D.rentals.tr248;delete D.ops.to248;SECT={v:'',d:''};dsel='';page='home';render();return r});
    ok(q.vn>=4&&q.vn<=8&&q.vok&&q.allow&&q.hid&&q.rent&&q.vbad&&q.dshow&&q.dhide&&q.gopen!==false,W+': машина карточкасида рангли плиткалар, бошида бўлимлар ёпиқ, ижара кўринади, плитка босилса ўша бўлим очилади, яна босилса ёпилади, ҳужжат рақами тўғри '+JSON.stringify(q));
-   ok(q.dn>=3&&q.dn<=6&&q.dallow&&q.pay==='1'&&q.cal&&q.top,W+': ҳайдовчи карточкасида плиткалар, бугунги 1 та тўлов қизил рақамда, Календар плиткага кирмаган '+JSON.stringify(q));}
+   ok(q.dn===5&&q.dallow&&q.pay==='1'&&q.cal&&q.top,W+': ҳайдовчи карточкасида плиткалар, бугунги 1 та тўлов қизил рақамда, Календар плиткага кирмаган '+JSON.stringify(q));}
   // v247: актда «📸 4 томондан расм» (ихтиёрий): 4 та жой, N/4, қайтаришда берилгандаги расм ёнма-ён
   {const q=await p.evaluate(()=>{D.vehicles.tv247={name:'Синов машина'};D.rentals.tr247={vehicle:'tv247',tenant:'Синов',from:'2026-01-11',daily:100000};
     D.acts.ta247={type:'out',rental:'tr247',vehicle:'tv247',date:'2026-01-11'};D.acts.tb247={type:'in',rental:'tr247',vehicle:'tv247',date:'2026-02-11'};
@@ -466,7 +466,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const re=new RegExp('(?<![0-9A-Za-z])('+P.map(c=>c.split('').join('\\s*')).join('|')+')(?![0-9A-Za-z])','i');const w=document.createTreeWalker(document.querySelector('#app'),NodeFilter.SHOW_TEXT);let bare=0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!e||e.closest('.plate,option,select,textarea,script,style'))continue;if(re.test(n.nodeValue))bare++}
    return{plates:document.querySelectorAll('#app .plate').length,bare,inp:[...document.querySelectorAll('#app input,#app textarea')].every(x=>!x.querySelector('.plate'))}});
   ok(pf.plates>0&&pf.bare===0&&pf.inp,W+': «Авто» бўлимида ҳамма давлат рақамлари рамкада ('+pf.plates+' та), рамкасиз рақам қолмади');
-  ok(dc.h>0&&dc.hm&&dc.s>0&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа, '+dc.s+' очиладиган бўлим)');
+  ok(dc.h>0&&dc.hm&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа)');
   ok(dc.ch>0,W+': «Қайси машинани минган» қаторларида машина расми ('+dc.ch+' та)');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
@@ -580,7 +580,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await go('home');await p.click('.hm-rw [data-p="remind"]');await p.waitForTimeout(120);
   const rpg=await p.evaluate(()=>({page,n:document.querySelectorAll('.hrm-box .hrm').length,want:remAll().length}));
   ok(rpg.page==='remind'&&rpg.n===rpg.want,W+': «📋 Ҳужжат муддатлари» тугмаси ўз саҳифасини очади, '+rpg.n+' та эслатма');
-  for(const [pg,sel] of [['vehicles','v'],['drivers','d']]){
+  for(const [pg,sel] of [['vehicles','v']]){ // ҳайдовчида бўлимлар пастдан чиқади (29-иш): tests/drvside-react.cjs
    await go(pg);await p.evaluate(sel=>{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]);if(sel==='v')vsel=r.vehicle;else dsel=r.driver;SECT={v:'',d:''};render();scrollTo(0,0)},sel);
    const sb=await p.evaluate(()=>{const b=[...document.querySelectorAll('#app .sec-bar [data-sect]')];return {n:b.length,keys:b.map(x=>x.dataset.sect),hidden:document.querySelectorAll('#app .sec-off').length,all:document.querySelectorAll('#app [data-sec]').length}});
    const k=sb.keys.find(x=>x!=='all');let fl={one:false,back:false};
@@ -662,7 +662,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===61&&r.n===59&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===62&&r.n===60&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};

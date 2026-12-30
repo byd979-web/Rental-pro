@@ -172,7 +172,7 @@ document.addEventListener("click", function(e) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v364"></script>
+<script src="legacy/backend.js?v366"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -242,7 +242,7 @@ h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}small,.m{color:var(
 .sec-bar button{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 .sec-bar button.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .sec-off{display:none!important}
-details.dfull.sec-flat{border:0;background:none;padding:0}details.dfull.sec-flat>summary{display:none}
+
 .hm-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 .hm-top3 button{border:0;border-radius:12px;padding:10px 4px;font-weight:800;font-size:13px;color:#fff}
 /* ихчам */
@@ -873,7 +873,19 @@ html.authed #app#app .fs-b{display:block;width:100%;margin:0;padding:12px 14px;b
 .fs-pay{display:grid;gap:8px;padding:2px 12px 12px}.fs-pay>b{font-size:16px}html.authed #app#app .fs-pay>button{width:100%;min-height:48px;margin:0;border:1px solid var(--line)!important;border-radius:15px;background:var(--card)!important;color:var(--ink)!important;font:inherit;font-size:16px;font-weight:700;box-shadow:none}html.authed #app#app .fs-pay>button.p{background:#15803d!important;border-color:#15803d!important;color:#fff!important}#app#app .fs-pay>small{font-size:13.5px;color:var(--mut)}#app .fs-pay .qp-ask{margin:0}
 html.authed #app#app .fs-go{display:block;width:100%;min-height:50px;margin:4px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card)!important;color:var(--ink)!important;font:inherit;font-size:16px;font-weight:700;box-shadow:none}
 html.authed #app#app#app .cv-fine{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 14px;border:1px solid #ff9a9a;border-radius:14px;background:linear-gradient(135deg,#c4283a,#98182a)!important;color:#fff!important;font:inherit;text-align:left;box-shadow:none}#app#app#app .cv-fine b{font-size:16px;color:#fff!important}#app#app#app .cv-fine em{font-style:normal;font-weight:700;font-size:15px;color:#fff!important;margin-left:auto;white-space:nowrap}.cv-fine::after{content:'›';font-size:22px;font-weight:700;line-height:1}
-@media(max-width:374px){.dhero .dhero-l .dh-row .dph{width:122px}}@media(max-width:340px){.dhero .dhero-l .dh-row .dph{width:96px}#app#app .dh-box{padding-left:7px!important;padding-right:7px!important}#app#app .dh-mn{padding-left:0!important;padding-right:0!important}#app#app .dh-mn small{font-size:10px;letter-spacing:-.4px}}
+/* 29-иш: ҳайдовчи карточкаси: ҳамма бўлим пастдан чиқади, 3D белгилар */
+.drv-bag{display:none}.drv-bag.all{display:block}
+#app .e3d.i3>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;border:0;border-radius:0;margin:0;background:none}.e3d.e3-t>i{opacity:1}
+:root[data-theme=dark] #app .e3d.i3:is([data-cp="1f464"],[data-cp="1f465"])>img{filter:brightness(2.4) saturate(.7)}#app .k1da .cv-a .e3d.i3{width:46px!important;height:46px!important}#app .k1rw .e3d.i3{width:27px;height:27px}
+.dh-row{position:relative;--dhp:150px}#app#app .dh-i{position:absolute;left:calc(var(--dhp) - 42px);bottom:-4px;z-index:2;width:46px;height:46px;min-height:0;padding:3px!important;margin:0;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;font-size:34px;line-height:1;display:grid;place-items:center}#app#app .dh-i .e3d{width:36px;height:36px;vertical-align:0}
+.dt-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}
+html.authed #app#app .dt-t{position:relative;grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-width:0;min-height:112px;margin:0;padding:10px 6px 9px;border:1px solid var(--line)!important;border-radius:20px;background:linear-gradient(180deg,var(--card),var(--card2))!important;color:var(--ink)!important;box-shadow:0 6px 16px #10283014;text-align:center;font:inherit;line-height:1.2;white-space:normal}
+html.authed #app#app .dt-t:nth-child(n+4){grid-column:span 3}html.authed #app#app .dt-t:active{transform:scale(.97)}
+.dt-i{font-size:38px;line-height:1;margin-bottom:5px}#app .dt-i .e3d{width:50px;height:50px;display:block}.dt-t b{font-size:15px;font-weight:700}#app .dt-t small{font-size:13px;color:var(--mut);max-width:100%;overflow-wrap:anywhere}#app .dt-t.r small{color:var(--r);font-weight:700}.dt-t .sec-n{position:absolute;top:8px;right:8px}
+#app .fsh .ds-x>.c,#app .fsh .ds-x>[data-rpr]>.c{margin:0 0 12px;padding:0;border:0;background:none;box-shadow:none}#app#app .ds-x:is([data-slot=docs],[data-slot=notes],[data-slot=black])>.c:first-child>h2{display:none}#app .fsh .ds-x details.add>summary{display:none}#app .fsh .ds-x details.add{margin:0;padding:0;border:0;background:none;box-shadow:none}
+#app#app .ds-x[data-slot=docs] .carbtn{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}#app#app .ds-x[data-slot=docs] .carbtn>*{margin:0;width:100%;box-sizing:border-box;justify-content:center;text-align:center}@media(max-width:374px){#app .dt-t b{font-size:14px;letter-spacing:-.2px}}@media(max-width:340px){#app .dt-t b{font-size:12.5px;letter-spacing:-.3px}#app .dt-t small{font-size:12px}}
+#app .fsh .dch-row{flex-wrap:wrap}#app .fsh .dch-row>div:nth-child(2){flex:1 1 190px;min-width:0}#app .fsh .dch-row>div:last-child{flex:1 1 100%;text-align:left}#app .fsh .fs-o{padding:12px 14px}#app .fs-o small{display:block;font-size:14px;color:var(--mut);margin:2px 0 6px}
+@media(max-width:374px){.dh-row{--dhp:122px}.dhero .dhero-l .dh-row .dph{width:122px}}@media(max-width:340px){.dh-row{--dhp:96px}.dhero .dhero-l .dh-row .dph{width:96px}#app#app .dh-box{padding-left:7px!important;padding-right:7px!important}#app#app .dh-mn{padding-left:0!important;padding-right:0!important}#app#app .dh-mn small{font-size:10px;letter-spacing:-.4px}}
 html .k1tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 html .k1tiles .k1tl{min-width:0;min-height:80px;padding:6px 2px!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:0 3px 10px #03251a0d}
 html .k1tiles .k1tl b{color:var(--ink)!important;overflow-wrap:anywhere;font-size:13px}
@@ -3407,6 +3419,13 @@ function opsData() {
 function opsScreen() {
   return window.RPR && RPR.has("ops") ? '<div data-rpr="ops" style="display:contents"></div>' : hsPage("ops");
 }
+const remEv = () => events().filter((e) => e[0] <= day(30)).slice(0, 6);
+function remBodyH() {
+  return card("\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", evRows(remEv()));
+}
+function remListD() {
+  return { rows: remEv().map(([d, n, t, id]) => ({ d: String(d), n: String(n != null ? n : ""), t: String(t != null ? t : ""), c: d < today ? "r" : "y", id: id ? String(id) : "", arm: !!id && armed === id })) };
+}
 function hsPage(k) {
   const { P, C, O, M, inc, out, busy, S, debt, plan, got: got2, months, max, late, soon, ending, V, oR, aC, dep, tot, occ } = homeData();
   if (k === "drv") return hmDrv({ oR, aC, all: 1 });
@@ -3420,7 +3439,7 @@ function hsPage(k) {
   if (k === "late") return hsBack("\u23F0 \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \xB7 \u043A\u0435\u0447\u0438\u043A\u043A\u0430\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440") + "".concat(card("\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \xB7 \u043A\u0435\u0447\u0438\u043A\u043A\u0430\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", late.map((x) => row(esc(x.c.tenant), esc(pname(x.c.property)), '<span class="r">'.concat(usdT(x.debt), "</span>"), x.days + " \u043A\u0443\u043D")).join("") || empty("\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0438\u043A \u0439\u045E\u049B.")));
   if (k === "soon") return hsBack("\u{1F4C5} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \xB7 \u044F\u049B\u0438\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440") + "".concat(card("\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430 \xB7 \u044F\u049B\u0438\u043D \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", soon.map((x) => row(esc(x.c.tenant), esc(pname(x.c.property)), usdT(x.left), x.next)).join("") || empty("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u049B\u045E\u0448\u0438\u043D\u0433.")));
   if (k === "ops") return hsBack("\u{1F9FE} \u041E\u0445\u0438\u0440\u0433\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440") + "".concat(card("\u041E\u0445\u0438\u0440\u0433\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440", opRows(O.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)) || empty("\u04B2\u0430\u043B\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u0439\u045E\u049B.")));
-  if (k === "rem") return hsBack("\u{1F514} \u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440") + "".concat(card("\u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440", evRows(events().filter((e) => e[0] <= day(30)).slice(0, 6))));
+  if (k === "rem") return hsBack("\u{1F514} \u042D\u0441\u043B\u0430\u0442\u043C\u0430\u043B\u0430\u0440") + (window.RPR && RPR.has("remlist") ? '<div data-rpr="remlist" style="display:contents"></div>' : remBodyH());
   return hsBack("\u{1F4CA} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0433\u0440\u0430\u0444\u0438\u043A\u043B\u0430\u0440") + (window.RPR && RPR.has("expg") ? '<div data-rpr="expg" style="display:contents"></div>' : expBodyH());
 }
 function expBodyH(h) {
@@ -4015,10 +4034,10 @@ function rprOut() {
 const RPRP = { hxbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hxform: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), formbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), paychips: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homebtns: (el) => (CHN[el.dataset.k] || { d: { cls: "", items: [] } }).d, homeocc: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), homemoney: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hometiles: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homerow: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homelist: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homedrv: (el) => ({ d: (CHN[el.dataset.k] || { d: null }).d }), homesecs: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
   const g = CHN[el.dataset.k] || { w0: 0, cells: [] };
   return { w0: g.w0, cells: g.cells };
-}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), rpdet: () => ({ d: rpDetData() }), expg: () => ({ d: expData() }), holist: () => ({ d: hoListData() }), cashlist: () => ({ d: cashListData() }), gantt: () => ({ d: ganttData() }), finesheet: () => ({ d: fsData() }), drvside: (el) => ({ d: dhData(el.dataset.did) }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
+}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), remlist: () => ({ d: remListD() }), rpdet: () => ({ d: rpDetData() }), expg: () => ({ d: expData() }), holist: () => ({ d: hoListData() }), cashlist: () => ({ d: cashListData() }), gantt: () => ({ d: ganttData() }), finesheet: () => ({ d: fsData() }), drvside: (el) => ({ d: dhData(el.dataset.did) }), drvtiles: (el) => ({ d: dtData(el.dataset.did), id: el.dataset.did }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), rpdet: () => rpDetailH(), expg: () => expBodyH(), holist: () => hoListH(), cashlist: () => cashRowsH(), gantt: () => ganttRowsH(ganttG()), finesheet: () => fsH(), drvside: (el) => '<div class="dh-side" data-did="'.concat(esc(el.dataset.did), '">').concat(dhSideH(el.dataset.did), "</div>"), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
+} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), remlist: () => remBodyH(), rpdet: () => rpDetailH(), expg: () => expBodyH(), holist: () => hoListH(), cashlist: () => cashRowsH(), gantt: () => ganttRowsH(ganttG()), finesheet: () => fsH(), drvside: (el) => '<div class="dh-side" data-did="'.concat(esc(el.dataset.did), '">').concat(dhSideH(el.dataset.did), "</div>"), drvtiles: (el) => '<div class="k1wrap" data-did="'.concat(esc(el.dataset.did), '">').concat(dtH(el.dataset.did), "</div>"), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
   const g = CHN[el.dataset.k];
   return g ? hmDrvH(g.h) : "";
 }, homesecs: (el) => (CHN[el.dataset.k] || { h: "" }).h, payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
@@ -4610,7 +4629,6 @@ function remAll() {
   return [...list("vehicles").filter((v) => !v.void).flatMap((v) => remOf("v", v.id)), ...[...busy].flatMap((id) => remOf("d", id))].filter((x) => x.cls !== "g").sort((a, b) => (a.cls === b.cls ? 0 : a.cls === "r" ? -1 : 1) || a.n - b.n);
 }
 const SECT_V = [["docs", "\u{1F4C1}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "t-am"], ["ex", "\u{1F527}", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440", "t-co"], ["buy", "\u{1F4B0}", "\u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448", "t-gr"], ["prof", "\u{1F4C8}", "\u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430", "t-te"], ["gps", "\u{1F6F0}", "GPS", "t-bl"], ["rents", "\u{1F697}", "\u0418\u0436\u0430\u0440\u0430\u043B\u0430\u0440", "t-pi"], ["hist", "\u{1F4DC}", "\u0422\u0430\u0440\u0438\u0445", "t-pu"], ["set", "\u2699\uFE0F", "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", "t-gy"]];
-const SECT_D = [["pay", "\u{1F4B5}", "\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", "t-gr"], ["docs", "\u{1F4C1}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "t-am"], ["cars", "\u{1F697}", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u0438", "t-bl"], ["notes", "\u{1F4DD}", "\u0418\u0437\u043E\u04B3\u043B\u0430\u0440", "t-te"], ["black", "\u26D4", "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442", "t-re"], ["full", "\u{1F4C2}", "\u0422\u045E\u043B\u0438\u049B \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442", "t-gy"]];
 let SECT = { v: "", d: "" };
 const remSoon = (a) => a.filter((x) => x.n <= 7);
 const remSub = (a) => {
@@ -4630,14 +4648,6 @@ function secInfo(kind) {
       o.rents = [R.length + " \u0442\u0430 \u0438\u0436\u0430\u0440\u0430", 0];
       o.hist = [H.length + " \u0442\u0430 \u0451\u0437\u0443\u0432", 0];
       o.set = ["\u0442\u0430\u04B3\u0440\u0438\u0440, \u045E\u0447\u0438\u0440\u0438\u0448", 0];
-    } else {
-      const d = { ...D.drivers[dsel], id: dsel }, R = drvR(d), b = drvBal(d), { pays } = drvOps(R), rm = remOf("d", dsel), vs = new Set(R.map((r) => r.vehicle)), bl = drvBlack(d);
-      o.pay = [pays.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", pays.filter((x) => x.date === today).length];
-      o.docs = [remSub(rm), remSoon(rm).length];
-      o.cars = [vs.size + " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430", 0];
-      o.notes = [(d.ownerNotes || []).length + " \u0442\u0430 \u0438\u0437\u043E\u04B3", 0];
-      o.black = [bl ? "\u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430" : "\u0439\u045E\u049B", 0];
-      o.full = ["\u043A\u0438\u043C\u043B\u0438\u0433\u0438, \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0438", 0];
     }
   } catch (e) {
     console.error(e);
@@ -4661,11 +4671,6 @@ function secOf(el, kind) {
     if (/Ҳужжат/.test(t)) return "docs";
     return "";
   }
-  if (el.classList.contains("dtop") || el.classList.contains("dhero")) return "";
-  if (k === "dnotes") return "notes";
-  if (k === "dblack" || el.classList.contains("dblack")) return "black";
-  if (k === "pm-driver") return "docs";
-  for (const [re, x] of [[/Календар/, ""], [/Ҳужжат|Муддат/i, "docs"], [/Баланс|Берган кун|Залог|Депозит/i, "pay"], [/минган|Ижара тарихи/i, "cars"], [/Изоҳ/, "notes"], [/Кимлиги|Рейтинг|Баҳо|Харажат/i, "full"]]) if (re.test(t)) return x;
   return "";
 }
 function secApply(kind, key) {
@@ -4690,25 +4695,27 @@ function secApply(kind, key) {
   }
 }
 function secReveal(el) {
+  const g = el && el.closest && el.closest(".drv-bag:not(.all)");
+  if (g && dsel) {
+    FSH = g.dataset.bag + "|" + dsel;
+    FSQ = "";
+    fsDraw("in");
+    return;
+  }
   const s = el && el.closest && el.closest("[data-sec]");
   if (!s || !s.classList.contains("sec-off")) return;
-  secApply($("#app .cv") ? "v" : "d", s.dataset.sec);
+  secApply("v", s.dataset.sec);
 }
 function secTabs() {
   const app = $("#app");
   if (!app || doc) return;
-  const cv = app.querySelector(".cv"), dh = app.querySelector(".dhero");
-  if (!cv && !dh) return;
-  const kind = cv ? "v" : "d", root = cv || app, els = [...root.children].flatMap((e) => e.dataset && e.dataset.rpr ? [...e.children] : [e]);
-  const dfull = !cv && app.querySelector("details.dfull");
-  if (dfull) {
-    dfull.open = true;
-    dfull.classList.add("sec-flat");
-  }
-  for (const w of root.querySelectorAll(":scope>.two,:scope>details.dfull>.two")) for (const c of w.children) els.push(...c.dataset && c.dataset.rpr ? c.children : [c]);
+  const cv = app.querySelector(".cv");
+  if (!cv) return;
+  const kind = "v", root = cv, els = [...root.children].flatMap((e) => e.dataset && e.dataset.rpr ? [...e.children] : [e]);
+  for (const w of root.querySelectorAll(":scope>.two")) for (const c of w.children) els.push(...c.dataset && c.dataset.rpr ? c.children : [c]);
   const used = /* @__PURE__ */ new Set();
   for (const el of els) {
-    if (el.classList.contains("two") || el.classList.contains("dfull")) continue;
+    if (el.classList.contains("two")) continue;
     const s = secOf(el, kind);
     if (s) {
       el.dataset.sec = s;
@@ -4716,14 +4723,14 @@ function secTabs() {
     }
   }
   if (used.size < 2) return;
-  const I = secInfo(kind), L = (kind === "v" ? SECT_V : SECT_D).filter(([k]) => used.has(k));
+  const I = secInfo(kind), L = SECT_V.filter(([k]) => used.has(k));
   const bar = document.createElement("div");
   bar.className = "sec-bar sec-tiles";
   bar.innerHTML = L.map(([k, ic, l, cl]) => {
     const [sub2, n] = I[k] || ["", 0];
     return '<button type="button" class="sec-t '.concat(cl, '" data-sect="').concat(k, '">').concat(n > 0 ? '<span class="sec-n">'.concat(n, "</span>") : "", '<span class="sec-i">').concat(ic, "</span><b>").concat(esc(l), "</b><small>").concat(esc(sub2), "</small></button>");
   }).join("");
-  const top = (x) => x && x.parentElement && x.parentElement.dataset.rpr ? x.parentElement : x, after = top(cv ? cv.querySelector(":scope>.k1wrap") || cv.querySelector(":scope>.cv-acts,:scope>[data-rpr]>.cv-acts") || cv.querySelector(":scope>.cv-hero,:scope>[data-rpr]>.cv-hero") : app.querySelector(".k1wrap") || app.querySelector(".dtop") || dh);
+  const top = (x) => x && x.parentElement && x.parentElement.dataset.rpr ? x.parentElement : x, after = top(cv.querySelector(":scope>.k1wrap") || cv.querySelector(":scope>.cv-acts,:scope>[data-rpr]>.cv-acts") || cv.querySelector(":scope>.cv-hero,:scope>[data-rpr]>.cv-hero"));
   after.after(bar);
   let key = SECT[kind];
   if (key && key !== "all" && !used.has(key)) key = "";
@@ -4737,7 +4744,7 @@ function secTabs() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest(".sec-bar [data-sect]");
   if (!b || e.target.closest && e.target.closest(".hp")) return;
-  const kind = $("#app .cv") ? "v" : "d", k = b.dataset.sect, nk = SECT[kind] === k ? "" : k;
+  const kind = "v", k = b.dataset.sect, nk = SECT[kind] === k ? "" : k;
   secApply(kind, nk);
   if (!nk) return;
   const S = [...document.querySelectorAll('#app [data-sec="' + k + '"]')];
@@ -5404,13 +5411,14 @@ document.addEventListener("touchstart", (e) => {
   h.addEventListener("touchend", up, { passive: true });
 }, { passive: true });
 function calPre() {
-  var _a2, _b, _c;
+  var _a2, _b, _c, _d;
   const k = vsel || (dsel ? "d:" + dsel : "");
   for (const x in calD) if (x !== k) delete calD[x];
   if (calS && calS !== k) calS = "";
   if (page !== "gantt" || k) GD = "";
   calSY = ((_a2 = csEl()) == null ? void 0 : _a2.querySelector(".cxs-b").scrollTop) || 0;
   GXL = (_c = (_b = document.querySelector("#app .gx-wrap")) == null ? void 0 : _b.scrollLeft) != null ? _c : -1;
+  FSY = FSH && ((_d = document.querySelector("#app>.fsh .cxs-b")) == null ? void 0 : _d.scrollTop) || 0;
 }
 function calPost() {
   const c = csEl();
@@ -5948,12 +5956,26 @@ function cvDash(v, R) {
   const pn = k1n(v, "proxyUntil"), ln = k1n(v, "licenseUntil");
   return '<div class="k1wrap">'.concat(k1gps(v), '<div class="k1d">').concat(k1ring("\u{1F6DE}", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430", k1n(v, "insuranceUntil"), ed)).concat(k1ring("\u{1F6A8}", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", k1n(v, "liabilityUntil"), ed), '</div><div class="k1d k1d3">').concat(dep).concat(g("inspectionUntil", "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A")).concat(g("tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"), '</div><div class="k1c k1doc"><span class="k1di">\u{1F4C4}</span><div class="k1dt"><b>\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442</b><small>').concat(esc([v.year && v.year + " \u0439\u0438\u043B", v.color && v.color + " \u0440\u0430\u043D\u0433", v.fuel && "\u0401\u049B\u0438\u043B\u0493\u0438: " + v.fuel].filter(Boolean).join(" \xB7 ") || "\u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D"), '</small></div><button type="button" class="k1see" data-scroll="cvdocs">\u041A\u045E\u0440\u0438\u0448</button></div><div class="k1d"><button type="button" class="k1c k1dc ').concat(k1c(pn), '" ').concat(ed, '><span class="k1h"><i>\u{1F4DC}</i><b>\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430</b></span><em>').concat(k1dt(pn), '</em></button><button type="button" class="k1c k1dc ').concat(on || "k1n", '" data-scroll="exdet"><span class="k1h"><i>\u26FD</i><b>\u041C\u043E\u0439</b></span><em>').concat(ol == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : ol <= 0 ? num(-ol) + " \u043A\u043C \u043E\u0448\u0434\u0438" : num(ol) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438", "</em></button>").concat(ln != null ? '<button type="button" class="k1c k1dc '.concat(k1c(ln), '" ').concat(ed, '><span class="k1h"><i>\u{1F4CB}</i><b>\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F</b></span><em>').concat(k1dt(ln), "</em></button>") : "", "</div></div>");
 }
-function drvDash(d) {
-  const { cur: cur2 } = drvTopParts(d.id), ed = 'data-edit="drivers:'.concat(esc(d.id), '"'), ph = d.phone || cur2 && cur2.phone || "";
-  const ln = d.licenseUntil ? dleft(d.licenseUntil) : null, pn = d.passportUntil ? dleft(d.passportUntil) : null;
-  const acts = '<div class="cv-acts k1da">'.concat(cur2 ? '<button type="button" class="cv-a hm-gr" data-goform="vehicles:carpay:'.concat(esc(cur2.id), '">\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : "").concat(ph ? '<a class="cv-a k1tel" href="tel:'.concat(telD(ph) ? "+" + telD(ph) : esc(String(ph).replace(/[^\d+]/g, "")), '">\u{1F4DE} \u049A\u045E\u043D\u0493\u0438\u0440\u043E\u049B</a>') : "").concat(ph && telD(ph) ? '<a class="cv-a k1tg" href="https://t.me/+'.concat(telD(ph), '" target="_blank" rel="noopener">\u2708\uFE0F Telegram</a>') : "", "</div>");
-  return '<div class="k1wrap">'.concat(acts, '<div class="k1d">').concat(k1ring("\u{1F4B3}", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", ln, ed)).concat(k1ring("\u{1F4D1}", "\u041F\u0430\u0441\u043F\u043E\u0440\u0442", pn, ed), "</div></div>");
+function dtData(id) {
+  const d = { ...D.drivers[id], id }, { cur: cur2 } = drvTopParts(id), ph = d.phone || cur2 && cur2.phone || "", tg = telD(ph), R = drvR(d), { pays } = drvOps(R), rm = remOf("d", id), bl = drvBlack(d), C = 2 * Math.PI * 19, N = dnList(d);
+  const ring = (ic, l, x) => {
+    const n = x ? dleft(x) : null, p = n == null ? 0 : Math.max(0.04, Math.min(1, n / 365));
+    return { ic, l, c: k1c(n), ar: (p * C).toFixed(1) + " " + C.toFixed(1), b: n == null ? "\u2014" : n < 0 ? "\u045E\u0442\u0434\u0438" : n + " \u043A\u0443\u043D", s: (n == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : n < 0 ? -n + " \u043A\u0443\u043D \u043E\u043B\u0434\u0438\u043D" : "\u049B\u043E\u043B\u0434\u0438") + " \xB7 " + l };
+  };
+  const T = (k, s, n = 0, w = "") => ({ k, go: k + "|" + id, ic: DRB[k][0], l: DRB[k][1], s, n, w, open: FSH === k + "|" + id });
+  return {
+    pay: cur2 ? cur2.id : "",
+    tel: ph ? "tel:" + (tg ? "+" + tg : String(ph).replace(/[^\d+]/g, "")) : "",
+    tg: tg ? "https://t.me/+" + tg : "",
+    rings: [ring("\u{1FAAA}", "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430", d.licenseUntil), ring("\u{1F4D8}", "\u041F\u0430\u0441\u043F\u043E\u0440\u0442", d.passportUntil)],
+    tiles: [T("pay", pays.length + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432", pays.filter((x) => x.date === today).length), T("docs", remSub(rm), remSoon(rm).length), T("cars", new Set(R.map((r) => r.vehicle)).size + " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430"), T("notes", N.length ? N.length + " \u0442\u0430 \u0438\u0437\u043E\u04B3" : "\u0438\u0437\u043E\u04B3 \u0451\u0437\u0438\u0448"), T("black", bl ? "\u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430" : "\u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430 \u0439\u045E\u049B", 0, bl ? "r" : "")]
+  };
 }
+function dtH(id) {
+  const d = dtData(id);
+  return '<div class="cv-acts k1da">'.concat(d.pay ? '<button type="button" class="cv-a hm-gr" data-goform="vehicles:carpay:'.concat(esc(d.pay), '">\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : "").concat(d.tel ? '<a class="cv-a k1tel" href="'.concat(esc(d.tel), '">\u{1F4DE} \u049A\u045E\u043D\u0493\u0438\u0440\u043E\u049B</a>') : "").concat(d.tg ? '<a class="cv-a k1tg" href="'.concat(esc(d.tg), '" target="_blank" rel="noopener">\u2708\uFE0F Telegram</a>') : "", '</div><div class="k1d">').concat(d.rings.map((r) => '<button type="button" class="k1c k1ring '.concat(r.c, '" data-edit="drivers:').concat(esc(id), '"><span class="k1rw"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" class="k1tr"></circle><circle cx="24" cy="24" r="19" class="k1v" stroke-dasharray="').concat(r.ar, '" transform="rotate(-90 24 24)"></circle></svg><i>').concat(r.ic, '</i></span><span class="k1rt"><b>').concat(r.b, "</b><small>").concat(r.s, "</small></span></button>")).join(""), '</div><div class="dt-g">').concat(d.tiles.map((t) => '<button type="button" class="dt-t dt-'.concat(t.k).concat(t.w ? " " + t.w : "", '" data-fsh="').concat(esc(t.go), '" aria-expanded="').concat(t.open, '">').concat(t.n > 0 ? '<span class="sec-n">'.concat(t.n, "</span>") : "", '<span class="dt-i">').concat(t.ic, "</span><b>").concat(t.l, "</b><small>").concat(esc(t.s), "</small></button>")).join(""), "</div>");
+}
+const drvDash = (d) => window.RPR && RPR.has("drvtiles") ? '<div class="k1wrap" data-rpr="drvtiles" data-did="'.concat(esc(d.id), '"></div>') : '<div class="k1wrap" data-did="'.concat(esc(d.id), '">').concat(dtH(d.id), "</div>");
 function cvActs(c, v) {
   const A = c ? actsOf(c.id) : [], i = A.find((x) => x.type === "in");
   return '<div class="cv-acts">'.concat(c ? '<button type="button" class="cv-a hm-gr" data-goform="vehicles:carpay:'.concat(esc(c.id), '">\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : '<button type="button" class="cv-a hm-gr" data-goform="vehicles:rentals:'.concat(esc(v.id), '">\u{1F511} \u0418\u0436\u0430\u0440\u0430\u0433\u0430 \u0431\u0435\u0440\u0438\u0448</button>'), '<button type="button" class="cv-a k1gps" data-gpsk="').concat(esc(v.id), '">\u{1F4CD} GPS</button><button type="button" class="cv-a cv-or" data-openf="carex">\u{1F527} \u0425\u0430\u0440\u0430\u0436\u0430\u0442</button>').concat(c ? i ? '<button type="button" class="cv-a hm-b" data-aopen="'.concat(esc(i.id), '">\u{1F511} \u049A\u0430\u0439\u0442\u0430\u0440\u0438\u0448 \u0430\u043A\u0442\u0438</button>') : '<button type="button" class="cv-a hm-b" data-actnew="in:'.concat(esc(c.id), '">\u{1F511} \u049A\u0430\u0439\u0442\u0430\u0440\u0438\u0448</button>') : "").concat(c ? '<button type="button" class="cv-a hm-go" data-rentpdf="'.concat(esc(c.id), '">\u{1F4C4} \u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430</button>') : "", "</div>");
@@ -5977,10 +5999,6 @@ function oilBar(v) {
   if (!(+v.oilKm > 0 && +v.mileage > 0)) return "";
   const last = +v.oilLastKm > 0 ? +v.oilLastKm : Math.max(0, v.oilKm - 1e4), span = Math.max(1, v.oilKm - last), pct = Math.max(0, Math.min(100, Math.round((v.mileage - last) / span * 100))), left = v.oilKm - v.mileage;
   return '<div class="cv-oil"><b>\u041A\u0435\u0439\u0438\u043D\u0433\u0438 \u043C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448: '.concat(num(v.oilKm), ' \u043A\u043C \u0434\u0430</b><div class="track"><i style="width:').concat(pct, '%"></i></div><small>').concat(left <= 0 ? '<b class="r">'.concat(num(-left), " \u043A\u043C \u043E\u0448\u0438\u0431 \u043A\u0435\u0442\u0434\u0438</b>") : num(left) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438").concat(v.oilDate ? " \xB7 \u0422\u0430\u0432\u0441\u0438\u044F: " + esc(fdt(v.oilDate)) + " \u0433\u0430\u0447\u0430" : "", " \xB7 ").concat(pct, "%</small></div>");
-}
-function drvFines(d) {
-  const b = drvBal(d), O = b.Fi.filter((x) => fineOwe(x)), U = b.Fi.filter((x) => !x.paid), line = (x) => row(esc(fdt(x.date)) + " \xB7 " + esc(vname(x.vehicle)), x.paid ? '<b class="r">' + esc(fineSt(x)) + "</b>" : fineTxt(x), "") + fineBtns(x, 1);
-  return '<section class="c dfine" id="dfine"><h2>\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438</h2><p class="'.concat(b.fo ? "r" : "g", '"><b>').concat(b.fo ? "\u0416\u0430\u0440\u0438\u043C\u0430\u0434\u0430\u043D \u049B\u0430\u0440\u0437\u0438: " + num(b.fo) + " \u0441\u045E\u043C" : "\u2713 \u0416\u0430\u0440\u0438\u043C\u0430\u0434\u0430\u043D \u049B\u0430\u0440\u0437\u0438 \u0439\u045E\u049B", "</b></p>").concat(b.fo ? "<small>\u0411\u0438\u0437 \u0442\u045E\u043B\u0430\u0431 \u0431\u0435\u0440\u0433\u0430\u043D\u043C\u0438\u0437. \u0418\u0436\u0430\u0440\u0430 \u049B\u0430\u0440\u0437\u0438\u0434\u0430\u043D \u0430\u043B\u043E\u04B3\u0438\u0434\u0430.</small>" : "").concat(O.map(line).join("")).concat(U.length ? '<p class="y"><b>\u04B2\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D \u0436\u0430\u0440\u0438\u043C\u0430: '.concat(U.length, " \u0442\u0430</b></p>") + U.map(line).join("") : "", "</section>");
 }
 function cvFines(vid) {
   const F2 = cvFineL(vid).sort((a, b) => String(a.date).localeCompare(String(b.date))), fs = F2.reduce((a, x) => a + (x.paid ? 0 : +x.amount || 0), 0);
@@ -6205,50 +6223,61 @@ const dphUp = (id) => {
   const ph = fileList("d:" + id).filter((x) => x.kind === "\u0424\u043E\u0442\u043E" && isImg(x))[0];
   return '<div class="dph-up"><b>\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0440\u0430\u0441\u043C\u0438</b><div class="carbtn">'.concat(upBtn("d:" + id, ph ? "\u{1F5BC} \u0410\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448" : "\u{1F5BC} \u042E\u043A\u043B\u0430\u0448", "\u0424\u043E\u0442\u043E"), "</div></div>");
 };
-let FSH = "", FSQ = "";
+let FSH = "", FSQ = "", FSY = 0;
 function fsList(k, id) {
   var _a2;
   const nm = k === "d" ? norm((_a2 = D.drivers[id]) == null ? void 0 : _a2.name) : "", t = Date.now(), z = (o) => o.f.endAt > t ? o.f.endAt : 9e15;
   return list("fines").filter((x) => !x.void && !x.paid && (k === "v" ? x.vehicle === id : x.driver === id || nm && norm(fineWho(x)) === nm)).map((x) => ({ x, f: fineNow(x) })).sort((a, b) => z(a) - z(b));
 }
+const fsOwes = (id) => drvBal({ ...D.drivers[id], id }).Fi.filter((x) => fineOwe(x) > 0).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+const fsHas = (k, id) => DRSK[k] ? DRSK[k](id) : !!(fsList(k, id).length || k === "d" && D.drivers[id] && fsOwes(id).length);
 function fsPill(k, id) {
   const L = fsList(k, id);
-  if (!L.length) return null;
+  if (!L.length) {
+    const O = k === "d" ? fsOwes(id) : [];
+    return O.length ? { go: k + "|" + id, t: "\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438", end: 0, left: num(O.reduce((a, x) => a + fineOwe(x), 0)) + " \u0441\u045E\u043C", open: FSH === k + "|" + id } : null;
+  }
   const e = L[0].f.endAt, on = e > Date.now();
   return { go: k + "|" + id, t: "\u{1F693} " + L.length + " \u0442\u0430 \u0436\u0430\u0440\u0438\u043C\u0430", end: on ? e : 0, left: on ? fineCdS(e) : "", open: FSH === k + "|" + id };
 }
-const fsPillH = (p, cl) => '<button type="button" class="'.concat(cl, '" data-fsh="').concat(esc(p.go), '" aria-expanded="').concat(p.open, '"><b>').concat(p.t, "</b><em>").concat(p.end ? '\u23F1 <span data-fs="1" data-fend="'.concat(p.end, '">').concat(esc(p.left), "</span>") : "\u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u045E\u0442\u0433\u0430\u043D", "</em></button>");
+const fsPillH = (p, cl) => '<button type="button" class="'.concat(cl, '" data-fsh="').concat(esc(p.go), '" aria-expanded="').concat(p.open, '"><b>').concat(p.t, "</b><em>").concat(p.end ? '\u23F1 <span data-fs="1" data-fend="'.concat(p.end, '">').concat(esc(p.left), "</span>") : esc(p.left || "\u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u045E\u0442\u0433\u0430\u043D"), "</em></button>");
 function fsData() {
-  const [k, id] = FSH.split("|"), L = fsList(k, id), now = Date.now(), cur2 = k === "d" ? list("rentals").find((r) => r.driver === id && ropen(r)) : null;
-  return { t: "\u{1F693} " + L.length + " \u0442\u0430 \u0436\u0430\u0440\u0438\u043C\u0430", sum: (L.length > 1 ? "\u0416\u0430\u043C\u0438 " : "") + num(L.reduce((a, o) => a + o.f.pay, 0)) + " \u0441\u045E\u043C", rows: L.map(({ x, f }) => {
-    var _a2;
-    const on = f.endAt > now;
-    return {
-      k: String(x.id),
-      on: FSQ === x.id,
-      chk: !!x.needsCheck,
-      own: "\u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u0441\u0430, \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 " + num(f.pay) + " \u0441\u045E\u043C \u049B\u0430\u0440\u0437 \u0451\u0437\u0438\u043B\u0430\u0434\u0438.",
-      form: FPAY && FPAY.id === x.id && FPAY.k !== "sel" ? finePayBox(x) : "",
-      pay: num(f.pay) + " \u0441\u045E\u043C",
-      pct: f.pct + "%",
-      end: on ? f.endAt : 0,
-      left: on ? fineCdS(f.endAt) : "",
-      w: on ? Math.max(3, Math.min(100, Math.round((f.endAt - now) / (15 * 864e5) * 100))) : 0,
-      s: [fdt(x.date), k === "v" ? x.needsCheck ? "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D" : fineWho(x) || "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438" : x.vehicle !== (cur2 && cur2.vehicle) && ((_a2 = D.vehicles[x.vehicle]) == null ? void 0 : _a2.plate) || "", on ? "\u043A\u0435\u0439\u0438\u043D " + num(f.pct === 50 ? Math.round(f.base * 0.7) : f.base) + " \u0441\u045E\u043C" : ""].filter(Boolean).join(" \xB7 ")
-    };
-  }) };
+  const [k, id] = FSH.split("|"), L = fsList(k, id), now = Date.now(), cur2 = k === "d" ? list("rentals").find((r) => r.driver === id && ropen(r)) : null, O = k === "d" ? fsOwes(id) : [], os = O.length ? "\u0421\u0438\u0437\u0433\u0430 \u049B\u0430\u0440\u0437\u0438 " + num(O.reduce((a, x) => a + fineOwe(x), 0)) + " \u0441\u045E\u043C" : "";
+  return {
+    t: L.length ? "\u{1F693} " + L.length + " \u0442\u0430 \u0436\u0430\u0440\u0438\u043C\u0430" : "\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438",
+    sum: [L.length ? (L.length > 1 ? "\u0416\u0430\u043C\u0438 " : "") + num(L.reduce((a, o) => a + o.f.pay, 0)) + " \u0441\u045E\u043C" : "", os].filter(Boolean).join(" \xB7 "),
+    owes: O.map((x) => ({ k: String(x.id), b: num(fineOwe(x)) + " \u0441\u045E\u043C", s: fdt(x.date) + " \xB7 " + vname(x.vehicle) + " \xB7 \u0441\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0441\u0438\u0437", h: fineBtns(x, 1) })),
+    rows: L.map(({ x, f }) => {
+      var _a2;
+      const on = f.endAt > now;
+      return {
+        k: String(x.id),
+        on: FSQ === x.id,
+        chk: !!x.needsCheck,
+        own: "\u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u0441\u0430, \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 " + num(f.pay) + " \u0441\u045E\u043C \u049B\u0430\u0440\u0437 \u0451\u0437\u0438\u043B\u0430\u0434\u0438.",
+        form: FPAY && FPAY.id === x.id ? FPAY.k === "sel" ? fineBtns(x, 1) : finePayBox(x) : "",
+        pay: num(f.pay) + " \u0441\u045E\u043C",
+        pct: f.pct + "%",
+        end: on ? f.endAt : 0,
+        left: on ? fineCdS(f.endAt) : "",
+        w: on ? Math.max(3, Math.min(100, Math.round((f.endAt - now) / (15 * 864e5) * 100))) : 0,
+        s: [fdt(x.date), k === "v" ? x.needsCheck ? "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D" : fineWho(x) || "\u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438" : x.vehicle !== (cur2 && cur2.vehicle) && ((_a2 = D.vehicles[x.vehicle]) == null ? void 0 : _a2.plate) || "", on ? "\u043A\u0435\u0439\u0438\u043D " + num(f.pct === 50 ? Math.round(f.base * 0.7) : f.base) + " \u0441\u045E\u043C" : ""].filter(Boolean).join(" \xB7 ")
+      };
+    })
+  };
 }
 function fsH() {
   const d = fsData();
-  return '<button type="button" class="cxs-bg" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448"></button><div class="cxs-p" role="dialog" aria-label="\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440"><div class="cxs-t"><b>'.concat(d.t, "<small>").concat(d.sum, '</small></b><button type="button" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b">').concat(d.rows.map((r) => '<div class="fs-r"><button type="button" class="fs-b" data-fsq="'.concat(esc(r.k), '" aria-expanded="').concat(r.on || !!r.form, '"><span class="fs-1"><strong>').concat(r.pay, '</strong><span class="fs-pc">').concat(r.pct, "</span><em>").concat(r.end ? '\u23F1 <span data-fs="1" data-fend="'.concat(r.end, '">').concat(esc(r.left), "</span>") : "\u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u045E\u0442\u0433\u0430\u043D", "</em></span>").concat(r.end ? '<span class="fs-w"><i style="width:'.concat(r.w, '%"></i></span>') : "", "<small>").concat(esc(r.s), "<u>").concat(r.on || r.form ? "\u0451\u043F\u0438\u0448" : "\u0442\u045E\u043B\u0430\u043D\u0434\u0438 \u203A", "</u></small></button>").concat(r.form ? '<div class="fs-pay">'.concat(r.form, "</div>") : r.on ? '<div class="fs-pay"><b>\u041A\u0438\u043C \u0442\u045E\u043B\u0430\u0434\u0438?</b>'.concat(r.chk ? '<button type="button" data-p="fines">\u0410\u0432\u0432\u0430\u043B \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433 \u203A</button>' : '<button type="button" class="p" data-fone="owner|'.concat(esc(r.k), '">\u{1F4B3} \u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u0434\u0438</button><button type="button" data-fone="driver|').concat(esc(r.k), '">\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u045E\u0437\u0438 \u0442\u045E\u043B\u0430\u0434\u0438</button><small>').concat(esc(r.own), "</small>"), "</div>") : "", "</div>")).join(""), '<button type="button" class="fs-go" data-p="fines">\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440 \u0431\u045E\u043B\u0438\u043C\u0438 \u203A</button></div></div>');
+  return '<button type="button" class="cxs-bg" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448"></button><div class="cxs-p" role="dialog" aria-label="\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440"><div class="cxs-t"><b>'.concat(d.t, "<small>").concat(d.sum, '</small></b><button type="button" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b">').concat(d.rows.map((r) => '<div class="fs-r"><button type="button" class="fs-b" data-fsq="'.concat(esc(r.k), '" aria-expanded="').concat(r.on || !!r.form, '"><span class="fs-1"><strong>').concat(r.pay, '</strong><span class="fs-pc">').concat(r.pct, "</span><em>").concat(r.end ? '\u23F1 <span data-fs="1" data-fend="'.concat(r.end, '">').concat(esc(r.left), "</span>") : "\u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u045E\u0442\u0433\u0430\u043D", "</em></span>").concat(r.end ? '<span class="fs-w"><i style="width:'.concat(r.w, '%"></i></span>') : "", "<small>").concat(esc(r.s), "<u>").concat(r.on || r.form ? "\u0451\u043F\u0438\u0448" : "\u0442\u045E\u043B\u0430\u043D\u0434\u0438 \u203A", "</u></small></button>").concat(r.form ? '<div class="fs-pay">'.concat(r.form, "</div>") : r.on ? '<div class="fs-pay"><b>\u041A\u0438\u043C \u0442\u045E\u043B\u0430\u0434\u0438?</b>'.concat(r.chk ? '<button type="button" data-p="fines">\u0410\u0432\u0432\u0430\u043B \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u043D\u0438 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433 \u203A</button>' : '<button type="button" class="p" data-fone="owner|'.concat(esc(r.k), '">\u{1F4B3} \u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u0434\u0438</button><button type="button" data-fone="driver|').concat(esc(r.k), '">\u{1F464} \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u045E\u0437\u0438 \u0442\u045E\u043B\u0430\u0434\u0438</button><button type="button" class="fn-s" data-fpay="sel|').concat(esc(r.k), '">\u270F\uFE0F \u0411\u043E\u0448\u049B\u0430 \u0441\u0443\u043C\u043C\u0430 \u0451\u043A\u0438 \u0441\u0430\u043D\u0430</button><small>').concat(esc(r.own), "</small>"), "</div>") : "", "</div>")).join("")).concat(d.owes.length ? "<h3>\u0421\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D, \u04B3\u0430\u043B\u0438 \u049B\u0430\u0439\u0442\u0430\u0440\u043C\u0430\u0433\u0430\u043D</h3>".concat(d.owes.map((o) => '<div class="fs-r fs-o"><div class="ds-1"><b>\u049A\u0430\u0440\u0437\u0438</b><strong class="r">'.concat(o.b, "</strong></div><small>").concat(esc(o.s), '</small><div class="fs-pay">').concat(o.h, "</div></div>")).join("")) : "", '<button type="button" class="fs-go" data-p="fines">\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440 \u0431\u045E\u043B\u0438\u043C\u0438 \u203A</button></div></div>');
 }
 function fsDraw(anim) {
   var _a2, _b;
   const app = $("#app");
   let h = app.querySelector(":scope>.fsh");
   const [k, id] = FSH.split("|");
-  if (FSH && (!(k === "v" ? vsel === id : dsel === id && !vsel) || doc || !(DRSK[k] ? DRSK[k](id) : fsList(k, id).length))) FSH = FSQ = "";
+  if (FSH && (!(k === "v" ? vsel === id : dsel === id && !vsel) || doc || !fsHas(k, id))) FSH = FSQ = "";
   document.querySelectorAll("#app [data-fsh]").forEach((b2) => b2.setAttribute("aria-expanded", String(b2.dataset.fsh === FSH)));
+  if (h) drsBack(h);
   if (!FSH) {
     if (h) {
       try {
@@ -6260,7 +6289,7 @@ function fsDraw(anim) {
     if (!calS) document.documentElement.classList.remove("cs-on");
     return;
   }
-  const y = ((_a2 = h == null ? void 0 : h.querySelector(".cxs-b")) == null ? void 0 : _a2.scrollTop) || 0, N = DRSK[k] ? "drvsheet" : "finesheet";
+  const y = h ? ((_a2 = h.querySelector(".cxs-b")) == null ? void 0 : _a2.scrollTop) || 0 : anim === "in" ? 0 : FSY, N = DRSK[k] ? "drvsheet" : "finesheet";
   if (h) {
     try {
       if (h.dataset.rpr) RPR.unmount(h);
@@ -6282,6 +6311,7 @@ function fsDraw(anim) {
     delete h.dataset.rpr;
     h.innerHTML = DRSK[k] ? drsH(drsData(k, id)) : fsH();
   }
+  if (DRB[k]) drsFill(h, k);
   try {
     e3dDom(h);
   } catch (e) {
@@ -6297,6 +6327,10 @@ function fsDraw(anim) {
 }
 function fsClose() {
   const h = document.querySelector("#app>.fsh");
+  if (FSH[0] === "e") {
+    edit = null;
+    fix = "";
+  }
   FSH = FSQ = "";
   FPAY = null;
   if (!h || rpReduce()) return fsDraw();
@@ -6341,6 +6375,7 @@ function dhData(id) {
     // Қарзи ва неча кунлиги (28-иш, эга 30.12 23:27); босилса нимадан йиғилгани пастдан чиқади
     debt: { ...go("b"), b: b.bal > 0 ? "+" + num(b.bal) : b.bal < 0 ? num(-b.bal) : "0 \u0441\u045E\u043C", c: b.bal < 0 ? "r" : "g", t: b.bal < 0 ? n ? n + " \u043A\u0443\u043D \u049B\u0430\u0440\u0437" : "\u0441\u045E\u043C \u049B\u0430\u0440\u0437\u0438" : b.bal > 0 ? "\u0441\u045E\u043C \u043E\u0440\u0442\u0438\u049B\u0447\u0430" : "\u049B\u0430\u0440\u0437\u0438 \u0439\u045E\u049B" },
     pm: go("p"),
+    full: go("full"),
     // Ишончнома ва жавобгарлик: ярим ой ёй, муддат камайган сари қисқаради (ранги k1c)
     moons: [["proxy", "\u0418\u0448\u043E\u043D\u0447\u043D\u043E\u043C\u0430"], ["liab", "\u0416\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A"]].map(([k, l]) => {
       const p = P.find((p2) => p2.kind === k && p2.until), m = p ? dleft(p.until) : null, tot = p && p.set ? Math.max(30, Math.round((Date.parse(p.until) - Date.parse(String(p.set).slice(0, 10))) / 864e5)) : 30, q2 = m == null || m < 0 ? 0 : Math.max(0.04, Math.min(1, m / tot));
@@ -6351,9 +6386,52 @@ function dhData(id) {
 }
 function dhSideH(id) {
   const d = dhData(id), fa = (o) => 'data-fsh="'.concat(esc(o.go), '" aria-expanded="').concat(o.open, '"');
-  return '<div class="dh-ms">'.concat(d.rate ? '<button type="button" class="dh-box dh-rt" '.concat(fa(d.rate), '><span class="stars" aria-hidden="true">').concat(d.rate.st, "</span><b>").concat(d.rate.b, "</b></button>") : '<div class="dh-box dh-rt"><b>\u0420\u0435\u0439\u0442\u0438\u043D\u0433</b><small>\u04B3\u0430\u043B\u0438 \u0439\u045E\u049B</small></div>', '<button type="button" class="dh-box dh-qz ').concat(d.debt.c, '" ').concat(fa(d.debt), "><b>").concat(d.debt.b, "</b><small>").concat(d.debt.t, "</small></button></div>") + '<div class="dh-ms">'.concat(d.moons.map((m) => '<button type="button" class="dh-box dh-mn '.concat(m.c, '" ').concat(fa(d.pm), ' aria-label="').concat(esc(m.a), '"><svg viewBox="0 0 80 44" aria-hidden="true"><path d="M8 40a32 32 0 0 1 64 0" class="dh-tr"></path>').concat(m.ar ? '<path d="M8 40a32 32 0 0 1 64 0" class="dh-ar" stroke-dasharray="'.concat(m.ar, '"></path>') : "", "</svg><b>").concat(m.b, "</b>").concat(m.u ? "<i>\u043A\u0443\u043D</i>" : "", "<small>").concat(m.l, "</small></button>")).join(""), "</div>") + (d.fine ? fsPillH(d.fine, "dh-box r dh-fine") : '<div class="dh-box g dh-ok"><b>\u2705 \u0416\u0430\u0440\u0438\u043C\u0430 \u0439\u045E\u049B</b></div>');
+  return '<div class="dh-ms">'.concat(d.rate ? '<button type="button" class="dh-box dh-rt" '.concat(fa(d.rate), '><span class="stars" aria-hidden="true">').concat(d.rate.st, "</span><b>").concat(d.rate.b, "</b></button>") : '<div class="dh-box dh-rt"><b>\u0420\u0435\u0439\u0442\u0438\u043D\u0433</b><small>\u04B3\u0430\u043B\u0438 \u0439\u045E\u049B</small></div>', '<button type="button" class="dh-box dh-qz ').concat(d.debt.c, '" ').concat(fa(d.debt), "><b>").concat(d.debt.b, "</b><small>").concat(d.debt.t, "</small></button></div>") + '<div class="dh-ms">'.concat(d.moons.map((m) => '<button type="button" class="dh-box dh-mn '.concat(m.c, '" ').concat(fa(d.pm), ' aria-label="').concat(esc(m.a), '"><svg viewBox="0 0 80 44" aria-hidden="true"><path d="M8 40a32 32 0 0 1 64 0" class="dh-tr"></path>').concat(m.ar ? '<path d="M8 40a32 32 0 0 1 64 0" class="dh-ar" stroke-dasharray="'.concat(m.ar, '"></path>') : "", "</svg><b>").concat(m.b, "</b>").concat(m.u ? "<i>\u043A\u0443\u043D</i>" : "", "<small>").concat(m.l, "</small></button>")).join(""), "</div>") + (d.fine ? fsPillH(d.fine, "dh-box r dh-fine") : '<div class="dh-box g dh-ok"><b>\u2705 \u0416\u0430\u0440\u0438\u043C\u0430 \u0439\u045E\u049B</b></div>') + '<button type="button" class="dh-i" '.concat(fa(d.full), ' aria-label="\u0422\u045E\u043B\u0438\u049B \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442">\u2139\uFE0F</button>');
 }
 const DRSK = { b: (id) => !!D.drivers[id], s: (id) => !!drvScore({ ...D.drivers[id], id }), p: (id) => !!D.drivers[id] };
+const DRB = { pay: ["\u{1F4B0}", "\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440"], docs: ["\u{1F5C2}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440"], cars: ["\u{1F697}", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440\u0438"], notes: ["\u{1F4DD}", "\u0418\u0437\u043E\u04B3\u043B\u0430\u0440"], black: ["\u26D4", "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442"], full: ["\u2139\uFE0F", "\u0422\u045E\u043B\u0438\u049B \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442"], m: ["\u{1F4B5}", "\u041F\u0443\u043B \u043E\u043B\u0438\u0448"], e: ["\u270F\uFE0F", "\u0422\u0430\u04B3\u0440\u0438\u0440\u043B\u0430\u0448"] };
+const drsPayR = (id) => D.drivers[id] ? drvR({ ...D.drivers[id], id }).filter((r) => !r.void && (ropen(r) || rdebt(r) > 0)) : [];
+for (const k in DRB) DRSK[k] = (id) => !!D.drivers[id] && (k === "m" ? drsPayR(id).length > 0 : k === "e" ? !!edit && edit.k === "drivers" && edit.id === id : true);
+const drsBag = (k) => [...document.querySelectorAll("#app>.drv-bag")].find((e) => e.dataset.bag === k);
+function drsFill(h, k) {
+  const s = h.querySelector("[data-slot]"), b = drsBag(k);
+  if (!s || !b) return;
+  s.append(...b.childNodes);
+  if (k === "m" || k === "e") {
+    const d = s.querySelector("details");
+    if (d) d.open = true;
+  }
+}
+function drsBack(h) {
+  const s = h.querySelector("[data-slot]"), b = s && drsBag(s.dataset.slot);
+  if (b) b.append(...s.childNodes);
+}
+function fsGo(v) {
+  FSH = v;
+  FSQ = "";
+  FPAY = null;
+  armed = "";
+  const y = scrollY;
+  render();
+  scrollTo(0, y);
+  const h = document.querySelector("#app>.fsh");
+  if (h && !rpReduce()) {
+    h.classList.add("in");
+    setTimeout(() => h.classList.remove("in"), 300);
+  }
+  return !!h;
+}
+function drsPay(z) {
+  var _a2;
+  const [, k, rid] = String(z).split(":");
+  if (k !== "carpay" || !i3On() || !drsPayR(dsel).some((r) => r.id === rid) || !fsGo("m|" + dsel)) return false;
+  const e = (_a2 = document.querySelector('#app>.fsh form[data-k="carpay"]')) == null ? void 0 : _a2.elements.rental;
+  if (e) {
+    e.value = rid;
+    e.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  return true;
+}
 function drsDays(r) {
   const L = [];
   if (!+r.daily || !r.from) return L;
@@ -6373,6 +6451,7 @@ function drsDays(r) {
 }
 function drsData(k, id) {
   const d = { ...D.drivers[id], id };
+  if (DRB[k]) return { k: "x", bag: k, t: DRB[k][0] + " " + DRB[k][1], s: (d.name || "") + (k === "notes" ? " \xB7 \u0444\u0430\u049B\u0430\u0442 \u0441\u0438\u0437 \u043A\u045E\u0440\u0430\u0441\u0438\u0437" : "") };
   if (k === "s") return { k, t: "\u2B50 \u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u0440\u0435\u0439\u0442\u0438\u043D\u0433\u0438", s: d.name || "", score: scoreData(d) };
   if (k === "p") {
     const cur3 = (list("rentals").find((r) => r.driver === id && ropen(r)) || {}).vehicle;
@@ -6398,7 +6477,7 @@ function drsData(k, id) {
         days: [...L.map((x) => ({ t: x.part ? dm(x.from) + " \xB7 \u049B\u0438\u0441\u043C\u0430\u043D, \u049B\u043E\u043B\u0433\u0430\u043D\u0438" : (x.n > 1 ? dm(x.from) + " \u2013 " + dm(x.to) : dm(x.from)) + " \xB7 " + x.n + " \u043A\u0443\u043D", a: S(x.a) })), ...Math.abs(o) >= 1 ? [{ t: "\u0411\u043E\u0448\u049B\u0430 \u04B3\u0438\u0441\u043E\u0431", a: S(o) }] : []]
       };
     }),
-    fine: b.fu > 0 ? { n: b.Fi.filter((x) => fineDue(x) > 0).length + " \u0442\u0430 \u0436\u0430\u0440\u0438\u043C\u0430", a: S(b.fu), go: fsList("d", id).length ? "d|" + id : "" } : null,
+    fine: b.fu > 0 ? { n: b.Fi.filter((x) => fineDue(x) > 0).length + " \u0442\u0430 \u0436\u0430\u0440\u0438\u043C\u0430", a: S(b.fu), go: "d|" + id } : null,
     more: A.length > show.length ? "\u042F\u043D\u0430 " + (A.length - show.length) + " \u0442\u0430 \u0438\u0436\u0430\u0440\u0430\u0441\u0438 \u0442\u045E\u043B\u0438\u049B \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D" : "",
     bal: balData(d),
     pays: drvOps(b.R).pays.slice(0, 5).map((o) => ({ t: fdt(o.date), a: S(+o.amount || 0) }))
@@ -6406,12 +6485,12 @@ function drsData(k, id) {
 }
 function drsH(d) {
   const ln = (x2) => '<div class="ds-d"><span>'.concat(esc(x2.t), "</span><b>").concat(esc(x2.a), "</b></div>"), q2 = d.debt, id = FSH.slice(2), x = { ...D.drivers[id], id };
-  return '<button type="button" class="cxs-bg" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448"></button><div class="cxs-p" role="dialog" aria-label="'.concat(esc(d.t), '"><div class="cxs-t"><b>').concat(esc(d.t)).concat(d.s ? "<small>".concat(esc(d.s), "</small>") : "", '</b><button type="button" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b">').concat(d.k === "s" ? scoreCard(x) : d.k === "p" ? (d.rows.length ? pmRowsH("driver", id) : '<p class="ds-m">\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D.</p>') + '<h3>\u042F\u043D\u0433\u0438\u0441\u0438\u043D\u0438 \u049B\u045E\u0448\u0438\u0448 \u0451\u043A\u0438 \u043C\u0443\u0434\u0434\u0430\u0442\u0438\u043D\u0438 \u044F\u043D\u0433\u0438\u043B\u0430\u0448</h3><form data-k="permits">'.concat(d.form, "</form>") : (q2.pay ? '<button type="button" class="fs-go ds-pay" data-goform="vehicles:carpay:'.concat(esc(q2.pay), '">\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : "") + (q2.rents.length || q2.fine ? "<h3>\u041D\u0438\u043C\u0430\u0434\u0430\u043D \u0439\u0438\u0493\u0438\u043B\u0433\u0430\u043D</h3>" : "") + q2.rents.map((r) => '<div class="fs-r ds-r"><div class="ds-1"><b>'.concat(esc(r.car), '</b><strong class="').concat(r.cls, '">').concat(r.sum, "</strong></div><small>").concat(esc(r.per), "</small><small>").concat(esc(r.tot), "</small>").concat(r.days.map(ln).join(""), "</div>")).join("") + (q2.fine ? '<button type="button" class="fs-r ds-r ds-f" '.concat(q2.fine.go ? 'data-fsh="'.concat(esc(q2.fine.go), '"') : 'data-p="fines"', '><span class="ds-1"><b>\u{1F693} ').concat(q2.fine.n, '</b><strong class="r">').concat(q2.fine.a, "</strong></span><small>\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u0431\u0438\u043B\u0430\u043D \xB7 \u043A\u045E\u0440\u0438\u0448 \u203A</small></button>") : "") + (q2.more ? '<small class="ds-m">'.concat(q2.more, "</small>") : "") + (q2.rents.length ? '<div class="ds-pc"><small>\u0418\u0436\u0430\u0440\u0430 \u043F\u0443\u043B\u0438\u043D\u0438\u043D\u0433 '.concat(q2.pct, '% \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D</small><span class="fs-w"><i style="width:').concat(Math.min(100, q2.pct), '%"></i></span></div>') : "") + balCard(x) + (q2.pays.length ? "<h3>\u041E\u0445\u0438\u0440\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440\u0438</h3>" : "") + q2.pays.map(ln).join(""), "</div></div>");
+  return '<button type="button" class="cxs-bg" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448"></button><div class="cxs-p" role="dialog" aria-label="'.concat(esc(d.t), '"><div class="cxs-t"><b>').concat(esc(d.t)).concat(d.s ? "<small>".concat(esc(d.s), "</small>") : "", '</b><button type="button" data-fsx="1" aria-label="\u0401\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b">').concat(d.k === "x" ? '<div class="ds-x" data-slot="'.concat(d.bag, '"></div>') : d.k === "s" ? scoreCard(x) : d.k === "p" ? (d.rows.length ? pmRowsH("driver", id) : '<p class="ds-m">\u04B2\u0430\u043B\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D.</p>') + '<h3>\u042F\u043D\u0433\u0438\u0441\u0438\u043D\u0438 \u049B\u045E\u0448\u0438\u0448 \u0451\u043A\u0438 \u043C\u0443\u0434\u0434\u0430\u0442\u0438\u043D\u0438 \u044F\u043D\u0433\u0438\u043B\u0430\u0448</h3><form data-k="permits">'.concat(d.form, "</form>") : (q2.pay ? '<button type="button" class="fs-go ds-pay" data-goform="vehicles:carpay:'.concat(esc(q2.pay), '">\u{1F4B5} \u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : "") + (q2.rents.length || q2.fine ? "<h3>\u041D\u0438\u043C\u0430\u0434\u0430\u043D \u0439\u0438\u0493\u0438\u043B\u0433\u0430\u043D</h3>" : "") + q2.rents.map((r) => '<div class="fs-r ds-r"><div class="ds-1"><b>'.concat(esc(r.car), '</b><strong class="').concat(r.cls, '">').concat(r.sum, "</strong></div><small>").concat(esc(r.per), "</small><small>").concat(esc(r.tot), "</small>").concat(r.days.map(ln).join(""), "</div>")).join("") + (q2.fine ? '<button type="button" class="fs-r ds-r ds-f" data-fsh="'.concat(esc(q2.fine.go), '"><span class="ds-1"><b>\u{1F693} ').concat(q2.fine.n, '</b><strong class="r">').concat(q2.fine.a, "</strong></span><small>\u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0447\u0435\u0433\u0438\u0440\u043C\u0430 \u0431\u0438\u043B\u0430\u043D \xB7 \u043A\u045E\u0440\u0438\u0448 \u203A</small></button>") : "") + (q2.more ? '<small class="ds-m">'.concat(q2.more, "</small>") : "") + (q2.rents.length ? '<div class="ds-pc"><small>\u0418\u0436\u0430\u0440\u0430 \u043F\u0443\u043B\u0438\u043D\u0438\u043D\u0433 '.concat(q2.pct, '% \u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D</small><span class="fs-w"><i style="width:').concat(Math.min(100, q2.pct), '%"></i></span></div>') : "") + balCard(x) + (q2.pays.length ? "<h3>\u041E\u0445\u0438\u0440\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440\u0438</h3>" : "") + q2.pays.map(ln).join(""), "</div></div>");
 }
 const dhSide = (id) => '<div class="dh-row">'.concat(dphoto(id)).concat(window.RPR && RPR.has("drvside") ? '<div class="dh-side" data-rpr="drvside" data-did="'.concat(esc(id), '"></div>') : '<div class="dh-side" data-did="'.concat(esc(id), '">').concat(dhSideH(id), "</div>"), "</div>");
 const dhDocs = (id) => {
-  const bl = drvBlack({ ...D.drivers[id], id }), a = [], fo = drvBal({ ...D.drivers[id], id }).fo;
-  return a.length || bl || fo ? '<div class="rm-chips dh-docs">'.concat(fo ? '<button type="button" class="rm-chip r" data-p="fines">\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438: ' + num(fo) + " \u0441\u045E\u043C \xB7 \u0441\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0441\u0438\u0437</button>" : "").concat(bl ? '<span class="rm-chip r">\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442</span>' : "").concat(a.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.fine ? x.t : x.n < 0 ? "\u045E\u0442\u0434\u0438 \xB7 " + -x.n + " \u043A\u0443\u043D" : x.n === 0 ? "\u0431\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : x.n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438"), "</span>")).join(""), "</div>") : "";
+  const bl = drvBlack({ ...D.drivers[id], id }), a = [], fo = fsList("d", id).length ? drvBal({ ...D.drivers[id], id }).fo : 0;
+  return a.length || bl || fo ? '<div class="rm-chips dh-docs">'.concat(fo ? '<button type="button" class="rm-chip r" data-fsh="d|' + esc(id) + '">\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u049B\u0430\u0440\u0437\u0438: ' + num(fo) + " \u0441\u045E\u043C \xB7 \u0441\u0438\u0437 \u0442\u045E\u043B\u0430\u0433\u0430\u043D\u0441\u0438\u0437</button>" : "").concat(bl ? '<button type="button" class="rm-chip r" data-fsh="black|' + esc(id) + '">\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442</button>' : "").concat(a.map((x) => '<span class="rm-chip '.concat(x.cls, '">').concat(esc(x.l), " \xB7 ").concat(esc(x.fine ? x.t : x.n < 0 ? "\u045E\u0442\u0434\u0438 \xB7 " + -x.n + " \u043A\u0443\u043D" : x.n === 0 ? "\u0431\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : x.n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438"), "</span>")).join(""), "</div>") : "";
 };
 const fileList = (link) => list("documents").filter((d) => !d.void && d.link === link && /^[\w-]+$/.test(d.asset)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 const thumb = (d) => /\.(jpe?g|png|webp)$/i.test(d.name) ? '<img src="'.concat(B(d.asset), '" alt="" class="th">') : '<span class="th pdf">PDF</span>';
@@ -7237,9 +7316,11 @@ function rpGlyph(sp, cp) {
   sp.appendChild(svg);
 }
 const E3D = /* @__PURE__ */ new Set(["1f381", "1f3e0", "1f3e2", "1f3f7", "1f45b", "1f464", "1f465", "1f4a1", "1f4b0", "1f4b3", "1f4b5", "1f4bc", "1f4be", "1f4c1", "1f4c2", "1f4c4", "1f4c5", "1f4c6", "1f4c8", "1f4ca", "1f4cb", "1f4cc", "1f4cd", "1f4d1", "1f4dc", "1f4dd", "1f4de", "1f4e4", "1f4e5", "1f4f2", "1f4f7", "1f4f8", "1f504", "1f50d", "1f511", "1f512", "1f514", "1f517", "1f527", "1f5bc", "1f5d1", "1f5d3", "1f5fa", "1f693", "1f697", "1f6a8", "1f6ab", "1f6de", "1f6e3", "1f6f0", "1f91d", "1f9e9", "1f9ed", "1f9ee", "1f9fe", "1fa99", "23f0", "23f1", "2699", "26a0", "26a1", "26d4", "26fd", "2705", "270d", "270f", "2728", "274c", "2757", "2795", "2b50"]);
-const E3RX = /([\u2600-\u27BF\u2B50\u231A-\u23FF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?/g;
+const i3On = () => !!(dsel && !vsel && !doc && !asel && !actNew && page === "drivers");
+const E3RX = /([\u2139\u2600-\u27BF\u2B50\u231A-\u23FF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?/g;
 function e3dDom(root) {
   if (!root) return;
+  const z3 = i3On() && window.RPR && !RPR.off && RPR.icon;
   const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n2) => {
     E3RX.lastIndex = 0;
     if (!E3RX.test(n2.nodeValue)) return 2;
@@ -7256,7 +7337,7 @@ function e3dDom(root) {
     let m;
     while (m = E3RX.exec(v)) {
       const cp = [...m[1]].map((x) => x.codePointAt(0).toString(16)).join("-");
-      if (!E3D.has(cp)) continue;
+      if (!E3D.has(cp) && !(z3 && RPR.icons.has(cp))) continue;
       parts.push([m.index, m[0], cp]);
     }
     if (!parts.length) continue;
@@ -7268,7 +7349,7 @@ function e3dDom(root) {
       const sp = document.createElement("span");
       sp.className = "e3d";
       sp.dataset.cp = cp;
-      rpGlyph(sp, cp);
+      if (!z3 || !RPR.icon(sp, cp, () => rpGlyph(sp, cp))) rpGlyph(sp, cp);
       const i = document.createElement("i");
       i.textContent = e;
       sp.appendChild(i);
@@ -7363,7 +7444,7 @@ const DSO = { d: null, v: null };
 let dsT = null, dsEnd = null;
 const DSG = 16;
 const DSK = {
-  d: { coll: "drivers", draw: () => driver(), top: ".dhero,.kc,.dfine,.k1wrap", all: () => drvSort(list("drivers").filter((d) => !d.void)).map((x) => x.d.id) },
+  d: { coll: "drivers", draw: () => driver(), top: ".dhero,.kc,.k1wrap", all: () => drvSort(list("drivers").filter((d) => !d.void)).map((x) => x.d.id) },
   v: { coll: "vehicles", draw: () => carView(), top: ".k1wrap", all: () => carSort().map((v) => v.id) }
 };
 const dsKind = () => doc || asel || actNew || edit ? "" : vsel ? ["vehicles", "carlist"].includes(page) && D.vehicles[vsel] ? "v" : "" : page === "drivers" && dsel && D.drivers[dsel] ? "d" : "";
@@ -7547,7 +7628,7 @@ function drvBlack(d) {
 function dblackBox(d) {
   const bl = drvBlack(d), m = !!(d.black && d.black.on);
   const sub2 = bl ? bl.man ? "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430" + (bl.reason ? ": " + bl.reason.slice(0, 60) : "") : "\u040E\u0437\u0438 \u0442\u0443\u0448\u0433\u0430\u043D: \u049B\u0430\u0440\u0437\u0438\u043D\u0438 \u0431\u0435\u0440\u043C\u0430\u0441\u0434\u0430\u043D \u043A\u0435\u0442\u0433\u0430\u043D, " + num(bl.debt) + " \u0441\u045E\u043C" : "\u0420\u045E\u0439\u0445\u0430\u0442\u0434\u0430 \u0439\u045E\u049B";
-  return '<details class="c buyd dblack" data-keep="dblack" '.concat(OPEN.dblack ? "open" : "", '><summary><b>\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442</b><br><small class="').concat(bl ? "r" : "", '">').concat(esc(sub2), " \xB7 \u043E\u0447\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary>").concat(m ? "<p>\u0421\u0430\u0431\u0430\u0431\u0438: <b>".concat(esc(d.black.reason || "\u2014"), "</b><br><small>").concat(esc(fdt(d.black.date || "")), ' \u0434\u0430\u043D</small></p><button type="button" data-dblackoff="').concat(esc(d.id), '">').concat(armed === "bl" + d.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430\u043D \u0447\u0438\u049B\u0430\u0440\u0438\u0448", "</button>") : '<form data-k="dblack"><input type="hidden" name="drv" value="'.concat(esc(d.id), '"><label>\u0421\u0430\u0431\u0430\u0431\u0438<textarea name="reason" rows="2" required placeholder="\u041C\u0430\u0441\u0430\u043B\u0430\u043D: \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u0431\u0443\u0437\u0438\u0431 \u049B\u0430\u0439\u0442\u0430\u0440\u0434\u0438"></textarea></label><button class="p">\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442\u0433\u0430 \u049B\u045E\u0448\u0438\u0448</button></form>')).concat(bl && !bl.man ? "<p><small>\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0442\u045E\u043B\u0430\u0431 \u0431\u0435\u0440\u0441\u0430, \u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430\u043D \u045E\u0437\u0438 \u0447\u0438\u049B\u0430\u0434\u0438.</small></p>" : "", "</details>");
+  return '<section class="c dblack"><h2>\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442</h2><p class="'.concat(bl ? "r" : "", '"><b>').concat(esc(sub2), "</b></p>").concat(m ? "<p>\u0421\u0430\u0431\u0430\u0431\u0438: <b>".concat(esc(d.black.reason || "\u2014"), "</b><br><small>").concat(esc(fdt(d.black.date || "")), ' \u0434\u0430\u043D</small></p><button type="button" data-dblackoff="').concat(esc(d.id), '">').concat(armed === "bl" + d.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430\u043D \u0447\u0438\u049B\u0430\u0440\u0438\u0448", "</button>") : '<form data-k="dblack"><input type="hidden" name="drv" value="'.concat(esc(d.id), '"><label>\u0421\u0430\u0431\u0430\u0431\u0438<textarea name="reason" rows="2" required placeholder="\u041C\u0430\u0441\u0430\u043B\u0430\u043D: \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u0431\u0443\u0437\u0438\u0431 \u049B\u0430\u0439\u0442\u0430\u0440\u0434\u0438"></textarea></label><button class="p">\u26D4 \u049A\u043E\u0440\u0430 \u0440\u045E\u0439\u0445\u0430\u0442\u0433\u0430 \u049B\u045E\u0448\u0438\u0448</button></form>')).concat(bl && !bl.man ? "<p><small>\u049A\u0430\u0440\u0437\u0438\u043D\u0438 \u0442\u045E\u043B\u0430\u0431 \u0431\u0435\u0440\u0441\u0430, \u0440\u045E\u0439\u0445\u0430\u0442\u0434\u0430\u043D \u045E\u0437\u0438 \u0447\u0438\u049B\u0430\u0434\u0438.</small></p>" : "", "</section>");
 }
 function rblackUpd(f) {
   if (!f || f.dataset.k !== "rentals") return;
@@ -7645,15 +7726,11 @@ const whoBox = (d) => window.RPR && RPR.has("drvwho") ? '<div data-rpr="drvwho" 
 function driver() {
   var _a2, _b, _c;
   const d = { ...D.drivers[dsel], id: dsel }, R = drvR(d);
-  const b = drvBal(d), cur2 = R.find(assignedNow), last = R[0], ids = new Set(R.map((r) => r.id));
-  const { pays, exs } = drvOps(R);
+  const b = drvBal(d), cur2 = R.find(assignedNow), last = R[0], C = rchains(R), B2 = (k, h) => '<div class="drv-bag'.concat(SECT.d === "all" ? " all" : "", '" data-bag="').concat(k, '">').concat(h, "</div>");
   const dcar = cur2 || last, dpics = '<div class="dpics">'.concat(dImg(d, "dpic-d")).concat(dcar ? '<div class="dpic-cw">'.concat(vImg(dcar.vehicle, "dpic-v"), "<small>").concat(cur2 ? "\u04B2\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430" : "\u041E\u0445\u0438\u0440\u0433\u0438 \u043C\u0430\u0448\u0438\u043D\u0430", "<br><b>").concat(esc(vname(dcar.vehicle)), "</b></small></div>") : "", "</div>");
-  const _h = '<section class="dhero"><div class="k1top">'.concat(dcar ? '<button type="button" class="dhero-r" data-vopen="'.concat(esc(dcar.vehicle), '">').concat(vImg(dcar.vehicle, "dpic-v"), '<span class="k1dcar"><b>').concat(esc(((_a2 = D.vehicles[dcar.vehicle]) == null ? void 0 : _a2.name) || "\u2014"), "</b>").concat(plateH((_b = D.vehicles[dcar.vehicle]) == null ? void 0 : _b.plate, "pin"), "<small>").concat(cur2 ? "\u04B3\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430" : "\u043E\u0445\u0438\u0440\u0433\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", "</small></span></button>") : '<div class="dhero-r"><span class="dpic-v vimg-ph">\u{1F697}</span><small>\u04B2\u0430\u043B\u0438 \u043C\u0430\u0448\u0438\u043D\u0430 \u043E\u043B\u043C\u0430\u0433\u0430\u043D</small></div>', '<span class="cv-st k1dst ').concat(cur2 ? "on" : "", '">\u25CF ').concat(cur2 ? "\u0424\u0410\u041E\u041B \u04B2\u0410\u0419\u0414\u041E\u0412\u0427\u0418" : "\u041C\u0410\u0428\u0418\u041D\u0410\u0421\u0418\u0417", '</span></div><div class="dhero-l"><div class="k1dhh"><h1 class="dh-n">').concat(esc(d.name), "</h1>").concat(dcar ? plateH((_c = D.vehicles[dcar.vehicle]) == null ? void 0 : _c.plate) : "", "</div>").concat(dhSide(dsel)).concat(lastLine(D.drivers[dsel]), '<small class="dh-t">').concat([tel(d.phone), cur2 ? esc(fdt(rstart(cur2))) + " \u0434\u0430\u043D" : ""].filter(Boolean).join(" \xB7 "), "</small></div>").concat(dhDocs(d.id), "</section>").concat(calView("d:" + dsel, "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440")).concat(drvFines(d)).concat(drvDash(d)).concat(dnotes(d)).concat(dblackBox(d)).concat((() => {
-    const C = rchains(R);
-    return C.length ? card("\u{1F697} \u049A\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D (" + C.length + ")", chainsBox(C, true, true, "") + "<small>\u0416\u0430\u043C\u0438 ".concat(C.reduce((a, c) => a + c.days, 0), " \u043A\u0443\u043D</small>")) : "";
-  })(), '<details class="c buyd dfull" data-keep="dfull" ').concat(OPEN.dfull ? "open" : "", "><summary><b>\u{1F4C2} \u0422\u045E\u043B\u0438\u049B \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442</b><br><small>\u0411\u0435\u0440\u0433\u0430\u043D \u043A\u0443\u043D\u043B\u0430\u0440\u0438 (").concat(pays.length, "), \u0445\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 (").concat(exs.length, '), \u04B3\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440, \u0438\u0436\u0430\u0440\u0430 \u0442\u0430\u0440\u0438\u0445\u0438 \xB7 \u043E\u0447\u0438\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0441\u0438\u043D\u0433</small></summary><div class="two">').concat(R.filter(ropen).map((r) => depBox(r, dsel)).join("")).concat(drvOpsBox("p", d)).concat(drvOpsBox("x", d)).concat(whoBox(d)).concat(docsCard("d:" + dsel, DKINDS, 0, dphUp(dsel))).concat(rhistBox(d), "</div></details>");
+  const _h = '<section class="dhero"><div class="k1top">'.concat(dcar ? '<button type="button" class="dhero-r" data-vopen="'.concat(esc(dcar.vehicle), '">').concat(vImg(dcar.vehicle, "dpic-v"), '<span class="k1dcar"><b>').concat(esc(((_a2 = D.vehicles[dcar.vehicle]) == null ? void 0 : _a2.name) || "\u2014"), "</b>").concat(plateH((_b = D.vehicles[dcar.vehicle]) == null ? void 0 : _b.plate, "pin"), "<small>").concat(cur2 ? "\u04B3\u043E\u0437\u0438\u0440 \u043C\u0438\u043D\u043C\u043E\u049B\u0434\u0430" : "\u043E\u0445\u0438\u0440\u0433\u0438 \u043C\u0438\u043D\u0433\u0430\u043D", "</small></span></button>") : '<div class="dhero-r"><span class="dpic-v vimg-ph">\u{1F697}</span><small>\u04B2\u0430\u043B\u0438 \u043C\u0430\u0448\u0438\u043D\u0430 \u043E\u043B\u043C\u0430\u0433\u0430\u043D</small></div>', '<span class="cv-st k1dst ').concat(cur2 ? "on" : "", '">\u25CF ').concat(cur2 ? "\u0424\u0410\u041E\u041B \u04B2\u0410\u0419\u0414\u041E\u0412\u0427\u0418" : "\u041C\u0410\u0428\u0418\u041D\u0410\u0421\u0418\u0417", '</span></div><div class="dhero-l"><div class="k1dhh"><h1 class="dh-n">').concat(esc(d.name), "</h1>").concat(dcar ? plateH((_c = D.vehicles[dcar.vehicle]) == null ? void 0 : _c.plate) : "", "</div>").concat(dhSide(dsel)).concat(lastLine(D.drivers[dsel]), '<small class="dh-t">').concat([tel(d.phone), cur2 ? esc(fdt(rstart(cur2))) + " \u0434\u0430\u043D" : ""].filter(Boolean).join(" \xB7 "), "</small></div>").concat(dhDocs(d.id), "</section>").concat(calView("d:" + dsel, "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440")).concat(drvDash(d)).concat(B2("pay", R.filter(ropen).map((r) => depBox(r, dsel)).join("") + drvOpsBox("p", d))).concat(B2("docs", docsCard("d:" + dsel, DKINDS, 0, dphUp(dsel)))).concat(B2("cars", (C.length ? card("\u{1F697} \u049A\u0430\u0439\u0441\u0438 \u043C\u0430\u0448\u0438\u043D\u0430\u043D\u0438 \u043C\u0438\u043D\u0433\u0430\u043D (" + C.length + ")", chainsBox(C, true, true, "") + "<small>\u0416\u0430\u043C\u0438 ".concat(C.reduce((a, c) => a + c.days, 0), " \u043A\u0443\u043D</small>")) : "") + rhistBox(d))).concat(B2("notes", dnotes(d))).concat(B2("black", dblackBox(d))).concat(B2("full", whoBox(d) + drvOpsBox("x", d))).concat(FSH === "m|" + dsel ? B2("m", formR("carpay", "\u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u044C \u0438\u0436\u0430\u0440\u0430\u0441\u0438 \u0442\u045E\u043B\u043E\u0432\u0438", [SX("\u0418\u0436\u0430\u0440\u0430", "rental", drsPayR(dsel).map((r) => [r.id, vname(r.vehicle) + ", " + fdt(r.from) + " \u0434\u0430\u043D"])), ...payX()])) : "").concat(edit && edit.k === "drivers" && edit.id === dsel ? B2("e", formR("drivers", "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438", DFX())) : "");
   const _m = dImg(d, "drv-mini");
-  return _h.replace(/<h2>/g, "<h2>" + _m).replace(/<summary><b>/g, "<summary>" + _m + "<b>");
+  return _h.replace(/<h2>/g, "<h2>" + _m);
 }
 let dnEdit = "";
 const dnList = (d) => [...d.ownerNotes || []].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.ts || 0) - (a.ts || 0));
@@ -7662,7 +7739,7 @@ const dnData = (d) => dnList(d).map((n) => ({ id: String(n.id), date: fdt(n.date
 function dnotes(d) {
   const N = dnList(d);
   const fm = (n, k) => '<form data-k="'.concat(k, '"><input type="hidden" name="drv" value="').concat(esc(d.id), '"><input type="hidden" name="nid" value="').concat(esc((n == null ? void 0 : n.id) || ""), '">').concat(F("\u0421\u0430\u043D\u0430", "date", "date", 'value="' + esc((n == null ? void 0 : n.date) || today) + '"'), '<label>\u0418\u0437\u043E\u04B3<textarea name="text" rows="3" required placeholder="\u041C\u0430\u0441\u0430\u043B\u0430\u043D: \u0432\u0430\u049B\u0442\u0438\u0434\u0430 \u0442\u045E\u043B\u0430\u0439\u0434\u0438, \u043C\u0430\u0448\u0438\u043D\u0430\u0433\u0430 \u044D\u04B3\u0442\u0438\u0451\u0442">').concat(esc((n == null ? void 0 : n.text) || ""), '</textarea></label><button class="p">').concat(n ? "\u0421\u0430\u049B\u043B\u0430\u0448" : "\u0418\u0437\u043E\u04B3 \u049B\u045E\u0448\u0438\u0448", "</button>").concat(n ? ' <button type="button" data-dnedit="">\u0411\u0435\u043A\u043E\u0440</button>' : "", "</form>");
-  return '<details class="c buyd" data-keep="dnotes" '.concat(OPEN.dnotes || dnEdit ? "open" : "", "><summary><b>\u{1F4DD} \u0411\u0438\u0437\u043D\u0438\u043D\u0433 \u0438\u0437\u043E\u04B3\u043B\u0430\u0440 (").concat(N.length, ")</b><br><small>").concat(N.length ? esc(fdt(N[0].date || "")) + ": " + esc(String(N[0].text || "").slice(0, 60)) : "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438 \u04B3\u0430\u049B\u0438\u0434\u0430 \u0438\u0437\u043E\u04B3 \u0451\u0437\u0438\u043D\u0433", ' \xB7 \u0444\u0430\u049B\u0430\u0442 \u0441\u0438\u0437 \u043A\u045E\u0440\u0430\u0441\u0438\u0437</small></summary><p class="carbtn"><button type="button" data-audgo="d:').concat(esc(d.id), '">\u{1F553} \u041A\u0438\u043C \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0434\u0438 \u203A</button></p>').concat(!dnEdit && window.RPR && RPR.has("dnrows") ? '<div data-rpr="dnrows" data-did="'.concat(esc(d.id), '" style="display:contents"></div>') : dnRowsH(d, N, fm)).concat(dnEdit ? "" : fm(null, "dnote"), "</details>");
+  return '<section class="c dnotes"><h2>\u{1F4DD} \u0411\u0438\u0437\u043D\u0438\u043D\u0433 \u0438\u0437\u043E\u04B3\u043B\u0430\u0440 ('.concat(N.length, ')</h2><p class="carbtn"><button type="button" data-audgo="d:').concat(esc(d.id), '">\u{1F553} \u041A\u0438\u043C \u045E\u0437\u0433\u0430\u0440\u0442\u0438\u0440\u0434\u0438 \u203A</button></p>').concat(!dnEdit && window.RPR && RPR.has("dnrows") ? '<div data-rpr="dnrows" data-did="'.concat(esc(d.id), '" style="display:contents"></div>') : dnRowsH(d, N, fm)).concat(dnEdit ? "" : fm(null, "dnote"), "</section>");
 }
 const filesH = (link) => fileList(link).map((d) => row('<a href="'.concat(B(d.asset), '" target="_blank" rel="noopener">').concat(thumb(d), "</a>") + esc(d.kind || "\u0424\u0430\u0439\u043B"), esc(d.name + ", " + d.date), '<a href="'.concat(B(d.asset), '" target="_blank" rel="noopener">\u041E\u0447\u0438\u0448</a>'), '<button data-t="documents" data-void="'.concat(esc(d.id), '">').concat(armed === d.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u040E\u0447\u0438\u0440\u0438\u0448", "</button>"))).join("") || empty("\u04B2\u0430\u043B\u0438 \u0444\u0430\u0439\u043B \u044E\u043A\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D.");
 const filesData = (link) => fileList(link).map((d) => ({ id: String(d.id), href: B(d.asset), img: /\.(jpe?g|png|webp)$/i.test(d.name), kind: String(d.kind || "\u0424\u0430\u0439\u043B"), sub: d.name + ", " + d.date, armed: armed === d.id }));
@@ -11215,7 +11292,6 @@ document.addEventListener("click", async (e) => {
   }
   if (b.dataset.dnedit != null) {
     dnEdit = b.dataset.dnedit;
-    OPEN.dnotes = true;
     const y = scrollY;
     render();
     scrollTo(0, y);
@@ -11254,6 +11330,7 @@ document.addEventListener("click", async (e) => {
     scrollTo(0, 0);
     return;
   }
+  if (b.dataset.goform && drsPay(b.dataset.goform)) return;
   if (b.dataset.goform) {
     const [pg, k, pre] = b.dataset.goform.split(":");
     doc = "";
@@ -11462,6 +11539,12 @@ document.addEventListener("click", async (e) => {
   }
   if (b.dataset.edit) {
     const [k, i] = b.dataset.edit.split(":");
+    if (k === "drivers" && i === dsel && i3On()) {
+      edit = { k, id: i, ret: { sel, vsel, dsel, page, y: scrollY, view: viewState() } };
+      fix = "";
+      fsGo("e|" + i);
+      return;
+    }
     edit = { k, id: i, ret: { sel, vsel, dsel, page, y: scrollY, view: viewState() } };
     page = k === "rentals" ? "vehicles" : k;
     doc = "";
@@ -12138,6 +12221,7 @@ document.addEventListener("submit", async (e) => {
     edit = null;
     fix = "";
     APAY = null;
+    if (FSH[0] === "m" && f.closest(".fsh")) FSH = "";
     if (HOS && f.closest("#hosh")) HOS = ["util", HOS[1]];
     f._rid = null;
     f.reset();
@@ -12289,14 +12373,14 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v364"></script>
-<script src="legacy/notif.js?v364"></script>
+<script src="legacy/report.js?v366"></script>
+<script src="legacy/notif.js?v366"></script>
 <script src="legacy/camera.js?v3"></script>
-<script src="legacy/nav.js?v364"></script>
-<script src="r/rp-react.js?v364"></script>
-<script src="legacy/cardbar.js?v364"></script>
-<script src="legacy/paystatus.js?v364"></script>
-<script src="legacy/paycf.js?v364"></script>
+<script src="legacy/nav.js?v366"></script>
+<script src="r/rp-react.js?v366"></script>
+<script src="legacy/cardbar.js?v366"></script>
+<script src="legacy/paystatus.js?v366"></script>
+<script src="legacy/paycf.js?v366"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
