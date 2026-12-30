@@ -29,5 +29,9 @@ const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
   assert.match(await p.evaluate(()=>{D.rentals.r0.pauses=[{from:today,to:'',why:'Таъмир'}];OPEN.cvrentf=false;render();const s=document.querySelector('#cvrent summary').textContent;delete D.rentals.r0.pauses;return s}),/Таъмирда/);
   assert.match(await p.evaluate(()=>{vsel='c1';render();return document.querySelector('#cvrent').textContent}),/бўш/);
  }
+ // «Депозит» суммаси ёйнинг устига чиқмайди ва сиғади (360 ва 412)
+ for(const w of [360,412])for(const [u,t] of [[300,'$ 300'],[163.22,'$ 163,22'],[1250.5,'$ 1 250,50']]){
+  await p.setViewportSize({width:w,height:844});const r=await p.evaluate(u=>{RPR.off=false;D.rentals.r0.depositUsd=u;vsel='c0';render();const e=[...document.querySelectorAll('.k1ga')].find(x=>/Депозит/.test(x.textContent)),b=e.querySelector('b'),g=document.createRange();g.selectNodeContents(b);const t=g.getBoundingClientRect(),s=e.querySelector('svg').getBoundingClientRect(),c=e.getBoundingClientRect();return{t:b.textContent.replace(/\s/g,' '),w:t.width,below:t.top-(s.top+s.height*42/46),inside:t.left>=c.left&&t.right<=c.right,k:s.width/80}},u);
+  assert.equal(r.t,t);assert(r.inside,w+' '+t+' плиткадан чиқиб кетди');assert(r.w<=(64-8)*r.k||r.below>=0,w+' '+t+' ёй устига чиқди '+JSON.stringify(r))}
  assert.deepEqual(errors,[]);console.log('car-card.cjs: бешта тугма олинди, маълумот ва амаллар жойида, ижара блоки очилиб-ёпилади (React ва эски HTML)');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
