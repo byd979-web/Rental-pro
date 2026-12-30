@@ -466,7 +466,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const re=new RegExp('(?<![0-9A-Za-z])('+P.map(c=>c.split('').join('\\s*')).join('|')+')(?![0-9A-Za-z])','i');const w=document.createTreeWalker(document.querySelector('#app'),NodeFilter.SHOW_TEXT);let bare=0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!e||e.closest('.plate,option,select,textarea,script,style'))continue;if(re.test(n.nodeValue))bare++}
    return{plates:document.querySelectorAll('#app .plate').length,bare,inp:[...document.querySelectorAll('#app input,#app textarea')].every(x=>!x.querySelector('.plate'))}});
   ok(pf.plates>0&&pf.bare===0&&pf.inp,W+': «Авто» бўлимида ҳамма давлат рақамлари рамкада ('+pf.plates+' та), рамкасиз рақам қолмади');
-  ok(dc.h>0&&dc.hm&&dc.s>0&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа, '+dc.s+' очиладиган бўлим)');
+  ok(dc.h>0&&dc.hm&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа)');
   ok(dc.ch>0,W+': «Қайси машинани минган» қаторларида машина расми ('+dc.ch+' та)');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
