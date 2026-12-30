@@ -1,8 +1,8 @@
 # LOCK
-holder: Claude (Жорий вазифалар рўйхати, v362 чиқариляпти, эга 30.12 23:06 «Ха»)
-branch: claude/v362
-task: v362 хато журнали (27-иш, PR #160): илова, сўнг rp-errdigest, cron, rp-hook, rp-hook2, rp-bot, rp-group.
-updated: 2026-12-30 23:35 Тошкент (Claude, Жорий вазифалар рўйхати)
+holder: бўш (жонли v362, кейинги v363)
+branch: main
+task: v362 хато журнали (PR #160, main 98c0ad9 + docs) жонлида: rp-errdigest v3, rp-hook v54, rp-hook2 v48, rp-bot v52, rp-group v17. PR #159 («Тафсилотлар») навбатда. 28-иш (ҳайдовчи карточкаси ойналари) синов нусхасида, claude/haydovchi-oyna.
+updated: 2026-12-30 23:42 Тошкент (Claude, Жорий вазифалар рўйхати)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
