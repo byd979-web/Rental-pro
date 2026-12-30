@@ -228,7 +228,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const put=n=>{D.fines.tqF={vehicle:R.vehicle,driver:R.driver,date:calAdd(today,-n),amount:440000,paid:false}};
     put(4);r.p50=drvBal(d).fu-b0===220000;const c=fineChips('d',R.driver).find(x=>x.fine==='tqF');r.chip=!!c&&/ҳозир 220\s000 \(50%\)/.test(c.l)&&c.t==='12 кун қолди'; // v332: қарор + 15 кун (эга 29.12)
     put(20);r.p70=drvBal(d).fu-b0===308000;put(40);r.p100=drvBal(d).fu-b0===440000&&fineChips('v',R.vehicle).some(x=>x.fine==='tqF'&&x.cls==='r');
-    put(4);page='drivers';dsel=R.driver;vsel='';render();await w();r.card=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
+    put(4);page='drivers';dsel=R.driver;vsel='';render();await w();{const b=document.querySelector('#app [data-dhb]');r.card=!!b&&/1 та жарима/.test(b.innerText);if(b){b.click();await w();r.card=r.card&&/220\s000 сўм/.test(document.querySelector('#app .dh-bn')?.innerText||'');b.isConnected?b.click():document.querySelector('#app [data-dhb]').click();await w()}}
     dsel='';page='vehicles';vsel=R.vehicle;render();await w();r.car=/🚓 Жарима: ҳозир 220\s000/.test(document.querySelector('#app').innerText);
     const P=remPopData();r.pop=P.Fn.some(x=>/220\s000/.test(x.a)&&/12 кун қолди/.test(x.w));
     delete D.fines.tqF;vsel='';page='home';render();r.back=drvBal(d).fu===b0;return r});
@@ -662,7 +662,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===53&&r.n===52&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===54&&r.n===53&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
