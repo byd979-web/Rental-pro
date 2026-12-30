@@ -1,0 +1,18 @@
+name: diag
+on: {push: {branches: [diag-reyting]}}
+permissions: {contents: write}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.49.1
+      - run: |
+          set +e
+          (node tests/drvswipe.cjs > /tmp/w.log 2>&1; echo "SWIPE $?"; grep -iE "FAIL|Error" /tmp/w.log | cut -c1-400 | head -3) & (node tests/drvside-react.cjs > /tmp/o.log 2>&1; echo "RC $?"; grep -v "^OK" /tmp/o.log | cut -c1-900 | head -40) & wait
+      - run: git config --global --add safe.directory '*' && git fetch -q --depth=1 origin main && git worktree add -q /tmp/old FETCH_HEAD && node diag/shot.cjs
+      - run: |
+          cd /tmp/out && git init -q -b s && git add ?-*.png && git -c user.name=ci -c user.email=ci@local commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" s:shots-reyting
