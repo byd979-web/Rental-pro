@@ -3168,7 +3168,7 @@ const payGap = (st, a, b) => {
     const c = st[d] || "", k = /^off/.test(c) ? /\bbon\b/.test(c) ? "\u0431\u043E\u043D\u0443\u0441 \u043A\u0443\u043D\u0438" : "\u0434\u0430\u043C \u043A\u0443\u043D\u0438" : /^pause/.test(c) ? /\brep\b/.test(c) ? "\u0442\u0430\u044A\u043C\u0438\u0440\u0434\u0430" : "\u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D" : "";
     if (k) (G[k] = G[k] || []).push(d);
   }
-  return Object.entries(G).map(([k, L]) => (L.length > 3 ? L.length + " \u043A\u0443\u043D" : L.map((d) => d.slice(8, 10) + "." + d.slice(5, 7)).join(", ")) + " " + k).join(", ");
+  return Object.entries(G).map(([k, L]) => (L.length > 3 ? L.length + (/куни$/.test(k) ? " \u0442\u0430" : " \u043A\u0443\u043D") : L.map((d) => d.slice(8, 10) + "." + d.slice(5, 7)).join(", ")) + " " + k).join(", ");
 };
 const payCovT = (r, T, free, st) => {
   const full = T.filter((x) => x[1] >= rdaily(r, x[0])), part = T.filter((x) => x[1] < rdaily(r, x[0]));

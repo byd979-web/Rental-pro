@@ -2445,7 +2445,7 @@ function payCovMap(L){const M={};for(const id of new Set(L.filter(o=>o.rental&&r
  return M}
 // Орада ҳақ олинмайдиган кун бўлса (дам, бонус, тўхтатилган, таъмир), у ҳам ёзилади: акс ҳолда саналар сони кунлар сонига тўғри келмайди
 const payGap=(st,a,b)=>{const G={};for(let d=calAdd(a,1);d<b;d=calAdd(d,1)){const c=st[d]||'',k=/^off/.test(c)?(/\bbon\b/.test(c)?'бонус куни':'дам куни'):/^pause/.test(c)?(/\brep\b/.test(c)?'таъмирда':'тўхтатилган'):'';if(k)(G[k]=G[k]||[]).push(d)}
- return Object.entries(G).map(([k,L])=>(L.length>3?L.length+' кун':L.map(d=>d.slice(8,10)+'.'+d.slice(5,7)).join(', '))+' '+k).join(', ')};
+ return Object.entries(G).map(([k,L])=>(L.length>3?L.length+(/куни$/.test(k)?' та':' кун'):L.map(d=>d.slice(8,10)+'.'+d.slice(5,7)).join(', '))+' '+k).join(', ')};
 const payCovT=(r,T,free,st)=>{const full=T.filter(x=>x[1]>=rdaily(r,x[0])),part=T.filter(x=>x[1]<rdaily(r,x[0]));
  const gap=full.length>1?payGap(st,full[0][0],full[full.length-1][0]):'';
  return[full.length?(full.length>1?fdt(full[0][0])+' – '+fdt(full[full.length-1][0]):fdt(full[0][0]))+` (${full.length} кун${gap?'; '+gap+', ҳисобга кирмайди':''})`:'',...part.map(x=>`${fdt(x[0])} учун ${num(x[1])} сўм`),free>0?`${num(free)} сўм аванс`:''].filter(Boolean).join(', ')};
