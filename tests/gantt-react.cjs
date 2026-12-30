@@ -1,0 +1,50 @@
+// «📅 Машиналар календари» React синови (8-босқич 12-қадам, 30.12): ўйлаб топилган маълумот билан. Ҳақиқий маълумот йўқ.
+// Текширади: машина қаторлари React'да чизилади, эски (захира) кўриниш билан HTML'и айнан бир хил (жорий, ўтган ва келгуси ой,
+// танланган катак, таъмир, пауза, қисман ва тўланмаган кунлар, ижарасиз ва номсиз машина, машина йўқ), машина ва катак босилса
+// карточка ва кун ойнаси очилади, жадвал бугунги кунга ўзи айланади.
+const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
+const ROOT=path.resolve(__dirname,'..');
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.webp':'image/webp'};
+const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
+let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
+(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
+ const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:844}});const errs=[];
+ p.on('pageerror',e=>errs.push(e.message));
+ await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+ await p.goto(URL);await p.waitForTimeout(1500);
+ await p.evaluate(()=>{for(const k in D)D[k]={};const day=n=>calAdd(today,n);
+  const pl=['01 A 101 AA','01 A 102 AA','01 A 103 AA','01 A 104 AA','01 A 105 AA'],nm=['Алишер Намунов','Баҳодир Намунов','Восит Намунов','Ғайрат Намунов','Дониёр Намунов'];
+  ['BYD Song Plus','Chevrolet Cobalt','Kia K5','BYD Seagull','']. forEach((n,i)=>{D.vehicles['c'+i]={name:n,plate:pl[i]};D.drivers['d'+i]={name:nm[i],phone:'+998900000000'}});
+  const R=(id,c,x)=>D.rentals[id]={vehicle:'c'+c,driver:'d'+c,tenant:nm[c],offDays:0,daily:300000,...x};
+  R('r0',0,{from:day(-40)});R('r1',1,{from:day(-12),pauses:[{from:day(-6),to:day(-4),why:'Таъмир'}]});R('r2',2,{from:day(-20),end:day(-8)});R('r3',3,{from:day(-9),driver:'',tenant:'Ҳайдовчисиз Ижарачи',pauses:[{from:day(-3),to:day(-2),why:'Дам'}]});
+  const P=(id,r,d,a)=>D.ops[id]={kind:'in',type:'Автомобиль ижараси',rental:r,vehicle:D.rentals[r].vehicle,date:day(d),amount:a,method:'Банк картаси'};
+  P('o1','r0',-40,9000000);P('o2','r1',-1,1500000);P('o3','r2',-15,500000);P('o4','r3',0,150000);
+  document.documentElement.classList.add('authed');ready=true;GM='';GD='';page='gantt';q='';vsel='';dsel='';sel='';doc='';render()});
+ await p.waitForTimeout(300);
+ const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app').cloneNode(true),w=a.querySelector('[data-rpr="gantt"]');if(w)w.replaceWith(...w.childNodes);
+  // React атрибутлар тартибини ва style ёзилишини бошқача беради; кўринишга таъсири йўқ, шунинг учун тартибланиб, style CSSOM орқали солиштирилади
+  for(const e of a.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
+  return{t:document.querySelector('#app').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .gx-r:not(.gx-h)').length,react:!!document.querySelector('#app [data-rpr="gantt"]')}});
+ const cmp=async(label,set)=>{await p.evaluate(set||(()=>{}));await p.evaluate(()=>render());await p.waitForTimeout(80);const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});await p.waitForTimeout(80);
+  let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
+  ok(A.react&&!B.react,label+': React\'да чизилди, ўчирилганда эски қаторлар чиқади');
+  ok(A.h===B.h&&A.t===B.t,label+': React ва эски HTML айнан бир хил ('+A.rows+' машина)'+(A.h===B.h?'':' фарқ: '+JSON.stringify([A.h.slice(Math.max(0,i-80),i+120),B.h.slice(Math.max(0,i-80),i+120)])));return A};
+ const A=await cmp('жорий ой');
+ ok(A.rows===5&&!/NaN|undefined|\[object Object\]/.test(A.t),'5 машина, матнда NaN ёки undefined йўқ ('+A.rows+')');
+ const cls=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#app [data-rpr="gantt"] .gx')].flatMap(b=>[...b.classList]))].sort().join(' '));
+ ok(/gx-fix/.test(cls)&&/gx-pau/.test(cls)&&/gx-ok/.test(cls)&&/gx-no/.test(cls)&&/gx-td/.test(cls)&&/gx-up|gx-fut/.test(cls),'таъмир, пауза, тўланган, бўш, бугун ва келгуси кун катаклари бор: '+cls);
+ ok(/Ҳайдовчисиз/.test(A.t),'ҳайдовчисиз ижарада ижарачи исми кўринади');
+ const sl=await p.evaluate(()=>document.querySelector('.gx-wrap').scrollLeft);ok(sl>0,'жадвал бугунги кунга ўзи айланди (scrollLeft '+sl+')');
+ await cmp('ўтган ой',()=>{GM=calAdd(today.slice(0,7)+'-01',-1).slice(0,7)});
+ await cmp('келгуси ой',()=>{GM=calAdd(today.slice(0,7)+'-28',10).slice(0,7)});
+ await p.evaluate(()=>{GM='';render()});await p.waitForTimeout(80);
+ const c1=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="gantt"] [data-gday$="|'+calAdd(today,-5)+'"]');const g=x.dataset.gday;x.click();await new Promise(r=>setTimeout(r,400));return{g,GD,bn:!!document.querySelector('#app .bn'),sel:!!document.querySelector('#app [data-rpr="gantt"] .gx-sel')}});
+ ok(c1.GD===c1.g&&c1.bn&&c1.sel,'катак босилса шу кун ойнаси очилади ва катак белгиланади '+JSON.stringify(c1));
+ await cmp('танланган катак билан');
+ await p.evaluate(()=>{GD='';render()});await p.waitForTimeout(80);
+ const c2=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="gantt"] .gx-car');const id=x.dataset.vopen;x.click();await new Promise(r=>setTimeout(r,400));return{id,vsel}});
+ ok(c2.vsel===c2.id,'машина босилса шу машина карточкаси очилади '+JSON.stringify(c2));
+ await p.evaluate(()=>{vsel='';page='gantt'});
+ const E=await cmp('машина йўқ',()=>{D.vehicles={};D.rentals={};D.ops={}});ok(/Машина йўқ/.test(E.t),'бўш ҳолат ёзуви');
+ ok(!errs.length,'саҳифада JS хато йўқ'+(errs.length?': '+errs.join(' | ').slice(0,300):''));
+ await b.close();srv.close();console.log(fail?'FAIL: '+fail:'ALL OK');process.exit(fail?1:0)})();

@@ -169,7 +169,7 @@ document.addEventListener("click", function(e) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v355"></script>
+<script src="legacy/backend.js?v356"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -3882,10 +3882,10 @@ function rprOut() {
 const RPRP = { hxbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hxform: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), formbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), paychips: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homebtns: (el) => (CHN[el.dataset.k] || { d: { cls: "", items: [] } }).d, homeocc: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), homemoney: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hometiles: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homerow: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homelist: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homedrv: (el) => ({ d: (CHN[el.dataset.k] || { d: null }).d }), homesecs: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
   const g = CHN[el.dataset.k] || { w0: 0, cells: [] };
   return { w0: g.w0, cells: g.cells };
-}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvtop: () => drvTopData(dsel), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
+}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), gantt: () => ({ d: ganttData() }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvtop: () => drvTopData(dsel), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
+} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), gantt: () => ganttRowsH(ganttG()), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvtop: () => topOldH(dsel), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
   const g = CHN[el.dataset.k];
   return g ? hmDrvH(g.h) : "";
 }, homesecs: (el) => (CHN[el.dataset.k] || { h: "" }).h, payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
@@ -7530,7 +7530,7 @@ function carSwipe(F2, R0) {
   return '<div class="k1sw fleet" data-k1sw>'.concat(L.length > 1 ? loop(L[L.length - 1]) : "").concat(L.map(sl).join("")).concat(L.length > 1 ? loop(L[0]) : "", "</div>").concat(L.length > 1 ? '<div class="k1dots">'.concat(L.map((v, i) => '<i class="'.concat(i ? "" : "on", '"></i>')).join(""), "</div>") : "");
 }
 let GM = "", GD = "", GXL = -1;
-function ganttPage() {
+function ganttG() {
   const m = GM || today.slice(0, 7), [y, mo] = m.split("-").map(Number), n = new Date(y, mo, 0).getDate(), MN = ["\u042F\u043D\u0432\u0430\u0440", "\u0424\u0435\u0432\u0440\u0430\u043B", "\u041C\u0430\u0440\u0442", "\u0410\u043F\u0440\u0435\u043B", "\u041C\u0430\u0439", "\u0418\u044E\u043D", "\u0418\u044E\u043B", "\u0410\u0432\u0433\u0443\u0441\u0442", "\u0421\u0435\u043D\u0442\u044F\u0431\u0440", "\u041E\u043A\u0442\u044F\u0431\u0440", "\u041D\u043E\u044F\u0431\u0440", "\u0414\u0435\u043A\u0430\u0431\u0440"];
   const prev = calAdd(m + "-01", -1).slice(0, 7), next = calAdd(m + "-" + String(n).padStart(2, "0"), 1).slice(0, 7), R0 = list("rentals").filter((r) => !r.void);
   const rented = (v) => R0.some((r) => r.vehicle === v.id && assignedNow(r)), V = list("vehicles").filter((v) => !v.void).sort((a, b) => rented(b) - rented(a) || String(a.plate || "").localeCompare(String(b.plate || "")));
@@ -7547,6 +7547,10 @@ function ganttPage() {
     else cnt.fix++;
   }
   const inR = (r, d) => r.from <= d && (!r.end || d < r.end) && (r.end || ropen(r));
+  return { m, y, mo, n, MN, prev, next, R0, rented, V, days, RD, rdOf, cnt, inR };
+}
+function ganttRowsH(g) {
+  const { n, R0, V, days, rdOf, inR } = g;
   const row2 = (v) => {
     var _a2;
     const R = R0.filter((r) => r.vehicle === v.id);
@@ -7563,6 +7567,26 @@ function ganttPage() {
     }
     return '<div class="gx-r"><button type="button" class="gx-car" data-vopen="'.concat(esc(v.id), '"><b>').concat(esc(v.name || vname(v.id)), "</b>").concat(plateH(v.plate)).concat(cn ? "<small>\u{1F464} ".concat(cn, "</small>") : "", '</button><div class="gx-cells" style="grid-template-columns:repeat(').concat(n, ',26px)">').concat(cells, "</div></div>");
   };
+  return V.map(row2).join("") || empty("\u041C\u0430\u0448\u0438\u043D\u0430 \u0439\u045E\u049B.");
+}
+function ganttData(g = ganttG()) {
+  const { n, R0, V, days, rdOf, inR } = g;
+  return { n, rows: V.map((v) => {
+    var _a2;
+    const R = R0.filter((r) => r.vehicle === v.id), cur2 = R.find((r) => inR(r, today)) || R.filter((r) => r.from <= days[n - 1]).sort((a, b) => String(b.from).localeCompare(String(a.from)))[0], cn = cur2 ? String(cur2.driver && ((_a2 = D.drivers[cur2.driver]) == null ? void 0 : _a2.name) || cur2.tenant || "").trim().split(/\s+/).slice(0, 2).map((w, i) => i ? (w[0] || "") + "." : w).join(" ") : "";
+    return { vid: v.id, name: v.name || vname(v.id), plate: v.plate || "", cn, cells: days.map((d) => {
+      const r = R.find((r2) => inR(r2, d));
+      let c = "gx-no";
+      if (r) {
+        const st = rdOf(r).st[d] || "";
+        c = st.startsWith("pause") ? /\brep\b/.test(st) ? "gx-fix" : "gx-pau" : st.startsWith("off") ? "gx-off" : st === "part" ? "gx-part" : st === "due" ? "gx-due" : d > today ? st === "paid" ? "gx-fut" : "gx-up" : "gx-ok";
+      }
+      return { d, k: "gx " + c + (d === today ? " gx-td" : "") + (GD === v.id + "|" + d ? " gx-sel" : ""), t: fdt(d) };
+    }) };
+  }) };
+}
+function ganttPage() {
+  const g = ganttG(), { m, y, mo, n, MN, prev, next, R0, rented, V, days, RD, rdOf, cnt, inR } = g;
   let panel = "";
   if (GD) {
     const [vid, d] = GD.split("|"), v = D.vehicles[vid], r = R0.find((r2) => r2.vehicle === vid && inR(r2, d));
@@ -7582,7 +7606,7 @@ function ganttPage() {
     if (w && t && gx0 < 0) w.scrollLeft += t.getBoundingClientRect().left - w.getBoundingClientRect().left - w.clientWidth / 2 - 50;
     bnPlace();
   }, 0);
-  return '<h1>\u{1F4C5} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438</h1><div class="gx-mo"><button type="button" data-gm="'.concat(prev, '">\u2039</button><b>').concat(MN[mo - 1], " ").concat(y, '</b><button type="button" data-gm="').concat(next, '">\u203A</button></div><div class="gx-sum"><div><b>').concat(cnt.rent, "</b><small>\u0438\u0436\u0430\u0440\u0430\u0434\u0430</small></div><div><b>").concat(cnt.free, "</b><small>\u0431\u045E\u0448</small></div><div><b>").concat(cnt.fix, '</b><small>\u043F\u0430\u0441\u0441\u0438\u0432 / \u0442\u0430\u044A\u043C\u0438\u0440</small></div></div><div class="gx-leg"><span><i class="gx-ok"></i>\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D</span><span><i class="gx-due"></i>\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D</span><span><i class="gx-part"></i>\u049B\u0438\u0441\u043C\u0430\u043D</span><span><i class="gx-off"></i>\u0434\u0430\u043C \u043E\u043B\u0438\u0448</span><span><i class="gx-fix"></i>\u0442\u0430\u044A\u043C\u0438\u0440</span><span><i class="gx-up"></i>\u043A\u0435\u043B\u0433\u0443\u0441\u0438 \u043A\u0443\u043D</span><span><i class="gx-no"></i>\u0431\u045E\u0448</span></div><div class="bn-box"><div class="gx-wrap"><div class="gx-r gx-h"><span class="gx-car">\u041C\u0430\u0448\u0438\u043D\u0430</span><div class="gx-cells" style="grid-template-columns:repeat(').concat(n, ',26px)">').concat(days.map((d) => '<span class="'.concat(d === today ? "gx-tdh" : "", '">').concat(+d.slice(8), "</span>")).join(""), "</div></div>").concat(V.map(row2).join("") || empty("\u041C\u0430\u0448\u0438\u043D\u0430 \u0439\u045E\u049B."), "</div>").concat(panel, '</div><p class="gx-tip">\u{1F4A1} \u041A\u0430\u0442\u0430\u043A\u043D\u0438 \u0431\u043E\u0441\u0441\u0430\u043D\u0433\u0438\u0437: \u0448\u0443 \u043A\u0443\u043D\u0438 \u043A\u0438\u043C \u043C\u0438\u043D\u0433\u0430\u043D, \u049B\u0430\u043D\u0447\u0430 \u0442\u045E\u043B\u0430\u0433\u0430\u043D</p>');
+  return '<h1>\u{1F4C5} \u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438</h1><div class="gx-mo"><button type="button" data-gm="'.concat(prev, '">\u2039</button><b>').concat(MN[mo - 1], " ").concat(y, '</b><button type="button" data-gm="').concat(next, '">\u203A</button></div><div class="gx-sum"><div><b>').concat(cnt.rent, "</b><small>\u0438\u0436\u0430\u0440\u0430\u0434\u0430</small></div><div><b>").concat(cnt.free, "</b><small>\u0431\u045E\u0448</small></div><div><b>").concat(cnt.fix, '</b><small>\u043F\u0430\u0441\u0441\u0438\u0432 / \u0442\u0430\u044A\u043C\u0438\u0440</small></div></div><div class="gx-leg"><span><i class="gx-ok"></i>\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D</span><span><i class="gx-due"></i>\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D</span><span><i class="gx-part"></i>\u049B\u0438\u0441\u043C\u0430\u043D</span><span><i class="gx-off"></i>\u0434\u0430\u043C \u043E\u043B\u0438\u0448</span><span><i class="gx-fix"></i>\u0442\u0430\u044A\u043C\u0438\u0440</span><span><i class="gx-up"></i>\u043A\u0435\u043B\u0433\u0443\u0441\u0438 \u043A\u0443\u043D</span><span><i class="gx-no"></i>\u0431\u045E\u0448</span></div><div class="bn-box"><div class="gx-wrap"><div class="gx-r gx-h"><span class="gx-car">\u041C\u0430\u0448\u0438\u043D\u0430</span><div class="gx-cells" style="grid-template-columns:repeat(').concat(n, ',26px)">').concat(days.map((d) => '<span class="'.concat(d === today ? "gx-tdh" : "", '">').concat(+d.slice(8), "</span>")).join(""), "</div></div>").concat(window.RPR && RPR.has("gantt") ? '<div data-rpr="gantt" style="display:contents"></div>' : ganttRowsH(g), "</div>").concat(panel, '</div><p class="gx-tip">\u{1F4A1} \u041A\u0430\u0442\u0430\u043A\u043D\u0438 \u0431\u043E\u0441\u0441\u0430\u043D\u0433\u0438\u0437: \u0448\u0443 \u043A\u0443\u043D\u0438 \u043A\u0438\u043C \u043C\u0438\u043D\u0433\u0430\u043D, \u049B\u0430\u043D\u0447\u0430 \u0442\u045E\u043B\u0430\u0433\u0430\u043D</p>');
 }
 function carTiles(n) {
   const icons = { "t-gr": "M14 3a6 6 0 0 0-5.6 8L2 17.4V22h5v-3h3v-3l2-2a6 6 0 1 0 2-11 M16 7h.5", "t-bl": "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0", "t-te": "M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3z M9 3v15m6-12v15", "t-am": "M5 2h10l5 5v15H5z M15 2v6h5 M8 12h9m-9 4h6" };
@@ -11922,14 +11946,14 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v355"></script>
-<script src="legacy/notif.js?v355"></script>
+<script src="legacy/report.js?v356"></script>
+<script src="legacy/notif.js?v356"></script>
 <script src="legacy/camera.js?v3"></script>
-<script src="legacy/nav.js?v355"></script>
-<script src="r/rp-react.js?v355"></script>
-<script src="legacy/cardbar.js?v355"></script>
-<script src="legacy/paystatus.js?v355"></script>
-<script src="legacy/paycf.js?v355"></script>
+<script src="legacy/nav.js?v356"></script>
+<script src="r/rp-react.js?v356"></script>
+<script src="legacy/cardbar.js?v356"></script>
+<script src="legacy/paystatus.js?v356"></script>
+<script src="legacy/paycf.js?v356"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
