@@ -52,4 +52,17 @@ const sent = []; const tg = async (m, b) => { sent.push({ m, ...b }); return { o
   ok(/Бу ишончнома <b>BYD 01 E 808 RB<\/b> ники эмас, <b>Тестов Иккинчи<\/b> \(<b>Song 01 V 260 ED<\/b>\) ники экан/.test(sent[0].text) && /Song 01 V 260 ED<\/b> · Ишончнома: <b>26\.01\.2027<\/b> гача карточкага ёзилди/.test(sent[0].text), 'юборганга: «808 ники эмас, ... ники экан, ўшанга қўйилди»'); }
 { const { admin, rows } = mk(base()); const r = await applyPermit(admin, tg, { uid: 'u', vehicle: 'v1', car: '808', kind: 'Жавобгарлик', till: '2027-01-26', text: '', chat: 1, by: 'Test' });
   const n = rows.filter((x) => x.coll === 'permits' && x.data.kind === 'liab'); ok(r === 'new' && n.length === 1 && n[0].data.driver === 'd1' && n[0].data.vehicle === 'v1' && n[0].data.until === '2027-01-26', 'жавобгарлик ёзуви янги очилди'); }
+// Same-date PDF: attach only when identity, type, current car and exact date match. Do not overwrite an existing document reference.
+{ const D=base(); D.permits.p1.until='2027-01-26'; D.documents={sameDoc:{link:'v:v1',kind:'Ишончнома',name:'sample.pdf',asset:'sameDoc',until:'2027-01-26'}};
+  const {admin,rows}=mk(D); const o={uid:'u',vehicle:'v1',car:'Test',kind:'Ишончнома',till:'2027-01-26',text:ISH('SINOVOV BIRINCHI ALIYEVICH','26.01.2027'),chat:1,doc:'sameDoc'};
+  const result=await applyPermit(admin,tg,o); const row=()=>rows.find(x=>x.id==='p1').data;
+  ok(result==='same'&&row().doc==='sameDoc'&&row().until==='2027-01-26','same date matching PDF fills empty document reference');
+  await applyPermit(admin,tg,{...o,doc:'different'});ok(row().doc==='sameDoc','same date does not replace existing document');
+}
+{ const D=base();D.permits.p1.until='2027-01-26';D.documents={wrong:{link:'v:v1',kind:'Жавобгарлик',asset:'wrong',until:'2027-01-26'}};const {admin,rows}=mk(D);
+  await applyPermit(admin,tg,{uid:'u',vehicle:'v1',car:'Test',kind:'Ишончнома',till:'2027-01-26',doc:'wrong',text:ISH('SINOVOV BIRINCHI ALIYEVICH','26.01.2027'),chat:1});
+  ok(!rows.find(x=>x.id==='p1').data.doc,'different document kind never attaches');
+  D.documents.wrong.kind='Ишончнома';const second=mk(D);await applyPermit(second.admin,tg,{uid:'u',vehicle:'v1',car:'Test',kind:'Ишончнома',till:'2027-01-26',doc:'wrong',text:'',chat:1});
+  ok(!second.rows.find(x=>x.id==='p1').data.doc,'unread identity does not fill existing missing document');
+}
 console.log(fails ? `\n${fails} та хато` : '\nИшончнома/жавобгарлик санаси: ҳаммаси ўтди'); process.exit(fails ? 1 : 0);
