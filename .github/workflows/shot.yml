@@ -158,6 +158,10 @@ jobs:
         if: contains(github.ref_name, 'ganttreact')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js gantt; REACTOFF=1 W=$w TH=light,dark node tests/shot.js gantt; done
+      - name: 'Тушум рўйхати React ва эски (8-босқич 13-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'cashreact')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js cash; REACTOFF=1 W=$w TH=light,dark node tests/shot.js cash; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
