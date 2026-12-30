@@ -25,7 +25,7 @@ const dmy = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v).split("-").
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // Паспорт ва гувоҳнома рақамининг фақат охирги 3 таси кўринади: қайси бири тўғри эканини солиштиришга етади
 const tail3 = (v) => "…" + esc(String(v ?? "").replace(/\s/g, "").slice(-3));
-export const line = (k, from, to) => `• ${LBL[k] || k}: ${k === "passport" || k === "license" ? `${tail3(from)} → <b>${tail3(to)}</b>` : HIDE.has(k) ? "янгиси ўқилди" : `${esc(dmy(from))} → <b>${esc(dmy(to))}</b>`}`;
+export const line = (k, from, to) => `• ${LBL[k] || k}: ${k === "passport" || k === "license" ? `${tail3(from)} → <b>${tail3(to)}</b>` : HIDE.has(k) ? "янгиси ўқилди" : `${empty(from) ? "ёзилмаган" : esc(dmy(from))} → <b>${esc(dmy(to))}</b>`}`;
 export const kb = (id) => ({ inline_keyboard: [[{ text: "✅ Ҳа", callback_data: "chg:y:" + id }, { text: "❌ Йўқ", callback_data: "chg:n:" + id }]] });
 export const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
 // Савол юборади. o: { uid, coll, id, title, chat, by, cur, ask }

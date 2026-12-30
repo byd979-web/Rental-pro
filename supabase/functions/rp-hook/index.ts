@@ -362,8 +362,9 @@ function parseSignal(raw: string) {
 
 // Суғурта / ОСАГО / техкўрик ҳужжати: тури, санаси ва муддатидан тугашини ўзи ҳисоблайди
 const addMonths = (d: string, n: number) => { const x = new Date(d + "T00:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
-const MN = (s: string) => { const p = s.slice(0, 3); const m: Record<string, number> = { ЯНВ: 1, YAN: 1, ФЕВ: 2, FEV: 2, МАР: 3, MAR: 3, АПР: 4, APR: 4, МАЙ: 5, МАЯ: 5, MAY: 5, АВГ: 8, AVG: 8, СЕН: 9, SEN: 9, ОКТ: 10, OKT: 10, НОЯ: 11, NOY: 11, ДЕК: 12, DEK: 12 }; if (p === "ИЮН" || s.startsWith("IYUN")) return 6; if (p === "ИЮЛ" || s.startsWith("IYUL")) return 7; return m[p] || 0; };
-const MONTH_RE = /[«"“]?\s*(\d{1,2})\s*[»"”]?\s*(ЯНВ\w*|ФЕВ\w*|МАР\w*|АПР\w*|МАЙ|МАЯ|ИЮН\w*|ИЮЛ\w*|АВГ\w*|СЕН\w*|ОКТ\w*|НОЯ\w*|ДЕК\w*|YAN\w*|FEV\w*|MART|APR\w*|MAY|IYUN\w*|IYUL\w*|AVG\w*|SEN\w*|OKT\w*|NOY\w*|DEK\w*)\W{0,3}(\d{4})/g;
+const MN = (s: string) => { const p = s.slice(0, 3); const m: Record<string, number> = { ЯНВ: 1, YAN: 1, ФЕВ: 2, FEV: 2, МАР: 3, MAR: 3, АПР: 4, APR: 4, МАЙ: 5, МАЯ: 5, MAY: 5, АВГ: 8, AVG: 8, СЕН: 9, SEN: 9, ОКТ: 10, OKT: 10, НОЯ: 11, NOY: 11, ДЕК: 12, DEK: 12 }; if (p === "ИЮН" || /^[IL]YUN/.test(s)) return 6; if (p === "ИЮЛ" || /^[IL]YUL/.test(s)) return 7; return m[p] || 0; };
+// 30.12: русча ва кирилл ойлар ҳам («Августа», «Декабр»): \w кирилл ҳарфни билмайди. Қўштирноқ «<11>» бўлиб, «Iyul» эса «lyul» бўлиб ўқилиши мумкин
+const MONTH_RE = /[«"“<]?\s*(\d{1,2})\s*[»"”>]?\s*((?:ЯНВ|ФЕВ|МАР|АПР|МАЙ|МАЯ|ИЮН|ИЮЛ|АВГ|СЕН|ОКТ|НОЯ|ДЕК)[А-ЯЁ]*|(?:YAN|FEV|MART|APR|MAY|[IL]YUN|[IL]YUL|AVG|SEN|OKT|NOY|DEK)\w*)[^\p{L}\d]{0,3}(\d{4})/gu;
 function parsePolicy(raw: string) {
   const flat0 = String(raw || "").toUpperCase().replace(/[‘’`´ʻʼ]/g, "'").replace(/\s+/g, " ");
   if (/ТЕХНИЧЕСКИЙ ПАСПОРТ|TEXNIK PASPORT|TECHPASSPORT|TEXPASPORT|ТЕХПАСПОРТ|DAVLAT RAQAM BELGISI/.test(flat0) && !/SUG'URTA POLISI|СТРАХОВОЙ ПОЛИС|OSAGO/.test(flat0)) return null;
@@ -384,16 +385,16 @@ function parsePolicy(raw: string) {
   let months = 0;
   if (tm) { months = +tm[1]; if (/ГОД|ЛЕТ|YIL|ЙИЛ/.test(tm[2])) months *= 12; if (months < 1 || months > 60) months = 0; }
   else if (/\b1 ?ГОД|ГОДОВ|BIR YIL|1 ?ЙИЛ/.test(flat)) months = 12;
-  let until = "", note = "";
+  let until = "", note = "", guess = false;
   if (lab) until = `${lab[3]}-${lab[2]}-${lab[1]}`;
   else if (dates.length >= 2) until = dates[dates.length - 1];
   else if (dates.length === 1) {
     const d = dates[0];
     if (months) { until = addMonths(d, months); note = `бошланиш ${dmy(d)} + ${months} ой`; }
-    else if (d <= today()) { until = addMonths(d, 12); note = `бошланиш ${dmy(d)} + 12 ой (тахминий)`; }
+    else if (d <= today()) { until = addMonths(d, 12); note = `бошланиш ${dmy(d)} + 12 ой (тахминий)`; guess = true; }
     else until = d;
   }
-  return { kind, plate, until, note, flat: tl };
+  return { kind, plate, until, note, guess, flat: tl };
 }
 
 async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<string> {
@@ -830,9 +831,14 @@ async function savePolicy(uid: string, chat: number, p: NonNullable<ReturnType<t
   if (!p.until) return say(head + `\n\n⚠️ Санани ўқий олмадим, иловага ёзилмади. Расмни «Файл» сифатида (сиқилмаган ҳолда) юборинг, ёруғ, ҳужжат тўлиқ кўринсин.\n\nЎқилган матн:\n<i>${snip || "бўш"}</i>`);
   if (!v) return say(head + `\n\n⚠️ Автоларингиз орасидан мос рақам топилмади${p.plate ? "" : " (ҳужжатда рақам ўқилмади)"}. Расмни яқинроқдан қайта юборинг ёки аввал техпаспортни юборинг.`);
   const { id: vid, ...data } = v;
+  // Эски (муддати ўтган) полис янгисини алмаштиришга таклиф қилинмайди
+  const have = String(data[p.kind] || "");
+  if (p.until < today() && have > p.until) return say(head + `\n\n⚠️ Бу ҳужжатнинг муддати ўтган. Иловада <b>${esc(v.name)} ${esc(v.plate)}</b> учун ${dmy(have)} ёзилган, ўзгартирилмади.`);
   const { fill, ask } = chgSplit(data, { [p.kind]: p.until });
+  // Тугаш санаси ҳужжатдан ўқилмай, бошланишига 12 ой қўшиб топилган бўлса: ўзи ёзилмайди, сўралади
+  if (p.guess) for (const k of Object.keys(fill)) { ask[k] = fill[k]; delete fill[k]; }
   if (Object.keys(fill).length) await admin.from("rp_docs").upsert({ user_id: uid, coll: "vehicles", id: vid, data: { ...data, ...fill } });
-  if (await askChange(admin, tgAsk, { uid, coll: "vehicles", id: vid, title: `${v.name} ${v.plate}`, chat, by: chat, cur: data, ask })) return say(head + `\n\nИловада <b>${esc(v.name)} ${esc(v.plate)}</b> учун бошқа сана ёзилган. Алмаштирилмади, пастда сўралди.`);
+  if (await askChange(admin, tgAsk, { uid, coll: "vehicles", id: vid, title: `${v.name} ${v.plate}`, chat, by: chat, cur: data, ask })) return say(head + `\n\nИловада <b>${esc(v.name)} ${esc(v.plate)}</b> ${have ? "учун бошқа сана ёзилган. Алмаштирилмади" : "учун сана аниқ ўқилмади. Ёзилмади"}, пастда сўралди.`);
   return say(head + `\n\n✅ <b>${esc(v.name)} ${esc(v.plate)}</b> учун иловага ёзилди. Тугашидан 14 кун олдин иловада сариқ, ўтса қизил кўрсатилади. Санани текширинг.`);
 }
 
@@ -915,7 +921,7 @@ async function attachToCar(uid: string, chat: number, plate: string, compactText
     const same = (ex || []).find((r: Doc) => !r.data?.void && r.data?.link === "v:" + v.id && r.data?.name === name);
     if (same) {
       // 29.12: аввал сақланган жарима PDF'ига қарор санаси, рақами ва тури йўқ бўлса қўшилади (каналда номи шулардан тузилади)
-      const add = Object.fromEntries(Object.entries(extra).filter(([k, x]) => x && !same.data?.[k]));
+      const add = Object.fromEntries(Object.entries({ ...extra, ...(till ? { until: till } : {}) }).filter(([k, x]) => x && !same.data?.[k]));
       if (kind === "Техпаспорт" || Object.keys(add).length) await admin.from("rp_docs").update({ data: { ...same.data, ...add, ...(kind === "Техпаспорт" ? { ts: Date.now() } : {}) } }).eq("user_id", uid).eq("coll", "documents").eq("id", same.id); await tg("sendMessage", { chat_id: chat, text: `📎 Бу файл ${esc(v.name)} ${esc(v.plate)} карточкасида аввал сақланган.`, parse_mode: "HTML" }); await permit(uid, chat, v, kind, till || same.data?.until || "", text, same.id); return true; }
     const aid = crypto.randomUUID();
     const up = await admin.storage.from("rp-files").upload(`${uid}/${aid}`, bytes, { contentType: mime || "image/jpeg", upsert: false });
@@ -1118,7 +1124,7 @@ async function handle(req: Request): Promise<Response> {
               if (nr) fine.plate = nr.plate;
               await saveFine(uid, m.chat.id, fine, nr ? { read, miss: nr.miss } : undefined); await attachToCar(uid, m.chat.id, fine.plate, compact, "Штраф", orig, mime, "", "", { ...(fine.date ? { on: fine.date } : {}), ...(fine.ref ? { ref: fine.ref } : {}), ...(fine.vtype ? { vt: fine.vtype } : {}) }); }
             else if (sig) { await saveSignal(uid, m.chat.id, sig); }
-            else if (pol) { await savePolicy(uid, m.chat.id, pol, text); await attachToCar(uid, m.chat.id, pol.plate, compact, KIND_UZ[pol.kind], orig, mime); }
+            else if (pol) { await savePolicy(uid, m.chat.id, pol, text); await attachToCar(uid, m.chat.id, pol.plate, compact, KIND_UZ[pol.kind], orig, mime, pol.guess ? "" : pol.until); }
             else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); await topicRemember(uid, String(veh!.plate)); }
             return new Response("ok");
           }
