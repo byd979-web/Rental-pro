@@ -1,8 +1,8 @@
 # LOCK
-holder: Claude (Master update: v361 «Харажатлар ва графиклар» React, PR #156)
-branch: design-expreact
-task: v361 чиқарилмоқда (эга 22:53 «Xarajatlarni chiqar»). Илова v360, main e6673c4. PR #159 («Тафсилотлар», v362) синов нусхасида.
-updated: 2026-12-30 22:55 Тошкент (Claude, Master update)
+holder: бўш (жонли v361, кейинги v362)
+branch: main
+task: v361 «Харажатлар ва графиклар» React (PR #156, main 8bf4241) жонлида, main CI + Pages ўтди. PR #159 («Тафсилотлар», v362) синов нусхасида, эганинг «Чиқар»ини кутади.
+updated: 2026-12-30 23:35 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
