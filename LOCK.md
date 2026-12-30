@@ -1,4 +1,13 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/driver-document-slots-v366
+task: PR #167 умумий дизайн синовидаги 4 текширувни тузатиш; жонлига тегилмайди.
+updated: 2026-12-31 03:13 Тошкент
+рухсат: эга 02:45 Claude лимити, мустақил синов; main/деплой алоҳида.
+checkpoint: 47312d3dfd5fda0860b8d413b61726d960a5d58d; main v366.
+
+## Олдинги қулф
+# LOCK
 holder: бўш (ChatGPT 30-иш қораламаси тайёр)
 branch: main
 task: PR #167 ҳайдовчи ҳужжатлари ва 3D белгилар; 171 браузер синови, TypeScript, 22 Vitest, permit/file tests ўтди; CI кутилмоқда. 31-иш архив файлига рухсатли кириш керак. #165 Claude ва #155 Dot қораламалари сақланади.
