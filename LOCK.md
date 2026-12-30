@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v357, кейинги v358)
-branch: main
-task: v357 жонлида (PR #152, main eb90ba7: ҳайдовчи карточкаси, React drvside, RPR v54, 53 қисм). Кейинги рақам v358. Янги қоида (эга 18:48): ўзгаришлар дарров React/TypeScript'да.
-updated: 2026-12-30 19:50 Тошкент (Claude, Жорий вазифалар рўйхати)
+holder: Claude (Master update: v358 «Тушум» рўйхати React, PR #151)
+branch: design-cashreact
+task: v358 чиқарилмоқда (эга 19:28 «Чиқар»). Илова v357, main eb90ba7.
+updated: 2026-12-30 19:52 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: main eb90ba7 — v357 ЖОНЛИДА (орқага: revert eb90ba7).
 
