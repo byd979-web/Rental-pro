@@ -11,7 +11,7 @@
 <script>try{new Function('var a={};a?.b;a??1')}catch(e){if(!/legacy/.test(location.pathname))location.replace('legacy.html'+location.search+location.hash)}
 window.addEventListener('error',function(e){if(e&&/ResizeObserver|Script error/i.test(String(e.message||''))){e.stopImmediatePropagation&&e.stopImmediatePropagation();return}var m=document.getElementById('msg');if(m&&e&&e.message){m.textContent='Хато: '+e.message+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')';m.style.display='block'}try{window.rpLogErr&&rpLogErr(e.message,(String(e.filename||'').split('/').pop()+':'+e.lineno+' '+String(e.error&&e.error.stack||'')).slice(0,3000))}catch(_){}});
 window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;var t=String(r&&r.message||r||'');if(/fetch|network|Load failed|aborted|ResizeObserver/i.test(t))return;window.rpLogErr&&rpLogErr('Promise: '+t,String(r&&r.stack||'').slice(0,3000))}catch(_){}});
-var _rpErrN=0,_rpErrSeen={};window.rpLogErr=function(msg,src){msg=String(msg||'').slice(0,500);if(!msg||_rpErrSeen[msg]||_rpErrN>=10||/ResizeObserver|Script error|elegram/i.test(msg))return;_rpErrSeen[msg]=1;_rpErrN++;try{if(typeof db==='undefined'||!db||!base)return;var v=((document.querySelector('script[src*="?v"]')||{}).src||'').replace(/.*\?v/,'');var pg=(typeof page!=='undefined'?page:'')+(typeof vsel!=='undefined'&&vsel?':'+vsel:'');db.collection(base+'errlog').doc('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)).set({msg:msg,src:src||'',ver:v,page:pg,ts:Date.now(),date:new Date(Date.now()+18e6).toISOString().slice(0,10),ua:navigator.userAgent.slice(0,160)}).then(function(){},function(){})}catch(_){}};</script>
+var _rpErrN=0,_rpErrSeen={};window.rpLogErr=function(msg,src){msg=String(msg||'').slice(0,500);if(!msg||_rpErrSeen[msg]||_rpErrN>=10||/ResizeObserver|Script error|elegram/i.test(msg))return;_rpErrSeen[msg]=1;_rpErrN++;try{if(typeof db==='undefined'||!db||!base){(window._rpErrQ=window._rpErrQ||[]).push([msg,src]);return}var v=((document.querySelector('script[src*="?v"]')||{}).src||'').replace(/.*\?v/,'');var pg=(typeof page!=='undefined'?page:'')+(typeof vsel!=='undefined'&&vsel?':'+vsel:'');db.collection(base+'errlog').doc('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)).set({msg:msg,src:src||'',ver:v,page:pg,ts:Date.now(),date:new Date(Date.now()+18e6).toISOString().slice(0,10),ua:navigator.userAgent.slice(0,160)}).then(function(){},function(){})}catch(_){}};</script>
 <script>
 if(!Promise.allSettled)Promise.allSettled=function(a){return Promise.all(Array.from(a).map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v}},function(e){return{status:'rejected',reason:e}})}))};
 if(!String.prototype.replaceAll)String.prototype.replaceAll=function(f,t){return f instanceof RegExp?this.replace(f,t):this.split(f).join(t)};
@@ -4255,7 +4255,7 @@ async function upOne(inp,file){
   const a=await assets.upload(blob);
   await save('documents',a.id,{link,kind,name,asset:a.id,date:today,ts:Date.now()});
   say('');render();
- }catch{if(lab)lab.style.opacity='';say('Файл юкланмади. Қайта уриниб кўринг.')}
+ }catch(e){console.error(e);if(lab)lab.style.opacity='';say('Файл юкланмади. Қайта уриниб кўринг.')}
 }
 // 15.12: ижарага беришда ҳайдовчи фақат рўйхатдан танланади (қўлда ёзиш йўқ). Исм, телефон ва ҳужжатлар ҳайдовчи карточкасидан олинади.
 function rentDrv(){const cur=edit&&edit.k==='rentals'&&D.rentals[edit.id]?D.rentals[edit.id].driver:'';
@@ -4582,7 +4582,7 @@ async function upload(f,say){
  try{const assets=await window.claude?.use('assets');if(!assets)throw 0;
   const a=await assets.upload(file);
   await save('documents',a.id,{link,name:file.name,asset:a.id,date:today});say('');render();
- }catch{btn.disabled=false;say('Файл юкланмади.')}
+ }catch(e){console.error(e);btn.disabled=false;say('Файл юкланмади.')}
 }
 const RU=Object.fromEntries(`Бош=Главная;Тўлов=Оплата;Бош саҳифа=Главная;Квартиралар=Квартиры;Машиналар=Машины;Меню=Меню;Объектлар=Объекты;Шартномалар=Договоры;Тўловлар=Платежи;Қарзлар=Долги;Қидирув=Поиск;Коммунал=Коммуналка;Авто=Авто;Календар=Календарь;Ҳисобот=Отчёт;Ҳужжатлар=Документы;Созламалар=Настройки;Ассалому алайкум=Здравствуйте;Бу ойги соф фойда=Чистая прибыль за месяц;Жами объектлар=Всего объектов;Ижарада=В аренде;Бўш=Свободно;Таъмирда=В ремонте;Ижарачилар=Арендаторы;Даромад=Доход;Харажат=Расход;Соф фойда=Чистая прибыль;Қарздорлик=Задолженность;Даромад ва харажат=Доходы и расходы;Квартира · кечиккан тўловлар=Просроченные платежи;Квартира · яқин тўловлар=Ближайшие платежи;Охирги операциялар=Последние операции;Эслатмалар=Напоминания;Сақлаш=Сохранить;Таҳрирлаш=Изменить;Очиш=Открыть;Орқага=Назад;Бекор қилиш=Отменить;Тасдиқлайсизми?=Подтвердить?;Янги объект=Новый объект;Янги шартнома=Новый договор;Рўйхат=Список;Номи=Название;Тури=Тип;Манзили=Адрес;Ҳолати=Состояние;Ижарачи Ф.И.Ш.=Ф.И.О. арендатора;Телефон=Телефон;Объект=Объект;Ойлик тўлов (сўм)=Аренда в месяц (сум);Тўлов куни (1–31)=День оплаты (1–31);Бошланиш=Начало;Тугаш=Окончание;Кирим ва чиқим=Доходы и расходы;Кирим=Доход;Шартнома=Договор;Сумма (сўм)=Сумма (сум);Сана=Дата;Усули=Способ;Изоҳ=Примечание;Тарих=История;Ижара=Аренда;Депозит=Депозит;Нақд=Наличные;Банк картаси=Банковская карта;Банк ўтказмаси=Банковский перевод;Бошқа=Другое;Квартира=Квартира;Уй=Дом;Офис=Офис;Дўкон=Магазин;Таъмирлаш=Ремонт;Солиқ=Налог;Суғурта=Страховка;Коммунал хизматлар=Коммунальные услуги;Автомобиллар=Автомобили;Ҳисоботлар=Отчёты;Файл юклаш=Загрузить файл;Файллар=Файлы;Яшириш=Скрыть;Чек=Чек`.split(';').map(s=>s.split('=')));
 function translate(){
@@ -5100,7 +5100,7 @@ async function importMileage(file){
    if(km!==+v.mileage){await save('vehicles',v.id,{...v,mileage:String(km)},true);n++}
   }
   msg(`Пробег янгиланди: ${n} та машина.${miss.length?' Топилмади: '+miss.slice(0,5).join(', '):''}`,true);render();
- }catch(e){msg('Файлни ўқиб бўлмади. Excel ёки CSV юкланг.')}
+ }catch(e){console.error(e);msg('Файлни ўқиб бўлмади. Excel ёки CSV юкланг.')}
 }
 
 async function gpsLogin(){
@@ -5612,7 +5612,7 @@ document.addEventListener('click',async e=>{
  if(r){rt=r==='a'?'':today;rf=r==='a'?'':r==='m'?ym+'-01':r==='q'?qStart():r==='y'?today.slice(0,4)+'-01-01':day(-r);render()}
  if(b.dataset.perm!==undefined){permClick(b);return}
  if(b.dataset.mcp!==undefined){mcpClick(b);return}
- if(b.dataset.x)try{await exportFile(b.dataset.x)}catch{msg('Файл сақланмади.');scrollTo(0,0)}
+ if(b.dataset.x)try{await exportFile(b.dataset.x)}catch(e){console.error(e);msg('Файл сақланмади.');scrollTo(0,0)}
  if(b.dataset.lang)try{await save('settings','ui',{lang:b.dataset.lang});render()}catch{msg('Тил сақланмади.')}
  const{paid,ret}=b.dataset;
  if(b.dataset.unarm){armed='';return render()}
