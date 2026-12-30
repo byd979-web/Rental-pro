@@ -31,8 +31,8 @@ const root=path.resolve(__dirname,'..'),SHOTS=process.env.SHOTS||'';const ok=(c,
  ok(!m.a5&&!m.dep&&!m.ex,T+'бекор қилинган, залог ва харажатда ёзув йўқ');
  ok(R.same&&String(R.debt)===String(R.debt2),T+'маълумот ва қарз ўзгармади '+R.debt);
  await p.waitForTimeout(300);const row=p.locator('.pay-row',{hasText:'900'}).first();await row.locator('summary').tap();await p.waitForTimeout(300);
- const v=await row.evaluate(e=>({t:e.querySelector('.pay-det').innerText.replace(/\s+/g,' '),s:e.querySelector('summary').innerText,over:e.scrollWidth>e.clientWidth+1,page:document.documentElement.scrollWidth>innerWidth}));
- ok(/Ёпган кунлари: 11\.12\.2026 – 14\.12\.2026 \(3 кун\)/.test(v.t)&&!/Ёпган/.test(v.s),T+'қатор очилганда чиқади, ёпиқ қаторда йўқ');ok(!v.over&&!v.page,T+'экрандан чиқмайди');
+ const v=await row.evaluate(e=>({t:e.querySelector('.pay-det').innerText.replace(/\s+/g,' '),s:e.querySelector('summary').innerText,over:[...e.querySelectorAll('.pay-det *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1).map(x=>x.tagName+' '+x.className),page:document.documentElement.scrollWidth>innerWidth,sw:[e.scrollWidth,e.clientWidth]}));
  if(SHOTS&&file==='index.html')await p.screenshot({path:`${SHOTS}/tolov-${width}.png`});
+ ok(/Ёпган кунлари: 11\.12\.2026 – 14\.12\.2026 \(3 кун\)/.test(v.t)&&!/Ёпган/.test(v.s),T+'қатор очилганда чиқади, ёпиқ қаторда йўқ');ok(!v.over.length&&!v.page,T+'экрандан чиқмайди '+JSON.stringify([v.over,v.page,v.sw]));
  await c.close()}
  assert.deepEqual(errors,[]);console.log('Ҳаммаси ўтди')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
