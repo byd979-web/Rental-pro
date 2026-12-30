@@ -174,8 +174,9 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     }
     await p.evaluate(()=>{ for(let i=0;i<10;i++)RPCF.refresh(); });
     ok(await p.evaluate(()=>claims.length===2 && document.querySelectorAll('.rp-party').length===1),'A3: қайта чизилганда такрорланмайди');
-    await p.evaluate(()=>{document.documentElement.classList.add('locked')});
-    await tick(p,150);
+    // Сумма PIN билан бир пайтда кўринмай қолиши шарт; ойнанинг ўзи кейинги кадрда олинади (банд серверда кадр 150 мс дан кечикиши мумкин)
+    ok(await p.evaluate(()=>{const e=document.querySelector('.rp-party');document.documentElement.classList.add('locked');return !!e && getComputedStyle(e).display==='none'}), 'A3: PIN ёпилган заҳоти сумма кўринмайди');
+    await p.waitForFunction(()=>!document.querySelector('.rp-party'),null,{timeout:3000}).catch(()=>{});
     ok(await p.evaluate(()=>!document.querySelector('.rp-party')), 'A3: PIN ёпилганда сумма йўқолади');
 
     // Орқа фонга ўтганда цикл тўхтайди
