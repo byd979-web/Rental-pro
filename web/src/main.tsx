@@ -53,6 +53,7 @@ import { Invest } from './screens/invest';
 import { Carlist } from './screens/carlist';
 import { Daylist } from './screens/daylist';
 import { Gantt } from './screens/gantt';
+import { install as errInstall } from './errlog';
 import { DrvSide } from './screens/drvside';
 import { FineSheet } from './screens/finesheet';
 import { Cashlist } from './screens/cashlist';
@@ -77,6 +78,8 @@ function isOff(): boolean {
   }
   return false;
 }
+
+errInstall();
 
 const RPR = {
   version: 58,
