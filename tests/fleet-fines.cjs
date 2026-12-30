@@ -56,18 +56,17 @@ const root=path.resolve(__dirname,'..');
      }
      for(const off of [false,true]){
        await p.evaluate(x=>{RPR.off=x;vsel='c0';render()},off);
-       assert.match(await p.locator('.cv .rp-fine-count').first().innerText(),/2 та жарима/);
-       assert.equal(await p.locator('.cv-hero [data-fineq]').count(),2);
-       assert.equal(await p.locator('.cv-hero .rp-fine-count').count(),1);await look(p.locator('.cv-hero').first(),theme);
+       assert.match(await p.locator('.cv-hero [data-fsh]').innerText(),/2 та жарима/);
+       assert.equal(await p.locator('.cv-hero [data-fsh]').count(),1);await look(p.locator('.cv-hero').first(),theme);
        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
      }
    }
  }
  assert.equal(await p.evaluate(()=>JSON.stringify([D.fines,D.ops,D.rentals])),seed);
  await p.evaluate(()=>{RPR.off=false;D.fines.one.paid=true;render()});
- assert.match(await p.locator('.cv .rp-fine-count').first().innerText(),/1 та жарима/);
+ assert.match(await p.locator('.cv-hero [data-fsh]').innerText(),/1 та жарима/);
  await p.evaluate(()=>{D.fines.two.paid=true;render()});
- assert.equal(await p.locator('.rp-fine-count').count(),0);
+ assert.equal(await p.locator('.rp-fine-count,[data-fsh]').count(),0);
  assert.deepEqual(errors,[]);console.log('OK fines');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
