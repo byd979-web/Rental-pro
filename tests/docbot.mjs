@@ -147,6 +147,37 @@ ok(pinflOk('30102900000011', '1990-02-01') && !pinflOk('30102900000011', '1991-0
   ok(drv('Sinovov Ikkinchi').data.licenseUntil === '2029-03-03' && sent.some((x) => /орада бошқа қиймат/.test(x.text || '')), 'орада бошқа одам ўзгартирган бўлса, «Ҳа» унга тегмайди');
 }
 
+// 4б2) 21-иш (30.12, эга «Ҳа, тузат»): муддат олдинроқ ёки рақам бошқача бўлса ҳам бот индамай қолмайди
+{
+  const ask = () => sent.filter((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
+  const D = () => drv('Sinovov Ikkinchi').data, yesBtn = (x) => x.reply_markup.inline_keyboard[0][0].callback_data;
+  const LIC = lic('SINOVOV', 'IKKINCHI', '05.03.1985', '30503850000022', 'AF 0000002');
+  OCR = LIC; D().licenseUntil = '2031-05-05'; await call(photo(OWNER));
+  ok(D().licenseUntil === '2031-05-05' && ask().length === 1 && /05\.05\.2031 → <b>09\.01\.2030/.test(ask()[0].text), 'гувоҳнома муддати олдинроқ: ўзи алмашмади, сўралди');
+  await call(press(OWNER, yesBtn(ask()[0]))); ok(D().licenseUntil === '2030-01-09', '«Ҳа»: олдинроқ муддат ёзилди');
+  await call(photo(OWNER)); ok(!ask().length, 'ҳаммаси мос бўлса, бот савол бермайди');
+  OCR = LIC.replace('0000002', '0000009'); await call(photo(OWNER));
+  ok(D().license === 'AF 0000002' && ask().length === 1 && /Гувоҳнома рақами: …002 → <b>…009<\/b>/.test(ask()[0].text) && !/AF ?0000009/.test(ask()[0].text), 'гувоҳнома рақами бошқача: сўралди, рақамнинг фақат охирги 3 таси кўринди');
+  await call(press(OWNER, yesBtn(ask()[0]))); ok(D().license === 'AF 0000009' && D().history.at(-1).before.license === 'AF 0000002', '«Ҳа»: янги рақам ёзилди, эскиси тарихда'); D().license = 'AF 0000002';
+  OCR = LIC.replace('05.03.1985', '06.03.1985').replace('30503850000022', '30603850000022').replace('9. B', '9. B, C'); D().licenseUntil = '2029-01-01'; await call(photo(OWNER));
+  ok(!ask().length && D().licenseUntil === '2029-01-01' && /бошқа одамники бўлиши мумкин/.test(say(sent)), 'туғилган санаси бошқа: алмаштириш таклиф қилинмади, огоҳлантирилди');
+  OCR = LIC.replace('09.01.2030', '09.01.2025').replace('10.01.2020', '10.01.2015'); D().licenseUntil = '2030-01-09'; await call(photo(OWNER));
+  ok(!ask().length && D().licenseUntil === '2030-01-09' && /муддати ўтган \(09\.01\.2025\)/.test(say(sent)), 'муддати ўтган эски ҳужжат: таклиф қилинмади, айтилди');
+  // паспорт: MRZ назорат рақами тўғри бўлсагина рақам таклиф қилинади
+  const pn = 'AB7654321', mz = (n, c, e) => `PASSPORT\nP<UZBSINOVOV<<IKKINCHI<<<<<<<<<<<<<<<<<<<<\n${n}${c}UZB850305${mrzDigit('850305')}M${e}${mrzDigit(e)}30503850000022<<00`;
+  D().passport = 'AB 1111111'; D().passportUntil = '2035-06-11'; D().issued = '2025-06-12';
+  OCR = mz(pn, mrzDigit(pn), '350511'); await call(photo(OWNER, 'паспорт ҳайдовчи'));
+  ok(D().passport === 'AB 1111111' && ask().length === 1 && /Паспорт муддати: 11\.06\.2035 → <b>11\.05\.2035/.test(ask()[0].text) && /Паспорт рақами: …111 → <b>…321/.test(ask()[0].text), 'паспорт рақами ва муддати бошқача: битта саволда сўралди ' + (ask()[0]?.text || say(sent)).slice(0, 200));
+  OCR = mz(pn, (mrzDigit(pn) + 1) % 10, '350611'); await call(photo(OWNER, 'паспорт ҳайдовчи')); ok(!ask().length, 'назорат рақами хато ўқилса, рақам таклиф қилинмайди');
+  // Telegram скриншоти: устидаги «11.06.2025, 07:42» берилган сана деб олинмайди
+  const card = parseDriverDoc("11.06.2025,07:42\nO'ZBEKISTON RESPUBLIKASI\nSHAXS GUVOHNOMASI\nFAMILIYASI / SURNAME\nSINOVOV\nTUG'ILGAN SANASI\n05.03.1985\nDATE OF ISSUE\n12.05.2025\nDATE OF EXPIRY\n11.05.2035\nAE7654321");
+  ok(card?.issued === '2025-05-12' && card.until === '2035-05-11', 'скриншот вақти ҳужжат санаси деб олинмади');
+  // гуруҳдан: савол фақат ташлаган одамга шахсий боради
+  OCR = LIC; D().licenseUntil = '2031-05-05'; const gs = await call(gphoto(STAFF, 77)); const gq = ask();
+  ok(toGroup(gs).length === 0 && gq.length === 1 && String(gq[0].chat_id) === STAFF, 'гуруҳга ҳеч нарса ёзилмади, савол ташлаган ходимга шахсий борди');
+  delete D().passport; delete D().passportUntil; delete D().issued; D().licenseUntil = '2030-01-09';
+}
+
 // 4в) Гуруҳ (16.12): бот гуруҳга ҳеч нарса ёзмайди; паспорт сўралмасдан ҳайдовчига; муаммо бўлса ташлаган одамга шахсий хабар
 {
   OCR = PASS;
