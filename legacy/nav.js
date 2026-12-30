@@ -59,6 +59,10 @@
       if (history.state && history.state.s === last && snap() === last) history.replaceState({ ...history.state, y: Math.round(scrollY) }, "");
     }, 200);
   }, { passive: true });
+  const remember = () => {
+    if (!applying && snap() === last) lastV = view();
+  };
+  document.addEventListener("click", remember, true);
   const orig = window.render;
   window.render = function(...a) {
     const y0 = Math.round(scrollY), r = orig.apply(this, a);

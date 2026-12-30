@@ -53,11 +53,17 @@
     const s = String(e && e.message || e);
     return s === "not_allowed" ? "\u0411\u0443 Telegram \u04B3\u0438\u0441\u043E\u0431\u0438\u0433\u0430 \u04B3\u0430\u043B\u0438 \u0440\u0443\u0445\u0441\u0430\u0442 \u0431\u0435\u0440\u0438\u043B\u043C\u0430\u0433\u0430\u043D. \u042D\u0433\u0430\u0433\u0430 \u0441\u045E\u0440\u043E\u0432 \u044E\u0431\u043E\u0440\u0438\u043B\u0434\u0438: \u0443 \u0431\u043E\u0442\u0434\u0430 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0433\u0430\u0447, \u049B\u0430\u0439\u0442\u0430 \u043E\u0447\u0438\u043D\u0433." : s === "bad_signature" || s === "expired" ? "Telegram \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u0438 \u044D\u0441\u043A\u0438\u0440\u0433\u0430\u043D. \u049A\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0431 \u043A\u045E\u0440\u0438\u043D\u0433." : "\u041A\u0438\u0440\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438: " + s;
   };
-  window.RPDB = { get sb() {
-    return sb;
-  }, get uid() {
-    return uid;
-  } };
+  window.RPDB = {
+    get sb() {
+      return sb;
+    },
+    get uid() {
+      return uid;
+    },
+    get paymentsReady() {
+      return !!uid && ["ops", "vehicles", "rentals"].every((c) => cache[c] && !loading.has(c) && !stale.has(c));
+    }
+  };
   async function init() {
     if (!C.url || !C.key || !window.supabase) {
       say("\u0421\u0430\u0439\u0442 \u04B3\u0430\u043B\u0438 \u0441\u043E\u0437\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D (config.js).", true);
@@ -240,7 +246,18 @@
   addEventListener("visibilitychange", () => {
     if (!document.hidden) reloadAll();
   });
-  const db = { collection: (p) => {
+  const db = { async setMany(batch) {
+    if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+    const updated_at = (/* @__PURE__ */ new Date()).toISOString();
+    const rows = batch.map(([coll, id, data]) => ({ user_id: uid, coll, id, data, updated_at }));
+    const { error } = await sb.from("rp_docs").upsert(rows, { onConflict: "user_id,coll,id" });
+    if (error) throw error;
+    for (const { coll, id, data } of rows) {
+      if (loading.has(coll)) loading.get(coll).delta[id] = data;
+      (cache[coll] = cache[coll] || {})[id] = JSON.parse(JSON.stringify(data));
+    }
+    for (const coll of new Set(rows.map((r) => r.coll))) emit(coll);
+  }, collection: (p) => {
     const c = collOf(p);
     return {
       doc: (id) => ({

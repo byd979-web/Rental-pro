@@ -14,7 +14,32 @@
   pop.innerHTML = '<div class="box"><h3><span>\u{1F514} \u0425\u0430\u0431\u0430\u0440\u043B\u0430\u0440</span><button type="button" id="rcx" style="min-height:36px">\u2715</button></h3><div id="owner-alerts"></div><h4>\u0422\u045E\u043B\u043E\u0432 \u0447\u0435\u043A\u043B\u0430\u0440\u0438</h4><div id="rcl"></div></div>';
   document.body.appendChild(pop);
   let rows = [], seen = 0;
-  const stt = { pending: "\u23F3 \u0422\u0430\u0441\u0434\u0438\u049B \u043A\u0443\u0442\u0438\u043B\u043C\u043E\u049B\u0434\u0430", error: "\u{1F534} \u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D, \u049B\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448 \u043A\u0435\u0440\u0430\u043A", approved: "\u2705 \u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433\u0430\u043D", rejected: "\u274C \u0420\u0430\u0434 \u044D\u0442\u0438\u043B\u0433\u0430\u043D" };
+  const stt = { pending: "\u{1F7E1} \u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u0430\u0441\u0434\u0438\u0493\u0438\u043D\u0438 \u043A\u0443\u0442\u043C\u043E\u049B\u0434\u0430", error: "\u26A0\uFE0F \u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D, \u049B\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448 \u043A\u0435\u0440\u0430\u043A", approved: "\u{1F7E2} \u0422\u045E\u043B\u043E\u0432 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0434\u0438", rejected: "\u{1F534} \u0427\u0435\u043A \u0440\u0430\u0434 \u044D\u0442\u0438\u043B\u0434\u0438" };
+  function receiptInfo(r) {
+    var _a, _b, _c, _d, _e, _f;
+    const id = String(r.contract_id || "").startsWith("r:") ? r.contract_id.slice(2) : "";
+    const rent = id && typeof D !== "undefined" && ((_a = D.rentals) == null ? void 0 : _a[id]);
+    const car = rent && ((_b = D.vehicles) == null ? void 0 : _b[rent.vehicle]);
+    const name = rent && ((_d = (_c = D.drivers) == null ? void 0 : _c[rent.driver]) == null ? void 0 : _d.name) || who(r);
+    const title = [name, car == null ? void 0 : car.name, car == null ? void 0 : car.plate].filter(Boolean).join(" \xB7 ");
+    let detail = "";
+    if (r.status === "approved" || r.status === "rejected") {
+      const profile = r.decided_by != null && typeof PROF !== "undefined" && ((_e = PROF == null ? void 0 : PROF.list) == null ? void 0 : _e.find((x) => x.tg_id != null && String(x.tg_id) === String(r.decided_by)));
+      const dt = r.decided_at && new Date(r.decided_at);
+      const time = dt && Number.isFinite(dt.getTime()) ? dt.toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+      detail = [(profile == null ? void 0 : profile.name) || "\u0425\u043E\u0434\u0438\u043C \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", time].filter(Boolean).join(" \xB7 ");
+    }
+    let part = false;
+    if (r.status === "approved" && car && window.RPPay && typeof list === "function") {
+      const op = (_f = D.ops) == null ? void 0 : _f["rc_" + r.id];
+      if (op && !op.void && op.kind === "in" && op.type !== "\u0414\u0435\u043F\u043E\u0437\u0438\u0442" && op.amount > 0 && op.date === today && op.rental === id) {
+        const state = RPPay.carState({ today, rentals: list("rentals"), ops: list("ops"), rentDays, rdebt }, rent.vehicle);
+        part = state.rental === id && state.state === "part";
+      }
+    }
+    const status = part ? "\u{1F7E0} \u049A\u0438\u0441\u043C\u0430\u043D \u0442\u045E\u043B\u0430\u043D\u0434\u0438 \xB7 \u0427\u0435\u043A \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0434\u0438" : Object.prototype.hasOwnProperty.call(stt, r.status) ? stt[r.status] : "\u04B2\u043E\u043B\u0430\u0442 \u043D\u043E\u043C\u0430\u044A\u043B\u0443\u043C";
+    return { title, detail, status };
+  }
   const isPay = (r) => String(r.contract_id || "").startsWith("payout:"), isApt = (r) => String(r.contract_id || "").startsWith("apt:");
   const who = (r) => {
     var _a, _b, _c, _d, _e, _f;
@@ -32,18 +57,31 @@
       bell.classList.toggle("has", p.length > 0);
       bell.querySelector("b").textContent = p.length;
     } else if (ready) rpBuild(ncSync);
-    $("#rcl").innerHTML = (rows.length ? rows.map((r) => '<div class="it '.concat(waits(r) ? "p" : "", '"><b>').concat(e(who(r)), "</b> \xB7 ").concat(r.amount != null ? money(r.amount) + " \u0441\u045E\u043C" : "\u0441\u0443\u043C\u043C\u0430 \u045E\u049B\u0438\u043B\u043C\u0430\u0433\u0430\u043D", ' <span style="float:right">').concat(stt[r.status] || "", "</span><small>").concat(isPay(r) ? "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B" : isApt(r) ? "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432" : "\u0418\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u0438", " \xB7 ").concat(e(r.provider || "\u0427\u0435\u043A"), " \xB7 ").concat(r.paid_date ? r.paid_date.split("-").reverse().join(".") : "", " ").concat(e(r.paid_time || ""), " \xB7 \u044E\u0431\u043E\u0440\u0438\u043B\u0434\u0438: ").concat(new Date(r.created_at).toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })).concat(r.txn ? "<br>\u0422\u045E\u043B\u043E\u0432 \u2116: " + e(r.txn) : "").concat(waits(r) && isPay(r) ? "<br>\u0411\u043E\u0442\u0434\u0430\u0433\u0438 \u0442\u0443\u0433\u043C\u0430 \u0431\u0438\u043B\u0430\u043D \u0451\u043A\u0438 \xAB\u0410\u043A\u0430\u0433\u0430 \u04B3\u0438\u0441\u043E\u0431\xBB \u0431\u045E\u043B\u0438\u043C\u0438\u0434\u0430 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0433." : r.status === "pending" ? "<br>\u041F\u0443\u043B\u043D\u0438\u043D\u0433 \u0442\u0443\u0448\u0433\u0430\u043D\u0438\u043D\u0438 \u0442\u0435\u043A\u0448\u0438\u0440\u0438\u0431, Telegram \u0431\u043E\u0442\u0434\u0430 \xAB\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448\xBB \u0451\u043A\u0438 \xAB\u0420\u0430\u0434 \u044D\u0442\u0438\u0448\xBB \u0442\u0443\u0433\u043C\u0430\u0441\u0438\u043D\u0438 \u0431\u043E\u0441\u0438\u043D\u0433." : "", "</small></div>")).join("") : '<p style="color:var(--mut)">\u04B2\u043E\u0437\u0438\u0440\u0447\u0430 \u0447\u0435\u043A \u043A\u0435\u043B\u043C\u0430\u0433\u0430\u043D.</p>') + '<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">\u0411\u043E\u0442\u043D\u0438 \u043E\u0447\u0438\u0448</a></p>';
+    const stale = ncReceiptState === "error";
+    $("#rcl").innerHTML = (stale ? '<p role="status">\u0427\u0435\u043A\u043B\u0430\u0440 \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u044D\u0441\u043A\u0438 \u0431\u045E\u043B\u0438\u0448\u0438 \u043C\u0443\u043C\u043A\u0438\u043D.</p>' : "") + (rows.length ? rows.map((r) => {
+      var _a;
+      const { title, detail, status } = receiptInfo(r);
+      const hint = r.status !== "pending" ? "" : isPay(r) ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0448 \u0443\u0447\u0443\u043D \u0431\u043E\u0442 \u0451\u043A\u0438 \xAB\u0410\u043A\u0430\u0433\u0430 \u04B3\u0438\u0441\u043E\u0431\xBB \u0431\u045E\u043B\u0438\u043C\u0438." : "";
+      const type = isPay(r) ? "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440\u0433\u0430 \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0443\u043B" : isApt(r) ? "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432" : "\u0418\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u0438";
+      const sent = new Date(r.created_at).toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return '<div class="it '.concat(waits(r) ? "p" : "", '" style="overflow-wrap:anywhere"><b>').concat(e(title), "</b>\n   <div>").concat(r.amount != null ? money(r.amount) + " \u0441\u045E\u043C" : "\u0441\u0443\u043C\u043C\u0430 \u045E\u049B\u0438\u043B\u043C\u0430\u0433\u0430\u043D", "</div>\n   <div>").concat(status, "</div>").concat(detail ? "<small>" + e(detail) + "</small>" : "", "\n   <small>").concat(e([type, r.provider, (_a = r.paid_date) == null ? void 0 : _a.split("-").reverse().join("."), r.paid_time, "\u042E\u0431\u043E\u0440\u0438\u043B\u0434\u0438 " + sent].filter(Boolean).join(" \xB7 "))).concat(r.txn ? "<br>\u0422\u045E\u043B\u043E\u0432 \u2116: " + e(r.txn) : "", "</small>").concat(hint ? "<small>" + hint + "</small>" : "", "</div>");
+    }).join("") : stale ? "" : '<p style="color:var(--mut)">\u04B2\u043E\u0437\u0438\u0440\u0447\u0430 \u0447\u0435\u043A \u043A\u0435\u043B\u043C\u0430\u0433\u0430\u043D.</p>') + '<p style="margin:12px 0 0"><a href="https://t.me/manzul_rentbot" target="_blank" rel="noopener" class="lgo" style="display:inline-block;padding:10px 14px;border-radius:12px;background:var(--sky);color:#fff;text-decoration:none">\u0411\u043E\u0442\u043D\u0438 \u043E\u0447\u0438\u0448</a></p>';
   }
-  let loading = false;
+  let loading = false, hasActor = true;
   async function load() {
-    var _a;
+    var _a, _b;
     const db = window.RPDB;
     if (!db || !db.sb || !db.uid || loading) return;
     loading = true;
     const before = JSON.stringify(ncReceipts), status = ncReceiptState;
     try {
-      const fields = "id,contract_id,status,amount,paid_date,paid_time,provider,txn,created_at";
-      const recent = await db.sb.from("rp_receipts").select(fields).order("created_at", { ascending: false }).limit(25);
+      const fields = "id,contract_id,status,amount,paid_date,paid_time,provider,txn,created_at,decided_at";
+      const latest = () => db.sb.from("rp_receipts").select(fields + (hasActor ? ",decided_by" : "")).order("created_at", { ascending: false }).limit(25);
+      let recent = await latest();
+      if (hasActor && ["42703", "PGRST204"].includes((_a = recent.error) == null ? void 0 : _a.code)) {
+        hasActor = false;
+        recent = await latest();
+      }
       if (recent.error || !recent.data) throw Error("receipts");
       const pending = [];
       for (let i = 0; ; i += 250) {
@@ -66,9 +104,10 @@
       seen = 1;
     } catch (e2) {
       ncReceiptState = "error";
+      if (pop.classList.contains("on")) paint();
     } finally {
       loading = false;
-      if (ready && !classic && (status !== ncReceiptState || before !== JSON.stringify(ncReceipts)) && (page === "control" || page === "home" && !vsel && !dsel && !sel) && !((_a = document.activeElement) == null ? void 0 : _a.closest("form"))) render();
+      if (ready && !classic && (status !== ncReceiptState || before !== JSON.stringify(ncReceipts)) && (page === "control" || page === "home" && !vsel && !dsel && !sel) && !((_b = document.activeElement) == null ? void 0 : _b.closest("form"))) render();
     }
   }
   bell.onclick = () => {

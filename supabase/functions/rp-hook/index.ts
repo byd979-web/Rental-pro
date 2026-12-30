@@ -132,6 +132,13 @@ function fuzzyFine(raw: string): boolean {
   const weak = [/\bche[gn]\w*m[ae]\b/i, /[bt]afa[il]l?|atafsil/i, /YHXX/i].filter((x) => x.test(t)).length;
   return strong >= 2 || (strong === 1 && weak >= 1);
 }
+// 17-иш: MIB иловасининг русча экрани («Стоимость штрафа … К оплате»). Унда машина рақами ва сана йўқ: ёзиб бўлмайди, лекин чек ҳам эмас.
+function mibFine(raw: string): { amount: number; pay: number; ref: string } | null {
+  const t = String(raw || "").replace(/\s+/g, " "), S = "(\\d{1,3}(?: \\d{3})+|\\d{4,8}) ?(?:сум|сўм|so'm|som|uzs)";
+  const a = t.match(new RegExp("Стоимость штрафа:? ?" + S, "i")), b = t.match(new RegExp("К оплате:? ?" + S, "i"));
+  if (!a || !b || PAID_RE.test(t)) return null;
+  return { amount: +a[1].replace(/ /g, ""), pay: +b[1].replace(/ /g, ""), ref: (t.match(/\b[A-Z]{2}\d{11,12}\b/) || [""])[0] };
+}
 const normPlate = (s: unknown) => String(s || "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => CYR2LAT[c]).replace(/[^A-Z0-9]/g, "");
 function parseFine(raw: string) {
   const t = String(raw || "").replace(/\s+/g, " ");
@@ -693,6 +700,15 @@ async function finePayer(cq: Doc) {
     return done(head + (act === "o" ? `Ижара пулидан <b>${money(paid)} сўм</b> айрилди ва ҳайдовчига шу сумма қарз ёзилди.` : "Ҳайдовчи ўзи тўлаган: унга қарз ҳам, харажат ҳам ёзилмади.") + "\nХато бўлса, иловада шу жариманинг «Хато» тугмасини босинг.");
   } catch (e) { console.error("fine payer", e); return ans("⚠️ Охиригача сақланмади. Шу тугмани яна босинг, икки марта ёзилмайди.", true); }
 }
+// Экрандаги рақам билан иловадаги жаримани топади. Ҳеч нарса ёзмайди, фақат жавоб беради.
+async function mibReply(uid: string, chat: number, f: NonNullable<ReturnType<typeof mibFine>>) {
+  const live = await userDocs(uid, ["vehicles", "fines"]), T = today();
+  const x = f.ref ? live("fines").find((r) => r.ref === f.ref || r.id === "f_" + f.ref) : null, v = x ? live("vehicles").find((c) => c.id === x.vehicle) : null;
+  const head = `🚨 <b>Жарима</b>${f.ref ? " · <code>" + esc(f.ref) + "</code>" : ""}\nСумма: <b>${money(f.amount)} сўм</b>${f.pay !== f.amount ? ", ҳозир тўланса " + money(f.pay) + " сўм" : ""}`;
+  const text = x ? head + `\n\n✅ <b>Бу жарима иловада аввал ёзилган.</b> Янги ёзув қўшилмади.${v ? `\nАвто: ${esc(v.name)} ${esc(v.plate)}` : ""}${x.driverName && !x.needsCheck ? `\nҲайдовчи: <b>${esc(x.driverName)}</b>` : ""}\nСана: ${dmy(x.date)}\n${x.paid ? "Ҳолати: тўланган" : fineLine(x.date, x.amount, T, x.sysAt)}`
+    : head + "\n\n⚠️ <b>Бу экранда машина рақами ва сана йўқ</b>, шунинг учун иловага ёзилмади.\nШу жариманинг қарорини PDF қилиб ёки машина рақами кўринган саҳифасини юборинг, ўзим ёзаман.";
+  await tg("sendMessage", { chat_id: chat, parse_mode: "HTML", text });
+}
 async function saveFine(uid: string, chat: number, f: NonNullable<ReturnType<typeof parseFine>>, near?: { read: string; miss: number }) {
   const say = async (text: string, kb: Doc | null = null) => tg("sendMessage", { chat_id: chat, text: text + await whoTail(chat), parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
   const live = await userDocs(uid, ["vehicles", "rentals", "fines"]);
@@ -1106,6 +1122,8 @@ async function handle(req: Request): Promise<Response> {
             else { await saveVehicle(uid, m.chat.id, veh!); await attachToCar(uid, m.chat.id, String(veh!.plate), compact, "Техпаспорт", orig, mime); await topicRemember(uid, String(veh!.plate)); }
             return new Response("ok");
           }
+          const mib = !fineBad && mibFine(both);
+          if (uid && mib) { await mibReply(uid, m.chat.id, mib); return new Response("ok"); }
           if (uid && (tb || backLike)) {
             if (tb) {
               const cb = normPlate(bothText.toUpperCase().replace(/[^\p{L}\p{N}]/gu, ""));
