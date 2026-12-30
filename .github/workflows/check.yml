@@ -51,6 +51,7 @@ jobs:
       - run: node tests/zalog-react.cjs
       - run: node tests/aptlist.cjs
       - run: node tests/ops-react.cjs
+      - run: node tests/audit-react.cjs
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs
       - run: node tests/purchase.cjs
