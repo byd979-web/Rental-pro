@@ -862,6 +862,14 @@ const DUP_SAY = `⚠️ Бу чек аввал юборилган, янги тў
 const NOT_SAY = { empty: "❌ Расмда ёзув ўқилмади. Чекнинг тиниқ скриншотини юборинг.", fine: "❌ Бу ижара тўлови чеки эмас, жарима қарори. Ижара тўловининг чекини юборинг.", other: "❌ Бу расм тўлов чекига ўхшамайди. Click, Payme ёки банк иловасидаги чекнинг скриншотини юборинг: сумма, сана ва «Успешно» ёзуви кўринсин." } as Record<string, string>;
 const brandOf = (_u: Awaited<ReturnType<typeof loadUser>>) => FIRM;
 const dmy = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
+// Чек кўриб чиқишга файл сақланганидан кейингина ўтади. Сақланмаса, қайта юбориш мумкин.
+async function saveReceiptFile(uid: string, id: string, ext: string, bytes: Uint8Array, mime: string): Promise<boolean> {
+  try {
+    const up = await admin.storage.from("rp-files").upload(`${uid}/receipts/${id}.${ext}`, bytes, { contentType: mime, upsert: false });
+    return up?.error === null;
+  } catch { return false; }
+}
+const RECEIPT_SAVE_RETRY = "⚠️ Чек файлини сақлаб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг.";
 // deno-lint-ignore no-explicit-any
 async function handleReceipt(m: any) {
   const chat = m.chat.id;
@@ -932,12 +940,19 @@ async function handleReceipt(m: any) {
   const fp = P.amount && P.date ? [P.amount, P.date, P.time || "", P.card || ""].join("|") : null;
   const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
   const save = async (status: string, flags: Doc) => {
-    const { data: rec } = await admin.from("rp_receipts").insert({
-      user_id: uid, contract_id: row.key, chat_id: chat, tg_unique: uniq, tg_file_id: fid, status, amount: P.amount, paid_date: P.date, paid_time: P.time,
+    const id = crypto.randomUUID();
+    if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { await say(RECEIPT_SAVE_RETRY); return null; }
+    const { data: rec, error } = await admin.from("rp_receipts").insert({
+      id, user_id: uid, contract_id: row.key, chat_id: chat, tg_unique: uniq, tg_file_id: fid, status, amount: P.amount, paid_date: P.date, paid_time: P.time,
       txn: P.txn, card: P.card, provider: P.provider, fingerprint: fp, expected, flags: { hash, mid: m.message_id, ...flags }, ocr: (ocr.text || "").slice(0, 4000), ...(status === "rejected" ? { decided_at: new Date().toISOString() } : {}),
     }).select("id").single();
-    if (rec) await admin.storage.from("rp-files").upload(`${uid}/receipts/${rec.id}.${ext}`, bytes, { contentType: mime, upsert: true });
-    return rec as { id: string } | null;
+    if (error || !rec) {
+      // Параллел келган худди шу чекни биринчи ишловчи сақлаган бўлиши мумкин.
+      if (/duplicate|23505/i.test(`${error?.code || ""} ${error?.message || ""}`)) return null;
+      await say("⚠️ Чек сақланмади. Бироздан кейин қайта юборинг.");
+      return null;
+    }
+    return rec as { id: string };
   };
   // deno-lint-ignore no-explicit-any
   const toOwner = (caption: string, kb?: any, to = owner) => tg(ext === "pdf" ? "sendDocument" : "sendPhoto", { chat_id: to, [ext === "pdf" ? "document" : "photo"]: fid, caption: caption.slice(0, 1020), parse_mode: "HTML", ...(kb ? { reply_markup: kb } : {}) });
@@ -1842,13 +1857,12 @@ async function handleOwnerReceipt(m: any) {
     txn: P.txn, card: P.card, provider: P.provider || appOf(ocr.text), fingerprint: fp, ocr: (ocr.text || "").replace(TIN_RE, "$1…").slice(0, 4000),
     flags: { hash, note, kind, what: KINDS[kind], for: payFor(ocr.text), lines: [], mid: m.message_id, ext, currency: R.currency, state: R.state, dir: R.dir, toName: R.toName, toCard: R.toCard, fromCard: R.fromCard, ...(apt ? { inv: M.inv?.id || "", util: util || "oth", year: taxYear(note + "\n" + ocr.text, P.date), acc: A.hits[0]?.acc || (util === "nalog" ? A.cad : A.read), accHit: aptIds, ...(byNote ? { byNote: true } : {}) } : {}), ...(P.amount == null ? { noteSum: true } : P.conf !== "high" ? { low: true } : {}), ...(ocr.clash ? { clash: ocr.clash } : {}), ...(same ? { maybe: same.hit.id } : {}), ...(verified ? { verified } : {}) },
   };
+  if (!await saveReceiptFile(uid, id, ext, bytes, mime)) return say(RECEIPT_SAVE_RETRY);
   const ins = await admin.from("rp_receipts").insert(row).select("id").single();
   if (ins.error || !ins.data) {
     if (/duplicate|23505/i.test(`${ins.error?.code || ""} ${ins.error?.message || ""}`)) { const { data: o } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle(); if (o) return await seen(o); }
     return say("⚠️ Чек сақланмади. Бироздан кейин қайта юборинг.");
   }
-  const up = await admin.storage.from("rp-files").upload(`${uid}/receipts/${id}.${ext}`, bytes, { contentType: mime, upsert: true });
-  if (up?.error) console.error("receipt file", up.error);
   // Автоматик ёзиш: эга ёққан, инвестор аниқ, чек такрор эмас ВА банк ташқаридан тасдиқлаган бўлса. Базадаги функция ҳам шуни қайта текширади.
   if (verified && M.inv && !same && (await cfg("payout_auto")) === "1") {
     const c = await commitPayout(id, from, M.inv.id, false, true);
