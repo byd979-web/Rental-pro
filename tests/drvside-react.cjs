@@ -45,7 +45,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  ok(q&&q.t.indexOf('220 000 сўм 50%')<q.t.indexOf('165 000 сўм')&&q.t.indexOf('154 000')<q.t.indexOf('100 000 сўм 100%'),'муддати яқини тепада, ўтгани охирида');
  await cmp('ойна очиқ');
  await tap('#app .fsh .cxs-bg');ok(!await bn(),'ташқари босилса ёпилади');
- await tap('[data-fsh]');await tap('[data-fsh]');ok(!await bn(),'жарима қайта босилса ёпилади');
+ await tap('[data-fsh]');await p.keyboard.press('Escape');await p.waitForTimeout(400);ok(!await bn(),'Esc босилса ёпилади');
  await tap('[data-fsh]');await tap('.fsh .cxs-t button');ok(!await bn(),'✕ босилса ёпилади');
  await tap('[data-fsh]');await tap('.fs-go');ok(await p.evaluate(()=>page==='fines'&&!FSH),'«Жарималар бўлими» саҳифани очади');
  await p.evaluate(()=>{page='drivers';dsel='d0';render()});await tap('[data-drate]');ok(await p.evaluate(()=>[...document.querySelectorAll('#app .c h2')].some(h=>/рейтинг/i.test(h.textContent)&&h.getBoundingClientRect().height>0)),'рейтинг босилса рейтинг карточкаси очилади');
