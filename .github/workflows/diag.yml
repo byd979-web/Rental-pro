@@ -1,5 +1,5 @@
 name: diag
-on: {push: {branches: ['diag-audit3']}}
+on: {push: {branches: ['diag-audit4']}}
 jobs:
   a:
     runs-on: ubuntu-latest
@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        c: ["cover.cjs 360","cover.cjs 412","restore.cjs","slow.cjs"]
+        c: ["cover.cjs 360","cover.cjs 412","restore.cjs"]
     steps:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1.49.1
