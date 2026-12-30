@@ -13,6 +13,15 @@ async function cfg(key: string): Promise<string> {
   const { data } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle();
   return data?.value || "";
 }
+// 30.12: «юборилди» белгиси ёзилмаса, шу файл ҳар 5 дақиқада қайта тушарди. Ёзиш 3 марта уринилади, бўлмаса айланиш тўхтайди.
+async function mark(key: string, value: string) {
+  for (let i = 0; ; i++) {
+    const { error } = await admin.from("rp_config").upsert({ key, value });
+    if (!error) return;
+    if (i >= 2) throw Error("archive marker write");
+    await new Promise((res) => setTimeout(res, 200 * 2 ** i));
+  }
+}
 export type Item = { key: string; path: string; caption: string; size: number; name?: string };
 // Файл номи ва изоҳи: тури, машина ёки одам, сана. Паспорт ва бошқа рақамлар ёзилмайди.
 export function caption(kind: string, place: string, date: string, note: string) {
@@ -72,7 +81,8 @@ const sha = async (b: Blob) => hex(await crypto.subtle.digest("SHA-256", await b
 // 29.12 (эга): «Yo'q narsani faqat qo'shsin» — худди шу файл (ичи бир хил) каналда бўлса, қайта юборилмайди.
 // Ҳажми бир хил эски нусхаларнинг ичи солиштирилади; уларнинг ҳам «sha» си ёзиб қўйилади (кейинги сафар қайта юкланмасин).
 async function twin(uid: string, it: Item, h: string): Promise<Doc | null> {
-  const { data } = await admin.from("rp_config").select("key,value").like("key", "arc:%").like("value", `%"size":${it.size},%`);
+  const { data, error } = await admin.from("rp_config").select("key,value").like("key", "arc:%").like("value", `%"size":${it.size},%`);
+  if (error) throw error; // солиштириб бўлмаса юборилмайди, кейинги айланишда қайта уринилади
   for (const r of data || []) {
     if (r.key === it.key) continue;
     const v = JSON.parse(r.value || "{}");
@@ -131,20 +141,23 @@ export async function run() {
   const { data: tok } = await admin.rpc("rp_get_bot_token");
   const token = Deno.env.get("RP_BOT_TOKEN") || tok || "";
   const list = await todo(uid);
+  const T = await texts(uid);
+  // Юборишдан олдин база ёзишни қабул қилишини синаймиз: қабул қилмаса, каналга ҳеч нарса кетмайди
+  if (list.length || T.length) await mark("arch_beat", new Date().toISOString());
   let sent = 0, failed = 0, same = 0;
   for (const it of list.slice(0, PER_RUN)) {
-    try {
-      const res = await sendOne(token, chat, it, uid);
-      if (res) { await admin.from("rp_config").upsert({ key: it.key, value: JSON.stringify(res) }); if (res.same) same++; else sent++; } else failed++;
-    } catch (e) { failed++; console.error("arc", errText(e).slice(0, 200)); }
+    let res: Doc | null = null;
+    try { res = await sendOne(token, chat, it, uid); } catch (e) { console.error("arc", errText(e).slice(0, 200)); }
+    if (!res) { failed++; continue; }
+    await mark(it.key, JSON.stringify(res));
+    if (res.same) same++; else sent++;
   }
   // матнлар: файллардан кейин, шу айланишда қолган жойга
-  const T = await texts(uid);
   let notes = 0;
   for (const t of T.slice(0, Math.max(0, PER_RUN - sent - same - failed) + 4)) {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text: t.text, disable_notification: true }) });
     const j = await r.json().catch(() => ({}));
-    if (j.ok) { await admin.from("rp_config").upsert({ key: t.key, value: JSON.stringify({ mid: j.result.message_id, at: new Date().toISOString(), t: 1 }) }); notes++; } else { failed++; if (j.error_code === 429) break; }
+    if (j.ok) { await mark(t.key, JSON.stringify({ mid: j.result.message_id, at: new Date().toISOString(), t: 1 })); notes++; } else { failed++; if (j.error_code === 429) break; }
   }
   return { sent, same, notes, failed, left: Math.max(0, list.length - sent - same), textsLeft: Math.max(0, T.length - notes) };
 }

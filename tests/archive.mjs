@@ -12,7 +12,7 @@ const FILES = { [U]: [{ name: 'a1', id: 1, metadata: { size: 5 } }, { name: 'a2'
   [U + '/receipts']: [{ name: 'r1.jpg', id: 3, metadata: { size: 4 } }], [U + '/exports']: [{ name: '1-x.pdf', id: 4, metadata: { size: 9 } }] };
 const SIZES = { [U + '/a1']: 5, [U + '/a2']: 7, [U + '/receipts/r1.jpg']: 4 };
 const DOCS = [{ coll: 'documents', id: 'a1', data: { kind: 'Техпаспорт', link: 'v:v1', date: '2026-12-10', passport: 'AA0000000' } }, { coll: 'vehicles', id: 'v1', data: { name: 'Hongqi', plate: '01 Y 358 ED' } }];
-let failRead = false, failMarker = false, removed = 0, telegramSize = (n) => n; const posts = [], names = [];
+let failWrite = '', failRead = false, failMarker = false, removed = 0, telegramSize = (n) => n; const posts = [], names = [];
 const tbl = (t) => { const f = [], orders = []; const b = { select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, like(k, v) { f.push([k, v, 'like']); return b; }, order(k) { orders.push(k); return b; }, range(from, to) { 
     if (failRead && t === 'rp_docs' && from >= 1000) return Promise.resolve({ data: null, error: new Error('synthetic second-page error') });
     const cols = f.find(x => x[0] === 'coll' && x[2] === 'in')?.[1] || [];
@@ -22,7 +22,7 @@ const tbl = (t) => { const f = [], orders = []; const b = { select() { return b;
     else if (from > 0) rows.reverse();
     return Promise.resolve({ data: rows.slice(from,to+1), error: null }); },
   maybeSingle() { const k = f.find((x) => x[0] === 'key')[1]; return Promise.resolve({ data: CFG[k] != null ? { value: CFG[k] } : null }); },
-  upsert(r) { CFG[r.key] = r.value; return Promise.resolve({ error: null }); },
+  upsert(r) { if (failWrite && r.key.startsWith(failWrite)) return Promise.resolve({ error: new Error('synthetic write error') }); CFG[r.key] = r.value; return Promise.resolve({ error: null }); },
   then(res) { const L = f.filter((x) => x[2] === 'like'); if (L.length) { const re = (p) => new RegExp('^' + p.split('%').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 's'); return Promise.resolve({ data: Object.keys(CFG).filter((k) => L.every(([c, p]) => re(p).test(c === 'key' ? k : CFG[k]))).map((key) => ({ key, value: CFG[key] })) }).then(res); }
     const keys = (f.find((x) => x[2] === 'in') || [, []])[1]; if (failMarker && t === 'rp_config' && keys.length) return Promise.resolve({ data: null, error: new Error('synthetic marker error') }).then(res); return Promise.resolve({ data: keys.filter((k) => CFG[k] != null).map((key) => ({ key })) }).then(res); }, delete() { removed++; return b; } }; return b; };
 globalThis.__mock = { createClient: () => ({ from: tbl, rpc: async () => ({ data: 'T' }), storage: { from: () => ({
@@ -81,5 +81,11 @@ let fileMarkerRefused = false;
 try { await m.run(); } catch (e) { fileMarkerRefused = /synthetic marker error/.test(String(e)); }
 ok(fileMarkerRefused && posts.length === postsBeforeMarkerError && texts.length === textsBeforeMarkerError, 'file marker error: abort before any Telegram sends');
 failMarker = false;
+// 30.12 (Claude): «юборилди» белгиси ёзилмаса, каналга ҳар 5 дақиқада такрор тушмасин
+const wrote = async (pre) => { failWrite = pre; const n = posts.length + texts.length; for (let i = 0; i < 3; i++) await m.run().catch(() => 0); failWrite = ''; return posts.length + texts.length - n; };
+CFG.arch_chan = JSON.stringify({ id: -100 });
+FILES[U].push({ name: 'a3', id: 9, metadata: { size: 6 } }); SIZES[U + '/a3'] = 6;
+ok(await wrote('ar') === 0, 'база ёзишни қабул қилмаса, каналга ҳеч нарса юборилмайди');
+ok(await wrote('arc:') <= 3, 'фақат белги ёзилмаса, ҳар айланишда кўпи билан битта такрор, кейин тўхтайди');
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Архив канали нусхалари: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);

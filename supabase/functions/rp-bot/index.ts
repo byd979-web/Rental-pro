@@ -311,7 +311,8 @@ async function cleanExports(uid: string, now = Date.now()) {
   });
   // A matching path and size alone does not establish recoverability. Verify bounded candidates before removal.
   const verified: string[] = [];
-  for (const f of old.slice(0, 40)) {
+  let bad = 0; // нусхаси ўқилмаган ёки фарқ қилган файл ўчмайди, лекин қолганларига тўсқинлик қилмайди
+  for (const f of old.slice(0, 40)) try {
     const check = async (bucket: string, path: string) => retryBackup(async () => {
       const { data, error } = await admin.storage.from(bucket).download(path);
       if (error || !data || data.size !== f.size) throw Error("backup read failed");
@@ -321,7 +322,7 @@ async function cleanExports(uid: string, now = Date.now()) {
     const b = await check("rp-backups", uid + "/files/exports/" + f.path.slice(prefix.length + 1));
     if (a.length !== b.length || a.some((x, i) => x !== b[i])) throw Error("backup content mismatch");
     verified.push(f.path);
-  }
+  } catch { bad++; }
   let cleaned = 0;
   for (let i = 0; i < verified.length; i += 100) {
     const part = verified.slice(i, i + 100);
@@ -329,7 +330,7 @@ async function cleanExports(uid: string, now = Date.now()) {
     if (error) throw error;
     cleaned += part.length;
   }
-  return cleaned;
+  return { cleaned, bad };
 }
 type Snapshot = Awaited<ReturnType<typeof loadUser>>["all"];
 async function financeWorkbook(docs: Snapshot) {
@@ -379,7 +380,7 @@ async function runBackup() {
         excel++;
       } catch { console.error("backup workbook failed"); }
       Object.assign(status, await backupFiles(uid));
-      try { status.cleaned = await cleanExports(uid); } catch { status.failed++; console.error("exports cleanup failed"); }
+      try { const c = await cleanExports(uid); status.cleaned = c.cleaned; status.failed += c.bad; } catch { status.failed++; console.error("exports cleanup failed"); }
       files += status.copied;
       if (!status.pending && !status.failed && status.excel && status.docs) {
         for (const [folder, ext] of [[uid, ".json"], [uid + "/excel", ".xlsx"]]) {
