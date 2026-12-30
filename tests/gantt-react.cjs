@@ -32,7 +32,9 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const A=await cmp('жорий ой');
  ok(A.rows===5&&!/NaN|undefined|\[object Object\]/.test(A.t),'5 машина, матнда NaN ёки undefined йўқ ('+A.rows+')');
  const cls=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#app [data-rpr="gantt"] .gx')].flatMap(b=>[...b.classList]))].sort().join(' '));
- ok(/gx-fix/.test(cls)&&/gx-pau/.test(cls)&&/gx-ok/.test(cls)&&/gx-no/.test(cls)&&/gx-td/.test(cls)&&/gx-up|gx-fut/.test(cls),'таъмир, пауза, тўланган, бўш, бугун ва келгуси кун катаклари бор: '+cls);
+ // Ойнинг охирги куни (масалан 31.12) жорий ойда келгуси кун йўқ, шунда бу катак талаб қилинмайди
+ const fut=await p.evaluate(()=>today.slice(0,7)===calAdd(today,1).slice(0,7));
+ ok(/gx-fix/.test(cls)&&/gx-pau/.test(cls)&&/gx-ok/.test(cls)&&/gx-no/.test(cls)&&/gx-td/.test(cls)&&(!fut||/gx-up|gx-fut/.test(cls)),'таъмир, пауза, тўланган, бўш, бугун ва келгуси кун катаклари бор: '+cls);
  ok(/Ҳайдовчисиз/.test(A.t),'ҳайдовчисиз ижарада ижарачи исми кўринади');
  const sl=await p.evaluate(()=>document.querySelector('.gx-wrap').scrollLeft);ok(sl>0,'жадвал бугунги кунга ўзи айланди (scrollLeft '+sl+')');
  await cmp('ўтган ой',()=>{GM=calAdd(today.slice(0,7)+'-01',-1).slice(0,7)});
