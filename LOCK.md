@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (жонли v353, кейинги v354)
-branch: main
-task: 21-иш жонлида (rp-hook2 v46, rp-hook v52, PR #142, 9034e93). Илова v353. PR #143 (Master update) v354 ни сўраган. Ҳар чиқаришда версиядан кейин ./build-legacy.sh шарт (esbuild ни ўзи /tmp/esb га ўрнатади), legacy.html ва legacy/ commit га кирсин.
-updated: 2026-12-30 13:40 Тошкент (Dot)
+holder: Claude (Master update: v354 «Автомобиллар» React, PR #143)
+branch: design-carlistreact (PR #143)
+task: v354 ни чиқариш (эга 30.12 15:00 «Чиқар», фақат PR #143), build-legacy.sh билан. Кейин белги бўшатилади.
+updated: 2026-12-30 15:03 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: PR #138 5633688e86a940286d911054f00782b811d2c455; main fcadae6 v353; #124/#125 PR #134 ичида
 
