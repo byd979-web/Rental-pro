@@ -44,7 +44,7 @@
     const car = h.matches('.cv-hero'), W = h.clientWidth, q = s => h.querySelector(s), py = q(':scope>.cb-py'), rx = py.hidden ? W - 8 : W - 8 - py.offsetWidth, A = [], hr = h.getBoundingClientRect();
     const place = (e, x, y, k) => { const b = e.getBoundingClientRect(); return { e, x0: b.left - hr.left - h.clientLeft, y0: b.top - hr.top - h.clientTop, x, y, k } };
     const im = q(car ? '.cv-img' : '.dphoto'), iw = car ? Math.min(78, W * .21) : 46, tx = car ? 12 : 61, end = car ? rx - (im ? iw + 10 : 0) : rx;
-    if (im && im.offsetWidth) { const k = iw / im.offsetWidth; A.push(place(im, car ? rx - iw - 7 : 7, (SLIM - im.offsetHeight * k) / 2 - 1, k)) }
+    if (im && im.offsetWidth) { const k = car ? iw / im.offsetWidth : Math.min(iw / im.offsetWidth, 46 / im.offsetHeight); A.push(place(im, car ? rx - iw - 7 : 7, (SLIM - im.offsetHeight * k) / 2 - 1, k)) }
     const n = q('h1');
     if (n) { const g = document.createRange(); n.style.height = ''; n.style.setProperty('height', n.offsetHeight + 'px', 'important'); n.style.setProperty('white-space', 'nowrap', 'important'); g.selectNodeContents(n); const t = g.getBoundingClientRect(), b = n.getBoundingClientRect(), k = Math.min(17 / parseFloat(getComputedStyle(n).fontSize), (end - tx - 4) / (t.width || 1)); A.push(place(n, tx - (t.left - b.left) * k, 9, k)); n.style.whiteSpace = '' }
     const pl = car && q(':scope>.plate'); if (pl) { const z = +getComputedStyle(pl).zoom || 1; A.push({ ...place(pl, tx, 33, Math.min(.64, (end - tx - 4) / pl.getBoundingClientRect().width)), z }) }
