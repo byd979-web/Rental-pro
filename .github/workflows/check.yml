@@ -86,6 +86,7 @@ jobs:
       - run: node tests/smooth.cjs
       - run: node tests/car-card.cjs
       - run: node tests/more-menu.cjs
+      - run: node tests/cost-usd.cjs
       - run: node tests/shrink.cjs
       - name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
         run: bash tests/payout-sql.sh
