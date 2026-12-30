@@ -1,8 +1,8 @@
 # LOCK
-holder: бўш (Dot P0 чек файли синови тайёр; жонли v358)
-branch: main
-task: ChatGPT PR #155 — чек файлларини сақлаш ва қайта уриниш (86/86 маҳаллий сунъий синов). CI кутилмоқда; жонлига алоҳида рухсат. Claude #154 синов тармоғи сақланди.
-updated: 2026-12-30 21:30 Тошкент (Dot)
+holder: Claude (Master update: v359 «Квартиралар» плиткалари React, PR #154)
+branch: design-horeact
+task: v359 чиқарилмоқда (эга 21:43 «Ha, chiqar»). Илова v358, main 635fe6f. ChatGPT PR #155 жонлига чиқмаган, кейин бирлаштирилади.
+updated: 2026-12-30 21:44 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
 checkpoint: chatgpt/dot-p0-receipt-storage-v358 7fbd212d5f866a5b7f236cbf74d3d146564bcbe7; main 635fe6f — жонли ўзгармади.
 
