@@ -62,9 +62,12 @@ document.addEventListener('click',async e=>{
  if(btn){
   e.preventDefault();e.stopPropagation();
   const kind=btn.dataset.kind||'Бошқа',st=stepsFor(kind,false);
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Камера очилмади.');return}
-  const r=await shoot(st);
-  if(!r||r.err||!r.length)return;
+  // аудит Б (эга 30.12): камера очилмаса (рухсат йўқ ёки банд) сабаби айтилади ва ёнидаги файл танлаш очилади
+  const r=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?await shoot(st):{err:1};
+  if(r&&r.err){
+   try{msg('Камера очилмади: телефон рухсат бермади ёки камера банд. Расмни файлдан танланг.')}catch{}
+   const f=btn.previousElementSibling&&btn.previousElementSibling.querySelector('input[type=file]');if(f)f.click();return}
+  if(!r||!r.length)return;
   for(let k=0;k<r.length;k++){
    const kk=st.length>1?`${kind} — ${SIDE[k]||k+1}`:kind;
    try{await upOne({dataset:{up:btn.dataset.up,kind:kk},closest:()=>null},r[k])}catch(err){console.error(err)}

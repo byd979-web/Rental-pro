@@ -1,0 +1,21 @@
+const fs=require('node:fs'),path=require('node:path');const {chromium}=require('playwright');const root=process.cwd(),F=require(root+'/tests/fixture.js');
+exports.F=F;exports.open=async(w=390,opt={})=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:w,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',...opt});
+ const p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[],net=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())});p.on('dialog',d=>{net.push('dialog');d.dismiss()});
+ await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+  if(u.origin!=='https://rental.test'){net.push(u.host);return r.abort()}if(!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return r.abort();return r.fulfill({path:f})});
+ await p.goto('https://rental.test/index.html');await p.waitForTimeout(900);
+ await p.evaluate(()=>{window.__w=[];window.__mode='ok';window.__ms=0;window.__fx=[];
+  const wr=async(kind,L)=>{const m=window.__mode;await new Promise(r=>setTimeout(r,window.__ms));const n=window.__w.length;window.__w.push({kind,L:L.map(x=>[x[0],x[1]]),m});if(m==='fail'||(m==='fail2'&&window.__w.filter(x=>x.m==='fail2').length===2))throw new Error('net')};
+  window.__db={setMany:async B=>{await wr('many',B)},collection:q=>{const c=q.split('/').pop();return{doc:id=>({set:async v=>wr('set',[[c,id]]),create:async v=>{if(D[c]&&D[c][id])throw Object.assign(new Error('exists'),{exists:true});await wr('create',[[c,id]])}}),onSnapshot:()=>()=>{}}}};
+  {const u0=window.claude;window.claude={use:async k=>k==='downloads'?{save:async o=>{window.__fx.push('download');return{}}}:k==='user'?{id:async()=>'u'}:k==='assets'?{upload:async()=>({id:'x'})}:null}}window.open=()=>{window.__fx.push('open');return null};window.print=()=>window.__fx.push('print');const of=window.fetch;window.fetch=(...a)=>{window.__fx.push('fetch');return of(...a)};
+  if(navigator.clipboard)navigator.clipboard.writeText=async()=>{window.__fx.push('clip')};
+  const ac=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__fx.push('a')};const fc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){window.__fx.push('input');if(this.type!=='file')return fc.call(this)};
+  window.__load=(DATA,v)=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));const H=document.documentElement;H.classList.add('authed');H.classList.toggle('ro',!!v.ro);
+   PROF={me:v.role==='user'?'2':'1',owner:v.role!=='user',list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}},{name:'Staff',tg_id:'2',role:'user',buttons:{}}]};
+   db=v.db?window.__db:null;ready=true;pickAt=0;pickWait=false;asel='';actNew=null;doc='';sel='';dsel='';vsel='';edit=null;fix='';q='';armed='';ledger=false;classic=!!v.classic;for(const k in OPEN)delete OPEN[k];window._subBusy=false;overOk='';
+   page=v.page;for(const k of ['vsel','dsel','sel','edit','fix'])if(v[k]){if(k==='vsel')vsel=v[k];if(k==='dsel')dsel=v[k];if(k==='sel')sel=v[k];if(k==='edit')edit=v[k];if(k==='fix')fix=v[k]}
+   document.querySelector('#msg').textContent='';document.querySelectorAll('body>div[style*="position:fixed"]').forEach(x=>x.remove());sig='';render();scrollTo(0,0)}});
+ return{b,p,errs,net}};
+exports.views=async p=>{const pages=await p.evaluate(()=>Object.keys(pages));const F=exports.F;
+ return[...pages.map(page=>({page})),...Object.keys(F.vehicles).map(vsel=>({page:'vehicles',vsel})),...Object.keys(F.drivers).map(dsel=>({page:'drivers',dsel})),...Object.keys(F.contracts).map(sel=>({page:'contracts',sel}))]};
+exports.IGN=/elegram|ResizeObserver|net::ERR|Failed to load resource|supabase|Load failed|404|NetworkError|Failed to fetch/i;
