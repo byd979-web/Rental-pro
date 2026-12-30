@@ -16,7 +16,7 @@ function build(name, tail = '') {
 }
 const OWNER = '1000', DRV = '5000', OUID = 'u-owner';
 const iso = (n) => new Date(Date.now() + 5 * 36e5 - n * 864e5).toISOString().slice(0, 10), dm = (d) => d.split('-').reverse().join('.');
-const T = {}; let nid = 1, files = {}, ocr = {}, ocrCalls = 0;
+const T = {}; let nid = 1, files = {}, ocr = {}, ocrCalls = 0, failReceiptRange = -1;
 function reset() {
   Object.assign(T, {
     rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }], rp_config: [{ key: 'webhook_secret', value: 'S' }],
@@ -30,17 +30,18 @@ function reset() {
 }
 const doc = (coll, id, data) => T.rp_docs.push({ user_id: OUID, coll, id, data });
 function q(t) {
-  const f = []; let mode = 'select', lim = 0, val;
-  const rows = () => { const x = (T[t] ||= []).filter((r) => f.every((g) => g(r))); return lim ? x.slice(0, lim) : x; };
+  const f = []; let mode = 'select', lim = 0, val, start = null, end = null;
+  const rows = () => { const x = (T[t] ||= []).filter((r) => f.every((g) => g(r))); return start != null ? x.slice(start, end + 1) : lim ? x.slice(0, lim) : t === "rp_receipts" ? x.slice(0, 1000) : x; };
   const run = () => {
     if (mode === 'insert') { if (t === 'rp_receipts' && T[t].some((r) => r.tg_unique && r.tg_unique === val.tg_unique)) return { data: null, error: { message: 'duplicate' } }; const r = { id: 'rc' + String(nid++).padStart(6, '0') + '-x', created_at: new Date().toISOString(), ...val }; (T[t] ||= []).push(r); return { data: [r], error: null }; }
+    if (t === 'rp_receipts' && start != null && start === failReceiptRange) return { data: null, error: { message: 'synthetic storage error' } };
     const d = rows();
     if (mode === 'update') d.forEach((r) => Object.assign(r, val));
     return { data: d, error: null, count: d.length };
   };
   const one = () => { const r = run(); return Promise.resolve({ ...r, data: r.data ? r.data[0] || null : null }); };
   const b = {
-    select: () => b, order: () => b, range: () => b, limit(n) { lim = n; return b; },
+    select: () => b, order: () => b, range(a, z) { start = a; end = z; return b; }, limit(n) { lim = n; return b; },
     eq(k, v) { f.push((r) => String(r[k]) === String(v)); return b; }, in(k, v) { f.push((r) => v.includes(r[k])); return b; }, gte(k, v) { f.push((r) => r[k] >= v); return b; },
     contains(k, v) { f.push((r) => Object.entries(v).every(([a, c]) => r[k]?.[a] === c)); return b; },
     insert(v) { mode = 'insert'; val = v; return b; }, update(v) { mode = 'update'; val = v; return b; },
@@ -59,7 +60,7 @@ globalThis.fetch = async (url, o = {}) => {
   const m = url.split('/').pop(), body = JSON.parse(o.body || '{}'); sent.push({ m, ...body });
   return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'p/' + body.file_id } : { message_id: 900 + sent.length } }));
 };
-await import(build('rp-bot', '\nglobalThis.__p={parseReceipt,sameReceipt,txnRel,notReceipt,driverDebt,loadUser,targetsFor};'));
+await import(build('rp-bot', '\nglobalThis.__p={parseReceipt,sameReceipt,txnRel,notReceipt,driverDebt,loadUser,targetsFor,findSame};'));
 const bot = handler, { parseReceipt, txnRel, notReceipt } = globalThis.__p;
 await import(build('rp-hook2')); const hook2 = handler;
 const post = async (upd, h = bot) => { sent = []; await h(new Request('https://x/', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'S' }, body: JSON.stringify(upd) })); return sent; };
@@ -239,6 +240,31 @@ contract.prices=[{from:iso(0),daily:420000}];
 simulated.ops.push({kind:'in',rental:contract.id,amount:420000,date:iso(0)});
 const price=globalThis.__p.targetsFor(simulated,iso(0),null).find(x=>x.key==='r:'+contract.id);
 ok(price?.debt===0&&price.left===420000,'paid rental expects current daily rate');
+
+
+// P0 complete receipt-history scan and failed-query safety (all synthetic records).
+reset();
+const target = parseReceipt(click({ no: '9999990001' }));
+T.rp_receipts = Array.from({ length: 1300 }, (_, i) => ({ id: 'hist' + String(i).padStart(5, '0'), user_id: OUID, status: 'approved', amount: 100000, txn: String(1000000000 + i), paid_date: iso(1), ocr: '' }));
+T.rp_receipts.push({ id: 'hist99999', user_id: OUID, status: 'approved', amount: target.amount, txn: target.txn, paid_date: target.date, paid_time: target.time, ocr: '' });
+const historyHit = await globalThis.__p.findSame(OUID, target);
+ok(historyHit?.sure && historyHit.hit.id === 'hist99999', 'receipt history: match beyond 1000 records');
+ok(await globalThis.__p.findSame(OUID, target, 'hist99999') === null, 'receipt history: skip currently reviewed receipt');
+failReceiptRange = 500;
+let stopped = false;
+try { await globalThis.__p.findSame(OUID, target); } catch { stopped = true; }
+ok(stopped, 'receipt history: failed later page is not treated as no duplicate');
+const countBefore = T.rp_receipts.length;
+const failedHistory = await send('history-fail', click({ no: '9999990002' }));
+ok(T.rp_receipts.length === countBefore && failedHistory.some(x => x.m === 'sendMessage' && /қайта юборинг/i.test(x.text || '')), 'receipt history failure: no record created, sender can retry');
+failReceiptRange = -1;
+const pending = await send('history-approval', click({ no: '9999990003' }));
+const pendingId = last().id;
+ok(last().status === 'pending', 'receipt history: new distinct receipt awaits review');
+failReceiptRange = 500;
+const failedDecision = await press('rc:ok:' + pendingId);
+ok(last().status === 'pending' && !ops().length && failedDecision.some(x => x.m === 'answerCallbackQuery' && /қайта урининг/i.test(x.text || '')), 'receipt approval: failed history check leaves pending state and balance unchanged');
+failReceiptRange = -1;
 
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);
