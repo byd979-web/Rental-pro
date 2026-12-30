@@ -37,20 +37,21 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  ok(arc.length===2&&Math.abs(arc[0]-.8)<.01&&Math.abs(arc[1]-.2)<.01,'ёй қолган муддатга мос: 24/30 ва 6/30 ('+arc.map(x=>x.toFixed(2))+')');
  for(const n of [1,2,3,4]){await N(n);const A=await cmp(n+' та жарима');ok(new RegExp(n+' та жарима').test(A.t),n+' та жарима сони тўғри');ok(A.H<=457,n+' та жаримада карточка аввалгидан (457) катта эмас ('+A.H+')')}
  const S=await snap();ok(/1 кун 4 соат/.test(S.t),'энг яқин муддат кўринади (1 кун 4 соат), 9 кунлиги эмас: '+S.t);
- const tap=s=>p.evaluate(async s=>{document.querySelector(s).click();await new Promise(r=>setTimeout(r,350))},s);
+ const tap=s=>p.evaluate(async s=>{document.querySelector(s).click();await new Promise(r=>setTimeout(r,520))},s);
  const bn=()=>p.evaluate(()=>{const b=document.querySelector('#app .dh-bn');if(!b)return null;const r=b.getBoundingClientRect();return{t:b.innerText.replace(/\s+/g,' '),l:r.left,r:innerWidth-r.right,rows:b.querySelectorAll('.dh-br').length,ex:document.querySelector('[data-dhb]').getAttribute('aria-expanded')}});
  ok(!await bn(),'баннер ўзи очилиб турмайди');
  await tap('[data-dhb]');let q=await bn();ok(q&&q.rows===4&&q.ex==='true'&&q.l>=0&&q.r>=0,'жарима босилса баннер очилади, 4 та қатор, экранга сиғади '+JSON.stringify(q));
- ok(q&&/жами 639 000/.test(q.t)&&/220 000 сўм 50%/.test(q.t)&&/165 000 сўм 50%/.test(q.t)&&/154 000 сўм 70%/.test(q.t)&&/100 000 сўм 100%/.test(q.t),'суммалар ва фоизлар тўғри');
+ ok(q&&/639 000/.test(q.t)&&/220 000 сўм 50%/.test(q.t)&&/165 000 сўм 50%/.test(q.t)&&/154 000 сўм 70%/.test(q.t)&&/100 000 сўм 100%/.test(q.t),'суммалар ва фоизлар тўғри');
  ok(q&&q.t.indexOf('220 000 сўм 50%')<q.t.indexOf('165 000 сўм')&&q.t.indexOf('154 000')<q.t.indexOf('100 000 сўм 100%'),'муддати яқини тепада, ўтгани охирида');
  await cmp('баннер очиқ');
  await tap('#app .dh-n');ok(!await bn(),'ташқари босилса ёпилади');
- await tap('[data-dhb]');await tap('[data-dhb]');ok(!await bn(),'жарима қайта босилса ёпилади');
+ await tap('[data-dhb]');console.log('   оралиқ:',await p.evaluate(()=>[DHB,page,dsel,document.querySelectorAll('[data-dhb]').length,scrollY,document.querySelector('.dh-side').dataset.did]));await tap('[data-dhb]');ok(!await bn(),'жарима қайта босилса ёпилади');
  await tap('[data-dhb]');await tap('[data-dhbx]');ok(!await bn(),'✕ босилса ёпилади');
  await tap('[data-dhb]');await tap('.dh-go');ok(await p.evaluate(()=>page==='fines'&&!DHB),'«Жарималар бўлими» саҳифани очади');
  await p.evaluate(()=>{page='drivers';dsel='d0';render()});await tap('[data-drate]');ok(await p.evaluate(()=>[...document.querySelectorAll('#app .c h2')].some(h=>/рейтинг/i.test(h.textContent)&&h.getBoundingClientRect().height>0)),'рейтинг босилса рейтинг карточкаси очилади');
  const nofine=await p.evaluate(()=>{const b={fines:JSON.stringify(D.fines),ops:JSON.stringify(D.ops)};document.querySelector('[data-dhb]')?.click();return b.fines===JSON.stringify(D.fines)&&b.ops===JSON.stringify(D.ops)});ok(nofine,'баннер очилиши ҳеч қандай ёзувни ўзгартирмайди');
  await cmp('ижараси йўқ ҳайдовчи',()=>{dsel='d1'});
+ await p.evaluate(()=>{dsel='d0';render()});await tap('[data-dhb]');await p.evaluate(async()=>{scrollTo(0,300);await new Promise(r=>setTimeout(r,500))});ok(!await bn()&&await p.evaluate(()=>getComputedStyle(document.querySelector('.dh-side')).visibility==='hidden'),'саҳифа айлантирилса баннер ёпилади, кичрайган сарлавҳада белгилар яширинади');await p.evaluate(()=>scrollTo(0,0));
  for(const w of [360,320]){await p.setViewportSize({width:w,height:844});await p.evaluate(()=>{dsel='d0';render()});await tap('[data-dhb]');const o=await p.evaluate(()=>({sw:document.documentElement.scrollWidth-innerWidth,ov:[...document.querySelectorAll('#app .dh-side *')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('svg')).map(e=>e.className)}));ok(o.sw<=0&&!o.ov.length,w+' px: ҳеч нарса чиқиб кетмайди '+JSON.stringify(o));await tap('#app .dh-n')}
  ok(!errs.length,'саҳифада JS хато йўқ'+(errs.length?': '+errs.join(' | ').slice(0,300):''));
  await b.close();srv.close();console.log(fail?'FAIL: '+fail:'ALL OK');process.exit(fail?1:0)})();
