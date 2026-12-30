@@ -146,6 +146,10 @@ jobs:
         if: contains(github.ref_name, 'investreact')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js investors; REACTOFF=1 W=$w TH=light,dark node tests/shot.js investors; done
+      - name: 'Автомобиллар рўйхати React ва эски (8-босқич 10-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'carlistreact')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js carlist; REACTOFF=1 W=$w TH=light,dark node tests/shot.js carlist; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
