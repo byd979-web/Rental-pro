@@ -330,13 +330,13 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const bd=document.querySelector('#app .sec-t[data-sect="docs"]');if(bd){bd.click();r.dshow=document.getElementById('cvdocs').offsetParent!==null&&C('#app [data-sec]').filter(e=>e.dataset.sec!=='docs').every(e=>e.classList.contains('sec-off'));bd.click();r.dhide=SECT.v===''&&document.getElementById('cvdocs').closest('[data-sec]').classList.contains('sec-off')}
     const bg=document.querySelector('#app .sec-t[data-sect="gps"]');if(bg){bg.click();const g=document.getElementById('cvgps');r.gopen=!!g&&g.open&&g.offsetParent!==null;bg.click()}
     D.vehicles.tv248={name:'Синов 248'};D.drivers.td248={name:'Синов Ҳайдовчи'};D.rentals.tr248={vehicle:'tv248',driver:'td248',tenant:'Синов Ҳайдовчи',from:'2026-12-01',daily:100000};D.ops.to248={kind:'in',rental:'tr248',vehicle:'tv248',amount:100000,date:today,method:'Нақд'};
-    page='drivers';dsel='td248';vsel='';render();const U=C('#app .dt-t');r.dn=U.length;r.dk=U.map(b=>b.dataset.fsh.split('|')[0]).join(',');r.dallow=!C('#app .sec-bar').length&&U.every(b=>DRB[b.dataset.fsh.split('|')[0]]);
+    page='drivers';dsel='td248';vsel='';render();const U=C('#app .dt-t');r.dn=U.length;r.dk=U.map(b=>b.dataset.fsh.split('|')[0]).join(',');r.dallow=!C('#app .sec-bar').length&&U.every(b=>{const k=b.dataset.fsh.split('|')[0];return !!(DRB[k]||k==='a'&&DTYPE[k])});
     const pn=document.querySelector('#app .dt-pay .sec-n');r.pay=pn?pn.textContent:'';
     r.cal=C('#app section,#app details').filter(e=>/Календар/.test((e.querySelector(':scope>h2,:scope>summary,:scope>small')||{}).textContent||'')).every(e=>!e.dataset.sec);
     r.top=!!document.querySelector('#app .dhero')&&document.querySelector('#app .dhero').offsetParent!==null;
     delete D.vehicles.tv248;delete D.drivers.td248;delete D.rentals.tr248;delete D.ops.to248;SECT={v:'',d:''};dsel='';page='home';render();return r});
    ok(q.vn>=4&&q.vn<=8&&q.vok&&q.allow&&q.hid&&q.rent&&q.vbad&&q.dshow&&q.dhide&&q.gopen!==false,W+': машина карточкасида рангли плиткалар, бошида бўлимлар ёпиқ, ижара кўринади, плитка босилса ўша бўлим очилади, яна босилса ёпилади, ҳужжат рақами тўғри '+JSON.stringify(q));
-   ok(q.dn===5&&q.dallow&&q.pay==='1'&&q.cal&&q.top,W+': ҳайдовчи карточкасида плиткалар, бугунги 1 та тўлов қизил рақамда, Календар плиткага кирмаган '+JSON.stringify(q));}
+   ok(q.dn===6&&q.dk==='pay,docs,cars,notes,black,a'&&q.dallow&&q.pay==='1'&&q.cal&&q.top,W+': ҳайдовчи карточкасида плиткалар, бугунги 1 та тўлов қизил рақамда, Календар плиткага кирмаган '+JSON.stringify(q));}
   // v247: актда «📸 4 томондан расм» (ихтиёрий): 4 та жой, N/4, қайтаришда берилгандаги расм ёнма-ён
   {const q=await p.evaluate(()=>{D.vehicles.tv247={name:'Синов машина'};D.rentals.tr247={vehicle:'tv247',tenant:'Синов',from:'2026-01-11',daily:100000};
     D.acts.ta247={type:'out',rental:'tr247',vehicle:'tv247',date:'2026-01-11'};D.acts.tb247={type:'in',rental:'tr247',vehicle:'tv247',date:'2026-02-11'};
