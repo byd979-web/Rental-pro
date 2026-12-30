@@ -1,10 +1,10 @@
 # LOCK
-holder: Claude (Master update: v356 «Машиналар календари» React, PR #149)
-branch: design-ganttreact
-task: v356 чиқарилмоқда (эга 18:06 «Чиқар»). Илова v355, main 3e92c0e.
-updated: 2026-12-30 18:07 Тошкент (Claude, Master update)
+holder: бўш (жонли v356, кейинги v357)
+branch: main
+task: v356 жонлида (PR #149, main 565c6f8, «Машиналар календари» React, legacy.html қайта ясалди). Кейинги рақам v357.
+updated: 2026-12-30 18:35 Тошкент (Claude, Master update)
 рухсат: эга 03:12 оддий вазифалар мустақил; main/деплой, молиявий қарор, маълумот ўчириш ва ваколат алоҳида тасдиқ
-checkpoint: main 6662d43 — v355 ЖОНЛИДА (орқага: revert 6662d43).
+checkpoint: main 565c6f8 — v356 ЖОНЛИДА (орқага: revert 565c6f8).
 
 ## Олдинги қулф
 # LOCK
