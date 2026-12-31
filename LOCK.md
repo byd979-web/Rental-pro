@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: main
+task: v371 #173 36–38-иш эга 31.12 14:33 «Ха» деб жонлига тасдиқлади. PR 82/82 ва mobile success. Main merge 32b946c; exact candidate билан файллар бир хил. Pages 52940459089 ва main CI кутилмоқда; 6 файл хэш ва журнал текширув.
+updated: 2026-12-31 14:33 Тошкент
+рухсат: фақат #173 UI релизи; бот, база, молия, архив, ҳақиқий 260 санаси ўзгармайди.
+checkpoint: main 32b946c68c57c03fe9449f4a24fcc66d60cc90f1; #173 b6223f78e24849093e39f1c4da290d708ddfd685. rollback merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/card-ux-v371
 task: v371 #173 36–38-иш. Олдинги cardbar CI ўтди. empty-calendar.cjs аввалги пастки inline fold талабидан йиқилди; янги юқори ягона тугма, очиш/ёпиш, ой ва тарих сақланиши ва classic fold синови маҳаллий ўтди. Илова файллари ўзгармади; CI лимити 30 дақиқа. Янги full/mobile CI.
 updated: 2026-12-31 14:03 Тошкент
