@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 73674c90263b6102bda8e3eac23318c54192dfd8 tree 62ae1f111fb2cfa42fb640dcc58a27e428d8c559, RPR78 71 mount, 22 full UI/19 hybrid/5 legacy of 46 (24 incomplete), 12 overnight routes completed. Daylist full typed UI 9 red->76 green incl 320 dark and 1280 legacy, apartment payment form only, no save; utility full read-only typed UI 12 red->40 green incl 4 widths/light/dark. Original calculations, source payment guards and handlers unchanged. Build/39 Vitest/preflight/inventory green. Previous exact dc405457 RPR76 full CI 53050088350 success (95 successful steps), mobile success and local full design 390/1280 PASS. Latest CI pending; 17 blobs/tree exact. Plan/inventory/script updated. Next Gantt/cash headers, read-only remaining routes; #172 paused. Owner asleep no routine chat before 08:00. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89; NEVER merge #190. Correct realty-crm access blocked. Main v374, no prod/data/finance/permissions/group/archive/Storage changes.
+updated: 2027-01-01 04:01 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 73674c90263b6102bda8e3eac23318c54192dfd8; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact dc405457b55328b62f20e690a924aa4702de0866 tree 48b713128383cc9dae038fbe45a017ed21d0ba9b RPR76 70 mount. 10 routes completed: Search, Add, carlist, hs_obj, hs_rem, hs_exp, gpswatch, backup, profile, btns; 20 full UI/20 hybrid/6 legacy of 46; 26 remain. New 140 backup/profile and 76 btns local browser assertions green, role/input/navigations, mocked old handlers only; no real export/restore or profile/permission mutation. 39 Vitest/build/preflight/inventory green. Previous RPR74 5e41a7e5 full CI 53047630808 **93/93 SUCCESS**, mobile success; RPR72 90/90. Latest local design and CI pending. 19 remote hashes match. Plan/inventory/script/docs updated. Owner asleep no routine messages until morning. Next Gantt/header/daylist/cashlist, safe typed UI remaining; #172 paused. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89; NEVER merge. Real project access blocked; main v374 unchanged, no prod, archive/group/Storage/DB/finance/permissions changes.
 updated: 2027-01-01 03:41 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
