@@ -65,4 +65,33 @@ const sent = []; const tg = async (m, b) => { sent.push({ m, ...b }); return { o
   D.documents.wrong.kind='Ишончнома';const second=mk(D);await applyPermit(second.admin,tg,{uid:'u',vehicle:'v1',car:'Test',kind:'Ишончнома',till:'2027-01-26',doc:'wrong',text:'',chat:1});
   ok(!second.rows.find(x=>x.id==='p1').data.doc,'unread identity does not fill existing missing document');
 }
+// Ambiguity must not prefer the driver attached to the upload topic.
+const BOTH=ISH('SINOVOV BIRINCHI ALIYEVICH','26.01.2027')+' TESTOV IKKINCHI';
+for(const vehicle of ['v1','v2','v3']) {
+ const a=permitPlan(base(),vehicle,'Ишончнома','2027-01-26',BOTH,T);
+ ok(a.act==='unclear' && a.names?.length===2 && !a.moved,'two active named drivers: no topic preference '+vehicle);
+}
+{const D=base(); D.rentals.r4={vehicle:'v2',driver:'d1',from:'2026-12-10',daily:300000};
+ const a=permitPlan(D,'v1','Ишончнома','2027-01-26',ISH('SINOVOV BIRINCHI ALIYEVICH','26.01.2027'),T);
+ ok(a.act==='unclear' && a.reason==='vehicles' && !a.moved,'one named driver active on two different vehicles: no guess');
+ const scan=permitPlan(D,'v1','Ишончнома','2027-01-26','',T);
+ ok(scan.act==='unclear' && scan.reason==='vehicles','unread name with driver on two vehicles must not guess');
+}
+{const D=base(); D.rentals.r4={vehicle:'v1',driver:'d2',from:'2026-12-10',daily:300000};
+ const a=permitPlan(D,'v1','Жавобгарлик','2027-01-26','',T);
+ ok(a.act==='unclear' && a.reason==='occupancy','unread name and two current drivers: no fallback');
+}
+{const D=base(); D.rentals.r4={vehicle:'v1',driver:'d1',from:'2026-12-10',daily:300000};
+ ok(permitPlan(D,'v1','Ишончнома','2027-01-26','',T).driver==='d1','same driver and vehicle duplicate does not make a different target');
+}
+{const D=base();D.documents={doc9:{link:'v:v1',kind:'Ишончнома',name:'sample.pdf'}};
+ const {admin,rows}=mk(D);const before=JSON.stringify(rows);sent.length=0;
+ const r=await applyPermit(admin,tg,{uid:'u',vehicle:'v1',car:'Sample',kind:'Ишончнома',till:'2027-01-26',text:BOTH,chat:1,doc:'doc9'});
+ ok(r==='unclear' && before===JSON.stringify(rows) && sent.length===1 && /аниқлай олмадим/.test(sent[0].text),'ambiguous upload neither moves file nor writes permit; warning only');
+}
+{const D=base();D.rentals.r4={vehicle:'v2',driver:'d1',from:'2026-12-10',daily:300000};D.documents={doc9:{link:'v:v1',kind:'Ишончнома',name:'sample.pdf'}};
+ const {admin,rows}=mk(D);const before=JSON.stringify(rows);sent.length=0;
+ const r=await applyPermit(admin,tg,{uid:'u',vehicle:'v1',car:'Sample',kind:'Ишончнома',till:'2027-01-26',text:ISH('SINOVOV BIRINCHI ALIYEVICH','26.01.2027'),chat:1,doc:'doc9'});
+ ok(r==='unclear' && before===JSON.stringify(rows) && sent.length===1 && /машина/.test(sent[0].text),'ambiguous vehicle: never writes or moves');
+}
 console.log(fails ? `\n${fails} та хато` : '\nИшончнома/жавобгарлик санаси: ҳаммаси ўтди'); process.exit(fails ? 1 : 0);

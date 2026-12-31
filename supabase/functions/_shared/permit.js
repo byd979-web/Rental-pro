@@ -32,14 +32,18 @@ export function permitPlan(D, vehicle, kind, till, text, T = today()) {
   if (!isD(till)) return { act: "nodate", pk, vehicle };
   const R = live(D.rentals).filter((r) => on(r, T) && D.drivers?.[r.driver] && !D.drivers[r.driver].void).sort((a, b) => String(b.from).localeCompare(String(a.from)));
   const mine = R.filter((r) => r.vehicle === vehicle), nm = (d) => !!text && named(text, D.drivers[d].name);
-  // Ҳужжатда номи ёзилган ҳайдовчи: аввал шу машинадагилар, бўлмаса бошқа машинадаги ижарачилар
-  let cur = mine.find((r) => nm(r.driver)), moved = false;
-  if (!cur) {
-    const others = [...new Set(R.filter((r) => r.vehicle !== vehicle && nm(r.driver)).map((r) => r.driver))];
-    if (others.length > 1) return { act: "unclear", pk, vehicle, names: others };
-    if (others.length === 1) { cur = R.find((r) => r.driver === others[0]); moved = true; }
-    else cur = mine[0];
-  }
+  // Ҳужжатдаги барча фаол исмлар аввал текширилади: мавзу машинасига устунлик берилмайди.
+  const matched = R.filter((r) => nm(r.driver));
+  const names = [...new Set(matched.map((r) => r.driver))];
+  if (names.length > 1) return { act: "unclear", pk, vehicle, names, reason: "names" };
+  const current = [...new Set(mine.map((r) => r.driver))];
+  if (!names.length && current.length > 1) return { act: "unclear", pk, vehicle, names: current, reason: "occupancy" };
+  // Исм ўқилмаган оддий сканда эганинг аввалги қоидаси сақланади: битта жорий ҳайдовчи.
+  const driver = names[0] || current[0];
+  const candidates = R.filter((r) => r.driver === driver);
+  const cars = [...new Set(candidates.map((r) => r.vehicle))];
+  if (cars.length > 1) return { act: "unclear", pk, vehicle, names: [driver], reason: "vehicles" };
+  const cur = candidates[0], moved = !!cur && cur.vehicle !== vehicle;
   if (!cur) return { act: "free", pk, vehicle };
   const v = cur.vehicle, d = cur.driver;
   const rows = live(D.permits).filter((p) => p.kind === pk && p.vehicle === v && p.driver === d).sort((a, b) => String(b.until || "").localeCompare(String(a.until || "")));
@@ -74,7 +78,12 @@ export async function applyPermit(admin, tg, o) {
   }
   if (p.act === "nodate") await say(`⚠️ <b>${esc(o.car)}</b> · ${esc(o.kind)}: файл сақланди, лекин тугаш санасини ўқий олмадим. Санани иловада қўлда киритинг.`);
   else if (p.act === "free") await say(`ℹ️ <b>${esc(o.car)}</b> · ${esc(o.kind)}: машина ҳозир ижарада эмас. Сана (${dmy(o.till)}) файл ёнида сақланди, карточкага ёзилмади.`);
-  else if (p.act === "unclear") await say(`⚠️ <b>${esc(o.car)}</b> · ${esc(o.kind)}: ичида бир нечта ҳайдовчининг исми бор (${p.names.map(dn).join(", ")}). Кимники эканини аниқлай олмадим, карточкага ёзилмади.`);
+  else if (p.act === "unclear") {
+    const why = p.reason === "vehicles" ? "Ҳайдовчи бир нечта фаол машинага боғланган"
+      : p.reason === "occupancy" ? "Машинага бир нечта фаол ҳайдовчи боғланган"
+      : "Ичида бир нечта фаол ҳайдовчининг исми бор";
+    await say(`⚠️ <b>${esc(o.car)}</b> · ${esc(o.kind)}: ${why} (${p.names.map(dn).join(", ")}). Кимники эканини аниқлай олмадим, файл кўчирилмади ва карточкага ёзилмади.`);
+  }
   else if (p.act === "expired") await say(`${pre}⚠️ ${head}: сиз эски ${kl} ташладингиз. Муддати ${dmy(o.till)} да тугаган. Карточкага ёзилмади.`);
   else if (p.act === "older") await say(`${pre}⚠️ ${head}: сиз эски ${kl} ташладингиз. Бу ҳужжат ${dmy(o.till)} гача, карточкада янгиси турибди: ${dmy(p.old)} гача. Карточка ўзгармади.`);
   else if (p.act === "same") {
