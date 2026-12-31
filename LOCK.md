@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/card-ux-v371
+task: v371 #173 36–38-иш, 3c5dc5d full CI cardbar.cjs 320 регрессия. Қисқа саҳифа scroll оралиғи ва desktop sticky чегараси тузатилди. Ўзгармаган cardbar синови 66/66, 4 car viewport ҳам ўтди. Янги exact full/mobile CI кутилмоқда. Жонли тасдиқ йўқ.
+updated: 2026-12-31 13:44 Тошкент
+рухсат: фақат ажратилган синов; main/деплой, бот, база, молия алоҳида тасдиқ.
+checkpoint: main ac0aa08027162de7affd36e95bd05f57fd6aa03f; #173 head 7ccd0e78530bc5d8ee28e368cda5d99facde80be.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/card-ux-v371
 task: #173 v371 36–38-иш: йирик харажат, ягона календарь, GPS манзил; машина карточкасида мой ярим ойи ва тарих; эски ишончнома санаси жорийга аралашмайди; кун/тун ёпиш тугмаси контрасти. 4 viewport ва TS build ўтди, янги exact CI кутилмоқда. Реал 260 ва геокодер синалмаган.
 updated: 2026-12-31 13:21 Тошкент
 рухсат: фақат ажратилган синов; main/деплой, бот, база, молия алоҳида тасдиқ.
