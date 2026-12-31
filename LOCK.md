@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/new-driver-notice-48c
+task: #193 + UI combined #190 exact abd3aa5ca1590bb951a57bccf3c19ffa1f49833d CI 53030523686 **89/89 SUCCESS**. #194 new-driver private atomic INSERT+durable text outbox flag OFF, exact e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, 17 PGlite SQL +5 hook (4 red->green), 108 docbot, 130 tgid, 8 delivery; 11 remote hashes match. Verified private exact actor, explicit staff, owner, duplicate ID+identity under advisory lock, no overwrite; only name and "file separately verified"; group/archive/Storage/financial unchanged. Native parallel test pending. Standalone CI 53033187415; latest combined #190 VALIDATION ONLY d36b940236abab4f5ccec11ada4764dee5c1b56b CI 53033231727 running; NEVER merge. Next unread doc type prompt only for genuinely unread, no archival changes; 50B actual Sheets access/headers unresolved; final release separate approval. User 01:21 asked status 54/87; later check now 89/89 previous new guard. No live.
+updated: 2027-01-01 01:27 Тошкент
+рухсат: оддий код/синов. Жонли main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида; Excel #52 кейинга; #172 алоҳида.
+checkpoint: #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; #193 49fe83b96dc61cfa677705e3447cdcf8b44b0e8f; #190 validation d36b940236abab4f5ccec11ada4764dee5c1b56b; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/payout-audit-layout-47b3
 task: Independent UI #188 exact 91388b3... 87/87 full CI 53027459760 SUCCESS, mobile success. Combined #190 validation exact 19c208b... 89/89 CI 53027657956 SUCCESS (includes #192 Sheets 50A+daily/diagnostics/bot earlier). #193 guard red-green locally: old actual observer with modern audit fixture fails record "new" has no field "action"; exact new #193 49fe83b... passes all previous payout/choice/notice/modern checks, no finance changes. #193 standalone CI failed old Gantt fixture. New #190 VALIDATION ONLY exact abd3aa5ca1590bb951a57bccf3c19ffa1f49833d combined #193 + six UI blobs; CI 53030523686 running; NEVER merge. Actual live schema/RPC, actual Sheets and 50B inbound unverified; no live. Group/archive/Storage unchanged. User 01:06 told combined 89/89 pass and final protection re-test. Next explicit new driver verified insert/notice, unread document route safe only if not changing archive/storage, and final scope/authorization.
 updated: 2027-01-01 01:07 Тошкент
