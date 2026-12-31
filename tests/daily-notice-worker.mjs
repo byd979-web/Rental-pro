@@ -6,7 +6,7 @@ const {makeNotices}=await import(pathToFileURL(path.join(tmp,'n.js')).href);
 let n=0;const ok=(x,m)=>{assert.ok(x,m);console.log('ok '+m);n++};
 let queue=[],calls=[],sent=[],permission=true;
 const admin={from(){const b={select(){return b},eq(){return b},async maybeSingle(){return {data:{value:'draft'}}}};return b;},
- async rpc(k,p){calls.push(k);if(k==='rp_notice_claim')return {data:queue.shift()};if(k==='rp_daily_observer')return {data:permission};if(k==='rp_notice_observer')return {data:true};if(k==='rp_notice_finish')return {data:true};throw Error(k)}};
+ async rpc(k,p){calls.push(k);if(k==='rp_notice_claim')return {data:queue.shift()};if(k==='rp_daily_observer'||k==='rp_diag_observer'||k==='rp_driver_notice_observer')return {data:permission};if(k==='rp_notice_observer')return {data:true};if(k==='rp_notice_finish')return {data:true};throw Error(k)}};
 const tg=async(k,p)=>{sent.push([k,p]);return {ok:true,result:{message_id:123}}};
 const w=makeNotices({admin,tg});
 const doc={id:'1',user:'owner',recipient:'1000',claim:'c',message:'📊 Кунлик ҳисобот',event:'daily'};
@@ -15,4 +15,8 @@ ok(r.sent===2&&sent.length===2&&calls.filter(x=>x==='rp_daily_observer').length=
 ok(sent.every(([k,p])=>k==='sendMessage'&&!p.document&&!p.parse_mode&&p.disable_web_page_preview),'private plain text only');
 permission=false;queue=[doc];r=await w.run(1);ok(r.failed===1&&sent.length===2,'revoked after claim no daily send');
 queue=[{...doc,event:'approved'}];r=await w.run(1);ok(r.sent===1&&calls.includes('rp_notice_observer'),'legacy notice path unchanged');
+permission=true;queue=[{...doc,event:'diagnostic'}];r=await w.run(1);ok(r.sent===1&&calls.includes('rp_diag_observer'),'diagnostic own flag and recipient recheck');
+permission=false;queue=[{...doc,event:'diagnostic'}];r=await w.run(1);ok(r.failed===1&&sent.length===4,'diagnostic disabled after claim no send');
+permission=true;queue=[{...doc,event:'driver_new'}];r=await w.run(1);ok(r.sent===1&&calls.includes('rp_driver_notice_observer'),'new driver own flag and recipient recheck');
+permission=false;queue=[{...doc,event:'driver_new'}];r=await w.run(1);ok(r.failed===1&&sent.length===5,'new driver disabled after claim no send');
 console.log(n+' daily delivery worker assertions passed');

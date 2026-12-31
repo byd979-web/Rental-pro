@@ -33,3 +33,18 @@ set role service_role;
 select t(rp_payout_reject('47110000-0000-0000-0000-000000000006','2001')->>'code'='rejected','actual service-role RPC rejection');
 reset role;
 select t((select count(*) from rp_receipt_notices where receipt_id='47110000-0000-0000-0000-000000000006' and event='rejected')=2,'service role same staff notice');
+
+-- Actual shape of 27.12 audit: normal audit row must not be broken or misclassified when observer flag is ON.
+create temp table modern_audit_notice_count as select count(*) as n from rp_receipt_notices;
+create temp table modern_audit_fixture (
+ id bigint generated always as identity primary key, at timestamptz not null default now(),
+ ws uuid not null, coll text not null, doc text not null, act text not null, by_tg text, by_name text,
+ src text not null, title text, veh text, drv text, changes jsonb not null default '{}'::jsonb
+);
+create trigger modern_audit_observer after insert on modern_audit_fixture for each row execute function public.rp_payout_audit_notice_trigger();
+insert into modern_audit_fixture(ws,coll,doc,act,by_tg,src,changes) values
+ ('11111111-1111-1111-1111-111111111111','payouts','synthetic-ordinary','edit','2000','bot','{"amount":[100,200]}');
+select t((select count(*) from modern_audit_fixture)=1,'modern audit row not interrupted by legacy observer');
+select t((select count(*) from rp_receipt_notices)=(select n from modern_audit_notice_count),'ordinary modern audit does not emit receipt notices');
+drop table modern_audit_fixture;
+drop table modern_audit_notice_count;

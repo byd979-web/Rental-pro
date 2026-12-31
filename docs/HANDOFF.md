@@ -342,3 +342,12 @@ A7 аввал #77 да бажарилган. Қўшимча синхронлаш
 
 ### 01.01 00:12 Тошкент · ChatGPT — 49A/B кунлик ҳисобот draft
 Existing rp-bot cashHold/ownOut/rtotal/rentPayment and UI paystatus/rentDays parity, read-only metrics, durable daily text outbox to D/B, no raw files. New daily-summary cron route OFF, no actual schedule/sends, no archives/group/retention changes. 16+14 calculations, 17 PGlite outbox, 10+4 worker mocks, standalone TypeScript. Need remaining payout reversal observer, diagnostics, 2 Sheets and full CI; #187 blocked by existing Jan 1 UI failure, #188 separate fix draft. Existing archive Excel and actual financial formulas untouched. 
+
+### 01.01 00:31 — 49C диагностика синови
+#189 49A/B draft; #188 independent UI / #190 validation only, calendar/mobile passes on first fixture fix, new monthly detail boundary checks pending. 49C diagnostic only reads evidence (backup status metadata, sheet signature/check log, scoped inbox/receipt errors, GPS freshness, bot API identity/website HTTP, owner DB count). Unknown quota, Mini App, OCR explicit; one state transition alert D/B via private text outbox, daily summary recent state. New flags OFF; no real cron, send, storage, group, archive or financial data changes. 29 classifier, 20 SQL, 8 probes, 2 new delivery, 2 new report checks. Next 50 two Sheets and remaining exact CI. 
+
+### 01.01 00:43 — 50A two Sheets
+Existing one-way export Code.gs top-level ok only, exact current two live sheets not accessible in connected Drive. 40 sheet tests (10 previous failures → green), 32 diagnostics classifier, 8 worker. Target-bound proof, strict acknowledgment, stable snapshot and fail-closed config errors. No Sheets/DB permissions/finance/Storage/group/archive changes or deployment. 50B actual inbound depends on authorized sheet headers and stable row IDs, separate authenticated receiver + version/conflict protocol, dry-run review. Never import aggregate monetary cells directly. #188 new design fixture correction only; combined CI still open.
+
+### 01.01 01:25 — 48C
+#188 87/87 and mobile pass; #190 combined before #193 89/89; #193 actual legacy guard red/green local, live schema unresolved. 48C separate OFF atomic driver insert and driver_new outbox, private actor explicit, no overwrite, no raw data, no group/archive/Storage modifications; 17 SQL +5 actual hook red-green +130 bot +8 delivery tests. Native concurrency pending. Unknown-file type and 50B remaining.

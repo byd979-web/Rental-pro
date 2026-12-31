@@ -94,6 +94,28 @@ node tests/dailyreport.mjs
 node tests/daily-notice-worker.mjs
 N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
 A=$("${P[@]}" -At -c "$SUM")
+# 49C diagnostics: state transitions, private outbox and read-only worker.
+"${P[@]}" -f supabase/sql/2027-01-01-diagnostics-notices.sql
+"${P[@]}" -f supabase/sql/2027-01-01-diagnostics-notices.sql 2>/dev/null
+"${P[@]}" -f tests/diagnostics-notices.sql
+node tests/diagnostics.mjs
+node tests/diagnostic-worker.mjs
+N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
+A=$("${P[@]}" -At -c "$SUM")
+# 48C: atomic new driver / observers; no financial operations.
+"${P[@]}" -f supabase/sql/2027-01-01-driver-new-notice.sql
+"${P[@]}" -f supabase/sql/2027-01-01-driver-new-notice.sql 2>/dev/null
+"${P[@]}" -f tests/driver-new-notices.sql
+"${P[@]}" -c "update rp_config set value='draft' where key='bot_driver_notice_draft'"
+for j in 1 2; do "${P[@]}" -At -c "set role service_role; select rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_race_$j','2000',130,'{\"name\":\"Race Test\",\"passport\":\"RACE00001\",\"src\":\"bot\",\"botBy\":\"2000\"}')->>'code'" & done > "$DIR/driver-race"
+wait
+[ "$(grep -c '^created$' "$DIR/driver-race")" = 1 ] && [ "$(grep -c '^exists$' "$DIR/driver-race")" = 1 ] || { echo 'FAIL driver insert race'; cat "$DIR/driver-race"; exit 1; }
+N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2027-01-01-driver-new-notice.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL driver notice rollback touched history'; exit 1; }
+"${P[@]}" -f supabase/sql/2027-01-01-diagnostics-notices.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL diagnostics rollback touched history'; exit 1; }
 "${P[@]}" -f supabase/sql/2027-01-01-daily-notices.rollback.sql
 [ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL daily rollback touched history'; exit 1; }
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.rollback.sql
