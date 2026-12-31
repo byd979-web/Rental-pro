@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/fine-forms-v374
+task: #176 v374 42-иш. Full 52959210459 failed only drvside-react strict markup parity; 4 exact HTML discrepancies fixed, unchanged drvside-react ALL OK and 4 direct custom forms retest success, TS build/preflight success. Mobile previous success. New exact full/mobile CI. Жонли тасдиғи йўқ.
+updated: 2026-12-31 17:03 Тошкент
+рухсат: ажратилган UI; main/деплой, бот, база, молия алоҳида.
+checkpoint: #176 d0cd673c49ec6d578c25bfad663bd842af795b6f; main 4b494d6b65543e75dcb4cd4076aeca3c84cddd0a (v373 docs-only). Claude #172 тўхтатилган.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/fine-forms-v374
 task: #176 v374, 42-иш. 4 direct UI, 10 draft, 17 unit, fine-payer, TS build ва preflight маҳаллий success; full/mobile GitHub CI кутилмоқда. fineNow/fineWrite/finePaySave байтгача бир хил; vdate metadata only owner/history. Жонли тасдиғи йўқ.
 updated: 2026-12-31 16:49 Тошкент
 рухсат: ажратилган UI; main/деплой, бот, база, молия алоҳида.
