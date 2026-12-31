@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: main
+task: v371 ЖОНЛИДА (#173, 36–38-иш). Эга 14:33 тасдиқлади, PR 82/82 ва mobile success. Pages 52940459089 success, index/legacy/react/sw/cardbar/legacy-cardbar 6 HTTP 200 ва хэшлари exact candidate билан бир хил. Эгага хабар берилди. Final main CI 52940460373; docs ва қулфни якунлаш қолди.
+updated: 2026-12-31 14:34 Тошкент
+рухсат: фақат #173 UI; бот, база, молия, архив, ҳақиқий 260 ўзгармаган.
+checkpoint: main 32b946c68c57c03fe9449f4a24fcc66d60cc90f1; rollback merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: main
 task: v371 #173 36–38-иш эга 31.12 14:33 «Ха» деб жонлига тасдиқлади. PR 82/82 ва mobile success. Main merge 32b946c; exact candidate билан файллар бир хил. Pages 52940459089 ва main CI кутилмоқда; 6 файл хэш ва журнал текширув.
 updated: 2026-12-31 14:33 Тошкент
 рухсат: фақат #173 UI релизи; бот, база, молия, архив, ҳақиқий 260 санаси ўзгармайди.
