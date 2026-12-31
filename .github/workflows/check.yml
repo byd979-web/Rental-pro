@@ -99,6 +99,7 @@ jobs:
       - run: node tests/smooth.cjs
       - run: node tests/car-card.cjs
       - run: node tests/car-card-v368.cjs
+      - run: node tests/driver-expenses.cjs
       - run: node tests/more-menu.cjs
       - run: node tests/cost-usd.cjs
       - run: node tests/audit-fixes.cjs

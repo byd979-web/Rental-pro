@@ -114,8 +114,12 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await p.click(`#app .drv-row[data-drow="${did}"] small`);await p.waitForTimeout(200);
   const dc=await p.evaluate(()=>{const big=document.querySelector('.dhero-l .dphoto').getBoundingClientRect().width;const pics=document.querySelector('.dhero');
    const L=pics&&pics.querySelector('.dhero-l').getBoundingClientRect(),Rr=pics&&pics.querySelector('.dhero-r').getBoundingClientRect();
-   const H=[...document.querySelectorAll('#app h2')],S=[...document.querySelectorAll('#app details:not(.dayadd)>summary')];
-   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&(L.right<=Rr.left+1||L.bottom<=Rr.top+1||Rr.bottom<=L.top+1)),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),ch:document.querySelectorAll('.dch-row .dch-v').length,
+   // 35-иш: эга 31.12 10:54 харажатларни расмсиз, битта ихчам қаторга жойлашни сўради.
+   // Аввалги сарлавҳа/summary расмларининг барчаси сақланади; истисно фақат янги харажат accordion ва унинг ёзувлари.
+   const H=[...document.querySelectorAll('#app h2')],allS=[...document.querySelectorAll('#app details:not(.dayadd)>summary')];
+   const expenseBox=[...document.querySelectorAll('#app .drve-wrap')],compactS=allS.filter(x=>x.matches('.drve-wrap>summary.drve-head,.drve-wrap .drve-row>summary')),S=allS.filter(x=>!compactS.includes(x));
+   const compactOK=expenseBox.length===1&&compactS.length>=1&&expenseBox.every(x=>{const h=x.querySelector(':scope>summary.drve-head'),n=x.querySelectorAll('.drve-row').length;return !x.open&&!!h&&h.querySelector('.drve-label')?.textContent==='Минган давридаги харажатлар'&&h.querySelector('.drve-headcount')?.textContent===n+' та'&&!!h.querySelector('.drve-total')&&!!h.querySelector('.drve-arrow')&&!h.querySelector('.drv-mini')&&x.getClientRects().length===0&&[...x.querySelectorAll('.drve-row>summary')].every(r=>!!r.querySelector('.drve-rowic')&&!!r.querySelector('.drve-amt'))});
+   return{big,drv:!!(pics&&pics.querySelector('.dhero-l .dphoto')),car:!!(pics&&pics.querySelector('.dhero-r .dpic-v')),left:!!(L&&Rr&&(L.right<=Rr.left+1||L.bottom<=Rr.top+1||Rr.bottom<=L.top+1)),cur:/ҳозир минмоқда/.test(pics?pics.textContent:''),pl:!!(pics&&pics.querySelector('.dhero-r .plate')),h:H.length,hm:H.every(h=>h.querySelector('.drv-mini')),s:S.length,sm:S.every(x=>x.querySelector('.drv-mini')),compactOK,ch:document.querySelectorAll('.dch-row .dch-v').length,
     btns:[...document.querySelectorAll('#app button')].length}});
   ok(dc.big>=140&&dc.drv&&dc.car&&dc.cur&&dc.left&&dc.pl,W+': ҳайдовчи карточкаси: чапда катта расм ('+Math.round(dc.big)+'px), ўнгда минаётган машина ва рамкадаги рақам');
   // v244: тепадаги блокда исм, телефон ва муддатли ҳужжатлар; расм тугмалари «Ҳужжатлар»да; машина расми каттароқ; қарз неча кунлик
@@ -467,7 +471,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    const re=new RegExp('(?<![0-9A-Za-z])('+P.map(c=>c.split('').join('\\s*')).join('|')+')(?![0-9A-Za-z])','i');const w=document.createTreeWalker(document.querySelector('#app'),NodeFilter.SHOW_TEXT);let bare=0;while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!e||e.closest('.plate,option,select,textarea,script,style'))continue;if(re.test(n.nodeValue))bare++}
    return{plates:document.querySelectorAll('#app .plate').length,bare,inp:[...document.querySelectorAll('#app input,#app textarea')].every(x=>!x.querySelector('.plate'))}});
   ok(pf.plates>0&&pf.bare===0&&pf.inp,W+': «Авто» бўлимида ҳамма давлат рақамлари рамкада ('+pf.plates+' та), рамкасиз рақам қолмади');
-  ok(dc.h>0&&dc.hm&&dc.sm,W+': ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа)');
+  ok(dc.h>0&&dc.hm&&dc.sm,W+': аввалги ҳар бир бўлимда ҳайдовчининг кичик расми ('+dc.h+' сарлавҳа)');
+  ok(dc.compactOK,W+': фақат «Тўлиқ маълумот»даги ихчам харажат қатори расмсиз, сони ва суммаси бор, дастлаб ёпиқ');
   ok(dc.ch>0,W+': «Қайси машинани минган» қаторларида машина расми ('+dc.ch+' та)');
   await go('menu');const th=await p.evaluate(()=>{const b=document.querySelector('[data-thm]');if(!b)return null;const a=RPTheme.eff();b.click();const c=RPTheme.eff();document.querySelector('[data-thm]').click();return {a,c,d:RPTheme.eff()}});
   ok(th&&th.a!==th.c&&th.d===th.a,W+': «Яна» ичидаги кун/тун тугмаси ишлайди');
@@ -663,7 +668,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===65&&r.n===62&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===66&&r.n===62&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
