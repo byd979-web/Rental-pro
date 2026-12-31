@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/bot-choices-45
+task: #180 45A/B exact full CI 52996807766 89/89 success, 125/125 synthetic Telegram, 25 SQL PGlite ва native PostgreSQL concurrency success. Синов нусхаси, жонли тасдиғи йўқ. Ҳақиқий Telegram/OCR/банк, жонли миграция текширилмаган; жонли калитлар ўчиқ қолсин. Fine/utility янги йўл паритети алоҳида; эски йўл сақланган. 46 preview кейинги.
+updated: 2026-12-31 21:35 Тошкент
+рухсат: main/бот/база/реал молия/ҳуқуқ алоҳида. Excel 52 кейинга, #172 алоҳида.
+checkpoint: #180 87768cf70aeb55356d5b3d0e801e0ca026bbea26; base #179 9b8943af182997b3e117df85660108575e30b47c; main 47886470b7c3c63fa93912a54a16be02f3599f11 v374.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/bot-choices-45
 task: #180 45A/B синов нусхаси: 125/125 Telegram mock, strict TS, 25 SQL assertion PGlite, service_role duplicate ва rollback ўтди; native concurrency ва exact full CI кутилмоқда. Муҳаммадали/Manzul тенг ҳуқуқ. Калитлар жонлида ёқилмасин.
 updated: 2026-12-31 21:10 Тошкент
 рухсат: синов нусхаси; main/бот/база/молия/ҳуқуқ алоҳида. Excel 52 кейинга; #172 алоҳида.
