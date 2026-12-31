@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/daily-report-49
+task: #189 49A/B daily report draft: 16 cash +14 fleet parity +17 PGlite +10 report worker +4 delivery mock; 130 tgid +88 inbox green; standalone TS, 16 exact remote hashes. CI 53023397532 running. Private daily-summary job OFF/no real scheduling/sending, correct owner previous Tashkent date, D/B exact observer role, no duplicate, cash+verified count, daily car status, pending/errors, Sheets/diagnostics unknown until verified; no finance/storage/archives changes. #187 CI preexisting Jan1 report key failure; #188 independent UI fix extracted 38+38, full and mobile CI failed Gantt/mobile tests, root cause unverified; no merge. User 23:38 archive/group/Storage unchanged. Next diagnostics #49C, 2 Sheets #50, remaining reversal, final CI/release separately.
+updated: 2027-01-01 00:13 Тошкент
+рухсат: фақат синов/оддий код; main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида. Excel #52 кейинга, #172 UI separate.
+checkpoint: #189 e81f77122680417069c7dc7e82cf5c10f1c5d8c4; base #187 7a9bc8e116ceebd335dae1fb8948096a6db9a6e7; #188 UI 14a48e43f734ee47f0badccbe192d60b54fadb15; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/payout-audit-notice-47b2
 task: #187 full CI 53020151509 failed preexisting 1 January report preset selection (tests/design.js), not changed bot code. Separate UI #188 exact 14a48e43f734ee47f0badccbe192d60b54fadb15 from main: fixed exact equal-range active preset; 38+38 extracted green; full/mobile CI 53022533034/53022533243 pending, not merged. #49A local dailycash + dailyfleet 16+14 synthetic assertions passed against existing cashHold/rtotal and actual UI paystatus; integrate private report/durable delivery next. #186/185 full CI pass. User's 23:38 archive/group/Storage/retention pause remains. No live changes. 
 updated: 2027-01-01 00:07 Тошкент
