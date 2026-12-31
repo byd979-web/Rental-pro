@@ -25,7 +25,7 @@
     im.complete && im.naturalWidth ? run() : im.addEventListener("load", run, { once: true });
   }
   const SLIM = 60;
-  let mH = null, mB = 0, mN = [], mT = 0;
+  let mH = null, mB = 0, mN = [], mT = 0, mY = 0;
   const pin = () => parseFloat(getComputedStyle(root).getPropertyValue("--cb-pin")) || 6;
   const hero = () => page === "vehicles" && vsel || page === "drivers" && dsel ? [...document.querySelectorAll("#app .cv-hero,#app .dhero")].find((h) => !h.closest(".ds-pane") && h.offsetWidth) : null;
   const rentOf = (car) => {
@@ -62,6 +62,8 @@
     if (!h || !h.isConnected) return;
     mN.forEach((x) => x.e.style.removeProperty("transform"));
     mN = [];
+    h.style.removeProperty("transform");
+    mY = 0;
     h.classList.remove("mv", "nw", "slim");
     h.style.clipPath = "";
     h.style.position = "relative";
@@ -103,10 +105,19 @@
     mN.p = -1;
   }
   function put() {
+    var _a2;
     const h = mH;
     if (!h) return;
     if (!h.isConnected) return bar();
-    const R = h.offsetHeight - SLIM, s = Math.max(0, Math.min(R, scrollY + pin() - mB)), p = R > 0 ? s / R : 0;
+    const R = h.offsetHeight - SLIM, travel = Math.max(0, scrollY + pin() - mB);
+    const room = Math.max(0, (((_a2 = document.scrollingElement) == null ? void 0 : _a2.scrollHeight) || root.scrollHeight) - innerHeight + pin() - mB);
+    const range = Math.min(R, room), p = R > 0 && range > 0 ? Math.min(1, travel / range) : 0, s = Math.max(0, R * p);
+    const dy = p > 0 ? Math.max(0, pin() - (h.getBoundingClientRect().top - mY)) : 0;
+    if (Math.abs(dy - mY) > 0.1) {
+      mY = dy;
+      if (dy) h.style.setProperty("transform", "translateY(" + dy.toFixed(2) + "px)", "important");
+      else h.style.removeProperty("transform");
+    }
     if (mN.p === p) return;
     mN.p = p;
     h.style.setProperty("--p", p.toFixed(3));

@@ -19,7 +19,7 @@
   }
 
   /* ---------- кичрайиш ---------- */
-  const SLIM = 60; let mH = null, mB = 0, mN = [], mT = 0;
+  const SLIM = 60; let mH = null, mB = 0, mN = [], mT = 0, mY = 0;
   const pin = () => parseFloat(getComputedStyle(root).getPropertyValue('--cb-pin')) || 6;
   const hero = () => page === 'vehicles' && vsel || page === 'drivers' && dsel ? [...document.querySelectorAll('#app .cv-hero,#app .dhero')].find(h => !h.closest('.ds-pane') && h.offsetWidth) : null;
   // «Пул олиш» қайси ижарага: ҳозирги ижара, ҳайдовчида бўлмаса қарзи бор охиргиси
@@ -40,7 +40,7 @@
   // Ҳар бир бўлакнинг очиқ ва йиғилган жойини ўлчайди
   function measure() {
     const h = mH; if (!h || !h.isConnected) return;
-    mN.forEach(x => x.e.style.removeProperty('transform')); mN = []; h.classList.remove('mv', 'nw', 'slim'); h.style.clipPath = ''; h.style.position = 'relative'; h.style.top = 'auto'; mB = h.getBoundingClientRect().top + scrollY;
+    mN.forEach(x => x.e.style.removeProperty('transform')); mN = []; h.style.removeProperty('transform'); mY = 0; h.classList.remove('mv', 'nw', 'slim'); h.style.clipPath = ''; h.style.position = 'relative'; h.style.top = 'auto'; mB = h.getBoundingClientRect().top + scrollY;
     const car = h.matches('.cv-hero'), W = h.clientWidth, q = s => h.querySelector(s), py = q(':scope>.cb-py'), rx = py.hidden ? W - 8 : W - 8 - py.offsetWidth, A = [], hr = h.getBoundingClientRect();
     const place = (e, x, y, k) => { const b = e.getBoundingClientRect(); return { e, x0: b.left - hr.left - h.clientLeft, y0: b.top - hr.top - h.clientTop, x, y, k } };
     const im = q(car ? '.cv-img' : '.dphoto'), iw = car ? Math.min(78, W * .21) : 46, tx = car ? 12 : 61, end = car ? rx - (im ? iw + 10 : 0) : rx;
@@ -53,7 +53,16 @@
   }
   function put() {
     const h = mH; if (!h) return; if (!h.isConnected) return bar();
-    const R = h.offsetHeight - SLIM, s = Math.max(0, Math.min(R, scrollY + pin() - mB)), p = R > 0 ? s / R : 0; if (mN.p === p) return; mN.p = p;
+    // A compact card (calendar moved into a sheet) can have less scroll room than its open hero height.
+    // Reach the same 60px header at the real bottom, without padding or changing ordinary long pages.
+    const R = h.offsetHeight - SLIM, travel = Math.max(0, scrollY + pin() - mB);
+    const room = Math.max(0, (document.scrollingElement?.scrollHeight || root.scrollHeight) - innerHeight + pin() - mB);
+    const range = Math.min(R, room), p = R > 0 && range > 0 ? Math.min(1, travel / range) : 0, s = Math.max(0, R * p);
+    // Sticky's full-height box is constrained by its parent at the very end of short desktop cards.
+    // Offset only the visible clipped header back to its 6px top; leave normal layout unchanged.
+    const dy = p > 0 ? Math.max(0, pin() - (h.getBoundingClientRect().top - mY)) : 0;
+    if (Math.abs(dy - mY) > .1) { mY = dy; if (dy) h.style.setProperty('transform', 'translateY(' + dy.toFixed(2) + 'px)', 'important'); else h.style.removeProperty('transform') }
+    if (mN.p === p) return; mN.p = p;
     h.style.setProperty('--p', p.toFixed(3)); h.style.clipPath = p ? `inset(0 0 ${s.toFixed(1)}px 0 round 20px)` : '';
     h.classList.toggle('mv', p > 0); h.classList.toggle('nw', p > .3); h.classList.toggle('slim', p > .55); document.body.classList.toggle('cb-sl', p > .55);
     mN.forEach(({ e, x0, y0, x, y, k, z = 1 }) => { if (p) e.style.setProperty('transform', `translate(${((x - x0) * p / z).toFixed(2)}px,${((y - y0) * p / z).toFixed(2)}px) scale(${(1 - (1 - k) * p).toFixed(4)})`, 'important'); else e.style.removeProperty('transform') })
