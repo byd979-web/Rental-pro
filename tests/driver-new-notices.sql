@@ -1,0 +1,24 @@
+-- Synthetic rows only; after diagnostics/outbox fixtures.
+insert into rp_config(key,value) values('bot_driver_notice_draft','draft'),('bot_docstore_draft','off') on conflict(key) do update set value=excluded.value;
+update rp_config set value='draft' where key='bot_notice_draft';
+update rp_config set value='1000,3000' where key='receipt_observers';
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_a','2000',123,'{"name":"Synthetic Driver","passport":"SY0000001","home":"SECRET_ADDRESS","pinfl":"SECRET_PIN","phone":"SECRET_PHONE","src":"bot","botBy":"2000"}')->>'code'='created','driver created atomically');
+select t((select count(*) from rp_docs where coll='drivers' and id='d_new_notice_a')=1,'actual driver inserted');
+select t((select count(*) from rp_receipt_notices where event='driver_new' and message like '%Synthetic Driver%')=2,'both exact observers get new driver summary');
+select t(not exists(select 1 from rp_receipt_notices where event='driver_new' and (message like '%SECRET%' or message like '%SY0000001%' or recipient not in ('1000','3000'))),'no raw identifiers or wrong recipients');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_a','2000',124,'{"name":"Overwrite","passport":"SY0000002","src":"bot","botBy":"2000"}')->>'code'='exists','same id cannot overwrite');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_b','2001',124,'{"name":"Duplicate","passport":"sy 0000001","src":"bot","botBy":"2001"}')->>'code'='exists','same passport cannot create different id');
+select t((select data->>'name' from rp_docs where coll='drivers' and id='d_new_notice_a')='Synthetic Driver','original name preserved');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_x','1000',125,'{"name":"Owner","passport":"SY0000003","src":"bot","botBy":"1000"}')->>'code'='forbidden','owner not attributed to Muhammadali');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_x','4000',125,'{"name":"Other","passport":"SY0000003","src":"bot","botBy":"4000"}')->>'code'='forbidden','unlisted staff rejected');
+select t(rp_driver_create_notice('22222222-2222-2222-2222-222222222222','d_new_notice_x','2000',125,'{"name":"Other","passport":"SY0000003","src":"bot","botBy":"2000"}')->>'code'='forbidden','other workspace rejected');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_x','2000',125,'{"name":"Other","passport":"","src":"bot","botBy":"2000"}')->>'code'='invalid','blank identity not guessed');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_x','2000',0,'{"name":"Other","passport":"SY0000003","src":"bot","botBy":"2000"}')->>'code'='invalid','missing source id rejected');
+select t(deny('authenticated','22222222-2222-2222-2222-222222222222', 'select public.rp_driver_create_notice(''11111111-1111-1111-1111-111111111111'',''d_forge'',''2000'',1,''{}'')'),'client cannot execute');
+set role service_role;
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_notice_c','2001',126,'{"name":"Another Test","license":"SYN000002","src":"bot","botBy":"2001"}')->>'code'='created','second account has same rights');
+reset role;
+select t((select count(*) from rp_receipt_notices where event='driver_new')=4,'no duplicate or false event');
+update rp_config set value='off' where key='bot_driver_notice_draft';
+select t(not rp_driver_notice_observer('11111111-1111-1111-1111-111111111111','1000'),'disabled gate before delivery');
+select t(rp_driver_create_notice('11111111-1111-1111-1111-111111111111','d_new_off','2000',127,'{"name":"Disabled","passport":"SY0000004","src":"bot","botBy":"2000"}')->>'code'='forbidden','feature flag off');
