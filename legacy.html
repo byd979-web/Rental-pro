@@ -690,6 +690,13 @@ html.authed[data-pg] #app details.c.drve-wrap>summary.drve-head{background:var(-
 html.authed[data-pg] #app .cv-acts .cv-calendar{background:#087957!important;color:#fff!important;border-color:#087957!important}
 #app [data-cv-group="calendar"] #cvcal{padding:0;margin:0;border:0;background:transparent}#app [data-cv-group="calendar"] .kc{margin:0;padding:5px;border:0;background:transparent}
 #app [data-cv-address]{overflow-wrap:anywhere}
+#app .rp-cv-moons.rp-cv-moons-oil{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#app#app .rp-cv-moon.rp-cv-oilmoon b{font-size:clamp(11px,3.5vw,16px);white-space:nowrap;letter-spacing:-.5px}
+#app#app .rp-cv-oilmoon i{font-size:10px}#app#app .rp-cv-moons-oil .rp-cv-moon small{font-size:clamp(9px,2.8vw,12px)!important}
+#app .rp-oil-focus{display:grid;gap:4px;padding:15px;border:1px solid var(--line);border-radius:16px;text-align:center;background:var(--card2);color:var(--ink)}
+#app .rp-oil-focus strong{font-size:28px}#app .rp-oil-focus.k1r strong{color:#d63c43}#app .rp-oil-focus.k1g strong{color:#087957}#app .rp-oil-focus.k1y strong{color:#ae7200}html[data-theme="dark"] #app .rp-oil-focus.k1r strong{color:#ff9da3}html[data-theme="dark"] #app .rp-oil-focus.k1g strong{color:#73e6af}html[data-theme="dark"] #app .rp-oil-focus.k1y strong{color:#ffd173}
+#app .rp-oil-facts{margin:12px 0}#app .rp-oil-facts>div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}#app .rp-oil-facts dt{color:var(--mut);font-size:14px}#app .rp-oil-facts dd{margin:0;text-align:right;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+#app .rp-oil-record{padding:10px;border:1px solid var(--line);border-radius:12px;margin:7px 0;display:grid;grid-template-columns:1fr auto;gap:4px}#app .rp-oil-record small,#app .rp-oil-record p{grid-column:1/-1;overflow-wrap:anywhere}#app .rp-oil-record strong{grid-column:2;grid-row:1;color:var(--r)}
 </style><style id="k1css">
 /* v269: машина карточкаси 1-вариант (яшил) */
 .cv-hero{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px #10283018!important;border-radius:26px!important}
@@ -4677,7 +4684,7 @@ const SECT_V = [["docs", "\u{1F4C1}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043
 let SECT = { v: "", d: "" };
 let CVP = { id: "", key: "", back: [], y: 0 }, CVDAY = "";
 const cvCompactOn = () => !!(window.RPR && RPR.has("carpanel") && !/[?&]carcard=0\b/.test(location.search));
-const CVLABEL = { rent: "\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438", control: "\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u043D\u0430\u0437\u043E\u0440\u0430\u0442", docs: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", finance: "\u041C\u043E\u043B\u0438\u044F", buy: "\u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448 \u0442\u0430\u0444\u0441\u0438\u043B\u043E\u0442\u043B\u0430\u0440\u0438", history: "\u0422\u0430\u0440\u0438\u0445 \u0432\u0430 \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440", set: "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", ex: "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0435\u0440\u0432\u0438\u0441", gps: "GPS \u0432\u0430 \u043F\u0440\u043E\u0431\u0435\u0433", calendar: "\u041C\u0430\u0448\u0438\u043D\u0430 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438", fines: "\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440" };
+const CVLABEL = { rent: "\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438", control: "\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u043D\u0430\u0437\u043E\u0440\u0430\u0442", docs: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", finance: "\u041C\u043E\u043B\u0438\u044F", buy: "\u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448 \u0442\u0430\u0444\u0441\u0438\u043B\u043E\u0442\u043B\u0430\u0440\u0438", history: "\u0422\u0430\u0440\u0438\u0445 \u0432\u0430 \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440", set: "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", ex: "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0435\u0440\u0432\u0438\u0441", gps: "GPS \u0432\u0430 \u043F\u0440\u043E\u0431\u0435\u0433", oil: "\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448", calendar: "\u041C\u0430\u0448\u0438\u043D\u0430 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438", fines: "\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440" };
 function cvPanelEl(key = CVP.key) {
   return [...document.querySelectorAll("#app>.rp-cv-group")].find((x) => x.dataset.cvGroup === key);
 }
@@ -4801,6 +4808,16 @@ function cvPanels(cv) {
   const extra = (key, html) => groups[key].querySelector(".cxs-b").insertAdjacentHTML("afterbegin", html);
   extra("ex", '<button type="button" class="p rp-cv-wide" data-openf="carex">\uFF0B \u0425\u0430\u0440\u0430\u0436\u0430\u0442 \u049B\u045E\u0448\u0438\u0448</button>');
   extra("control", '<button type="button" class="p rp-cv-wide" data-cv-open="fines">\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440</button>');
+  const oil = oilCardReadout(v), oilPh = document.createElement("div");
+  oilPh.style.display = "contents";
+  oilPh.dataset.rpr = "carpanel";
+  add("oil", oilPh);
+  try {
+    if (!RPR.mount("carpanel", oilPh, { oil })) throw Error("oil mount");
+  } catch (e) {
+    delete oilPh.dataset.rpr;
+    oilPh.innerHTML = '<section class="c"><h2>' + esc(oil.value + " " + oil.status) + "</h2>" + row("\u041E\u0445\u0438\u0440\u0433\u0438 \u0441\u0430\u043D\u0430", "", esc(oil.lastDate)) + row("\u0410\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u043B\u0433\u0430\u043D \u043F\u0440\u043E\u0431\u0435\u0433", "", esc(oil.lastKm)) + row("\u041E\u0445\u0438\u0440\u0433\u0438 \u0441\u0430\u043D\u0430\u0434\u0430\u0433\u0438 \u0445\u0430\u0440\u0430\u0436\u0430\u0442", "", esc(oil.lastCost)) + '<button type="button" data-cv-open="history">\u0422\u0430\u0440\u0438\u0445</button></section>';
+  }
   const tiles = [{ key: "rent", label: "\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430", sub: c ? c.tenant || "" : "\u0411\u045E\u0448 \u043C\u0430\u0448\u0438\u043D\u0430", icon: "rent", tone: "green" }, { key: "control", label: "\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440", sub: "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A \xB7 \u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", icon: "shield", tone: "teal", count: ((_a2 = I.docs) == null ? void 0 : _a2[1]) || 0 }, { key: "docs", label: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", sub: n + " \u0442\u0430 \u0444\u0430\u0439\u043B", icon: "doc", tone: "purple" }, { key: "finance", label: "\u041C\u043E\u043B\u0438\u044F", sub: "\u041D\u0430\u0440\u0445 \xB7 \u0444\u043E\u0439\u0434\u0430 \xB7 \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440", icon: "finance", tone: "gold" }, { key: "history", label: "\u0422\u0430\u0440\u0438\u0445", sub: (((_b = I.hist) == null ? void 0 : _b[0]) || "") + " \xB7 \u0438\u0436\u0430\u0440\u0430", icon: "history", tone: "navy" }, { key: "set", label: "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", sub: "\u0422\u0430\u04B3\u0440\u0438\u0440 \xB7 \u04B3\u043E\u043B\u0430\u0442", icon: "settings", tone: "blue" }];
   const ph = document.createElement("div");
   ph.dataset.rpr = "carpanel";
@@ -6216,10 +6233,26 @@ const k1n = (v, k) => {
   const x = k1term(v, k);
   return x ? dleft(x) : null;
 };
-const cvMoons = (v) => [["licenseUntil", "\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F"], ["insuranceUntil", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"]].map(([key, label]) => {
+function oilCardMetrics(v) {
+  const last = +v.oilLastKm > 0 ? +v.oilLastKm : 0, target = +v.oilKm > 0 ? +v.oilKm : last ? last + OIL_STEP : 0, current = +v.mileage > 0 ? vkm(v) : 0, left = target && current ? Math.round(target - current) : null;
+  const span = last && target > last ? target - last : OIL_STEP;
+  return { last, target, current, left, fraction: left == null ? 0 : Math.max(0, Math.min(1, left / span)), cls: left == null ? "k1n" : left <= 0 ? "k1r" : left <= REM_KM ? "k1y" : "k1g" };
+}
+const cvMoons = (v) => [...[["licenseUntil", "\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F"], ["insuranceUntil", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"]].map(([key, label]) => {
   const n = k1n(v, key);
   return { key, label, days: n, date: k1term(v, key) || "", cls: k1c(n) };
-});
+}), (() => {
+  const x = oilCardMetrics(v);
+  return { key: "oil", label: "\u041C\u043E\u0439", days: null, date: "", cls: x.cls, km: x.left, fraction: x.fraction };
+})()];
+function oilCardReadout(v) {
+  var _a2, _b;
+  const x = oilCardMetrics(v), km = (n) => n > 0 ? num(n) + " \u043A\u043C" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", date = (d) => d ? fdt(d) : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", H = hist(v.id).filter((h) => !h.void && h.type === "\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448"), O = ops().filter((o) => o.vehicle === v.id && o.kind === "out" && o.type === "\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448").sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const lastDate = v.oilLastDate || ((_a2 = H[0]) == null ? void 0 : _a2.date) || "", lastKm = x.last || (+((_b = H.find((h) => h.date === lastDate)) == null ? void 0 : _b.mileage) || 0);
+  const exact = O.filter((o) => o.date === lastDate), linked = new Set(O.map((o) => o.hist).filter(Boolean)), legacy = H.filter((h) => h.date === lastDate && !h.op && !linked.has(h.id) && +h.cost > 0);
+  const history = H.map((h) => ({ date: date(h.date), km: km(+h.mileage), cost: linked.has(h.id) || O.some((o) => o.id === h.op) ? "\u0425\u0430\u0440\u0430\u0436\u0430\u0442 \u043F\u0430\u0441\u0442\u0434\u0430" : +h.cost > 0 ? num(+h.cost) + " \u0441\u045E\u043C" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", note: String(h.note || "") }));
+  return { value: x.left == null ? "\u2014" : num(Math.abs(x.left)) + " \u043A\u043C", status: x.left == null ? "\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u0435\u0442\u043C\u0430\u0439\u0434\u0438" : x.left <= 0 ? "\u0410\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448 \u0432\u0430\u049B\u0442\u0438 \u043A\u0435\u043B\u0433\u0430\u043D" : "\u049B\u043E\u043B\u0434\u0438", cls: x.cls, lastDate: date(lastDate), lastKm: km(lastKm), currentKm: km(x.current), nextKm: km(x.target), nextDate: date(v.oilDate), lastCost: exact.length ? num(sum(exact)) + " \u0441\u045E\u043C" : legacy.length === 1 ? num(+legacy[0].cost) + " \u0441\u045E\u043C (\u0442\u0430\u0440\u0438\u0445)" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", history, expenses: O.map((o) => ({ date: date(o.date), cost: num(o.amount) + " \u0441\u045E\u043C", note: String(o.note || "") })) };
+}
 const k1dt = (n) => n == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : n < 0 ? "\u045E\u0442\u0434\u0438 \xB7 " + -n + " \u043A\u0443\u043D" : n === 0 ? "\u0431\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438";
 function k1ring(ic, l, n, go) {
   const C = 2 * Math.PI * 19, p = n == null ? 0 : Math.max(0.04, Math.min(1, n / 365));
