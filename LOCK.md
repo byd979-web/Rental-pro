@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/payout-audit-notice-47b2
+task: #187 full CI 53020151509 failed preexisting 1 January report preset selection (tests/design.js), not changed bot code. Separate UI #188 exact 14a48e43f734ee47f0badccbe192d60b54fadb15 from main: fixed exact equal-range active preset; 38+38 extracted green; full/mobile CI 53022533034/53022533243 pending, not merged. #49A local dailycash + dailyfleet 16+14 synthetic assertions passed against existing cashHold/rtotal and actual UI paystatus; integrate private report/durable delivery next. #186/185 full CI pass. User's 23:38 archive/group/Storage/retention pause remains. No live changes. 
+updated: 2027-01-01 00:07 Тошкент
+рухсат: фақат синов/оддий код; main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида. Excel #52 кейинга; #172 UI separate.
+checkpoint: #187 7a9bc8e116ceebd335dae1fb8948096a6db9a6e7; #188 UI 14a48e43f734ee47f0badccbe192d60b54fadb15; base #186 a0a3e83abce1c76db40832496345336ed7f0019a; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/payout-audit-notice-47b2
 task: #187 draft 47B-2 original payout rejection audit observer; red→green 17 SQL actual RPC incl partial ledger no false rejection, 130 tgid, 88 inbox mock passed, 7 exact remote hashes match. CI 53020151509 running. #186 and #185 89/89 PASS. Эга 23:38 гуруҳ/архив/Storage тартиби 25.12 дагидек турсин, янги архив-only/7 кунлик тозалаш тўхтатилди. 23:45 бошқа ишлар давом этсин. No live. Next remaining payout reversal (if exact verified), daily report/diagnostics, two Sheets; new driver summary and unread doc classification if no storage change. 
 updated: 2026-12-31 23:50 Тошкент
 рухсат: фақат синов/оддий код; main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида. Excel #52 кейинга; #172 UI алоҳида.
