@@ -355,3 +355,7 @@ A7 аввал #77 да бажарилган. Қўшимча синхронлаш
 
 ### 31.12.2026 21:43 Тошкент · ChatGPT · 47A
 - 45A/B exact full CI 89/89 success. 47A text-only receipt outbox, safe observer allowlist, atomic claim/finish, 429 retry, unknown no retry. Local 130/130 Telegram mock, isolated PGlite 24 assertions, strict TS. Native parallel claim + full CI pending. Жонли база/бот/ҳуқуқ/Excelга тегилмаган. 46 макет алоҳида.
+
+### 31.12 22:05–22:15 — 47B-1 синов қораламаси
+- #181 exact 052b5824, CI 53001899986: 89/89 SUCCESS. 47B-1: legacy ҳисобий ёзувни текширмай туриб «тасдиқ» чиқмайди; staff source metadata, explicit actor, private outbox, exact sum and target. 47A pending ҳам фақат Муҳаммадали/Manzul. No historical replay; no live DB, bot, permissions, financial formula, app UI edits.
+- Сунъий red→green: original legacy notice missing; new SQL tests pending/owner exclusion/partial split/actual ledger/duplicate/wrong target/reject/multirow overage/privacy/RLS. Existing mock tgid 130/130; PGlite fixture green. Native PostgreSQL CI навбатда. Remaining: RPC payout rejection, reversal/duplicate history parity, ingress before OCR, actual docs and text work events, daily report and Sheets; no new bot. `bot_notice_legacy_draft` never live without approval.

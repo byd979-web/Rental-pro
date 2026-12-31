@@ -39,13 +39,16 @@ grant execute on function public.rp_notice_clean(text) to service_role;
 -- may mark approved before writing ledger and aren't routed through this trigger yet.
 create or replace function public.rp_enqueue_receipt_notice()
 returns trigger language plpgsql security invoker set search_path='' as $$
-declare f jsonb; op jsonb; target text; label text; txt text; ev text; timing text; x record;
+declare f jsonb; op jsonb; target text; label text; txt text; ev text; timing text; actor text; x record;
 begin
  if current_user not in ('service_role','postgres') or coalesce((select value from public.rp_config where key='bot_notice_draft'),'')<>'draft' then return new; end if;
  f:=coalesce(new.flags,'{}'::jsonb);
  if f->>'choiceDraft' is distinct from 'true' or new.user_id is distinct from public.rp_owner_uid() then return new; end if;
  ev:=new.status;
  if ev not in ('pending','approved','rejected','error') or (TG_OP='UPDATE' and old.status is not distinct from new.status) then return new; end if;
+ -- Owner requests Muhammadali/Manzul actions only; never infer author from name or phone.
+ actor:=case when ev in ('approved','rejected') then new.decided_by else f->>'noticeSubmitter' end;
+ if not exists(select 1 from public.rp_allowed a where a.tg_id=actor and a.role='user' and a.shared is true and a.can_approve is true and a.tg_id=any(regexp_split_to_array(coalesce((select value from public.rp_config where key='receipt_approvers'),''),'[,[:space:]]+'))) then return new; end if;
  if ev='approved' then
    select d.data into op from public.rp_docs d where d.user_id=new.user_id and d.coll in ('ops','payouts') and d.id=f->>'choiceLedger' and d.data->>'receipt'=new.id::text;
    if op is null then return new; end if;
@@ -62,7 +65,7 @@ begin
    label:=concat_ws(' · ','Инвестор ҳисобидан чиқим',nullif(public.rp_notice_clean(label),''));
  else label:='Чек'; end if;
  timing:=to_char(now() at time zone 'Asia/Tashkent','DD.MM.YYYY HH24:MI');
- txt:=case ev when 'pending' then '⏳ Муҳаммадали тасдиғини кутяпти' when 'approved' then '✅ Муҳаммадали тасдиқлади'
+ txt:=case ev when 'pending' then '⏳ Муҳаммадали чек юборди — текширилмоқда' when 'approved' then '✅ Муҳаммадали тасдиқлади'
   when 'rejected' then '❌ Чек рад этилди' else '⚠️ Натижани текшириш керак' end||E'\n'||coalesce(label,'Чек');
  if new.amount>0 then txt:=txt||E'\n'||to_char(new.amount,'FM999999999999999990')||' сўм'; end if;
  if ev='approved' and f->>'choiceKind'='payout' then
