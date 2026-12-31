@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/sheets-integrity-50a
+task: #192 50A draft exact ea3931982327d683db77f49780f8396fba776881, 40 sheet mock/Code.gs projection checks (10 red->green), 32 diagnostics classifier +8 worker; all 10 remote file hashes match. Strict top-level JSON ack, no silent invalid or duplicate targets, stable source snapshot and target-set hashed proof, log write failure no false success. Sheet connector targeted search zero; no current actual account read/changes, 50B inbound requires exact authorized headers and field ownership + conflict/revision/receiver authorization. Existing archive/group/Storage unchanged, Excel #52 postponed. #188 CI failed design day target previous month; corrected fixture exact 91388b3e3c7ef8e086524e788d855396b5789c0e mobile success 53027459766 full 53027459760 running. #190 VALIDATION ONLY combined #192+UI exact 19c208b83afb0b3a70bce7b9d5019701f8da2947 CI awaiting; NEVER merge. #192 CI 53027594107 running. No production changes. Next read-only review of payout reversal/partial recovery and 50B safe plan, remaining tests.
+updated: 2027-01-01 00:45 Тошкент
+рухсат: оддий код/синов. Жонли main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида; #172 алоҳида.
+checkpoint: #192 ea3931982327d683db77f49780f8396fba776881; #191 3f451623cb085a9b338b3d66bbcf00d6fc32c887; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/diagnostics-49c
 task: #191 49C draft: 29 classifier +20 SQL +8 read-only probe +2 new daily report +2 new delivery green; 130/88 existing bot, standalone TS, 16 exact remote hashes; CI 53025969892 running. Read-only backup metadata, 2 Sheet last push/signature, scoped queue, GPS freshness, Telegram identity/website HTTP, backend read; quota/OCR/MiniApp auth unknown; fault/recovery only once, D/B private, flags OFF. #189 61 local report tests; CI blocked by date fixtures. #188 UI exact 07f0dcd1cb42af57b57a0eb323941919e3e12f34 (calendar/mobile pass prior head; rpdet first-day fix pending 53025379580). #190 validation ONLY c2e095bb67b6b89cb56544f90d71dbe561cfd253 CI 53025386016 pending; never merge. User 23:38 group/archive/Storage stay same. Next 2 Sheets #50, remaining payout reversal, final validation. New Year greetings exchanged; no real messages/deploy.
 updated: 2027-01-01 00:32 Тошкент
