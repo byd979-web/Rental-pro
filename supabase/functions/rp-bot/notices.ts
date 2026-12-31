@@ -15,7 +15,7 @@ export function makeNotices(X: NoticeCtx) {
       let outcome="uncertain", msg:number|null=null, delay:number|null=null;
       try {
         // Recheck immediately before network send, even after a successful claim.
-        const permission=await admin.rpc(n.event==="daily"?"rp_daily_observer":n.event==="diagnostic"?"rp_diag_observer":"rp_notice_observer",{p_uid:n.user,p_tg:n.recipient});
+        const permission=await admin.rpc(n.event==="daily"?"rp_daily_observer":n.event==="diagnostic"?"rp_diag_observer":n.event==="driver_new"?"rp_driver_notice_observer":"rp_notice_observer",{p_uid:n.user,p_tg:n.recipient});
         if(permission.error||permission.data!==true){
           outcome="failed";
         } else {
