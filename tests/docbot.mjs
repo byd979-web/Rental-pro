@@ -35,7 +35,8 @@ function q(t) {
   return b;
 }
 const uploads = [];
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; }, download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
+const ingressRPC=[], ingressSeen=new Set(), ingressEvents=[];
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; }, download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ва OCR ----
@@ -43,7 +44,7 @@ const PASS = 'OZBEKISTON RESPUBLIKASI\nPASPORT / PASSPORT\nFAMILIYASI / SURNAME\
 let sent = [], forwarded = 0, OCR = PASS, group = [], gAns = () => Response.json({ handled: false });
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
-  if (url.includes('api.ocr.space')) return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] }));
+  if (url.includes('api.ocr.space')) { ingressEvents.push('ocr'); return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] })); }
   if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
   if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = typeof o.body === 'string' ? JSON.parse(o.body || '{}') : {}; sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
   if (url.includes('/functions/v1/rp-group')) { group.push(o.body); return gAns(); } // Transport гуруҳи (rp-group)
@@ -337,5 +338,21 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
+// 48A: actual upstream webhook, before queue/OCR. SQL authorization/dedupe tested separately.
+T.rp_config.push({key:'bot_notice_ingress_draft',value:'draft'});
+let ings=photo(STAFF,'260 лицензия 1234567890123456'); ings.message.message_id=800;
+ingressEvents.length=0; await call(ings);
+ok(ingressRPC.at(-1)?.p_kind==='license' && ingressRPC.at(-1)?.p_plate_hint==='260' && !JSON.stringify(ingressRPC.at(-1)).includes('1234567890123456'),'48 ingress caption type and verified candidate only; no raw caption');
+ok(ingressEvents[0]==='ingress','48 ingress ahead of OCR or downstream route');
+await call(ings); ok(ingressSeen.size===1,'48 duplicate update stable actor/message key');
+ings=photo(STAFF,'260 лицензия суғурта 509'); ings.message.message_id=801; await call(ings);
+ok(ingressRPC.at(-1)?.p_kind==='file' && ingressRPC.at(-1)?.p_plate_hint==='','48 ambiguous type and car not guessed');
+ings=photo(STAFF,'260 тилхат'); ings.message.message_id=802; await call(ings);
+ok(ingressRPC.at(-1)?.p_kind==='tilxat','48 explicit handwritten tilxat classification hint');
+const before48=ingressRPC.length; await call(gphoto(STAFF,2,'260 лицензия'));
+ok(ingressRPC.length===before48,'48 no notification ingress from other chats');
+T.rp_config.find(r=>r.key==='bot_notice_ingress_draft').value='off';
+ings=photo(STAFF,'260 ишончнома');ings.message.message_id=803;await call(ings);
+ok(ingressRPC.length===before48,'48 disabled preserves existing route');
 console.log(fails ? `\n${fails} та муаммо` : '\nҲаммаси ўтди');
 process.exit(fails ? 1 : 0);

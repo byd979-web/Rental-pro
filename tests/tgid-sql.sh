@@ -61,6 +61,15 @@ N=$("${P[@]}" -At -c "select count(*) from rp_receipt_notices")
 "${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.sql
 "${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.sql 2>/dev/null
 "${P[@]}" -f tests/legacy-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.sql 2>/dev/null
+"${P[@]}" -f tests/ingress-notices.sql
+"${P[@]}" -c "update rp_config set value='draft' where key='bot_notice_ingress_draft'"
+for j in 1 2; do "${P[@]}" -At -c "set role service_role; select rp_notice_ingress('2000',91,'license','260')" & done > "$DIR/ingress-race"
+wait
+[ "$(grep -c '^2$' "$DIR/ingress-race")" = 1 ] && [ "$(grep -c '^0$' "$DIR/ingress-race")" = 1 ] || { echo 'FAIL 48 ingress duplicate race'; cat "$DIR/ingress-race"; exit 1; }
+echo 'ok 48 exact same message in parallel, 2 distinct recipients once'
+"${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.rollback.sql
 N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
 A=$("${P[@]}" -At -c "$SUM")
 "${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.rollback.sql
