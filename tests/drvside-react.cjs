@@ -114,7 +114,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  ok(ic.length>=12&&ic.every(x=>x.svg&&x.gradient),'тугмалардаги белгилар 3D градиент SVG, офлайн: '+JSON.stringify(ic));
  const kids=()=>p.evaluate(()=>[...document.querySelectorAll('#app>.drv-bag')].map(b=>b.dataset.bag+b.childNodes.length).join());
  for(const off of [false,true]){await p.evaluate(o=>{RPR.off=o;render()},off);const k0=await kids(),L=off?'эски кўриниш: ':'';
-  for(const[k,rx]of[['pay',/Берган кунлари/],['docs',/Паспорт.*a\.pdf.*Очиш/],['cars',/Қайси машинани минган.*Ижара тарихи/],['notes',/Изоҳ қўшиш/],['black',/Қора рўйхатга қўшиш/],['full',/Кимлиги.*Қўшимча телефон.*Минган давридаги харажатлар/]]){
+  for(const[k,rx]of[['pay',/Берган кунлари/],['docs',/Паспорт.*a\.pdf.*Очиш/],['cars',/Қайси машинани минган.*Ижара тарихи/],['notes',/Изоҳ қўшиш/],['black',/Қора рўйхатга қўшиш/],['full',/Минган давридаги харажатлар.*Кимлиги.*Қўшимча телефон/]]){
    await tap('[data-fsh="'+k+'|d0"]');y=await sh();const vis=await p.evaluate(()=>{const s=document.querySelector('.fsh [data-slot]');return!!s&&s.children.length>0&&s.getBoundingClientRect().height>60});
    ok(y&&y.b===0&&y.top>60&&vis&&rx.test(y.t)&&!y.ov.length,L+k+' босилса мазмуни пастдан чиқади: '+JSON.stringify(y).slice(0,260));
    await p.evaluate(()=>render());ok((await sh())?.t===y.t,L+k+': маълумот янгиланса ҳам ойна очиқ');
