@@ -8,13 +8,18 @@ type Day = { t: string; a: string };
 type Rent = { id: string; car: string; per: string; sum: string; cls: string; tot: string; days: Day[] };
 type Debt = { pct: number; pay: string; rents: Rent[]; fine: { n: string; a: string; go: string } | null; more: string; bal: unknown; pays: Day[] };
 export type DrvSheetD = {
-  k: 'b' | 's' | 'p';
+  k: 'b' | 's' | 'p' | 'x' | 'z';
+  // 29-иш: карточка бўлими. Мазмуни (data-slot) эски кодда тайёр турган қисмдан кўчиб келади (drsFill), React бу жойга тегмайди
+  bag?: string;
   t: string;
   s: string;
   debt?: Debt;
   score?: unknown;
   rows?: unknown[];
   form?: string;
+  permitRows?: unknown[];
+  docRows?: { id: string; href: string; img: boolean; kind: string; sub: string }[];
+  docStatus?: string; docClass?: string; docDate?: string; docAddress?: string; docVehicle?: string; docMissing?: boolean; upload?: string; edit?: string;
 };
 
 function Line({ x }: { x: Day }) {
@@ -49,7 +54,7 @@ function DebtBox({ d }: { d: Debt }) {
         </div>
       ))}
       {d.fine ? (
-        <button type="button" className="fs-r ds-r ds-f" {...(d.fine.go ? { 'data-fsh': d.fine.go } : { 'data-p': 'fines' })}>
+        <button type="button" className="fs-r ds-r ds-f" data-fsh={d.fine.go}>
           <span className="ds-1">
             <b>{'🚓 ' + d.fine.n}</b>
             <strong className="r">{d.fine.a}</strong>
@@ -85,6 +90,17 @@ function PermitBox({ d }: { d: DrvSheetD }) {
   );
 }
 
+function DocSlot({ d }: { d: DrvSheetD }) {
+  return <>
+    <div className={'ds-r fs-r drv-doc-status ' + (d.docClass || 'k1n')}><b>{d.docStatus}</b>{d.docDate ? <small>{d.docDate + ' гача'}</small> : null}{d.docVehicle ? <small>{d.docVehicle}</small> : null}{d.docAddress ? <p>{d.docAddress}</p> : null}{d.docMissing ? <small>Асл файл аниқ боғланмаган. Текшириш керак.</small> : null}</div>
+    {d.permitRows?.length ? <Permits rows={d.permitRows} /> : null}
+    <h3>Ҳужжат файллари</h3>
+    {d.docRows?.length ? d.docRows.map(f => <div className="ds-d drv-doc-file" key={f.id}><span><b>{f.kind}</b><small>{f.sub}</small></span><a href={f.href} target="_blank" rel="noopener">Очиш</a></div>) : <p className="ds-m">Ҳали файл юкланмаган.</p>}
+    <div dangerouslySetInnerHTML={{ __html: d.upload || '' }} />
+    {d.form ? <><h3>Муддатни янгилаш</h3><form data-k="permits" dangerouslySetInnerHTML={{ __html: d.form }} /></> : null}
+    <p><button type="button" data-edit={'drivers:' + d.edit}>✏️ Ҳайдовчи маълумотларини таҳрирлаш</button></p>
+  </>;
+}
 export function DrvSheet(props: Record<string, unknown>) {
   const d = props.d as DrvSheetD | undefined;
   if (!d) return null;
@@ -102,9 +118,11 @@ export function DrvSheet(props: Record<string, unknown>) {
           </button>
         </div>
         <div className="cxs-b">
+          {d.k === 'x' ? <div className="ds-x" data-slot={d.bag}></div> : null}
           {d.k === 'b' && d.debt ? <DebtBox d={d.debt} /> : null}
           {d.k === 's' ? <DrvScore d={d.score} /> : null}
           {d.k === 'p' ? <PermitBox d={d} /> : null}
+          {d.k === 'z' ? <DocSlot d={d} /> : null}
         </div>
       </div>
     </>

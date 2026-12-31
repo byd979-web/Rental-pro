@@ -56,11 +56,13 @@ jobs:
       - run: node tests/carlist-react.cjs
       - run: node tests/daylist-react.cjs
       - run: node tests/gantt-react.cjs
+      - run: node tests/driver-doc-slots.mjs
       - run: node tests/drvside-react.cjs
       - run: node tests/cashlist-react.cjs
       - run: node tests/holist-react.cjs
       - run: node tests/expg-react.cjs
       - run: node tests/rpdet-react.cjs
+      - run: node tests/remlist-react.cjs
       - run: node tests/ctlist-react.cjs
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs

@@ -4,11 +4,12 @@
 
 import { FinePill, type Pill } from './finesheet';
 
-type Moon = { c: string; a: string; l: string; b: string; u: boolean; ar: string };
+type Moon = { go: string; open: boolean; c: string; a: string; l: string; b: string; u: boolean; ar: string };
 export type DrvSideD = {
   rate: { go: string; open: boolean; st: string; b: string } | null;
   debt: { go: string; open: boolean; b: string; c: string; t: string };
   pm: { go: string; open: boolean };
+  full: { go: string; open: boolean };
   moons: Moon[];
   fine: Pill | null;
 };
@@ -41,7 +42,7 @@ export function DrvSide(props: Record<string, unknown>) {
       </div>
       <div className="dh-ms">
         {d.moons.map((m) => (
-          <button type="button" className={'dh-box dh-mn ' + m.c} data-fsh={d.pm.go} aria-expanded={d.pm.open} aria-label={m.a} key={m.l}>
+          <button type="button" className={'dh-box dh-mn ' + m.c} data-fsh={m.go} aria-expanded={m.open} aria-label={m.a} key={m.l}>
             <svg viewBox="0 0 80 44" aria-hidden="true">
               <path d={ARC} className="dh-tr" />
               {m.ar ? <path d={ARC} className="dh-ar" strokeDasharray={m.ar} /> : null}
@@ -59,6 +60,10 @@ export function DrvSide(props: Record<string, unknown>) {
           <b>✅ Жарима йўқ</b>
         </div>
       )}
+      {/* 29-иш: «Тўлиқ маълумот» расмнинг бурчагидаги белгида */}
+      <button type="button" className="dh-i" data-fsh={d.full.go} aria-expanded={d.full.open} aria-label="Тўлиқ маълумот">
+        ℹ️
+      </button>
     </>
   );
 }
