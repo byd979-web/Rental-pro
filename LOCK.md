@@ -1,4 +1,13 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/bot-choices-45
+task: 45A draft PR #180, уч танлов ва ҳисоб танлаш; 107/107 tgid, 81/81 inbox, receipt/payout/staffbot/driverbot/formulas ва strict TS ўтди. 45B атомар тасдиқ/ҳисоб ёзуви, тузатиш ва 43 интеграцияси қолган. bot_choice_draft жонлида ёқилмасин.
+updated: 2026-12-31 20:54 Тошкент
+рухсат: фақат синов нусхаси; main/бот/база/молия/ҳуқуқ алоҳида. Excel 52 кейинга, #172 алоҳида.
+checkpoint: #180 b638e4798fc966c5672b1de1c514f05289185124; base #179 9b8943af182997b3e117df85660108575e30b47c, main 47886470b7c3c63fa93912a54a16be02f3599f11 v374.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Dot) — эга 31.12 20:45–20:46 Claude Duet ишини қабул қилиб давом этишни сўради
 branch: chatgpt/bot-choices-45 (from #179 exact head)
 task: 45-иш (1В), аввал 43–44 натижасини текшириш; уч танлов ва тасдиқлаш синов нусхаси. #172 React тармоғи алоҳида, web/index/legacy га тегилмайди. Excel 52 кейинга қолдирилган.
