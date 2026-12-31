@@ -1,4 +1,12 @@
 # LOCK
+holder: Claude (Master update: v373 «Назорат маркази» React, PR #172)
+branch: design-ncreact
+task: Эга 31.12 11:46 «Чиқар» (PR #172) ва 16:26 «Ҳа, ол» (навбатни ChatGPT'дан олиш). v372 устига қўйилади, рақам v373. ChatGPT #175 (жонли тасдиғи йўқ) тегилмайди, кейинги рақамни олади: v374.
+updated: 2026-12-31 16:30 Тошкент (Claude, Master update)
+рухсат: фақат #172 илова релизи; бот/база/молия ўзгармайди
+checkpoint: main 0fcda3c (v372); #175 34d1bc8 сақланади.
+
+## Олдинги қулф
 holder: ChatGPT (Dot)
 branch: chatgpt/fine-date-v373
 task: #175 v373 41-иш; сана қайта чизилганда йўқолиши тузатилди, 10 synthetic list/driver React/legacy синов, fine-payer, fine-calc, TS build ва 2 unit ўтди. Existing fineNow/fineWrite/finePaySave байтгача ўзгармаган. Full/mobile CI. Жонли тасдиқ йўқ.
