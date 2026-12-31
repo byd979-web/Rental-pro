@@ -13,12 +13,13 @@ export function backupHealth(s,now=Date.now()){
  if(a>30*hour)return out('fault','backup_stale');
  return out('healthy','backup_reported_complete',{at:s.at});
 }
-export function sheetHealth({log,targetCount,ownerMatch,current,stored},now=Date.now()){
+export function sheetHealth({log,targetCount,ownerMatch,current,stored,key},now=Date.now()){
  if(ownerMatch!==true||targetCount!==2)return unknown('sheet_config_unknown');
  const a=age(log?.at,now);
  if(a===null||!int(log?.sent)||!int(log?.of)||log.of!==2||log.sent>log.of||typeof current!=='string'||typeof stored!=='string')return unknown('sheet_log_unknown');
+ if(typeof key!=='string'||log.targetKey!==key||typeof log.sig!=='string')return unknown('sheet_log_unknown');
  if(log.sent<2)return out('fault','sheet_partial',{sent:log.sent});
- if(current===stored&&/^\d+\|/.test(current))return out('healthy','sheet_push_confirmed',{at:log.at});
+ if(current===stored&&log.sig===stored&&/^\d+\|/.test(current))return out('healthy','sheet_push_confirmed',{at:log.at});
  const last=age(current.split('|')[1],now);
  if(last===null)return unknown('sheet_signature_unknown');
  if(last<5*60000)return unknown('sheet_waiting');

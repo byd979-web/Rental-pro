@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {execFileSync} from 'node:child_process';import {pathToFileURL} from 'node:url';
 const root=path.dirname(path.dirname(new URL(import.meta.url).pathname)),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'diag-work-'));
-const src=fs.readFileSync(path.join(root,'supabase/functions/rp-bot/diagnostic.ts'),'utf8').replace('"../_shared/diagnostics.js"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/diagnostics.js')).href));
+import {targetKey} from '../supabase/functions/_shared/sheet-target.js';
+const src=fs.readFileSync(path.join(root,'supabase/functions/rp-bot/diagnostic.ts'),'utf8').replace('"../_shared/diagnostics.js"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/diagnostics.js')).href)).replace('"../_shared/sheet-target.js"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/sheet-target.js')).href));
 fs.writeFileSync(path.join(tmp,'d.ts'),src);
 execFileSync('tsc',['--noCheck','--target','es2022','--module','esnext','--outDir',tmp,path.join(tmp,'d.ts')]);
 const {makeDiagnostics}=await import(pathToFileURL(path.join(tmp,'d.js')).href);
 const now=Date.parse('2027-01-01T04:00:00Z'),at=new Date(now-600000).toISOString(),uid='u-owner';
 const urls=['https://script.google.com/macros/s/SYNTHETIC000000000000001/exec','https://script.google.com/macros/s/SYNTHETIC000000000000002/exec'];
-const cfg={bot_diag_draft:'draft',bot_notice_draft:'draft',sheet_cfg:JSON.stringify({uid,urls}),sheet_log:JSON.stringify({at,sent:2,of:2}),sheet_sig:'3|'+at,receipt_approvers:'2000,2001'};
+const key=await targetKey(uid,urls), sig='3|'+at;
+const cfg={bot_diag_draft:'draft',bot_notice_draft:'draft',sheet_cfg:JSON.stringify({uid,urls}),sheet_log:JSON.stringify({at,sent:2,of:2,targetKey:key,sig}),sheet_sig:'3|'+at,receipt_approvers:'2000,2001'};
 let records=[],calls=[],fault='';
 function from(table){let sel='',filters={};const b={select(x){sel=x;return b},eq(k,v){filters[k]=v;return b},in(k,v){filters[k]=v;return b},lt(){return b},order(){return b},limit(){return b},
  maybeSingle(){calls.push(filters.key);return Promise.resolve({data:cfg[filters.key]===undefined?null:{value:cfg[filters.key]}})},
@@ -31,7 +33,7 @@ ok(r.status.find(x=>x.component==='sheets').code==='sheet_push_confirmed','two s
 ok(r.status.find(x=>x.component==='backup').code==='backup_reported_complete','backup status metadata only');
 ok(['quota','ocr','miniapp'].every(k=>r.status.find(x=>x.component===k).status==='unknown'),'unmeasured services unknown');
 ok(!JSON.stringify(records).includes(urls[0])&&!JSON.stringify(r).includes(urls[0]),'no endpoints in reports');
-cfg.sheet_log=JSON.stringify({at,sent:1,of:2});records=[];r=await w.run();
+cfg.sheet_log=JSON.stringify({at,sent:1,of:2,targetKey:key,sig});records=[];r=await w.run();
 ok(r.alerts===2&&records.some(x=>x.p_component==='sheets'&&x.p_code==='sheet_partial'),'partial sheet push exact fault');
 fault='queue';r=await w.run();ok(r.status.find(x=>x.component==='queue').status==='unknown','query failure unknown');
 cfg.bot_diag_draft='off';calls=[];records=[];r=await w.run();
