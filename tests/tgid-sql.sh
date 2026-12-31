@@ -72,6 +72,10 @@ echo 'ok 48 exact same message in parallel, 2 distinct recipients once'
 "${P[@]}" -f supabase/sql/2026-12-31-doc-notices.sql
 "${P[@]}" -f supabase/sql/2026-12-31-doc-notices.sql 2>/dev/null
 "${P[@]}" -f tests/doc-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.sql 2>/dev/null
+"${P[@]}" -f tests/direct-receipt-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-doc-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.rollback.sql
 N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')

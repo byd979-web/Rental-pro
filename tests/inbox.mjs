@@ -201,4 +201,12 @@ await direct(m48);const d48=T.rp_docs.find(r=>r.coll==='documents'&&r.data.link=
 ok(!!d48?.data.sha256&&documentRPC.at(-1)?.p_doc===d48.id&&documentRPC.at(-1)?.p_actor===MA,'48B explicit fallback saves correct car and queues notice');
 const before48=T.rp_docs.filter(r=>r.coll==='documents').length, q48=documentRPC.length;fault['rp_docs:insert']=1;
 await direct(photo('ANOTHER FILE',{extra:{caption:'260 техпаспорт'}}));ok(T.rp_docs.filter(r=>r.coll==='documents').length===before48&&documentRPC.length===q48,'48B fallback insert failure not claimed saved');
+// 47C direct driver receipt: private reviewer IDs only, no raw observers or owner fallback.
+reset('');T.rp_config.push({key:'bot_direct_receipt_draft',value:'draft'});T.rp_config.find(r=>r.key==='receipt_approvers').value=MA+',2001,'+OWNER+',9999';T.rp_allowed.push({tg_id:'2001',role:'user',shared:true,can_approve:true,note:'Manzul'});T.rp_tenant_chats.push({chat_id:7001,user_id:OUID,phone9:'900000001'});
+const directDriver=photo(click(),{from:'7001'});let dir47=await post(directDriver);let review47=cards(dir47);
+ok(review47.length===2&&review47.every(c=>[MA,'2001'].includes(String(c.chat_id)))&&last()?.flags?.noticeDirect===true&&last()?.flags?.noticeUniqueTarget===true,'47C raw receipt only verified approvers, direct metadata');
+const owner47=await press(review47[0],/Қабул/,OWNER);ok(money().length===0&&/фақат|ҳуқуқ/i.test(alert(owner47)),'47C owner not permitted to approve');
+const repeat47={message:{...directDriver.message,message_id:mid++}};dir47=await post(repeat47);ok(cards(dir47).every(c=>[MA,'2001'].includes(String(c.chat_id)))&&T.rp_receipts.length===1,'47C exact resend no other raw chats and no ledger repeat');
+T.rp_tenant_chats.push({chat_id:7002,user_id:'other-workspace',phone9:'900000002'});const cross47={message:{...directDriver.message,message_id:mid++,from:{id:7002},chat:{id:7002,type:'private'}}};dir47=await post(cross47);ok(!cards(dir47).length,'47C cross-workspace duplicate no raw disclosure');
+T.rp_config.find(r=>r.key==='receipt_approvers').value=OWNER;dir47=await post(photo(click(),{from:'7001'}));ok(!cards(dir47).length,'47C empty eligible approver list no owner fallback');
 console.log(fails ? `${fails} та FAIL / ${n}` : `✅ Навбат: ${n} та текширув ўтди`); process.exit(fails ? 1 : 0);
