@@ -161,3 +161,12 @@
 | A8 | Ички модернизация (`docs/MODERNIZATION.md` бўйича, экранма-экран) | ⏳ 1-қадам Vitest (PR 84), 2-қадам «Тўлдирилмаган» (PR 89, v335) жонлида; давоми 3-бўлимда | Claude |
 
 Батафсил режа: `docs/MODERNIZATION.md`.
+
+## 01.01.2027 — A8 давоми
+
+### 01.01.2027 02:39 Тошкент · ChatGPT · A8 Қидирув (v375 синов нусхаси)
+
+- Эга 02:31–02:33: React+TypeScript'га мустақил, алоҳида синов тармоғида ўтказиш; дизайн ва ҳисоб сақлансин. Main v374 (47886470) да RPR70, 64 mount компоненти; 46 йўналишдан 10 бутун экран React'да, 26 аралаш, 10 асосан эски; бу код сатри фоизи эмас. #172 Назорат алоҳида тўхтатилган.
+- Қидирув: `web/src/screens/find.tsx`, `findData`, `findH` fallback, RPR71/65 mount. Ном, телефон, манзил, рақам, сумма, кирим/чиқим, эски навигация, input focus ва keyboard; формула/сақлаш/бот/база ўзгармаган. Янги қатор маълумотлари матн сифатида React'да, HTML inject йўқ.
+- 116 Chromium assertions: 320/412/390 legacy/1280, кун/тун, React/classic DOM parity, 7 query, target actions, read-only navigation, overflow/errors. Baseline React marker йиқилди; <уй> query икки қатор (квартира ва шартнома) кутилганини fixture да тўғриланди. npm build/tsc, 39 Vitest, version preflight ўтди. Full CI кутилмоқда; ҳақиқий телефон сессияси синалмаган.
+- Тармоқ chatgpt/react-search-a8 #188 exact 91388b3 асосида (календарь Jan1 regression fixes алоҳида тасдиқланмаган). Бот #194 e0bbd9f ва #190 validation-only d36b940 combined 89/89 green, жонлига чиқмаган; bot code бу тармоқда йўқ. Main/production алоҳида рухсат, ?react=0 rollback; қулфни Claude олишдан олдин келишиш. Кейинги: Қўшиш саҳифаси ва қолган йўналишлар, кичик тестли босқичлар.

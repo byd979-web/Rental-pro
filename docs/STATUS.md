@@ -1,5 +1,13 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 02:39 Тошкент · ChatGPT · A8 Қидирув (v375 синов нусхаси)
+
+- Эга 02:31–02:33: React+TypeScript'га мустақил, алоҳида синов тармоғида ўтказиш; дизайн ва ҳисоб сақлансин. Main v374 (47886470) да RPR70, 64 mount компоненти; 46 йўналишдан 10 бутун экран React'да, 26 аралаш, 10 асосан эски; бу код сатри фоизи эмас. #172 Назорат алоҳида тўхтатилган.
+- Қидирув: `web/src/screens/find.tsx`, `findData`, `findH` fallback, RPR71/65 mount. Ном, телефон, манзил, рақам, сумма, кирим/чиқим, эски навигация, input focus ва keyboard; формула/сақлаш/бот/база ўзгармаган. Янги қатор маълумотлари матн сифатида React'да, HTML inject йўқ.
+- 116 Chromium assertions: 320/412/390 legacy/1280, кун/тун, React/classic DOM parity, 7 query, target actions, read-only navigation, overflow/errors. Baseline React marker йиқилди; <уй> query икки қатор (квартира ва шартнома) кутилганини fixture да тўғриланди. npm build/tsc, 39 Vitest, version preflight ўтди. Full CI кутилмоқда; ҳақиқий телефон сессияси синалмаган.
+- Тармоқ chatgpt/react-search-a8 #188 exact 91388b3 асосида (календарь Jan1 regression fixes алоҳида тасдиқланмаган). Бот #194 e0bbd9f ва #190 validation-only d36b940 combined 89/89 green, жонлига чиқмаган; bot code бу тармоқда йўқ. Main/production алоҳида рухсат, ?react=0 rollback; қулфни Claude олишдан олдин келишиш. Кейинги: Қўшиш саҳифаси ва қолган йўналишлар, кичик тестли босқичлар.
+
+
 ### 31.12.2026 17:51 Тошкент · ChatGPT · v374 ЖОНЛИДА, 42-иш якунланди
 
 - Эга 17:25:49 «Ха чикар» деб тасдиқлади. #176 exact head `d0cd673c49ec6d578c25bfad663bd842af795b6f`, full CI 52961186860 87/87 ва mobile 52961186882 икки job success. Main merge `0e71a3c5b7e644c4d106e94da57207538cd1b0da` candidate билан файллар бир хил. Pages 52964356712 success; жонли index/legacy/React/sw HTTP 200 ва хэшлар мос: a7be82941ed5a526feb15db9c2ab4551166719d9 / 1c2086ad87ffdc2516e62f1728c95d1a2e47cb5e / a4a19965d94004584f7a34f37c0e755cfbd20178 / 971f2ac62a1f1f84a650bb376373faa84f050e33. Якуний main CI 52964358122 87/87 success.
