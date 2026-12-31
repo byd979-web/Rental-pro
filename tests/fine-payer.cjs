@@ -59,9 +59,10 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
 
  await pick('owner','f1');s=await st();ok(/Баҳодир Намунов шу сумма сиздан қарз бўлади/.test(s.txt),'«Мен тўладим»: ким қарз бўлиши олдиндан кўринади');
  if(SHOTS){await p.evaluate(()=>{document.querySelector('#flt').classList.remove('on');document.querySelector('.fn-box').scrollIntoView({block:'center'})});await p.waitForTimeout(500);await p.screenshot({path:SHOTS+'/2-men-toladim.png'})}
- await okb();s=await st();b=await bal(1);
+ const customDay=await p.evaluate(()=>calAdd(today,-1));await p.fill('.fn-box [name=date]',customDay);await p.evaluate(()=>render());ok(await p.locator('.fn-box [name=date]').inputValue()===customDay,'owner chosen date survives redraw');await okb();s=await st();b=await bal(1);
+ ok(s.f.f1.paidDate===customDay,'owner fine paid on chosen date');
  ok(s.f.f1.payer==='owner'&&s.f.f1.paidAmount===220000&&b.fo===220000&&b.fu===220000&&b.bal===b1.bal,'биз тўладик: тўланган 220 000 ҳайдовчида қарз бўлиб қолди');
- const ex=Object.values(s.o).filter(o=>o.fine==='f1');ok(ex.length===1&&ex[0].kind==='out'&&ex[0].amount===220000&&ex[0].type==='Жарима','харажат бир марта ёзилди');
+ const ex=Object.values(s.o).filter(o=>o.fine==='f1');ok(ex.length===1&&ex[0].kind==='out'&&ex[0].amount===220000&&ex[0].type==='Жарима'&&ex[0].date===customDay,'харажат бир марта ва танланган санада ёзилди');
 
  await pick('back','f1');await p.fill('.fn-box [name=amount]','300000');await okb();s=await st();ok(s.n===1,'қарздан ортиқ пул қабул қилинмайди');
  await p.fill('.fn-box [name=amount]','100000');await okb();s=await st();b=await bal(1);

@@ -2,6 +2,9 @@
 const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 const m=src.match(/const fineNow=.*?\};/);if(!m)throw new Error('fineNow топилмади');
 const today='2026-12-15';eval(m[0]+';globalThis.fineNow=fineNow');
+// Historical-date assertions must not change when the real clock reaches the tested date.
+const realNow=Date.now;
+Date.now=()=>Date.parse('2027-03-02T12:00:00+05:00');
 const ok=(c,t)=>{console.log((c?'ok ':'FAIL ')+t);if(!c)process.exitCode=1};
 const x={date:'2026-12-01',amount:220000};
 const T=[['2026-12-01',50,110000,16,'2026-12-16'],['2026-12-11',50,110000,6,'2026-12-16'],['2026-12-15',50,110000,2,'2026-12-16'],['2026-12-16',50,110000,1,'2026-12-16'],['2026-12-17',70,154000,15,'2026-12-31'],['2026-12-31',70,154000,1,'2026-12-31'],['2027-01-01',100,220000,0,''],['2027-03-01',100,220000,0,'']];
@@ -20,3 +23,9 @@ ok(fineNow({date:'2026-12-20',amount:100000},'2026-12-15').pct===50,'келаж�
 ok(fineNow({date:'2026-12-01',amount:1001},'2026-12-02').pay===501,'тоқ сумма бутун сўмга яхлитланади');
 ok(Number.isInteger(fineNow({date:'2026-11-20',amount:333333}).pay),'тўлов бутун сон');
 ok(fineNow({date:'',amount:5000}).pct===50,'санасиз жарима бузилмайди');
+
+// Explicitly check the actual same-day sysAt deadline, without changing the production formula.
+const y={date:'2026-12-16',sysAt:'2026-12-16T02:23:53+05:00',amount:1320000};
+Date.now=()=>Date.parse('2026-12-31T02:23:52+05:00');ok(fineNow(y,'2026-12-31').pct===50,'sysAt same-day one second before deadline');
+Date.now=()=>Date.parse('2026-12-31T02:23:53+05:00');ok(fineNow(y,'2026-12-31').pct===70,'sysAt same-day exact deadline');
+Date.now=realNow;
