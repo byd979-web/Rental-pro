@@ -1,5 +1,13 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### 31.12.2026 20:25 Тошкент · Claude · 43-иш (1А): ҳайдовчини Telegram ID орқали таниш · синов нусхаси
+
+- Эга 20:08 «Ҳа, бошла» деди (фақат синов нусхаси). Тармоқ `claude/bot-tgid-43`, `claude/bot-reja-43` (#177) устида, main 4788647.
+- Қилинди: `_shared/drvtg.ts`, `rp-bot/fwd.ts`, `rp-bot/index.ts` га улаш, `rp-group/index.ts` да битта шарт, `supabase/sql/2026-12-31-driver-tg.sql` ва rollback. Калит `bot_fwd` йўқ бўлса, бот аввалгидек.
+- Синовлар: `tests/tgid.mjs` 92 та, `tests/tgid-sql.sh` (ҳақиқий PostgreSQL 16) ўтди. Синов топган ва тузатилган: бот роли тарихни тўғридан-тўғри ўчира оларди; саволли чек бекор қилинса, навбатдагиси чиқмай қоларди. Эскилар ҳам ўтди: receipt 78, payout 249 (SQL билан ва SQLсиз), driverbot, staffbot, botreport, sverka, group 227.
+- Синалмади: ҳақиқий Telegram, ҳақиқий OCR, жонли база. main, база, деплой ва калитга тегилмади.
+- Кейинги қадам: эганинг «ҳа»си билан жонлига (BOT-PLAN 9) ёки 44-иш.
+
 ### 31.12.2026 10:34 Тошкент · ChatGPT · v368 ЖОНЛИ, 34-иш якунланди
 
 - Эга 09:36 тасдиқлаган #170, head d724a59cb19255a81162eb9664ed0430b259d8fd, main merge cffb0f7da311704f11a5819cd66d1ae19c6caa87. PR 80/80 ва mobile CI success; Pages 52906797720 success, 10:13 жонли index.html, sw.js, r/rp-react.js, legacy.html HTTP 200 ва Git хэшлари мос. Main CI 52906799249 success.

@@ -7,6 +7,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { text as audText, keyboard as audKb } from "../_shared/auditfmt.js";
+import { type FwdFrom, makeFwd } from "./fwd.ts";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 const BOT_USERNAME = "manzul_rentbot";
@@ -857,7 +858,7 @@ const opAlready = (u: Awaited<ReturnType<typeof loadUser>>, ids: Set<string>, ki
 // v316: жарима қарзи иловада «Қарз тўланди» деб ёпилган, чек эса бошқа санада келган: шу сумма 10 кун ичида ёзилган бўлса, эгадан сўралади
 const fineNear = (u: Awaited<ReturnType<typeof loadUser>>, ids: Set<string>, kind: "c" | "r", amount: number, date: string | null) =>
   kind === "r" ? u.ops.find((o) => !o.receipt && o.fine && ids.has("f:" + o.fine) && rentPayment(o) && +o.amount === amount && Math.abs(Date.parse(o.date) - Date.parse(date || tashkentToday())) <= 10 * 864e5) : undefined;
-const addKb = (id: string) => ({ inline_keyboard: [[{ text: "✅ Аввал ёзилган, такрор ёзилмасин", callback_data: `rc:was:${id}` }], [{ text: "➕ Бу бошқа тўлов, қўшилсин", callback_data: `rc:add:${id}` }], [{ text: "❌ Рад этиш", callback_data: `rc:no:${id}` }]] });
+const addKb = (id: string, chk = "") => ({ inline_keyboard: [[{ text: "✅ Аввал ёзилган, такрор ёзилмасин", callback_data: `rc:was:${id}${chk}` }], [{ text: "➕ Бу бошқа тўлов, қўшилсин", callback_data: `rc:add:${id}${chk}` }], [{ text: "❌ Рад этиш", callback_data: `rc:no:${id}` }]] });
 const DUP_SAY = `⚠️ Бу чек аввал юборилган, янги тўлов деб ҳисобланмайди. ${FIRM}га хабар берилди.\nЯнги тўлов қилган бўлсангиз, ўша тўловнинг чекини юборинг.`;
 const NOT_SAY = { empty: "❌ Расмда ёзув ўқилмади. Чекнинг тиниқ скриншотини юборинг.", fine: "❌ Бу ижара тўлови чеки эмас, жарима қарори. Ижара тўловининг чекини юборинг.", other: "❌ Бу расм тўлов чекига ўхшамайди. Click, Payme ёки банк иловасидаги чекнинг скриншотини юборинг: сумма, сана ва «Успешно» ёзуви кўринсин." } as Record<string, string>;
 const brandOf = (_u: Awaited<ReturnType<typeof loadUser>>) => FIRM;
@@ -1027,7 +1028,7 @@ async function handleReceipt(m: any) {
 }
 // deno-lint-ignore no-explicit-any
 async function decideReceipt(q: Record<string, any>, data: string) {
-  const [, act, id] = data.split(":");
+  const [, act, id, chk = ""] = data.split(":");
   const from = String(q.from.id);
   const { data: r } = await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle();
   if (!r) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек топилмади" });
@@ -1039,6 +1040,11 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   // 21.12: ҳайдовчи чекини фақат эгаси қабул қилади; 29.12 (A6): «receipt_approvers» бўлса — фақат ўшалар (Муҳаммадали, Manzul)
   if (!(await canDecideDriverReceipt(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: (await receiptApprovers()) ? "Чекни фақат Муҳаммадали тасдиқлайди" : "Чекни фақат эгаси қабул қилади", show_alert: true });
   if (!["ok", "add", "was", "no", "fine"].includes(act)) return tg("answerCallbackQuery", { callback_query_id: q.id });
+  // 43-иш: йўналтирилган чек. Ҳайдовчиси танланмаган ёки карточка чиққандан кейин ўзгарган бўлса, пул ёзилмайди
+  if (r.flags?.fwd && act !== "no" && (!String(r.contract_id).startsWith("r:") || chk !== await fwd.chk(r))) {
+    await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек маълумоти ўзгарган. Янгиланган карточкани кўриб, қайта босинг.", show_alert: true });
+    return fwd.refresh(q, r);
+  }
   if (act !== "no" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
   const today = tashkentToday();
   const u0 = await loadUser(uid);
@@ -1055,7 +1061,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Кейин қайта урининг.", show_alert: true });
     }
     if ((twin?.sure && twin.hit.status === "approved") || opAlready(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date) || fineNear(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date)) {
-      await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: addKb(r.id) });
+      await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: addKb(r.id, chk && ":" + chk) });
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шу суммадаги тўлов иловада аввал ёзилган. Икки марта ёзилмаслиги учун танланг.", show_alert: true });
     }
   }
@@ -1063,6 +1069,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   const mark = act === "no" ? "❌ РАД ЭТИЛДИ" : act === "was" ? "✅ АВВАЛ ЁЗИЛГАН, ТАКРОР ЁЗИЛМАДИ" : "✅ ҚАБУЛ ҚИЛИНДИ";
   const edit = (extra: string) => tg("editMessageCaption", { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: ((q.message.caption || "").replace(/\n\nПулнинг.*$/s, "") + `\n\n${mark}${extra}`).slice(0, 1020), reply_markup: { inline_keyboard: [] } });
+  if (!tg0 && r.flags?.fwd && act === "no") { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Бекор қилинди" }); await edit(""); return fwd.next(r); }
   if (!tg0) { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шартнома топилмади" }); return edit(""); }
   const brand = brandOf(u0);
   const no = `${(r.paid_date || today).slice(5, 7)}${(r.paid_date || today).slice(8)}-${String(r.id).slice(0, 5).toUpperCase()}`;
@@ -1102,8 +1109,16 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   }
   // рад этилса ҳам ҳайдовчига хабар бормайди (15.12)
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рад этилди" });
-  return edit("");
+  await edit("");
+  if (r.flags?.fwd) await fwd.next(r);
 }
+
+// 43-иш: йўналтирилган ҳайдовчи чеки (fwd.ts). Калити rp_config «bot_fwd», ўчиқ бўлса ҳеч нарса ўзгармайди.
+const fwd = makeFwd({
+  admin, tg, esc, money, dmy, addDays, last9, loadUser, targetsFor, driverDebt, opAlready, fineNear, role, userIdByTg, today: tashkentToday, tag: (id: string) => carTag(id),
+  canDecide: canDecideDriverReceipt, ownerCard: (r: Doc, u: Awaited<ReturnType<typeof loadUser>>, chat: number) => ownerCard(r, u, chat),
+  approvers: async () => (await receiptApprovers()) || ((await admin.from("rp_allowed").select("tg_id").eq("role", "owner")).data || []).map((x) => String(x.tg_id)),
+});
 
 // ---------- Telegram хабарлари ----------
 // Умумий иш майдонидаги аъзо (shared) бош хисобдаги маълумотларни кўради
@@ -1789,7 +1804,9 @@ async function handleOwnerReceipt(m: any) {
   // катта файл ўқилмайди: чекми, ҳужжатми — билиб бўлмайди, шунинг учун файл олдингидек ҳужжат йўлидан кетади
   if (size > 1000000) return m.document ? await handleDocFile(m) : say("Файл катта (1 МБ дан кам бўлсин).");
   const note = String(m.caption || "").trim().slice(0, 200);
+  const fo: FwdFrom | null = await fwd.origin(m, from); // 43-иш: йўналтирилган чекнинг асл жўнатувчиси (калит ўчиқ бўлса null)
   const seen = (o: Doc) => o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? null // Telegram айнан шу хабарни қайта етказди
+    : fo && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
     : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`);
   const { data: d1 } = await admin.from("rp_receipts").select("*").eq("user_id", uid).eq("tg_unique", uniq).maybeSingle();
   if (d1) return await seen(d1);
@@ -1826,9 +1843,13 @@ async function handleOwnerReceipt(m: any) {
   let same: Awaited<ReturnType<typeof findSame>>;
   try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status !== "rejected") return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
-  if (amount == null) return say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
+  const noSum = () => say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
+  if (amount == null && !(fo && (ocr.err || ocr.text.trim()))) return noSum();
   const HL = homesOf(u.properties), NH = noteHomes(note, HL as unknown as { id: string; name: string }[]), saidKind = kindIn(note) || (NH.length && utilOf(note) ? "kom" : ""), kind0 = payKind(ocr.text, R, note), kind = saidKind ? saidKind : A.hits.length || (A.read && kind0 === "bsh") ? "kom" : kind0;
   const apt = kind === "kom" && u.properties.length > 0;
+  // Ҳайдовчининг ўтказмаси: изоҳда бошқа сабаб (цемент, жарима…) ёзилган ёки чек хизмат учун бўлса, аввалги йўлда қолади
+  const byDrv = !!fo && !apt && !saidKind && (kind === "pul" || kind === "bsh");
+  if (amount == null && !byDrv) return noSum();
   const L = investorsOf(u), M = kind !== "pul" && L.length === 1 && R.dir !== "in" ? { inv: L[0], why: "" } : matchInvestor(L, R, note), verified = await bankVerify(P, R);
   const accIds = [...new Set(A.hits.map((h) => String(homeOf(u, h.id)?.id || h.id)))], utils = [...new Set(A.hits.map((h) => h.util))];
   // Рақам битта уйни кўрсатса, ўша. Изоҳда бошқа уй ёзилган бўлса, иккаласи ҳам чиқади ва одам танлайди.
@@ -1842,21 +1863,27 @@ async function handleOwnerReceipt(m: any) {
     txn: P.txn, card: P.card, provider: P.provider || appOf(ocr.text), fingerprint: fp, ocr: (ocr.text || "").replace(TIN_RE, "$1…").slice(0, 4000),
     flags: { hash, note, kind, what: KINDS[kind], for: payFor(ocr.text), lines: [], mid: m.message_id, ext, currency: R.currency, state: R.state, dir: R.dir, toName: R.toName, toCard: R.toCard, fromCard: R.fromCard, ...(apt ? { inv: M.inv?.id || "", util: util || "oth", year: taxYear(note + "\n" + ocr.text, P.date), acc: A.hits[0]?.acc || (util === "nalog" ? A.cad : A.read), accHit: aptIds, ...(byNote ? { byNote: true } : {}) } : {}), ...(P.amount == null ? { noteSum: true } : P.conf !== "high" ? { low: true } : {}), ...(ocr.clash ? { clash: ocr.clash } : {}), ...(same ? { maybe: same.hit.id } : {}), ...(verified ? { verified } : {}) },
   };
-  const ins = await admin.from("rp_receipts").insert(row).select("id").single();
+  if (byDrv) Object.assign(row, { contract_id: "fwd:", origin_tg: fo!.id || null, origin_type: fo!.type, flags: { ...row.flags, fwd: true, by0: from, oname: fo!.name, inv: M.inv?.id || "" } });
+  const ins = await admin.from("rp_receipts").insert(row).select("id,created_at").single();
   if (ins.error || !ins.data) {
     if (/duplicate|23505/i.test(`${ins.error?.code || ""} ${ins.error?.message || ""}`)) { const { data: o } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle(); if (o) return await seen(o); }
     return say("⚠️ Чек сақланмади. Бироздан кейин қайта юборинг.");
   }
   const up = await admin.storage.from("rp-files").upload(`${uid}/receipts/${id}.${ext}`, bytes, { contentType: mime, upsert: true });
   if (up?.error) console.error("receipt file", up.error);
+  if (byDrv) return await fwd.start({ ...row, status: "pending", created_at: ins.data.created_at }, u);
   // Автоматик ёзиш: эга ёққан, инвестор аниқ, чек такрор эмас ВА банк ташқаридан тасдиқлаган бўлса. Базадаги функция ҳам шуни қайта текширади.
   if (verified && M.inv && !same && (await cfg("payout_auto")) === "1") {
     const c = await commitPayout(id, from, M.inv.id, false, true);
     if (c.ok) return say(await payoutDone(uid, row, M.inv.id, true));
   }
   if (apt) return await aptReceipt(row, u, from, chat, P.conf === "high" && !ocr.clash && !same && !vague);
-  const FH = fineHits(u, row);
-  const card = await tg("sendMessage", { chat_id: chat, text: payoutCard(row, M.inv, FH.length ? fineAsk(u, FH) : isCarDoc(row) ? CAR_ASK : [M.why, jarWhy(row)].filter(Boolean).join("\n"), u), parse_mode: "HTML", reply_markup: R.state !== "bad" && FH.length ? await fineKb(id, u, FH) : isCarDoc(row) ? carKb(id) : R.state === "bad" ? { inline_keyboard: [[{ text: "❌ Бекор", callback_data: `rc:no:${id}` }]] } : M.inv ? okKb(id, M.inv.name, L.length > 1) : await pickKb(id, L) });
+  return await ownerCard(row, u, chat, M.inv, M.why);
+}
+// Инвестор чекининг биринчи карточкаси. inv берилмаса, чекдаги contract_id дан олинади (йўналтирилган чек «ҳайдовчиники эмас» дейилганда).
+async function ownerCard(row: Doc, u: Awaited<ReturnType<typeof loadUser>>, chat: number, inv = investorsOf(u).find((x) => "payout:" + x.id === row.contract_id) || null, why = inv ? "" : "Қайси инвестор?") {
+  const L = investorsOf(u), FH = fineHits(u, row), id = row.id, bad = row.flags?.state === "bad";
+  const card = await tg("sendMessage", { chat_id: chat, text: payoutCard(row, inv, FH.length ? fineAsk(u, FH) : isCarDoc(row) ? CAR_ASK : [why, jarWhy(row)].filter(Boolean).join("\n"), u), parse_mode: "HTML", reply_markup: !bad && FH.length ? await fineKb(id, u, FH) : isCarDoc(row) ? carKb(id) : bad ? { inline_keyboard: [[{ text: "❌ Бекор", callback_data: `rc:no:${id}` }]] } : inv ? okKb(id, inv.name, L.length > 1) : await pickKb(id, L) });
   if (card?.result?.message_id) await admin.from("rp_receipts").update({ flags: { ...row.flags, cardMid: card.result.message_id } }).eq("id", id).eq("status", "pending");
   return card;
 }
@@ -2181,7 +2208,7 @@ async function onMessage(m: any) {
   if (STAFF_BTN[text] === "close") { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); return; }
   if (STAFF_BTN[text]) return onMessage({ ...m, text: STAFF_BTN[text] });
   if (text === "/excel") return sendSheetExcel(chat, from);
-  if (m.reply_to_message && text && await payoutSaid(m)) return;
+  if (m.reply_to_message && text && (await payoutSaid(m) || await fwd.said(m))) return;
   if (text && await cashSaid(m)) return;
   const uid = await userIdByTg(from);
   if (text === "/bugun" || text === "/qarz") {
@@ -2254,6 +2281,7 @@ async function onCallback(q: any) {
   if (data === "xl:now") { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Excel тайёрланяпти" }); return sendSheetExcel(chat, from); }
   if (data.startsWith("au:")) return audAnswer(q, data);
   if (data.startsWith("rc:")) return decideReceipt(q, data);
+  if (data.startsWith("fw:")) return fwd.press(q, data);
   if (data.startsWith("ch:")) return cashAnswer(q, data);
   if (data.startsWith("tn:")) return decideTenant(q, data);
   if (data.startsWith("st:ok:")) return decideStaff(q, data.slice(6));
