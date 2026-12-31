@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (эга 31.12 16:31: «Chat GPT'ga o'tkazib tursang, hozir to'xtab tur»)
+branch: main
+task: Навбат ChatGPT'да. main 128bca0 = v373 (ChatGPT #175, санани сақлаш). Claude PR #172 («Назорат маркази» React, design-ncreact 06ee6c5) тайёр, лекин эганинг сўзи билан тўхтатилган, main'га қўшилмаган; унинг тармоғида ҳали v373 рақами бор, кейин янги рақамга алмаштирилади. Кейинги бўш рақам ChatGPT'ники.
+updated: 2026-12-31 16:33 Тошкент (Claude, Master update)
+рухсат: main/деплой, бот, база, молия алоҳида тасдиқ
+checkpoint: main 128bca0 (v373); #172 06ee6c5 тўхтатилган.
+
+## Олдинги қулф
 holder: Claude (Master update: v373 «Назорат маркази» React, PR #172)
 branch: design-ncreact
 task: Эга 31.12 11:46 «Чиқар» (PR #172) ва 16:26 «Ҳа, ол» (навбатни ChatGPT'дан олиш). v372 устига қўйилади, рақам v373. ChatGPT #175 (жонли тасдиғи йўқ) тегилмайди, кейинги рақамни олади: v374.
