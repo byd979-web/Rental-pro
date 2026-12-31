@@ -1,3 +1,4 @@
+// v368: retained pre-compact card compatibility regression; default layout tested by car-card-v368.cjs.
 // Янги дизайн: ҳар бир тугма ўз бўлимини очади (ўйлаб топилган маълумот). node tests/design.js
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));const DATA=require('./fixture.js');
@@ -10,7 +11,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
   // Full regression coverage for the retained classic dashboard. Compact is exercised in mobile, motion and check.
   await p.addInitScript(()=>localStorage.setItem('rp-layout','classic'));
-  await p.goto(URL);await p.waitForTimeout(1500);
+  await p.goto(URL+'?carcard=0');await p.waitForTimeout(1500);
   const go=async(pg,vs)=>p.evaluate(([DATA,pg,vs,PF])=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=JSON.parse(JSON.stringify(DATA[k]));document.documentElement.classList.add('authed');document.documentElement.classList.remove('ro');window.PROF=JSON.parse(PF);ready=true;doc='';sel='';dsel='';edit=null;fix='';q='';armed='';vsel=vs||'';page=pg;render();scrollTo(0,0)},[DATA,pg,vs||'',PF]);
   // 1) Бош саҳифа: тепаси ва тугмалари
   await go('home');
@@ -662,7 +663,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
   {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===63&&r.n===60&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+   ok(r.m==='ok'&&r.v===64&&r.n===61&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};

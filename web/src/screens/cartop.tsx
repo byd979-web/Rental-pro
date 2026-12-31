@@ -1,6 +1,7 @@
 // Машина карточкасининг юқори қисми: расм, ҳолат, ҳайдовчи, ном, рақам, пробег ва «Кунига» плиткаси.
 // Маълумот эски коддан келади (cvTopData), бу ер фақат чизади. Кўриниши эски carTop билан бир хил.
 import { Plate } from './plate';
+import {CarMoons,type Moon} from './carpanel';
 import { FinePill, type Pill } from './finesheet';
 
 type Av = { src: string; stk: boolean; zoom: string } | null;
@@ -10,7 +11,7 @@ type Tile = { cl: string; ic: string; l: string; val: string; lkm: string; gk: s
 type CT = {
   st: string; on: boolean; img: string; imgStk?: boolean; imgZoom?: string; rented: boolean; drv: Drv; tenantIni: string; tenant: string; since: string;
   sw: { bg: string; title: string } | null; title: string; plate: string; owner: string; odo: Odo;
-  extra: string; last: string; fine: Pill | null; tiles: Tile[];
+  extra: string; last: string; fine: Pill | null; tiles: Tile[]; moons?:Moon[]; fineTypes?:string; compact?:boolean;
 };
 
 function Small({ t }: { t: string }) {
@@ -107,8 +108,10 @@ export function CarTop(props: Record<string, unknown>) {
         {x.fine ? (
           <div className="rm-chips">
             <FinePill p={x.fine} className="cv-fine" />
+            {x.compact&&x.fineTypes?<small className="rp-cv-finetypes">{x.fineTypes}</small>:null}
           </div>
         ) : null}
+        {x.moons?.length?<CarMoons moons={x.moons}/>:null}
       </section>
       <div className="cv-tiles">
         {x.tiles.map((t, i) => (
