@@ -7737,6 +7737,7 @@ const dsNext = (n) => {
 };
 function dsSkip(t) {
   if (!t.closest || !t.closest("#app") || t.closest(".cxs,.fsh") || t.closest("input,textarea,select,iframe,canvas")) return true;
+  if (vsel && cvCompactOn() && t.closest("#cvcal .cal")) return true;
   for (let e = t; e && e.id !== "app"; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
   return [...document.querySelectorAll("#app form input,#app form textarea")].some((e) => e === document.activeElement || !/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type) && e.value !== e.defaultValue);
 }
@@ -7746,10 +7747,33 @@ function formBusy() {
 }
 function dsPane(id, n) {
   const app = $("#app"), k = dsKind(), K = DSK[k], was = dsId(), R = window.RPR, cv = CVT, box = document.createElement("div"), tpl = document.createElement("template");
+  let compactPreview = false;
   try {
     dsSet(k, id);
     window.RPR = null;
     tpl.innerHTML = rpBuild(K.draw);
+    window.RPR = R;
+    if (k === "v" && cvCompactOn() && CVT) {
+      const w = tpl.content.querySelector(".cv"), hero = w == null ? void 0 : w.querySelector(":scope>.cv-hero"), tiles = w == null ? void 0 : w.querySelector(":scope>.cv-tiles"), acts = w == null ? void 0 : w.querySelector(":scope>.cv-acts");
+      const staticReact = (name, props) => {
+        const h = document.createElement("div");
+        try {
+          if (!R.mount(name, h, props)) throw Error(name);
+          return [...h.childNodes].map((e) => e.cloneNode(true));
+        } finally {
+          R.unmount(h);
+        }
+      };
+      if (hero && tiles && acts) {
+        const top = staticReact("cartop", RPRP.cartop()), actions = staticReact("cvacts", { ...cvActsData(CVT.R.find(assignedNow) || null, CVT.v), compact: true });
+        hero.replaceWith(...top);
+        tiles.remove();
+        acts.replaceWith(...actions);
+        const keep = w.querySelector(":scope>.cv-acts");
+        while (keep == null ? void 0 : keep.nextSibling) keep.nextSibling.remove();
+        compactPreview = true;
+      }
+    }
   } catch (e) {
     console.error(e);
   } finally {
@@ -7758,8 +7782,10 @@ function dsPane(id, n) {
     CVT = cv;
   }
   if (k === "v") {
-    const w = tpl.content.querySelector(".cv"), m = w && w.querySelector(":scope>" + K.top);
-    while (m && m.nextSibling) m.nextSibling.remove();
+    if (!compactPreview) {
+      const w = tpl.content.querySelector(".cv"), m = w && w.querySelector(":scope>" + K.top);
+      while (m && m.nextSibling) m.nextSibling.remove();
+    }
   } else for (const e of [...tpl.content.children]) if (!e.matches(K.top)) e.remove();
   box.append(tpl.content);
   box.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));

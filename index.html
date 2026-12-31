@@ -4286,6 +4286,7 @@ const dsNext=n=>{const L=dsIds(),i=L.indexOf(dsId());return i<0?'':L[i+n]||''};
 // Ёнга айланадиган жой (плиткалар қатори, календар жадвали) ва ёзилаётган форма устида суриш карточкани алмаштирмайди
 function dsSkip(t){
  if(!t.closest||!t.closest('#app')||t.closest('.cxs,.fsh')||t.closest('input,textarea,select,iframe,canvas'))return true;
+ if(vsel&&cvCompactOn()&&t.closest('#cvcal .cal'))return true; // calendar owns its horizontal touch gesture
  for(let e=t;e&&e.id!=='app';e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;
  return [...document.querySelectorAll('#app form input,#app form textarea')].some(e=>e===document.activeElement||!/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type)&&e.value!==e.defaultValue)
 }
@@ -4294,8 +4295,16 @@ function formBusy(){return !!(picking()||window._subBusy||document.activeElement
 // Қўшни карточканинг юқори қисми: ўша driver() ёки carView() чизади, React'сиз; тўлиғи бармоқ қўйиб юборилганда render() билан очилади
 function dsPane(id,n){
  const app=$('#app'),k=dsKind(),K=DSK[k],was=dsId(),R=window.RPR,cv=CVT,box=document.createElement('div'),tpl=document.createElement('template');
- try{dsSet(k,id);window.RPR=null;tpl.innerHTML=rpBuild(K.draw)}catch(e){console.error(e)}finally{dsSet(k,was);window.RPR=R;CVT=cv}
- if(k==='v'){const w=tpl.content.querySelector('.cv'),m=w&&w.querySelector(':scope>'+K.top);while(m&&m.nextSibling)m.nextSibling.remove()}
+ let compactPreview=false;
+ try{dsSet(k,id);window.RPR=null;tpl.innerHTML=rpBuild(K.draw);
+  // The neighboring car must display the same top as its final React card.
+  window.RPR=R;
+  if(k==='v'&&cvCompactOn()&&CVT){const w=tpl.content.querySelector('.cv'),hero=w?.querySelector(':scope>.cv-hero'),tiles=w?.querySelector(':scope>.cv-tiles'),acts=w?.querySelector(':scope>.cv-acts');
+   const staticReact=(name,props)=>{const h=document.createElement('div');try{if(!R.mount(name,h,props))throw Error(name);return [...h.childNodes].map(e=>e.cloneNode(true))}finally{R.unmount(h)}};
+   if(hero&&tiles&&acts){const top=staticReact('cartop',RPRP.cartop()),actions=staticReact('cvacts',{...cvActsData(CVT.R.find(assignedNow)||null,CVT.v),compact:true});hero.replaceWith(...top);tiles.remove();acts.replaceWith(...actions);const keep=w.querySelector(':scope>.cv-acts');while(keep?.nextSibling)keep.nextSibling.remove();compactPreview=true}
+  }
+ }catch(e){console.error(e)}finally{dsSet(k,was);window.RPR=R;CVT=cv}
+ if(k==='v'){if(!compactPreview){const w=tpl.content.querySelector('.cv'),m=w&&w.querySelector(':scope>'+K.top);while(m&&m.nextSibling)m.nextSibling.remove()}}
  else for(const e of [...tpl.content.children])if(!e.matches(K.top))e.remove();
  box.append(tpl.content);
  box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
