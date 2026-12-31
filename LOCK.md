@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: main
+task: #174 v372 эга 15:21 жонлига тасдиқлади. Exact PR head full 83/83 ва mobile success; merge ec18e5b, candidate билан файллар бир хил. Pages ва 4 жонли хэш, final main CI қолди.
+updated: 2026-12-31 15:41 Тошкент
+рухсат: фақат #174 UI; бот, база, молия ўзгармаган.
+checkpoint: main ec18e5bda7aa7e5180346a55a9d8a2ee52aeea4f; PR 639e71eafdedc66714b06bb69f69e66ab8439e03. rollback merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/car-compact-v372
 task: #174 full CI 52944133559 design.js икки экранда эски RPR67 рақамини кутди, амалда RPR68 ва бошқа шартлар тўғри. Фақат тест source версия билан bundle версиясини солиштиради; саҳифа/функция, илова файли ўзгармади. Янги exact CI ва маҳаллий design retest.
 updated: 2026-12-31 15:18 Тошкент
