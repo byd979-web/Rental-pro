@@ -1382,7 +1382,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
     const norm=n=>{const op=n.tagName==='OPTION';return'<'+n.tagName.toLowerCase()+[...n.attributes].filter(a=>!(op&&a.name==='selected')&&!(a.name==='data-rpr')).map(a=>' '+a.name+'='+JSON.stringify(a.name==='style'?n.style.cssText:a.value)).sort().join('')+(op?' :sel='+n.selected:'')+(n.tagName==='INPUT'?' :v='+n.value+' :c='+n.checked:'')+'>'+kids(n)+'</>'};
     const strip=h=>h.replace(/>\s+</g,'><');
-    const flat=el=>{const d=document.createElement('div');d.innerHTML=strip(el.innerHTML);d.querySelectorAll('[data-rpr][data-k],[data-rpr="profile"],[data-rpr="btns"]').forEach(x=>x.replaceWith(...x.childNodes));return kids(d)};
+    const flat=el=>{const d=document.createElement('div');d.innerHTML=strip(el.innerHTML);d.querySelectorAll('[data-rpr][data-k],[data-rpr="profile"],[data-rpr="btns"],[data-rpr="menu"]').forEach(x=>x.replaceWith(...x.childNodes));return kids(d)};
     const app=document.querySelector('#app'),RO=RPR.off,kp=PROF,kpc=permCall,kmc=mcpCall,kmn=mcpNew,out={},bad=[],react={};
     PROF={owner:true,me:'11',list:[{tg_id:'11',name:'Эга <b>',role:'owner',position:'Раҳбар',phone:'+998 90 000 00 00',photo:''},{tg_id:'22',name:'Ходим Бир',role:'staff',position:'',phone:'',photo:'',buttons:{nav:['vehicles'],home:[]}}]};btnEd=null;btnTg=null;
     permCall=async b=>b.list?{list:[{role:'owner',tg_id:'11',note:'Эга'},{role:'staff',tg_id:'22',note:'Ходим "1"',shared:true,can_write:false,can_approve:true,report:false}],requests:[{tg_id:'33',name:'Сўровчи',username:'u_1'}]}:{};
@@ -1391,7 +1391,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     for(const pg of ['menu','perm','mcpkeys','profile','btns']){const R={};
       for(const off of [false,true]){RPR.off=off;page=pg;sel='';dsel='';vsel='';edit=null;doc='';fix='';render();await wait(120);
         R[off?'off':'on']={t:[...app.querySelectorAll('section,div,button,label,input,select,details,summary,p,h1,h2')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),k:flat(app)};
-        if(!off)react[pg]=!!app.querySelector(pg==='profile'?'[data-rpr="profile"]':pg==='btns'?'[data-rpr="btns"]':'[data-rpr="hxbox"]')&&(!['perm','mcpkeys'].includes(pg)||!!app.querySelector((pg==='perm'?'#permbox':'#mcpbox')+'[data-rpr="hxbox"] .c'))}
+        if(!off)react[pg]=!!app.querySelector(pg==='menu'?'[data-rpr="menu"]':pg==='profile'?'[data-rpr="profile"]':pg==='btns'?'[data-rpr="btns"]':'[data-rpr="hxbox"]')&&(!['perm','mcpkeys'].includes(pg)||!!app.querySelector((pg==='perm'?'#permbox':'#mcpbox')+'[data-rpr="hxbox"] .c'))}
       if(R.on.t!==R.off.t){let i=0;while(i<R.on.t.length&&R.on.t[i]===R.off.t[i])i++;bad.push(pg+' матн: '+R.on.t.slice(Math.max(0,i-60),i+100)+' ≠ '+R.off.t.slice(Math.max(0,i-60),i+100))}
       else if(R.on.k!==R.off.k){let i=0;while(i<R.on.k.length&&R.on.k[i]===R.off.k[i])i++;bad.push(pg+' тузилиш: '+R.on.k.slice(Math.max(0,i-80),i+140)+' ≠ '+R.off.k.slice(Math.max(0,i-80),i+140))}
       out[pg]=R.on.t.length}

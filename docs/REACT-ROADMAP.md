@@ -40,3 +40,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 04:33 ҳолати
 
 Қўлдаги пул ва ҳужжатдан юз расми typed presentation. RPR81/75 mounts; 25 full/18 hybrid/3 legacy, 21 йўналиш қолди. 15 тўлиқ йўналиш тунги қораламада ўтказилди. Молиявий ҳисоб, фото ишлов, навигация/сақлаш handler, маълумот ва жонли версия ўзгармаган.
+
+## 04:48 ҳолати
+
+Бугунги тўловлар (янги ва эски кўриниш), Яна тўлиқ typed UI. RPR83/78 mounts; 27 full/17 hybrid/2 legacy, 19 йўналиш қолди; 17 тўлиқ йўналиш тунги draftда ўтказилди. Money ledger hybrid. Existing finance, routes, roles, navigation and fallback preserved.

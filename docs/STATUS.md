@@ -1,5 +1,12 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 04:48 Тошкент · ChatGPT · A8 Бугунги тўловлар ва Яна (v375 қоралама)
+
+- Бугунги тўловлар: owner UI тўлиқ typed JSX (7 фильтр, totals, қарзлар, ёпилган ижара, contact links) ва classic daily UI (quick payment confirmation/cancel, return). Existing ownerDay/dayItem/quickPay/rdebt/rdaily/save handlers unchanged. 40 baseline marker reds ->144 local checks passed across four widths, both layouts/roles, exact DOM parity; actual filter and confirmation/cancel only. Money route owner view typed, ledger and forms remain hybrid. Existing cash-ui 93 synthetic checks incl double payment guards and 8x4x2 display pass.
+- Яна: classic dynamic menu and owner groups, saved fold, theme, palette, reduced motion and original navigation. 16 missing React marker reds ->76 checks green; exact DOM parity (remove transient haptic decoration as original design test), role/custom buttons, disclosure/layout/theme handlers. Design test now explicitly checks typed menu, no weakened visible/DOM assertions. Mobile 56 layout/theme combinations and navigation/motion/offline passed.
+- RPR83, 78 mounts; 46 route entries: 27 full/17 hybrid/2 legacy, 19 incomplete. 17 full routes transferred overnight. Build/39 Vitest/preflight/inventory green, prior RPR79 full CI 53053925980 96 successful steps/mobile green; RPR81 mobile passed and full pending. Local design RPR83 pending. Main v374 unchanged; no financial/data/bot/permission/production change. Next: reports read-only, Gantt banner, remaining route shells/typed controls. Control #172 paused separately.
+
+
 ### 01.01.2027 04:33 Тошкент · ChatGPT · A8 Қўлдаги пул ва ҳужжатдан юз расми (v375 қоралама)
 
 - Қўлдаги пул тўлиқ typed React: санаш, кирим/чиқим, инвесторга берилган/инвестор ўзи тўлаган, депозит ажратилиши, қайдлар, саволлар, манфий баланс, чек ва ойлик ҳисобот. Original holdCalc/holdAfter/holdMark/cashcount/holdSaid unchanged; synthetic only. 16 baseline marker failures ->92 green checks 320/390 legacy/412/1280 day/night, owner/readonly, DOM parity, form/fold. Existing cash-hold 26 checks passed incl mocked count, no double counting, deposit and role.
