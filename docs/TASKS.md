@@ -170,3 +170,11 @@
 - Қидирув: `web/src/screens/find.tsx`, `findData`, `findH` fallback, RPR71/65 mount. Ном, телефон, манзил, рақам, сумма, кирим/чиқим, эски навигация, input focus ва keyboard; формула/сақлаш/бот/база ўзгармаган. Янги қатор маълумотлари матн сифатида React'да, HTML inject йўқ.
 - 116 Chromium assertions: 320/412/390 legacy/1280, кун/тун, React/classic DOM parity, 7 query, target actions, read-only navigation, overflow/errors. Baseline React marker йиқилди; <уй> query икки қатор (квартира ва шартнома) кутилганини fixture да тўғриланди. npm build/tsc, 39 Vitest, version preflight ўтди. Full CI кутилмоқда; ҳақиқий телефон сессияси синалмаган.
 - Тармоқ chatgpt/react-search-a8 #188 exact 91388b3 асосида (календарь Jan1 regression fixes алоҳида тасдиқланмаган). Бот #194 e0bbd9f ва #190 validation-only d36b940 combined 89/89 green, жонлига чиқмаган; bot code бу тармоқда йўқ. Main/production алоҳида рухсат, ?react=0 rollback; қулфни Claude олишдан олдин келишиш. Кейинги: Қўшиш саҳифаси ва қолган йўналишлар, кичик тестли босқичлар.
+
+### 01.01.2027 03:03 Тошкент · ChatGPT · A8 Қўшиш + React roadmap (v375 қоралама)
+
+- Эга 02:54 «ухламоқчиман, эрталаб режа ва тайёр скрипт»; 02:56 оддий код ва синовда тасдиқ сўрамасликни такрорлади. Main/production ўзгармаган.
+- #195 d125b405 Search/mobile green; full CI 53042632730 tests/design.js да RPR count hardcoded 64 (янги 65). Иккала width да бир хил аниқ хато. Source registry'дан **аниқ sorted key list** ва version текшириш, duplicate/минимум 64 guard; assertion заифлаштирилмади.
+- «Қўшиш» addpage.tsx: 5 тугма ва SVG, data-goform/data-p handlers аввалгидек. 4 baseline React marker fail, 36 targeted Chromium checks green (320, legacy390, 412, 1280, day/night, 5 actual navigation targets, no save). RPR72: 66 mount, 46 route, 12 full/26 hybrid/8 legacy (34 та тугалланмаган, код фоизи эмас). Build/tsc 39 Vitest/preflight ва route inventory green.
+- Тайёр режа: docs/REACT-ROADMAP.md, docs/react-route-inventory.json, tests/react-inventory.cjs, scripts/check-react-migration.sh. Claude учун copy-ready prompt. Тўлиқ дизайн/CI кутилмоқда; база, бот, гуруҳ, архив, Storage, ҳақиқий пул ўзгармаган.
+- Кейинги: машина рўйхати сарлавҳа+қидирув, объектлар/эслатмалар/график header parity ва GPS/назорат ва бошқа йўналишлар; #172 алоҳида. Release separate approval, fallback ?react=0.

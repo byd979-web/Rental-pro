@@ -80,6 +80,15 @@ files: ўзгараётган файллар (масалан index.html, supabas
 
 ## Охирги топшириш
 
+### 01.01.2027 03:03 Тошкент · ChatGPT · A8 Қўшиш + React roadmap (v375 қоралама)
+
+- Эга 02:54 «ухламоқчиман, эрталаб режа ва тайёр скрипт»; 02:56 оддий код ва синовда тасдиқ сўрамасликни такрорлади. Main/production ўзгармаган.
+- #195 d125b405 Search/mobile green; full CI 53042632730 tests/design.js да RPR count hardcoded 64 (янги 65). Иккала width да бир хил аниқ хато. Source registry'дан **аниқ sorted key list** ва version текшириш, duplicate/минимум 64 guard; assertion заифлаштирилмади.
+- «Қўшиш» addpage.tsx: 5 тугма ва SVG, data-goform/data-p handlers аввалгидек. 4 baseline React marker fail, 36 targeted Chromium checks green (320, legacy390, 412, 1280, day/night, 5 actual navigation targets, no save). RPR72: 66 mount, 46 route, 12 full/26 hybrid/8 legacy (34 та тугалланмаган, код фоизи эмас). Build/tsc 39 Vitest/preflight ва route inventory green.
+- Тайёр режа: docs/REACT-ROADMAP.md, docs/react-route-inventory.json, tests/react-inventory.cjs, scripts/check-react-migration.sh. Claude учун copy-ready prompt. Тўлиқ дизайн/CI кутилмоқда; база, бот, гуруҳ, архив, Storage, ҳақиқий пул ўзгармаган.
+- Кейинги: машина рўйхати сарлавҳа+қидирув, объектлар/эслатмалар/график header parity ва GPS/назорат ва бошқа йўналишлар; #172 алоҳида. Release separate approval, fallback ?react=0.
+
+
 ### 01.01.2027 02:39 Тошкент · ChatGPT · A8 Қидирув (v375 синов нусхаси)
 
 - Эга 02:31–02:33: React+TypeScript'га мустақил, алоҳида синов тармоғида ўтказиш; дизайн ва ҳисоб сақлансин. Main v374 (47886470) да RPR70, 64 mount компоненти; 46 йўналишдан 10 бутун экран React'да, 26 аралаш, 10 асосан эски; бу код сатри фоизи эмас. #172 Назорат алоҳида тўхтатилган.
