@@ -35,8 +35,8 @@ function q(t) {
   return b;
 }
 const uploads = [], storedBytes=new Map(); let docWriteFail=false, fileBytes=new Uint8Array([1,2,3,4]);
-const ingressRPC=[], ingressSeen=new Set(), ingressEvents=[], documentRPC=[];
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_document_card_notice'){documentRPC.push(args);return {data:2,error:null};} if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p,bytes) => { uploads.push(p); if(storedBytes.has(p))return {error:{code:'23505'}};storedBytes.set(p,new Uint8Array(bytes));return { error: null }; }, download: async p => ({ data: new Blob([storedBytes.get(p)||new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
+const ingressRPC=[], ingressSeen=new Set(), ingressEvents=[], documentRPC=[], driverRPC=[];let driverCreateFail=false;
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_driver_create_notice'){driverRPC.push(args);if(driverCreateFail)return {data:{ok:false,code:'exists'},error:null};if(T.rp_docs.some(r=>r.user_id===args.p_uid&&r.coll==='drivers'&&r.id===args.p_id))return {data:{ok:false,code:'exists'},error:null};T.rp_docs.push({user_id:args.p_uid,coll:'drivers',id:args.p_id,data:args.p_data});return {data:{ok:true,code:'created',notices:2},error:null};} if(name==='rp_document_card_notice'){documentRPC.push(args);return {data:2,error:null};} if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p,bytes) => { uploads.push(p); if(storedBytes.has(p))return {error:{code:'23505'}};storedBytes.set(p,new Uint8Array(bytes));return { error: null }; }, download: async p => ({ data: new Blob([storedBytes.get(p)||new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ва OCR ----
@@ -378,6 +378,21 @@ if(nd48){const dl=()=>docs('documents').filter(r=>r.data.link==='d:'+nd48.id&&!r
  ok(documentRPC.length===nrpc,'48B failed row no observer success');
 }else ok(false,'48B synthetic driver route resolved');
 if(nd48){const old=nd48.data; T.rp_docs.push({user_id:OUID,coll:'drivers',id:'duplicate-test-name',data:{name:old.name,passport:'ZZ9999999'}}); const all0=docs('documents').length; OCR=OCR.replace('AA0000999','AA0000888').replace('30102900000099','30102900000088');fileBytes=new Uint8Array([81,82,83,84]);const q48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(docs('documents').length===all0&&/Автоматик боғланмади/.test(say(q48)),'48B ambiguous name no guessed association');}
+// 48C actual private staff saveDriver path uses atomic insert RPC, no flag/actor fallback on failed create.
+T.rp_config.push({key:'bot_driver_notice_draft',value:'draft'},{key:'receipt_approvers',value:STAFF+',2001'});
+OCR=PASS.replace('TESTOV','NEWNOTICEOV').replace('ALI','UMID').replace('AA0000001','AA0000761').replace('30102900000011','30102900000761');
+fileBytes=new Uint8Array([91,92,93,94]);const n48c=docs('drivers').length;
+let x48c=await call(photo(STAFF,'ҳайдовчи паспорт'));
+ok(driverRPC.length===1&&driverRPC[0].p_actor===STAFF&&driverRPC[0].p_uid===OUID&&driverRPC[0].p_mid>0&&docs('drivers').length===n48c+1,'48C private staff new driver uses atomic RPC');
+ok(/Янги ҳайдовчи қўшилди/.test(say(x48c)),'48C only verified insert reports new');
+await call(photo(STAFF,'ҳайдовчи паспорт'));ok(driverRPC.length===1&&docs('drivers').length===n48c+1,'48C repeated existing driver does not create new notice');
+OCR=PASS.replace('TESTOV','NEWFAILOV').replace('ALI','JASUR').replace('AA0000001','AA0000762').replace('30102900000011','30102900000762');
+driverCreateFail=true;fileBytes=new Uint8Array([95,96,97,98]);x48c=await call(photo(STAFF,'ҳайдовчи паспорт'));driverCreateFail=false;
+ok(driverRPC.length===2&&docs('drivers').length===n48c+1&&!/Янги ҳайдовчи қўшилди/.test(say(x48c)),'48C rejected insert cannot fall back to overwrite or false success');
+T.rp_config.find(r=>r.key==='bot_driver_notice_draft').value='off';
+OCR=PASS.replace('TESTOV','NEWOFFOV').replace('ALI','JASUR').replace('AA0000001','AA0000763').replace('30102900000011','30102900000763');
+fileBytes=new Uint8Array([95,96,97,99]);await call(photo(STAFF,'ҳайдовчи паспорт'));
+ok(driverRPC.length===2&&docs('drivers').length===n48c+2,'48C flag off old driver path preserved');
 await import('./docstore.mjs');
 console.log(fails ? `\n${fails} та муаммо` : '\nҲаммаси ўтди');
 process.exit(fails ? 1 : 0);

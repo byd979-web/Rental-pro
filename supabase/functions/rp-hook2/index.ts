@@ -313,8 +313,17 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
   const { fill, ask } = chgSplit(data, want);
   Object.assign(data, fill);
   if(alien){await say("⚠️ Туғилган сана ёки ЖШШИР карточкадагидан бошқа. Ҳужжат бошқа одамники бўлиши мумкин, текшириб кўринг. Ҳужжат боғланмади.");return;}
-  const wr=await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
-  if(wr.error){await say("⚠️ Ҳайдовчи карточкаси сақланмади. Қайта урининг.");return;}
+  const source=SENDER.getStore()?.noticeSource;
+  const draft=isNew&&source?.actor===by&&String(chat)===by&&await cfg("bot_driver_notice_draft")==="draft"&&(await cfg("receipt_approvers")).split(/[,\s]+/).includes(by);
+  if(draft&&source){
+    // INSERT and notice are atomic; never replace a driver created by another message.
+    const wr=await admin.rpc("rp_driver_create_notice",{p_uid:uid,p_id:id,p_actor:by,p_mid:source.mid,p_data:data});
+    if(wr.error||wr.data?.ok!==true){await say(wr.data?.code==="exists"?"⚠️ Бу ҳайдовчи карточкаси аллақачон бор. Қайта текширинг.":"⚠️ Ҳайдовчи карточкаси сақланмади. Қайта урининг.");return;}
+    if(Number(wr.data.notices)>0){ const key=await cfg("cron_secret"); if(key)(globalThis as any).EdgeRuntime?.waitUntil?.(fetch(BOT_FN,{method:"POST",headers:{"content-type":"application/json","x-cron-secret":key},body:'{"job":"receipt-notices"}'}).then(x=>x.body?.cancel()).catch(()=>{})); }
+  }else{
+    const wr=await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
+    if(wr.error){await say("⚠️ Ҳайдовчи карточкаси сақланмади. Қайта урининг.");return;}
+  }
   if (!isNew) await askChange(admin, tgAsk, { uid, coll: "drivers", id, title: String(data.name || "Ҳайдовчи"), chat, by, cur: { ...old, ...data }, ask });
   const saved = await attach(uid, "d:" + id, p.kind === "lic" ? "Гувоҳнома" : "Паспорт", bytes, mime, p.kind === "lic" ? "front" : String(p.side || ""));
   if(!saved){await say("⚠️ Ҳайдовчи маълумотлари сақланди, лекин ҳужжат файли сақланмади. Қайта урининг.");return;}

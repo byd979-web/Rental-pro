@@ -348,3 +348,6 @@ Existing rp-bot cashHold/ownOut/rtotal/rentPayment and UI paystatus/rentDays par
 
 ### 01.01 00:43 — 50A two Sheets
 Existing one-way export Code.gs top-level ok only, exact current two live sheets not accessible in connected Drive. 40 sheet tests (10 previous failures → green), 32 diagnostics classifier, 8 worker. Target-bound proof, strict acknowledgment, stable snapshot and fail-closed config errors. No Sheets/DB permissions/finance/Storage/group/archive changes or deployment. 50B actual inbound depends on authorized sheet headers and stable row IDs, separate authenticated receiver + version/conflict protocol, dry-run review. Never import aggregate monetary cells directly. #188 new design fixture correction only; combined CI still open.
+
+### 01.01 01:25 — 48C
+#188 87/87 and mobile pass; #190 combined before #193 89/89; #193 actual legacy guard red/green local, live schema unresolved. 48C separate OFF atomic driver insert and driver_new outbox, private actor explicit, no overwrite, no raw data, no group/archive/Storage modifications; 17 SQL +5 actual hook red-green +130 bot +8 delivery tests. Native concurrency pending. Unknown-file type and 50B remaining.
