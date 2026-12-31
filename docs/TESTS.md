@@ -59,6 +59,7 @@ A5 · node tests/receipt-state.cjs — сунъий база, Chromium. Кути
 ## Қандай ишга туширилади
 
 - 43-иш: `node tests/tgid.mjs` (йўналтирилган чек, 93 та), `bash tests/tgid-sql.sh` (боғланиш жадвали, вақтинчалик PostgreSQL). Иккаласи CI'да.
+- 44-иш: `node tests/inbox.mjs` (навбат, қайта уриниш, қўлда тўлдириш, PDF, захира; учала бот функцияси бирга, 81 та), `bash tests/inbox-sql.sh` (навбат жадвали ва ҳуқуқлари). Иккаласи CI'да.
 
 - Node 20+ (CI'да 20). Экран синовлари учун: `npm i --no-save playwright@1.49.1 && npx playwright install chromium`.
 - Ҳар бир синов алоҳида: `node tests/<ном>`. CI'даги тўлиқ рўйхат: `.github/workflows/check.yml` («Иловани текшириш», ҳар PR ва `main` да ўзи ишлайди).

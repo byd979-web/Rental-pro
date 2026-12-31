@@ -13,10 +13,11 @@ import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { docType } from "../_shared/doctype.js";
 import { pdfText } from "../_shared/pdf.js";
 import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
+import { type InBox, InRetry, makeInbox } from "./inbox.ts";
 import { answer as qaAnswer, alerts as qaAlerts } from "./qa.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
-const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`, GROUP_FN = `${BASE}/functions/v1/rp-group`, REGION = "ap-south-1";
+const HOOK_FN = `${BASE}/functions/v1/rp-hook`, SELF_FN = `${BASE}/functions/v1/rp-hook2`, GROUP_FN = `${BASE}/functions/v1/rp-group`, BOT_FN = `${BASE}/functions/v1/rp-bot`, REGION = "ap-south-1";
 const admin = createClient(BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { global: { fetch: actorFetch() }, auth: { persistSession: false, autoRefreshToken: false } });
 wrapServe(); // 🕓 ким ўзгартирди
 // deno-lint-ignore no-explicit-any
@@ -31,7 +32,7 @@ async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
 }
-type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string; ping?: string };
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string; ping?: string; box?: InBox };
 const SENDER = new AsyncLocalStorage<QCtx>();
 const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false, byName: "" });
 // «Ким ўзгартирди» сатри: ходим ташлаган ҳужжат машина ёки ҳайдовчи карточкасига ёзилса, исми ва вақти қўшилади.
@@ -87,7 +88,9 @@ async function qGate(m: Doc | undefined): Promise<boolean> {
 }
 const forward = (raw: string, secret: string) => fetch(HOOK_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw });
 
-async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<string> {
+const ocrText = async (bytes: Uint8Array, mime: string, engine = "2"): Promise<string> => (await ocrRead(bytes, mime, engine)).text;
+// err: ўқиш хизматининг ўзи ишламади (расмда ёзув йўқлиги хато эмас)
+async function ocrRead(bytes: Uint8Array, mime: string, engine: string): Promise<{ text: string; err: string }> {
   const key = Deno.env.get("OCR_SPACE_KEY") || (await cfg("ocr_key")) || "helloworld";
   const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
   const fd = new FormData();
@@ -97,9 +100,9 @@ async function ocrText(bytes: Uint8Array, mime: string, engine = "2"): Promise<s
   try {
     const r = await fetch("https://api.ocr.space/parse/image", { method: "POST", body: fd, signal: ctl.signal });
     const j = await r.json().catch(() => ({}));
-    if (j.IsErroredOnProcessing || !j.ParsedResults) return "";
-    return (j.ParsedResults as { ParsedText: string }[]).map((x) => x.ParsedText).join("\n");
-  } catch { return ""; } finally { clearTimeout(to); }
+    if (j.IsErroredOnProcessing || !j.ParsedResults) return { text: "", err: "ocr " + r.status };
+    return { text: (j.ParsedResults as { ParsedText: string }[]).map((x) => x.ParsedText).join("\n"), err: "" };
+  } catch { return { text: "", err: "ocr" }; } finally { clearTimeout(to); }
 }
 async function prepForOcr(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: string }> {
   if (bytes.length <= 900000 || /pdf/.test(mime)) return { bytes, mime };
@@ -863,7 +866,15 @@ async function archChannel(m: Doc): Promise<void> {
   await admin.from("rp_config").upsert({ key: "arch_chan", value: JSON.stringify({ id, title, by: String(m.from.id), at: new Date().toISOString(), test: t.result?.message_id || 0, del: !!cm.result?.can_delete_messages }) });
   await say(`✅ «${title}» канали архив сифатида уланди. Каналга синов хабари ёзилди.`);
 }
-Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); groupPing(); return r; }));
+const scoped = <T>(fn: () => Promise<T>): Promise<T> => SENDER.run(qNew(), async () => { const r = await fn(); await qFlush(); groupPing(); return r; });
+Deno.serve((req) => scoped(() => handle(req)));
+// 44-иш: ходим ташлаган файллар навбати. Калити rp_config «bot_inbox», ўчиқ бўлса ҳеч нарса ўзгармайди.
+const inbox = makeInbox({
+  admin, tg: tgRaw, token, uid: async (from: string) => { const { data: ow } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner").limit(1).maybeSingle(); return await uidOf(String(ow?.tg_id || from)); },
+  pdfText, prep: prepForOcr, ocr: ocrRead, self: SELF_FN, region: REGION, scope: scoped,
+  bot: (raw: string, secret: string) => fetch(BOT_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw }),
+  route: (upd: Doc, box: InBox, secret: string) => { const c = SENDER.getStore(); if (c) c.box = box; return route(upd, JSON.stringify(upd), secret, false); },
+});
 // Transport гуруҳи (rp-group): чек, харажат ёки ҳужжат келгач, гуруҳдаги нусхаси дарров чиқсин. Жавоби кутилмайди, хатоси ботга таъсир қилмайди.
 function groupPing() {
   const c = SENDER.getStore(); if (!c?.ping) return;
@@ -897,6 +908,7 @@ async function handle(req: Request): Promise<Response> {
         return Response.json({ ok: a.ok, url });
       }
       if (b.job === "balance") return Response.json({ text: await balance(0, { user_id: b.user_id, phone9: b.phone9 }) });
+      if (b.job === "inbox") return Response.json(await inbox.due(await cfg("webhook_secret")));
       if (b.job === "alerts") return Response.json(await morningAlerts(!!b.dry));
       if (b.job === "qa") return Response.json({ text: await qaText(String(b.text || "")) });
       if (b.job === "refill") return Response.json(await refillDrivers(!!b.apply, !!b.fix));
@@ -915,9 +927,12 @@ async function handle(req: Request): Promise<Response> {
     if (!SEC || got !== SEC) SEC = await cfg("webhook_secret");
     secret = SEC;
     if (!secret || got !== secret) return new Response("forbidden", { status: 403 });
+    const iid = req.headers.get("x-inbox");
+    if (iid) return await inbox.accept(iid, secret);
     raw = await req.text();
     let upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
+    delete upd.rp; // фақат навбатнинг ўзи қўяди
     // Гуруҳ карточкасидаги тугма: бошқа ҳеч нарса текширилмасдан rp-group га берилади, тез очилсин
     if (/^gp:/.test(String(upd.callback_query?.data || ""))) { await groupTry(raw, secret); return new Response("ok"); }
     const inGroup = !!upd.message?.chat?.type && upd.message.chat.type !== "private", back = !!req.headers.get("x-group-done"); // back: файлни rp-group ўқиб, шу ерга қайтарган
@@ -926,6 +941,18 @@ async function handle(req: Request): Promise<Response> {
       const h = await groupTry(raw, secret); if (h) return new Response("ok");
       if (h === null && Date.now() / 1000 - (+upd.message.date || 0) < 600) return new Response("retry", { status: 503 }); // Telegram шу хабарни ўзи қайта юборади
     }
+    if (!inGroup && await inbox.take(upd, secret)) return new Response("ok");
+    return await route(upd, raw, secret, back);
+  } catch (e) { console.error("hook2", e); }
+  return await pass(raw, secret);
+}
+async function pass(raw: string, secret: string): Promise<Response> {
+  const box = !!SENDER.getStore()?.box;
+  try { const r = await forward(raw, secret); return new Response(await r.text(), { status: r.status }); } catch (e) { console.error("fwd", e); return new Response(box ? "error" : "ok", { status: box ? 502 : 200 }); }
+}
+async function route(upd: Doc, raw: string, secret: string, back: boolean): Promise<Response> {
+  const box = SENDER.getStore()?.box;
+  try {
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
     if (upd.callback_query && /^chg:[yn]:/.test(String(upd.callback_query.data || ""))) { await answerChange(admin, tg, upd.callback_query); return new Response("ok"); } // бор маълумотни алмаштириш саволи (_shared/change.js)
@@ -996,20 +1023,22 @@ async function handle(req: Request): Promise<Response> {
         let fid = "", mime = "image/jpeg";
         if (m.photo) { const ps = [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)); fid = ps[ps.length - 1].file_id; }
         else { fid = m.document.file_id; mime = isPdf ? "application/pdf" : (m.document.mime_type || mime); }
-        const gf = await tg("getFile", { file_id: fid });
+        const rd = box ? await box.read(fid, mime) : null; // навбатда: файл бир марта ўқилади, ўқилмаса қайта уринилади
+        const gf = rd ? null : await tg("getFile", { file_id: fid });
         const path = gf?.result?.file_path as string | undefined;
-        if (path) {
-          const orig = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
-          const prep = await prepForOcr(orig, mime);
+        if (rd || path) {
+          const orig = rd ? rd.orig : new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
+          const prep = rd ? { bytes: orig, mime } : await prepForOcr(orig, mime);
+          const ocr1 = () => rd ? rd.one() : ocrText(prep.bytes, prep.mime, "1");
           const big = isPdf && orig.length > 1000000; // OCR лимити 1 МБ
-          let t2 = big ? (await pdfText(orig, await cfg("webhook_secret"))).text : await ocrText(prep.bytes, prep.mime, "2");
+          let t2 = rd ? rd.t2 : big ? (await pdfText(orig, await cfg("webhook_secret"))).text : await ocrText(prep.bytes, prep.mime, "2");
           const paper = !hint && !!docType(t2); // ишончнома, лицензия, жавобгарлик, полис: ичида одам исми ва ЖШШИР бор, лекин ҳайдовчининг ҳужжати эмас
           let p = paper ? null : parseDriverDoc(t2, hint);
-          if (!p && !paper && !big && (hint || !t2.trim())) { const t1 = await ocrText(prep.bytes, prep.mime, "1"); if (t1.trim()) { const p1 = parseDriverDoc(t1, hint); if (p1) { p = p1; t2 = t1; } else if (!t2.trim()) t2 = t1; } }
+          if (!p && !paper && !big && (hint || !t2.trim())) { const t1 = await ocr1(); if (t1.trim()) { const p1 = parseDriverDoc(t1, hint); if (p1) { p = p1; t2 = t1; } else if (!t2.trim()) t2 = t1; } }
           // гувоҳнома ёки паспорт рақами ўқилмаган бўлса, иккинчи усул билан яна ўқиб, етишмаганини тўлдирамиз
           let t1x = "";
           if (p && !big && ((p.kind === "lic" && !p.license) || (p.kind === "id" && !p.passport))) {
-            t1x = await ocrText(prep.bytes, prep.mime, "1");
+            t1x = await ocr1();
             const p1 = t1x.trim() ? parseDriverDoc(t1x, hint) : null;
             if (p1 && p1.kind === p.kind) for (const k of Object.keys(p1)) if (!p[k] && p1[k]) p[k] = p1[k];
           }
@@ -1040,6 +1069,6 @@ async function handle(req: Request): Promise<Response> {
         }
       }
     }
-  } catch (e) { console.error("hook2", e); }
-  try { const r = await forward(raw, secret); return new Response(await r.text(), { status: r.status }); } catch (e) { console.error("fwd", e); return new Response("ok"); }
+  } catch (e) { if (e instanceof InRetry) throw e; console.error("hook2", e); }
+  return await pass(box ? box.wrap(upd) : raw, secret);
 }

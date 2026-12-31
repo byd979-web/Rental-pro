@@ -127,7 +127,7 @@ ok(s.some((x) => x.m === 'answerCallbackQuery' && /Рухсат йўқ/.test(x.t
 const hook = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8');
 ok(/if \(al && \(al\.role === "owner" \|\| al\.can_approve\)\)/.test(hook) && /uidOf\(String\(own\?\.tg_id \|\| m\.from\.id\)\)/.test(hook), 'rp-hook: ходим юборган техпаспорт/штраф/полис эганинг ҳисобига ёзилади');
 const rb = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-bot', 'index.ts'), 'utf8');
-ok(/if \(rl === "owner" \|\| await canApprove\(from\)\) return await handleOwnerReceipt\(m\);/.test(rb), 'rp-bot: ходим юборган чек ҳам эгадек ёзилади');
+ok(/if \(rl === "owner" \|\| await canApprove\(from\)\) return await handleOwnerReceipt\(m, rp\);/.test(rb), 'rp-bot: ходим юборган чек ҳам эгадек ёзилади');
 ok(/if \(rl !== "owner"\) return tg\("answerCallbackQuery", \{ callback_query_id: q\.id, text: "Фақат бош админ" \}\);/.test(rb), 'rp-bot: кимга кириш рухсати бериш эгада қолди');
 
 // 9) Шартнома хабари: залог долларда кўринади (15.12). Сохта ижара, сохта ҳайдовчи ва сохта Telegram.

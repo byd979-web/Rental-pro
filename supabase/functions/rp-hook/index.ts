@@ -998,6 +998,8 @@ function parseAll(t: string) {
   return { fine, sig, pol, veh };
 }
 
+// Фақат тўлов чеки: жарима, полис, техпаспорт ёки ишончнома белгиси бўлса, тўлиқ текширув ишлайди
+const payOnly = (t: string) => { if (!looksPay(t) || looksFine(t) || mibFine(t) || looksBack(t) || isPaper(docType(t) || "")) return false; const p = parseAll(t); return !(p.fine || p.sig || p.pol || p.veh); };
 // Тўлов чеки (PDF, файл ёки расм): ҳужжат деб сақланмайди, пул ботига ўтади. У ерда тўлиқ текширилади (isPayDoc).
 function looksPay(t: string): boolean {
   // v316: суғурта ёки нотариус пули тўлангани (Click, Payme чеки): полиснинг ўзи эмас. Пул ботига ўтади, у «янги машина ҳужжатигами?» деб сўрайди.
@@ -1014,6 +1016,7 @@ function looksPay(t: string): boolean {
 
 Deno.serve((req) => SENDER.run(qNew(), async () => { const r = await handle(req); await qFlush(); return r; }));
 async function handle(req: Request): Promise<Response> {
+  let queued = false; // 44-иш: rp-hook2 навбатидан келган хабар
   try {
     if (req.headers.get("x-cron-secret")) {
       if (req.headers.get("x-cron-secret") !== (await cfg("cron_secret"))) return new Response("forbidden", { status: 403 });
@@ -1038,9 +1041,9 @@ async function handle(req: Request): Promise<Response> {
     }
     const secret = await cfg("webhook_secret");
     if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return new Response("forbidden", { status: 403 });
-    const raw = await req.text();
-    let upd: Doc = {};
+    let raw = await req.text(), upd: Doc = {};
     try { upd = JSON.parse(raw); } catch { /* */ }
+    queued = !!upd.rp;
     await qWho(upd.message?.from || upd.callback_query?.from);
     if (/^chg:[yn]:/.test(String(upd.callback_query?.data || ""))) { await answerChange(admin, tg, upd.callback_query); return new Response("ok"); } // одатда rp-hook2 жавоб беради
     if (/^fp:[do]:/.test(String(upd.callback_query?.data || ""))) { await finePayer(upd.callback_query); return new Response("ok"); }
@@ -1056,17 +1059,25 @@ async function handle(req: Request): Promise<Response> {
         let fid = "", mime = "image/jpeg";
         if (m.photo) { const ps = [...m.photo].sort((a: Doc, b: Doc) => (a.file_size || 0) - (b.file_size || 0)); fid = ps[ps.length - 1].file_id; }
         else { fid = m.document.file_id; mime = isPdf ? "application/pdf" : (m.document.mime_type || mime); }
+        // 44-иш: навбатда файл бир марта ўқилган. Аниқ тўлов чеки бўлса, бу ерда қайта юкланмайди ва қайта ўқилмайди
+        const rp = typeof upd.rp?.t2 === "string" ? upd.rp : null;
+        if (rp && !rp.big && payOnly(rp.t2)) {
+          await admin.from("rp_ocrlog").insert({ tg_id: String(m.from.id), bytes: 0, kind: (isPdf ? "pdf:" : "") + "pay", t2: rp.t2.slice(0, 4000), t1: "" });
+          const r = await forward(raw, secret);
+          return new Response(await r.text(), { status: r.status });
+        }
         const gf = await tg("getFile", { file_id: fid });
         const path = gf?.result?.file_path as string | undefined;
         if (path) {
           const orig = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await token()}/${path}`)).arrayBuffer());
           const prep = await prepForOcr(orig, mime);
           const tooBig = isPdf && orig.length > 1000000;
-          let [t2, t1] = tooBig ? ["", ""] : await Promise.all([ocrText(prep.bytes, prep.mime, "2"), ocrText(prep.bytes, prep.mime, "1")]);
+          let [t2, t1] = rp ? [rp.t2 as string, typeof rp.t1 === "string" ? rp.t1 as string : tooBig ? "" : await ocrText(prep.bytes, prep.mime, "1")] : tooBig ? ["", ""] : await Promise.all([ocrText(prep.bytes, prep.mime, "2"), ocrText(prep.bytes, prep.mime, "1")]);
+          if (rp) raw = JSON.stringify({ ...upd, rp: { ...rp, t1 } });
           // Катта ёки OCR ўқий олмаган PDF: ичидаги матн, у ҳам бўлмаса ичидаги расм
           let extra = "", locked = false;
           if (isPdf && (t2 + t1).trim().length < 40) {
-            const p = await pdfText(orig, secret); extra = p.text; locked = p.locked;
+            const p = typeof rp?.nt === "string" ? { text: rp.nt as string, locked: !!rp.locked } : await pdfText(orig, secret); extra = p.text; locked = p.locked;
             const j = !locked && extra.trim().length < 40 ? pdfJpeg(orig) : null;
             if (j) { const pj = await prepForOcr(j, "image/jpeg"); if (pj.bytes.length <= 1000000) extra = await ocrText(pj.bytes, pj.mime, "2"); }
             t2 = extra;
@@ -1165,6 +1176,6 @@ async function handle(req: Request): Promise<Response> {
     return new Response(await r.text(), { status: r.status });
   } catch (e) {
     console.error("hook", e);
-    return new Response("ok");
+    return queued ? new Response("error", { status: 500 }) : new Response("ok"); // навбатдаги хабар қайта ишланади
   }
 }
