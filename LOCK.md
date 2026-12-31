@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
+task: A8, owner 02:31–02:33 authorized independent React+TS migration; #195 v375 draft exact d125b40544b33a99251a31c50657307bdfeb1007 based #188 91388b3. Search full React, 65 mounted components, 116 local browser assertions across index/legacy 320/390/412/1280 and 39 Vitest/build/preflight green. Full CI pending. Do not merge or deploy without separately confirmed release. Main v374 unchanged. Next staged UI only: Add page, then remaining legacy/hybrid screens; preserve formulas and data. #172 Claude separate paused. Bot #194 exact e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3 staged, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b run 53033231727 89/89 green; NEVER merge #190. Bot freeze until correct project access and explicit rollout. Owner may hand bot to Claude in morning; no simultaneous editing. Archive/group/Storage untouched. No financial or permission changes.
+updated: 2027-01-01 02:40 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 d125b40544b33a99251a31c50657307bdfeb1007; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/new-driver-notice-48c
 task: #193 + UI combined #190 exact abd3aa5ca1590bb951a57bccf3c19ffa1f49833d CI 53030523686 **89/89 SUCCESS**. #194 new-driver private atomic INSERT+durable text outbox flag OFF, exact e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, 17 PGlite SQL +5 hook (4 red->green), 108 docbot, 130 tgid, 8 delivery; 11 remote hashes match. Verified private exact actor, explicit staff, owner, duplicate ID+identity under advisory lock, no overwrite; only name and "file separately verified"; group/archive/Storage/financial unchanged. Native parallel test pending. Standalone CI 53033187415; latest combined #190 VALIDATION ONLY d36b940236abab4f5ccec11ada4764dee5c1b56b CI 53033231727 running; NEVER merge. Next unread doc type prompt only for genuinely unread, no archival changes; 50B actual Sheets access/headers unresolved; final release separate approval. User 01:21 asked status 54/87; later check now 89/89 previous new guard. No live.
 updated: 2027-01-01 01:27 Тошкент
