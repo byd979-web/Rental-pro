@@ -11,6 +11,8 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:844}});const errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+ // Fixed mid-month clock: generic historical/repair/scroll fixtures all belong to the viewed month.
+ await p.clock.setFixedTime(new Date('2027-01-20T07:00:00Z'));
  await p.goto(URL);await p.waitForTimeout(1500);
  await p.evaluate(()=>{for(const k in D)D[k]={};const day=n=>calAdd(today,n);
   const pl=['01 A 101 AA','01 A 102 AA','01 A 103 AA','01 A 104 AA','01 A 105 AA'],nm=['Алишер Намунов','Баҳодир Намунов','Восит Намунов','Ғайрат Намунов','Дониёр Намунов'];
@@ -47,6 +49,16 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const c2=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="gantt"] .gx-car');const id=x.dataset.vopen;x.click();await new Promise(r=>setTimeout(r,400));return{id,vsel}});
  ok(c2.vsel===c2.id,'машина босилса шу машина карточкаси очилади '+JSON.stringify(c2));
  await p.evaluate(()=>{vsel='';page='gantt'});
+ // Explicit month/year boundary: Jan 1 is the first column, previous days are December.
+ await p.clock.setFixedTime(new Date('2027-01-01T07:00:00Z'));
+ await p.evaluate(()=>{today='2027-01-01';ym='2027-01';GM='';GD='';vsel='';page='gantt';D.rentals={boundary:{vehicle:'c0',driver:'d0',tenant:'Boundary',from:'2026-12-20',daily:300000,offDays:0}};D.ops={};render()});
+ await cmp('1 январь: React ва эски календарь');
+ const first=await p.evaluate(()=>({left:document.querySelector('.gx-wrap').scrollLeft,jan:!!document.querySelector('#app [data-rpr="gantt"] [data-gday$="|2027-01-01"]'),dec:!!document.querySelector('#app [data-rpr="gantt"] [data-gday$="|2026-12-27"]')}));
+ ok(first.left===0&&first.jan&&!first.dec,'1 январь: биринчи устун, декабрь кунлари аралашмайди');
+ await cmp('1 январдан олдинги ой',()=>{GM='2026-12';GD=''});
+ const old=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="gantt"] [data-gday$="|2026-12-27"]');if(!x)return false;const g=x.dataset.gday;x.click();await new Promise(r=>setTimeout(r,400));return GD===g&&!!document.querySelector('#app .bn')});
+ ok(old,'декабрь ойига ўтиб 27 декабрни очиш ишлайди');
+ await p.evaluate(()=>{GM='';GD='';render()});
  const E=await cmp('машина йўқ',()=>{D.vehicles={};D.rentals={};D.ops={}});ok(/Машина йўқ/.test(E.t),'бўш ҳолат ёзуви');
  ok(!errs.length,'саҳифада JS хато йўқ'+(errs.length?': '+errs.join(' | ').slice(0,300):''));
  await b.close();srv.close();console.log(fail?'FAIL: '+fail:'ALL OK');process.exit(fail?1:0)})();
