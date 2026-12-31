@@ -1,4 +1,13 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/fine-date-v373
+task: 41-иш; эга 15:58 жарималарда бошқа сумма ёки сана танлаш ишламайди деди. Repro: redraw resets date, fixed UI draft only, 8 synthetic viewport/entry combinations passed. Existing fineWrite unchanged; full CI and approval required. Claude bot work separate.
+updated: 2026-12-31 16:03 Тошкент
+рухсат: ажратилган UI синов; main/бот/база/молия алоҳида.
+checkpoint: main 0fcda3c8502a4fab462811a1c8b66f893b596760, v372 live ec18e5bda7aa7e5180346a55a9d8a2ee52aeea4f.
+
+## Олдинги қулф
+# LOCK
 holder: бўш (v372 ЖОНЛИДА)
 branch: main
 task: #174 39–40-иш якунланди; 83/83 final main CI, public 4 files exact. Эга 15:58 «Бошқа сумма ёки сана» UI тузатиш сўради (41-иш); бот учун Claude'га алоҳида вазифа.
