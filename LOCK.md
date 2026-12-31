@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: main
+task: v370 ЖОНЛИДА (#171). Эга 12:18 тасдиқлади. PR full 82/82, mobile success, Pages 52922488256 success, жонли index.html, legacy.html, r/rp-react.js, sw.js HTTP 200 ва хэшлари аниқ релизга тенг. Эгага хабар берилди. Final main CI 52922490436 кутилмоқда; docs ва қулфни якунлаш қолди.
+updated: 2026-12-31 12:21 Тошкент
+рухсат: #171 UI; бот, база, молия, иконкалар, архив ўзгармайди.
+checkpoint: main 0838767ce16fdf712991bae805480caa21f064af; rollback merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: main
 task: #171 v370: эга 31.12 12:18 «Xaçqar, joniga chiqar» деб тасдиқлади. PR 82/82 ва mobile success; main merge 0838767, синовдан ўтган head билан файллар бир хил. Pages 52922488256 ва main CI 52922490436 кутилмоқда. Жонли 4 файл хэшларини солиштиринг; docs янгилаб қулфни бўшатинг.
 updated: 2026-12-31 12:19 Тошкент
 рухсат: фақат #171 илова UI релизи; бот, база, молия, иконкалар, архив ўзгармайди.
