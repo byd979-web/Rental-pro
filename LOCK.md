@@ -1,4 +1,13 @@
 # LOCK
+holder: бўш (v372 ЖОНЛИДА)
+branch: main
+task: #174 39–40-иш якунланди; 83/83 final main CI, public 4 files exact. Эга 15:58 «Бошқа сумма ёки сана» UI тузатиш сўради (41-иш); бот учун Claude'га алоҳида вазифа.
+updated: 2026-12-31 16:02 Тошкент
+рухсат: янги main/бот/база/молия алоҳида.
+checkpoint: main 0fcda3c8502a4fab462811a1c8b66f893b596760 (docs-only); live v372 ec18e5bda7aa7e5180346a55a9d8a2ee52aeea4f.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Dot)
 branch: main
 task: v372 ЖОНЛИДА #174; эга 15:21 тасдиқлади, PR full 83/83 ва mobile success. Pages 52950010238 success, index/legacy/react/sw 4 HTTP 200 ва хэшлар exact. Эгага хабар берилди. Final main CI 52950011360, docs ва қулф қолди.
