@@ -42,3 +42,17 @@ echo 'ok 45B concurrent same transaction recorded only once'
 A=$("${P[@]}" -At -c "$SUM")
 "${P[@]}" -f supabase/sql/2026-12-31-choice-commit.rollback.sql
 [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL choice rollback touched records'; exit 1; }
+# 47A notification outbox is tested on the same ephemeral fixture.
+"${P[@]}" -f supabase/sql/2026-12-31-choice-commit.sql
+"${P[@]}" -f supabase/sql/2026-12-31-receipt-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-receipt-notices.sql
+"${P[@]}" -f tests/receipt-notices.sql
+# Two simultaneous workers claim different records; neither can deliver the same row.
+"${P[@]}" -c "update rp_receipt_notices set status='cancelled' where status in ('new','sending'); update rp_config set value='draft' where key='bot_notice_draft'; select seed45('47000000-0000-0000-0000-000000000006','rent','r45','470000000006'); select seed45('47000000-0000-0000-0000-000000000007','rent','r45','470000000007');"
+for j in 1 2; do "${P[@]}" -At -c "set role service_role; select rp_notice_claim()->>'id'" & done > "$DIR/notice-race"
+wait
+[ "$(grep -Ec '^[0-9a-f-]{36}$' "$DIR/notice-race")" = 2 ] && [ "$(grep -E '^[0-9a-f-]{36}$' "$DIR/notice-race" | sort -u | wc -l)" = 2 ] || { echo 'FAIL notice claim race'; cat "$DIR/notice-race"; exit 1; }
+echo 'ok 47 distinct parallel notice claims'
+N=$("${P[@]}" -At -c "select count(*) from rp_receipt_notices")
+"${P[@]}" -f supabase/sql/2026-12-31-receipt-notices.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] || { echo 'FAIL notice rollback deleted history'; exit 1; }

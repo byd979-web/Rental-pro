@@ -10,6 +10,7 @@ import { text as audText, keyboard as audKb } from "../_shared/auditfmt.js";
 import { type FwdFrom, makeFwd } from "./fwd.ts";
 import { makeManual } from "./manual.ts";
 import { makeChoiceDraft } from "./choices.ts";
+import { makeNotices } from "./notices.ts";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 const BOT_USERNAME = "manzul_rentbot";
@@ -31,9 +32,9 @@ async function bot(): Promise<string> {
   return botToken;
 }
 // deno-lint-ignore no-explicit-any
-async function tg(method: string, body: Record<string, any>) {
+async function tg(method: string, body: Record<string, any>, signal?: AbortSignal) {
   const r = await fetch(`https://api.telegram.org/bot${await bot()}/${method}`, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), ...(signal ? {signal} : {}),
   });
   const j = await r.json().catch(() => ({}));
   if (!j.ok) console.error("tg", method, JSON.stringify(j).slice(0, 300));
@@ -1156,6 +1157,7 @@ const fwd = makeFwd({
   approvers: async () => (await receiptApprovers()) || ((await admin.from("rp_allowed").select("tg_id").eq("role", "owner")).data || []).map((x) => String(x.tg_id)),
 });
 
+const notices = makeNotices({admin,tg});
 const choiceDraft = makeChoiceDraft({ admin, tg, esc, money, dmy, loadUser, tag: (id: string) => carTag(id), userIdByTg, receiptApprovers, today: tashkentToday });
 
 // 44-иш: ўқилмаган чек (manual.ts). Фақат навбатдан (rp_config «bot_inbox») келган чекда ишлайди.
@@ -2395,6 +2397,7 @@ Deno.serve(async (req) => {
         return Response.json(month ? { ...d, month } : d);
       }
       if (job === "cashcheck") return Response.json(await runCashCheck());
+      if (job === "receipt-notices") return Response.json(await notices.run());
       if (job === "backup") return Response.json(await runBackup());
       if (job === "setup") {
         const secret = await cfg("webhook_secret");
@@ -2411,6 +2414,8 @@ Deno.serve(async (req) => {
     queued = !!upd.rp;
     if (upd.message) await onMessage(upd.message, upd.rp);
     else if (upd.callback_query) await onCallback(upd.callback_query);
+    const bg=(globalThis as any).EdgeRuntime;
+    if(bg?.waitUntil) bg.waitUntil(notices.run(4).catch(()=>({enabled:false})));
     return new Response("ok");
   } catch (e) {
     console.error(e);
