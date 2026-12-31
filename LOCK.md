@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/diagnostics-49c
+task: #191 49C draft: 29 classifier +20 SQL +8 read-only probe +2 new daily report +2 new delivery green; 130/88 existing bot, standalone TS, 16 exact remote hashes; CI 53025969892 running. Read-only backup metadata, 2 Sheet last push/signature, scoped queue, GPS freshness, Telegram identity/website HTTP, backend read; quota/OCR/MiniApp auth unknown; fault/recovery only once, D/B private, flags OFF. #189 61 local report tests; CI blocked by date fixtures. #188 UI exact 07f0dcd1cb42af57b57a0eb323941919e3e12f34 (calendar/mobile pass prior head; rpdet first-day fix pending 53025379580). #190 validation ONLY c2e095bb67b6b89cb56544f90d71dbe561cfd253 CI 53025386016 pending; never merge. User 23:38 group/archive/Storage stay same. Next 2 Sheets #50, remaining payout reversal, final validation. New Year greetings exchanged; no real messages/deploy.
+updated: 2027-01-01 00:32 Тошкент
+рухсат: оддий код/синов. Жонли main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида; Excel #52 кейинга, #172 алоҳида.
+checkpoint: #191 3f451623cb085a9b338b3d66bbcf00d6fc32c887; #189 e81f77122680417069c7dc7e82cf5c10f1c5d8c4; #187 7a9bc8e116ceebd335dae1fb8948096a6db9a6e7; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/daily-report-49
 task: #189 daily report draft exact e81f77122680417069c7dc7e82cf5c10f1c5d8c4 61 local tests, 130/88 previous, CI 53023397532 failed Gantt fixture date at first day of month. Owner 00:20 requested correction; #188 separate UI head af7ca9f458212f1cc5ca54095c7f0a2d5377eb58: fix active report preset when ranges coincide; fixed generic Gantt fixture clock at mid-month plus explicit Jan1 first-column and December click test (previous tests incorrectly expected prior days in current month); mobile normal/fine palette tested independently rather than expecting green from a red fine card. Source syntax and exact remote files verified; browser CI pending. No app calendar financial changes, no group/archive/Storage, no merge/deploy. Continue #49C diagnostics, 2 Sheets. 
 updated: 2027-01-01 00:21 Тошкент
