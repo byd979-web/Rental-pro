@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/direct-driver-notice-47c
+task: #186 full CI 53013624026 89/89 PASS; #185 89/89 PASS. Эга 31.12 23:38: гуруҳ, архив, Supabase'даги файл сақлаш тартиби 25.12 келишувидек турсин. Янги архив-only, гуруҳдан архив очиш, автоматик 7 кунлик ҳужжат/жарима тозалаш тўхтатилди. Маҳаллий архив proof 19 mock + 20 SQL синови паркинг, GitHub'га киритилмаган. Жонли маълумот/файл/ботга тегилмади. Кейинги иш: legacy payout notice parity; daily report, диагностика, иккала Sheets. Excel #52 кейинга, #172 UI алоҳида.
+updated: 2026-12-31 23:38 Тошкент
+рухсат: фақат синов, оддий код; main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида.
+checkpoint: #186 a0a3e83abce1c76db40832496345336ed7f0019a; #185 776571b8fef5efb2731deb8d8b61ac332e31d500; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/direct-driver-notice-47c
 task: #186 direct-driver privacy and summary draft, 8 SQL, 130 tgid and 88 inbox mock passed; nine exact remote hashes; CI 53013624026 running. #184 89/89 pass; #185 CI 53011463179 pending. Owner 23:01 clean group: car card and temporary Back view preserved; no permanent group flood, group experiment NOT committed. Archive channel and card proof next, storage quota diagnostics. No live send/DB.
 updated: 2026-12-31 23:04 Тошкент
 рухсат: синов нусхаси; main/бот/база/ҳуқуқ/реал молия алоҳида. Excel 52 кейинга, #172 UI алоҳида.
