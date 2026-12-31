@@ -94,6 +94,16 @@ node tests/dailyreport.mjs
 node tests/daily-notice-worker.mjs
 N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
 A=$("${P[@]}" -At -c "$SUM")
+# 49C diagnostics: state transitions, private outbox and read-only worker.
+"${P[@]}" -f supabase/sql/2027-01-01-diagnostics-notices.sql
+"${P[@]}" -f supabase/sql/2027-01-01-diagnostics-notices.sql 2>/dev/null
+"${P[@]}" -f tests/diagnostics-notices.sql
+node tests/diagnostics.mjs
+node tests/diagnostic-worker.mjs
+N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2027-01-01-diagnostics-notices.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL diagnostics rollback touched history'; exit 1; }
 "${P[@]}" -f supabase/sql/2027-01-01-daily-notices.rollback.sql
 [ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL daily rollback touched history'; exit 1; }
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.rollback.sql

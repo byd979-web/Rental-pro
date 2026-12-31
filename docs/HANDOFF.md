@@ -342,3 +342,6 @@ A7 аввал #77 да бажарилган. Қўшимча синхронлаш
 
 ### 01.01 00:12 Тошкент · ChatGPT — 49A/B кунлик ҳисобот draft
 Existing rp-bot cashHold/ownOut/rtotal/rentPayment and UI paystatus/rentDays parity, read-only metrics, durable daily text outbox to D/B, no raw files. New daily-summary cron route OFF, no actual schedule/sends, no archives/group/retention changes. 16+14 calculations, 17 PGlite outbox, 10+4 worker mocks, standalone TypeScript. Need remaining payout reversal observer, diagnostics, 2 Sheets and full CI; #187 blocked by existing Jan 1 UI failure, #188 separate fix draft. Existing archive Excel and actual financial formulas untouched. 
+
+### 01.01 00:31 — 49C диагностика синови
+#189 49A/B draft; #188 independent UI / #190 validation only, calendar/mobile passes on first fixture fix, new monthly detail boundary checks pending. 49C diagnostic only reads evidence (backup status metadata, sheet signature/check log, scoped inbox/receipt errors, GPS freshness, bot API identity/website HTTP, owner DB count). Unknown quota, Mini App, OCR explicit; one state transition alert D/B via private text outbox, daily summary recent state. New flags OFF; no real cron, send, storage, group, archive or financial data changes. 29 classifier, 20 SQL, 8 probes, 2 new delivery, 2 new report checks. Next 50 two Sheets and remaining exact CI. 
