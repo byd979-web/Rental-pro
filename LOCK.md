@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/direct-driver-notice-47c
+task: #186 direct-driver privacy and summary draft, 8 SQL, 130 tgid and 88 inbox mock passed; nine exact remote hashes; CI 53013624026 running. #184 89/89 pass; #185 CI 53011463179 pending. Owner 23:01 clean group: car card and temporary Back view preserved; no permanent group flood, group experiment NOT committed. Archive channel and card proof next, storage quota diagnostics. No live send/DB.
+updated: 2026-12-31 23:04 Тошкент
+рухсат: синов нусхаси; main/бот/база/ҳуқуқ/реал молия алоҳида. Excel 52 кейинга, #172 UI алоҳида.
+checkpoint: #186 a0a3e83abce1c76db40832496345336ed7f0019a; #185 776571b8fef5efb2731deb8d8b61ac332e31d500; #184 ccc457f0710c4ee6c0717286a7fe2bd86df00447; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/bot-card-confirm-48b2
 task: #185 card-saved observer stage all 3 routes, explicit proof + target, group/channel unconfirmed. Local 13 SQL card + 13 ingress, 103 docbot, 83 inbox, 130 tgid, 16 remote hashes matched; CI awaiting. #183 89/89 passed, #184 CI 53009514032 running. Next group/topic+archive independent proof, driver incoming and daily reports. No live send/DB.
 updated: 2026-12-31 22:49 Тошкент
