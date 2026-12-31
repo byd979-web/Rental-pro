@@ -1,0 +1,25 @@
+-- 49C synthetic diagnostics transition and recipient gates.
+insert into rp_config(key,value) values('bot_diag_draft','draft'),('receipt_observers','1000,3000') on conflict(key) do update set value=excluded.value;
+update rp_config set value='draft' where key='bot_notice_draft';
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','unknown','sheet_config_unknown')=0,'49C initial unknown no spam');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','healthy','sheet_push_confirmed')=0,'49C baseline healthy no spam');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','fault','sheet_partial')=2,'49C new failure both observers');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','fault','sheet_partial')=0,'49C unchanged fault no repeat');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','fault','sheet_outdated')=0,'49C same fault status no flooding');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','unknown','sheet_log_unknown')=2,'49C verification lost, not recovered');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','healthy','sheet_push_confirmed')=2,'49C genuine recovery both');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','sheets','healthy','sheet_push_confirmed')=0,'49C recovery once');
+select t((select count(*) from rp_receipt_notices where event='diagnostic')=6,'49C six total transition messages');
+select t(not exists(select 1 from rp_receipt_notices where event='diagnostic' and recipient not in ('1000','3000')),'49C private exact observers');
+select t(rp_diag_record('99999999-9999-9999-9999-999999999999','queue','fault','queue_attention')=0,'49C other workspace blocked');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','backup','healthy','sheet_push_confirmed')=0,'49C mismatched component blocked');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','backup','fault','SECRET')=0,'49C arbitrary raw reason refused');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','backup','fault','backup_incomplete')=2,'49C initial concrete failure alerted');
+select t(deny('authenticated','11111111-1111-1111-1111-111111111111','select public.rp_diag_record(''11111111-1111-1111-1111-111111111111'',''backup'',''fault'',''backup_incomplete'')'),'49C client cannot forge fault');
+select t(deny('anon','','select * from public.rp_diag_state'),'49C state private');
+update rp_receipt_notices set status='cancelled' where event<>'diagnostic' and status='new';
+select t((rp_notice_claim()->>'event')='diagnostic','49C claim typed event');
+update rp_config set value='off' where key='bot_diag_draft';
+select t(not rp_diag_observer('11111111-1111-1111-1111-111111111111','1000'),'49C disabled recipient recheck');
+select t(rp_notice_claim() is null,'49C disabled no pending delivery');
+select t(rp_diag_record('11111111-1111-1111-1111-111111111111','gps','fault','gps_data_stale')=0,'49C disabled no new alerts');

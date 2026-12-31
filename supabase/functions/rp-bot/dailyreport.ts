@@ -4,11 +4,11 @@ import { dailyFleet } from "../_shared/dailyfleet.js";
 type Ctx=Record<string,any>;
 const fmt=(v:number|null)=>v===null?"аниқланмаган":Math.round(v).toLocaleString("ru-RU").replace(/\s/g," ");
 const countVal=(v:unknown)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0?v:null;
-export function dailyReportText(c:Ctx,f:Ctx,pending:number|null,errors:number|null){
+export function dailyReportText(c:Ctx,f:Ctx,pending:number|null,errors:number|null,diag:string|null=null){
   const chunks=[cashText(c),"🚗 Авто ижараси",`Кутилаётган: ${fmt(f.expected)} · тушган: ${fmt(f.income)} сўм`,`Ижара қарзи: ${fmt(f.debt)} сўм`,`Тўлиқ: ${f.paid} · қисман: ${f.part} · тўламаган: ${f.due}`];
   if(f.unknown)chunks.push(`Текшириш керак машиналар: ${f.unknown}`);
   chunks.push(`Чеклар ҳозир: кутувда ${fmt(pending)} · хато ${fmt(errors)}`);
-  chunks.push("Google жадваллари/диагностика: ҳали текширилмаган.");
+  chunks.push(diag||"Google жадваллари/диагностика: ҳали текширилмаган.");
   const cars=Object.values(f.cars||{}).filter((v:any)=>v.state==="due"||v.state==="part").map((v:any)=>v.label);
   for(let n=Math.min(cars.length,10);n>0;n--){
     const line="Тўлиқ тўламаган: "+cars.slice(0,n).join(", ")+(n<cars.length?` ва яна ${cars.length-n}`:"");
@@ -47,6 +47,17 @@ export function makeDailyReport(X:Ctx){
   async function count(uid:string,status:string){
     try{const {count,error}=await admin.from("rp_receipts").select("id",{head:true,count:"exact"}).eq("user_id",uid).eq("status",status);return error?null:countVal(count);}catch{return null;}
   }
+  async function diagLine(uid:string){
+    try{
+      if(await cfg("bot_diag_draft")!=="draft")return null;
+      const {data,error}=await admin.from("rp_diag_state").select("component,status,code,checked_at").eq("user_id",uid).limit(20);
+      if(error||!Array.isArray(data)||!data.length)return null;
+      const recent:Ctx[]=data.map((v:Ctx)=>({...v,status:Date.now()-Date.parse(v.checked_at)>=0&&Date.now()-Date.parse(v.checked_at)<=30*60000?v.status:"unknown"}));
+      const sheet=recent.find((v:Ctx)=>v.component==="sheets");
+      const sl=sheet?.status==="healthy"&&sheet.code==="sheet_push_confirmed"?"охирги сервер юбориши 2/2":sheet?.status==="fault"?"текшириш керак":"аниқланмаган";
+      return `Диагностика: ${recent.filter((v:Ctx)=>v.status==="healthy").length} текширилди, ${recent.filter((v:Ctx)=>v.status==="fault").length} муаммо, ${recent.filter((v:Ctx)=>v.status==="unknown").length} ноаниқ. Google жадваллари: ${sl}.`;
+    }catch{return null;}
+  }
   async function run(){
     if(await cfg("bot_daily_report_draft")!=="draft"||await cfg("bot_notice_draft")!=="draft")return {enabled:false,enqueued:0};
     const owner=await admin.rpc("rp_owner_uid");if(owner.error||typeof owner.data!=="string"||!owner.data)return {enabled:true,enqueued:0,blocked:"owner_unknown"};
@@ -59,7 +70,7 @@ export function makeDailyReport(X:Ctx){
     try{f=dailyFleet(u,day,{rtotal,rdailyNow,rentPayment});}
     catch{f={cars:{},required:0,paid:0,part:0,due:0,unknown:u.vehicles.length,expected:null,income:null,debt:null};}
     const [pending,errors]=await Promise.all([count(uid,"pending"),count(uid,"error")]);
-    const message=dailyReportText(c,f,pending,errors);
+    const message=dailyReportText(c,f,pending,errors,await diagLine(uid));
     const e=await admin.rpc("rp_daily_report_enqueue",{p_uid:uid,p_day:day,p_text:message});
     if(e.error)throw Error("daily report enqueue");
     return {enabled:true,day,enqueued:Number(e.data)||0};

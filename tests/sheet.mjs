@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 // ---- 1) сервер ----
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpsh-'));
 const src = fs.readFileSync(path.join(root, 'supabase/functions/rp-sheet/index.ts'), 'utf8')
-  .replace('import "../_shared/safe.ts";', '').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href));
+  .replace('import "../_shared/safe.ts";', '').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname|sheet-target)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href));
 fs.writeFileSync(path.join(tmp, 'f.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'f.ts')]);
 const DOCS = [
@@ -27,11 +27,38 @@ const DOCS = [
   { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1' } },
   { coll: 'investors', id: 'i1', data: { name: 'Инвестор А' } },
 ];
-globalThis.__mock = { createClient: () => ({}) }; globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
+const uid='synthetic-owner', u1='https://script.google.com/macros/s/SYNTHETIC000000000001/exec',u2='https://script.google.com/macros/s/SYNTHETIC000000000002/exec',u3='https://script.google.com/macros/s/SYNTHETIC000000000003/exec';
+let config={}, posted=[], writes=[], tick='2026-12-31T10:00:00Z', changeOnLoad=false, changeOnSend=false, ack={}, failWrite='', failRead='';
+const admin={from(table){let col='',id='',head=false;let b={select(c,o){col=c;head=!!o?.head;return b},eq(k,v){if(k==='key')id=v;else if(k==='user_id'&&v!==uid)throw Error('wrong owner');return b},in(){return b},order(){return b},limit(){return b},range(){return b},
+async maybeSingle(){return failRead===id?{error:'read failed'}:{data:config[id]===undefined?null:{value:config[id]}}},
+async upsert({key,value}){if(failWrite===key)return {error:'write failed'};config[key]=value;writes.push(key);return {}},
+then(res){if(table!=='rp_docs')throw Error(table);if(col==='updated_at')return Promise.resolve({data:[{updated_at:tick}]}).then(res);
+if(head)return Promise.resolve({count:DOCS.length}).then(res);
+if(changeOnLoad){tick='2026-12-31T10:01:00Z';changeOnLoad=false}
+return Promise.resolve({data:DOCS}).then(res)}};return b}};
+globalThis.fetch=async(url,o)=>{posted.push({url,body:o.body});if(changeOnSend){tick='2026-12-31T10:02:00Z';changeOnSend=false}let a=ack[url]||{ok:true,text:'{"ok":true}'};return {ok:a.ok,text:async()=>a.text}};
+function reset(urls=[u1,u2]){config={sheet_cfg:JSON.stringify({uid,urls})};posted=[];writes=[];tick='2026-12-31T10:00:00Z';changeOnLoad=false;changeOnSend=false;ack={};failWrite='';failRead=''}
+globalThis.__mock = { createClient: () => admin }; globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
 const mod = await import(pathToFileURL(path.join(tmp, 'f.js')).href);
 const P = mod.payload(DOCS, '2026-12-25T00:00:00Z'), J = JSON.stringify(P);
 ok(P.ops.length === 8 && P.payouts.length === 1, 'ҳамма кирим, чиқим ва инвестор ўтказмаси юборилди');
 ok(!/AA0000000|\+998|00000000000000/.test(J), 'паспорт, ЖШШИР ва телефон юборилмади');
+// Actual server run contract, synthetic inputs only. No Google network.
+reset();await mod.run();ok(posted.length===2&&posted[0].body===posted[1].body&&!!config.sheet_sig,'two distinct targets get identical snapshot');
+posted=[];await mod.run();ok(posted.length===0,'confirmed unchanged snapshot does not resend');
+config.sheet_cfg=JSON.stringify({uid,urls:[u1,u3]});posted=[];await mod.run();ok(posted.length===2,'changed target cannot inherit earlier success');
+reset([u1,u1]);await mod.run();ok(!posted.length&&!config.sheet_sig,'duplicate target never counts twice');
+reset([u1,'https://example.invalid/unknown']);await mod.run();ok(!posted.length&&!config.sheet_sig,'invalid target never silently dropped');
+reset();ack[u2]={ok:true,text:'{"error":{"ok":true}}'};await mod.run();ok(!config.sheet_sig&&JSON.parse(config.sheet_log).sent===1,'nested ok is not an acknowledgment');
+reset();ack[u2]={ok:true,text:'<html>"ok":true</html>'};await mod.run();ok(!config.sheet_sig&&JSON.parse(config.sheet_log).sent===1,'HTML is not an acknowledgment');
+reset();ack[u2]={ok:true,text:'{"ok":true,"error":"busy"}'};await mod.run();ok(!config.sheet_sig&&JSON.parse(config.sheet_log).sent===1,'error with ok true not accepted');
+reset();ack[u2]={ok:false,text:'{"ok":true}'};await mod.run();ok(!config.sheet_sig,'HTTP error not accepted');
+reset();changeOnLoad=true;await mod.run();ok(!posted.length&&!config.sheet_sig,'changed paginated snapshot not sent');
+reset();changeOnSend=true;await mod.run();ok(!config.sheet_sig,'mid-send edit does not mark new state synchronized');
+reset();failWrite='sheet_log';try{await mod.run()}catch{}ok(!config.sheet_sig,'log write failure cannot mark synchronized');
+reset();failRead='sheet_cfg';let rejected=false;try{await mod.run()}catch{rejected=true}ok(rejected&&!posted.length,'read failure not silently reported as no sheet');
+reset();await mod.run();ok(!JSON.stringify(config.sheet_log).includes(u1)&&!JSON.stringify(config.sheet_log).includes(u2),'target URLs not in log');
+reset();ack[u2]={ok:true,text:'{"ok":false,"error":"busy"}'};await mod.run();ack={};posted=[];await mod.run();ok(posted.length===2&&!!config.sheet_sig,'partial failure retried, both confirmed');
 // ---- 2) жадвалнинг сохта нусхаси ----
 const CARS = ['Yuan Up', 'Seagull 808', 'Hongqi 889', 'Seagull 332'];
 function synth() {
