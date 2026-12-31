@@ -1,4 +1,13 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/dot-p0-driver-pdf-v367
+task: P0 — ҳайдовчи PDF чекини ўқиш: чек ҳажми ва тайёр матн. Фақат ажратилган синтетик синов, PDF архивига тегилмайди; #155 ва #165 сақланади.
+updated: 2026-12-31 05:41 Тошкент
+рухсат: 30.12 мустақил оддий иш; main, жонли бот, база, молия алоҳида тасдиқ
+checkpoint: main 2b59e272a57fc5c41d6ca98407518492d910d6da v367; no deployment.
+
+## Олдинги қулф
+# LOCK
 holder: бўш (v367 ЖОНЛИДА, ChatGPT #167)
 branch: main
 task: 30-иш илова қисми якунланди. Эга 03:53 тасдиқлади. PR CI 79/79 ва mobile success, Pages 52863001258 success; жонли index/sw/react/legacy хэшлари мос, main CI 52863003044 79/79 success. Docs-only 2b59e27. Бот автоматик PDF қолган, permit.js серверга чиқарилмади. 31-иш бекор; PDF қўлда. #165 Claude ва #155 Dot сақланди.
