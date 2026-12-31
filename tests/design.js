@@ -529,6 +529,14 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');if(!r)return '';const c=r.cloneNode(true);c.querySelectorAll('.plate').forEach(x=>x.replaceWith(x.title));return c.textContent.split(' • ')[0]});
   if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id}),first);ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
   await p.evaluate(()=>{PAYQ='';PAYF='all'});
+  // Year/month/quarter boundary: equal date ranges must retain the selected tab.
+  {const q=await p.evaluate(()=>{const keep=[today,ym,rf,rt,repPicked];const results=[];try{
+    for(const t of ['2027-01-01','2027-04-01','2027-02-01','2027-01-15']){today=t;ym=t.slice(0,7);
+      const start={0:t,6:day(-6),m:ym+'-01',q:qStart(),y:t.slice(0,4)+'-01-01',a:''};
+      for(const k of ['0','6','m','q','y','a']){repPick(k);results.push(repKey()===k&&rf===start[k]&&rt===(k==='a'?'':t))}
+    }repPick('m');rf='2026-12-10';rt='2026-12-20';results.push(repKey()==='c');
+    return results.every(Boolean);
+  }finally{[today,ym,rf,rt,repPicked]=keep}});ok(q,W+': report preset stays selected across equal-range year/month boundaries');}
   // 5) Молиявий ҳисоботлар
   await go('reports');
   const rp=await p.evaluate(()=>({h:(document.querySelector('.pay-h1')||{}).textContent||'',chips:[...document.querySelectorAll('.rep-chips [data-r]')].map(x=>x.dataset.r),svg:!!document.querySelector('.rep-svg'),objs:document.querySelectorAll('.rep-obj').length,xl:!!document.querySelector('.rep-ex [data-x="xlsx"]'),pdf:!!document.querySelector('.rep-ex [data-pdf]'),old:!!document.querySelector('[data-rep="d"]')&&!!document.querySelector('#repcal [data-f="rf"]')}));
