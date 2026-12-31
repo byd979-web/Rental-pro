@@ -22,21 +22,21 @@ const T = { rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true }, { t
 const keyOf = (t, r) => t === 'rp_config' ? r.key : t === 'rp_docs' ? [r.user_id, r.coll, r.id].join('|') : null;
 function q(t) {
   const f = []; let mode = 'select', lim = 0;
-  const rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'in' ? v.includes(r[k]) : r[k] === v)); return lim ? x.slice(0, lim) : x; };
+  const rows = () => { let x = (T[t] ||= []).filter((r) => f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'in' ? v.includes(r[k]) : op === 'contains' ? Object.entries(v).every(([x,y])=>r[k]?.[x]===y) : r[k] === v)); return lim ? x.slice(0, lim) : x; };
   const b = {
-    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, limit(n) { lim = n; return b; }, order() { return b; },
+    select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, neq(k, v) { f.push([k, v, 'neq']); return b; }, in(k, v) { f.push([k, v, 'in']); return b; }, contains(k,v){ f.push([k,v,'contains']); return b; }, limit(n) { lim = n; return b; }, order() { return b; },
     maybeSingle() { return Promise.resolve({ data: rows()[0] || null }); },
     delete() { mode = 'delete'; return b; },
     update(v) { mode = 'update'; b._v = v; return b; },
     upsert(r) { for (const x of [].concat(r)) { const k = keyOf(t, x); const i = (T[t] ||= []).findIndex((y) => k && keyOf(t, y) === k); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push({ ...x }); } return Promise.resolve({ error: null }); },
-    insert(r) { (T[t] ||= []).push(...[].concat(r)); return Promise.resolve({ error: null }); },
+    insert(r) { if(t==='rp_docs' && r.coll==='documents' && docWriteFail)return Promise.resolve({error:{message:'write failed'}}); if(t==='rp_docs' && (T[t]||[]).some(x=>keyOf(t,x)===keyOf(t,r)))return Promise.resolve({error:{code:'23505'}}); (T[t] ||= []).push(...[].concat(r)); return Promise.resolve({ error: null }); },
     then(res, rej) { if (mode === 'update') { for (const r of rows()) Object.assign(r, b._v); return Promise.resolve({ error: null }).then(res, rej); } if (mode === 'delete') { const d = rows(); T[t] = T[t].filter((r) => !d.includes(r)); return Promise.resolve({ error: null }).then(res, rej); } return Promise.resolve({ data: rows(), error: null }).then(res, rej); },
   };
   return b;
 }
-const uploads = [];
+const uploads = [], storedBytes=new Map(); let docWriteFail=false, fileBytes=new Uint8Array([1,2,3,4]);
 const ingressRPC=[], ingressSeen=new Set(), ingressEvents=[];
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; }, download: async () => ({ data: new Blob([new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p,bytes) => { uploads.push(p); if(storedBytes.has(p))return {error:{code:'23505'}};storedBytes.set(p,new Uint8Array(bytes));return { error: null }; }, download: async p => ({ data: new Blob([storedBytes.get(p)||new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ва OCR ----
@@ -45,7 +45,7 @@ let sent = [], forwarded = 0, OCR = PASS, group = [], gAns = () => Response.json
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   if (url.includes('api.ocr.space')) { ingressEvents.push('ocr'); return new Response(JSON.stringify({ ParsedResults: [{ ParsedText: OCR }] })); }
-  if (url.includes('/file/bot')) return new Response(new Uint8Array([1, 2, 3, 4]));
+  if (url.includes('/file/bot')) return new Response(fileBytes);
   if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); const body = typeof o.body === 'string' ? JSON.parse(o.body || '{}') : {}; sent.push({ m, ...body }); return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'x.jpg' } : {} })); }
   if (url.includes('/functions/v1/rp-group')) { group.push(o.body); return gAns(); } // Transport гуруҳи (rp-group)
   if (url.includes('/functions/v1/')) { forwarded++; return new Response('ok'); }
@@ -334,7 +334,15 @@ ok(T.rp_docs.find((r) => r.id === 'rf1').data.pinfl === '30904930000055', 'ру�
   gs = await call(gphoto(STAFF, 77));
   qq = gs.find((x) => x.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('chg:y:'));
   ok(toGroup(gs).length === 0 && qq && String(qq.chat_id) === STAFF && ve2().color === e0, 'гуруҳ: ранг ўзи алмашмади, савол ташлаган ходимга шахсий чатда, гуруҳга ҳеч нарса ёзилмади');
-  handler = prev;
+  // 48B flagged real car path: preserve equal-length different bytes, verify metadata.
+  T.rp_config.push({key:'bot_docstore_draft',value:'draft'});
+  OCR='SALOM YANGI HUJJAT';fileBytes=new Uint8Array([61,62,63,64]);
+  const nd=()=>docs('documents').filter(r=>r.data.link==='v:'+ve.id&&!r.data.void&&r.data.sha256);
+  const bp=nd().length;await call(gphoto(STAFF,77));ok(nd().length===bp+1&&storedBytes.has(OUID+'/'+nd().at(-1).data.asset),'48B actual vehicle file verified by stored bytes and row');
+  fileBytes=new Uint8Array([71,72,73,74]);await call(gphoto(STAFF,77));ok(nd().length===bp+2,'48B car equal-size file kept separately');
+  await call(gphoto(STAFF,77));ok(nd().length===bp+2,'48B car exact repeat not duplicated');
+  T.rp_config.find(r=>r.key==='bot_docstore_draft').value='off';
+  fileBytes=new Uint8Array([1,2,3,4]);handler = prev;
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
@@ -354,5 +362,20 @@ ok(ingressRPC.length===before48,'48 no notification ingress from other chats');
 T.rp_config.find(r=>r.key==='bot_notice_ingress_draft').value='off';
 ings=photo(STAFF,'260 ишончнома');ings.message.message_id=803;await call(ings);
 ok(ingressRPC.length===before48,'48 disabled preserves existing route');
+// 48B: actual driver file route with new storage flag, verified row or accurate failure.
+T.rp_config.find(r=>r.key==='bot_docstore_draft').value='draft';
+OCR=PASS.replace('TESTOV','SAFESTOREOV').replace('ALI','HASAN').replace('AA0000001','AA0000999').replace('30102900000011','30102900000099');
+fileBytes=new Uint8Array([31,32,33,34]);
+let z48=await call(photo(STAFF,'ҳайдовчи паспорт'));
+let nd48=docs('drivers').find(r=>r.data.name.includes('Safestoreov')||r.data.name.toUpperCase().includes('SAFESTOREOV'));
+if(nd48){const dl=()=>docs('documents').filter(r=>r.data.link==='d:'+nd48.id&&!r.data.void); const base48=dl().length;
+ ok(dl().some(r=>r.data.sha256&&storedBytes.has(OUID+'/'+r.data.asset)),'48B actual driver file verified by bytes+row');
+ fileBytes=new Uint8Array([41,42,43,44]);z48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(dl().length===base48+1,'48B same size different file preserved');
+ z48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(dl().length===base48+1,'48B exact content retry not duplicated');
+ docWriteFail=true;fileBytes=new Uint8Array([51,52,53,54]);z48=await call(photo(STAFF,'ҳайдовчи паспорт'));docWriteFail=false;
+ ok(dl().length===base48+1 && /ҳужжат файли сақланмади/i.test(say(z48)),'48B failed row no false saved message');
+}else ok(false,'48B synthetic driver route resolved');
+if(nd48){const old=nd48.data; T.rp_docs.push({user_id:OUID,coll:'drivers',id:'duplicate-test-name',data:{name:old.name,passport:'ZZ9999999'}}); const all0=docs('documents').length; OCR=OCR.replace('AA0000999','AA0000888').replace('30102900000099','30102900000088');fileBytes=new Uint8Array([81,82,83,84]);const q48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(docs('documents').length===all0&&/Автоматик боғланмади/.test(say(q48)),'48B ambiguous name no guessed association');}
+await import('./docstore.mjs');
 console.log(fails ? `\n${fails} та муаммо` : '\nҲаммаси ўтди');
 process.exit(fails ? 1 : 0);

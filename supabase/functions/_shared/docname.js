@@ -71,3 +71,37 @@ export function fineType(text) {
 // «1284 moddasi» (128⁴) → «128⁴»: юқори индекс OCR'да оддий рақам бўлиб қолади
 const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 export const article = (a) => { const s = String(a || ""); return /^1[23]\d\d$/.test(s) ? s.slice(0, 3) + SUP[s[3]] : s; };
+
+// 48B-1: actual byte identity + verified Storage and row. No existing file deleted or overwritten.
+const digestHex=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(bytes)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+const assetKey=async (uid,link,kind,sha)=>{const h=await digestHex(new TextEncoder().encode(JSON.stringify([uid,link,kind,sha])));return [h.slice(0,8),h.slice(8,12),'5'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-');};
+// Result is deliberately distinct from prior false-positive success; no raw content in result/log.
+export async function saveBotDocument(admin,o){
+ const bad=()=>({status:'error',id:'',data:null});
+ try {
+  const {uid,link,kind,bytes,mime,date}=o;
+  if(!uid||!link||!kind||!bytes?.length)return bad();
+  const ext=extOf('',mime), name=`${kind}_${bytes.length}.${ext}`, sha=await digestHex(bytes), id=await assetKey(uid,link,kind,sha), bucket=admin.storage.from('rp-files');
+  const hashOf=async path=>{const r=await bucket.download(path);if(r.error||!r.data)return null;return digestHex(new Uint8Array(await r.data.arrayBuffer()));};
+  const list=await admin.from('rp_docs').select('id,data').eq('user_id',uid).eq('coll','documents').contains('data',{link,kind});
+  if(list.error||!list.data)return bad();
+  for(const row of list.data){const d=row.data||{};if(d.void||!d.asset)continue;
+   if(d.sha256===sha || (!d.sha256&&d.name===name)){
+    const h=await hashOf(`${uid}/${d.asset}`);if(!h)return bad();
+    if(h===sha)return {status:'dup',id:row.id,data:d};
+   }
+  }
+  const key=`${uid}/${id}`;
+  // On an interrupted previous upload or concurrent same content, verify the existing bytes and reuse; never overwrite.
+  await bucket.upload(key,bytes,{contentType:mime||'image/jpeg',upsert:false});
+  if(await hashOf(key)!==sha)return bad();
+  const get=()=>admin.from('rp_docs').select('id,data').eq('user_id',uid).eq('coll','documents').eq('id',id).maybeSingle();
+  const valid=r=>r?.data?.link===link&&r.data.kind===kind&&r.data.sha256===sha&&r.data.asset===id&&!r.data.void;
+  const old=await get();if(old.error)return bad();if(old.data)return valid(old.data)?{status:'dup',id,data:old.data.data}:bad();
+  const data={...(o.extra||{}),link,kind,name,asset:id,sha256:sha,date,ts:Date.now(),src:'bot',...(o.side?{side:o.side}:{})};
+  const ins=await admin.from('rp_docs').insert({user_id:uid,coll:'documents',id,data});
+  const check=await get();if(check.error||!valid(check.data))return bad();
+  if(ins.error)return {status:'dup',id,data:check.data.data};
+  return {status:'new',id,data:check.data.data};
+ }catch{return bad();}
+}
