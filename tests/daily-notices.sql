@@ -1,0 +1,28 @@
+-- 49B isolated daily report delivery; no live sends.
+insert into rp_config(key,value) values('bot_daily_report_draft','draft'),('receipt_observers','1000,3000') on conflict(key) do update set value=excluded.value;
+update rp_config set value='draft' where key='bot_notice_draft';
+update rp_config set value='2000,2001' where key='receipt_approvers';
+create function daily_test_day() returns date language sql stable as $$ select (now() at time zone 'Asia/Tashkent')::date-1 $$;
+create function daily_test_text(d date) returns text language sql immutable as $$ select '📊 Кунлик ҳисобот · '||d::text||E'\nМуҳаммадалида ҳисоб бўйича: 200000 сўм' $$;
+select t(rp_daily_report_enqueue('11111111-1111-1111-1111-111111111111',daily_test_day(),daily_test_text(daily_test_day()))=2,'49 report queued only D/B');
+select t((select count(*) from rp_receipt_notices where event='daily' and recipient in ('1000','3000'))=2,'49 two exact recipients');
+select t(not exists(select 1 from rp_receipt_notices where event='daily' and recipient not in ('1000','3000')),'49 no drivers/approvers');
+select t(rp_daily_report_enqueue('11111111-1111-1111-1111-111111111111',daily_test_day(),daily_test_text(daily_test_day()))=0,'49 duplicate day no extra');
+select t(rp_daily_report_enqueue('99999999-9999-9999-9999-999999999999',daily_test_day(),daily_test_text(daily_test_day()))=0,'49 other workspace rejected');
+select t(rp_daily_report_enqueue('11111111-1111-1111-1111-111111111111',daily_test_day()-2,daily_test_text(daily_test_day()-2))=0,'49 historical report not replayed');
+select t(rp_daily_report_enqueue('11111111-1111-1111-1111-111111111111',daily_test_day()+1,daily_test_text(daily_test_day()+1))=0,'49 current day not final');
+select t(rp_daily_report_enqueue('11111111-1111-1111-1111-111111111111',daily_test_day(),'SECRET')=0,'49 only expected header');
+select t(rp_daily_report_enqueue('11111111-1111-1111-1111-111111111111',daily_test_day(),daily_test_text(daily_test_day())||repeat('x',1200))=0,'49 oversized report rejected');
+select t(deny('authenticated','11111111-1111-1111-1111-111111111111','select public.rp_daily_report_enqueue(''11111111-1111-1111-1111-111111111111'',current_date,''x'')'),'49 client cannot queue');
+update rp_receipt_notices set status='cancelled' where event<>'daily' and status='new';
+select t((rp_notice_claim()->>'event')='daily','49 claim includes event');
+select t((select count(*) from rp_receipt_notices where event='daily' and status='sending')=1,'49 one claim');
+update rp_config set value='off' where key='bot_daily_report_draft';
+select t(not rp_daily_observer('11111111-1111-1111-1111-111111111111','1000'),'49 disable report pre-send role check');
+select t(rp_notice_claim() is null,'49 disabled no more report claims');
+select t((select count(*) from rp_receipt_notices where event='daily' and status='cancelled')=1,'49 unsent report cancelled');
+update rp_config set value='draft' where key='bot_daily_report_draft';
+update rp_config set value='1000,3000,4000' where key='receipt_observers';
+select t(not rp_daily_observer('11111111-1111-1111-1111-111111111111','1000'),'49 extra recipient config fail closed');
+update rp_config set value='1000,3000' where key='receipt_observers';
+select t(rp_daily_observer('11111111-1111-1111-1111-111111111111','1000') and rp_daily_observer('11111111-1111-1111-1111-111111111111','3000'),'49 exact observers active');

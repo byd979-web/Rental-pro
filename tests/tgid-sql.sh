@@ -84,6 +84,18 @@ N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
 A=$("${P[@]}" -At -c "$SUM")
 "${P[@]}" -f supabase/sql/2026-12-31-payout-audit-notices.rollback.sql
 [ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL audit observer rollback touched history'; exit 1; }
+# 49 report: exact private daily outbox and calculation/delivery mocks.
+"${P[@]}" -f supabase/sql/2027-01-01-daily-notices.sql
+"${P[@]}" -f supabase/sql/2027-01-01-daily-notices.sql 2>/dev/null
+"${P[@]}" -f tests/daily-notices.sql
+node tests/daily-cash.mjs
+node tests/daily-fleet.mjs
+node tests/dailyreport.mjs
+node tests/daily-notice-worker.mjs
+N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2027-01-01-daily-notices.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL daily rollback touched history'; exit 1; }
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-doc-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.rollback.sql
