@@ -71,6 +71,8 @@ jobs:
       - run: node tests/add-react.cjs
       - run: node tests/a8-shells-react.cjs
       - run: node tests/gpswatch-react.cjs
+      - run: node tests/backup-profile-react.cjs
+      - run: node tests/btns-react.cjs
       - run: mkdir -p shots && node tests/gpswatch.js
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs

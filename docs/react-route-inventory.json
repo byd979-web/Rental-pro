@@ -21,7 +21,7 @@
     "hs_util": {"state":"legacy","label":"Коммунал тўловлар","next":"read-only utility list and detail; no payment changes"},
     "contracts": {"state":"hybrid","label":"Шартномалар","component":"ctlist","next":"header, search and detail; forms remain compatible"},
     "money": {"state":"hybrid","label":"Тўловлар","component":"payrows","next":"ownerPayments, totals, filters, forms, transaction parity"},
-    "backup": {"state":"legacy","label":"Захира ва экспорт","next":"presentation only; do not run real restore or export"},
+    "backup": {"state":"full","label":"Захира ва экспорт","component":"backup"},
     "perm": {"state":"hybrid","label":"Рухсатлар","component":"hxbox","next":"read-only shell; leave server permission checks"},
     "mcpkeys": {"state":"hybrid","label":"MCP ҳаволалар","component":"hxbox","next":"shell only; no actual keys in tests"},
     "cash": {"state":"hybrid","label":"Тушум","component":"cashlist","next":"date filters, summary header"},
@@ -43,8 +43,8 @@
     "investors": {"state":"hybrid","label":"Инвестор ҳисоби","component":"invest","next":"same as invest route; reading and statements before controls"},
     "invest": {"state":"hybrid","label":"Инвестор","component":"invest","next":"remaining investorsPage, no financial mutation changes"},
     "files": {"state":"hybrid","label":"Ҳужжатлар","component":"formbox","next":"file list display, existing upload/access stays"},
-    "profile": {"state":"hybrid","label":"Профиль","component":"hxbox","next":"typed profile fields, preserve roles and existing save handler"},
-    "btns": {"state":"hybrid","label":"Тугмаларим","component":"hxbox","next":"typed button editor, preserve options and save behavior"},
+    "profile": {"state":"full","label":"Профиль","component":"profile"},
+    "btns": {"state":"full","label":"Тугмаларим","component":"btns"},
     "zalog": {"state":"full","label":"Залог баланси","component":"zalog"},
     "settings": {"state":"hybrid","label":"Созламалар","component":"formbox","next":"individual cards; never change account/permission/PIN behavior"}
   }

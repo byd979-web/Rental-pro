@@ -1,5 +1,13 @@
 # CHANGELOG — версиялар тарихи
 
+### 01.01.2027 03:40 Тошкент · ChatGPT · A8 Захира, Профиль, Тугмаларим (v375 қоралама)
+
+- Олдинги RPR72 exact 3452f4d full CI 53045602953 **90/90 SUCCESS**; RPR74 exact 5e41a7e mobile 53047631048 success, full CI 53047630808 80 босқич ўтган, ҳали running.
+- Захира ва экспорт, Профиль, Тугмаларим тўлиқ typed React presentation. Мавжуд data-x/dropdown/file input/restore/owner check, profSave RPC, Telegram photo ва btnEd move/add/save/reset handlers ўзгармаган. Backup data фақат counts/status, ҳақиқий файл/тиклаш йўқ; owner/staff/readonly ҳолатлари эскисига тенг.
+- 32 backup/profile baseline missing React marker red -> **140** local assertions green; 16 btns baseline marker red -> **76** green. Сунъий status/export/profile save, staff селектор/ordering/add/delete/cancel, role, legacy320–1280, day/night ва DOM parity. Real data/auth/server unaffected. Build/39 Vitest/versions/inventory green; updated design test unwraps new typed profile/btns while keeping exact DOM and existing control tests; local full design pending.
+- RPR76: 70 mount, 46 route entries 20 full/20 hybrid/6 legacy, 26 incomplete. Roadmap+inventory+check script updated. Main/production v374, bot #194/validation #190 unchanged; owner asleep, no routine chat. Next safe stage: Gantt header/daylist and cashlist header, then contracts/other typed views. Finance/formula untouched. #172 separate.
+
+
 ### 01.01.2027 03:20 Тошкент · ChatGPT · A8 5 йўналиш (v375 қоралама)
 
 - #195 3452f4d RPR72 local full design 390/1280 passed (old hardcoded count fixed by exact source key set); mobile CI 53045602941 green, full 53045602953 56 steps green, still running. Main remains v374.
