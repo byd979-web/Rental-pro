@@ -15,6 +15,7 @@ import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
 import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
+import { fineDraftPatch } from './fine-draft';
 import { CarPanel } from './screens/carpanel';
 import { CvActs } from './screens/cvacts';
 import { CvFines, OilBar } from './screens/cvfines';
@@ -98,7 +99,8 @@ if (!isOff() && !document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 68,
+  version: 69,
+  fineDraftPatch,
   fineLaw,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
   icon,

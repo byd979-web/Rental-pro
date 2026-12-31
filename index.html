@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v372"></script>
+<script src="backend.js?v373"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -5471,11 +5471,11 @@ const fineSt=x=>!x.paid?'тўланмаган':x.payer==='driver'?'ҳайдов�
 const fineExp=(x,a,d)=>ops().find(o=>o.kind==='out'&&!o.fine&&o.vehicle===x.vehicle&&+o.amount===a&&Math.abs(Date.parse(o.date)-Date.parse(d))<=3*864e5&&/жарима|штраф|jarima/i.test((o.type||'')+' '+(o.note||'')));
 let FPAY=null;
 function finePayBox(x){
- const k=FPAY.k,back=k==='back',own=k==='owner',who=fineWho(x),d=x.paid&&!back?x.paidDate||today:today,a=back?fineOwe(x):x.paid?fineCost(x):fineNow(x,d).pay,old=own&&!x.paid?fineExp(x,a,d):null;
- return `<div class="qp-ask fn-box" data-fbox="${esc(x.id)}" role="status"><b>${back?'💵 Ҳайдовчи жарима пулини қайтарди':own?'💳 Мен тўладим':'👤 Ҳайдовчи ўзи тўлади'}</b><span>${esc(who||'Ҳайдовчи топилмади')} · ${esc(vname(x.vehicle))}</span>`+
-  `<label>${back?'Қайтарган суммаси':'Тўланган сумма'} (сўм)<input type="number" name="amount" min="1" step="1" inputmode="numeric" value="${a}"></label><label>Сана<input type="date" name="date" max="${today}" value="${esc(d)}"${back?'':` data-fpd="${esc(x.id)}"`}></label>`+
-  (back||own?`<label>Усули<select name="method">${methods.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>`:'')+
-  (own?`<label class="fn-ck"><input type="checkbox" name="exp"${x.paid||old?'':' checked'}> Харажатга ҳам ёзилсин</label>${old?`<span class="y">Шу чиқим аввал ёзилган: ${num(old.amount)} сўм, ${esc(fdt(old.date))}. Икки марта ёзилмаслиги учун белги олинди.</span>`:x.paid?'<span class="y">Бу жарима аввал «тўланган» қилинган. Чиқими ёзилмаган бўлсагина белгиланг.</span>':''}`:'')+
+ const k=FPAY.k,back=k==='back',own=k==='owner',who=fineWho(x),baseDate=x.paid&&!back?x.paidDate||today:today,draft=FPAY.draft||{},d=draft.date??baseDate,auto=back?fineOwe(x):x.paid?fineCost(x):fineNow(x,d||baseDate).pay,a=draft.amount??auto,old=own&&!x.paid?fineExp(x,+a,d):null;
+ return `<div class="qp-ask fn-box" data-fbox="${esc(x.id)}" data-fmode="${esc(k)}" role="status"><b>${back?'💵 Ҳайдовчи жарима пулини қайтарди':own?'💳 Мен тўладим':'👤 Ҳайдовчи ўзи тўлади'}</b><span>${esc(who||'Ҳайдовчи топилмади')} · ${esc(vname(x.vehicle))}</span>`+
+  `<label>${back?'Қайтарган суммаси':'Тўланган сумма'} (сўм)<input type="number" name="amount" min="1" step="1" inputmode="numeric" value="${esc(a)}"></label><label>Сана<input type="date" name="date" max="${today}" value="${esc(d)}"${back?'':` data-fpd="${esc(x.id)}" data-auto="${esc(draft.auto??auto)}"`}></label>`+
+  (back||own?`<label>Усули<select name="method">${methods.map(m=>`<option${draft.method===m?' selected':''}>${esc(m)}</option>`).join('')}</select></label>`:'')+
+  (own?`<label class="fn-ck"><input type="checkbox" name="exp"${(draft.exp??(!x.paid&&!old))?' checked':''}> Харажатга ҳам ёзилсин</label>${old?`<span class="y">Шу чиқим аввал ёзилган: ${num(old.amount)} сўм, ${esc(fdt(old.date))}. Икки марта ёзмаслик учун харажат белгисини текширинг.</span>`:x.paid?'<span class="y">Бу жарима аввал «тўланган» қилинган. Чиқими ёзилмаган бўлсагина белгиланг.</span>':''}`:'')+
   `<span>${back?'Пул ижарага қўшилмайди, фақат жарима қарзини ёпади.':own?(who?`<b class="r">${esc(who)} шу сумма сиздан қарз бўлади.</b>`:'<b class="r">Ҳайдовчи топилмагани учун қарз ҳеч кимга ёзилмайди.</b>'):'<b class="g">Ҳайдовчи қарз бўлмайди, харажат ёзилмайди.</b>'}</span>`+
   `<span class="fn-b"><button type="button" class="p" data-fpok="1">✅ Тасдиқлаш</button> <button type="button" data-fpno="1">Йўқ</button></span></div>`}
 // Карточкаларда ҳам, рўйхатда ҳам бир хил тугмалар. Бир босиш: сумма ва сана ўзи ёзилади (fineOne), «✏️» бошқа сумма ёки сана учун.
@@ -5533,7 +5533,13 @@ async function fineUndo(id){
  const v={...x,payer:'',payOp:'',payLog:[...(x.payLog||[]),{payer:x.payer,date:x.paidDate,amount:x.paidAmount,by:x.payBy||'',undoneBy:myName(),at:new Date().toISOString()}]};
  if(!x.wasPaid){v.paid=false;v.paidDate='';v.paidAmount=0;v.paidPct=0}
  await save('fines',id,v)}
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.fpd)return;const x=D.fines[t.dataset.fpd],i=t.closest('[data-fbox]').querySelector('[name="amount"]');if(x&&!x.paid&&t.value&&+i.value===(+t.dataset.auto||fineNow(x,today).pay)){i.value=t.dataset.auto=fineNow(x,t.value).pay}});
+// Keep a draft only for this fine/mode through realtime redraws; no business records are changed.
+function fineDraftSet(box,name,value){if(!FPAY||FPAY.id!==box.dataset.fbox||FPAY.k!==box.dataset.fmode)return;
+ FPAY.draft=window.RPR?.fineDraftPatch?RPR.fineDraftPatch(FPAY.draft,name,value):{...(FPAY.draft||{}),[name]:value}}
+function fineDraftInput(e){const t=e.target,b=t.closest?.('[data-fbox]');if(!b||!['date','amount','method','exp'].includes(t.name))return;
+ if(t.name==='date'&&e.type==='change'&&t.dataset.fpd){const x=D.fines[t.dataset.fpd],i=b.querySelector('[name="amount"]');if(x&&!x.paid&&t.value&&+i.value===(+t.dataset.auto||fineNow(x,today).pay)){i.value=t.dataset.auto=fineNow(x,t.value).pay;fineDraftSet(b,'amount',i.value);fineDraftSet(b,'auto',t.dataset.auto)}}
+ fineDraftSet(b,t.name,t.name==='exp'?t.checked:t.value)}
+document.addEventListener('input',fineDraftInput);document.addEventListener('change',fineDraftInput);
 function fineBlock(V){
  const rank=x=>!x.paid?0:!x.payer?1:fineOwe(x)?1:2,F_=list('fines').filter(x=>!x.void).sort((a,b)=>rank(a)-rank(b)||b.date.localeCompare(a.date)),open=F_.filter(x=>!x.paid),tot=open.reduce((a,x)=>a+(+x.amount||0),0),owe=F_.reduce((a,x)=>a+fineOwe(x),0);
  const rows=F_.map(x=>{const o=fineOwe(x),back=x.payer==='owner'?fineBack(x.id):0;return row((x.needsCheck?'':lstAv(D.drivers[x.driver]?{...D.drivers[x.driver],id:x.driver}:drvAt(x.vehicle,x.date)))+esc(vname(x.vehicle))+' · '+esc(x.date),(x.needsCheck?fchk(x)+'<br>':'')+esc([fineWho(x)||(x.needsCheck?'':'ҳайдовчи топилмади'),x.place,x.note].filter(Boolean).join(', '))+(x.paid?'':'<br>'+fineTxt(x)),`<span class="${!x.paid||o?'r':'g'}">${num(x.amount)} сўм</span>`,x.paid?`<b class="${o?'r':x.payer?'g':'y'}">${esc(fineSt(x))}</b>`+(x.paidDate?'<br>'+esc(fdt(x.paidDate)):'')+(+x.paidAmount?', '+num(x.paidAmount)+' сўм ('+esc(x.paidPct)+'%)':'')+(back?'<br>қайтарди: '+num(back)+' сўм':''):'')+fineBtns(x)}).join('');
@@ -6112,7 +6118,7 @@ let rsT=0,rsHold=0,rsWait=false;
 const SNAPS={};var lastDraw=0;
 // v312: GPS фақат машина ёзувларини янгилайди, шунинг учун фақат улар кутади. Тўлов ва бошқа бўлимлар GPS тугашини кутмасдан чизилади.
 function renderSoon(t){if(rsHold>0&&t==='vehicles'){rsWait=true;return}if(rsT)return;rsT=setTimeout(()=>{rsT=0;
- if(document.activeElement?.closest('form')){if(!rsWait){rsWait=true;document.addEventListener('focusout',()=>setTimeout(()=>{rsWait=false;renderSoon()},0),{once:true})}return}
+ if(document.activeElement?.closest('form,[data-fbox]')){if(!rsWait){rsWait=true;document.addEventListener('focusout',()=>setTimeout(()=>{rsWait=false;renderSoon()},0),{once:true})}return}
  rsWait=false;render()},30)}
 async function holdRender(f){rsHold++;try{return await f()}finally{rsHold--;if(!rsHold&&rsWait){rsWait=false;renderSoon()}}}
 const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r('timeout'),ms))]);
@@ -6153,14 +6159,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v372"></script>
-<script src="notif.js?v372"></script>
+<script src="report.js?v373"></script>
+<script src="notif.js?v373"></script>
 <script src="camera.js?v3"></script>
-<script src="nav.js?v372"></script>
-<script src="r/rp-react.js?v372"></script>
-<script src="cardbar.js?v372"></script>
-<script src="paystatus.js?v372"></script>
-<script src="paycf.js?v372"></script>
+<script src="nav.js?v373"></script>
+<script src="r/rp-react.js?v373"></script>
+<script src="cardbar.js?v373"></script>
+<script src="paystatus.js?v373"></script>
+<script src="paycf.js?v373"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
