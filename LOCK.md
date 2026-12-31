@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/bot-legacy-notices-47b
+task: #182 47B-1 legacy ledger тасдиқ хабарлари қораламаси. 47A #181 89/89 CI SUCCESS. Local 130/130 mock Telegram, red→green PGlite 18 legacy assertions, exact remote hashes; full/native CI 53006080913 кутилмоқда. 48 immediate document submissions + confirmed storage/association, daily report both private @manzul_rentbot chats. Real DB/Telegram untouched.
+updated: 2026-12-31 22:12 Тошкент
+рухсат: фақат синов нусхаси; main/жонли бот/база/ҳуқуқ/реал молия алоҳида. Excel 52 кейинга; #172 UI алоҳида.
+checkpoint: #182 74b5661464defa0795ffc99dd87cea7ee7ebda32; #181 052b5824061afb846a0b3f3c5b98eacfcc767340; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/bot-notices-47
 task: #181 47A файлсиз назорат хабарлари қораламаси: 130/130 Telegram mock, 24 SQL assertions PGlite, strict TS; full/native concurrency CI кутилмоқда. No actual notices. #180 45A/B 89/89 success. 46 макет алоҳида, 47B legacy ва 48 ҳужжат воқеалари қолган.
 updated: 2026-12-31 21:43 Тошкент
