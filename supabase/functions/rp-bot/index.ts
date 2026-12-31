@@ -728,6 +728,14 @@ async function notifyOwners(text: string, kb?: any) {
 }
 // v323 (эга, 24.12): огоҳлантиришлар эгадан ташқари rp_config «gps_alert_to» даги одамларга ҳам боради (Бекзод). GPS хабарлари ҳам шу рўйхатдан.
 // Тугмали хабарлар (чекни тасдиқлаш, рақамни тасдиқлаш) ва техник хатолар фақат эгада. Рўйхатдан фақат рухсати борлар олинади.
+async function directReceiptPrivacy(): Promise<boolean> {
+  const r=await admin.from("rp_config").select("value").eq("key","bot_direct_receipt_draft").maybeSingle();
+  return !r.error && r.data?.value==="draft";
+}
+async function receiptRawReviewers(owner:string):Promise<string[]> {
+  if(await directReceiptPrivacy()) return (await receiptApprovers())||[];
+  return await alertChats(owner);
+}
 async function alertChats(owner: string): Promise<string[]> {
   if ((await allowedRow(owner))?.role !== "owner") return [owner];
   const extra = String((await admin.from("rp_config").select("value").eq("key", "gps_alert_to").maybeSingle()).data?.value || "").split(/[,\s]+/).filter((x) => /^\d+$/.test(x));
@@ -761,7 +769,7 @@ async function resendAlert(orig: Record<string, any>, fid: string, mime: string,
   const u = await loadUser(orig.user_id);
   const t = targetsFor(u, tashkentToday(), null).find((x) => x.key === orig.contract_id);
   const cap = `${RESEND}\n<b>ИЖАРАЧИ ШУ ЧЕКНИ ЯНА ЮБОРДИ!</b>\n👤 ${who || `${esc(t?.tenant || "Ижарачи")} · ${esc(t?.place || "")}`}\nСумма: <b>${orig.amount != null ? money(Number(orig.amount)) + " сўм" : "ўқилмаган"}</b>${orig.paid_date ? "\nСана: " + dmy(orig.paid_date) + (orig.paid_time ? " " + orig.paid_time : "") : ""}\nАввал юборилган: ${orig.created_at ? dmy(new Date(Date.parse(orig.created_at) + 5 * 3600e3).toISOString()) : "—"}\nАввалги ҳолати: <b>${STATUS_UZ[orig.status] || orig.status}</b>\n\nЯнги тўлов ёзилмади.`.slice(0, 1020);
-  for (const to of await alertChats(owner)) {
+  for (const to of await receiptRawReviewers(owner)) {
     if (/pdf/.test(mime)) await tg("sendDocument", { chat_id: to, document: fid, caption: cap, parse_mode: "HTML" });
     else await tg("sendPhoto", { chat_id: to, photo: fid, caption: cap, parse_mode: "HTML" });
   }
@@ -898,7 +906,8 @@ const brandOf = (_u: Awaited<ReturnType<typeof loadUser>>) => FIRM;
 const dmy = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 // deno-lint-ignore no-explicit-any
 async function handleReceipt(m: any) {
-  const chat = m.chat.id;
+  const chat = m.chat.id, privacy=await directReceiptPrivacy();
+  if(privacy&&(m.chat?.type!=="private"||!m.from?.id||m.from.is_bot||String(m.from.id)!==String(chat)))return;
   const say = (text: string) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML" });
   const { data: links } = await admin.from("rp_tenant_chats").select("user_id,phone9").eq("chat_id", chat);
   if (!links?.length) return tg("sendMessage", { chat_id: chat, text: "Аввал телефон рақамингизни улашинг: /start босинг.", reply_markup: { keyboard: [[{ text: "📞 Рақамимни юбориш", request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } });
@@ -915,6 +924,7 @@ async function handleReceipt(m: any) {
   if (size > 1000000) return say("Файл катта. Илтимос, чекнинг скриншотини расм қилиб юборинг.");
   const { data: dup } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle();
   const again = async (o: Doc) => {
+    if(privacy&&!links.some(l=>l.user_id===o.user_id))return await say(DUP_SAY); // no cross-workspace receipt disclosure
     if (o.flags?.mid && o.flags.mid === m.message_id) return; // Telegram айнан шу хабарни қайта етказди
     if (o.flags?.auto === "notcheck") return await say(NOT_SAY[o.flags.why] || NOT_SAY.other);
     await resendAlert(o, fid, mime);
@@ -941,10 +951,11 @@ async function handleReceipt(m: any) {
   const today = tashkentToday();
   const phones = [...new Set(links.map((l) => l.phone9))];
   let best: { uid: string; row: Tgt; u: Awaited<ReturnType<typeof loadUser>> } | null = null;
-  let nTargets = 0;
+  let nTargets = 0; const checked=new Set<string>();
   for (const l of links) {
     const u = await loadUser(l.user_id);
     for (const t of targetsFor(u, today, phones)) {
+      const k=l.user_id+":"+t.key;if(privacy&&checked.has(k))continue;checked.add(k);
       nTargets++;
       const need = t.debt > 0 ? 2 : t.left > 0 ? 1 : 0;
       const cur = best ? (best.row.debt > 0 ? 2 : best.row.left > 0 ? 1 : 0) : -1;
@@ -970,7 +981,7 @@ async function handleReceipt(m: any) {
     if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { await say(RECEIPT_SAVE_RETRY); return null; }
     const { data: rec, error } = await admin.from("rp_receipts").insert({
       id, user_id: uid, contract_id: row.key, chat_id: chat, tg_unique: uniq, tg_file_id: fid, status, amount: P.amount, paid_date: P.date, paid_time: P.time,
-      txn: P.txn, card: P.card, provider: P.provider, fingerprint: fp, expected, flags: { hash, mid: m.message_id, ...flags }, ocr: (ocr.text || "").slice(0, 4000), ...(status === "rejected" ? { decided_at: new Date().toISOString() } : {}),
+      txn: P.txn, card: P.card, provider: P.provider, fingerprint: fp, expected, flags: { hash, mid: m.message_id, ...(privacy?{noticeDirect:true,noticeDriverTg:String(chat),noticeUniqueTarget:nTargets===1,noticeAmountKnown:P.amount!=null&&P.conf==="high"&&!ocr.clash}:{}), ...flags }, ocr: (ocr.text || "").slice(0, 4000), ...(status === "rejected" ? { decided_at: new Date().toISOString() } : {}),
     }).select("id").single();
     // Айнан шу расм параллел келган бўлса, биринчиси ишлаяпти: хабар ёзилмайди
     if ((error || !rec) && !/duplicate|23505/i.test(`${error?.code || ""} ${error?.message || ""}`)) await say("⚠️ Чек сақланмади. Бироздан кейин қайта юборинг.");
@@ -982,7 +993,7 @@ async function handleReceipt(m: any) {
   const why = ocr.err ? "" : notReceipt(ocr.text, P);
   if (why) {
     if (!(await save("rejected", { auto: "notcheck", why, lines: [NOT_SAY[why]] }))) return;
-    for (const to of await alertChats(owner)) await toOwner(`🚫 <b>Чек эмас расм келди</b>\n👤 ${who}\n${why === "empty" ? "Расмда ёзув ўқилмади." : why === "fine" ? "Бу жарима қарори, ижара тўлови эмас." : "Тўлов чекига ўхшамайди."}\n\nТўлов ёзилмади, ҳайдовчига тўғри чек юбориш айтилди. Агар бу чек бўлса, иловада қўлда киритинг.`, undefined, to);
+    for (const to of await receiptRawReviewers(owner)) await toOwner(`🚫 <b>Чек эмас расм келди</b>\n👤 ${who}\n${why === "empty" ? "Расмда ёзув ўқилмади." : why === "fine" ? "Бу жарима қарори, ижара тўлови эмас." : "Тўлов чекига ўхшамайди."}\n\nТўлов ёзилмади, ҳайдовчига тўғри чек юбориш айтилди. Агар бу чек бўлса, иловада қўлда киритинг.`, undefined, to);
     return say(NOT_SAY[why]);
   }
   // 2) эски чек қайта юборилган (янги скриншот бўлса ҳам): ёзилмайди, иккала томонга хабар
@@ -1021,7 +1032,7 @@ async function handleReceipt(m: any) {
   if (same) L.unshift(same.sure ? "🔴 <b>Шу чек аввал РАД ЭТИЛГАН, яна юборилди</b>" : `⚠️ <b>Такрорий бўлиши мумкин</b>: шу сана ва суммада чек бор (${STATUS_UZ[same.hit.status]})`);
   if (bal.fo > 0) L.push(`🚓 Биз тўлаб берган жарима бўйича қарзи: ${money(bal.fo)} сўм. Бу пул шу жарима учун бўлса, «Жарима пули»ни босинг, ижарага қўшилмайди`);
   if (bal.fine > bal.fo) L.push(`ℹ️ Қарз ичида тўланмаган жарима: ${money(bal.fine - bal.fo)} сўм`);
-  const ready = P.amount != null && !failed;
+  const ready = P.amount != null && !failed && (!privacy||nTargets===1);
   // шу одамнинг ҳали тасдиқланмаган олдинги чеклари
   const { data: pend } = await admin.from("rp_receipts").select("amount,contract_id,flags").eq("chat_id", chat).eq("user_id", uid).eq("status", "pending");
   const waiting = (pend || []).filter((x) => !/^(payout|apt):/.test(String(x.contract_id)) && (row.kind === "r" ? String(x.contract_id).startsWith("r:") : x.contract_id === row.key) && !x.flags?.inApp && !x.flags?.failed && x.flags?.sure !== false).reduce((a, x) => a + (Number(x.amount) || 0), 0);
@@ -1040,7 +1051,7 @@ async function handleReceipt(m: any) {
   let sent: any = { ok: false };
   if (appr) {
     for (const to of appr) { const x = await toOwner(cap, kb, to); if (x?.ok && !sent.ok) sent = x; }
-    if (!appr.includes(owner)) await toOwner(head + L.join("\n") + "\n\n👀 Чекни Муҳаммадали тасдиқлайди.", undefined, owner);
+    if (!privacy && !appr.includes(owner)) await toOwner(head + L.join("\n") + "\n\n👀 Чекни Муҳаммадали тасдиқлайди.", undefined, owner);
   } else sent = await toOwner(cap, kb);
   if (!sent.ok) return say(`${FIRM}га юбориб бўлмади. Кейинроқ қайта уриниб кўринг.`);
   // 3) юборганга жавоб: хато бўлса сабаби, кам бўлса яна қанча кераклиги
@@ -1082,6 +1093,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
     await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек маълумоти ўзгарган. Янгиланган карточкани кўриб, қайта босинг.", show_alert: true });
     return fwd.refresh(q, r);
   }
+  if (act!=="no" && r.flags?.noticeDirect===true && r.flags?.noticeUniqueTarget!==true && await directReceiptPrivacy()) return tg("answerCallbackQuery",{callback_query_id:q.id,text:"Бир нечта ижара топилди. Тўғри ижарани иловада танланг; пул ёзилмади.",show_alert:true});
   if (act !== "no" && !(r.amount > 0)) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Сумма ўқилмаган. Иловада қўлда киритинг.", show_alert: true });
   const today = tashkentToday();
   const u0 = await loadUser(uid);
@@ -1209,6 +1221,10 @@ async function receiptApprovers(): Promise<string[] | null> {
   const { data } = await admin.from("rp_config").select("value").eq("key", "receipt_approvers").maybeSingle();
   const ids = String(data?.value || "").split(/[,\s]+/).filter((x) => /^\d+$/.test(x));
   const out: string[] = [];
+  if(await directReceiptPrivacy()){
+    for(const id of ids){if(out.includes(id))continue; const {data,error}=await admin.from("rp_allowed").select("role,shared,can_approve").eq("tg_id",id).maybeSingle();if(!error&&data?.role==="user"&&data.shared===true&&data.can_approve===true)out.push(id);}
+    return out; // fail closed: no owner/observer fallback, even when empty
+  }
   for (const id of ids) if (!out.includes(id) && (await allowedRow(id))?.role) out.push(id);
   return out.length ? out : null;
 }

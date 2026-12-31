@@ -1,0 +1,23 @@
+-- 47C: synthetic direct driver receipt source only, role and exact association.
+create table if not exists public.rp_tenant_chats(chat_id bigint,user_id uuid,phone9 text);
+insert into rp_tenant_chats values(7001,'11111111-1111-1111-1111-111111111111','900000001');
+insert into rp_config(key,value) values('bot_direct_receipt_draft','draft');
+update rp_config set value='draft' where key in ('bot_notice_draft','bot_notice_legacy_draft');
+insert into rp_docs(user_id,coll,id,data) values('11111111-1111-1111-1111-111111111111','drivers','dd-seed','{"name":"Test Driver"}');
+update rp_docs set data=data||'{"driver":"dd-seed"}'::jsonb where coll='rentals' and id='r45';
+insert into rp_receipts(id,user_id,contract_id,chat_id,amount,flags) values('47070000-0000-0000-0000-000000000001','11111111-1111-1111-1111-111111111111','r:r45',7001,300000,'{"noticeDirect":true,"noticeUniqueTarget":true,"noticeAmountKnown":true,"noticeDriverTg":"7001","ocr":"SECRET"}');
+select t((select count(*) from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000001' and event='pending' and message like '%TEST 260%' and message like '%Test Driver%' and message like '%300000%')=2,'47C direct verified driver summary to both');
+select t(not exists(select 1 from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000001' and message like '%SECRET%'),'47C no raw text');
+insert into rp_receipts(id,user_id,contract_id,chat_id,amount,flags) values('47070000-0000-0000-0000-000000000002','11111111-1111-1111-1111-111111111111','r:r45',7001,300000,'{"noticeDirect":true,"noticeUniqueTarget":false,"noticeAmountKnown":false,"noticeDriverTg":"7001"}');
+select t((select count(*) from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000002' and message like '%Аниқланмоқда%' and message not like '%300000%' and message not like '%TEST 260%')=2,'47C uncertain target and amount not guessed');
+insert into rp_receipts(id,user_id,contract_id,chat_id,amount,flags) values('47070000-0000-0000-0000-000000000003','11111111-1111-1111-1111-111111111111','r:r45',7999,300000,'{"noticeDirect":true,"noticeUniqueTarget":true,"noticeDriverTg":"7999"}');
+select t(not exists(select 1 from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000003'),'47C unverified driver no notice');
+insert into rp_receipts(id,user_id,contract_id,chat_id,amount,status,flags) values('47070000-0000-0000-0000-000000000004','11111111-1111-1111-1111-111111111111','r:r45',7001,300000,'rejected','{"noticeDirect":true,"noticeUniqueTarget":true,"noticeDriverTg":"7001","auto":"dup"}');
+select t((select count(*) from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000004' and event='rejected' and message like '%Такрорий%')=2,'47C duplicate not confirmed');
+update rp_receipts set status='approved',decided_by='2000',decided_at=now() where id='47070000-0000-0000-0000-000000000001';
+select t(not exists(select 1 from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000001' and event='approved'),'47C no false approval before ledger');
+insert into rp_docs(user_id,coll,id,data) values('11111111-1111-1111-1111-111111111111','ops','direct-test','{"receipt":"47070000-0000-0000-0000-000000000001","kind":"in","amount":300000,"rental":"r45"}');
+select t((select count(*) from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000001' and event='approved')=2,'47C ledger-backed final approval parity');
+update rp_config set value='off' where key='bot_direct_receipt_draft';
+insert into rp_receipts(id,user_id,contract_id,chat_id,amount,flags) values('47070000-0000-0000-0000-000000000005','11111111-1111-1111-1111-111111111111','r:r45',7001,300000,'{"noticeDirect":true,"noticeUniqueTarget":true,"noticeDriverTg":"7001"}');
+select t(not exists(select 1 from rp_receipt_notices where receipt_id='47070000-0000-0000-0000-000000000005'),'47C disabled no notice');
