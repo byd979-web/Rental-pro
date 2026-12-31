@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: main
+task: v374 ЖОНЛИДА (#176, 42-иш). Эга 17:25 тасдиқлади; exact PR full 87/87 ва mobile success, Pages 52964356712 success; index/legacy/React/sw HTTP 200 ва 4 хэш exact. Эгага хабар берилди. Final main CI 52964358122, docs ва қулф қолди.
+updated: 2026-12-31 17:27 Тошкент
+рухсат: #176 UI релизи, бот/база/молия ўзгармаган.
+checkpoint: main 0e71a3c5b7e644c4d106e94da57207538cd1b0da; prior main 4b494d6b65543e75dcb4cd4076aeca3c84cddd0a. Claude #172 тўхтатилган; rollback merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: main
 task: #176 v374 эга 31.12 17:25 «Ха чикар» деб жонлига тасдиқлади. Exact PR head full 87/87 ва mobile service success. Main merge 0e71a3c5b7e644c4d106e94da57207538cd1b0da candidate билан файллар бир хил. Pages, public hash, final main CI кутилмоқда.
 updated: 2026-12-31 17:26 Тошкент
 рухсат: #176 UI релизи; бот, база, молия ўзгармаган.
