@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# 43-иш: rp_driver_tg жадвали, ҳуқуқлари ва rp_driver_tg_set вақтинчалик PostgreSQL'да, ўйлаб топилган маълумот билан. Ҳақиқий базага уланмайди.
+# Ишга тушириш: bash tests/tgid-sql.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1); DIR=$(mktemp -d); PORT=${PGTESTPORT:-54398}
+RUN=(); if [ "$(id -u)" = 0 ]; then chown postgres "$DIR"; RUN=(runuser -u postgres --); fi
+trap '"${RUN[@]}" "$BIN/pg_ctl" -D "$DIR/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$DIR"' EXIT
+"${RUN[@]}" "$BIN/initdb" -D "$DIR/db" -U postgres -A trust -E UTF8 --locale=C >/dev/null
+"${RUN[@]}" "$BIN/pg_ctl" -D "$DIR/db" -o "-p $PORT -k $DIR -c listen_addresses=''" -w start >/dev/null
+P=(psql -X -q -v ON_ERROR_STOP=1 -h "$DIR" -p "$PORT" -U postgres)
+"${P[@]}" -f tests/fixtures/payout-schema.sql
+# Supabase'даги каби: янги жадвалга одатда ҳамма ҳуқуқ берилади, миграция уни ўзи ёпиши керак
+"${P[@]}" -c "alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role; insert into rp_receipts(user_id,contract_id,amount) values('11111111-1111-1111-1111-111111111111','r:eski',5000)"
+SUM="select (select md5(string_agg(coll||id||data::text,'|' order by coll,id)) from rp_docs)||(select md5(string_agg(id::text||contract_id||amount,'|' order by id)) from rp_receipts)"
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2026-12-31-driver-tg.sql
+"${P[@]}" -f supabase/sql/2026-12-31-driver-tg.sql 2>/dev/null # иккинчи марта қўйилса ҳам хато бермайди
+[ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL миграция эски ёзувга тегди'; exit 1; }
+echo 'ok миграция эски ёзувларга тегмайди, икки марта қўйса бўлади'
+"${P[@]}" -f tests/tgid.sql
+# Икки телефон бир вақтда битта аккаунтни икки ҳайдовчига боғласа: биттаси ўтади
+for d in d1 d2 d1 d2 d1 d2; do "${P[@]}" -At -c "set role service_role; select rp_driver_tg_set('11111111-1111-1111-1111-111111111111','7999','$d','','2000')->>'code'" & done > "$DIR/race"; wait
+[ "$(grep -c '^linked$' "$DIR/race")" = 1 ] && [ "$("${P[@]}" -At -c "select count(*) from rp_driver_tg where tg_id='7999'")" = 1 ] || { echo "FAIL пойга: $(sort "$DIR/race" | uniq -c)"; exit 1; }
+echo 'ok бир вақтда 6 та боғлаш: битта ёзув'
+N=$("${P[@]}" -At -c "select count(*) from rp_driver_tg"); A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2026-12-31-driver-tg.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c "select count(*) from rp_driver_tg")" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL қайтариш тарихни ўчирди'; exit 1; }
+"${P[@]}" -f supabase/sql/2026-12-31-driver-tg.sql 2>/dev/null
+echo 'ok қайтариш тарихни ўчирмайди, қайта қўйса бўлади'
