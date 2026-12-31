@@ -1,7 +1,7 @@
 // PDF ни ўқиш: аввал ичидаги тайёр матн (rp-pdf), сканер қилинган бўлса ичидаги энг катта расм олинади. Тест: node tests/pdf.mjs
-export async function pdfText(b, secret) {
-  for (let i = 0; i < 2; i++) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+export async function pdfText(b, secret, { attempts = 2, timeoutMs = 20000 } = {}) {
+  for (let i = 0; i < attempts; i++) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), timeoutMs);
     try {
       const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/rp-pdf`, { method: "POST", headers: { "content-type": "application/pdf", "x-telegram-bot-api-secret-token": secret }, body: b, signal: ctl.signal });
       const j = await r.json().catch(() => null);

@@ -52,9 +52,10 @@ function q(t) {
 }
 globalThis.__mock = { createClient: () => ({ from: q, rpc: async () => ({ data: 'TOKEN' }), storage: { from: () => ({ upload: async () => ({ error: null }) }) }, auth: { admin: { getUserById: async () => ({ data: { user: { user_metadata: { tg_id: OWNER } } } }), listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) }, getUser: async () => ({ data: {} }) } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
-let sent = [];
+let sent = [], pdfReads = 0, nativePdf = {};
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
+  if (url.endsWith('/rp-pdf')) { pdfReads++; const v = nativePdf[new TextDecoder().decode(o.body)]; return v === 'ERROR' ? new Response('{}', { status: 503 }) : Response.json(v || { text: '', locked: false }); }
   if (url.includes('/file/bot')) return new Response(files[url.split('/').pop()] || url);
   if (url.includes('ocr.space')) { ocrCalls++; const e = o.body.get('OCREngine'), txt = await o.body.get('file').text(), r = ocr[txt] || {}; const v = e === '1' ? r.two ?? r.one : r.one; return new Response(JSON.stringify(v === 'ERR' ? { IsErroredOnProcessing: true, ErrorMessage: 'E500' } : { ParsedResults: [{ ParsedText: v || '' }] })); }
   const m = url.split('/').pop(), body = JSON.parse(o.body || '{}'); sent.push({ m, ...body });
@@ -265,6 +266,56 @@ failReceiptRange = 500;
 const failedDecision = await press('rc:ok:' + pendingId);
 ok(last().status === 'pending' && !ops().length && failedDecision.some(x => x.m === 'answerCallbackQuery' && /қайта урининг/i.test(x.text || '')), 'receipt approval: failed history check leaves pending state and balance unchanged');
 failReceiptRange = -1;
+
+// Native PDF receipt: mock the parser, OCR, Telegram and database; no external calls.
+const sendPdf = (fid, payload, found, size = payload.length) => {
+  files[fid] = payload; nativePdf[payload] = found;
+  return post({ message: { message_id: mid++, from: { id: +DRV }, chat: { id: +DRV, type: 'private' },
+    document: { file_id: fid, file_unique_id: 'U' + fid, file_name: fid+'.pdf', mime_type: 'application/pdf', file_size: size } } });
+};
+const pdfFixture = (tag, n = 128) => '%PDF-1.7\n'+tag+'\n'+' '.repeat(n)+'\n%%EOF';
+reset();
+let nr = pdfReads, no = ocrCalls;
+let big = pdfFixture('large', 1100000);
+let pdfSent = await sendPdf('PDF-big', big, { text: click({no:'9999997101'}), locked:false });
+ok(T.rp_receipts.length === 1 && last().status === 'pending' && last().amount === 300000 && btns(toOwn(pdfSent)).some(x=>x.startsWith('rc:ok')) && !ops().length, 'large text PDF: correct amount pending, never credited by receipt upload');
+ok(pdfReads === nr+1 && ocrCalls === no, 'large text PDF: native extraction once, no OCR');
+const beforePdf = T.rp_receipts.length;
+await send('PDF-as-photo', click({no:'9999997101'}));
+ok(T.rp_receipts.length === beforePdf+1 && last().status==='rejected' && T.rp_receipts.filter(x=>x.status==='pending').length===1 && !ops().length, 'same transaction PDF and photo: no duplicate payment or pending receipt');
+reset(); nr = pdfReads; no = ocrCalls;
+pdfSent = await sendPdf('PDF-fake','Not a PDF', {text:click(),locked:false});
+ok(!T.rp_receipts.length && !toOwn(pdfSent).m && pdfReads === nr && ocrCalls === no, 'invalid PDF header: no parsing, no receipt or forwarding');
+reset(); nr=pdfReads; no=ocrCalls;
+pdfSent = await sendPdf('PDF-locked',pdfFixture('locked'),{text:'',locked:true});
+ok(!T.rp_receipts.length && !toOwn(pdfSent).m && pdfReads===nr+1 && ocrCalls===no && /парол/i.test(toDrv(pdfSent)), 'locked PDF: request readable original, never OCR or forward');
+reset(); nr=pdfReads; no=ocrCalls;
+pdfSent = await sendPdf('PDF-uncertain',pdfFixture('uncertain',1100000),{text:'Сумма комиссии 2500 сум',locked:false});
+ok(!T.rp_receipts.length && !toOwn(pdfSent).m && pdfReads===nr+1 && ocrCalls===no, 'large uncertain PDF: no inferred amount or forwarding');
+reset(); nr=pdfReads; no=ocrCalls;
+const scan = pdfFixture('scan');
+ocr[scan]={one:click({no:'9999997102'})};
+pdfSent=await sendPdf('PDF-scan',scan,{text:'',locked:false});
+ok(T.rp_receipts.length===1 && last().amount===300000 && pdfReads===nr+1 && ocrCalls===no+1 && !ops().length, 'small scanned PDF: existing OCR fallback then pending review');
+reset(); nr=pdfReads; no=ocrCalls;
+pdfSent=await sendPdf('PDF-overcap',pdfFixture('overcap',5000000),{text:click(),locked:false},100);
+ok(!T.rp_receipts.length && !toOwn(pdfSent).m && pdfReads===nr && ocrCalls===no, 'actual PDF size limit: no parsing or receipt');
+reset(); nr=pdfReads; no=ocrCalls;
+pdfSent=await sendPdf('PDF-outage',pdfFixture('outage',1100000),'ERROR');
+ok(!T.rp_receipts.length && !toOwn(pdfSent).m && pdfReads===nr+1 && ocrCalls===no, 'large PDF extraction outage: fail closed and request retry');
+
+reset(); nr=pdfReads; no=ocrCalls;
+const partial = pdfFixture('conflict');
+ocr[partial]={one:click({sum:'300 000',no:'9999997103'})};
+pdfSent=await sendPdf('PDF-conflict',partial,{text:'Сумма 200 000 сум',locked:false});
+ok(!T.rp_receipts.length && !ops().length && !toOwn(pdfSent).m && pdfReads===nr+1 && ocrCalls===no+1, 'native and OCR amounts disagree: no pending record or forwarding');
+reset(); nr=pdfReads; no=ocrCalls;
+const bad = pdfFixture('failed',1100000);
+pdfSent=await sendPdf('PDF-failed',bad,{text:click().replace('Успешно','Отклонено').replace('To\'landi','Не оплачено'),locked:false});
+ok(!T.rp_receipts.length && !ops().length && !toOwn(pdfSent).m && pdfReads===nr+1 && ocrCalls===no, 'unsuccessful large PDF: no payment approval');
+reset(); nr=pdfReads; no=ocrCalls;
+pdfSent=await sendPdf('PDF-cap-reported',pdfFixture('reported'),{text:click(),locked:false},5000001);
+ok(!T.rp_receipts.length && !toOwn(pdfSent).m && pdfReads===nr && ocrCalls===no, 'reported PDF oversize: no parsing or forwarding');
 
 console.log(fails ? `\n❌ ${fails} та хато` : '\n✅ Чек текшируви: ҳаммаси жойида');
 process.exit(fails ? 1 : 0);

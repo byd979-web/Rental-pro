@@ -7,6 +7,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { text as audText, keyboard as audKb } from "../_shared/auditfmt.js";
+import { pdfText } from "../_shared/pdf.js";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 const BOT_USERNAME = "manzul_rentbot";
@@ -699,6 +700,29 @@ async function readReceipt(bytes: Uint8Array, name: string, type: string) {
 }
 
 
+// Driver PDF receipts: native text first; OCR fallback retains the previous 1 MB limit.
+// A readable receipt still enters the existing human approval flow, never a payment on upload.
+const DRIVER_PDF_MAX = 5000000;
+const PDF_RETRY = "⚠️ PDF чекдаги сумма, сана ва тўлов ҳолати аниқ ўқилмади. Асл PDF ёки тиниқ скриншот юборинг.";
+async function readDriverPdfReceipt(bytes: Uint8Array, name: string) {
+  const reliable = (text: string, P: Parsed) =>
+    P.conf === "high" && (P.amount || 0) > 0 && !!P.date && P.ok && !P.bad &&
+    !!(P.txn || P.provider) && isPayDoc(text, P);
+  const secret = await cfg("webhook_secret");
+  const native = secret ? await pdfText(bytes, secret, { attempts: 1, timeoutMs: 12000 }) : { text: "", locked: false };
+  if (native.locked) return { error: "⚠️ PDF парол билан ёпилган. Паролсиз PDF ёки тиниқ скриншот юборинг." } as const;
+  const P = parseReceipt(native.text);
+  if (reliable(native.text, P)) return { ocr: { P, text: native.text, err: "", clash: 0 } } as const;
+  if (bytes.length > 1000000) return { error: PDF_RETRY } as const;
+  const read = await readReceipt(bytes, name, "application/pdf");
+  // Conflicting native and OCR amounts/dates/status must be reviewed manually, not guessed.
+  if (read.err || read.clash || !reliable(read.text, read.P) ||
+      (P.amount != null && read.P.amount !== P.amount) || (P.date && P.date !== read.P.date) ||
+      P.bad || (P.txn && read.P.txn && txnRel(P.txn, read.P.txn) === "diff"))
+    return { error: PDF_RETRY } as const;
+  return { ocr: read } as const;
+}
+
 // deno-lint-ignore no-explicit-any
 async function notifyOwners(text: string, kb?: any) {
   const { data } = await admin.from("rp_allowed").select("tg_id").eq("role", "owner");
@@ -878,7 +902,8 @@ async function handleReceipt(m: any) {
     fid = m.document.file_id; uniq = m.document.file_unique_id; size = m.document.file_size || 0; mime = m.document.mime_type || "image/jpeg"; fname = m.document.file_name || fname;
   }
   if (!fid) return;
-  if (size > 1000000) return say("Файл катта. Илтимос, чекнинг скриншотини расм қилиб юборинг.");
+  const isPdf = !!m.document && mime === "application/pdf";
+  if (size > (isPdf ? DRIVER_PDF_MAX : 1000000)) return say("Файл катта. Илтимос, чекнинг скриншотини расм қилиб юборинг.");
   const { data: dup } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle();
   const again = async (o: Doc) => {
     if (o.flags?.mid && o.flags.mid === m.message_id) return; // Telegram айнан шу хабарни қайта етказди
@@ -895,13 +920,19 @@ async function handleReceipt(m: any) {
   const gf = await tg("getFile", { file_id: fid });
   const path = gf?.result?.file_path as string | undefined;
   if (!path) return say("Файлни юклаб бўлмади. Қайта юборинг.");
-  const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await bot()}/${path}`)).arrayBuffer());
+  const response = await fetch(`https://api.telegram.org/file/bot${await bot()}/${path}`);
+  if (!response.ok) return say("Файлни юклаб бўлмади. Қайта юборинг.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (isPdf && (bytes.length > DRIVER_PDF_MAX || !/^%PDF-[0-9]\.[0-9]/.test(new TextDecoder().decode(bytes.subarray(0, 8)))))
+    return say("⚠️ PDF файлни қабул қилиб бўлмади. 5 МБ гача асл PDF ёки тиниқ скриншот юборинг.");
   const hash = await sha256(bytes);
   {
     const { data: hd } = await admin.from("rp_receipts").select("*").contains("flags", { hash }).order("created_at", { ascending: true }).limit(1);
     if (hd && hd.length) return await again(hd[0]);
   }
-  const ocr = await readReceipt(bytes, fname, mime);
+  const pdf = isPdf ? await readDriverPdfReceipt(bytes, fname) : null;
+  if (pdf?.error) return say(pdf.error);
+  const ocr = pdf?.ocr || await readReceipt(bytes, fname, mime);
   const P = ocr.P;
   // шартномани танлаш
   const today = tashkentToday();
