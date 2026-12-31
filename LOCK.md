@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (жонли v369, кейинги v370)
+branch: main
+task: v369 жонлида (PR #165, main 0a1127b, «Шартномалар» рўйхати React, RPR v65, 62 бўлак, legacy.html қайта ясалди). Pages ва main CI success. sw.js SHELL'даги скрипт версиялари ҳам ҳар релизда алмаштирилади. ChatGPT #171 кейинги рақамни олади: v370.
+updated: 2026-12-31 11:15 Тошкент (Claude, Master update)
+рухсат: main/деплой, бот, база, молия алоҳида тасдиқ
+checkpoint: main 0a1127b — v369 ЖОНЛИДА (орқага: revert 0a1127b ёки ?react=0).
+
+## Олдинги қулф
 holder: Claude (Master update: v369 «Шартномалар» React, PR #165)
 branch: design-ctreact
 task: Эга 31.12 09:39 «Чиқар» (PR #165). v368 устига қўйилди, рақам v369, RPR v65. ChatGPT #171 (жонли тасдиғи йўқ) кейинги бўш рақамни олади: v370.
