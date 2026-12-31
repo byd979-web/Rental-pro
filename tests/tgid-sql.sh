@@ -56,3 +56,12 @@ echo 'ok 47 distinct parallel notice claims'
 N=$("${P[@]}" -At -c "select count(*) from rp_receipt_notices")
 "${P[@]}" -f supabase/sql/2026-12-31-receipt-notices.rollback.sql
 [ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] || { echo 'FAIL notice rollback deleted history'; exit 1; }
+# 47B legacy transition tests, no live data.
+"${P[@]}" -f supabase/sql/2026-12-31-receipt-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.sql 2>/dev/null
+"${P[@]}" -f tests/legacy-notices.sql
+N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL 47B rollback touched history'; exit 1; }

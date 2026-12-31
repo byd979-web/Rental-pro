@@ -7,7 +7,7 @@ insert into rp_docs(user_id,coll,id,data) values
 create function seed45(i uuid,k text,target text,tx text,more jsonb default '{}'::jsonb,amt numeric default 300000,workspace uuid default '11111111-1111-1111-1111-111111111111') returns void language sql as $$
 insert into rp_receipts(id,user_id,contract_id,amount,paid_date,txn,flags) values
 (i,workspace,'choice:',amt,(now() at time zone 'Asia/Tashkent')::date,tx,
- jsonb_build_object('choiceDraft',true,'choiceRev',2,'choiceKind',k,'choiceTarget',target,'currency','UZS','state','ok')||more)
+ jsonb_build_object('choiceDraft',true,'noticeSubmitter','2000','choiceRev',2,'choiceKind',k,'choiceTarget',target,'currency','UZS','state','ok')||more)
 $$;
 create function c45(i uuid,actor text,ver integer default 2) returns text language sql as $$
 select public.rp_choice_commit(i,actor,ver)->>'code'

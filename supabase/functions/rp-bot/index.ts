@@ -1102,7 +1102,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Шу суммадаги тўлов иловада аввал ёзилган. Икки марта ёзилмаслиги учун танланг.", show_alert: true });
     }
   }
-  const upd = await admin.from("rp_receipts").update({ status: act === "no" ? "rejected" : "approved", decided_at: new Date().toISOString(), decided_by: from }).eq("id", id).eq("status", "pending").select("id");
+  const upd = await admin.from("rp_receipts").update({ status: act === "no" ? "rejected" : "approved", decided_at: new Date().toISOString(), decided_by: from, ...(act === "was" ? { flags: { ...r.flags, noticeAlready: true } } : {}) }).eq("id", id).eq("status", "pending").select("id");
   if (!upd.data?.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
   const mark = act === "no" ? "❌ РАД ЭТИЛДИ" : act === "was" ? "✅ АВВАЛ ЁЗИЛГАН, ТАКРОР ЁЗИЛМАДИ" : "✅ ҚАБУЛ ҚИЛИНДИ";
   const edit = (extra: string) => tg("editMessageCaption", { chat_id: q.message.chat.id, message_id: q.message.message_id, caption: ((q.message.caption || "").replace(/\n\nПулнинг.*$/s, "") + `\n\n${mark}${extra}`).slice(0, 1020), reply_markup: { inline_keyboard: [] } });
@@ -1767,7 +1767,7 @@ async function decideApt(q: Record<string, any>, act: string, r: Record<string, 
   if (act === "no") {
     try {
       await drop();
-      const w = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", r.id).in("status", ["pending", "error"]).select("id");
+      const w = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString(), decided_by: from }).eq("id", r.id).in("status", ["pending", "error"]).select("id");
       if (w.error) throw new Error(w.error.message);
       if (!w.data?.length) return ans("Аллақачон кўриб чиқилган");
     } catch (e) { console.error("apt reject", e); return ans("⚠️ Сақланмади, яна уриниб кўринг.", true); }
@@ -1916,7 +1916,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const row = {
     id, user_id: uid, contract_id: apt ? "apt:" + (aptIds.length === 1 ? aptIds[0] : "") : "payout:" + (M.inv?.id || ""), chat_id: chat, tg_unique: uniq, tg_file_id: fid, amount, paid_date: P.date, paid_time: P.time,
     txn: P.txn, card: P.card, provider: P.provider || appOf(ocr.text), fingerprint: fp, ocr: (ocr.text || "").replace(TIN_RE, "$1…").slice(0, 4000),
-    flags: { hash, note, kind, what: KINDS[kind], for: payFor(ocr.text), lines: [], mid: m.message_id, ext, currency: R.currency, state: R.state, dir: R.dir, toName: R.toName, toCard: R.toCard, fromCard: R.fromCard, ...(apt ? { inv: M.inv?.id || "", util: util || "oth", year: taxYear(note + "\n" + ocr.text, P.date), acc: A.hits[0]?.acc || (util === "nalog" ? A.cad : A.read), accHit: aptIds, ...(byNote ? { byNote: true } : {}) } : {}), ...(P.amount == null ? { noteSum: true } : P.conf !== "high" ? { low: true } : {}), ...(ocr.clash ? { clash: ocr.clash } : {}), ...(same ? { maybe: same.hit.id } : {}), ...(verified ? { verified } : {}) },
+    flags: { hash, note, noticeSubmitter: from, kind, what: KINDS[kind], for: payFor(ocr.text), lines: [], mid: m.message_id, ext, currency: R.currency, state: R.state, dir: R.dir, toName: R.toName, toCard: R.toCard, fromCard: R.fromCard, ...(apt ? { inv: M.inv?.id || "", util: util || "oth", year: taxYear(note + "\n" + ocr.text, P.date), acc: A.hits[0]?.acc || (util === "nalog" ? A.cad : A.read), accHit: aptIds, ...(byNote ? { byNote: true } : {}) } : {}), ...(P.amount == null ? { noteSum: true } : P.conf !== "high" ? { low: true } : {}), ...(ocr.clash ? { clash: ocr.clash } : {}), ...(same ? { maybe: same.hit.id } : {}), ...(verified ? { verified } : {}) },
   };
   if (byDrv) Object.assign(row, { contract_id: "fwd:", origin_tg: fo!.id || null, origin_type: fo!.type, flags: { ...row.flags, fwd: true, by0: from, oname: fo!.name, inv: M.inv?.id || "" } });
   // Сумма ўқилмади (навбатда): рад этилмайди, расми билан сақланади ва суммаси қўлда сўралади
@@ -2013,7 +2013,7 @@ async function rejectPayout(r: Doc, actor: string): Promise<{ ok: boolean }> {
   const p = await admin.from("rp_docs").select("data").eq("user_id", r.user_id).eq("coll", "payouts").eq("id", "po_" + r.id).maybeSingle();
   if (p.error) throw new Error(p.error.message);
   if (p.data && !p.data.data?.void) return { ok: false }; // пул аллақачон ёзилган, фақат якунлаш қолган
-  const x = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", r.id).in("status", ["pending", "error"]).select("id");
+  const x = await admin.from("rp_receipts").update({ status: "rejected", decided_at: new Date().toISOString(), decided_by: actor }).eq("id", r.id).in("status", ["pending", "error"]).select("id");
   if (x.error) throw new Error(x.error.message);
   if (x.data?.length) await admin.from("rp_docs").upsert({ user_id: r.user_id, coll: "audit", id: "pr_" + r.id, data: { at: new Date().toISOString(), actor, action: "receipt.reject", receipt: r.id, before: r.status } });
   return { ok: !!x.data?.length };
