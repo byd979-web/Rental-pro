@@ -2,8 +2,10 @@
 // Ҳар бир жарима алоҳида, биттаси босилса «Ким тўлади?». Ҳисоб эски кодда (fsData, fsPill), бу ер фақат чизади.
 // Босишлар (data-fsh, data-fsq, data-fsx, data-fone) эски умумий ишловчи орқали ишлайди.
 
+import {FinePayment,FineIncident,type FinePayData,type FineIncidentData} from "./fineforms";
+
 export type Pill = { go: string; t: string; end: number; left: string; open: boolean };
-type Row = { k: string; on: boolean; chk: boolean; own: string; form: string; pay: string; pct: string; end: number; left: string; w: number; s: string; kind?:string; lawRef?:string; urgent?:boolean };
+type Row = { k: string; on: boolean; chk: boolean; own: string; form: string; pay: string; pct: string; end: number; left: string; w: number; s: string; kind?:string; lawRef?:string; urgent?:boolean; payment?:FinePayData; incident?:FineIncidentData };
 // Биз тўлаб берган, ҳайдовчи ҳали қайтармаган жарима (29-иш): тугмалари ҳамма жойдаги билан бир хил (h)
 type Owe = { k: string; b: string; s: string; h: string };
 export type FineSheetD = { t: string; sum: string; rows: Row[]; owes: Owe[] };
@@ -33,6 +35,7 @@ export function FinePill({ p, className }: { p: Pill; className: string }) {
 
 // Сумма ёки санани аниқлаш керак бўлса, ҳамма жой учун битта турган тасдиқ формаси (form) чиқади
 function Pay({ r }: { r: Row }) {
+  if (r.payment) return <div className="fs-pay"><FinePayment d={r.payment}/></div>;
   if (r.form) return <div className="fs-pay" dangerouslySetInnerHTML={{ __html: r.form }} />;
   if (!r.on) return null;
   return (
@@ -97,6 +100,7 @@ export function FineSheet(props: Record<string, unknown>) {
                   <u>{r.on || r.form ? 'ёпиш' : 'тўланди ›'}</u>
                 </small>
               </button>
+              {r.on&&r.incident?<FineIncident d={r.incident}/>:null}
               <Pay r={r} />
             </div>
           ))}
