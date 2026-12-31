@@ -89,7 +89,7 @@ function isOff(): boolean {
 errInstall();
 
 const RPR = {
-  version: 66,
+  version: 67,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
   icon,
   icons,

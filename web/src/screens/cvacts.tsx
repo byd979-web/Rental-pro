@@ -6,7 +6,7 @@ export function CvActs(props: Record<string, unknown>) {
   const x = props as unknown as CA;
   const c = !!x.rid;
   return (
-    <div className="cv-acts">
+    <div className={x.compact?"cv-acts cv-acts-compact":"cv-acts"}>
       {c ? (
         <button type="button" className="cv-a hm-gr" data-goform={'vehicles:carpay:' + x.rid}>
           💵 Пул олиш
@@ -19,6 +19,7 @@ export function CvActs(props: Record<string, unknown>) {
       <button type="button" className="cv-a k1gps" {...(x.compact?{'data-cv-open':'gps'}:{'data-gpsk':x.vid})}>
         📍 GPS
       </button>
+      {x.compact ? <button type="button" className="cv-a cv-calendar" data-cv-open="calendar" aria-label="Машина календари">📆 Календарь</button> : null}
       <button type="button" className="cv-a cv-or" {...(x.compact?{'data-cv-open':'ex'}:{'data-openf':'carex'})}>
         🔧 Харажат
       </button>
