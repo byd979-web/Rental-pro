@@ -228,6 +228,8 @@ reset(); await linkD1(); doc('fines', 'f1', { vehicle: 'v260', driver: 'd1', dat
 c = card(await fwd(click({ sum: '150 000', t: '19:00' }), user('7001'))); await press(c, /Жарима пули/); ok(ops().length === 2 && ops().find((o) => o.data.fine)?.data.amount === 110000 && ops().find((o) => o.data.rental === 'r260')?.data.amount === 40000, '«Жарима пули»: 110 000 жарима қарзига, 40 000 ижарага');
 files.PDF1 = 'BYTES-PDF1'; ocr['BYTES-PDF1'] = click({ t: '19:30' }); s = await post({ message: { message_id: mid++, from: { id: +MA }, chat: { id: +MA, type: 'private' }, forward_origin: user('7001'), document: { file_id: 'PDF1', file_unique_id: 'UPDF1', file_size: 1000, mime_type: 'application/pdf', file_name: 'chek.pdf' } } }); c = card(s); ok(c.m === 'sendDocument' && btn(c, /Тасдиқлаш/) && last().contract_id === 'r:r260', 'PDF чек ҳам танилди, карточкаси PDF билан');
 
+reset(); await linkD1(); T.rp_docs.find((d) => d.id === 'd1').data.name = 'Жуда Узун Исм '.repeat(80); c = card(await fwd(click({ t: '20:00' }), user('7001'))); ok(cap(c).length <= 1024 && !/<[^>]*$/.test(cap(c)) && (cap(c).match(/<b>/g) || []).length === (cap(c).match(/<\/b>/g) || []).length && btn(c, /Тасдиқлаш/), 'жуда узун исм: матн Telegram чегарасидан ошмайди, тег ўртасидан кесилмайди');
+
 // ---- 16) тоза ҳисоб
 ok(originOf({ forward_from: { id: 7001, first_name: 'A' } }).id === '7001' && originOf({ forward_sender_name: 'X' }).type === 'hidden' && originOf({ text: 'x' }) === null, 'эски Telegram майдонлари ва оддий хабар');
 const R = [{ id: 'a', vehicle: 'x', driver: 'd', from: '2026-12-01', end: '2026-12-10' }, { id: 'b', vehicle: 'y', driver: 'd', from: '2026-12-10' }, { id: 'v', vehicle: 'z', driver: 'd', from: '2026-12-05', void: true }];

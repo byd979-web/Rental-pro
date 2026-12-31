@@ -4,7 +4,7 @@
 
 - Эга 20:08 «Ҳа, бошла» деди (фақат синов нусхаси). Тармоқ `claude/bot-tgid-43`, `claude/bot-reja-43` (#177) устида, main 4788647.
 - Қилинди: `_shared/drvtg.ts`, `rp-bot/fwd.ts`, `rp-bot/index.ts` га улаш, `rp-group/index.ts` да битта шарт, `supabase/sql/2026-12-31-driver-tg.sql` ва rollback. Калит `bot_fwd` йўқ бўлса, бот аввалгидек.
-- Синовлар: `tests/tgid.mjs` 92 та, `tests/tgid-sql.sh` (ҳақиқий PostgreSQL 16) ўтди. Синов топган ва тузатилган: бот роли тарихни тўғридан-тўғри ўчира оларди; саволли чек бекор қилинса, навбатдагиси чиқмай қоларди. Эскилар ҳам ўтди: receipt 78, payout 249 (SQL билан ва SQLсиз), driverbot, staffbot, botreport, sverka, group 227.
+- Синовлар: `tests/tgid.mjs` 93 та, `tests/tgid-sql.sh` (ҳақиқий PostgreSQL 16) ўтди. Синов топган ва тузатилган: бот роли тарихни тўғридан-тўғри ўчира оларди; саволли чек бекор қилинса, навбатдагиси чиқмай қоларди. Эскилар ҳам ўтди: receipt 78, payout 249 (SQL билан ва SQLсиз), driverbot, staffbot, botreport, sverka, group 227.
 - Синалмади: ҳақиқий Telegram, ҳақиқий OCR, жонли база. main, база, деплой ва калитга тегилмади.
 - Кейинги қадам: эганинг «ҳа»си билан жонлига (BOT-PLAN 9) ёки 44-иш.
 

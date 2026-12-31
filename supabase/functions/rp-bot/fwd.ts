@@ -45,6 +45,8 @@ export function makeFwd(X: any) {
   }
 
   // ---- матнлар ----
+  // Telegram чегараси 1024 белги. Узун матн <b> ўртасидан кесилса, хабар умуман бормайди: тегларсиз қисқартирилади
+  const fit = (t: string) => t.length <= 1020 ? t : t.replace(/<[^>]+>/g, "").slice(0, 1000).replace(/&[a-z]{0,4}$/, "") + "…";
   const head = (r: FwdDoc) => {
     const f = r.flags || {};
     return [`🧾 <b>Йўналтирилган чек</b>${r.provider ? " · " + esc(r.provider) : ""}`,
@@ -165,13 +167,13 @@ export function makeFwd(X: any) {
     await save(r, { contract_id: "fwd:", flags: { ...r.flags, drv, how } });
     return await step(r, u);
   }
-  const editCard = (chat: number | string, mid: number, s: FwdScreen) => tg("editMessageCaption", { chat_id: chat, message_id: mid, caption: s.text.slice(0, 1020), parse_mode: "HTML", reply_markup: s.kb });
+  const editCard = (chat: number | string, mid: number, s: FwdScreen) => tg("editMessageCaption", { chat_id: chat, message_id: mid, caption: fit(s.text), parse_mode: "HTML", reply_markup: s.kb });
   // Карточка чекнинг расми билан боради. Йўналтирган одам тасдиқлай олмаса, Муҳаммадали ва Manzul'га.
   async function show(r: FwdDoc, s: FwdScreen): Promise<void> {
     const own = await X.canDecide(String(r.flags.by0)), to: string[] = own ? [String(r.chat_id)] : await X.approvers(), pdf = r.flags.ext === "pdf";
     let mid = 0;
     for (const c of to) {
-      const x = await tg(pdf ? "sendDocument" : "sendPhoto", { chat_id: c, [pdf ? "document" : "photo"]: r.tg_file_id, caption: s.text.slice(0, 1020), parse_mode: "HTML", reply_markup: s.kb });
+      const x = await tg(pdf ? "sendDocument" : "sendPhoto", { chat_id: c, [pdf ? "document" : "photo"]: r.tg_file_id, caption: fit(s.text), parse_mode: "HTML", reply_markup: s.kb });
       if (x?.ok && !mid) mid = Number(x.result?.message_id) || 0;
     }
     if (mid) await save(r, { flags: { ...r.flags, cardMid: mid, cardChat: own ? r.chat_id : Number(to[0]) } });
