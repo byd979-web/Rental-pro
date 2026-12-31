@@ -86,6 +86,34 @@ async function qGate(m: Doc | undefined): Promise<boolean> {
   if (c) { c.from = String(m.from.id); c.group = String(m.chat.id); c.thread = m.is_topic_message ? Number(m.message_thread_id) || 0 : 0; }
   return false;
 }
+// 48A: explicit caption hints only; do not read/transmit the raw caption or infer from a file name.
+function fileNoticeHint(cap: string): { kind: string; plate: string } {
+  const rules: [string,RegExp][] = [
+    ["techpassport", /тех\s*паспорт|техпасспорт|tex\s*pasport/i],
+    ["driver_license", /ҳайдовчилик\s+гувоҳнома|гувоҳнома|гувохнома|guvohnoma|права|prava|voditel/i],
+    ["license", /лицензия|litsenziya|licenziya/i], ["warrant", /ишончнома|ishonchnoma|доверенност/i],
+    ["liability", /жавобгарлик|javobgarlik|ответственност/i], ["insurance", /суғурта|sug['’ʻ]?urta|полис|осаго|osago/i],
+    ["contract", /шартнома|shartnoma|договор/i], ["tilxat", /тилхат|tilxat|расписк/i],
+    ["passport", /паспорт|pasport|passport/i], ["receipt", /чек|chek|квитанц|kvitans/i]
+  ];
+  let kinds=rules.filter(([,re])=>re.test(cap)).map(([k])=>k);
+  if(kinds.includes("techpassport")) kinds=kinds.filter(k=>k!=="passport");
+  const plate=[...new Set([...cap.matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map(x=>x[1]))];
+  return {kind:kinds.length===1?kinds[0]:"file",plate:plate.length===1?plate[0]:""};
+}
+async function noticeFileIngress(m: Doc|undefined) {
+  if(!m || m.chat?.type!=="private" || !m.from?.id || m.from.is_bot || String(m.chat.id)!==String(m.from.id) || !Number.isSafeInteger(m.message_id) || m.message_id<=0 || !(m.photo?.length || (m.document && /^(image\/|application\/pdf)/i.test(m.document.mime_type||"")))) return;
+  try {
+    if(await cfg("bot_notice_ingress_draft")!=="draft")return;
+    const h=fileNoticeHint(String(m.caption||""));
+    // SQL checks explicit staff role and independently resolves the plate, no raw caption or media.
+    const r=await admin.rpc("rp_notice_ingress",{p_actor:String(m.from.id),p_mid:m.message_id,p_kind:h.kind,p_plate_hint:h.plate});
+    if(r.error || !(Number(r.data)>0)) return;
+    // Wake same bot's durable text outbox immediately; cron retries remain available if wake fails.
+    const key=await cfg("cron_secret");
+    if(key) (globalThis as any).EdgeRuntime?.waitUntil?.(fetch(BOT_FN,{method:"POST",headers:{"content-type":"application/json","x-cron-secret":key},body:'{"job":"receipt-notices"}'}).then(r=>r.body?.cancel()).catch(()=>{}));
+  } catch { /* notification problem must never block the existing receipt/document route */ }
+}
 const forward = (raw: string, secret: string) => fetch(HOOK_FN, { method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret }, body: raw });
 
 const ocrText = async (bytes: Uint8Array, mime: string, engine = "2"): Promise<string> => (await ocrRead(bytes, mime, engine)).text;
@@ -941,6 +969,7 @@ async function handle(req: Request): Promise<Response> {
       const h = await groupTry(raw, secret); if (h) return new Response("ok");
       if (h === null && Date.now() / 1000 - (+upd.message.date || 0) < 600) return new Response("retry", { status: 503 }); // Telegram шу хабарни ўзи қайта юборади
     }
+    if (!inGroup) await noticeFileIngress(upd.message); // before queue/OCR, authenticated webhook only
     if (!inGroup && await inbox.take(upd, secret)) return new Response("ok");
     return await route(upd, raw, secret, back);
   } catch (e) { console.error("hook2", e); }
