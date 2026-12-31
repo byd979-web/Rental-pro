@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/bot-card-confirm-48b2
+task: #185 card-saved observer stage all 3 routes, explicit proof + target, group/channel unconfirmed. Local 13 SQL card + 13 ingress, 103 docbot, 83 inbox, 130 tgid, 16 remote hashes matched; CI awaiting. #183 89/89 passed, #184 CI 53009514032 running. Next group/topic+archive independent proof, driver incoming and daily reports. No live send/DB.
+updated: 2026-12-31 22:49 Тошкент
+рухсат: фақат синов; main/бот/база/ҳуқуқ/реал молия алоҳида. Excel 52 кейинга; #172 UI алоҳида.
+checkpoint: #185 776571b8fef5efb2731deb8d8b61ac332e31d500; #184 ccc457f0710c4ee6c0717286a7fe2bd86df00447; #183 bf7b20dc7b465720d149aa2c5f7fc232e14e2400; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/bot-docstore-48b1
 task: #184 48B-1 verified Storage bytes+card row, same-size files not duplicate, exact link, retry recovery. Local docstore+docbot 101/101 and inbox 81/81 green; 8 remote hashes exact; full CI awaiting run. #183 CI 53007917695 still in progress; #182 89/89 PASS. Next 48B-2 observer doc saved event and rp-bot fallback, group/topic and archive independently verified; no actual sends. Daily report and direct driver pending text-only remain.
 updated: 2026-12-31 22:35 Тошкент
