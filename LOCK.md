@@ -1,4 +1,13 @@
 # LOCK
+holder: Claude (бот такомиллаштириш: 43 ва 44 синов нусхасида тайёр, эганинг жавобини кутяпти)
+branch: claude/bot-tgid-43 (43, PR #178), claude/bot-navbat-44 (44, PR #179, #178 устида)
+task: кейинги қадам эганинг танловида: 45-иш (уч танлов) синовда ёки 43–44 ни жонлига қўйиш. Файллар: supabase/functions, supabase/sql, tests/*.mjs, check.yml да 2 қатор. index.html ва web/ га тегилмайди (React #172 алоҳида давом этяпти).
+updated: 2026-12-31 20:44 Тошкент
+рухсат: main/бот/база/молия/ҳуқуқ алоҳида «ҳа».
+checkpoint: 44-иш 9b8943af182997b3e117df85660108575e30b47c; 43-иш 96a9dc33098d0928bae5b1aae4afbe391e11b5c8; main 47886470b7c3c63fa93912a54a16be02f3599f11, live v374.
+
+## Олдинги қулф
+# LOCK
 holder: Claude (бот такомиллаштириш, 43 тайёр, 44-иш бошланди)
 branch: claude/bot-tgid-43 (43, PR #178), claude/bot-navbat-44 (44)
 task: 44-иш (1Б): чек ва PDF йўқолмаслиги, навбат, бир марта ўқиш, тез жавоб. Эга 31.12 20:28 «Давом эт» деди: фақат синов нусхаси. Файллар: supabase/functions, supabase/sql, tests/*.mjs. index.html ва web/ га тегилмайди (React #172 алоҳида давом этяпти, эга 20:11).
