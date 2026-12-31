@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 UI draft exact 3452f4d519a6e3d13317726b46cbea043202a884 tree 89a42086187fad3981918d07178f578339957139 RPR72 66 mount. Search+Add full presentation, 116+36 targeted browser assertions green, 39 Vitest/build/preflight/inventory green. Previous head full CI failed 2 count assertions hardcoded 64 in tests/design.js; now exact sorted source registry equals browser keys, minimum+unique guard, original checks retained. New full CI pending, local design still running. 46 route entries 12 full/26 hybrid/8 legacy; complete plan+Claude prompt docs/REACT-ROADMAP.md, docs/react-route-inventory.json, tests/react-inventory.cjs, scripts/check-react-migration.sh. Owner 02:54 going to sleep, 02:56 no ordinary code approvals, morning report; no late-night notifications. Main v374 unchanged. Next stage: carlist heading/query and other legacy/hybrid UI (preserve same actions and fallback), avoid needless restart. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89, NEVER merge. Correct realty-crm access denied, no bot/db/group/archive/Storage/finance/permission change. #172 separate Claude paused. No parallel edits. Main/deploy only separate approval.
+updated: 2027-01-01 03:04 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 3452f4d519a6e3d13317726b46cbea043202a884; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8, owner 02:31–02:33 authorized independent React+TS migration; #195 v375 draft exact d125b40544b33a99251a31c50657307bdfeb1007 based #188 91388b3. Search full React, 65 mounted components, 116 local browser assertions across index/legacy 320/390/412/1280 and 39 Vitest/build/preflight green. Full CI pending. Do not merge or deploy without separately confirmed release. Main v374 unchanged. Next staged UI only: Add page, then remaining legacy/hybrid screens; preserve formulas and data. #172 Claude separate paused. Bot #194 exact e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3 staged, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b run 53033231727 89/89 green; NEVER merge #190. Bot freeze until correct project access and explicit rollout. Owner may hand bot to Claude in morning; no simultaneous editing. Archive/group/Storage untouched. No financial or permission changes.
 updated: 2027-01-01 02:40 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
