@@ -335,3 +335,7 @@ A7 аввал #77 да бажарилган. Қўшимча синхронлаш
 
 - Эга 16:08 «Ха чикар» деб тасдиқлади. #175 exact head `34d1bc8931b4906b674f3126d8900d3b9cc30ba2`, full 86/86 ва mobile success. Main merge `128bca02bcadea0fc37ef17148ecfd5e4be8738f` candidate билан бир хил. Pages 52956260493 success, index/legacy/React/sw 4 HTTP 200 ва аниқ хэшлар мос. Якуний main CI 52956261807 86/86 success.
 - Сана ва сумма қораламаси redraw пайтида сақланади. Бот, база, ҳисоб формулалари ва ҳақиқий жарима ёзувлари ўзгармаган. Эга 16:32–16:33 янги кўринадиган форма ва алоҳида қоидабузарлик санасини таҳрирлашни сўради; бу 42-иш, v374 алоҳида синов нусхаси. #172 Claude тўхтатилган, 16:31 эга навбатни ChatGPT’га берди. Жонли v374 тасдиғи йўқ.
+
+### 31.12 23:49 Тошкент · ChatGPT — 47B-2 синов қораламаси
+#186 (a0a3e83abce1c76db40832496345336ed7f0019a) 89/89 CI муваффақиятли. Эга 23:38 гуруҳ, архив, Storage тартиби 25.12 дагидек қолсин деди; archive-only, архивдан тугма очиш, 7 кунлик тозалаш тўхтатилди. 
+47B-2 original payout reject RPC audit observer, isolated flag OFF; 17 synthetic SQL, 130 tgid, 88 inbox. Native CI pending. No live sends, finance, permissions, data or storage edits. Next unaffected bot reporting, diagnostics, two Sheets, remaining payout reversal and unknown document classification.
