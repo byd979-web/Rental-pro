@@ -35,6 +35,7 @@ function reset(mode = 'approvers') {
   for (const [r, a, k] of [['r260', 2000000, 19], ['r509', 3000000, 12], ['r821', 900000, 5], ['r056', 3500000, 16]]) doc('ops', 'p_' + r, { kind: 'in', type: 'Автомобиль ижараси', rental: r, amount: a, date: iso(k), time: '01:00' });
 }
 function q(t) {
+  const has=(a,b)=>Object.entries(b).every(([k,v])=>v && typeof v==="object"?a?.[k] && has(a[k],v):a?.[k]===v);
   const f = []; let mode = 'select', lim = 0, val, start = null, end = null, desc = null;
   const rows = () => { let x = (T[t] ||= []).filter((r) => f.every((g) => g(r))); if (desc) x = [...x].sort((a, b) => desc[1] * String(a[desc[0]]).localeCompare(String(b[desc[0]]))); return start != null ? x.slice(start, end + 1) : lim ? x.slice(0, lim) : x; };
   const run = () => {
@@ -48,7 +49,7 @@ function q(t) {
   const b = {
     select: () => b, order(k, o) { if (t !== 'rp_docs') desc = [k, o?.ascending === false ? -1 : 1]; return b; }, range(a, z) { start = a; end = z; return b; }, limit(k) { lim = k; return b; },
     eq(k, v) { f.push((r) => String(r[k]) === String(v)); return b; }, is(k, v) { f.push((r) => (r[k] ?? null) === v); return b; }, in(k, v) { f.push((r) => v.includes(r[k])); return b; }, gte(k, v) { f.push((r) => r[k] >= v); return b; },
-    contains(k, v) { f.push((r) => Object.entries(v).every(([a, c]) => r[k]?.[a] === c)); return b; },
+    contains(k, v) { f.push((r) => has(r[k],v)); return b; },
     insert(v) { mode = 'insert'; val = v; return b; }, update(v) { mode = 'update'; val = v; return b; },
     upsert(xs) { for (const x of [].concat(xs)) { const i = (T[t] ||= []).findIndex((y) => t === 'rp_config' ? y.key === x.key : y.id === x.id && y.coll === x.coll); if (i >= 0) T[t][i] = { ...T[t][i], ...x }; else T[t].push(x); } return Promise.resolve({ error: null }); },
     single: one, maybeSingle: one, then: (a, c) => Promise.resolve(run()).then(a, c),
@@ -58,6 +59,15 @@ function q(t) {
 // Базадаги rp_driver_tg_set нинг қисқа нусхаси; асл SQL tests/tgid-sql.sh да синалади
 async function rpc(name, a) {
   if (/^rp_payout_/.test(name)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.' + name } };
+  if(name==="rp_choice_commit") {
+    const r=T.rp_receipts.find(x=>x.id===a.p_receipt), reject=code=>({data:{ok:false,code},error:null});
+    if(!r || ![MA,MZ].includes(a.p_actor))return reject("forbidden");
+    if(r.status==="approved")return {data:{ok:true,code:"already"},error:null};
+    if(r.status!=="pending" || r.flags.choiceRev!==a.p_rev)return reject("stale");
+    const k=r.flags.choiceKind, id=(k==="rent"?"rc_":k==="payout"?"po_":"cx_")+r.id;
+    doc(k==="payout"?"payouts":"ops",id,{amount:r.amount,receipt:r.id,kind:k==="expense"?"out":"in",payer:r.flags.choicePayer,investor:k==="payout"?r.flags.choiceTarget:undefined,to:r.flags.choiceRecipient,reason:r.flags.choicePurpose});
+    r.status="approved"; r.decided_by=a.p_actor;return {data:{ok:true,code:"written",id},error:null};
+  }
   if (name !== 'rp_driver_tg_set') return { data: 'TOKEN', error: null };
   if (rpcFail > 0) { rpcFail--; return { data: null, error: { message: 'connection lost' } }; }
   const no = (code) => ({ data: { ok: false, code }, error: null });
@@ -263,4 +273,42 @@ c=card(await fwd(click({d:iso(12)}),user("7003"))); c=card(await press(c,/Ижа
 ok(last().flags.choiceTarget==="r509" && last().flags.choiceAuto===true,"45A: earlier payment uses earlier rental");
 c=card(await fwd(click({d:iso(10)}),user("7003"))); c=card(await press(c,/Ижара пули/));
 ok(!last().flags.choiceTarget && !!btn(c,/509/) && !!btn(c,/821/),"45A: transfer day is ambiguous, not guessed");
+// 45B fake Telegram entrypoint; the actual atomic SQL is tested separately.
+reset(); T.rp_config.push({key:"bot_choice_draft",value:"draft"},{key:"bot_choice_commit",value:"draft"});
+c=card(await fwd(click(),user("7100"))); c=card(await press(c,/Ижара пули/)); c=card(await press(c,/260/));
+ok(!!btn(c,/Telegram ID/)&&!links().length,"45B: first receipt can explicitly bind driver account");
+c=card(await press(c,/Telegram ID/)); ok(links().some(x=>x.tg_id==="7100"&&x.driver==="d1"),"45B: original account saved to driver");
+ok(!!btn(c,/Тасдиқлаш/),"45B: selected rent may be confirmed");
+s=await press(c,/Тасдиқлаш/,BEK); ok(/Рухсат/.test(alert(s))&&last().status==="pending","45B: Begzod cannot commit");
+s=await press(c,/Тасдиқлаш/,MA); ok(last().status==="approved"&&last().decided_by===MA&&ops().length===1,"45B: Muhammadali commits once");
+s=await press(c,/Тасдиқлаш/,MZ); ok(ops().length===1,"45B: second account cannot double commit");
+c=card(await fwd(click(),user("7100"),{from:MZ})); c=card(await press(c,/Ижара пули/,MZ));
+ok(last().flags.choiceTarget==="r260"&&last().flags.choiceAuto===true,"45B: Manzul sees the same linked driver");
+s=await press(c,/Тасдиқлаш/,MZ);ok(last().status==="approved"&&last().decided_by===MZ&&ops().length===2,"45B: Manzul has equal confirmation rights");
+c=card(await fwd(click(),null));c=card(await press(c,/Инвестор ҳисобидан/));c=card(await press(c,/Sinov Investor/));
+ok(!btn(c,/Тасдиқлаш/),"45B: missing recipient and purpose cannot confirm");
+const cmid=c.message_id||c.id;
+let q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"олувчи Synthetic recipient",reply_to_message:{message_id:cmid}}});
+c=card(q45);ok(last().flags.choiceRecipient==="Synthetic recipient"&&last().flags.choiceEdits.length===1,"45B: reply to exact card records recipient and audit");
+q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"сабаб Cement",reply_to_message:{message_id:cmid}}});
+c=card(q45);ok(last().flags.choicePurpose==="Cement"&&!!btn(c,/Тасдиқлаш/),"45B: purpose required before confirmation");
+q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"сумма 500000",reply_to_message:{message_id:cmid}}});
+c=card(q45);ok(last().amount===500000&&last().flags.choiceEdits.at(-1)?.before===300000,"45B: amount correction retains before and after");
+s=await press(c,/Тасдиқлаш/);ok(pays().at(-1)?.data.to==="Synthetic recipient"&&pays().at(-1)?.data.reason==="Cement","45B: payout by explicit actor with recipient/purpose");
+// date correction invalidates rental target, then selection can be made for the correct day.
+c=card(await fwd(click(),user("7100"))); c=card(await press(c,/Ижара пули/));
+const dateMid=c.message_id||c.id;
+q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"сана "+iso(1),reply_to_message:{message_id:dateMid}}});
+c=card(q45);ok(!last().flags.choiceTarget&&last().paid_date===iso(1)&&!btn(c,/Тасдиқлаш/),"45B: date correction clears old rental target");
+c=card(await press(c,/260/));ok(!!btn(c,/Тасдиқлаш/),"45B: corrected rental must be selected again");
+c=card(await fwd(click(),null));c=card(await press(c,/Машина харажати/));c=card(await press(c,/509/));c=card(await press(c,/Инвестор тўлади/));
+const expMid=c.message_id||c.id;
+q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"харажат Мой",reply_to_message:{message_id:expMid}}});c=card(q45);
+q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"сабаб Oil service",reply_to_message:{message_id:expMid}}});c=card(q45);
+ok(!!btn(c,/Тасдиқлаш/)&&last().flags.choicePayer==="investor","45B: expense requires category, payer and purpose");
+s=await press(c,/Тасдиқлаш/);ok(T.rp_docs.some(x=>x.id==="cx_"+last().id&&x.data.payer==="investor"),"45B: investor-paid expense routed with payer");
+c=card(await fwd(click(),user("7102")));
+const carMid=c.message_id||c.id;
+q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260",reply_to_message:{message_id:carMid}}});
+c=card(q45);ok(last().flags.choiceTarget==="r260"&&!!btn(c,/Telegram ID/),"45B: first receipt accepts just 260 in reply to exact card");
 console.log(fails ? `${fails} та хато` : `Ҳаммаси ўтди (${n})`); process.exit(fails ? 1 : 0);

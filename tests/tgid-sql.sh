@@ -28,3 +28,17 @@ N=$("${P[@]}" -At -c "select count(*) from rp_driver_tg"); A=$("${P[@]}" -At -c 
 [ "$N" = "$("${P[@]}" -At -c "select count(*) from rp_driver_tg")" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL қайтариш тарихни ўчирди'; exit 1; }
 "${P[@]}" -f supabase/sql/2026-12-31-driver-tg.sql 2>/dev/null
 echo 'ok қайтариш тарихни ўчирмайди, қайта қўйса бўлади'
+# 45B-1 atomic choice commits, isolated database; no real customer data.
+"${P[@]}" -f supabase/sql/2026-12-29-receipt-decided-by.sql
+"${P[@]}" -f supabase/sql/2026-12-31-choice-commit.sql
+"${P[@]}" -f supabase/sql/2026-12-31-choice-commit.sql
+"${P[@]}" -f tests/choice-commit.sql
+# Simultaneous confirmation of two distinct receipt rows for the same bank transaction.
+for i in 14 15; do "${P[@]}" -At -c "set role service_role; select rp_choice_commit('45000000-0000-0000-0000-0000000000$i','2000',2)->>'code'" & done > "$DIR/choice-race"
+wait
+[ "$(grep -c '^written$' "$DIR/choice-race")" = 1 ] && [ "$(grep -c '^duplicate$' "$DIR/choice-race")" = 1 ] || { echo "FAIL choice race"; cat "$DIR/choice-race"; exit 1; }
+echo 'ok 45B concurrent same transaction recorded only once'
+# Rollback removes only RPC, not history.
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2026-12-31-choice-commit.rollback.sql
+[ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL choice rollback touched records'; exit 1; }

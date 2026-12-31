@@ -1921,7 +1921,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const byHand = !byDrv && amount == null;
   if (byHand) Object.assign(row, { contract_id: "fwd:", flags: { ...row.flags, manual: true, next: row.contract_id, by0: from } });
   const choice = !apt && m.chat?.type === "private" && await choiceDraft.enabled();
-  if (choice) Object.assign(row, { contract_id: "choice:", flags: { ...row.flags, fwd: false, manual: false, choiceDraft: true, choiceRev: 0 } });
+  if (choice) Object.assign(row, { contract_id: "choice:", origin_tg: fo?.id || null, origin_type: fo?.type || null, flags: { ...row.flags, oname: fo?.name || "", fwd: false, manual: false, choiceDraft: true, choiceRev: 0 } });
   if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { if (rp) throw new Error("receipt file"); return say(RECEIPT_SAVE_RETRY); }
   const ins = await admin.from("rp_receipts").insert(row).select("id,created_at").single();
   if (ins.error || !ins.data) {
@@ -2269,7 +2269,7 @@ async function onMessage(m: any, rp?: Doc) {
   if (STAFF_BTN[text] === "close") { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); return; }
   if (STAFF_BTN[text]) return onMessage({ ...m, text: STAFF_BTN[text] });
   if (text === "/excel") return sendSheetExcel(chat, from);
-  if (m.reply_to_message && text && (await payoutSaid(m) || await fwd.said(m) || await manual.said(m))) return;
+  if (m.reply_to_message && text && (await choiceDraft.said(m) || await payoutSaid(m) || await fwd.said(m) || await manual.said(m))) return;
   if (text && await cashSaid(m)) return;
   const uid = await userIdByTg(from);
   if (text === "/bugun" || text === "/qarz") {
