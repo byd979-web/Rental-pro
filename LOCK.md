@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/bot-docstore-48b1
+task: #184 48B-1 verified Storage bytes+card row, same-size files not duplicate, exact link, retry recovery. Local docstore+docbot 101/101 and inbox 81/81 green; 8 remote hashes exact; full CI awaiting run. #183 CI 53007917695 still in progress; #182 89/89 PASS. Next 48B-2 observer doc saved event and rp-bot fallback, group/topic and archive independently verified; no actual sends. Daily report and direct driver pending text-only remain.
+updated: 2026-12-31 22:35 Тошкент
+рухсат: фақат синов; main/бот/база/ҳуқуқ/реал молия алоҳида. Excel 52 кейинга; #172 UI алоҳида.
+checkpoint: #184 ccc457f0710c4ee6c0717286a7fe2bd86df00447; #183 bf7b20dc7b465720d149aa2c5f7fc232e14e2400; #182 74b5661464defa0795ffc99dd87cea7ee7ebda32; main v374 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/bot-ingress-notices-48a
 task: #183 48A immediate ingress (before OCR) private text to Dilmurod and Bekzod. Local 11 SQL assertions + docbot mock old and 7 new passed; 9 remote hashes exact; CI 53007917695 queued. #182 CI 53006080913 still running; #181 89/89 success. 48B actual document card/group/channel independently saved, unknown handwriting type, driver addition, daily report/diagnostics remain. No real send.
 updated: 2026-12-31 22:24 Тошкент
