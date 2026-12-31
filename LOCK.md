@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/card-ux-v371
+task: 35-иш v370 жонли, final main CI 82/82, docs ёпилди. 36-иш эга 13:00 ва 13:01 сўради: йирик харажат қатори, бир календарь тугмаси, GPS кўча/харита ойнаси. Синов нусхаси, React+TS.
+updated: 2026-12-31 13:06 Тошкент
+рухсат: ажратилган код ва синтетик синов; жонли, бот, база, молия алоҳида тасдиқ.
+checkpoint: main ac0aa08027162de7affd36e95bd05f57fd6aa03f (docs only), v370 live 0838767ce16fdf712991bae805480caa21f064af.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: main
 task: v370 ЖОНЛИДА (#171). Эга 12:18 тасдиқлади. PR full 82/82, mobile success, Pages 52922488256 success, жонли index.html, legacy.html, r/rp-react.js, sw.js HTTP 200 ва хэшлари аниқ релизга тенг. Эгага хабар берилди. Final main CI 52922490436 кутилмоқда; docs ва қулфни якунлаш қолди.
 updated: 2026-12-31 12:21 Тошкент
