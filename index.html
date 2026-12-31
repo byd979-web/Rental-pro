@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v371"></script>
+<script src="backend.js?v372"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1490,6 +1490,7 @@ html.authed #app .cs-row .cs-drv{width:100%;font-size:15px;font-weight:600}.cs-m
 .cs-info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:14px 0}.cs-info h2{margin:0 0 4px;font-size:17px}.cs-info p{margin:0 0 8px;font-size:14px;color:var(--mut)}.cs-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cs-kv span{font-size:14px;color:var(--mut)}.cs-kv b{display:block;font-size:17px}
 .qp-ask{display:grid;gap:3px;padding:10px;margin:6px 0;border-radius:12px;border:2px solid var(--g);font-size:15px}
 .pay-tot{margin:8px 0;font-size:15px}
+
 </style><style>.nc-call{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--sky);font-weight:700}.nc-panel .nc-entry button[data-void]{margin:0 6px 6px}/* v332 жарима белгиси тугма */button.rm-chip{min-height:0;border:0;font-family:inherit;line-height:1.3;cursor:pointer;box-shadow:none}button.rm-chip.on{outline:2px solid currentColor;outline-offset:1px}.rm-chips>.fn-q,.rm-chips>.fn-qw{flex:1 1 100%;min-width:0}#app .cv-hero .fn-q .fn-b button:not(.p){background:#ffffff1f!important;color:inherit!important;border:1px solid #ffffff66!important}.fn-q{text-align:left;margin:6px 0 2px;position:relative;z-index:1}.fn-q .fn-b{display:flex;flex-wrap:wrap;gap:6px}.fn-q .fn-b button{flex:1 1 140px;min-height:44px;padding:0 10px}.fn-q .fn-b .fn-s{flex:0 1 auto}</style></head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
@@ -3773,7 +3774,7 @@ function cvActs(c,v){const A=c?actsOf(c.id):[],i=A.find(x=>x.type==='in');
 // oilBar ва cvFines маълумоти React учун (oilbar, cvfines экранлари)
 function oilBarData(v){if(!(+v.oilKm>0&&+v.mileage>0))return null;const last=+v.oilLastKm>0?+v.oilLastKm:Math.max(0,v.oilKm-10000),span=Math.max(1,v.oilKm-last),pct=Math.max(0,Math.min(100,Math.round((v.mileage-last)/span*100))),left=v.oilKm-v.mileage;
  return{km:num(v.oilKm),pct,over:left<=0?num(-left):'',left:left>0?num(left):'',date:v.oilDate?fdt(v.oilDate):''}}
-const cvFineKind=x=>{const t=String(x.reason||x.violation||x.place||x.note||'');if(/тезлик|скорост|tezlik/i.test(t))return'Тезликни ошириш';if(/светофор|қизил чироқ|қизил сигнал|qizil chiroq|красн.*(свет|сигнал)/i.test(t))return'Қизил чироқ (светофор)';if(/ремен|камар|kamar/i.test(t))return'Хавфсизлик камари';if(/парковк|parkov|тўхташ/i.test(t))return'Тўхташ / парковка';return t.trim()?t.trim().slice(0,120):'Тури киритилмаган'};
+const cvFineKind=x=>{const law=window.RPR?.fineLaw?.(x);if(law)return law.label;const t=String(x.vtype||x.reason||x.violation||x.place||x.note||'');if(/тезлик|скорост|tezlik/i.test(t))return'Тезликни ошириш';if(/светофор|қизил чироқ|қизил сигнал|qizil chiroq|красн.*(свет|сигнал)/i.test(t))return'Қизил чироқ (светофор)';if(/ремен|камар|kamar/i.test(t))return'Хавфсизлик камари';if(/парковк|parkov|тўхташ/i.test(t))return'Тўхташ / парковка';return t.trim()?t.trim().slice(0,120):'Тури киритилмаган'};
 const cvFineL=vid=>list('fines').filter(x=>!x.void&&x.vehicle===vid&&(!x.paid||fineOwe(x)));
 function cvFinesData(vid){const F=cvFineL(vid).sort((a,b)=>String(a.date).localeCompare(String(b.date))),fs=F.reduce((a,x)=>a+(x.paid?0:+x.amount||0),0);
  return{fs:fs?num(fs):'',rows:F.map(x=>{const f=fineNow(x);return{date:fdt(x.date),chk:!!x.needsCheck,who:x.needsCheck?'':String(fineWho(x)||'ҳайдовчи топилмади'),base:num(f.base),pay:num(f.pay),pct:f.pct,left:+f.left||0,lcls:f.left<=3?'due-o':'y',lt:f.left===1?'бугун охирги кун':f.left+' кун қолди',last:f.left?fdt(f.last):'',owe:x.paid?fineSt(x):'',btns:FSH&&FPAY&&FPAY.id===x.id?'':fineBtns(x,1)}})}}
@@ -3892,7 +3893,7 @@ function fsPill(k,id){const L=fsList(k,id);if(!L.length){const O=k==='d'?fsOwes(
 const fsPillH=(p,cl)=>`<button type="button" class="${cl}" data-fsh="${esc(p.go)}" aria-expanded="${p.open}"><b>${p.t}</b><em>${p.end?`⏱ <span data-fs="1" data-fend="${p.end}">${esc(p.left)}</span>`:esc(p.left||'чегирма ўтган')}</em></button>`;
 function fsData(){const[k,id]=FSH.split('|'),L=fsList(k,id),now=Date.now(),cur=k==='d'?list('rentals').find(r=>r.driver===id&&ropen(r)):null,O=k==='d'?fsOwes(id):[],os=O.length?'Сизга қарзи '+num(O.reduce((a,x)=>a+fineOwe(x),0))+' сўм':'';
  return{t:L.length?'🚓 '+L.length+' та жарима':'🚓 Жарима қарзи',sum:[L.length?(L.length>1?'Жами ':'')+num(L.reduce((a,o)=>a+o.f.pay,0))+' сўм':'',os].filter(Boolean).join(' · '),
-  owes:O.map(x=>({k:String(x.id),b:num(fineOwe(x))+' сўм',s:fdt(x.date)+' · '+vname(x.vehicle)+' · сиз тўлагансиз',h:fineBtns(x,1)})),rows:L.map(({x,f})=>{const on=f.endAt>now;return{k:String(x.id),...(k==='v'&&cvCompactOn()?{kind:cvFineKind(x),urgent:on&&f.endAt-now<=5*864e5}:{}),on:FSQ===x.id,chk:!!x.needsCheck,own:'Муҳаммадали тўласа, ҳайдовчига '+num(f.pay)+' сўм қарз ёзилади.',form:FPAY&&FPAY.id===x.id?(FPAY.k==='sel'?fineBtns(x,1):finePayBox(x)):'',pay:num(f.pay)+' сўм',pct:f.pct+'%',end:on?f.endAt:0,left:on?fineCdS(f.endAt):'',w:on?Math.max(3,Math.min(100,Math.round((f.endAt-now)/(15*864e5)*100))):0,
+  owes:O.map(x=>({k:String(x.id),b:num(fineOwe(x))+' сўм',s:fdt(x.date)+' · '+vname(x.vehicle)+' · сиз тўлагансиз',h:fineBtns(x,1)})),rows:L.map(({x,f})=>{const on=f.endAt>now;return{k:String(x.id),...(k==='v'&&cvCompactOn()?{kind:cvFineKind(x),lawRef:window.RPR?.fineLaw?.(x)?.ref,urgent:on&&f.endAt-now<=5*864e5}:{}),on:FSQ===x.id,chk:!!x.needsCheck,own:'Муҳаммадали тўласа, ҳайдовчига '+num(f.pay)+' сўм қарз ёзилади.',form:FPAY&&FPAY.id===x.id?(FPAY.k==='sel'?fineBtns(x,1):finePayBox(x)):'',pay:num(f.pay)+' сўм',pct:f.pct+'%',end:on?f.endAt:0,left:on?fineCdS(f.endAt):'',w:on?Math.max(3,Math.min(100,Math.round((f.endAt-now)/(15*864e5)*100))):0,
   s:[fdt(x.date),k==='v'?(x.needsCheck?'ҳайдовчи тасдиқланмаган':fineWho(x)||'ҳайдовчи топилмади'):x.vehicle!==(cur&&cur.vehicle)&&D.vehicles[x.vehicle]?.plate||'',on?'кейин '+num(f.pct===50?Math.round(f.base*.7):f.base)+' сўм':''].filter(Boolean).join(' · ')}})}}
 function fsH(){const d=fsData();return `<button type="button" class="cxs-bg" data-fsx="1" aria-label="Ёпиш"></button><div class="cxs-p" role="dialog" aria-label="Жарималар"><div class="cxs-t"><b>${d.t}<small>${d.sum}</small></b><button type="button" data-fsx="1" aria-label="Ёпиш">✕</button></div><div class="cxs-b">${d.rows.map(r=>`<div class="fs-r"><button type="button" class="fs-b" data-fsq="${esc(r.k)}" aria-expanded="${r.on||!!r.form}"><span class="fs-1"><strong>${r.pay}</strong><span class="fs-pc">${r.pct}</span><em>${r.end?`⏱ <span data-fs="1" data-fend="${r.end}">${esc(r.left)}</span>`:'чегирма ўтган'}</em></span>${r.end?`<span class="fs-w"><i style="width:${r.w}%"></i></span>`:''}<small>${esc(r.s)}<u>${r.on||r.form?'ёпиш':'тўланди ›'}</u></small></button>${r.form?`<div class="fs-pay">${r.form}</div>`:r.on?`<div class="fs-pay"><b>Ким тўлади?</b>${r.chk?'<button type="button" data-p="fines">Аввал ҳайдовчини тасдиқланг ›</button>':`<button type="button" class="p" data-fone="owner|${esc(r.k)}">💳 Муҳаммадали тўлади</button><button type="button" data-fone="driver|${esc(r.k)}">👤 Ҳайдовчи ўзи тўлади</button><button type="button" class="fn-s" data-fpay="sel|${esc(r.k)}">✏️ Бошқа сумма ёки сана</button><small>${esc(r.own)}</small>`}</div>`:''}</div>`).join('')}${d.owes.length?`<h3>Сиз тўлаган, ҳали қайтармаган</h3>${d.owes.map(o=>`<div class="fs-r fs-o"><div class="ds-1"><b>Қарзи</b><strong class="r">${o.b}</strong></div><small>${esc(o.s)}</small><div class="fs-pay">${o.h}</div></div>`).join('')}`:''}<button type="button" class="fs-go" data-p="fines">Жарималар бўлими ›</button></div></div>`}
 // Ойнани чизади. render() дан кейин ҳам чақирилади: карточка алмашган ёки жарима қолмаган бўлса ойна ёпилади
@@ -6152,14 +6153,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v371"></script>
-<script src="notif.js?v371"></script>
+<script src="report.js?v372"></script>
+<script src="notif.js?v372"></script>
 <script src="camera.js?v3"></script>
-<script src="nav.js?v371"></script>
-<script src="r/rp-react.js?v371"></script>
-<script src="cardbar.js?v371"></script>
-<script src="paystatus.js?v371"></script>
-<script src="paycf.js?v371"></script>
+<script src="nav.js?v372"></script>
+<script src="r/rp-react.js?v372"></script>
+<script src="cardbar.js?v372"></script>
+<script src="paystatus.js?v372"></script>
+<script src="paycf.js?v372"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

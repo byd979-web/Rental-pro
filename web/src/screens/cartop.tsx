@@ -28,7 +28,7 @@ export function CarTop(props: Record<string, unknown>) {
   const d = x.drv;
   return (
     <>
-      <section className={'cv-hero' + (x.fine ? ' rp-fine-open' : '')}>
+      <section className={'cv-hero' + (x.compact && x.moons?.length ? ' rp-cv-compact' : '') + (x.fine ? ' rp-fine-open' : '')}>
         <span className={'cv-st ' + (x.on ? 'on' : '')}>{'● ' + x.st}</span>
         <div className="cv-pair">
           {x.img ? <img className={x.imgStk ? 'cv-img stk' : 'cv-img'} src={x.img} alt="" data-zoom={x.imgZoom || undefined} /> : <div className="cv-img cv-ph">🚗</div>}

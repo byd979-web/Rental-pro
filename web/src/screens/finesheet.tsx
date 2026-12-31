@@ -3,7 +3,7 @@
 // Босишлар (data-fsh, data-fsq, data-fsx, data-fone) эски умумий ишловчи орқали ишлайди.
 
 export type Pill = { go: string; t: string; end: number; left: string; open: boolean };
-type Row = { k: string; on: boolean; chk: boolean; own: string; form: string; pay: string; pct: string; end: number; left: string; w: number; s: string; kind?:string; urgent?:boolean };
+type Row = { k: string; on: boolean; chk: boolean; own: string; form: string; pay: string; pct: string; end: number; left: string; w: number; s: string; kind?:string; lawRef?:string; urgent?:boolean };
 // Биз тўлаб берган, ҳайдовчи ҳали қайтармаган жарима (29-иш): тугмалари ҳамма жойдаги билан бир хил (h)
 type Owe = { k: string; b: string; s: string; h: string };
 export type FineSheetD = { t: string; sum: string; rows: Row[]; owes: Owe[] };
@@ -81,6 +81,7 @@ export function FineSheet(props: Record<string, unknown>) {
             <div className="fs-r" key={r.k}>
               <button type="button" className="fs-b" data-fsq={r.k} aria-expanded={r.on || !!r.form}>
                 {r.kind?<span className="rp-cv-finekind"><b>{r.kind}</b>{r.urgent?<em>Шошилинч</em>:null}</span>:null}
+                {r.lawRef?<span className="rp-fine-law-ref">{r.lawRef}</span>:null}
                 <span className="fs-1">
                   <strong>{r.pay}</strong>
                   <span className="fs-pc">{r.pct}</span>
