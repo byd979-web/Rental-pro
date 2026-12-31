@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/fine-date-v373
+task: #175 v373 41-иш; сана қайта чизилганда йўқолиши тузатилди, 10 synthetic list/driver React/legacy синов, fine-payer, fine-calc, TS build ва 2 unit ўтди. Existing fineNow/fineWrite/finePaySave байтгача ўзгармаган. Full/mobile CI. Жонли тасдиқ йўқ.
+updated: 2026-12-31 16:06 Тошкент
+рухсат: ажратилган UI; main/бот/база/молия алоҳида.
+checkpoint: #175 34d1bc8931b4906b674f3126d8900d3b9cc30ba2; main 0fcda3c8502a4fab462811a1c8b66f893b596760 (v372 docs-only).
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/fine-date-v373
 task: 41-иш; эга 15:58 жарималарда бошқа сумма ёки сана танлаш ишламайди деди. Repro: redraw resets date, fixed UI draft only, 8 synthetic viewport/entry combinations passed. Existing fineWrite unchanged; full CI and approval required. Claude bot work separate.
 updated: 2026-12-31 16:03 Тошкент
 рухсат: ажратилган UI синов; main/бот/база/молия алоҳида.
