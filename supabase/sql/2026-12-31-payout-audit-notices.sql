@@ -5,6 +5,11 @@ create or replace function public.rp_payout_audit_notice_trigger()
 returns trigger language plpgsql security invoker set search_path='' as $$
 declare r public.rp_receipts%rowtype; inv text; label text;
 begin
+ -- 27.12 introduced a different audit row layout (act/ws/doc/by_tg).
+ -- Never resolve legacy record fields on that layout or interfere with normal audit writes.
+ if to_jsonb(new)->>'action' is distinct from 'receipt.reject'
+    or not (to_jsonb(new) ?& array['receipt','user_id','actor','before','after','at'])
+ then return new; end if;
  if current_user not in ('service_role','postgres') or coalesce((select value from public.rp_config where key='bot_notice_payout_audit_draft'),'')<>'draft'
    or not public.rp_legacy_notice_enabled() or new.action<>'receipt.reject'
    or new.receipt is null or new.user_id is distinct from public.rp_owner_uid()
