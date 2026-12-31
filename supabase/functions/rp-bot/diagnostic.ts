@@ -1,5 +1,6 @@
 // 49C draft runtime: no file/ledger/permission changes, only read evidence + private alert outbox.
 import {backupHealth,sheetHealth,queueHealth,siteHealth,botHealth,gpsHealth,quotaHealth} from "../_shared/diagnostics.js";
+import {targetKey} from "../_shared/sheet-target.js";
 type Ctx=Record<string,any>;
 const APP="https://byd979-web.github.io/Rental-pro/";
 const COLLS=["ops","payouts","vehicles","properties","contracts","investors","rentals"];
@@ -23,7 +24,7 @@ export function makeDiagnostics(X:Ctx){
    const c=JSON.parse(await cfg("sheet_cfg")||"{}");
    const urls=Array.isArray(c.urls)?c.urls.filter((u:any)=>typeof u==="string"&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u)):[];
    const targetCount=new Set(urls).size;
-   if(c.uid!==uid||targetCount!==2||urls.length!==2)return unknown("sheet_config_unknown");
+   if(c.uid!==uid||targetCount!==2||urls.length!==2||c.urls.length!==2)return unknown("sheet_config_unknown");
    const [latest,qty,log,sig]=await Promise.all([
      admin.from("rp_docs").select("updated_at").eq("user_id",uid).in("coll",COLLS).order("updated_at",{ascending:false}).limit(1),
      admin.from("rp_docs").select("id",{count:"exact",head:true}).eq("user_id",uid).in("coll",COLLS),
@@ -31,7 +32,7 @@ export function makeDiagnostics(X:Ctx){
    ]);
    if(latest.error||qty.error||typeof qty.count!=="number")return unknown("sheet_signature_unknown");
    const current=`${qty.count}|${latest.data?.[0]?.updated_at||""}`;
-   return sheetHealth({log:JSON.parse(log||"{}"),targetCount,ownerMatch:true,current,stored:sig},now());
+   return sheetHealth({log:JSON.parse(log||"{}"),targetCount,ownerMatch:true,current,stored:sig,key:await targetKey(uid,urls)},now());
  }
  async function queue(uid:string){
    const ids=[...new Set(String(await cfg("receipt_approvers")).split(/[,\s]+/).filter(Boolean))];
