@@ -35,8 +35,8 @@ function q(t) {
   return b;
 }
 const uploads = [], storedBytes=new Map(); let docWriteFail=false, fileBytes=new Uint8Array([1,2,3,4]);
-const ingressRPC=[], ingressSeen=new Set(), ingressEvents=[];
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p,bytes) => { uploads.push(p); if(storedBytes.has(p))return {error:{code:'23505'}};storedBytes.set(p,new Uint8Array(bytes));return { error: null }; }, download: async p => ({ data: new Blob([storedBytes.get(p)||new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
+const ingressRPC=[], ingressSeen=new Set(), ingressEvents=[], documentRPC=[];
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async (name,args) => { if(name==='rp_document_card_notice'){documentRPC.push(args);return {data:2,error:null};} if(name==='rp_notice_ingress'){ ingressRPC.push(args); ingressEvents.push('ingress'); const k=args.p_actor+':'+args.p_mid; if(args.p_actor!==STAFF || ingressSeen.has(k)) return {data:0,error:null}; ingressSeen.add(k); return {data:2,error:null}; } return { data:'TOKEN' }; }, storage: { from: () => ({ upload: async (p,bytes) => { uploads.push(p); if(storedBytes.has(p))return {error:{code:'23505'}};storedBytes.set(p,new Uint8Array(bytes));return { error: null }; }, download: async p => ({ data: new Blob([storedBytes.get(p)||new Uint8Array([37, 80, 68, 70])]) }) }) }, auth: { getUser: async (j) => ({ data: { user: j === 'JWT-OWNER' ? { email: `tg${OWNER}@users.rentalpro.app` } : null } }), admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }, { id: SUID, email: `tg${STAFF}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 
 // ---- сохта Telegram ва OCR ----
@@ -363,17 +363,19 @@ T.rp_config.find(r=>r.key==='bot_notice_ingress_draft').value='off';
 ings=photo(STAFF,'260 ишончнома');ings.message.message_id=803;await call(ings);
 ok(ingressRPC.length===before48,'48 disabled preserves existing route');
 // 48B: actual driver file route with new storage flag, verified row or accurate failure.
-T.rp_config.find(r=>r.key==='bot_docstore_draft').value='draft';
+T.rp_config.find(r=>r.key==='bot_docstore_draft').value='draft';T.rp_config.push({key:'bot_docnotice_draft',value:'draft'});
 OCR=PASS.replace('TESTOV','SAFESTOREOV').replace('ALI','HASAN').replace('AA0000001','AA0000999').replace('30102900000011','30102900000099');
 fileBytes=new Uint8Array([31,32,33,34]);
 let z48=await call(photo(STAFF,'ҳайдовчи паспорт'));
 let nd48=docs('drivers').find(r=>r.data.name.includes('Safestoreov')||r.data.name.toUpperCase().includes('SAFESTOREOV'));
 if(nd48){const dl=()=>docs('documents').filter(r=>r.data.link==='d:'+nd48.id&&!r.data.void); const base48=dl().length;
  ok(dl().some(r=>r.data.sha256&&storedBytes.has(OUID+'/'+r.data.asset)),'48B actual driver file verified by bytes+row');
+ ok(documentRPC.at(-1)?.p_actor===STAFF&&documentRPC.at(-1)?.p_link==='d:'+nd48.id&&documentRPC.at(-1)?.p_result==='new'&&!JSON.stringify(documentRPC.at(-1)).includes('passport'),'48B verified driver card result queues safe notice');
  fileBytes=new Uint8Array([41,42,43,44]);z48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(dl().length===base48+1,'48B same size different file preserved');
  z48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(dl().length===base48+1,'48B exact content retry not duplicated');
- docWriteFail=true;fileBytes=new Uint8Array([51,52,53,54]);z48=await call(photo(STAFF,'ҳайдовчи паспорт'));docWriteFail=false;
+ const nrpc=documentRPC.length;docWriteFail=true;fileBytes=new Uint8Array([51,52,53,54]);z48=await call(photo(STAFF,'ҳайдовчи паспорт'));docWriteFail=false;
  ok(dl().length===base48+1 && /ҳужжат файли сақланмади/i.test(say(z48)),'48B failed row no false saved message');
+ ok(documentRPC.length===nrpc,'48B failed row no observer success');
 }else ok(false,'48B synthetic driver route resolved');
 if(nd48){const old=nd48.data; T.rp_docs.push({user_id:OUID,coll:'drivers',id:'duplicate-test-name',data:{name:old.name,passport:'ZZ9999999'}}); const all0=docs('documents').length; OCR=OCR.replace('AA0000999','AA0000888').replace('30102900000099','30102900000088');fileBytes=new Uint8Array([81,82,83,84]);const q48=await call(photo(STAFF,'ҳайдовчи паспорт'));ok(docs('documents').length===all0&&/Автоматик боғланмади/.test(say(q48)),'48B ambiguous name no guessed association');}
 await import('./docstore.mjs');

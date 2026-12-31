@@ -17,3 +17,12 @@ failUpload=true;y=await save([9,8,7]);assert.equal(y.status,'error');failUpload=
 const old={user_id:uid,coll:'documents',id:'old-random',data:{asset:'old-random',link,kind,name:kind+'_3.pdf'}};rows.push(old);files.set(uid+'/old-random',bytes([10,11,12]));y=await save([10,11,12]);assert.equal(y.status,'dup');assert.equal(y.id,'old-random','legacy bytes proven, not guessed from length');
 const before=rows.length;files.delete(uid+'/old-random');y=await save([13,14,15]);assert.equal(y.status,'error','unknown legacy object must not mark saved/duplicate');assert.equal(rows.length,before);
 console.log('48B shared docstore assertions all passed');
+const {privateDocSource,noticeStoredDocument}=await import('../supabase/functions/_shared/docname.js');
+assert.deepEqual(privateDocSource({chat:{type:'private',id:2000},from:{id:2000},message_id:55}),{actor:'2000',mid:55});
+assert.equal(privateDocSource({chat:{type:'group',id:2000},from:{id:2000},message_id:55}),null);
+assert.equal(privateDocSource({chat:{type:'private',id:2001},from:{id:2000},message_id:55}),null);
+let args,wakes=0;const rpcDb={rpc:async(n,a)=>{assert.equal(n,'rp_document_card_notice');args=a;return {data:2,error:null};}};
+const result={status:'new',id:'id',data:{link,kind,sha256:'a'.repeat(64),ocr:'SECRET'}};
+assert.equal(await noticeStoredDocument(rpcDb,uid,result,{actor:'2000',mid:55},()=>{wakes++;}),2);assert.equal(wakes,1);assert.ok(!JSON.stringify(args).includes('SECRET'));
+assert.equal(await noticeStoredDocument(rpcDb,uid,{status:'error'}, {actor:'2000',mid:56},()=>{wakes++;}),0);assert.equal(wakes,1);
+console.log('48B card notice source and safe payload tests passed');

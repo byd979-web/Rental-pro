@@ -17,8 +17,8 @@ begin
  -- Both directions share a transaction lock; receipt pending wins if already queued.
  perform pg_advisory_xact_lock(hashtextextended(k::text,0));
  if p_plate_hint<>'' then
-   select count(*),max(d.data->>'plate') into n,plate from public.rp_docs d where d.user_id=uid and d.coll='vehicles' and coalesce(d.data->>'void','false')<>'true' and exists(select 1 from regexp_matches(regexp_replace(coalesce(d.data->>'plate',''),'[[:space:]]','','g'),'[0-9]{3}','g') q where q[1]=p_plate_hint);
-   if n<>1 then plate:=null; end if;
+   select count(*),max(d.data->>'plate') into n,plate from public.rp_docs d where d.user_id=uid and d.coll='vehicles' and coalesce(d.data->>'void','false')<>'true' and exists(select 1 from regexp_matches(case when coalesce(d.data->>'plate','') ~ '^[[:space:]]*[0-9]{2}[[:space:]]*[A-Za-z0-9].+' then regexp_replace(regexp_replace(coalesce(d.data->>'plate',''),'[[:space:]]','','g'),'^[0-9]{2}','') else regexp_replace(coalesce(d.data->>'plate',''),'[[:space:]]','','g') end,'[0-9]{3}','g') q where q[1]=p_plate_hint);
+   if n<>1 then plate:=null; elsif position(p_plate_hint in public.rp_notice_clean(plate))=0 then plate:=p_plate_hint; end if;
  end if;
  txt:='📄 Муҳаммадали файл юборди — текширилмоқда'||E'\n'||'Дастлабки тур: '||label||E'\n'||'Машина (изоҳдан): '||coalesce(nullif(public.rp_notice_clean(plate),''),'Аниқланмоқда')||E'\n'||to_char(now() at time zone 'Asia/Tashkent','DD.MM.YYYY HH24:MI');
  for x in select a.tg_id from public.rp_allowed a where public.rp_notice_observer(uid,a.tg_id) loop

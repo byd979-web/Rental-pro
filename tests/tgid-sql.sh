@@ -69,6 +69,10 @@ for j in 1 2; do "${P[@]}" -At -c "set role service_role; select rp_notice_ingre
 wait
 [ "$(grep -c '^2$' "$DIR/ingress-race")" = 1 ] && [ "$(grep -c '^0$' "$DIR/ingress-race")" = 1 ] || { echo 'FAIL 48 ingress duplicate race'; cat "$DIR/ingress-race"; exit 1; }
 echo 'ok 48 exact same message in parallel, 2 distinct recipients once'
+"${P[@]}" -f supabase/sql/2026-12-31-doc-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-doc-notices.sql 2>/dev/null
+"${P[@]}" -f tests/doc-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-doc-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.rollback.sql
 N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
 A=$("${P[@]}" -At -c "$SUM")
