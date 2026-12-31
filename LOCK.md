@@ -1,4 +1,13 @@
 # LOCK
+holder: бўш (v374 ЖОНЛИДА)
+branch: main
+task: #176 42-иш якунланди; final main CI 52964358122 87/87 success; 4 жонли хэш тасдиқланган. Claude'га навбат очиқ; #172 тўхтатилган, эски рақамни main v374 асосида янгила.
+updated: 2026-12-31 17:51 Тошкент
+рухсат: янги main/бот/база/молия алоҳида; эга бот топшириғини Claude'га ўзи беради.
+checkpoint: main 47886470b7c3c63fa93912a54a16be02f3599f11 (docs-only), live v374 0e71a3c5b7e644c4d106e94da57207538cd1b0da. #176 rollback merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Dot)
 branch: main
 task: v374 ЖОНЛИДА (#176, 42-иш). Эга 17:25 тасдиқлади; exact PR full 87/87 ва mobile success, Pages 52964356712 success; index/legacy/React/sw HTTP 200 ва 4 хэш exact. Эгага хабар берилди. Final main CI 52964358122, docs ва қулф қолди.
