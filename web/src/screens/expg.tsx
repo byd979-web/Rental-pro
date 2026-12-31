@@ -1,4 +1,4 @@
-// «📊 Харажатлар ва графиклар» саҳифаси (8-босқич 15-қадам, 30.12). Сарлавҳа эски кодда қолади.
+// «📊 Харажатлар ва графиклар» саҳифаси (8-босқич 15-қадам, 30.12). Саҳифа сарлавҳаси React'да.
 // Ҳамма сумма, фоиз ва ранглар эски ҳисобдан тайёр келади (expData). Тугмалар (data-p) эски умумий босиш ишловчиси орқали ишлайди.
 
 type Row = { n: string; c: string; v: string; pct: number };
@@ -68,6 +68,7 @@ export function Expg(props: Record<string, unknown>) {
   if (!d) return null;
   return (
     <>
+      {props.page===true ? <h1>📊 Харажатлар ва графиклар</h1> : null}
       <div className="two">
         {d.cards.map((c, i) => (
           <ExpCard c={c} key={i} />

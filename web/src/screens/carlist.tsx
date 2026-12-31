@@ -1,4 +1,4 @@
-// «Автомобиллар» рўйхати (8-босқич 10-қадам, 30.12). Сарлавҳа ва қидириш қутиси эски кодда қолади, бу ер фақат рўйхат картасини чизади.
+// «Автомобиллар» рўйхати (8-босқич 10-қадам, 30.12). Саҳифа сарлавҳаси ва қидириш қутиси ҳам React'да, маълумот ва navigation эски bridge орқали.
 // Ҳолат, ҳайдовчи, пробег ва муддат эски коддан тайёр келади (carlistData), эски carlistCard() билан бир хил синфлар ва матн.
 // Қатор (data-vopen2) ва пробег (data-lkm) эски умумий босиш ишловчиси орқали ишлайди.
 
@@ -35,6 +35,8 @@ export function Carlist(props: Record<string, unknown>) {
   const d = props.d as CarlistD | undefined;
   if (!d) return null;
   return (
+    <>
+    {props.page===true ? <><h1>Автомобиллар</h1><input id="q" placeholder="Қидириш" defaultValue={String(props.query??'')} style={{width:'100%',margin:'12px 0'}}/></> : null}
     <section className="c">
       <h2>{'Рўйхат (' + d.n + ')'}</h2>
       {d.rows.length ? (
@@ -75,5 +77,6 @@ export function Carlist(props: Record<string, unknown>) {
         <p className="m">Ҳали автомобиль йўқ.</p>
       )}
     </section>
+    </>
   );
 }

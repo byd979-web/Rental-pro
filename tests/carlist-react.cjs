@@ -16,8 +16,8 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   D.vehicles.zz2={name:'Синов Пробегсиз',plate:'01 Z 222 ZZ',liabilityUntil:calAdd(today,9)};
   page='carlist';q='';vsel='';dsel='';sel='';doc='';render()},DATA);
  await p.waitForTimeout(200);
- const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app');return{t:a.innerText.replace(/\s+/g,' ').trim(),
-  h:a.innerHTML.replace(/<!--.*?-->/g,'').replace(/<div data-rpr="carlist" style="display:contents">(<section[\s\S]*?<\/section>)<\/div>/,'$1'),
+ const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app'),c=a.cloneNode(true),w=c.querySelector('[data-rpr="carlist"]');if(w)w.replaceWith(...w.childNodes);for(const e of c.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const[n]of at)e.removeAttribute(n);for(const[n,v]of at)e.setAttribute(n,v)}return{t:a.innerText.replace(/\s+/g,' ').trim(),
+  h:c.innerHTML.replace(/<!--.*?-->/g,''),
   rows:a.querySelectorAll('[data-vopen2]').length,react:!!a.querySelector('[data-rpr="carlist"]')}});
  const cmp=async label=>{await p.evaluate(()=>render());const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});
   let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;

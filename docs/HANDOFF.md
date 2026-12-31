@@ -80,6 +80,15 @@ files: ўзгараётган файллар (масалан index.html, supabas
 
 ## Охирги топшириш
 
+### 01.01.2027 03:20 Тошкент · ChatGPT · A8 5 йўналиш (v375 қоралама)
+
+- #195 3452f4d RPR72 local full design 390/1280 passed (old hardcoded count fixed by exact source key set); mobile CI 53045602941 green, full 53045602953 56 steps green, still running. Main remains v374.
+- Тўлиқ React route: Автомобиллар (сарлавҳа+қидирув), Ижарадаги объектлар, Эслатмалар, Харажатлар ва графиклар (existing typed bodies' headers), GPS кузатувчи (owner view, state, logs, start/stop existing data-gw). Эски fallback, calculation/navigation/server actions unchanged. GPS handlers, threshold, recipients and scheduling unchanged; no real calls.
+- 36 baseline red markers for missing shell ownership; 124 green assertions (4 widths incl legacy+night, populated/empty, DOM parity, query focus, exact actions). GPS baseline 16 missing React marker reds; 76 display/role/parity/button assertions green + 23 old mocked GPS behavior checks green. Existing carlist/remlist/expg 42 checks green before GPS, shell recheck green. Build/strict TS, 39 Vitest, version preflight/inventory green; latest full design/CI pending.
+- RPR74, 67 mounted components, 46 route entries: 17 full/22 hybrid/7 legacy; 29 remaining. `docs/react-route-inventory.json` and `scripts/check-react-migration.sh` refreshed. No main/production, finance, data, group/archive/Storage/permissions changes.
+- Owner sleeping; no routine notification. Next: backup/export read-only UI with synthetic tests, remaining high-value hybrid shell/body (daylist, cashlist, Gantt header, contracts), #172 control separately paused.
+
+
 ### 01.01.2027 03:03 Тошкент · ChatGPT · A8 Қўшиш + React roadmap (v375 қоралама)
 
 - Эга 02:54 «ухламоқчиман, эрталаб режа ва тайёр скрипт»; 02:56 оддий код ва синовда тасдиқ сўрамасликни такрорлади. Main/production ўзгармаган.
