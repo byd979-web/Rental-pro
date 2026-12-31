@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/car-compact-v372
+task: #174 v372 39–40-иш: компакт React+TS карточка ва LexUZ модда луғати. 15/15 law unit, 20 viewport/theme/fine plus long/multiple, car-card, cardbar, empty-calendar, TS build маҳаллий ўтди. Full/mobile CI кутилмоқда. Жонли тасдиқ йўқ.
+updated: 2026-12-31 15:00 Тошкент
+рухсат: ажратилган синов; main/бот/база/молия алоҳида.
+checkpoint: #174 head 1d7f107800a395793b1c38bc83ad9da761930924; main d1edc9eaf5888f6a6c567506c7ea027587ea6a71 (v371 docs-only).
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/car-compact-v372
 task: 39–40: эга маъқуллаган ихчам машина карточкаси, LexUZ модда ва қисмдан жарима турини кўрсатиш; React + TS. Маҳаллий синов, PR full/mobile CI. Жонли тасдиқ йўқ.
 updated: 2026-12-31 14:57 Тошкент
 рухсат: ажратилган синов, бот/база/молия ва main алоҳида.
