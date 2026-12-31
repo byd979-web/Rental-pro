@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: node tests/version-preflight.cjs
+      - run: node tests/fine.js
       - name: Тугмалар олдин (v147) ва ҳозир
         run: |
           npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
@@ -93,6 +95,8 @@ jobs:
       - run: node tests/cleanup.cjs
       - run: node tests/app-debt.cjs
       - run: node tests/fine-payer.cjs
+      - run: node tests/fine-date-draft.cjs
+      - run: node tests/fine-custom-form.cjs
       - run: node tests/fleet-fines.cjs
       - run: node tests/errlog-ui.cjs
       - run: node tests/fleet-swipe.cjs

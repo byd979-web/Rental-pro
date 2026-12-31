@@ -15,6 +15,9 @@ import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
 import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
+import { fineDraftPatch } from './fine-draft';
+import { FinePayScreen, FineIncidentScreen } from './screens/fineforms';
+import fineFormsCss from './screens/fineforms.css?inline';
 import { CarPanel } from './screens/carpanel';
 import { CvActs } from './screens/cvacts';
 import { CvFines, OilBar } from './screens/cvfines';
@@ -74,7 +77,7 @@ type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, ctlist: Ctlist, nclist: Nclist, remlist: Remlist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, carpanel: CarPanel, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
+const screens: Record<string, ScreenFn> = { finepay: FinePayScreen, fineincident: FineIncidentScreen, gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, ctlist: Ctlist, nclist: Nclist, remlist: Remlist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, carpanel: CarPanel, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -91,15 +94,16 @@ function isOff(): boolean {
 
 errInstall();
 // Keep styling in the React bundle; the classic fallback keeps its original styling.
-if (!isOff() && !document.getElementById('rp-car-top-style')) {
+if (!document.getElementById('rp-car-top-style')) {
   const style = document.createElement('style');
   style.id = 'rp-car-top-style';
-  style.textContent = carTopCss;
+  style.textContent = carTopCss + fineFormsCss;
   document.head.appendChild(style);
 }
 
 const RPR = {
-  version: 69,
+  version: 71,
+  fineDraftPatch,
   fineLaw,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
   icon,
