@@ -7,10 +7,10 @@ const ROOT=path.resolve(__dirname,'..');
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.webp':'image/webp'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
-(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
- const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:844}});const errs=[];
+(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/${process.env.GANTT_FILE||'index.html'}`;
+ const b=await chromium.launch();const p=await b.newPage({viewport:{width:Number(process.env.GANTT_WIDTH)||393,height:844}});const errs=[];
  p.on('pageerror',e=>errs.push(e.message));
- await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+ await p.route('**/*',r=>r.request().url().startsWith(URL.slice(0,URL.lastIndexOf('/')))?r.continue():r.abort());
  // Fixed mid-month clock: generic historical/repair/scroll fixtures all belong to the viewed month.
  await p.clock.setFixedTime(new Date('2027-01-20T07:00:00Z'));
  await p.goto(URL);await p.waitForTimeout(1500);
@@ -23,14 +23,16 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
   P('o1','r0',-40,9000000);P('o2','r1',-1,1500000);P('o3','r2',-15,500000);P('o4','r3',0,150000);
   document.documentElement.classList.add('authed');ready=true;GM='';GD='';page='gantt';q='';vsel='';dsel='';sel='';doc='';render()});
  await p.waitForTimeout(300);
- const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app').cloneNode(true),w=a.querySelector('[data-rpr="gantt"]');if(w)w.replaceWith(...w.childNodes);
+ const snap=()=>p.evaluate(()=>{const a=document.querySelector('#app').cloneNode(true),w=a.querySelector('[data-rpr="gantt"]');if(w)w.replaceWith(...w.childNodes);for(const k of ['ganttHead','ganttDays']){const el=a.querySelector('[data-rpr="'+k+'"]');if(el)el.replaceWith(...el.childNodes)}
   // React атрибутлар тартибини ва style ёзилишини бошқача беради; кўринишга таъсири йўқ, шунинг учун тартибланиб, style CSSOM орқали солиштирилади
   for(const e of a.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
-  return{t:document.querySelector('#app').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .gx-r:not(.gx-h)').length,react:!!document.querySelector('#app [data-rpr="gantt"]')}});
+  return{t:document.querySelector('#app').innerText.replace(/\s+/g,' ').trim(),h:a.innerHTML.replace(/<!--.*?-->/g,''),rows:document.querySelectorAll('#app .gx-r:not(.gx-h)').length,react:!!document.querySelector('#app [data-rpr="gantt"]'),head:!!document.querySelector('#app [data-rpr="ganttHead"] .gx-mo'),days:!!document.querySelector('#app [data-rpr="ganttDays"] .gx-h')}});
  const cmp=async(label,set)=>{await p.evaluate(set||(()=>{}));await p.evaluate(()=>render());await p.waitForTimeout(80);const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});await p.waitForTimeout(80);
   let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
+  ok(A.head&&A.days&&!B.head&&!B.days,label+': React month header and day columns');
   ok(A.react&&!B.react,label+': React\'да чизилди, ўчирилганда эски қаторлар чиқади');
   ok(A.h===B.h&&A.t===B.t,label+': React ва эски HTML айнан бир хил ('+A.rows+' машина)'+(A.h===B.h?'':' фарқ: '+JSON.stringify([A.h.slice(Math.max(0,i-80),i+120),B.h.slice(Math.max(0,i-80),i+120)])));return A};
+ if(process.env.GANTT_THEME)await p.evaluate(t=>{document.documentElement.dataset.theme=t;render()},process.env.GANTT_THEME);
  const A=await cmp('жорий ой');
  ok(A.rows===5&&!/NaN|undefined|\[object Object\]/.test(A.t),'5 машина, матнда NaN ёки undefined йўқ ('+A.rows+')');
  const cls=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#app [data-rpr="gantt"] .gx')].flatMap(b=>[...b.classList]))].sort().join(' '));
@@ -38,7 +40,8 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const fut=await p.evaluate(()=>today.slice(0,7)===calAdd(today,1).slice(0,7));
  ok(/gx-fix/.test(cls)&&/gx-pau/.test(cls)&&/gx-ok/.test(cls)&&/gx-no/.test(cls)&&/gx-td/.test(cls)&&(!fut||/gx-up|gx-fut/.test(cls)),'таъмир, пауза, тўланган, бўш, бугун ва келгуси кун катаклари бор: '+cls);
  ok(/Ҳайдовчисиз/.test(A.t),'ҳайдовчисиз ижарада ижарачи исми кўринади');
- const sl=await p.evaluate(()=>document.querySelector('.gx-wrap').scrollLeft);ok(sl>0,'жадвал бугунги кунга ўзи айланди (scrollLeft '+sl+')');
+ const sl=await p.evaluate(()=>{const w=document.querySelector('.gx-wrap'),c=w.querySelector('.gx-tdh'),a=w.getBoundingClientRect(),b=c.getBoundingClientRect();return{left:w.scrollLeft,overflow:w.scrollWidth>w.clientWidth,visible:b.left>=a.left&&b.right<=a.right}});ok(sl.visible&&(!sl.overflow||sl.left>0),'жадвал бугунги кунга ўзи айланди '+JSON.stringify(sl));
+ const prev=await p.locator('[data-rpr="ganttHead"] [data-gm]').first().getAttribute('data-gm');await p.locator('[data-rpr="ganttHead"] [data-gm]').first().click();ok(await p.evaluate(x=>GM===x,prev),'month button changes current month');
  await cmp('ўтган ой',()=>{GM=calAdd(today.slice(0,7)+'-01',-1).slice(0,7)});
  await cmp('келгуси ой',()=>{GM=calAdd(today.slice(0,7)+'-28',10).slice(0,7)});
  await p.evaluate(()=>{GM='';render()});await p.waitForTimeout(80);

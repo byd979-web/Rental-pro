@@ -7,7 +7,7 @@ node tests/react-inventory.cjs
 node tests/version-preflight.cjs
 git diff --exit-code -- r/rp-react.js
 # Playwright required (npm install --no-save playwright@1.49.1; npx playwright install chromium).
-for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react gantt-react rpdet-react mobile; do
+for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react cashlist-react gantt-react rpdet-react mobile; do
   node "tests/$test.cjs"
 done
 mkdir -p shots

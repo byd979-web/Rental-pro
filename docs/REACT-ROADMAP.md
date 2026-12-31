@@ -32,3 +32,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 04:00 ҳолати
 
 Кунлик рўйхат ва коммунал тўловлар ҳам тўлиқ typed JSX. RPR78/71, 22 full/19 hybrid/5 legacy; 24 та йўналиш қолган. Old calculation, fallback, button handlers untouched. Next: Gantt/cash header, then remaining hybrid/legacy screens. 12 routes fully transferred in overnight draft.
+
+## 04:13 ҳолати
+
+Тушум тўлиқ, машиналар календарининг сарлавҳа/ой/изоҳ/кун устунлари typed. RPR79/73 mounts; 23 full/18 hybrid/5 legacy, 23 йўналиш қолди. Gantt panel/tip old. 13 йўналиш тунги қораламада ўтказилди.

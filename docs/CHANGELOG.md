@@ -1,5 +1,12 @@
 # CHANGELOG — версиялар тарихи
 
+### 01.01.2027 04:13 Тошкент · ChatGPT · A8 Тушум/машина календари (v375 қоралама)
+
+- Тушум тўлиқ typed React: сарлавҳа, давр/гуруҳ/сана, жами, ижара қопланиши, pagination, очилган операция ва асл чек/чек тугмалари. HTML injection from cashOp replaced with typed fields (USD/UZS format, date, note and receipt ID). Same cashG, cashDays, ownerDay, aptC, rate, cashRcpt and original handlers. 14 baseline marker failures -> 53+53 local checks (320 dark, 1280 legacy) passed; date/filter action, car/driver, expanded car/apartment receipt, no live call. Existing cash-ui 93 checks including 8 screens x4 widths x2 themes passed.
+- Машиналар календари: ой сарлавҳа, prev/next, counts, legend, day columns typed. Shared per-render ganttG data (no extra recalculation), old banner remains direct child and unchanged. 7 baseline markers red; first test caught 1px missing border from wrapper :last-child, preserved header border; 32+32 actual checks green (320 dark, 1280 legacy) including Jan1 month boundary, selected date, month click, scroll visibility and exact DOM/fallback. Gantt remains hybrid until banner/tip migration.
+- RPR79, 73 mounts; 46 route entries: 23 full/18 hybrid/5 legacy, 23 incomplete. 13 routes completed overnight; main v374 unchanged. Build/39 Vitest/preflight/inventory passed; full local design running. Prior RPR78 mobile green, full CI 53052340161 pending. No production, bot, financial formulas/data/group/archive/Storage changes. Next: typed read-only hold/remaining views, preserve formulas and payment/permission behavior.
+
+
 ### 01.01.2027 04:00 Тошкент · ChatGPT · A8 Кунлик рўйхат ва коммунал тўловлар (v375 қоралама)
 
 - Кунлик рўйхат тўлиқ React: сарлавҳа, фильтр, автолар/квартира қаторлари, жами ва қисман тўлов. Эски dayG, aptOwe ва action handlers сақланган. 9 baseline missing-React tests red; 38/38 at 320 dark and 38/38 legacy 1280 light, DOM parity, actual tab/car/driver/rental/apt form target, no save.
