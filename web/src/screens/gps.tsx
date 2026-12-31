@@ -2,8 +2,8 @@
 // Маълумот эски коддан келади (gpsData), бу ер фақат чизади. Кўриниши эскиси билан бир хил.
 import type { ReactNode } from 'react';
 
-type Loc = { href: string; time: string; spd: string; lat: string; lon: string } | null;
-type G = { part: string; id: string; sum: string; loc: Loc; km: string; last: { n: number; tot: string; list: string } | null };
+type Loc = { href: string; time: string; spd: string; lat: string; lon: string; address?:string } | null;
+type G = { part: string; id: string; sum: string; loc: Loc; km: string; compact?:boolean; today?:string; yesterday?:string; last: { n: number; tot: string; list: string } | null };
 
 function Row({ a, b, c, d }: { a: string; b: ReactNode; c: string; d: string }) {
   return (
@@ -30,7 +30,7 @@ export function Gps(props: Record<string, unknown>) {
       {x.loc ? (
         <>
           <Row
-            a="Жойлашуви"
+            a={x.compact?x.loc.address||"Охирги маълум GPS нуқтаси":"Жойлашуви"}
             b={
               <a href={x.loc.href} target="_blank" rel="noopener">
                 Яндекс картада очиш
@@ -44,6 +44,7 @@ export function Gps(props: Record<string, unknown>) {
       ) : (
         <p className="m">GPS маълумоти ҳали олинмаган.</p>
       )}
+      {x.compact?<div className="rp-cv-gps-stats"><div><small>Бугун</small><b>{x.today||"—"}{x.today?" км":""}</b></div><div><small>Кеча</small><b>{x.yesterday||"—"}{x.yesterday?" км":""}</b></div></div>:null}
       {x.km ? <Row a="Умумий пробег" b="" c={x.km + ' км'} d="" /> : null}
       {x.last ? <Row a={'Сўнгги ' + x.last.n + ' кун пробеги'} b="" c={x.last.tot + ' км'} d={x.last.list} /> : null}
       <p>

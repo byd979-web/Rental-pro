@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 // Машина карточкасидаги «🚨 ЙҲХХ ва жарималар» бўлими ва мой алмаштириш чизиғи.
 // Маълумот эски коддан келади (cvFinesData, oilBarData), бу ер фақат чизади. Кўриниши эскиси билан бир хил.
-type Fn = { date: string; chk: boolean; who: string; base: string; pay: string; pct: number; left: number; lcls: string; lt: string; last: string; owe: string; btns: string };
+type Fn = { date: string; chk: boolean; who: string; base: string; pay: string; pct: number; left: number; lcls: string; lt: string; last: string; owe: string; btns: string; kind?:string };
 type CF = { fs: string; rows: Fn[] };
 
 export function CvFines(props: Record<string, unknown>) {
@@ -17,6 +17,7 @@ export function CvFines(props: Record<string, unknown>) {
           <Fragment key={i}>
           <div className="row">
             <div>
+              {f.kind?<><b>{f.kind}</b><br/></>:null}
               {f.chk ? (
                 <>
                   {f.date + ' · '}

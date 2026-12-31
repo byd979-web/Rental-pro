@@ -1,3 +1,4 @@
+// v368: retained pre-compact card compatibility regression; default layout tested by car-card-v368.cjs.
 // Ҳайдовчи карточкасида расм ёнидаги қисм (25-иш, 30.12): ўйлаб топилган маълумот билан. Ҳақиқий маълумот йўқ.
 // Текширади: рейтинг, ишончнома ва жавобгарлик ёйи, жарималар сони ва энг яқин муддати React'да чизилади, эски (захира) кўриниш
 // билан HTML'и айнан бир хил; жарима босилса ойна очилади ва сумма, фоиз, қолган вақт тўғри; ташқари, ✕ ва «Жарималар бўлими»
@@ -11,7 +12,7 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
- await p.goto(URL);await p.waitForTimeout(1500);
+ await p.goto(URL+'?carcard=0');await p.waitForTimeout(1500);
  await p.evaluate(()=>{for(const k in D)D[k]={};const day=n=>calAdd(today,n);
   const pl=['01 A 101 AA','01 A 102 AA','01 A 103 AA','01 A 104 AA','01 A 105 AA'],nm=['Алишер Намунов','Баҳодир Намунов','Восит Намунов','Ғайрат Намунов','Дониёр Намунов'];
   D.vehicles.c0={name:'BYD Song Plus',plate:pl[0],price:300000};D.drivers.d0={name:nm[0],phone:'+998900000000'};D.drivers.d1={name:nm[1]};
