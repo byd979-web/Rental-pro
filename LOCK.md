@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact d48fb92b460daed0774b4c23224efe6f182f7994 tree 37a2b6b529c18c21e8f29712ad0507cc24e2f363 RPR79 73 mount. 23 full/18 hybrid/5 legacy of 46; 23 remain, 13 routes transferred overnight. Cash full typed including expanded receipt details, period/group/date filters, totals/coverage; original calculations and actions unchanged. 14 baseline marker red ->106 local green, old cash-ui 93 green incl width/theme/receipt mocks. Gantt typed month navigation/legend/counts/date columns, panel remains legacy, 7 marker reds ->64 green after 1px header wrapper border fix; shared ganttG data, Jan1/scroll/click preserved. 39 Vitest/build/preflight/inventory passed; latest local full design running. Previous exact RPR78 73674c9 mobile success, full CI 53052340161 55 steps green still running. 16 exact remote blobs/tree. Main v374 unchanged. Next holdPage read-only typed presentation and further remaining routes, no live save. Owner asleep no routine chat. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89, NEVER merge. Correct realty-crm access blocked; no bot/group/archive/Storage/data/finance/permissions/production changes.
+updated: 2027-01-01 04:14 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 d48fb92b460daed0774b4c23224efe6f182f7994; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 73674c90263b6102bda8e3eac23318c54192dfd8 tree 62ae1f111fb2cfa42fb640dcc58a27e428d8c559, RPR78 71 mount, 22 full UI/19 hybrid/5 legacy of 46 (24 incomplete), 12 overnight routes completed. Daylist full typed UI 9 red->76 green incl 320 dark and 1280 legacy, apartment payment form only, no save; utility full read-only typed UI 12 red->40 green incl 4 widths/light/dark. Original calculations, source payment guards and handlers unchanged. Build/39 Vitest/preflight/inventory green. Previous exact dc405457 RPR76 full CI 53050088350 success (95 successful steps), mobile success and local full design 390/1280 PASS. Latest CI pending; 17 blobs/tree exact. Plan/inventory/script updated. Next Gantt/cash headers, read-only remaining routes; #172 paused. Owner asleep no routine chat before 08:00. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89; NEVER merge #190. Correct realty-crm access blocked. Main v374, no prod/data/finance/permissions/group/archive/Storage changes.
 updated: 2027-01-01 04:01 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
