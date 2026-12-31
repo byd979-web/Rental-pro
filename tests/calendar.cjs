@@ -1,3 +1,4 @@
+// v368: retained pre-compact card compatibility regression; default layout tested by car-card-v368.cjs.
 // v320: кун баннери (Машиналар календари, ҳайдовчи ва машина календари) ва «Батафсил» ойнаси. Ҳақиқий босиш, ўйлаб топилган маълумот.
 // Ишга тушириш: node tests/calendar.cjs   (расмлар: SHOTS=/папка)
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -12,7 +13,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
    if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({path:f})});
   await p.clock.setFixedTime(new Date('2026-12-24T07:00:00Z'));
-  await p.goto('http://rental.test/index.html');
+  await p.goto('http://rental.test/index.html?carcard=0');
   await p.evaluate(theme=>{const day=n=>calAdd(today,n);window.day=day;for(const k of Object.keys(D))D[k]={};
    const nm=['Алишер Намунов','Баҳодир Намунов','Восит Намунов','Ғайрат Намунов'];
    ['BYD Song Plus','Chevrolet Cobalt','Kia K5','BYD Seagull','Hongqi E-QM5'].forEach((n,i)=>{D.vehicles['c'+i]={name:n,plate:'01 A 10'+(i+1)+' AA',price:400000};if(nm[i])D.drivers['d'+i]={name:nm[i],phone:'+998900000000'}});

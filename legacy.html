@@ -172,7 +172,7 @@ document.addEventListener("click", function(e) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v367"></script>
+<script src="legacy/backend.js?v369"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -669,7 +669,17 @@ img.lst-dav,.lst-dav{display:inline-grid!important;place-items:center;vertical-a
 #app .e3d.rp-i3>i{opacity:0}
 #app .drv-doc-file small{display:block;overflow-wrap:anywhere}#app .drv-doc-status.k1g b{color:#16a34a}#app .drv-doc-status.k1y b{color:#c98500}#app .drv-doc-status.k1r b{color:var(--r)}#app .drv-doc-status.k1n b{color:var(--mut)}
 #app .dh-mn.k1n b,#app .k1ring.k1n b{color:var(--mut)}#app .dh-mn.k1n .dh-ar{stroke:var(--mut)}
-</style><style id="k1css">
+
+/* v368: машина карточкаси — расм ва эски навигация сақланади; мавжуд компонентлар гуруҳ ойналарида. */
+#app .rp-cv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#app .rp-cv-tile{position:relative;min-width:0;min-height:74px;text-align:left;display:grid;grid-template-columns:38px minmax(0,1fr) 12px;align-items:center;gap:7px;padding:10px 8px;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:18px;box-shadow:0 5px 16px #103f2910}
+#app .rp-cv-tile b,#app .rp-cv-tile small{display:block;line-height:1.25;overflow-wrap:anywhere;color:inherit}#app .rp-cv-tile b{font-size:15px}#app .rp-cv-tile small{font-size:12px;color:var(--mut)!important}
+.rp-cv-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;color:#fff;background:linear-gradient(145deg,var(--cv-bright),var(--cv-color));box-shadow:inset 0 1px 2px #fff9,inset 0 -5px 8px #0003,0 3px 6px #0002}.rp-cv-icon svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rp-cv-chev{color:var(--mut);font-size:22px}.rp-cv-group .cxs-b>.c,.rp-cv-group .cxs-b>.cv-cost{margin:8px 0;max-width:100%}.rp-cv-group .cxs-b{min-height:0}.rp-cv-wide{display:block;width:100%;margin:6px 0;padding:11px}.rp-cv-moons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-column:1/-1;margin:4px 0 2px}.rp-cv-moons .rp-cv-moon{min-width:0;min-height:80px;padding:2px 2px;font-size:12px}.rp-cv-moon svg{display:block;width:min(72px,95%);height:43px;margin:auto}.rp-cv-moon small{font-size:12px!important}.rp-cv-finetypes{flex-basis:100%;color:var(--r)!important;font-size:12px;overflow-wrap:anywhere}
+#app .cv-hero .cv-meta .odo small{font-size:12px!important}.rp-cv-day-totals,.rp-cv-gps-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.rp-cv-day-totals>div,.rp-cv-gps-stats>div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 8px;min-width:0}.rp-cv-day-totals small,.rp-cv-gps-stats small{display:block;color:var(--mut);font-size:12px}.rp-cv-day-totals b,.rp-cv-gps-stats b{display:block;overflow-wrap:anywhere;font-size:clamp(15px,4.8vw,22px);margin-top:5px}
+#app #cvcal .cal,#app #cvcal .cal button{touch-action:pan-y}.rp-cv-finekind{display:flex;align-items:center;gap:7px;margin-bottom:7px}.rp-cv-finekind b{font-size:14px}.rp-cv-finekind em{color:#a61d36;background:#ffe3e8;padding:4px 6px;border-radius:8px;font-style:normal;font-size:11px;white-space:nowrap}
+@media(max-width:365px){#app .rp-cv-tile{grid-template-columns:32px minmax(0,1fr) 8px;padding:8px 6px;gap:5px}#app .rp-cv-tile b{font-size:13px}.rp-cv-icon{width:32px;height:32px}.rp-cv-moon small{font-size:11px!important}}
+#app .rp-cv-costline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 11px;align-items:center;gap:7px;text-align:left;background:var(--card2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:15px;padding:10px 8px;width:100%;margin:8px 0;min-height:58px;overflow-wrap:anywhere}#app .rp-cv-costline small{display:block;font-size:12px;color:var(--mut)!important}#app .rp-cv-costline strong{font-size:18px;display:block}#app .rp-cv-costline>span:nth-child(2),#app .rp-cv-costline>strong{text-align:right}.rp-cv-capex>summary{cursor:pointer;list-style:none}.rp-cv-capex>summary::-webkit-details-marker{display:none}#app .rp-cv-group .rp-cv-costline [data-cv-purchase-amount]{max-width:100%}html #app#app .cb.mv .rp-cv-moons{opacity:calc(1 - 5*var(--p,0))!important}html #app#app .cb.slim .rp-cv-moons{visibility:hidden!important}html #app#app .rp-cv-moons{margin:0 0 1px}</style><style id="k1css">
 /* v269: машина карточкаси 1-вариант (яшил) */
 .cv-hero{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px #10283018!important;border-radius:26px!important}
 .cv-hero:before,.cv-hero:after{display:none!important}
@@ -2085,10 +2095,11 @@ function cashPage() {
   }
   return '<div class="ow cs">' + (classic ? "<h1>\u0422\u0443\u0448\u0443\u043C</h1>" : oHead("\u0422\u0443\u0448\u0443\u043C")) + '<div class="cs-chips">' + Object.entries(CASHPS).map(([k, t]) => chip("cashp", k, t, k === CASHP)).join("") + "</div>" + (CASHP === "date" ? '<div class="cs-dates"><label>\u0421\u0430\u043D\u0430<input type="date" data-f="cashd" max="' + today + '" value="' + esc(from) + '"></label></div>' : CASHP === "range" ? '<div class="cs-dates"><label>\u0421\u0430\u043D\u0430\u0434\u0430\u043D<input type="date" data-f="cash1" max="' + today + '" value="' + esc(from) + '"></label><label>\u0421\u0430\u043D\u0430\u0433\u0430\u0447\u0430<input type="date" data-f="cash2" max="' + today + '" value="' + esc(to) + '"></label></div>' : "") + '<section class="cs-hero"><small>' + cap + " \xB7 " + (CASHG === "all" ? "\u0431\u0430\u0440\u0447\u0430\u0441\u0438" : CASHGS[CASHG].replace(/^\S+ /, "").toLowerCase()) + "</small><b data-rp-number>" + num(g.sum) + " \u0441\u045E\u043C</b><small>" + (CASHG === "apt" ? usdT(g.ops.reduce((n, o) => n + aptC(o), 0) / 100) + " \xB7 " : "") + (CASHG === "car" ? cashLine(g) : g.n + " \u0442\u0430 \u0442\u045E\u043B\u043E\u0432") + " \xB7 " + esc(span) + '</small></section><div class="cs-groups">' + Object.entries(CASHGS).map(([k, t]) => chip("cashg", k, t + "<b>" + num(X[k].sum) + "</b>", k === CASHG)).join("") + "</div>" + (CASHG === "car" ? '<div class="cs-chips cs-two">' + chip("cashv", "cars", "\u041C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", CASHV === "cars") + chip("cashv", "ops", "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", CASHV === "ops") + "</div>" : "") + (window.RPR && RPR.has("cashlist") ? '<div data-rpr="cashlist" style="display:contents"></div>' : cashRowsH(G)) + (N.length > L.length ? '<button type="button" class="pay-more" data-paymore="1">\u042F\u043D\u0430 \u043A\u045E\u0440\u0441\u0430\u0442\u0438\u0448 (' + (N.length - L.length) + " \u0442\u0430)</button>" : "") + due + "</div>";
 }
-const viewState = () => ({ fleet: fleetPosition(), months: { ...calM }, days: { ...calD }, folds: { ...OPEN }, sections: { ...SECT }, audit: { f: AUD.f, w: AUD.w, veh: AUD.veh, drv: AUD.drv, n: AUD.n }, cash: [CASHP, CASHG, CASHV, CASHD, CASH1, CASH2, CASHO], pay: [PAYF, PAYQ, PAYN, PAYD1, PAYD2, PAYSC, PAYAUTO, DEBTF, DEBTS], nc: [ncScope, ncPeriod, ncCat], rep: [rf, rt, scope], lf: { ...LF }, cal: [CALM, CALV, CALO, CALD], q, rp: rpSelection, inv: [invDay, INVT], bh: { ...BHD }, max: rpFleetMax });
+const viewState = () => ({ fleet: fleetPosition(), months: { ...calM }, days: { ...calD }, folds: { ...OPEN }, sections: { ...SECT }, cvp: { ...CVP, back: CVP.back.map((x) => ({ ...x })) }, audit: { f: AUD.f, w: AUD.w, veh: AUD.veh, drv: AUD.drv, n: AUD.n }, cash: [CASHP, CASHG, CASHV, CASHD, CASH1, CASH2, CASHO], pay: [PAYF, PAYQ, PAYN, PAYD1, PAYD2, PAYSC, PAYAUTO, DEBTF, DEBTS], nc: [ncScope, ncPeriod, ncCat], rep: [rf, rt, scope], lf: { ...LF }, cal: [CALM, CALV, CALO, CALD], q, rp: rpSelection, inv: [invDay, INVT], bh: { ...BHD }, max: rpFleetMax });
 function viewRestore(v) {
   if (!v) return;
   try {
+    if (v.cvp) CVP = { ...v.cvp, back: [...v.cvp.back || []] };
     restoreVehicle = v.fleet || null;
     if (v.months) calM = { ...v.months };
     if (v.days) calD = { ...v.days };
@@ -4041,10 +4052,26 @@ function rprOut() {
 const RPRP = { hxbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hxform: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), formbox: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), paychips: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homebtns: (el) => (CHN[el.dataset.k] || { d: { cls: "", items: [] } }).d, homeocc: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), homemoney: (el) => ({ d: (CHN[el.dataset.k] || { d: {} }).d }), hometiles: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homerow: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), paygen: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homelist: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), homedrv: (el) => ({ d: (CHN[el.dataset.k] || { d: null }).d }), homesecs: (el) => ({ items: (CHN[el.dataset.k] || { d: [] }).d }), payrows: (el) => ({ rows: (CHN[el.dataset.k] || { d: [] }).d }), dnrows: (el) => ({ did: el.dataset.did, rows: dnData({ ...D.drivers[el.dataset.did], id: el.dataset.did }) }), drvwho: (el) => ({ d: whoData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), renthist: (el) => ({ rows: rhistData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvops: (el) => ({ d: drvOpsData(el.dataset.k, { ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvbal: (el) => ({ d: balData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), drvscore: (el) => ({ d: scoreData({ ...D.drivers[el.dataset.did], id: el.dataset.did }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), dayrows: (el) => (CHN[el.dataset.k] || { d: { pays: [], exs: [], fis: [] } }).d, calgrid: (el) => {
   const g = CHN[el.dataset.k] || { w0: 0, cells: [] };
   return { w0: g.w0, cells: g.cells };
-}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => ({ d: cvCostData(...cvCostIn(el.dataset.vid)) }), remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), remlist: () => ({ d: remListD() }), rpdet: () => ({ d: rpDetData() }), expg: () => ({ d: expData() }), holist: () => ({ d: hoListData() }), cashlist: () => ({ d: cashListData() }), gantt: () => ({ d: ganttData() }), finesheet: () => ({ d: fsData() }), drvside: (el) => ({ d: dhData(el.dataset.did) }), drvtiles: (el) => ({ d: dtData(el.dataset.did), id: el.dataset.did }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => cvTopData(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActsData(...cvActsEl(el)), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => cvFinesData(el.dataset.vid), files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => gpsData(gpsEl(el), el.dataset.part), hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
+}, depcard: (el) => ({ d: depData({ ...D.rentals[el.dataset.rid], id: el.dataset.rid }), mini: el.dataset.mini ? miniD(el.dataset.mini) : null }), buyrows: (el) => ({ d: buyData(el.dataset.vid) }), exlist: (el) => exData(...exIn(el.dataset.vid)), cvcost: (el) => {
+  const d = cvCostData(...cvCostIn(el.dataset.vid)), v = D.vehicles[el.dataset.vid] || {};
+  return { d: cvCompactOn() ? { ...d, compact: true, buyUsd: +v.buyUsd > 0 ? purchaseFmt(+v.buyUsd) : "", saved: +v.buyPrice > 0 ? num(+v.buyPrice) + " \u0441\u045E\u043C" : "" } : d };
+}, remind: () => ({ rows: remData() }), gaps: () => ({ d: gapsData() }), ctlist: () => ({ d: ctListD() }), remlist: () => ({ d: remListD() }), rpdet: () => ({ d: rpDetData() }), expg: () => ({ d: expData() }), holist: () => ({ d: hoListData() }), cashlist: () => ({ d: cashListData() }), gantt: () => ({ d: ganttData() }), finesheet: () => ({ d: fsData() }), drvside: (el) => ({ d: dhData(el.dataset.did) }), drvtiles: (el) => ({ d: dtData(el.dataset.did), id: el.dataset.did }), daylist: () => ({ d: dayListData() }), carlist: () => ({ d: carlistData() }), invest: () => ({ d: investData() }), audit: () => ({ d: auditData() }), ops: () => ({ d: opsData() }), aptlist: (el) => ({ d: aptData(el.dataset.k) }), zalog: () => ({ d: zalogData() }), debts: () => ({ d: debtsData() }), month: () => ({ d: monData() }), drvlist: () => ({ rows: drvRowsData(drvLF()) }), drvdue: () => ({ rows: drvDueData({ ...D.drivers[dsel], id: dsel }) }), rows: (el) => ({ rows: RSRC[el.dataset.src].data() }), permits: (el) => ({ rows: pmData(el.dataset.f, el.dataset.id) }), renthead: (el) => rhData(el.dataset.rid), cartop: () => {
+  const d = cvTopData(CVT.v, CVT.R, CVT.photos);
+  return cvCompactOn() ? { ...d, compact: true, moons: cvMoons(CVT.v), fineTypes: cvFineL(CVT.v.id).filter((f) => !f.paid).map((f) => cvFineKind(f)).filter(Boolean).slice(0, 3).join(" \xB7 ") } : d;
+}, cvacts: (el) => ({ ...cvActsData(...cvActsEl(el)), compact: cvCompactOn() }), oilbar: (el) => ({ d: oilBarData({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }) }), cvfines: (el) => {
+  const d = cvFinesData(el.dataset.vid);
+  if (cvCompactOn()) {
+    const F2 = cvFineL(el.dataset.vid).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    d.rows = d.rows.map((r, i) => ({ ...r, kind: cvFineKind(F2[i] || {}) }));
+  }
+  return d;
+}, files: (el) => ({ rows: filesData(el.dataset.link) }), gps: (el) => {
+  const v = gpsEl(el), d = gpsData(v, el.dataset.part), km = v.kmLog || {}, yk = km[calAdd(today, -1)], tk = km[today];
+  return cvCompactOn() ? { ...d, compact: true, today: tk != null ? num(Math.round(+tk)) : gTodayKm(v) != null ? num(Math.round(gTodayKm(v))) : "", yesterday: yk != null ? num(Math.round(+yk)) : "", loc: d.loc && v.gpsLon != null && String(v.gpsLon).trim() && Number.isFinite(+v.gpsLon) && Math.abs(+v.gpsLon) <= 180 && Number.isFinite(+v.gpsLat) && Math.abs(+v.gpsLat) <= 90 ? { ...d.loc, address: String(v.gpsAddress || v.gpsAddr || "") } : null } : d;
+}, hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), remlist: () => remBodyH(), rpdet: () => rpDetailH(), expg: () => expBodyH(), holist: () => hoListH(), cashlist: () => cashRowsH(), gantt: () => ganttRowsH(ganttG()), finesheet: () => fsH(), drvside: (el) => '<div class="dh-side" data-did="'.concat(esc(el.dataset.did), '">').concat(dhSideH(el.dataset.did), "</div>"), drvtiles: (el) => '<div class="k1wrap" data-did="'.concat(esc(el.dataset.did), '">').concat(dtH(el.dataset.did), "</div>"), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
+} }, RPRF = { hxbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, hxform: (el) => (CHN[el.dataset.k] || { h: "" }).h, formbox: (el) => (CHN[el.dataset.k] || { h: "" }).h, paychips: (el) => (CHN[el.dataset.k] || { h: "" }).h, homebtns: (el) => (CHN[el.dataset.k] || { h: "" }).h, homeocc: (el) => (CHN[el.dataset.k] || { h: "" }).h, homemoney: (el) => (CHN[el.dataset.k] || { h: "" }).h, hometiles: (el) => (CHN[el.dataset.k] || { h: "" }).h, homerow: (el) => (CHN[el.dataset.k] || { h: "" }).h, remind: () => remPage(), gaps: () => gapsPage(), ctlist: () => ctListH(), remlist: () => remBodyH(), rpdet: () => rpDetailH(), expg: () => expBodyH(), holist: () => hoListH(), cashlist: () => cashRowsH(), gantt: () => ganttRowsH(ganttG()), finesheet: () => fsH(), drvside: (el) => '<div class="dh-side" data-did="'.concat(esc(el.dataset.did), '">').concat(dhSideH(el.dataset.did), "</div>"), drvtiles: (el) => '<div class="k1wrap" data-did="'.concat(esc(el.dataset.did), '">').concat(dtH(el.dataset.did), "</div>"), daylist: () => dayRowsH(), carlist: () => carlistCard(), invest: () => investPage(), audit: () => auditPage(), ops: () => hsPage("ops"), aptlist: (el) => hsPage(el.dataset.k), zalog: () => zalogPage(), debts: () => debts(), month: () => monPage(), drvlist: () => drvRowsH(drvLF()), drvdue: () => drvDueH({ ...D.drivers[dsel], id: dsel }), rows: (el) => RSRC[el.dataset.src].html(), permits: (el) => pmRowsH(el.dataset.f, el.dataset.id), renthead: (el) => rhOld(el.dataset.rid), cartop: () => carTop(CVT.v, CVT.R, CVT.photos), cvacts: (el) => cvActs(...cvActsEl(el)), oilbar: (el) => oilBar({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid }), cvfines: (el) => cvFines(el.dataset.vid), files: (el) => filesH(el.dataset.link), gps: (el) => el.dataset.part === "sum" ? gpsSumH(gpsEl(el)) : gpsBodyH(gpsEl(el)), hist: (el) => histH(hist(el.dataset.vid)), paygen: (el) => (CHN[el.dataset.k] || { h: "" }).h, homelist: (el) => (CHN[el.dataset.k] || { h: "" }).h, homedrv: (el) => {
   const g = CHN[el.dataset.k];
   return g ? hmDrvH(g.h) : "";
 }, homesecs: (el) => (CHN[el.dataset.k] || { h: "" }).h, payrows: (el) => (CHN[el.dataset.k] || { h: "" }).h, dnrows: (el) => {
@@ -4637,6 +4664,144 @@ function remAll() {
 }
 const SECT_V = [["docs", "\u{1F4C1}", "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", "t-am"], ["ex", "\u{1F527}", "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440", "t-co"], ["buy", "\u{1F4B0}", "\u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448", "t-gr"], ["prof", "\u{1F4C8}", "\u0421\u043E\u0444 \u0444\u043E\u0439\u0434\u0430", "t-te"], ["gps", "\u{1F6F0}", "GPS", "t-bl"], ["rents", "\u{1F697}", "\u0418\u0436\u0430\u0440\u0430\u043B\u0430\u0440", "t-pi"], ["hist", "\u{1F4DC}", "\u0422\u0430\u0440\u0438\u0445", "t-pu"], ["set", "\u2699\uFE0F", "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", "t-gy"]];
 let SECT = { v: "", d: "" };
+let CVP = { id: "", key: "", back: [], y: 0 }, CVDAY = "";
+const cvCompactOn = () => !!(window.RPR && RPR.has("carpanel") && !/[?&]carcard=0\b/.test(location.search));
+const CVLABEL = { rent: "\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438", control: "\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u043D\u0430\u0437\u043E\u0440\u0430\u0442", docs: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", finance: "\u041C\u043E\u043B\u0438\u044F", buy: "\u0421\u043E\u0442\u0438\u0431 \u043E\u043B\u0438\u0448 \u0442\u0430\u0444\u0441\u0438\u043B\u043E\u0442\u043B\u0430\u0440\u0438", history: "\u0422\u0430\u0440\u0438\u0445 \u0432\u0430 \u0438\u0436\u0430\u0440\u0430\u043B\u0430\u0440", set: "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", ex: "\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0441\u0435\u0440\u0432\u0438\u0441", gps: "GPS \u0432\u0430 \u043F\u0440\u043E\u0431\u0435\u0433", fines: "\u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440" };
+function cvPanelEl(key = CVP.key) {
+  return [...document.querySelectorAll("#app>.rp-cv-group")].find((x) => x.dataset.cvGroup === key);
+}
+function cvPre() {
+  var _a2;
+  if (CVDAY && !CVDAY.startsWith(String(vsel) + "|")) CVDAY = "";
+  if (CVP.id !== vsel || !cvCompactOn() || doc) {
+    CVP = { id: "", key: "", back: [], y: 0 };
+    return;
+  }
+  const b = (_a2 = cvPanelEl()) == null ? void 0 : _a2.querySelector(".cxs-b");
+  if (b && !cvPanelEl().hidden) CVP.y = b.scrollTop;
+}
+function cvPanelDraw(anim = false) {
+  if (!CVP.key || CVP.id !== vsel) return;
+  const active2 = cvPanelEl();
+  if (!active2) {
+    CVP = { id: "", key: "", back: [], y: 0 };
+    return;
+  }
+  document.querySelectorAll("#app>.rp-cv-group").forEach((x) => {
+    x.hidden = x !== active2;
+    x.classList.remove("in", "out");
+  });
+  const main = { rent: "#cvrent", ex: "#exdet", gps: "#cvgps", finance: '[data-keep="cost"]', buy: '[data-keep="buy"]', history: '[data-keep="hist"]', set: '[data-keep="set"]' }[CVP.key];
+  const dt = main && active2.querySelector(main);
+  if (dt && dt.tagName === "DETAILS") dt.open = true;
+  document.documentElement.classList.add("cs-on");
+  const b = active2.querySelector(".cxs-b");
+  if (b) b.scrollTop = CVP.y || 0;
+  if (anim && !rpReduce()) {
+    active2.classList.add("in");
+    setTimeout(() => active2.classList.remove("in"), 300);
+  }
+}
+function cvPanelOpen(key, to = "", push = true) {
+  var _a2, _b, _c;
+  if (!cvCompactOn() || !vsel || !cvPanelEl(key)) return false;
+  if (CVP.id !== vsel) CVP = { id: vsel, key: "", back: [], y: 0 };
+  if (CVP.key !== key) {
+    if (push && CVP.key) CVP.back.push({ key: CVP.key, y: ((_b = (_a2 = cvPanelEl()) == null ? void 0 : _a2.querySelector(".cxs-b")) == null ? void 0 : _b.scrollTop) || 0 });
+    CVP.key = key;
+    CVP.y = 0;
+  }
+  cvPanelDraw(true);
+  if (to) {
+    const e = document.getElementById(to);
+    if (e && ((_c = cvPanelEl()) == null ? void 0 : _c.contains(e))) {
+      const dt = e.closest("details");
+      if (dt) dt.open = true;
+      e.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+  }
+  return true;
+}
+function cvPanelClose(all = false) {
+  const active2 = cvPanelEl();
+  if (!active2) return false;
+  if (!all && CVP.back.length) {
+    const b = CVP.back.pop();
+    CVP.key = b.key;
+    CVP.y = b.y;
+    cvPanelDraw();
+    return true;
+  }
+  CVP = { id: "", key: "", back: [], y: 0 };
+  active2.hidden = true;
+  if (!calS && !FSH) document.documentElement.classList.remove("cs-on");
+  return true;
+}
+function cvPanels(cv) {
+  var _a2, _b;
+  const app = $("#app"), v = { ...D.vehicles[vsel], id: vsel }, I = secInfo("v"), c = list("rentals").find((r) => r.vehicle === vsel && assignedNow(r)), n = fileList("v:" + vsel).length;
+  const groups = {};
+  for (const key of Object.keys(CVLABEL)) {
+    const g = document.createElement("div");
+    g.className = "cxs rp-cv-group";
+    g.dataset.cvGroup = key;
+    g.hidden = true;
+    g.innerHTML = '<button type="button" class="cxs-bg" data-cv-close="1" aria-label="\u0401\u043F\u0438\u0448"></button><div class="cxs-p" role="dialog" aria-modal="true" aria-label="' + esc(CVLABEL[key]) + '"><div class="cxs-t"><b>' + esc(CVLABEL[key]) + "<small>" + esc(v.name || vname(vsel)) + '</small></b><button type="button" data-cv-close="1" aria-label="\u041E\u0439\u043D\u0430\u043D\u0438 \u0451\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b"></div></div>';
+    groups[key] = g;
+    app.append(g);
+  }
+  const add = (key, node) => {
+    if (node) groups[key].querySelector(".cxs-b").append(node);
+  };
+  const main = [...cv.children], inner = cv.querySelector(":scope>.two");
+  const section = (node) => node.dataset.rpr && node.firstElementChild ? node.firstElementChild : node;
+  for (const node of main) {
+    if (node === inner) continue;
+    const e = section(node), k = secOf(e, "v");
+    if (e.classList.contains("rp-quick") || e.id === "cvrent" || e.id === "cvdep" || e.classList.contains("cv-h")) add("rent", node);
+    else if (e.classList.contains("k1wrap") || e.id === "cvdocs") add("control", node);
+    else if (e.id === "cvfines") add("fines", node);
+    else if (k === "ex") add("ex", node);
+    else if (k === "buy" || k === "prof" || e.querySelector(':scope>[data-p="investors"]')) add("finance", node);
+    else if (k === "docs") add("docs", node);
+  }
+  if (inner) {
+    for (const node of [...inner.children]) {
+      const e = section(node), k = secOf(e, "v");
+      if (e.id === "cvcal") cv.append(node);
+      else if (k === "gps") add("gps", node);
+      else if (k === "buy") add("buy", node);
+      else if (k === "hist" || k === "rents") add("history", node);
+      else if (k === "set") add("set", node);
+      else if (k === "docs" || e.querySelector(".carimg")) add("docs", node);
+      else add("history", node);
+    }
+    inner.remove();
+  }
+  const extra = (key, html) => groups[key].querySelector(".cxs-b").insertAdjacentHTML("afterbegin", html);
+  extra("ex", '<button type="button" class="p rp-cv-wide" data-openf="carex">\uFF0B \u0425\u0430\u0440\u0430\u0436\u0430\u0442 \u049B\u045E\u0448\u0438\u0448</button>');
+  extra("control", '<button type="button" class="p rp-cv-wide" data-cv-open="fines">\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430\u043B\u0430\u0440</button>');
+  const tiles = [{ key: "rent", label: "\u0416\u043E\u0440\u0438\u0439 \u0438\u0436\u0430\u0440\u0430", sub: c ? c.tenant || "" : "\u0411\u045E\u0448 \u043C\u0430\u0448\u0438\u043D\u0430", icon: "rent", tone: "green" }, { key: "control", label: "\u041C\u0443\u0434\u0434\u0430\u0442\u043B\u0430\u0440", sub: "\u0422\u0435\u0445\u043A\u045E\u0440\u0438\u043A \xB7 \u0436\u0430\u0432\u043E\u0431\u0433\u0430\u0440\u043B\u0438\u043A", icon: "shield", tone: "teal", count: ((_a2 = I.docs) == null ? void 0 : _a2[1]) || 0 }, { key: "docs", label: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043B\u0430\u0440", sub: n + " \u0442\u0430 \u0444\u0430\u0439\u043B", icon: "doc", tone: "purple" }, { key: "finance", label: "\u041C\u043E\u043B\u0438\u044F", sub: "\u041D\u0430\u0440\u0445 \xB7 \u0444\u043E\u0439\u0434\u0430 \xB7 \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440", icon: "finance", tone: "gold" }, { key: "history", label: "\u0422\u0430\u0440\u0438\u0445", sub: (((_b = I.hist) == null ? void 0 : _b[0]) || "") + " \xB7 \u0438\u0436\u0430\u0440\u0430", icon: "history", tone: "navy" }, { key: "set", label: "\u0421\u043E\u0437\u043B\u0430\u043C\u0430\u043B\u0430\u0440", sub: "\u0422\u0430\u04B3\u0440\u0438\u0440 \xB7 \u04B3\u043E\u043B\u0430\u0442", icon: "settings", tone: "blue" }];
+  const ph = document.createElement("div");
+  ph.dataset.rpr = "carpanel";
+  ph.style.display = "contents";
+  const cal = cv.querySelector("#cvcal");
+  if (cal) cv.insertBefore(ph, cal);
+  else cv.append(ph);
+  try {
+    if (!RPR.mount("carpanel", ph, { tiles })) throw Error("carpanel mount");
+  } catch (e) {
+    console.error(e);
+    try {
+      RPR.unmount(ph);
+    } catch (e2) {
+    }
+    delete ph.dataset.rpr;
+    ph.innerHTML = '<div class="rp-cv-grid">' + tiles.map((t) => '<button type="button" class="rp-cv-tile" data-cv-open="' + esc(t.key) + '"><span><b>' + esc(t.label) + "</b><small>" + esc(t.sub) + "</small></span></button>").join("") + "</div>";
+  }
+  if (fix && !CVP.key) cvPanelOpen("ex", "exdet", false);
+  else cvPanelDraw();
+}
 const remSoon = (a) => a.filter((x) => x.n <= 7);
 const remSub = (a) => {
   const x = a.slice().sort((p, q2) => p.n - q2.n)[0];
@@ -4702,6 +4867,11 @@ function secApply(kind, key) {
   }
 }
 function secReveal(el) {
+  const cv = el && el.closest && el.closest(".rp-cv-group");
+  if (cv && cv.hidden) {
+    cvPanelOpen(cv.dataset.cvGroup, "", false);
+    return;
+  }
   const g = el && el.closest && el.closest(".drv-bag:not(.all)");
   if (g && dsel) {
     FSH = g.dataset.bag + "|" + dsel;
@@ -4718,6 +4888,10 @@ function secTabs() {
   if (!app || doc) return;
   const cv = app.querySelector(".cv");
   if (!cv) return;
+  if (cvCompactOn() && vsel) {
+    cvPanels(cv);
+    return;
+  }
   const kind = "v", root = cv, els = [...root.children].flatMap((e) => e.dataset && e.dataset.rpr ? [...e.children] : [e]);
   for (const w of root.querySelectorAll(":scope>.two")) for (const c of w.children) els.push(...c.dataset && c.dataset.rpr ? c.children : [c]);
   const used = /* @__PURE__ */ new Set();
@@ -4984,7 +5158,7 @@ async function purchasePanel() {
   var _a2;
   const f = document.querySelector('#app form[data-k="vehicles"]');
   if (f && ((_a2 = f.elements.buyUsd) == null ? void 0 : _a2.value)) purchaseInput(f, !edit);
-  const v = vsel && D.vehicles[vsel], el = document.querySelector('#app [data-keep="cost"] .cv-cost-b .row > div:last-child');
+  const v = vsel && D.vehicles[vsel], el = document.querySelector("#app [data-cv-purchase-amount]") || document.querySelector('#app [data-keep="cost"] .cv-cost-b .row > div:last-child');
   if (!v || !el || !(+v.buyUsd > 0 || +v.buyPrice > 0)) return;
   const dollars = +v.buyUsd > 0 ? "$ " + purchaseFmt(+v.buyUsd) : "", saved = +v.buyPrice > 0 ? num(+v.buyPrice) + " \u0441\u045E\u043C" : "";
   const show = (msg2) => purchaseShow(el, dollars || saved, [dollars ? saved : "", msg2].filter(Boolean).join(" \xB7 "));
@@ -5377,7 +5551,7 @@ document.addEventListener("scroll", (e) => {
   if ((_a2 = e.target.classList) == null ? void 0 : _a2.contains("gx-wrap")) bnPlace();
 }, true);
 let calS = "", calSY = 0;
-const csEl = () => document.querySelector("#app .cxs:not([hidden])");
+const csEl = () => document.querySelector("#app .cxs[data-cs]:not([hidden])");
 function csOpen(k) {
   const c = [...document.querySelectorAll("#app .cxs")].find((e) => e.dataset.cs === k);
   if (!c) return;
@@ -5391,8 +5565,10 @@ function csOpen(k) {
 }
 function csClose() {
   if (FSH) return fsClose();
+  if (!calS && CVP.key) return cvPanelClose();
   const c = csEl();
   calS = "";
+  CVDAY = "";
   document.documentElement.classList.remove("cs-on");
   if (!c) return;
   if (rpReduce()) {
@@ -5405,7 +5581,7 @@ function csClose() {
     c.classList.remove("out");
   }, 200);
 }
-window.csOpened = () => !!calS || !!FSH;
+window.csOpened = () => !!calS || !!FSH || !!CVP.key;
 window.csClose = csClose;
 document.addEventListener("touchstart", (e) => {
   var _a2, _b;
@@ -5430,7 +5606,7 @@ function calPre() {
 function calPost() {
   const c = csEl();
   if (!c) calS = "";
-  document.documentElement.classList.toggle("cs-on", !!c);
+  document.documentElement.classList.toggle("cs-on", !!c || !!CVP.key);
   if (c && calSY) c.querySelector(".cxs-b").scrollTop = calSY;
   const g = document.querySelector("#app .gx-wrap");
   if (g && GXL >= 0) g.scrollLeft = GXL;
@@ -5457,7 +5633,7 @@ function dayPanel(key, R, d, c, x, z = { al: [], dl: 0, pd: {} }) {
   const sel2 = HT.map((t) => "<option ".concat(t === "\u0414\u0422\u041F" ? "selected" : "", ">").concat(t, "</option>")).join("");
   const add = vid && D.vehicles[vid] ? '<details class="add dayadd"><summary>\u0412\u043E\u049B\u0435\u0430 \u0451\u0437\u0438\u0448</summary>'.concat(formH("history", '<input type="hidden" name="vehicle" value="'.concat(esc(vid), '"><input type="hidden" name="date" value="').concat(esc(d), '"><label>\u041D\u0438\u043C\u0430 \u0431\u045E\u043B\u0434\u0438<select name="type">').concat(sel2, "</select></label>").concat(F("\u0422\u0430\u0432\u0441\u0438\u0444 (\u043D\u0438\u043C\u0430 \u0431\u045E\u043B\u0434\u0438, \u049B\u0430\u0435\u0440\u0434\u0430)", "note", "text", "required")).concat(F("\u0421\u0430\u0440\u0444\u043B\u0430\u043D\u0433\u0430\u043D \u043F\u0443\u043B (\u0441\u045E\u043C)", "cost", "number", 'min="0"'), '<input type="hidden" name="mileage" value="0"><input type="hidden" name="driver" value="').concat(esc(dr || ""), '"><div class="carbtn"><label class="up sm">\u{1F5BC} \u0420\u0430\u0441\u043C \u044E\u043A\u043B\u0430\u0448<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-hpick hidden></label><label class="up sm">\u{1F4F7} \u041A\u0430\u043C\u0435\u0440\u0430<input type="file" accept="image/*" capture="environment" data-hpick hidden></label></div><small class="hpl">\u0420\u0430\u0441\u043C \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D</small><button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button>')), "</details>") : "";
   const pf = cv && cv.daily && cv.id && D.rentals[cv.id] && d <= today ? '<details class="add dayadd daypay"><summary>\u041F\u0443\u043B \u0451\u0437\u0438\u0448</summary>'.concat(formH("carpay", '<input type="hidden" name="rental" value="'.concat(esc(cv.id), '"><input type="hidden" name="date" value="').concat(esc(d), '"><label>\u0421\u0443\u043C\u043C\u0430 (\u0441\u045E\u043C)<input type="number" name="amount" min="1" required value="').concat(esc(String(rdaily(cv, d) || "")), '"></label><label>\u0423\u0441\u0443\u043B\u0438<select name="method"><option>\u041D\u0430\u049B\u0434</option><option>\u0411\u0430\u043D\u043A \u043A\u0430\u0440\u0442\u0430\u0441\u0438</option></select></label><label>\u0418\u0437\u043E\u04B3<input type="text" name="note" value=""></label><button class="p">\u0421\u0430\u049B\u043B\u0430\u0448</button>')), "</details>") : "";
-  return '<div class="dayp" id="dayp"><h3>'.concat(esc(dLong(d))).concat(cv ? " \xB7 " + esc(key.startsWith("d:") ? vname(cv.vehicle) : cv.tenant || "") : "", "</h3><p>").concat(stT(c) || "\u0411\u0443 \u043A\u0443\u043D\u0434\u0430 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B").concat(x.dtp ? ' \xB7 <b class="dtpt">\u26A0\uFE0F \u0414\u0422\u041F \u0431\u045E\u043B\u0433\u0430\u043D</b>' : "", "</p>").concat(/\bbon\b/.test(c) ? '<div class="bon-card"><b>\u{1F381} \u0411\u043E\u043D\u0443\u0441\u043B\u0438 \u043A\u0443\u043D</b><small>'.concat(esc((cv == null ? void 0 : cv.tenant) || "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438"), " \u0443\u0447\u0443\u043D \u0441\u043E\u0432\u0493\u0430 \u043A\u0443\u043D: \u0438\u0436\u0430\u0440\u0430 \u043F\u0443\u043B\u0438 \u043E\u043B\u0438\u043D\u043C\u0430\u0439\u0434\u0438, \u043E\u0439\u043B\u0438\u043A \u0434\u0430\u043C \u043E\u043B\u0438\u0448 \u043A\u0443\u043D\u043B\u0430\u0440\u0438\u0433\u0430 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0439\u0434\u0438.</small></div>") : "", '<div class="day-acts">').concat(pf).concat(cv && cv.daily && cv.id && D.rentals[cv.id] ? "".concat(/\bbon\b/.test(c) ? '<button type="button" data-bontog="'.concat(esc(cv.id), "|").concat(esc(d), '">\u0418\u0448 \u043A\u0443\u043D\u0438\u0433\u0430 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0448</button>') : '<button type="button" data-offtog="'.concat(esc(cv.id), "|").concat(esc(d), '">').concat(c.startsWith("off") ? "\u0418\u0448 \u043A\u0443\u043D\u0438\u0433\u0430 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0448" : "\u0414\u0430\u043C \u043A\u0443\u043D\u0438 \u049B\u0438\u043B\u0438\u0448", '</button><button type="button" data-bontog="').concat(esc(cv.id), "|").concat(esc(d), '">\u0411\u043E\u043D\u0443\u0441 \u043A\u0443\u043D \u049B\u0438\u043B\u0438\u0448</button>')).concat(pauseDayBtn(cv, d, c)) : "").concat(add, "</div>").concat(cv ? '<p class="day-paid">'.concat(x.pay.length ? "\u{1F4B5} \u0428\u0443 \u043A\u0443\u043D\u0438 \u0442\u045E\u043B\u0430\u0434\u0438: <b>" + num(sum(x.pay)) + " \u0441\u045E\u043C</b>" : "\u{1F4B5} \u0411\u0443 \u043A\u0443\u043D\u0438 \u043F\u0443\u043B \u0442\u0443\u0448\u043C\u0430\u0433\u0430\u043D", "</p>") : "").concat(payWhy(d, c, z)).concat(z.fe ? '<div class="fn-day"><h3>\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438</h3>'.concat(fineDayT(z.fe), "<small>\u0418\u0436\u0430\u0440\u0430 \u043A\u0443\u043D\u0438\u043D\u0438 \u0451\u043F\u043C\u0430\u0439\u0434\u0438.</small></div>") : "").concat(dayRowsBox(x, () => (pays ? "<h3>\u{1F4B5} \u0411\u0435\u0440\u0433\u0430\u043D \u043F\u0443\u043B\u0438</h3>" + pays : "<p><small>\u{1F4B5} \u0411\u0443 \u043A\u0443\u043D\u0438 \u043F\u0443\u043B \u0442\u0443\u0448\u043C\u0430\u0433\u0430\u043D</small></p>") + (exs ? "<h3>\u{1F9FE} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440</h3>" + exs : "") + (fis ? "<h3>\u{1F693} \u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440</h3>" + fis : ""))).concat(x.H.length ? "<h3>\u{1F4DC} \u0412\u043E\u049B\u0435\u0430\u043B\u0430\u0440</h3>" + x.H.map(histRow).join("") : "", "</div>");
+  return '<div class="dayp" id="dayp"><h3>'.concat(esc(dLong(d))).concat(cv ? " \xB7 " + esc(key.startsWith("d:") ? vname(cv.vehicle) : cv.tenant || "") : "", "</h3><p>").concat(stT(c) || "\u0411\u0443 \u043A\u0443\u043D\u0434\u0430 \u0438\u0436\u0430\u0440\u0430 \u0439\u045E\u049B").concat(x.dtp ? ' \xB7 <b class="dtpt">\u26A0\uFE0F \u0414\u0422\u041F \u0431\u045E\u043B\u0433\u0430\u043D</b>' : "", "</p>").concat(/\bbon\b/.test(c) ? '<div class="bon-card"><b>\u{1F381} \u0411\u043E\u043D\u0443\u0441\u043B\u0438 \u043A\u0443\u043D</b><small>'.concat(esc((cv == null ? void 0 : cv.tenant) || "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438"), " \u0443\u0447\u0443\u043D \u0441\u043E\u0432\u0493\u0430 \u043A\u0443\u043D: \u0438\u0436\u0430\u0440\u0430 \u043F\u0443\u043B\u0438 \u043E\u043B\u0438\u043D\u043C\u0430\u0439\u0434\u0438, \u043E\u0439\u043B\u0438\u043A \u0434\u0430\u043C \u043E\u043B\u0438\u0448 \u043A\u0443\u043D\u043B\u0430\u0440\u0438\u0433\u0430 \u049B\u045E\u0448\u0438\u043B\u043C\u0430\u0439\u0434\u0438.</small></div>") : "").concat(cvCompactOn() && vsel === key ? '<div class="rp-cv-day-totals"><div><small>\u0418\u0436\u0430\u0440\u0430 \u043A\u0438\u0440\u0438\u043C\u0438</small><b class="g">+'.concat(num(sum(x.pay)), ' \u0441\u045E\u043C</b></div><div><small>\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440</small><b class="r">\u2212').concat(num(sum(x.ex)), " \u0441\u045E\u043C</b></div></div><small>\u0416\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438 \u049B\u0443\u0439\u0438\u0434\u0430 \u0430\u043B\u043E\u04B3\u0438\u0434\u0430.</small>") : "", '<div class="day-acts">').concat(pf).concat(cv && cv.daily && cv.id && D.rentals[cv.id] ? "".concat(/\bbon\b/.test(c) ? '<button type="button" data-bontog="'.concat(esc(cv.id), "|").concat(esc(d), '">\u0418\u0448 \u043A\u0443\u043D\u0438\u0433\u0430 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0448</button>') : '<button type="button" data-offtog="'.concat(esc(cv.id), "|").concat(esc(d), '">').concat(c.startsWith("off") ? "\u0418\u0448 \u043A\u0443\u043D\u0438\u0433\u0430 \u049B\u0430\u0439\u0442\u0430\u0440\u0438\u0448" : "\u0414\u0430\u043C \u043A\u0443\u043D\u0438 \u049B\u0438\u043B\u0438\u0448", '</button><button type="button" data-bontog="').concat(esc(cv.id), "|").concat(esc(d), '">\u0411\u043E\u043D\u0443\u0441 \u043A\u0443\u043D \u049B\u0438\u043B\u0438\u0448</button>')).concat(pauseDayBtn(cv, d, c)) : "").concat(add, "</div>").concat(cv ? '<p class="day-paid">'.concat(x.pay.length ? "\u{1F4B5} \u0428\u0443 \u043A\u0443\u043D\u0438 \u0442\u045E\u043B\u0430\u0434\u0438: <b>" + num(sum(x.pay)) + " \u0441\u045E\u043C</b>" : "\u{1F4B5} \u0411\u0443 \u043A\u0443\u043D\u0438 \u043F\u0443\u043B \u0442\u0443\u0448\u043C\u0430\u0433\u0430\u043D", "</p>") : "").concat(payWhy(d, c, z)).concat(z.fe ? '<div class="fn-day"><h3>\u{1F693} \u0416\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438</h3>'.concat(fineDayT(z.fe), "<small>\u0418\u0436\u0430\u0440\u0430 \u043A\u0443\u043D\u0438\u043D\u0438 \u0451\u043F\u043C\u0430\u0439\u0434\u0438.</small></div>") : "").concat(dayRowsBox(x, () => (pays ? "<h3>\u{1F4B5} \u0411\u0435\u0440\u0433\u0430\u043D \u043F\u0443\u043B\u0438</h3>" + pays : "<p><small>\u{1F4B5} \u0411\u0443 \u043A\u0443\u043D\u0438 \u043F\u0443\u043B \u0442\u0443\u0448\u043C\u0430\u0433\u0430\u043D</small></p>") + (exs ? "<h3>\u{1F9FE} \u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440</h3>" + exs : "") + (fis ? "<h3>\u{1F693} \u0428\u0442\u0440\u0430\u0444\u043B\u0430\u0440</h3>" + fis : ""))).concat(x.H.length ? "<h3>\u{1F4DC} \u0412\u043E\u049B\u0435\u0430\u043B\u0430\u0440</h3>" + x.H.map(histRow).join("") : "", "</div>");
 }
 const calGridBox = (w0, cells, h) => {
   if (!(window.RPR && RPR.has("calgrid"))) return h;
@@ -5521,17 +5697,48 @@ function calView(key, title) {
     cells.push(cell);
     if (c && (d <= today || AL[d]) || P[d] || FE[d]) notes.push(dayRow(d, c, AL[d] || [], DL[d] || 0, P[d] || 0, OUT[d] || [], FE[d]));
     h += '<button type="button" class="'.concat(cls, '" data-calday="').concat(esc(key), "|").concat(d, '" title="').concat(esc(fdt(d) + (t ? ": " + t : "")), '">').concat(k).concat(x.dtp ? "<small>\u26A0\uFE0F \u0414\u0422\u041F</small>" : c.startsWith("pause") ? "<small>" + (/\brep\b/.test(c) ? "\u{1F527}" : "\u23F8") + "</small>" : c === "paid" ? "<small>\u2713</small>" : c === "due" ? "<small>\u2717</small>" : c === "part" ? "<small>\xBD</small>" : /\bbon\b/.test(c) ? "<small>\u{1F381}</small>" : c.startsWith("off") ? "<small>\u0434\u0430\u043C</small>" : "<small>&nbsp;</small>").concat(P[d] ? '<span class="cash amt">' + kfmt(P[d]) + "</span>" : "").concat(cell.nt ? '<span class="cnt">' + cell.nt + "</span>" : "").concat(x.ex.length ? '<span class="exm">\u{1F9FE}</span>' : "").concat(cell.fn ? '<span class="exm">\u{1F693}</span>' : "", "</button>");
-    if (sd === d) bn = dayBn({ d, c, al: AL[d], dl: DL[d] || x.act[0] && rdaily(x.act[0], d) || 0, sm: P[d] || 0, out: OUT[d], fe: FE[d], ex: sum(x.ex), dtp: x.dtp, rent: !!x.act.length, who: key.startsWith("d:") ? "" : (_b = x.act[0]) == null ? void 0 : _b.tenant, x: 'data-calday="'.concat(esc(key), "|").concat(d, '"') });
+    if (sd === d && !(cvCompactOn() && vsel === key)) bn = dayBn({ d, c, al: AL[d], dl: DL[d] || x.act[0] && rdaily(x.act[0], d) || 0, sm: P[d] || 0, out: OUT[d], fe: FE[d], ex: sum(x.ex), dtp: x.dtp, rent: !!x.act.length, who: key.startsWith("d:") ? "" : (_b = x.act[0]) == null ? void 0 : _b.tenant, x: 'data-calday="'.concat(esc(key), "|").concat(d, '"') });
     if (pd0 === d) panel = dayPanel(key, R, d, c, x, { al: AL[d] || [], dl: DL[d] || 0, pd: PD, sm: P[d] || 0, out: OUT[d] || [], fe: FE[d] });
   }
   notes.reverse();
   const tl = (k, n2, t) => '<div class="'.concat(k, '"><b>').concat(n2, "</b><small>").concat(t, "</small></div>");
-  const more = '<div class="cxs" data-cs="'.concat(esc(key), '" ').concat(calS === key ? "" : "hidden", '><button type="button" class="cxs-bg" data-csx="1" tabindex="-1" aria-hidden="true"></button><div class="cxs-p" role="dialog" aria-modal="true" aria-label="\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440, \u0431\u0430\u0442\u0430\u0444\u0441\u0438\u043B"><div class="cxs-t"><b>').concat(MN[mo - 1], ', \u0431\u0430\u0442\u0430\u0444\u0441\u0438\u043B</b><button type="button" data-csx="1" aria-label="\u041E\u0439\u043D\u0430\u043D\u0438 \u0451\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b"><div class="cxs-k">').concat(tl("paid", cP, "\u0442\u045E\u043B\u0438\u049B")).concat(tl("part", cR, "\u049B\u0438\u0441\u043C\u0430\u043D")).concat(tl("due", cD, "\u0431\u0435\u0440\u043C\u0430\u0434\u0438")).concat(tl("off", cO, "\u0434\u0430\u043C")).concat(cB ? tl("bon", cB, "\u0431\u043E\u043D\u0443\u0441") : "").concat(cZ ? tl("non", cZ, "\u0442\u045E\u0445\u0442\u0430\u0433\u0430\u043D") : "").concat(cT ? tl("dtp", cT, "\u0414\u0422\u041F") : "", "</div>").concat(cD ? '<p class="r"><b>\u0411\u0443 \u043E\u0439\u0434\u0430 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D: '.concat(cD, " \u043A\u0443\u043D \u2248 ").concat(num(unpaidTotal), " \u0441\u045E\u043C</b></p>") : "").concat(panel).concat(notes.length ? '<div class="cal-nt"><h3>\u041A\u0443\u043D\u043B\u0430\u0440</h3><small>\u04B2\u0430\u0440 \u043A\u0443\u043D \u04B3\u0430\u049B\u0438 \u049B\u0430\u0439\u0441\u0438 \u043F\u0443\u043B\u0434\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D\u0438. \u041F\u0443\u043B \u0430\u0432\u0432\u0430\u043B \u044D\u043D\u0433 \u044D\u0441\u043A\u0438 \u049B\u0430\u0440\u0437\u0433\u0430 \u043A\u0435\u0442\u0430\u0434\u0438.</small><ul>'.concat(notes.join(""), "</ul></div>") : "", '<h3>\u0411\u0435\u043B\u0433\u0438\u043B\u0430\u0440</h3><div class="calleg"><span style="--c:#15803D">\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D</span><span style="--c:#dc2626">\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D</span><span style="--c:#f97316">\u049B\u0438\u0441\u043C\u0430\u043D</span><span style="--c:#2563eb">\u0434\u0430\u043C</span><span style="--c:#9333ea">\u{1F381} \u0431\u043E\u043D\u0443\u0441</span><span style="--c:#64748b">\u{1F527} \u0442\u0430\u044A\u043C\u0438\u0440 / \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D</span><span style="--c:#facc15">\u0414\u0422\u041F</span><span>\u043A\u0443\u043D\u0434\u0430\u0433\u0438 \u0441\u0443\u043C\u043C\u0430: \u0448\u0443 \u043A\u0443\u043D\u0438 \u0442\u0443\u0448\u0433\u0430\u043D \u043F\u0443\u043B \xB7 \u{1F9FE} \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \xB7 \u{1F693} \u0436\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438</span><span><b>\u0430\u0432\u0430\u043D\u0441</b>: \u043E\u043B\u0434\u0438\u043D \u0431\u0435\u0440\u0433\u0430\u043D \u043F\u0443\u043B\u0438\u0434\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D</span><span><b>\u043A\u0435\u0439\u0438\u043D</b>: \u043A\u0435\u0439\u0438\u043D \u0431\u0435\u0440\u0433\u0430\u043D \u043F\u0443\u043B\u0438\u0434\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D</span></div></div></div></div>');
+  const only = !!(cvCompactOn() && vsel === key && sd && CVDAY === key + "|" + sd);
+  const more = '<div class="cxs" data-cs="'.concat(esc(key), '" ').concat(calS === key ? "" : "hidden", '><button type="button" class="cxs-bg" data-csx="1" tabindex="-1" aria-hidden="true"></button><div class="cxs-p" role="dialog" aria-modal="true" aria-label="\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440, \u0431\u0430\u0442\u0430\u0444\u0441\u0438\u043B"><div class="cxs-t"><b>').concat(only ? esc(fdt(sd)) : MN[mo - 1] + ", \u0431\u0430\u0442\u0430\u0444\u0441\u0438\u043B", '</b><button type="button" data-csx="1" aria-label="\u041E\u0439\u043D\u0430\u043D\u0438 \u0451\u043F\u0438\u0448">\u2715</button></div><div class="cxs-b">').concat(only ? panel : '<div class="cxs-k">'.concat(tl("paid", cP, "\u0442\u045E\u043B\u0438\u049B")).concat(tl("part", cR, "\u049B\u0438\u0441\u043C\u0430\u043D")).concat(tl("due", cD, "\u0431\u0435\u0440\u043C\u0430\u0434\u0438")).concat(tl("off", cO, "\u0434\u0430\u043C")).concat(cB ? tl("bon", cB, "\u0431\u043E\u043D\u0443\u0441") : "").concat(cZ ? tl("non", cZ, "\u0442\u045E\u0445\u0442\u0430\u0433\u0430\u043D") : "").concat(cT ? tl("dtp", cT, "\u0414\u0422\u041F") : "", "</div>").concat(cD ? '<p class="r"><b>\u0411\u0443 \u043E\u0439\u0434\u0430 \u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D: '.concat(cD, " \u043A\u0443\u043D \u2248 ").concat(num(unpaidTotal), " \u0441\u045E\u043C</b></p>") : "").concat(panel).concat(notes.length ? '<div class="cal-nt"><h3>\u041A\u0443\u043D\u043B\u0430\u0440</h3><small>\u04B2\u0430\u0440 \u043A\u0443\u043D \u04B3\u0430\u049B\u0438 \u049B\u0430\u0439\u0441\u0438 \u043F\u0443\u043B\u0434\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D\u0438. \u041F\u0443\u043B \u0430\u0432\u0432\u0430\u043B \u044D\u043D\u0433 \u044D\u0441\u043A\u0438 \u049B\u0430\u0440\u0437\u0433\u0430 \u043A\u0435\u0442\u0430\u0434\u0438.</small><ul>'.concat(notes.join(""), "</ul></div>") : "", '<h3>\u0411\u0435\u043B\u0433\u0438\u043B\u0430\u0440</h3><div class="calleg"><span style="--c:#15803D">\u0442\u045E\u043B\u0430\u043D\u0433\u0430\u043D</span><span style="--c:#dc2626">\u0442\u045E\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D</span><span style="--c:#f97316">\u049B\u0438\u0441\u043C\u0430\u043D</span><span style="--c:#2563eb">\u0434\u0430\u043C</span><span style="--c:#9333ea">\u{1F381} \u0431\u043E\u043D\u0443\u0441</span><span style="--c:#64748b">\u{1F527} \u0442\u0430\u044A\u043C\u0438\u0440 / \u0442\u045E\u0445\u0442\u0430\u0442\u0438\u043B\u0433\u0430\u043D</span><span style="--c:#facc15">\u0414\u0422\u041F</span><span>\u043A\u0443\u043D\u0434\u0430\u0433\u0438 \u0441\u0443\u043C\u043C\u0430: \u0448\u0443 \u043A\u0443\u043D\u0438 \u0442\u0443\u0448\u0433\u0430\u043D \u043F\u0443\u043B \xB7 \u{1F9FE} \u0445\u0430\u0440\u0430\u0436\u0430\u0442 \xB7 \u{1F693} \u0436\u0430\u0440\u0438\u043C\u0430 \u043F\u0443\u043B\u0438</span><span><b>\u0430\u0432\u0430\u043D\u0441</b>: \u043E\u043B\u0434\u0438\u043D \u0431\u0435\u0440\u0433\u0430\u043D \u043F\u0443\u043B\u0438\u0434\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D</span><span><b>\u043A\u0435\u0439\u0438\u043D</b>: \u043A\u0435\u0439\u0438\u043D \u0431\u0435\u0440\u0433\u0430\u043D \u043F\u0443\u043B\u0438\u0434\u0430\u043D \u0451\u043F\u0438\u043B\u0433\u0430\u043D</span></div>'), "</div></div></div>");
   return '<section class="c kc"'.concat(key.startsWith("d:") ? ' id="dcal"' : "", "><h2>").concat(title || "\u0422\u045E\u043B\u043E\u0432 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0438", '</h2><div class="calnav"><button type="button" data-calm="').concat(esc(key), ":").concat(prev, '" aria-label="\u041E\u043B\u0434\u0438\u043D\u0433\u0438 \u043E\u0439">\u2039</button><b>').concat(MN[mo - 1], " ").concat(y, '</b><button type="button" data-calm="').concat(esc(key), ":").concat(next, '" aria-label="\u041A\u0435\u0439\u0438\u043D\u0433\u0438 \u043E\u0439">\u203A</button></div><div class="bn-box"><div class="cal">').concat(calGridBox(w0, cells, h), "</div>").concat(bn, '</div><button type="button" class="p kc-b" data-csopen="').concat(esc(key), '">\u0411\u0430\u0442\u0430\u0444\u0441\u0438\u043B</button>').concat(more, "</section>");
 }
 function payCal(vid) {
   return calView(vid);
 }
+let CVSW = null, CVSKIP = 0;
+document.addEventListener("pointerdown", (e) => {
+  if (!cvCompactOn() || !vsel || !e.isPrimary || e.button !== 0) return;
+  const g = e.target.closest("#cvcal .cal");
+  if (g) {
+    CVSKIP = 0;
+    CVSW = { id: e.pointerId, x: e.clientX, y: e.clientY, vid: vsel, g };
+  }
+}, true);
+document.addEventListener("pointercancel", () => {
+  CVSW = null;
+}, true);
+document.addEventListener("pointerup", (e) => {
+  var _a2;
+  const a = CVSW;
+  CVSW = null;
+  if (!a || a.id !== e.pointerId || vsel !== a.vid) return;
+  const dx = e.clientX - a.x, dy = e.clientY - a.y;
+  if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  CVSKIP = performance.now() + 350;
+  const nav = (_a2 = a.g.closest(".kc")) == null ? void 0 : _a2.querySelectorAll("[data-calm]");
+  const b = nav == null ? void 0 : nav[dx < 0 ? 1 : 0];
+  if (b) b.click();
+}, true);
+document.addEventListener("click", (e) => {
+  if (CVSKIP > performance.now() && e.target.closest("#cvcal .cal")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
 function contractPages(r, pass) {
   const v = D.vehicles[r.vehicle] || {}, dr = r.driver && D.drivers[r.driver] || {}, e = (x) => esc(x || "\u2014"), kv = (a, b) => '<tr><td style="width:42%;color:#475569">'.concat(a, "</td><td><b>").concat(b, "</b></td></tr>");
   const veh = [v.brand, v.model].filter(Boolean).join(" ") || v.name || "", off = offA(r);
@@ -5932,6 +6139,10 @@ const k1n = (v, k) => {
   const x = k1term(v, k);
   return x ? dleft(x) : null;
 };
+const cvMoons = (v) => [["licenseUntil", "\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u044F"], ["insuranceUntil", "\u0421\u0443\u0493\u0443\u0440\u0442\u0430"], ["tintUntil", "\u0422\u043E\u043D\u0438\u0440\u043E\u0432\u043A\u0430"]].map(([key, label]) => {
+  const n = k1n(v, key);
+  return { key, label, days: n, date: k1term(v, key) || "", cls: k1c(n) };
+});
 const k1dt = (n) => n == null ? "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D" : n < 0 ? "\u045E\u0442\u0434\u0438 \xB7 " + -n + " \u043A\u0443\u043D" : n === 0 ? "\u0431\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438";
 function k1ring(ic, l, n, go) {
   const C = 2 * Math.PI * 19, p = n == null ? 0 : Math.max(0.04, Math.min(1, n / 365));
@@ -6030,6 +6241,14 @@ function oilBarData(v) {
   const last = +v.oilLastKm > 0 ? +v.oilLastKm : Math.max(0, v.oilKm - 1e4), span = Math.max(1, v.oilKm - last), pct = Math.max(0, Math.min(100, Math.round((v.mileage - last) / span * 100))), left = v.oilKm - v.mileage;
   return { km: num(v.oilKm), pct, over: left <= 0 ? num(-left) : "", left: left > 0 ? num(left) : "", date: v.oilDate ? fdt(v.oilDate) : "" };
 }
+const cvFineKind = (x) => {
+  const t = String(x.reason || x.violation || x.place || x.note || "");
+  if (/тезлик|скорост|tezlik/i.test(t)) return "\u0422\u0435\u0437\u043B\u0438\u043A\u043D\u0438 \u043E\u0448\u0438\u0440\u0438\u0448";
+  if (/светофор|қизил чироқ|қизил сигнал|qizil chiroq|красн.*(свет|сигнал)/i.test(t)) return "\u049A\u0438\u0437\u0438\u043B \u0447\u0438\u0440\u043E\u049B (\u0441\u0432\u0435\u0442\u043E\u0444\u043E\u0440)";
+  if (/ремен|камар|kamar/i.test(t)) return "\u0425\u0430\u0432\u0444\u0441\u0438\u0437\u043B\u0438\u043A \u043A\u0430\u043C\u0430\u0440\u0438";
+  if (/парковк|parkov|тўхташ/i.test(t)) return "\u0422\u045E\u0445\u0442\u0430\u0448 / \u043F\u0430\u0440\u043A\u043E\u0432\u043A\u0430";
+  return t.trim() ? t.trim().slice(0, 120) : "\u0422\u0443\u0440\u0438 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D";
+};
 const cvFineL = (vid) => list("fines").filter((x) => !x.void && x.vehicle === vid && (!x.paid || fineOwe(x)));
 function cvFinesData(vid) {
   const F2 = cvFineL(vid).sort((a, b) => String(a.date).localeCompare(String(b.date))), fs = F2.reduce((a, x) => a + (x.paid ? 0 : +x.amount || 0), 0);
@@ -6297,6 +6516,7 @@ function fsData() {
       const on = f.endAt > now;
       return {
         k: String(x.id),
+        ...k === "v" && cvCompactOn() ? { kind: cvFineKind(x), urgent: on && f.endAt - now <= 5 * 864e5 } : {},
         on: FSQ === x.id,
         chk: !!x.needsCheck,
         own: "\u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u045E\u043B\u0430\u0441\u0430, \u04B3\u0430\u0439\u0434\u043E\u0432\u0447\u0438\u0433\u0430 " + num(f.pay) + " \u0441\u045E\u043C \u049B\u0430\u0440\u0437 \u0451\u0437\u0438\u043B\u0430\u0434\u0438.",
@@ -6331,7 +6551,7 @@ function fsDraw(anim) {
       }
       h.remove();
     }
-    if (!calS) document.documentElement.classList.remove("cs-on");
+    if (!calS && !CVP.key) document.documentElement.classList.remove("cs-on");
     return;
   }
   const y = h ? ((_a2 = h.querySelector(".cxs-b")) == null ? void 0 : _a2.scrollTop) || 0 : anim === "in" ? 0 : FSY, N = DRSK[k] ? "drvsheet" : "finesheet";
@@ -6380,7 +6600,7 @@ function fsClose() {
   FPAY = null;
   if (!h || rpReduce()) return fsDraw();
   h.classList.add("out");
-  document.documentElement.classList.remove("cs-on");
+  if (!CVP.key) document.documentElement.classList.remove("cs-on");
   setTimeout(() => {
     if (!FSH) fsDraw();
   }, 200);
@@ -7517,6 +7737,7 @@ const dsNext = (n) => {
 };
 function dsSkip(t) {
   if (!t.closest || !t.closest("#app") || t.closest(".cxs,.fsh") || t.closest("input,textarea,select,iframe,canvas")) return true;
+  if (vsel && cvCompactOn() && t.closest("#cvcal .cal")) return true;
   for (let e = t; e && e.id !== "app"; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
   return [...document.querySelectorAll("#app form input,#app form textarea")].some((e) => e === document.activeElement || !/^(hidden|file|checkbox|radio|submit|button)$/.test(e.type) && e.value !== e.defaultValue);
 }
@@ -7526,10 +7747,33 @@ function formBusy() {
 }
 function dsPane(id, n) {
   const app = $("#app"), k = dsKind(), K = DSK[k], was = dsId(), R = window.RPR, cv = CVT, box = document.createElement("div"), tpl = document.createElement("template");
+  let compactPreview = false;
   try {
     dsSet(k, id);
     window.RPR = null;
     tpl.innerHTML = rpBuild(K.draw);
+    window.RPR = R;
+    if (k === "v" && cvCompactOn() && CVT) {
+      const w = tpl.content.querySelector(".cv"), hero = w == null ? void 0 : w.querySelector(":scope>.cv-hero"), tiles = w == null ? void 0 : w.querySelector(":scope>.cv-tiles"), acts = w == null ? void 0 : w.querySelector(":scope>.cv-acts");
+      const staticReact = (name, props) => {
+        const h = document.createElement("div");
+        try {
+          if (!R.mount(name, h, props)) throw Error(name);
+          return [...h.childNodes].map((e) => e.cloneNode(true));
+        } finally {
+          R.unmount(h);
+        }
+      };
+      if (hero && tiles && acts) {
+        const top = staticReact("cartop", RPRP.cartop()), actions = staticReact("cvacts", { ...cvActsData(CVT.R.find(assignedNow) || null, CVT.v), compact: true });
+        hero.replaceWith(...top);
+        tiles.remove();
+        acts.replaceWith(...actions);
+        const keep = w.querySelector(":scope>.cv-acts");
+        while (keep == null ? void 0 : keep.nextSibling) keep.nextSibling.remove();
+        compactPreview = true;
+      }
+    }
   } catch (e) {
     console.error(e);
   } finally {
@@ -7538,8 +7782,10 @@ function dsPane(id, n) {
     CVT = cv;
   }
   if (k === "v") {
-    const w = tpl.content.querySelector(".cv"), m = w && w.querySelector(":scope>" + K.top);
-    while (m && m.nextSibling) m.nextSibling.remove();
+    if (!compactPreview) {
+      const w = tpl.content.querySelector(".cv"), m = w && w.querySelector(":scope>" + K.top);
+      while (m && m.nextSibling) m.nextSibling.remove();
+    }
   } else for (const e of [...tpl.content.children]) if (!e.matches(K.top)) e.remove();
   box.append(tpl.content);
   box.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
@@ -9362,6 +9608,19 @@ function carlistCard() {
 }
 const OBJP = ["objects", "vehicles", "properties", "carlist"];
 const fold = (k, t, body) => '<details class="c add" '.concat((edit == null ? void 0 : edit.k) === k || k === "fix" ? "open" : "", "><summary>").concat(t, "</summary>").concat(body, "</details>");
+function ctListH() {
+  return card("\u0420\u045E\u0439\u0445\u0430\u0442", list("contracts").filter((c) => hit([c.tenant, c.phone, pname(c.property)].join(" "))).map((c) => {
+    const s = state(c);
+    return row(esc(c.tenant), esc(c.phone + ", " + pname(c.property)), usdT(c.rent), s.debt ? '<span class="r">\u049A\u0430\u0440\u0437 '.concat(usdT(s.debt), "</span> ") + aptBtn(c) + " " + act("open", c.id, "\u041E\u0447\u0438\u0448") : "\u049A\u0430\u0440\u0437 \u0439\u045E\u049B " + act("open", c.id, "\u041E\u0447\u0438\u0448")) + ' <button type="button" data-t="contracts" data-void="'.concat(esc(c.id), '">').concat(armed === c.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1}", "</button>");
+  }).join("") || empty("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438."));
+}
+function ctListD() {
+  return { rows: list("contracts").filter((c) => hit([c.tenant, c.phone, pname(c.property)].join(" "))).map((c) => {
+    var _a2;
+    const s = state(c);
+    return { id: String(c.id), tenant: String((_a2 = c.tenant) != null ? _a2 : ""), info: c.phone + ", " + pname(c.property), rent: usdT(c.rent), debt: s.debt ? usdT(s.debt) : "", apt: !!(s.debt && aptOwe(c)), arm: armed === c.id };
+  }) };
+}
 const pages = {
   control: ["\u041D\u0430\u0437\u043E\u0440\u0430\u0442", ncPanel],
   rpDetail: ["\u0422\u0430\u0444\u0441\u0438\u043B\u043E\u0442\u043B\u0430\u0440", rpDetail],
@@ -9385,10 +9644,7 @@ const pages = {
   hs_exp: ["\u0425\u0430\u0440\u0430\u0436\u0430\u0442\u043B\u0430\u0440 \u0432\u0430 \u0433\u0440\u0430\u0444\u0438\u043A\u043B\u0430\u0440", () => hsPage("exp")],
   properties: ["\u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440", hoPage],
   hs_util: ["\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440", () => "<h1>\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440</h1>" + utilCard()],
-  contracts: ["\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440", () => "<h1>\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(card("\u0420\u045E\u0439\u0445\u0430\u0442", list("contracts").filter((c) => hit([c.tenant, c.phone, pname(c.property)].join(" "))).map((c) => {
-    const s = state(c);
-    return row(esc(c.tenant), esc(c.phone + ", " + pname(c.property)), usdT(c.rent), s.debt ? '<span class="r">\u049A\u0430\u0440\u0437 '.concat(usdT(s.debt), "</span> ") + aptBtn(c) + " " + act("open", c.id, "\u041E\u0447\u0438\u0448") : "\u049A\u0430\u0440\u0437 \u0439\u045E\u049B " + act("open", c.id, "\u041E\u0447\u0438\u0448")) + ' <button type="button" data-t="contracts" data-void="'.concat(esc(c.id), '">').concat(armed === c.id ? "\u0422\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u0439\u0441\u0438\u0437\u043C\u0438?" : "\u{1F5D1}", "</button>");
-  }).join("") || empty("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438."))).concat(list("properties").length ? formR("contracts", "\u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430", [HX(SCAN), FX("\u0418\u0436\u0430\u0440\u0430\u0447\u0438 \u0424.\u0418.\u0428.", "tenant"), FX("\u0422\u0435\u043B\u0435\u0444\u043E\u043D", "phone", "tel"), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 2 (\u0448\u0435\u0440\u0438\u043A, \u049B\u0430\u0440\u0438\u043D\u0434\u043E\u0448)", "phone2", "tel", ""), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 3", "phone3", "tel", ""), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 4", "phone4", "tel", ""), HX("<b>\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438</b>"), FX("\u041F\u0430\u0441\u043F\u043E\u0440\u0442 / ID \u043A\u0430\u0440\u0442\u0430 \u0441\u0435\u0440\u0438\u044F \u0432\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", "passport", "text", 'placeholder="AA 1234567"'), FX("\u0416\u0428\u0428\u0418\u0420 (\u041F\u0418\u041D\u0424\u041B)", "pinfl", "text", 'inputmode="numeric" maxlength="14"'), FX("\u041A\u0438\u043C \u0442\u043E\u043C\u043E\u043D\u0438\u0434\u0430\u043D \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D", "issuedBy", "text", ""), FX("\u0411\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", "issued", "date", ""), FX("\u0422\u0443\u0493\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", "birth", "date", ""), FX("\u0414\u043E\u0438\u043C\u0438\u0439 \u044F\u0448\u0430\u0448 \u043C\u0430\u043D\u0437\u0438\u043B\u0438 (\u043F\u0440\u043E\u043F\u0438\u0441\u043A\u0430)", "home", "text", ""), HX("<b>\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430</b>"), FX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", "contractNo", "text", ""), FX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0441\u0430\u043D\u0430\u0441\u0438", "contractDate", "date", ""), SX("\u041E\u0431\u044A\u0435\u043A\u0442", "property", list("properties").map((p) => [p.id, p.name])), FX("\u041E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432 ($)", "rent", "number"), FX("\u0422\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438 (1\u201331)", "day", "number", 'required max="31"'), FX("\u0411\u043E\u0448\u043B\u0430\u043D\u0438\u0448", "start", "date"), FX("\u0422\u0443\u0433\u0430\u0448", "end", "date", ""), FX("\u041A\u0435\u0447\u0438\u043A\u0438\u0448 \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438: \u043A\u0443\u043D\u0438\u0433\u0430 \u043E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043D\u0438\u043D\u0433 \u043D\u0435\u0447\u0430 % (0 = \u0439\u045E\u049B)", "penPct", "number", 'min="0" max="10" step="any" placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D 0.5"'), FX("\u0416\u0430\u0440\u0438\u043C\u0430\u0441\u0438\u0437 \u043A\u0443\u043D\u043B\u0430\u0440 (\u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D)", "penGrace", "number", 'min="0" max="30" placeholder="3"')]) : card("\u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430", empty("\u0410\u0432\u0432\u0430\u043B \u043E\u0431\u044A\u0435\u043A\u0442 \u049B\u045E\u0448\u0438\u043D\u0433.")), "</div>")],
+  contracts: ["\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440", () => "<h1>\u0418\u0436\u0430\u0440\u0430\u0447\u0438\u043B\u0430\u0440 \u0432\u0430 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430\u043B\u0430\u0440</h1>".concat(search(), '<div class="two">').concat(window.RPR && RPR.has("ctlist") ? '<div data-rpr="ctlist" style="display:contents"></div>' : ctListH()).concat(list("properties").length ? formR("contracts", "\u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430", [HX(SCAN), FX("\u0418\u0436\u0430\u0440\u0430\u0447\u0438 \u0424.\u0418.\u0428.", "tenant"), FX("\u0422\u0435\u043B\u0435\u0444\u043E\u043D", "phone", "tel"), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 2 (\u0448\u0435\u0440\u0438\u043A, \u049B\u0430\u0440\u0438\u043D\u0434\u043E\u0448)", "phone2", "tel", ""), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 3", "phone3", "tel", ""), FX("\u049A\u045E\u0448\u0438\u043C\u0447\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D 4", "phone4", "tel", ""), HX("<b>\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u043C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438</b>"), FX("\u041F\u0430\u0441\u043F\u043E\u0440\u0442 / ID \u043A\u0430\u0440\u0442\u0430 \u0441\u0435\u0440\u0438\u044F \u0432\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", "passport", "text", 'placeholder="AA 1234567"'), FX("\u0416\u0428\u0428\u0418\u0420 (\u041F\u0418\u041D\u0424\u041B)", "pinfl", "text", 'inputmode="numeric" maxlength="14"'), FX("\u041A\u0438\u043C \u0442\u043E\u043C\u043E\u043D\u0438\u0434\u0430\u043D \u0431\u0435\u0440\u0438\u043B\u0433\u0430\u043D", "issuedBy", "text", ""), FX("\u0411\u0435\u0440\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", "issued", "date", ""), FX("\u0422\u0443\u0493\u0438\u043B\u0433\u0430\u043D \u0441\u0430\u043D\u0430", "birth", "date", ""), FX("\u0414\u043E\u0438\u043C\u0438\u0439 \u044F\u0448\u0430\u0448 \u043C\u0430\u043D\u0437\u0438\u043B\u0438 (\u043F\u0440\u043E\u043F\u0438\u0441\u043A\u0430)", "home", "text", ""), HX("<b>\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430</b>"), FX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0440\u0430\u049B\u0430\u043C\u0438", "contractNo", "text", ""), FX("\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0441\u0430\u043D\u0430\u0441\u0438", "contractDate", "date", ""), SX("\u041E\u0431\u044A\u0435\u043A\u0442", "property", list("properties").map((p) => [p.id, p.name])), FX("\u041E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432 ($)", "rent", "number"), FX("\u0422\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438 (1\u201331)", "day", "number", 'required max="31"'), FX("\u0411\u043E\u0448\u043B\u0430\u043D\u0438\u0448", "start", "date"), FX("\u0422\u0443\u0433\u0430\u0448", "end", "date", ""), FX("\u041A\u0435\u0447\u0438\u043A\u0438\u0448 \u0436\u0430\u0440\u0438\u043C\u0430\u0441\u0438: \u043A\u0443\u043D\u0438\u0433\u0430 \u043E\u0439\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043D\u0438\u043D\u0433 \u043D\u0435\u0447\u0430 % (0 = \u0439\u045E\u049B)", "penPct", "number", 'min="0" max="10" step="any" placeholder="\u043C\u0430\u0441\u0430\u043B\u0430\u043D 0.5"'), FX("\u0416\u0430\u0440\u0438\u043C\u0430\u0441\u0438\u0437 \u043A\u0443\u043D\u043B\u0430\u0440 (\u0442\u045E\u043B\u043E\u0432 \u043A\u0443\u043D\u0438\u0434\u0430\u043D \u043A\u0435\u0439\u0438\u043D)", "penGrace", "number", 'min="0" max="30" placeholder="3"')]) : card("\u042F\u043D\u0433\u0438 \u0448\u0430\u0440\u0442\u043D\u043E\u043C\u0430", empty("\u0410\u0432\u0432\u0430\u043B \u043E\u0431\u044A\u0435\u043A\u0442 \u049B\u045E\u0448\u0438\u043D\u0433.")), "</div>")],
   money: ["\u0422\u045E\u043B\u043E\u0432\u043B\u0430\u0440", () => classic ? payPage() : ledger || fix || edit ? '<div class="ow">' + oBtn('data-owner-day="all"', "\u2039 \u041A\u0443\u043D\u043B\u0438\u043A \u0442\u045E\u043B\u043E\u0432\u043B\u0430\u0440") + ownerAudit() + "</div>" + payPage() : ownerPayments()],
   backup: ["\u0417\u0430\u0445\u0438\u0440\u0430 \u0432\u0430 \u044D\u043A\u0441\u043F\u043E\u0440\u0442", backupPage],
   perm: ["\u0420\u0443\u0445\u0441\u0430\u0442\u043B\u0430\u0440", permPage],
@@ -9529,6 +9785,7 @@ function render() {
   const MAINN = MAINS(), NL = NAVL();
   $("#nav").classList.toggle("nav-sec", Object.keys(NL).length > 0);
   $("#nav").innerHTML = MAINN.map((k) => [k, pages[k]]).map(([k, v]) => '<button data-p="'.concat(k, '" class="').concat(k === "menu" ? "mm" : "", " ").concat(k === page || k === "objects" && OBJP.includes(page) || k === "home" && page.startsWith("hs_") && page !== "hs_add" || k === "menu" && !MAINN.includes(page) && !page.startsWith("hs_") && !(MAINN.includes("objects") && OBJP.includes(page)) ? "on" : "", '">').concat(ICON[k] || ICON2[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.concat(ICON[k] || ICON2[k], '"/></svg>') : "", "<span>").concat(NL[k] || SHORT[k] || v[0], "</span></button>")).join("");
+  cvPre();
   calPre();
   rprOut();
   try {
@@ -10859,6 +11116,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (b.dataset.gpsk) {
+    if (cvCompactOn() && vsel === b.dataset.gpsk && cvPanelOpen("gps")) return;
     GPSK[b.dataset.gpsk] = !GPSK[b.dataset.gpsk];
     const y = scrollY;
     render();
@@ -11174,7 +11432,22 @@ document.addEventListener("click", async (e) => {
     bnShow();
     return;
   }
+  if (b.dataset.cvOpen) {
+    cvPanelOpen(b.dataset.cvOpen, b.dataset.cvTo || "");
+    return;
+  }
+  if (b.dataset.cvClose) {
+    cvPanelClose();
+    return;
+  }
   if (b.dataset.csopen != null) {
+    CVDAY = "";
+    if (cvCompactOn() && b.dataset.csopen === vsel) {
+      calS = vsel;
+      const y = scrollY;
+      render();
+      scrollTo(0, y);
+    }
     csOpen(b.dataset.csopen);
     return;
   }
@@ -11192,6 +11465,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (b.dataset.calm) {
+    CVDAY = "";
     const z = b.dataset.calm, i = z.lastIndexOf(":");
     calM[z.slice(0, i)] = z.slice(i + 1);
     calD[z.slice(0, i)] = "";
@@ -11310,6 +11584,16 @@ document.addEventListener("click", async (e) => {
   }
   if (b.dataset.calday != null) {
     const z = b.dataset.calday, i = z.lastIndexOf("|"), k = z.slice(0, i), d = z.slice(i + 1);
+    if (cvCompactOn() && vsel === k) {
+      calD[k] = d;
+      CVDAY = z;
+      calS = k;
+      const y2 = scrollY;
+      render();
+      scrollTo(0, y2);
+      csOpen(k);
+      return;
+    }
     calD[k] = calD[k] === d ? "" : d;
     const y = scrollY;
     render();
@@ -12419,14 +12703,14 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v367"></script>
-<script src="legacy/notif.js?v367"></script>
+<script src="legacy/report.js?v369"></script>
+<script src="legacy/notif.js?v369"></script>
 <script src="legacy/camera.js?v3"></script>
-<script src="legacy/nav.js?v367"></script>
-<script src="r/rp-react.js?v367"></script>
-<script src="legacy/cardbar.js?v367"></script>
-<script src="legacy/paystatus.js?v367"></script>
-<script src="legacy/paycf.js?v367"></script>
+<script src="legacy/nav.js?v369"></script>
+<script src="r/rp-react.js?v369"></script>
+<script src="legacy/cardbar.js?v369"></script>
+<script src="legacy/paystatus.js?v369"></script>
+<script src="legacy/paycf.js?v369"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

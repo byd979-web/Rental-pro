@@ -1,3 +1,4 @@
+// v368: retained pre-compact card compatibility regression; default layout tested by car-card-v368.cjs.
 // v305: ҳайдовчи карточкаси, v307: машина карточкаси очиқ турганда ёнга суриш. Ҳақиқий бармоқ ҳаракати (CDP), ўйлаб топилган маълумот. Ишга тушириш: node tests/drvswipe.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
@@ -10,7 +11,7 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
    if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({path:f})});
-  await p.goto('http://rental.test/index.html');
+  await p.goto('http://rental.test/index.html?carcard=0');
   await p.evaluate(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=DATA[k];
    ['Намуна Биринчи','Намуна Иккинчи','Намуна Учинчи'].forEach((name,i)=>{D.drivers['x'+i]={name,phone:'+998900000000'}}); // ижараси йўқ
    document.documentElement.classList.add('authed');PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}}]};document.querySelector('#msg').textContent='';ready=true;page='home';render();page='drivers';render()},DATA);

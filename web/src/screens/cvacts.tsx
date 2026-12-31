@@ -1,6 +1,6 @@
 // Машина карточкасидаги тугмалар: пул олиш / ижарага бериш, GPS, харажат, қайтариш, шартнома.
 // Маълумот эски коддан келади (cvActsData), бу ер фақат чизади. Кўриниши эски cvActs билан бир хил.
-type CA = { rid: string; vid: string; inAct: string };
+type CA = { rid: string; vid: string; inAct: string; compact?:boolean };
 
 export function CvActs(props: Record<string, unknown>) {
   const x = props as unknown as CA;
@@ -16,10 +16,10 @@ export function CvActs(props: Record<string, unknown>) {
           🔑 Ижарага бериш
         </button>
       )}
-      <button type="button" className="cv-a k1gps" data-gpsk={x.vid}>
+      <button type="button" className="cv-a k1gps" {...(x.compact?{'data-cv-open':'gps'}:{'data-gpsk':x.vid})}>
         📍 GPS
       </button>
-      <button type="button" className="cv-a cv-or" data-openf="carex">
+      <button type="button" className="cv-a cv-or" {...(x.compact?{'data-cv-open':'ex'}:{'data-openf':'carex'})}>
         🔧 Харажат
       </button>
       {c ? (

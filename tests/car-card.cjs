@@ -1,3 +1,4 @@
+// v368: retained pre-compact card compatibility regression; default layout tested by car-card-v368.cjs.
 // 8-иш (эга 29.12): «Тўловлар», «Пробег», «Залог», «Ёқилғи», «Шартнома санаси» тугмалари олинди, лекин маълумот ва амал қолди; «Жорий ижара маълумотлари» очилиб-ёпилади. Сунъий маълумот.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
@@ -6,7 +7,7 @@ const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
   if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return r.abort();return r.fulfill({path:f})});
- await p.goto('http://rental.test/index.html');
+ await p.goto('http://rental.test/index.html?carcard=0');
  await p.evaluate(()=>{for(const k in D)D[k]={};
   D.vehicles={c0:{name:'Demo',plate:'01 A 101 AA',year:'2023',color:'Оқ',price:400000,mileage:24500,fuel:'Электр'},c1:{name:'Bosh',plate:'01 A 102 AA',fuel:'Электр'}};
   D.drivers={d0:{name:'Demo Driver'}};D.rentals={r0:{vehicle:'c0',driver:'d0',tenant:'Demo Driver',from:calAdd(today,-3),daily:400000,offDays:0,depositUsd:300,contractUntil:calAdd(today,60)}};

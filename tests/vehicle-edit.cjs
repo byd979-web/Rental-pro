@@ -1,3 +1,4 @@
+// v368: retained pre-compact card compatibility regression; default layout tested by car-card-v368.cjs.
 // Local fixtures only, no external traffic. 1-қисм: очиш ва бекор қилиш. 2-қисм: сақлаш (сохта база).
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
@@ -13,7 +14,7 @@ const root=path.resolve(__dirname,'..');
    if(u.origin!=='http://rental.test'||!file.startsWith(root+path.sep)||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return route.abort();
    return route.fulfill({path:file});
  });
- await p.goto('http://rental.test/index.html');
+ await p.goto('http://rental.test/index.html?carcard=0');
  await p.evaluate(()=>{
    for(const k in D)D[k]={};
    D.vehicles.c0={name:'Demo',plate:'01 A 101 AA'};
@@ -53,7 +54,7 @@ const root=path.resolve(__dirname,'..');
  assert.equal(await p.evaluate(()=>window.submits),0);
  console.log('OK: edit and cancel',count);
  // 2-қисм: сақлаш. Янги саҳифа, база ўрнида сохта ёзувчи.
- await p.goto('http://rental.test/index.html');
+ await p.goto('http://rental.test/index.html?carcard=0');
  await p.evaluate(()=>{
    const add=n=>calAdd(today,n);for(const k in D)D[k]={};
    D.vehicles.c0={name:'Demo <A>',plate:'01 A 101 AA',year:'2023',color:'Қора',owner:'Эга',mileage:5000,price:300000,status:'Ижарада',buyPrice:150000000,buyUsd:12000,seller:'Сотувчи "А"',sellerPhone:'+998 90 000 00 00',buyDate:add(-60),buyKm:'10',vin:'TESTVIN',techpass:'AAA',insuranceUntil:add(40),oilKm:'9000',note:'сақлансин'};
