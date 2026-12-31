@@ -75,6 +75,15 @@ echo 'ok 48 exact same message in parallel, 2 distinct recipients once'
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.sql
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.sql 2>/dev/null
 "${P[@]}" -f tests/direct-receipt-notices.sql
+# 47B-2 actual legacy payout RPC writes its rejection actor only to rp_audit.
+"${P[@]}" -f supabase/sql/2026-12-23-investor-payout.sql
+"${P[@]}" -f supabase/sql/2026-12-31-payout-audit-notices.sql
+"${P[@]}" -f supabase/sql/2026-12-31-payout-audit-notices.sql 2>/dev/null
+"${P[@]}" -f tests/payout-rejection-notices.sql
+N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
+A=$("${P[@]}" -At -c "$SUM")
+"${P[@]}" -f supabase/sql/2026-12-31-payout-audit-notices.rollback.sql
+[ "$N" = "$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')" ] && [ "$A" = "$("${P[@]}" -At -c "$SUM")" ] || { echo 'FAIL audit observer rollback touched history'; exit 1; }
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-doc-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.rollback.sql
