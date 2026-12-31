@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/card-ux-v371
+task: v371 #173 36–38-иш. Олдинги cardbar CI ўтди. empty-calendar.cjs аввалги пастки inline fold талабидан йиқилди; янги юқори ягона тугма, очиш/ёпиш, ой ва тарих сақланиши ва classic fold синови маҳаллий ўтди. Илова файллари ўзгармади; CI лимити 30 дақиқа. Янги full/mobile CI.
+updated: 2026-12-31 14:03 Тошкент
+рухсат: ажратилган синов; main/деплой, бот, база, молия алоҳида тасдиқ.
+checkpoint: main ac0aa08027162de7affd36e95bd05f57fd6aa03f; #173 head b6223f78e24849093e39f1c4da290d708ddfd685.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/card-ux-v371
 task: v371 #173 36–38-иш, 3c5dc5d full CI cardbar.cjs 320 регрессия. Қисқа саҳифа scroll оралиғи ва desktop sticky чегараси тузатилди. Ўзгармаган cardbar синови 66/66, 4 car viewport ҳам ўтди. Янги exact full/mobile CI кутилмоқда. Жонли тасдиқ йўқ.
 updated: 2026-12-31 13:44 Тошкент
 рухсат: фақат ажратилган синов; main/деплой, бот, база, молия алоҳида тасдиқ.
