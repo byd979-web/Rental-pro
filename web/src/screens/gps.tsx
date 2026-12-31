@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 type Loc = { href: string; time: string; spd: string; lat: string; lon: string; address?:string } | null;
 type G = { part: string; id: string; sum: string; loc: Loc; km: string; compact?:boolean; today?:string; yesterday?:string; last: { n: number; tot: string; list: string } | null };
 
-function Row({ a, b, c, d }: { a: string; b: ReactNode; c: string; d: string }) {
+function Row({ a, b, c, d }: { a: ReactNode; b: ReactNode; c: string; d: string }) {
   return (
     <div className="row">
       <div>
@@ -30,7 +30,7 @@ export function Gps(props: Record<string, unknown>) {
       {x.loc ? (
         <>
           <Row
-            a={x.compact?x.loc.address||"Охирги маълум GPS нуқтаси":"Жойлашуви"}
+            a={x.compact?<span data-cv-address={x.id}>{x.loc.address||"Охирги маълум GPS нуқтаси"}</span>:"Жойлашуви"}
             b={
               <a href={x.loc.href} target="_blank" rel="noopener">
                 Яндекс картада очиш

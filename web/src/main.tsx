@@ -13,6 +13,8 @@ import { Rows } from './screens/rows';
 import { RentHead } from './screens/renthead';
 import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
+import carTopCss from './screens/cartop.css?inline';
+import { fineLaw } from './fine-law';
 import { CarPanel } from './screens/carpanel';
 import { CvActs } from './screens/cvacts';
 import { CvFines, OilBar } from './screens/cvfines';
@@ -88,9 +90,17 @@ function isOff(): boolean {
 }
 
 errInstall();
+// Keep styling in the React bundle; the classic fallback keeps its original styling.
+if (!isOff() && !document.getElementById('rp-car-top-style')) {
+  const style = document.createElement('style');
+  style.id = 'rp-car-top-style';
+  style.textContent = carTopCss;
+  document.head.appendChild(style);
+}
 
 const RPR = {
-  version: 66,
+  version: 69,
+  fineLaw,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
   icon,
   icons,

@@ -36,16 +36,29 @@ const root=path.resolve(__dirname,'..');
   await p.evaluate(()=>{D.history={};render()});
   assert(!await p.evaluate(()=>document.querySelector('[data-calday="c0|'+today+'"]').title.includes('таъмир')));
  }
- // Очиқ туради, ёпилса ёпиқлиги эсда қолади; карточканинг энг пастида; ҳайдовчи алмашса ҳам эски кунлар қолади
- const r=await p.evaluate(async()=>{RPR.off=false;delete OPEN.cvcal;calD.c0='';const m=today.slice(0,7);
+ // v371: one top calendar action in the compact card; old inline fold remains in the compatibility view.
+ // Retain the original history/date assertions in both modes, plus the corresponding entry/close contract.
+ for(const offMode of [false,true]){
+ const r=await p.evaluate(async(off)=>{RPR.off=off;delete OPEN.cvcal;calD.c0='';const m=today.slice(0,7);
   D.drivers.d1={name:'Second'};D.rentals={a:{vehicle:'c0',driver:'d0',tenant:'Demo Driver',from:calAdd(today,-40),end:calAdd(today,-20),daily:300000,offDays:0},b:{vehicle:'c0',driver:'d1',tenant:'Second',from:calAdd(today,-10),daily:300000,offDays:0,offDates:[calAdd(today,-3)]}};
   D.ops={x:{kind:'in',type:'Автомобиль ижараси',rental:'a',vehicle:'c0',amount:300000,date:calAdd(today,-40)}};
-  const day=d=>{calM.c0=d.slice(0,7);render();const b=document.querySelector('[data-calday="c0|'+d+'"]');return b?b.className+' | '+b.title:''};
-  const old=day(calAdd(today,-40)),off=day(calAdd(today,-3)),due=day(calAdd(today,-5));calM.c0=m;render();
-  const c=document.querySelector('#cvcal'),open=c.open,cv=[...document.querySelector('.cv').children].filter(e=>e.getClientRects().length),last=cv.at(-1)===c||cv.at(-1).contains(c);
-  SECT.v='';render();const c0=document.querySelector('#cvcal'),free=!c0.dataset.sec&&!c0.classList.contains('sec-off')&&c0.getClientRects().length>0;if(!free)throw Error('бўлим танланмаганда календарь кўринмайди');
-  c0.open=false;await new Promise(r=>setTimeout(r,60));render();return{old,off,due,open,last,closed:!document.querySelector('#cvcal').open,n:document.querySelectorAll('#cvcal .calnav').length}});
- assert.match(r.old,/paid.*Demo Driver/);assert.match(r.off,/off.*Second/);assert.match(r.due,/due.*Second/);assert(r.open&&r.last&&r.closed,JSON.stringify(r));assert.equal(r.n,1);
+  render();
+  const quick=()=>document.querySelector('.cv-acts [data-cv-open="calendar"]'),group=()=>document.querySelector('[data-cv-group="calendar"]'),visible=()=>!!document.querySelector('#cvcal')?.getClientRects().length;
+  const entry=off?true:!!quick()&&document.querySelectorAll('[data-cv-open="calendar"]').length===1&&!visible()&&!document.querySelector('#cvcal>summary');
+  if(!off)quick().click();
+  const opened=visible();
+  const day=d=>{calM.c0=d.slice(0,7);render();const b=document.querySelector('[data-calday="c0|'+d+'"]');return b&&b.getClientRects().length?b.className+' | '+b.title:''};
+  const old=day(calAdd(today,-40)),offDay=day(calAdd(today,-3)),due=day(calAdd(today,-5));calM.c0=m;render();
+  const c=document.querySelector('#cvcal');let open=false,last=false,closed=false;
+  if(off){open=c.open;const cv=[...document.querySelector('.cv').children].filter(e=>e.getClientRects().length);last=cv.at(-1)===c||!!cv.at(-1)?.contains(c);
+   SECT.v='';render();const c0=document.querySelector('#cvcal'),free=!c0.dataset.sec&&!c0.classList.contains('sec-off')&&c0.getClientRects().length>0;if(!free)throw Error('бўлим танланмаганда календарь кўринмайди');
+   c0.open=false;await new Promise(r=>setTimeout(r,60));render();closed=!document.querySelector('#cvcal').open;
+  }else{open=visible()&&!group().hidden;last=!!group().contains(c)&&!document.querySelector('.cv #cvcal');
+   group().querySelector('.cxs-t [data-cv-close]').click();render();closed=!visible()&&group().hidden&&vsel==='c0';
+   quick().click();if(!visible()||calM.c0!==m)throw Error('calendar reopen must preserve car/month');group().querySelector('.cxs-t [data-cv-close]').click();}
+  return{old,off:offDay,due,entry,opened,open,last,closed,n:document.querySelectorAll('#cvcal .calnav').length}},offMode);
+ assert.match(r.old,/paid.*Demo Driver/);assert.match(r.off,/off.*Second/);assert.match(r.due,/due.*Second/);assert(r.entry&&r.opened&&r.open&&r.last&&r.closed,JSON.stringify(r));assert.equal(r.n,1);
+ }
  assert.deepEqual(errors,[]);console.log('OK empty calendar');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

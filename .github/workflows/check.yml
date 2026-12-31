@@ -7,7 +7,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,6 +100,8 @@ jobs:
       - run: node tests/smooth.cjs
       - run: node tests/car-card.cjs
       - run: node tests/car-card-v368.cjs
+      - run: node tests/car-compact-layout.cjs
+      - run: node tests/driver-expenses.cjs
       - run: node tests/more-menu.cjs
       - run: node tests/cost-usd.cjs
       - run: node tests/audit-fixes.cjs
