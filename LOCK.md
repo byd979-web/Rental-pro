@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/payout-audit-layout-47b3
+task: Independent UI #188 exact 91388b3... 87/87 full CI 53027459760 SUCCESS, mobile success. Combined #190 validation exact 19c208b... 89/89 CI 53027657956 SUCCESS (includes #192 Sheets 50A+daily/diagnostics/bot earlier). #193 guard red-green locally: old actual observer with modern audit fixture fails record "new" has no field "action"; exact new #193 49fe83b... passes all previous payout/choice/notice/modern checks, no finance changes. #193 standalone CI failed old Gantt fixture. New #190 VALIDATION ONLY exact abd3aa5ca1590bb951a57bccf3c19ffa1f49833d combined #193 + six UI blobs; CI 53030523686 running; NEVER merge. Actual live schema/RPC, actual Sheets and 50B inbound unverified; no live. Group/archive/Storage unchanged. User 01:06 told combined 89/89 pass and final protection re-test. Next explicit new driver verified insert/notice, unread document route safe only if not changing archive/storage, and final scope/authorization.
+updated: 2027-01-01 01:07 Тошкент
+рухсат: оддий код/синов. Жонли main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида; Excel #52 кейинга; #172 алоҳида.
+checkpoint: #193 49fe83b96dc61cfa677705e3447cdcf8b44b0e8f; #192 ea3931982327d683db77f49780f8396fba776881; #190 validation only abd3aa5ca1590bb951a57bccf3c19ffa1f49833d; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/payout-audit-layout-47b3
 task: #193 exact 49fe83b96dc61cfa677705e3447cdcf8b44b0e8f; source 23.12 legacy rp_audit action/user_id/actor/receipt vs 27.12 modern act/ws/doc/by_tg (STATUS reports deployed). Legacy observer guard returns before referencing nonexistent legacy fields on modern row; synthetic modern audit fixture with count assertion; two remote contents exact. Local executor 502 unavailable; no local SQL pass, CI 53029115803 pending (old UI fixture may fail alone). Actual live schema and RPC unresolved; no deploy/enable. No change to finance/ledger/permissions. #192 50A local 40+32+8 verified, standalone CI failed old Gantt fixture. Combined #190 validation 19c208b... 39 steps passed design still running; #188 39 design running at 00:56. Group/archive/Storage untouched. Next wait exact combined, local executor reattach and test modern guard red-green before any release; 50B actual Sheets access unresolved, new-driver summary via verified insert proof and handwriting unknown route, no historical files.
 updated: 2027-01-01 00:56 Тошкент
 рухсат: оддий код/синов. Жонли main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида; Excel #52 кейинга; #172 алоҳида.
