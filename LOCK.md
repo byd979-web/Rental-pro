@@ -1,4 +1,13 @@
 # LOCK
+holder: бўш (v368 ЖОНЛИДА, ChatGPT #170 якунланди)
+branch: main
+task: #170 v368 жонли, PR 80/80 + mobile, Pages 52906797720 ва 4 хэш мос, main CI 52906799249 success. 34-иш docs ёпилди. #171 v369 ҳайдовчи харажатлари алоҳида draft, ҳозир full CI сарлавҳа синовини мослаш керак, mobile success; жонли тасдиқ йўқ. Эга 10:33 PDF бот ишини Claude'га топширишини айтди; Dot #171 UI билан чекланган. #155/#165/#168/#169 сақланади.
+updated: 2026-12-31 10:34 Тошкент
+рухсат: янги main/жонлига чиқариш ва бот/база алоҳида тасдиқ
+checkpoint: live merge cffb0f7da311704f11a5819cd66d1ae19c6caa87; docs-only main aa4d84a86dd0e5a77a457aacf69bf1f94e290522; #171 c883119a483f74d8a36d0a3000dac76104b9acc8.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/car-card-v368
 task: v368 ЖОНЛИДА (#170). Эга 09:36 тасдиқлаган машина UI. PR full 80/80 ва мобил success, Pages build/deploy/report success 52906797720; index.html, sw.js, r/rp-react.js, legacy.html HTTP 200 ва хэшлари аниқ commit билан тенг. Эгага 10:13 хабар берилди. Final main CI 52906799249 кутилмоқда, кейин docs ва қулфни якунлаш.
