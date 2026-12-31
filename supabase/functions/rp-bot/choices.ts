@@ -1,0 +1,193 @@
+// 45A/B: opt-in draft and separately gated atomic confirmation. Never enable flags on live without owner approval.
+type ChoiceKind = "rent" | "payout" | "expense";
+type ChoiceDoc = Record<string, any>;
+type ChoiceBtn = { text: string; callback_data: string };
+const choiceLabels: Record<ChoiceKind, string> = { rent: "🚗 Ижара пули", payout: "👤 Инвестор ҳисобидан чиқим", expense: "🔧 Машина харажати" };
+export function makeChoiceDraft(X: ChoiceDoc) {
+  const { admin, tg, esc, money, dmy, loadUser, tag, userIdByTg, receiptApprovers } = X;
+  const must = (res: ChoiceDoc) => { if (res.error) throw new Error("choice storage"); return res.data; };
+  async function allowed(from: string) {
+    if(!(await receiptApprovers() || []).includes(from)) return false;
+    const r=await admin.from("rp_allowed").select("role,shared,can_approve").eq("tg_id",from).maybeSingle();
+    return !r.error && r.data?.shared===true && (r.data.can_approve===true || r.data.role==="owner");
+  }
+  async function enabled() {
+    const r = await admin.from("rp_config").select("value").eq("key", "bot_choice_draft").maybeSingle();
+    return !r.error && r.data?.value === "draft";
+  }
+  async function commitEnabled() {
+    const r=await admin.from("rp_config").select("value").eq("key","bot_choice_commit").maybeSingle();
+    return !r.error && r.data?.value === "draft";
+  }
+  const rev = (r: ChoiceDoc) => Number(r.flags?.choiceRev || 0);
+  const button = (r: ChoiceDoc, act: string, text: string): ChoiceBtn => ({
+    text: text.slice(0, 60), callback_data: `bc:${act}:${r.id}:${rev(r)}`,
+  });
+  function choices(r: ChoiceDoc) { return (Object.keys(choiceLabels) as ChoiceKind[]).map(k => [button(r, k, choiceLabels[k])]); }
+  function candidates(u: ChoiceDoc, r: ChoiceDoc, kind: ChoiceKind) {
+    if (kind === "payout") return u.all.filter((x: ChoiceDoc) => x.coll === "investors" && !x.data?.void)
+      .map((x: ChoiceDoc) => ({ id: x.id, name: x.data.name || "Инвестор" }));
+    if (kind === "expense") return u.vehicles.filter((x: ChoiceDoc) => !x.void)
+      .map((x: ChoiceDoc) => ({ id: x.id, name: x.plate || x.name || "Машина" }));
+    // An explicitly chosen rental, not a guessed current vehicle. Same-day handovers remain distinct.
+    const day = r.paid_date;
+    if (!day || day > X.today()) return [];
+    return u.rentals.filter((x: ChoiceDoc) => !x.void && x.from <= day && (!x.end || x.end >= day))
+      .map((x: ChoiceDoc) => ({ id: x.id, name: [u.vehicles.find((v: ChoiceDoc) => v.id === x.vehicle)?.plate, u.drivers.find((d: ChoiceDoc) => d.id === x.driver)?.name || x.tenant, x.from].filter(Boolean).join(" · ") }));
+  }
+  function validDay(s: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || s > X.today()) return false;
+    const d = new Date(s+"T00:00:00Z"); return !Number.isNaN(d.valueOf()) && d.toISOString().slice(0,10)===s;
+  }
+  function ready(r: ChoiceDoc, u: ChoiceDoc) {
+    const f=r.flags || {}, kind=f.choiceKind as ChoiceKind;
+    if (!Object.hasOwn(choiceLabels,kind || "") || !Number.isSafeInteger(Number(r.amount)) || Number(r.amount)<=0 || !validDay(String(r.paid_date||"")) || String(r.txn||"").replace(/[^a-z0-9]/gi,"").length<4 || f.state==="bad" || (f.currency||"UZS")!=="UZS") return false;
+    if((f.clash || f.low) && !f.choiceAmountVerified) return false;
+    if (!candidates(u,r,kind).some((x: ChoiceDoc)=>x.id===f.choiceTarget)) return false;
+    if(kind==="payout") return !!String(f.choiceRecipient||"").trim() && !!String(f.choicePurpose||"").trim();
+    if(kind==="expense") return ["owner","investor"].includes(f.choicePayer) && !!String(f.choiceExpenseType||"").trim() && !!String(f.choicePurpose||"").trim();
+    return true;
+  }
+  async function screen(r: ChoiceDoc, u: ChoiceDoc) {
+    const f = r.flags || {}, kind = f.choiceKind as ChoiceKind | undefined;
+    const L = ["🧾 <b>Чек — тоифани танлаш</b>", Number(r.amount)>0 ? `Сумма: <b>${money(Number(r.amount))} сўм</b>` : "⚠️ Сумма ўқилмаган", r.paid_date ? `Сана: ${esc(dmy(r.paid_date))}` : "⚠️ Сана ўқилмаган",r.txn ? "Операция: "+esc(String(r.txn).slice(0,60)):"⚠️ Операция рақами ўқилмаган"];
+    if((f.clash||f.low)&&!f.choiceAmountVerified) L.push("⚠️ Суммани чекдан текшириб, «сумма …» деб ёзинг.");
+    const K: ChoiceBtn[][] = choices(r);
+    if (kind && choiceLabels[kind]) {
+      const targets = candidates(u, r, kind), selected = targets.find((x: ChoiceDoc) => x.id === f.choiceTarget);
+      L.push(`Тури: ${choiceLabels[kind]}`, selected ? `Танланган: <b>${esc(String(selected.name).slice(0, 100))}</b>${f.choiceAuto ? " (Telegram ID)" : ""}` : targets.length ? "Тегишли ҳисобни танланг." : "Мос ҳисоб топилмади. Текшириш керак.");
+      if(kind==="payout") L.push("Олувчи: "+esc(String(f.choiceRecipient||"❗ ёзинг").slice(0,80)));
+      if(kind==="expense") L.push("Харажат: "+esc(String(f.choiceExpenseType||"❗ ёзинг").slice(0,60)), "Тўловчи: "+(f.choicePayer==="owner"?"Муҳаммадали":f.choicePayer==="investor"?"Инвестор":"❗ танланг"));
+      if(kind!=="rent") L.push("Сабаб: "+esc(String(f.choicePurpose||"❗ ёзинг").slice(0,80)));
+      if (kind==="rent" && selected && r.origin_type==="user" && r.origin_tg && !f.choiceAuto && !f.choiceLinked) K.push([button(r,"bind","🔗 Шу чек ҳайдовчисининг Telegram ID’сини боғлаш")]);
+      if(kind==="expense") K.push([button(r,"payer-owner","Муҳаммадали тўлади"),button(r,"payer-investor","Инвестор тўлади")]);
+      K.push([button(r,"edit","✏️ Тузатиш")]);
+      for (const x of targets.slice(0, 36)) K.push([button(r, "t" + await tag(String(x.id)), x.name)]);
+    } else L.push("Пул нима учун? Танланг.");
+    if(await commitEnabled() && ready(r,u)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
+    L.push("Пул тушганини банк иловасида текширинг. Бот банк тасдиғи эмас.", "⚠️ Синов қораламаси. Ҳисобга пул ёзилмади.");
+    K.push([button(r, "cancel", "❌ Бекор қилиш")]);
+    const full=L.join("\n"); return { text: full.length<=1020?full:full.replace(/<[^>]+>/g,"").slice(0,1000).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
+  }
+  async function show(r: ChoiceDoc, u: ChoiceDoc, from: string) {
+    const fromCan=await allowed(from) && await userIdByTg(from)===r.user_id;
+    const to = fromCan ? [from] : (await receiptApprovers() || []);
+    const recipients: string[]=[];
+    for(const x of [...new Set<string>(to)]) if(await allowed(x) && await userIdByTg(x)===r.user_id) recipients.push(x);
+    const s = await screen(r, u), pdf = r.flags.ext === "pdf";
+    const cards: Record<string,number> = {...r.flags.choiceCards}, cardRevs: Record<string,number> = {...r.flags.choiceCardRevs};
+    for (const chat of recipients) {
+      const sent=await tg(pdf ? "sendDocument" : "sendPhoto", {
+        chat_id: chat, [pdf ? "document" : "photo"]: r.tg_file_id, caption: s.text, parse_mode: "HTML", reply_markup: s.kb,
+      });
+      if(sent?.ok && sent.result?.message_id) { cards[String(chat)]=Number(sent.result.message_id); cardRevs[String(chat)]=rev(r); }
+    }
+    // A later button has a new revision; never overwrite its edits with card metadata.
+    await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:cards,choiceCardRevs:cardRevs}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
+    if (!fromCan || !recipients.length) await tg("sendMessage", { chat_id: r.chat_id, text: "⏳ Чек сақланди. Муҳаммадали тасдиғини кутяпти." });
+  }
+  async function refreshCard(r: ChoiceDoc, chat: string|number, mid: number, u: ChoiceDoc) {
+    const s=await screen(r,u);
+    const sent=await tg("editMessageCaption",{chat_id:chat,message_id:mid,caption:s.text,parse_mode:"HTML",reply_markup:s.kb});
+    if(sent?.ok) await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:{...r.flags.choiceCards,[String(chat)]:mid},choiceCardRevs:{...r.flags.choiceCardRevs,[String(chat)]:rev(r)}}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
+    return sent;
+  }
+  async function press(q: ChoiceDoc, data: string) {
+    const [, act, id, v] = data.split(":"), from = String(q.from.id);
+    const ans = (text: string) => tg("answerCallbackQuery", { callback_query_id: q.id, text, show_alert: true });
+    const r = must(await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle()) as ChoiceDoc | null;
+    if (!r?.flags?.choiceDraft || r.contract_id !== "choice:" || r.user_id !== await userIdByTg(from) || !await allowed(from)) return ans("Рухсат йўқ");
+    if (r.status !== "pending") return ans("Аллақачон кўриб чиқилган");
+    if (String(rev(r)) !== v) { await ans("Карточка ўзгарган. Янги карточкани очинг."); return refreshCard(r,q.message.chat.id,q.message.message_id,await loadUser(r.user_id)); }
+    const u = await loadUser(r.user_id), flags = { ...r.flags, choiceRev: rev(r)+1 };
+    if(act==="confirm") {
+      if(!await commitEnabled() || !ready(r,u)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
+      const res=await admin.rpc("rp_choice_commit",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
+      if(res.error || !res.data?.ok) return ans("Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
+      await ans("Тасдиқланди");
+      return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:"✅ ТАСДИҚЛАНДИ. Ҳисобга бир марта ёзилди.",reply_markup:{inline_keyboard:[]}});
+    }
+    if(act==="edit") {
+      await ans("Шу чекка Жавоб қилиб: сумма 300000, сана 2026-12-31, операция ..., олувчи ..., сабаб ..., харажат ... ёзинг.");
+      return;
+    }
+    if(act==="bind") {
+      if(flags.choiceKind!=="rent" || r.origin_type!=="user" || !r.origin_tg) return ans("Асл Telegram ID аниқ эмас");
+      const rental=u.rentals.find((x: ChoiceDoc)=>x.id===flags.choiceTarget && candidates(u,r,"rent").some((c:ChoiceDoc)=>c.id===x.id));
+      if(!rental || !u.drivers.some((d: ChoiceDoc)=>d.id===rental.driver && !d.void)) return ans("Ҳайдовчи топилмади");
+      const prior=must(await admin.from("rp_driver_tg").select("*").eq("user_id",r.user_id).eq("tg_id",r.origin_tg).is("unlinked_at",null).maybeSingle());
+      if(prior && prior.driver!==rental.driver) return ans("Бошқа ҳайдовчига боғланган. 43-иш боғланиш тарихида тузатинг.");
+      const linked=await admin.rpc("rp_driver_tg_set",{p_user:r.user_id,p_tg:r.origin_tg,p_driver:rental.driver,p_expect:prior?.driver||"",p_actor:from,p_name:r.flags.oname||null,p_receipt:r.id,p_reason:"45B"});
+      if(linked.error || !linked.data?.ok) return ans("Боғланмади");
+      flags.choiceLinked=true;
+    }
+    let status = "pending";
+    if (Object.hasOwn(choiceLabels, act)) {
+      flags.choiceKind = act; flags.choiceTarget = ""; flags.choiceAuto = false; flags.choiceLinked = false;
+      if(act==="payout") { flags.choiceRecipient=flags.choiceRecipient||String(flags.toName||""); flags.choicePurpose=flags.choicePurpose||String(flags.note||""); }
+      if (act === "rent" && r.origin_type === "user" && r.origin_tg) {
+        const link = must(await admin.from("rp_driver_tg").select("*").eq("user_id", r.user_id).eq("tg_id", r.origin_tg).is("unlinked_at", null).maybeSingle());
+        if (link && u.drivers.some((d: ChoiceDoc) => d.id === link.driver && !d.void)) {
+          const ids = candidates(u, r, "rent").map((x: ChoiceDoc) => x.id);
+          const matches = u.rentals.filter((x: ChoiceDoc) => x.driver === link.driver && ids.includes(x.id));
+          if (matches.length === 1) { flags.choiceTarget = matches[0].id; flags.choiceAuto = true; }
+        }
+      }
+    }
+    else if (act.startsWith("t") && Object.hasOwn(choiceLabels, flags.choiceKind || "")) {
+      const matches = [];
+      for (const x of candidates(u, r, flags.choiceKind)) if (await tag(String(x.id)) === act.slice(1)) matches.push(x);
+      if (matches.length !== 1) return ans("Ҳисоб топилмади ёки ноаниқ");
+      flags.choiceTarget = matches[0].id; flags.choiceAuto = false; flags.choiceLinked = false;
+    } else if (act === "cancel") status = "rejected";
+    else if (act==="payer-owner" || act==="payer-investor") { if(flags.choiceKind!=="expense") return ans("Харажатни танланг"); flags.choicePayer=act.slice(6); }
+    else if (act!=="bind") return ans("Номаълум амал");
+    flags.choiceBy = from;
+    // CAS stops concurrent old-button changes. No operations or payouts can be written here.
+    const res = must(await admin.from("rp_receipts").update({ flags, status, ...(status==="rejected"?{decided_by:from,decided_at:new Date().toISOString()}: {}) }).eq("id", id).eq("user_id", r.user_id).eq("status", "pending").contains("flags", { choiceRev: rev(r) }).select("id"));
+    if (!res?.length) return ans("Карточка ўзгарган. Қайта очинг.");
+    await ans(status === "rejected" ? "Бекор қилинди. Пул ёзилмади." : "Танлов сақланди. Пул ёзилмади.");
+    if(status==="pending") return refreshCard({...r,flags},q.message.chat.id,q.message.message_id,u);
+    return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:"❌ Бекор қилинди. Пул ёзилмади.",reply_markup:{inline_keyboard:[]}});
+  }
+  async function said(m: ChoiceDoc): Promise<boolean> {
+    const from=String(m.from.id), mid=Number(m.reply_to_message?.message_id||0), chat=String(m.chat.id);
+    if(!mid || !await allowed(from)) return false;
+    const uid=await userIdByTg(from);
+    if(!uid)return false;
+    const rows=must(await admin.from("rp_receipts").select("*").eq("user_id",uid).eq("status","pending").eq("contract_id","choice:").contains("flags",{choiceCards:{[chat]:mid}}).limit(2))||[];
+    const r=rows.length===1?rows[0]:null;
+    if(!r)return false;
+    const a=/^(сумма|сана|операция|олувчи|сабаб|харажат)\s+(.+)$/i.exec(String(m.text||"").trim());
+    const say=(text:string)=>tg("sendMessage",{chat_id:m.chat.id,text});
+    if(r.flags?.choiceCardRevs?.[chat]!==rev(r)) { await say("Карточка ўзгарган. Қайта кўриб, яна жавоб беринг."); await refreshCard(r,m.chat.id,mid,await loadUser(uid)); return true; }
+    if(!a){
+      const car=/^\d{3}$/.exec(String(m.text||"").trim());
+      if(car){
+        const u=await loadUser(uid), V=u.vehicles.filter((v:ChoiceDoc)=>!v.void && /(?<!\d)\d{3}(?!\d)/.exec(String(v.plate||""))?.[0]===car[0]);
+        if(V.length!==1){await say("Машина рақами ноаниқ. Тугмадан танланг.");return true;}
+        const C=candidates(u,r,"rent"), R=u.rentals.filter((x:ChoiceDoc)=>x.vehicle===V[0].id&&C.some((c:ChoiceDoc)=>c.id===x.id));
+        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"rent",choiceTarget:R.length===1?R[0].id:"",choiceAuto:false,choiceLinked:false,choiceBy:from};
+        const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+        if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}
+        await refreshCard({...r,flags},m.chat.id,mid,u);
+        if(R.length!==1)await say("Ижараси ноаниқ. Аниқ ижарани танланг.");
+        return true;
+      }
+      await say("Машина рақами 260; сумма 300000; сана 2026-12-31; операция …; олувчи …; сабаб …; харажат … шаклида ёзинг.");return true;
+    }
+    const f={...r.flags,choiceRev:rev(r)+1}, patch:ChoiceDoc={flags:f}, input=a[2].trim().slice(0,300);
+    const field=a[1].toLowerCase();
+    let before:unknown, after:unknown;
+    if(field==="сумма") { const n=Number(input.replace(/\s/g,"")); if(!Number.isSafeInteger(n)||n<=0){await say("Нотўғри сумма");return true;} before=r.amount;after=n;patch.amount=n;f.choiceAmountVerified=true; }
+    else if(field==="сана") { if(!validDay(input)){await say("Сана нотўғри");return true;} before=r.paid_date;after=input;patch.paid_date=input; f.choiceTarget=""; f.choiceAuto=false; }
+    else if(field==="операция"){ if(!/^[0-9A-Za-z ._/-]{4,100}$/.test(input)||input.replace(/[^a-z0-9]/gi,"").length<4){await say("Операция рақами нотўғри");return true;} before=r.txn;after=input;patch.txn=input; }
+    else { const key=field==="олувчи"?"choiceRecipient":field==="сабаб"?"choicePurpose":"choiceExpenseType"; before=f[key]||"";after=input;f[key]=input; }
+    f.choiceEdits=[...(Array.isArray(f.choiceEdits)?f.choiceEdits:[]),{field,before,after,actor:from,at:new Date().toISOString()}];
+    const updated=must(await admin.from("rp_receipts").update(patch).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+    if(!updated?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}
+    await refreshCard({...r,...patch},m.chat.id,mid,await loadUser(uid));
+    return true;
+  }
+  return { enabled, show, press, said };
+}
