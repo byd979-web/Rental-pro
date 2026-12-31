@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/payout-audit-layout-47b3
+task: #193 exact 49fe83b96dc61cfa677705e3447cdcf8b44b0e8f; source 23.12 legacy rp_audit action/user_id/actor/receipt vs 27.12 modern act/ws/doc/by_tg (STATUS reports deployed). Legacy observer guard returns before referencing nonexistent legacy fields on modern row; synthetic modern audit fixture with count assertion; two remote contents exact. Local executor 502 unavailable; no local SQL pass, CI 53029115803 pending (old UI fixture may fail alone). Actual live schema and RPC unresolved; no deploy/enable. No change to finance/ledger/permissions. #192 50A local 40+32+8 verified, standalone CI failed old Gantt fixture. Combined #190 validation 19c208b... 39 steps passed design still running; #188 39 design running at 00:56. Group/archive/Storage untouched. Next wait exact combined, local executor reattach and test modern guard red-green before any release; 50B actual Sheets access unresolved, new-driver summary via verified insert proof and handwriting unknown route, no historical files.
+updated: 2027-01-01 00:56 Тошкент
+рухсат: оддий код/синов. Жонли main/бот/база/ҳуқуқ/реал молия/ўчириш алоҳида; Excel #52 кейинга; #172 алоҳида.
+checkpoint: #193 49fe83b96dc61cfa677705e3447cdcf8b44b0e8f; #192 ea3931982327d683db77f49780f8396fba776881; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #190 validation only 19c208b83afb0b3a70bce7b9d5019701f8da2947.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/sheets-integrity-50a
 task: #192 50A draft exact ea3931982327d683db77f49780f8396fba776881, 40 sheet mock/Code.gs projection checks (10 red->green), 32 diagnostics classifier +8 worker; all 10 remote file hashes match. Strict top-level JSON ack, no silent invalid or duplicate targets, stable source snapshot and target-set hashed proof, log write failure no false success. Sheet connector targeted search zero; no current actual account read/changes, 50B inbound requires exact authorized headers and field ownership + conflict/revision/receiver authorization. Existing archive/group/Storage unchanged, Excel #52 postponed. #188 CI failed design day target previous month; corrected fixture exact 91388b3e3c7ef8e086524e788d855396b5789c0e mobile success 53027459766 full 53027459760 running. #190 VALIDATION ONLY combined #192+UI exact 19c208b83afb0b3a70bce7b9d5019701f8da2947 CI awaiting; NEVER merge. #192 CI 53027594107 running. No production changes. Next read-only review of payout reversal/partial recovery and 50B safe plan, remaining tests.
 updated: 2027-01-01 00:45 Тошкент
