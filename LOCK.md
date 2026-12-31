@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/car-card-v368
+task: v368 ЖОНЛИДА (#170). Эга 09:36 тасдиқлаган машина UI. PR full 80/80 ва мобил success, Pages build/deploy/report success 52906797720; index.html, sw.js, r/rp-react.js, legacy.html HTTP 200 ва хэшлари аниқ commit билан тенг. Эгага 10:13 хабар берилди. Final main CI 52906799249 кутилмоқда, кейин docs ва қулфни якунлаш.
+updated: 2026-12-31 10:13 Тошкент
+рухсат: бот, база, формулалар ўзгармаган. #155/#165/#168/#169 алоҳида.
+checkpoint: main cffb0f7da311704f11a5819cd66d1ae19c6caa87; previous v367 2b59e272a57fc5c41d6ca98407518492d910d6da; rollback ?carcard=0 ёки PR #170 merge revert ва кэш янгилаш.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/car-card-v368
 task: #170 v368 тасдиқланган машина UI, 80/80 full CI ва mobile success. Main merge cffb0f7da311704f11a5819cd66d1ae19c6caa87. Pages 52906797720 ва main CI 52906799249 давом этмоқда. Жонли 4 файл хэшлари мос бўлгач релиз тасдиқланади.
 updated: 2026-12-31 10:13 Тошкент
 рухсат: фақат эга 09:36 тасдиқлаган машина UI; бот/база/молиявий формулалар ўзгармайди. #155/#165/#168/#169 алоҳида.
