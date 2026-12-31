@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: main
+task: #176 v374 эга 31.12 17:25 «Ха чикар» деб жонлига тасдиқлади. Exact PR head full 87/87 ва mobile service success. Main merge 0e71a3c5b7e644c4d106e94da57207538cd1b0da candidate билан файллар бир хил. Pages, public hash, final main CI кутилмоқда.
+updated: 2026-12-31 17:26 Тошкент
+рухсат: #176 UI релизи; бот, база, молия ўзгармаган.
+checkpoint: main 0e71a3c5b7e644c4d106e94da57207538cd1b0da; #176 d0cd673c49ec6d578c25bfad663bd842af795b6f; rollback merge revert ва кэш янгилаш. #172 Claude тўхтатилган.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/fine-forms-v374
 task: #176 v374 42-иш. Full 52959210459 failed only drvside-react strict markup parity; 4 exact HTML discrepancies fixed, unchanged drvside-react ALL OK and 4 direct custom forms retest success, TS build/preflight success. Mobile previous success. New exact full/mobile CI. Жонли тасдиғи йўқ.
 updated: 2026-12-31 17:03 Тошкент
