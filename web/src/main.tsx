@@ -1,3 +1,5 @@
+import { Faces } from './screens/faces';
+import { Hold } from './screens/hold';
 // Rental Pro: React экранлари. Эски илова (index.html) ҳар бир экранни чизишдан олдин
 // window.RPR.has(ном) ни сўрайди: true бўлса React чизади, бўлмаса эски код чизади.
 // Ўчириш тугмаси: config.js даги RP_REACT_ON=false, ёки localStorage rp_react_off=1,
@@ -83,7 +85,7 @@ type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { ganttHead: GanttHead, ganttDays: GanttDays, util: Util, btns: Btns, backup: BackupPage, profile: Profile, gpswatch: GpsWatch, addpage: AddPage, find: Find, finepay: FinePayScreen, fineincident: FineIncidentScreen, gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, ctlist: Ctlist, remlist: Remlist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, carpanel: CarPanel, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
+const screens: Record<string, ScreenFn> = { faces: Faces, hold: Hold, ganttHead: GanttHead, ganttDays: GanttDays, util: Util, btns: Btns, backup: BackupPage, profile: Profile, gpswatch: GpsWatch, addpage: AddPage, find: Find, finepay: FinePayScreen, fineincident: FineIncidentScreen, gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, ctlist: Ctlist, remlist: Remlist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, carpanel: CarPanel, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -108,7 +110,7 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 79,
+  version: 81,
   fineDraftPatch,
   fineLaw,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар

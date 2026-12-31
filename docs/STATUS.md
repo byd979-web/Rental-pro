@@ -1,5 +1,12 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 04:33 Тошкент · ChatGPT · A8 Қўлдаги пул ва ҳужжатдан юз расми (v375 қоралама)
+
+- Қўлдаги пул тўлиқ typed React: санаш, кирим/чиқим, инвесторга берилган/инвестор ўзи тўлаган, депозит ажратилиши, қайдлар, саволлар, манфий баланс, чек ва ойлик ҳисобот. Original holdCalc/holdAfter/holdMark/cashcount/holdSaid unchanged; synthetic only. 16 baseline marker failures ->92 green checks 320/390 legacy/412/1280 day/night, owner/readonly, DOM parity, form/fold. Existing cash-hold 26 checks passed incl mocked count, no double counting, deposit and role.
+- Ҳужжатдан юз расми typed JSX: local progress/result grid, old photo preview, select/deselect/rotate/save/retry states. Extraction, privacy, storage and upload code not changed. 24 baseline marker red ->116 green checks across four widths/themes, no actual document reads in new test. Existing faces.js 30 synthetic fixture assertions pass, mock save and rotation, old documents intact. No real data/financial changes.
+- RPR81, 75 mounts; 46 routes: 25 full/18 hybrid/3 legacy, 21 incomplete. 15 full routes transferred overnight. Build/39 Vitest/preflight/inventory green, prior RPR78 full CI 53052340161 96 successful steps, mobile green. RPR79 mobile green, full CI pending at latest check. Local RPR81 design running. Main v374 unchanged. Next: migrate remaining owner payment/report UI first, preserve calculators/legacy bridges and no live actions. Control #172 paused separately.
+
+
 ### 01.01.2027 04:13 Тошкент · ChatGPT · A8 Тушум/машина календари (v375 қоралама)
 
 - Тушум тўлиқ typed React: сарлавҳа, давр/гуруҳ/сана, жами, ижара қопланиши, pagination, очилган операция ва асл чек/чек тугмалари. HTML injection from cashOp replaced with typed fields (USD/UZS format, date, note and receipt ID). Same cashG, cashDays, ownerDay, aptC, rate, cashRcpt and original handlers. 14 baseline marker failures -> 53+53 local checks (320 dark, 1280 legacy) passed; date/filter action, car/driver, expanded car/apartment receipt, no live call. Existing cash-ui 93 checks including 8 screens x4 widths x2 themes passed.
