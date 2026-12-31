@@ -11,7 +11,7 @@ import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { docType } from "../_shared/doctype.js";
-import { saveBotDocument } from "../_shared/docname.js";
+import { saveBotDocument, privateDocSource, noticeStoredDocument } from "../_shared/docname.js";
 import { pdfText } from "../_shared/pdf.js";
 import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
 import { type InBox, InRetry, makeInbox } from "./inbox.ts";
@@ -33,7 +33,7 @@ async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
 }
-type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string; ping?: string; box?: InBox };
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string; noticeSource?: {actor:string;mid:number}|null; ping?: string; box?: InBox };
 const SENDER = new AsyncLocalStorage<QCtx>();
 const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false, byName: "" });
 // «Ким ўзгартирди» сатри: ходим ташлаган ҳужжат машина ёки ҳайдовчи карточкасига ёзилса, исми ва вақти қўшилади.
@@ -158,6 +158,7 @@ const slug = (s: string) => norm(s).toLowerCase().slice(0, 24);
 async function attach(uid: string, link: string, kind: string, bytes: Uint8Array, mime: string, side = ""): Promise<"new" | "dup" | false> {
   if(await cfg("bot_docstore_draft")==="draft"){
   const r=await saveBotDocument(admin,{uid,link,kind,bytes,mime,date:today(),side});
+  if(await cfg("bot_docnotice_draft")==="draft")await noticeStoredDocument(admin,uid,r,SENDER.getStore()?.noticeSource,async()=>{const key=await cfg("cron_secret");if(key)(globalThis as any).EdgeRuntime?.waitUntil?.(fetch(BOT_FN,{method:"POST",headers:{"content-type":"application/json","x-cron-secret":key},body:'{"job":"receipt-notices"}'}).then(x=>x.body?.cancel()).catch(()=>{}));});
   return r.status==='new'||r.status==='dup'?r.status:false;
   }
   try {
@@ -1002,6 +1003,7 @@ async function route(upd: Doc, raw: string, secret: string, back: boolean): Prom
   const box = SENDER.getStore()?.box;
   try {
     await qWho(upd.message?.from || upd.callback_query?.from);
+    {const ctx=SENDER.getStore();if(ctx)ctx.noticeSource=privateDocSource(upd.message||upd.callback_query?.message,upd.message?.from||upd.callback_query?.from);}
     if (!back && (upd.message?.photo || upd.message?.document) || /^(rc|ex|fp):/.test(String(upd.callback_query?.data || ""))) { const c = SENDER.getStore(); if (c) c.ping = secret; }
     if (upd.callback_query && /^chg:[yn]:/.test(String(upd.callback_query.data || ""))) { await answerChange(admin, tg, upd.callback_query); return new Response("ok"); } // бор маълумотни алмаштириш саволи (_shared/change.js)
     if (upd.callback_query && /^act:(ok|no):/.test(String(upd.callback_query.data || ""))) { await actAnswer(upd.callback_query); return new Response("ok"); }

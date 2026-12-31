@@ -17,7 +17,7 @@ import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
 import { PK, applyPermit } from "../_shared/permit.js";
-import { article, fineType, saveBotDocument } from "../_shared/docname.js";
+import { article, fineType, saveBotDocument, privateDocSource, noticeStoredDocument } from "../_shared/docname.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -37,7 +37,7 @@ async function tgRaw(method: string, body: Doc) {
   const r = await fetch(`https://api.telegram.org/bot${await token()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   return await r.json().catch(() => ({}));
 }
-type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string };
+type QCtx = { from: string; group: string; thread: number; msgs: { method: string; body: Doc }[]; saved: boolean; byName: string; noticeSource?: {actor:string;mid:number}|null };
 const SENDER = new AsyncLocalStorage<QCtx>();
 const qNew = (): QCtx => ({ from: "", group: "", thread: 0, msgs: [], saved: false, byName: "" });
 // «Ким ўзгартирди» сатри: ходим ташлаган ҳужжат машина ёки ҳайдовчи карточкасига ёзилса, исми ва вақти қўшилади.
@@ -918,6 +918,7 @@ async function attachToCar(uid: string, chat: number, plate: string, compactText
     if(strict){
     const r=await saveBotDocument(admin,{uid,link:"v:"+v.id,kind,bytes,mime,date:today(),extra:{...(till?{until:till}:{}),...extra}});
     if(r.status==='error')return false;
+    if(await cfg("bot_docnotice_draft")==="draft")await noticeStoredDocument(admin,uid,r,SENDER.getStore()?.noticeSource,async()=>{const key=await cfg("cron_secret");if(key)(globalThis as any).EdgeRuntime?.waitUntil?.(fetch(BOT_FN,{method:"POST",headers:{"content-type":"application/json","x-cron-secret":key},body:'{"job":"receipt-notices"}'}).then(x=>x.body?.cancel()).catch(()=>{}));});
     if(r.status==='dup'){
       const same=r.data||{}, add=Object.fromEntries(Object.entries({...extra,...(till?{until:till}:{})}).filter(([k,x])=>x&&!same[k]));
       if(kind==="Техпаспорт"||Object.keys(add).length){
@@ -1061,6 +1062,7 @@ async function handle(req: Request): Promise<Response> {
     try { upd = JSON.parse(raw); } catch { /* */ }
     queued = !!upd.rp;
     await qWho(upd.message?.from || upd.callback_query?.from);
+    {const ctx=SENDER.getStore();if(ctx)ctx.noticeSource=privateDocSource(upd.message||upd.callback_query?.message,upd.message?.from||upd.callback_query?.from);}
     if (/^chg:[yn]:/.test(String(upd.callback_query?.data || ""))) { await answerChange(admin, tg, upd.callback_query); return new Response("ok"); } // одатда rp-hook2 жавоб беради
     if (/^fp:[do]:/.test(String(upd.callback_query?.data || ""))) { await finePayer(upd.callback_query); return new Response("ok"); }
     const m = upd.message;

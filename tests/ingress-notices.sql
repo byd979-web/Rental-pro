@@ -14,5 +14,8 @@ select t(public.rp_notice_ingress('2000',44,'SECRET 1234567890','1234567890')=0,
 select t(public.rp_notice_ingress('2000',45,'file','404')=2,'48 unknown car generic file received');
 select t((select count(*) from rp_receipt_notices where receipt_id=public.rp_notice_ingress_key('11111111-1111-1111-1111-111111111111','2000',45) and message like '%Аниқланмоқда%')=2,'48 uncertain target not guessed');
 select t(deny('authenticated','11111111-1111-1111-1111-111111111111','select public.rp_notice_ingress(''2000'',46,''file'','''')'),'48 client cannot enqueue ingress');
+insert into rp_docs(user_id,coll,id,data) values('11111111-1111-1111-1111-111111111111','vehicles','v51','{"plate":"01 509 XXA"}');
+select t(public.rp_notice_ingress('2000',49,'license','509')=2,'48 region plate ingress');
+select t(exists(select 1 from rp_receipt_notices where receipt_id=public.rp_notice_ingress_key('11111111-1111-1111-1111-111111111111','2000',49) and message like '%509%'),'48 region prefix does not steal plate digits');
 update rp_config set value='off' where key='bot_notice_ingress_draft';
 select t(public.rp_notice_ingress('2000',47,'file','')=0,'48 disabled no notice');

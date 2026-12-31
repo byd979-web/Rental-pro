@@ -4,7 +4,7 @@
 import { inlineTs } from './inline.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
 globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) };
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), F = path.join(root, 'supabase', 'functions');
-let fails = 0, n = 0; const ok = (c, t) => { n++; console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
+let fails = 0, n = 0; const documentRPC=[]; const ok = (c, t) => { n++; console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 const quiet = console.error; console.error = (...a) => { if (process.env.V) quiet(...a); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpin-')), H = {};
 const src = (fn, tail = '') => inlineTs(fs.readFileSync(path.join(F, fn, 'index.ts'), 'utf8')).replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;')
@@ -17,11 +17,11 @@ execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--mod
 // 1000: эга, 2000: Муҳаммадали, 4000: Бекзод, 7xxx: ҳайдовчилар
 const OWNER = '1000', MA = '2000', BEK = '4000', OUID = 'u-owner';
 const iso = (k) => new Date(Date.now() + 5 * 36e5 - k * 864e5).toISOString().slice(0, 10), dm = (d) => d.split('-').reverse().join('.');
-const T = {}, fault = {}; let nid = 1, clock = 0, files = {}, ocr = {}, nat = {}, reads = [], pdfs = 0, sent = [], store = new Map(), bg = [], calls = [], events = [];
+const T = {}, fault = {}; let nid = 1, clock = 0, files = {}, ocr = {}, nat = {}, reads = [], pdfs = 0, sent = [], store = new Map(), binStore=new Map(), bg = [], calls = [], events = [];
 const doc = (coll, id, data) => T.rp_docs.push({ user_id: OUID, coll, id, data });
 function reset(mode = 'approvers', fwd = '') {
   for (const k of Object.keys(fault)) delete fault[k];
-  store = new Map(); reads = []; pdfs = 0; bg = []; events = [];
+  store = new Map(); binStore=new Map(); reads = []; pdfs = 0; bg = []; events = [];
   Object.assign(T, {
     rp_allowed: [{ tg_id: OWNER, role: 'owner', can_approve: true, note: 'Эга' }, { tg_id: MA, role: 'user', shared: true, can_approve: true, note: 'Синов Иш юритувчи' }, { tg_id: BEK, role: 'user', shared: true, can_approve: true, note: 'Синов Инвестор' }, { tg_id: '5000', role: 'user', shared: true, can_approve: false, note: 'Синов Кузатувчи' }],
     rp_config: [{ key: 'webhook_secret', value: 'S' }, { key: 'cron_secret', value: 'C' }, { key: 'receipt_approvers', value: MA }, ...(mode ? [{ key: 'bot_inbox', value: mode }] : []), ...(fwd ? [{ key: 'bot_fwd', value: fwd }] : [])],
@@ -56,10 +56,10 @@ function q(t) {
   return b;
 }
 const bucket = {
-  upload: async (p, b) => { if (fault.upload > 0) { fault.upload--; return { error: { message: 'storage down' } }; } store.set(p, b.length ?? b.size); if (b instanceof Blob) store.set('blob:' + p, await b.text()); events.push('upload ' + p); return { error: null }; },
-  info: async (p) => ({ data: { size: fault.short ? 1 : store.get(p) } }), download: async (p) => ({ data: store.has(p) ? new Blob([store.get('blob:' + p) ?? 'x'.repeat(store.get(p))]) : null }), list: async () => ({ data: [] }), remove: async () => ({}),
+  upload: async (p, b) => { if (fault.upload > 0) { fault.upload--; return { error: { message: 'storage down' } }; } store.set(p, b.length ?? b.size); if (b instanceof Blob) store.set('blob:' + p, await b.text()); else binStore.set(p,new Uint8Array(b)); events.push('upload ' + p); return { error: null }; },
+  info: async (p) => ({ data: { size: fault.short ? 1 : store.get(p) } }), download: async (p) => ({ data: store.has(p) ? new Blob([store.get('blob:' + p) ?? binStore.get(p) ?? 'x'.repeat(store.get(p))]) : null }), list: async () => ({ data: [] }), remove: async () => ({}),
 };
-globalThis.__mock = { createClient: () => ({ from: q, rpc: async (x) => /^rp_payout_/.test(x) ? { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.' + x } } : { data: x === 'rp_user_ids' ? [OUID] : 'TOKEN', error: null }, storage: { from: () => bucket }, auth: { admin: { getUserById: async () => ({ data: { user: { id: OUID, email: `tg${OWNER}@users.rentalpro.app`, user_metadata: { tg_id: OWNER } } } }), listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } } }) };
+globalThis.__mock = { createClient: () => ({ from: q, rpc: async (x,a) => { if(x==='rp_document_card_notice'){documentRPC.push(a);return {data:2,error:null};} return /^rp_payout_/.test(x) ? { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.' + x } } : { data: x === 'rp_user_ids' ? [OUID] : 'TOKEN', error: null }; }, storage: { from: () => bucket }, auth: { admin: { getUserById: async () => ({ data: { user: { id: OUID, email: `tg${OWNER}@users.rentalpro.app`, user_metadata: { tg_id: OWNER } } } }), listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } } }) };
 globalThis.EdgeRuntime = { waitUntil: (p) => { bg.push(p); } };
 let cur = ''; globalThis.Deno = { env: { get: (k) => k === 'SUPABASE_URL' ? 'https://base' : '' }, serve: (h) => { H[cur] = h; } };
 globalThis.fetch = async (url, o = {}) => {
@@ -193,4 +193,12 @@ reset(); await post(photo(click())); T.rp_receipts[0].user_id = OUID; T.rp_tenan
 fault.missing = 'rp_driver_tg'; await runBackup().catch(() => 0);
 { const k = [...store.keys()].find((x) => /^blob:.*\/tables\//.test(x)), b = k && JSON.parse(store.get(k)); ok(b?.tables.rp_receipts.length === 1 && b.tables.rp_tenant_chats.length === 1 && !b.tables.rp_driver_tg && k.endsWith(iso(0) + '.json'), '70. тунги захирада чеклар ва ҳайдовчи чатлари бор, қўйилмаган жадвал халақит бермайди'); }
 
+// 48B-2: actual bot fallback path (no upstream OCR necessary for explicit doc caption).
+reset('');T.rp_config.push({key:'bot_docstore_draft',value:'draft'},{key:'bot_docnotice_draft',value:'draft'});
+const direct=async upd=>{sent=[];const r=await H['rp-bot'](new Request('https://x/',{method:'POST',headers:{'x-telegram-bot-api-secret-token':'S'},body:JSON.stringify(upd)}));await drain();return {...r,messages:sent};};
+const m48=photo('NOT A RECEIPT',{extra:{caption:'260 техпаспорт'}});
+await direct(m48);const d48=T.rp_docs.find(r=>r.coll==='documents'&&r.data.link==='v:v260');
+ok(!!d48?.data.sha256&&documentRPC.at(-1)?.p_doc===d48.id&&documentRPC.at(-1)?.p_actor===MA,'48B explicit fallback saves correct car and queues notice');
+const before48=T.rp_docs.filter(r=>r.coll==='documents').length, q48=documentRPC.length;fault['rp_docs:insert']=1;
+await direct(photo('ANOTHER FILE',{extra:{caption:'260 техпаспорт'}}));ok(T.rp_docs.filter(r=>r.coll==='documents').length===before48&&documentRPC.length===q48,'48B fallback insert failure not claimed saved');
 console.log(fails ? `${fails} та FAIL / ${n}` : `✅ Навбат: ${n} та текширув ўтди`); process.exit(fails ? 1 : 0);

@@ -105,3 +105,18 @@ export async function saveBotDocument(admin,o){
   return {status:'new',id,data:check.data.data};
  }catch{return bad();}
 }
+
+// 48B-2: trusted webhook context only. SQL rechecks role, exact doc and target.
+export function privateDocSource(m,actor=m?.from){
+ if(!m||m.chat?.type!=='private'||!actor?.id||actor.is_bot||String(m.chat.id)!==String(actor.id)||!Number.isSafeInteger(m.message_id)||m.message_id<=0)return null;
+ return {actor:String(actor.id),mid:m.message_id};
+}
+export async function noticeStoredDocument(admin,uid,result,source,wake){
+ if(!source||!result||!['new','dup'].includes(result.status)||!result.data?.sha256||!result.id)return 0;
+ try{
+  const r=await admin.rpc('rp_document_card_notice',{p_uid:uid,p_doc:result.id,p_actor:source.actor,p_mid:source.mid,p_link:result.data.link,p_kind:result.data.kind,p_sha:result.data.sha256,p_result:result.status});
+  if(r.error||!(Number(r.data)>0))return 0;
+  try{await wake?.();}catch{/* durable outbox cron will retry */}
+  return Number(r.data);
+ }catch{return 0;}
+}
