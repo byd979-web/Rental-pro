@@ -1,7 +1,7 @@
 type DateField = {value:string;name:string;min?:string;max:string;auto?:string;fineId?:string};
 const displayDate=(d:string)=>d?d.split("-").reverse().join("."):"Санани танланг";
 function DateControls({value,name,min,max,auto,fineId}:DateField){
- return <div className="rp-fine-date-field"><button type="button" data-fstep="-1" aria-label="Олдинги кун">‹</button><input type="date" name={name} min={min||undefined} max={max} defaultValue={value} data-fpd={fineId} data-auto={auto}/><button type="button" data-fstep="1" aria-label="Кейинги кун">›</button><small data-fdate-label="1">{displayDate(value)}</small></div>
+ return <div className="rp-fine-date-field"><button type="button" data-fstep="-1" aria-label="Олдинги кун">‹</button><input type="date" name={name} min={min||""} max={max} defaultValue={value} data-fpd={fineId} data-auto={auto}/><button type="button" data-fstep="1" aria-label="Кейинги кун">›</button><small data-fdate-label="1">{displayDate(value)}</small></div>
 }
 export type FinePayData={id:string;mode:string;title:string;who:string;vehicle:string;amount:string;date:string;min:string;max:string;auto:string;methods:string[];method:string;exp:boolean;note:string;old:string};
 export function FinePayment({d}:{d:FinePayData}) {
