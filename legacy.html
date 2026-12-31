@@ -697,6 +697,11 @@ html.authed[data-pg] #app .cv-acts .cv-calendar{background:#087957!important;col
 #app .rp-oil-focus strong{font-size:28px}#app .rp-oil-focus.k1r strong{color:#d63c43}#app .rp-oil-focus.k1g strong{color:#087957}#app .rp-oil-focus.k1y strong{color:#ae7200}html[data-theme="dark"] #app .rp-oil-focus.k1r strong{color:#ff9da3}html[data-theme="dark"] #app .rp-oil-focus.k1g strong{color:#73e6af}html[data-theme="dark"] #app .rp-oil-focus.k1y strong{color:#ffd173}
 #app .rp-oil-facts{margin:12px 0}#app .rp-oil-facts>div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}#app .rp-oil-facts dt{color:var(--mut);font-size:14px}#app .rp-oil-facts dd{margin:0;text-align:right;font-weight:700;font-size:15px;overflow-wrap:anywhere}
 #app .rp-oil-record{padding:10px;border:1px solid var(--line);border-radius:12px;margin:7px 0;display:grid;grid-template-columns:1fr auto;gap:4px}#app .rp-oil-record small,#app .rp-oil-record p{grid-column:1/-1;overflow-wrap:anywhere}#app .rp-oil-record strong{grid-column:2;grid-row:1;color:var(--r)}
+/* Bottom sheets in both themes: visible close/back affordance against the actual surface. */
+html.authed[data-pg] #app .cxs-t button{background:var(--card2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html.authed[data-pg] #app .cxs-t button svg{color:inherit!important;stroke:currentColor}
+html.authed[data-pg] #app .cxs-t b,html.authed[data-pg] #app .cxs-t small{color:var(--ink)!important}
+#gpso #gpsx{background:#243c58!important;color:#fff!important;border:1px solid #6e849a!important}
 </style><style id="k1css">
 /* v269: машина карточкаси 1-вариант (яшил) */
 .cv-hero{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px #10283018!important;border-radius:26px!important}
@@ -2223,7 +2228,7 @@ function ncItems() {
     seen.add(key);
     out.push({ key, scope: scope2, title, who, n, attr, task, cat: ncKind(key, title), period: ncBucket(n), badge: badge || (n < 0 ? -n + " \u043A\u0443\u043D \u045E\u0442\u0434\u0438" : n > 0 ? n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" : "\u0411\u0443\u0433\u0443\u043D") });
   }
-  const fleet = rpFleet(), permits = list("permits").filter((p) => !p.void && p.until && !pmGone(p) && PKF[p.kind]);
+  const fleet = rpFleet(), permits = currentPermitRows().filter((p) => p.until && PKF[p.kind]);
   const has = new Set(permits.filter((p) => {
     var _a3;
     return !((_a3 = D.drivers[p.driver]) == null ? void 0 : _a3.void);
@@ -4849,7 +4854,9 @@ function secInfo(kind) {
   try {
     if (kind === "v") {
       const v = { ...D.vehicles[vsel], id: vsel }, rm = remOf("v", vsel), ex = ops().filter((x) => x.vehicle === vsel && x.kind === "out"), fn = list("fines").filter((f) => !f.void && f.vehicle === vsel), R = list("rentals").filter((r) => r.vehicle === vsel && !r.void), H = hist(vsel), E = carEcon(v), P = carProfData(v), gk = gTodayKm(v);
-      o.docs = [remSub(rm), remSoon(rm).length];
+      const dp = permitsOf("vehicle", vsel).filter((p) => p.until).map((p) => ({ l: pkL(p.kind), n: dleft(p.until) }));
+      const deadlines = [...rm, ...dp];
+      o.docs = [remSub(deadlines), remSoon(deadlines).length];
       o.ex = [ex.length + " \u0442\u0430 \u0451\u0437\u0443\u0432" + (fn.length ? " \xB7 " + fn.length + " \u0436\u0430\u0440\u0438\u043C\u0430" : ""), 0];
       o.buy = ["\u0431\u0430\u043D\u0434\u043B\u0438\u043A " + E.occ + "%", 0];
       o.prof = [P.e.cost ? P.e.left <= 0 ? "\u2705 \u049B\u043E\u043F\u043B\u0430\u043D\u0434\u0438" : P.leftM > 0 ? "~" + String(P.leftM).replace(".", ",") + " \u043E\u0439 \u049B\u043E\u043B\u0434\u0438" : num(P.net) + " \u0441\u045E\u043C" : num(P.net) + " \u0441\u045E\u043C", 0];
@@ -5035,7 +5042,7 @@ const rentalPayments = (id) => rpRelated("rental", id).filter(rentPayment);
 const rDue = (r) => !!r.daily || (r.to || r.end || "9") < today;
 const rdebt = (r) => Math.max(0, rtotal(r) - sum(rentalPayments(r.id)));
 const day = (n) => calAdd(today, n);
-const events = () => [...list("tasks").filter((x) => !x.void).map((x) => [x.date, x.title, x.type, x.id]), ...list("vehicles").flatMap((v) => VD.filter(([k]) => v[k]).map(([k, l]) => [v[k], vname(v.id), l + " \u043C\u0443\u0434\u0434\u0430\u0442\u0438"])), ...list("drivers").filter((d) => !d.void && d.licenseUntil).map((d) => [d.licenseUntil, d.name, "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438"]), ...list("contracts").flatMap((c) => {
+const events = () => [...list("tasks").filter((x) => !x.void).map((x) => [x.date, x.title, x.type, x.id]), ...list("vehicles").flatMap((v) => VD.map(([k, l]) => [vdv(v, k, v.id), vname(v.id), l + " \u043C\u0443\u0434\u0434\u0430\u0442\u0438"]).filter((x) => x[0])), ...list("drivers").filter((d) => !d.void && d.licenseUntil).map((d) => [d.licenseUntil, d.name, "\u0413\u0443\u0432\u043E\u04B3\u043D\u043E\u043C\u0430 \u043C\u0443\u0434\u0434\u0430\u0442\u0438"]), ...list("contracts").flatMap((c) => {
   const s = state(c), a = [];
   if (s.next) a.push([s.next, c.tenant, "\u0418\u0436\u0430\u0440\u0430 \u0442\u045E\u043B\u043E\u0432\u0438"]);
   if (c.end && c.end >= today) a.push([c.end, c.tenant, "\u0428\u0430\u0440\u0442\u043D\u043E\u043C\u0430 \u0442\u0443\u0433\u0430\u0439\u0434\u0438"]);
@@ -5050,15 +5057,40 @@ const pkL = (k) => (PK.find((x) => x[0] === k) || [k, k])[1].replace(/ \(my\.gov
 const PKV = ["proxyUntil", "liabilityUntil"];
 const vdv = (v, k, id) => {
   const x = v && v[k];
-  if (!x || !PKV.includes(k)) return x || "";
-  const vid = id || v.id;
-  return list("rentals").some((r) => r.vehicle === vid && ropen(r)) ? x : "";
+  if (!PKV.includes(k)) return x || "";
+  const vid = id || (v == null ? void 0 : v.id);
+  if (!vid) return "";
+  const R = list("rentals").filter((r) => r.vehicle === vid && assignedNow(r));
+  if (R.length !== 1) return "";
+  const pk = k === "proxyUntil" ? "proxy" : "liab", d = R[0].driver;
+  const P = currentPermitRows().filter((p) => p.vehicle === vid && p.kind === pk);
+  const exact = P.find((p) => p.driver === d && p.until);
+  if (exact) return exact.until;
+  return P.length ? "" : x || "";
 };
 const pmGone = (p) => {
   const R = list("rentals", true).filter((r) => !r.void && r.driver === p.driver && r.vehicle === p.vehicle);
   return R.length > 0 && R.every((r) => !ropen(r)) && !(p.set > R.map((r) => r.end || r.to || "").sort().pop());
 };
-const permitsOf = (f, id, all) => list("permits").filter((p) => !p.void && p[f] === id && (all || !pmGone(p))).sort((a, b) => String(a.until || "").localeCompare(String(b.until || "")));
+function permitStamp(p) {
+  return (Array.isArray(p.history) ? p.history : []).reduce((a, h) => Math.max(a, Date.parse(h.at || h.changed || "") || 0), Math.max(Date.parse(p.set || "") || 0, +p.lastAt || 0, +p.ts || 0));
+}
+function currentPermitRows() {
+  const map = /* @__PURE__ */ new Map();
+  for (const p of list("permits").filter((p2) => !p2.void && !pmGone(p2))) {
+    const k = p.vehicle && p.driver && p.kind ? [p.vehicle, p.driver, p.kind].join("|") : "id:" + p.id, old = map.get(k);
+    if (!old || permitStamp(p) > permitStamp(old) || permitStamp(p) === permitStamp(old) && String(p.until || "") > String(old.until || "")) map.set(k, p);
+  }
+  return [...map.values()];
+}
+const permitsOf = (f, id, all) => {
+  let P = (all ? list("permits").filter((p) => !p.void) : currentPermitRows()).filter((p) => p[f] === id);
+  if (!all && f === "vehicle") {
+    const R = list("rentals").filter((r) => r.vehicle === id && assignedNow(r));
+    if (R.length === 1 && R[0].driver) P = P.filter((p) => p.driver === R[0].driver);
+  }
+  return P.sort((a, b) => String(a.until || "").localeCompare(String(b.until || "")));
+};
 function pmRowsH(f, id) {
   const who = (p) => {
     var _a2, _b;
@@ -6221,14 +6253,7 @@ document.addEventListener("click", (e) => {
 const gpsEl = (el) => ({ ...D.vehicles[el.dataset.vid], id: el.dataset.vid });
 const GPSK = {};
 const k1c = (n) => n == null ? "k1n" : n <= 7 ? "k1r" : n <= 30 ? "k1y" : "k1g";
-const k1term = (v, k) => {
-  const pk = k === "proxyUntil" ? "proxy" : k === "liabilityUntil" ? "liab" : "";
-  if (pk) {
-    const p = permitsOf("vehicle", v.id).find((p2) => p2.kind === pk && p2.until);
-    if (p) return p.until;
-  }
-  return vdv(v, k, v.id);
-};
+const k1term = (v, k) => vdv(v, k, v.id);
 const k1n = (v, k) => {
   const x = k1term(v, k);
   return x ? dleft(x) : null;
@@ -6451,7 +6476,7 @@ function cvCost(v, o, buy, capx, cost) {
 function carDueH(v, id) {
   return VD.filter(([k]) => !(k === "oilDate" && !v.oilDate && +v.oilKm > 0)).map(([k, l]) => {
     const x = vdv(v, k, id);
-    return row(k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, x ? esc(fdt(x)) : v[k] ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", x ? dueTag(x) : "");
+    return row(k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, x ? esc(fdt(x)) : v[k] && !list("rentals").some((r) => r.vehicle === id && assignedNow(r)) ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", x ? dueTag(x) : "");
   }).join("") + (+v.oilKm > 0 ? row("\u041C\u043E\u0439 \u0430\u043B\u043C\u0430\u0448\u0442\u0438\u0440\u0438\u0448 (\u043A\u043C \u0431\u045E\u0439\u0438\u0447\u0430)", (v.oilLastDate ? "\u043E\u0445\u0438\u0440\u0433\u0438: " + esc(fdt(v.oilLastDate)) + (+v.oilLastKm ? ", " + num(v.oilLastKm) + " \u043A\u043C" : "") + " \xB7 " : "") + "\u043A\u0435\u0439\u0438\u043D\u0433\u0438\u0441\u0438 " + num(v.oilKm) + " \u043A\u043C \u0434\u0430", +v.mileage > 0 ? '<b class="'.concat(v.oilKm - v.mileage <= 0 ? "r" : v.oilKm - v.mileage <= 500 ? "y" : "g", '">').concat(v.oilKm - v.mileage <= 0 ? num(v.mileage - v.oilKm) + " \u043A\u043C \u043E\u0448\u0438\u0431 \u043A\u0435\u0442\u0434\u0438" : num(v.oilKm - v.mileage) + " \u043A\u043C \u049B\u043E\u043B\u0434\u0438", "</b>") : "<small>\u04B3\u043E\u0437\u0438\u0440\u0433\u0438 \u043F\u0440\u043E\u0431\u0435\u0433 \u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D</small>") : "");
 }
 function carDueData(v, id) {
@@ -6462,7 +6487,7 @@ function carDueData(v, id) {
       const n = dleft(x);
       c = { tag: "b", cls: dueCls(n), text: n < 0 ? "\u041C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D (" + -n + " \u043A\u0443\u043D)" : n === 0 ? "\u0411\u0443\u0433\u0443\u043D \u0442\u0443\u0433\u0430\u0439\u0434\u0438" : n + " \u043A\u0443\u043D \u049B\u043E\u043B\u0434\u0438" };
     }
-    return { a: k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, b: x ? fdt(x) : v[k] ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", c };
+    return { a: k === "oilDate" ? "\u041C\u043E\u0439 (\u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u043D\u0430)" : l, b: x ? fdt(x) : v[k] && !list("rentals").some((r) => r.vehicle === id && assignedNow(r)) ? "\u043C\u0430\u0448\u0438\u043D\u0430 \u0438\u0436\u0430\u0440\u0430\u0434\u0430 \u044D\u043C\u0430\u0441" : "\u043A\u0438\u0440\u0438\u0442\u0438\u043B\u043C\u0430\u0433\u0430\u043D", c };
   });
   if (+v.oilKm > 0) {
     const left = v.oilKm - v.mileage;
@@ -6575,7 +6600,7 @@ function carLine(v, R) {
   const unpaid = fineChips("v", v.id).length;
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
   const rn = R.find((r) => r.vehicle === v.id && assignedNow(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
-  const ex = VD.filter(([k2]) => k2 !== "oilDate" && vdv(v, k2)).map(([k2, l]) => [l, dd(v[k2])]).sort((a, b) => a[1] - b[1])[0];
+  const ex = VD.filter(([k2]) => k2 !== "oilDate" && vdv(v, k2)).map(([k2, l]) => [l, dd(vdv(v, k2))]).sort((a, b) => a[1] - b[1])[0];
   const chips = [];
   if (ex && ex[1] <= 30) chips.push('<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>"));
   if (+v.oilKm > 0 && +v.mileage > 0) {
@@ -9725,7 +9750,7 @@ function carlistData() {
   };
   const rows = V.map((v) => {
     const rn = R.find((r) => r.vehicle === v.id && assignedNow(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
-    const ex = VD.filter(([k]) => k !== "oilDate" && vdv(v, k)).map(([k, l]) => [l, dd(v[k])]).sort((a, b) => a[1] - b[1])[0];
+    const ex = VD.filter(([k]) => k !== "oilDate" && vdv(v, k)).map(([k, l]) => [l, dd(vdv(v, k))]).sort((a, b) => a[1] - b[1])[0];
     return {
       id: String(v.id),
       name: String(v.name) + " " + String(v.plate),
@@ -9746,7 +9771,7 @@ function carlistCard() {
   const dd = (d) => Math.round((new Date(d) - new Date(today)) / 864e5);
   const rows = V.map((v) => {
     const rn = R.find((r) => r.vehicle === v.id && assignedNow(r)), rd = rn && rn.driver && D.drivers[rn.driver] ? { ...D.drivers[rn.driver], id: rn.driver } : null, dr = rn ? (rd == null ? void 0 : rd.name) || rn.tenant || "" : "";
-    const ex = VD.filter(([k]) => k !== "oilDate" && vdv(v, k)).map(([k, l]) => [l, dd(v[k])]).sort((a, b) => a[1] - b[1])[0];
+    const ex = VD.filter(([k]) => k !== "oilDate" && vdv(v, k)).map(([k, l]) => [l, dd(vdv(v, k))]).sort((a, b) => a[1] - b[1])[0];
     const exs = ex ? '<span class="'.concat(ex[1] < 0 ? "r" : ex[1] <= 14 ? "y" : "g", '">').concat(esc(ex[0]), ": ").concat(ex[1] < 0 ? "\u043C\u0443\u0434\u0434\u0430\u0442\u0438 \u045E\u0442\u0433\u0430\u043D" : ex[1] + " \u043A\u0443\u043D", "</span>") : "";
     const st = rn ? '<b class="y">'.concat(esc(vehicleLabel(v, rn)), "</b>").concat(dr ? " \xB7 ".concat(rd ? dImg(rd, "cl-dav") : "", '<b class="cl-dn">').concat(esc(dr), "</b>") : "").concat(rn.from ? " \xB7 <b>" + esc(rn.from.slice(8, 10) + "." + rn.from.slice(5, 7) + "." + rn.from.slice(0, 4)) + " \u0434\u0430\u043D</b>" : "") : '<b class="g">'.concat(esc(vehicleLabel(v, rn)), "</b>");
     return '<button type="button" class="rowb" data-vopen2="'.concat(esc(v.id), '"><div class="row"><div><b>').concat(swatch(v)).concat(esc(v.name), " ").concat(esc(v.plate), "</b><br><small>").concat(ownerShort(v) ? "\u{1F464} " + esc(ownerShort(v)) + " \xB7 " : "").concat(st, "</small></div><div>").concat(+v.mileage > 0 ? '<span data-lkm="'.concat(esc(v.id), '">').concat(num(vkm(v)), " \u043A\u043C</span>") : "\u2014", "<br><small>").concat(exs, "</small> \u203A</div></div></button>");
@@ -10846,8 +10871,8 @@ async function pdfRun(from, to) {
         oilKm: +v.oilKm || 0,
         oilDate: v.oilDate,
         ins: v.insuranceUntil,
-        lia: v.liabilityUntil,
-        proxy: v.proxyUntil,
+        lia: vdv(v, "liabilityUntil", v.id),
+        proxy: vdv(v, "proxyUntil", v.id),
         insp: v.inspectionUntil,
         tint: v.tintUntil,
         lic: v.licenseUntil,
