@@ -342,3 +342,10 @@ A7 аввал #77 да бажарилган. Қўшимча синхронлаш
 
 - Эга 16:08 «Ха чикар» деб тасдиқлади. #175 exact head `34d1bc8931b4906b674f3126d8900d3b9cc30ba2`, full 86/86 ва mobile success. Main merge `128bca02bcadea0fc37ef17148ecfd5e4be8738f` candidate билан бир хил. Pages 52956260493 success, index/legacy/React/sw 4 HTTP 200 ва аниқ хэшлар мос. Якуний main CI 52956261807 86/86 success.
 - Сана ва сумма қораламаси redraw пайтида сақланади. Бот, база, ҳисоб формулалари ва ҳақиқий жарима ёзувлари ўзгармаган. Эга 16:32–16:33 янги кўринадиган форма ва алоҳида қоидабузарлик санасини таҳрирлашни сўради; бу 42-иш, v374 алоҳида синов нусхаси. #172 Claude тўхтатилган, 16:31 эга навбатни ChatGPT’га берди. Жонли v374 тасдиғи йўқ.
+
+### 01.01.2027 04:00 Тошкент · ChatGPT · A8 Кунлик рўйхат ва коммунал тўловлар (v375 қоралама)
+
+- Кунлик рўйхат тўлиқ React: сарлавҳа, фильтр, автолар/квартира қаторлари, жами ва қисман тўлов. Эски dayG, aptOwe ва action handlers сақланган. 9 baseline missing-React tests red; 38/38 at 320 dark and 38/38 legacy 1280 light, DOM parity, actual tab/car/driver/rental/apt form target, no save.
+- Коммунал тўловлар typed JSX read-only: хона/уй бирлашиши, лицевой счёт, ойлик ва йиллик солиқ, қисман тўланган, чек ва бўш ҳолат; 12 baseline marker red -> 40/40 green 320/390 legacy/412/1280 light/dark. utilCard, utilNow, taxNow, sums ва records unchanged.
+- RPR78 / 71 mount, 46 route entries: 22 full/19 hybrid/5 legacy, 24 remain. Draft #195, main v374 untouched. Bot #194 separated; no production, real files, data, finance or group/archive/Storage changes.
+- RPR76 exact dc405457 local full design 390/1280 passed; mobile CI 53050088349 green, full 53050088350 pending at last check. Continue Gantt/cash header and other UI, preserve existing financial functions. Plan and script refreshed.

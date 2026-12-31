@@ -28,3 +28,7 @@ RPR74/67 mount, 17 тўлиқ UI, 22 аралаш, 7 эски; 29 та йўна�
 ## Claude учун тайёр handoff
 
 Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRESS.md, REACT-ROADMAP.md ва react-route-inventory.json ўқи. ChatGPT бажарган React синов тармоғини нолдан бошлама. Current exact head/PR/CI'ни текшир; бошқа AI қулфни ушласа ёзма. Рўйхатдаги ҳали эски ёки аралаш экранларни битта-битта, existing design ва ҳисобни сақлаб React+TypeScript'га ўтказ. Битта экраннинг эски/React DOM, тугма, навигация, Android/iOS/desktop, кун/тун ва fallback текширувини ёз. Тестни юмшатма. Оддий code/test учун эга ҳар қадамда тасдиқ бермайди; production, база, ҳақиқий пул/хабар, ҳуқуқ ва ўчириш алоҳида. Бот #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3 (тўғри realty-crm кириш керак); #190 d36b940236abab4f5ccec11ada4764dee5c1b56b фақат 89/89 бирлаштирилган синов, уни main'га қўшма. Бот ва UI релизлари алоҳида. Гуруҳ/архив/Storage ўзгармасин. Аввал realty-crm захира ва миграция мослигини текшир; жонлига рухсатсиз чиқарма.
+
+## 04:00 ҳолати
+
+Кунлик рўйхат ва коммунал тўловлар ҳам тўлиқ typed JSX. RPR78/71, 22 full/19 hybrid/5 legacy; 24 та йўналиш қолган. Old calculation, fallback, button handlers untouched. Next: Gantt/cash header, then remaining hybrid/legacy screens. 12 routes fully transferred in overnight draft.

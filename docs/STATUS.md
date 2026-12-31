@@ -1,5 +1,13 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 04:00 Тошкент · ChatGPT · A8 Кунлик рўйхат ва коммунал тўловлар (v375 қоралама)
+
+- Кунлик рўйхат тўлиқ React: сарлавҳа, фильтр, автолар/квартира қаторлари, жами ва қисман тўлов. Эски dayG, aptOwe ва action handlers сақланган. 9 baseline missing-React tests red; 38/38 at 320 dark and 38/38 legacy 1280 light, DOM parity, actual tab/car/driver/rental/apt form target, no save.
+- Коммунал тўловлар typed JSX read-only: хона/уй бирлашиши, лицевой счёт, ойлик ва йиллик солиқ, қисман тўланган, чек ва бўш ҳолат; 12 baseline marker red -> 40/40 green 320/390 legacy/412/1280 light/dark. utilCard, utilNow, taxNow, sums ва records unchanged.
+- RPR78 / 71 mount, 46 route entries: 22 full/19 hybrid/5 legacy, 24 remain. Draft #195, main v374 untouched. Bot #194 separated; no production, real files, data, finance or group/archive/Storage changes.
+- RPR76 exact dc405457 local full design 390/1280 passed; mobile CI 53050088349 green, full 53050088350 pending at last check. Continue Gantt/cash header and other UI, preserve existing financial functions. Plan and script refreshed.
+
+
 ### 01.01.2027 03:40 Тошкент · ChatGPT · A8 Захира, Профиль, Тугмаларим (v375 қоралама)
 
 - Олдинги RPR72 exact 3452f4d full CI 53045602953 **90/90 SUCCESS**; RPR74 exact 5e41a7e mobile 53047631048 success, full CI 53047630808 80 босқич ўтган, ҳали running.
