@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/car-compact-v372
+task: #174 full CI 52944133559 design.js икки экранда эски RPR67 рақамини кутди, амалда RPR68 ва бошқа шартлар тўғри. Фақат тест source версия билан bundle версиясини солиштиради; саҳифа/функция, илова файли ўзгармади. Янги exact CI ва маҳаллий design retest.
+updated: 2026-12-31 15:18 Тошкент
+рухсат: ажратилган синов; main/бот/база/молия алоҳида.
+checkpoint: #174 head 639e71eafdedc66714b06bb69f69e66ab8439e03; previous 1d7f107800a395793b1c38bc83ad9da761930924; main d1edc9eaf5888f6a6c567506c7ea027587ea6a71.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/car-compact-v372
 task: #174 v372 39–40-иш: компакт React+TS карточка ва LexUZ модда луғати. 15/15 law unit, 20 viewport/theme/fine plus long/multiple, car-card, cardbar, empty-calendar, TS build маҳаллий ўтди. Full/mobile CI кутилмоқда. Жонли тасдиқ йўқ.
 updated: 2026-12-31 15:00 Тошкент
 рухсат: ажратилган синов; main/бот/база/молия алоҳида.
