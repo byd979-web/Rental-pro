@@ -9,6 +9,7 @@ import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { text as audText, keyboard as audKb } from "../_shared/auditfmt.js";
 import { type FwdFrom, makeFwd } from "./fwd.ts";
 import { makeManual } from "./manual.ts";
+import { makeChoiceDraft } from "./choices.ts";
 
 const APP_URL = "https://byd979-web.github.io/Rental-pro/";
 const BOT_USERNAME = "manzul_rentbot";
@@ -1068,6 +1069,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   if (!r) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек топилмади" });
   const uid = await userIdByTg(from);
   if (uid !== r.user_id || !(await canApprove(from))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Фақат тасдиқлаш ҳуқуқи борлар" });
+  if (r.flags?.choiceDraft || r.contract_id === "choice:") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Синов қораламаси: пул ёзилмайди", show_alert: true });
   if (isAptRc(r)) return decideApt(q, act, r, uid);
   if (String(r.contract_id).startsWith("payout:")) return decidePayout(q, act, r, uid);
   if (r.status !== "pending") return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Аллақачон кўриб чиқилган" });
@@ -1153,6 +1155,8 @@ const fwd = makeFwd({
   canDecide: canDecideDriverReceipt, ownerCard: (r: Doc, u: Awaited<ReturnType<typeof loadUser>>, chat: number) => ownerCard(r, u, chat),
   approvers: async () => (await receiptApprovers()) || ((await admin.from("rp_allowed").select("tg_id").eq("role", "owner")).data || []).map((x) => String(x.tg_id)),
 });
+
+const choiceDraft = makeChoiceDraft({ admin, tg, esc, money, dmy, loadUser, tag: (id: string) => carTag(id), userIdByTg, receiptApprovers, today: tashkentToday });
 
 // 44-иш: ўқилмаган чек (manual.ts). Фақат навбатдан (rp_config «bot_inbox») келган чекда ишлайди.
 const manual = makeManual({
@@ -1846,8 +1850,9 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   if (size > 1000000 && !rp?.fail && typeof rp?.t2 !== "string") return m.document ? await handleDocFile(m) : say("Файл катта (1 МБ дан кам бўлсин).");
   const note = String(m.caption || "").trim().slice(0, 200);
   const fo: FwdFrom | null = await fwd.origin(m, from); // 43-иш: йўналтирилган чекнинг асл жўнатувчиси (калит ўчиқ бўлса null)
-  const card = async (o: Doc) => o.flags?.manual ? await manual.show(o) : o.flags?.fwd ? await fwd.again(o) : await (async (u) => String(o.contract_id).startsWith("apt:") ? await aptReceipt(o, u, from, chat, false) : await ownerCard(o, u, chat))(await loadUser(uid));
+  const card = async (o: Doc) => o.flags?.choiceDraft ? await choiceDraft.show(o, await loadUser(uid), from) : o.flags?.manual ? await manual.show(o) : o.flags?.fwd ? await fwd.again(o) : await (async (u) => String(o.contract_id).startsWith("apt:") ? await aptReceipt(o, u, from, chat, false) : await ownerCard(o, u, chat))(await loadUser(uid));
   const seen = (o: Doc) => o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
+    : o.flags?.choiceDraft && o.status === "pending" ? card(o)
     : fo && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
     : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`);
   const { data: d1 } = await admin.from("rp_receipts").select("*").eq("user_id", uid).eq("tg_unique", uniq).maybeSingle();
@@ -1915,6 +1920,8 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   // Сумма ўқилмади (навбатда): рад этилмайди, расми билан сақланади ва суммаси қўлда сўралади
   const byHand = !byDrv && amount == null;
   if (byHand) Object.assign(row, { contract_id: "fwd:", flags: { ...row.flags, manual: true, next: row.contract_id, by0: from } });
+  const choice = !apt && m.chat?.type === "private" && await choiceDraft.enabled();
+  if (choice) Object.assign(row, { contract_id: "choice:", flags: { ...row.flags, fwd: false, manual: false, choiceDraft: true, choiceRev: 0 } });
   if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { if (rp) throw new Error("receipt file"); return say(RECEIPT_SAVE_RETRY); }
   const ins = await admin.from("rp_receipts").insert(row).select("id,created_at").single();
   if (ins.error || !ins.data) {
@@ -1922,6 +1929,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
     if (rp) throw new Error("receipt row");
     return say("⚠️ Чек сақланмади. Бироздан кейин қайта юборинг.");
   }
+  if (choice) return await choiceDraft.show({ ...row, status: "pending" }, u, from);
   if (byHand) return await manual.show({ ...row, status: "pending" });
   if (byDrv) return await fwd.start({ ...row, status: "pending", created_at: ins.data.created_at }, u);
   // Автоматик ёзиш: эга ёққан, инвестор аниқ, чек такрор эмас ВА банк ташқаридан тасдиқлаган бўлса. Базадаги функция ҳам шуни қайта текширади.
@@ -2333,6 +2341,7 @@ async function onCallback(q: any) {
   if (!rl) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Рухсат йўқ" });
   if (data === "xl:now") { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Excel тайёрланяпти" }); return sendSheetExcel(chat, from); }
   if (data.startsWith("au:")) return audAnswer(q, data);
+  if (data.startsWith("bc:")) return choiceDraft.press(q, data);
   if (data.startsWith("rc:")) return decideReceipt(q, data);
   if (data.startsWith("fw:")) return fwd.press(q, data);
   if (data.startsWith("mn:")) return manual.press(q, data);

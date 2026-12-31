@@ -237,4 +237,30 @@ ok(rentAt(R, 'd', '2026-12-09').list[0].id === 'a' && rentAt(R, 'd', '2026-12-10
 ok(driversOn([{ id: 1, vehicle: 'x', driver: 'p', from: '2026-12-01', end: '2026-12-10' }, { id: 2, vehicle: 'x', driver: 'q', from: '2026-12-10' }], 'x', '2026-12-10').join() === 'q,p', 'топширган куни иккала ҳайдовчи ҳам кўрсатилади');
 ok(saidOf('29.12', '2027-01-02').day === '2026-12-29' && saidOf('31.02', '2027-03-05').day === undefined && saidOf('05.01.2027', '2027-01-02').day === undefined && saidOf('260', '2027-01-02').car === '260' && saidOf('300 000 сўм', '2027-01-02').sum === 300000 && Object.keys(saidOf('салом', '2027-01-02')).length === 0, '«29.12» январда ўтган йил; нотўғри ва келажакдаги сана олинмайди');
 ok(T.rp_receipts.every((r) => !JSON.stringify(r.flags).includes('TOKEN')), 'чекда токен йўқ');
+// 45A opt-in draft. The production flag remains absent. No ledger mutation possible.
+reset(); T.rp_config.push({key:"bot_choice_draft",value:"draft"});
+s=await fwd(click(),user("7001")); c=card(s);
+ok(last().contract_id==="choice:" && last().flags.choiceDraft && !!btn(c,/Ижара пули/) && !!btn(c,/Инвестор ҳисобидан/) && !!btn(c,/Машина харажати/),"45A: three options on one stored receipt");
+const oldChoice=c, oldRent=btn(c,/Ижара пули/);
+if(oldRent) {
+  s=await press(c,/Ижара пули/,BEK); ok(/Рухсат/.test(alert(s)) && !last().flags.choiceKind,"45A: unauthorized staff cannot choose");
+  c=card(await press(c,/Ижара пули/)); ok(last().flags.choiceKind==="rent" && !!btn(c,/260/),"45A: rentals on the operation date");
+  s=await press(oldChoice,oldRent); ok(/ўзгарган/.test(alert(s)) && last().flags.choiceRev===1,"45A: stale buttons rejected");
+  c=card(await press(c,/260/)); ok(last().flags.choiceTarget==="r260" && ops().length===0 && pays().length===0,"45A: selection is a draft, no money");
+  c=card(await press(c,/Инвестор ҳисобидан/)); ok(last().flags.choiceKind==="payout" && last().flags.choiceTarget==="" && !!btn(c,/Sinov Investor/),"45A: switch discards previous target");
+  c=card(await press(c,/Sinov Investor/)); ok(last().flags.choiceTarget==="i1" && pays().length===0,"45A: investor selection only");
+  c=card(await press(c,/Машина харажати/)); c=card(await press(c,/509/)); ok(last().flags.choiceKind==="expense" && last().flags.choiceTarget==="v509","45A: expense target");
+  s=await press(c,"rc:ok:"+last().id); ok(/пул ёзилмайди/.test(alert(s)) && last().status==="pending" && ops().length===0 && pays().length===0,"45A: old approval cannot bypass draft");
+  s=await press(c,/Бекор қилиш/); ok(last().status==="rejected" && ops().length===0 && pays().length===0,"45A: cancellation without ledger");
+}
+reset(); T.rp_config.push({key:"bot_choice_draft",value:"draft"}); s=await fwd(click(),user("7002"),{from:BEK});
+ok(last().contract_id==="choice:" && sent.filter(x=>x.m==="sendPhoto").every(x=>[MA,MZ].includes(String(x.chat_id))) && sent.some(x=>x.m==="sendMessage" && String(x.chat_id)===BEK && /кутяпти/.test(x.text)),"45A: non-approver receives only pending text");
+reset(); T.rp_config.push({key:"bot_choice_draft",value:"draft"});
+T.rp_driver_tg.push({id:"link45",user_id:OUID,tg_id:"7003",driver:"d2",unlinked_at:null});
+c=card(await fwd(click({d:iso(1)}),user("7003"))); c=card(await press(c,/Ижара пули/));
+ok(last().flags.choiceTarget==="r821" && last().flags.choiceAuto===true,"45A: known Telegram ID proposes new car on payment date");
+c=card(await fwd(click({d:iso(12)}),user("7003"))); c=card(await press(c,/Ижара пули/));
+ok(last().flags.choiceTarget==="r509" && last().flags.choiceAuto===true,"45A: earlier payment uses earlier rental");
+c=card(await fwd(click({d:iso(10)}),user("7003"))); c=card(await press(c,/Ижара пули/));
+ok(!last().flags.choiceTarget && !!btn(c,/509/) && !!btn(c,/821/),"45A: transfer day is ambiguous, not guessed");
 console.log(fails ? `${fails} та хато` : `Ҳаммаси ўтди (${n})`); process.exit(fails ? 1 : 0);

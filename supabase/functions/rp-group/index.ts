@@ -67,7 +67,7 @@ async function receipts(uid: string, first: boolean): Promise<Doc[]> {
     first ? admin.from("rp_receipts").select(RCOLS).eq("user_id", uid).eq("status", "approved").order("created_at", { ascending: true }).limit(1000) : Promise.resolve({ data: [], error: null }),
     admin.from("rp_receipts").select(RCOLS).eq("user_id", uid).gte("decided_at", lim).limit(1000), // эски чек кеч тасдиқланса ҳам нусхаси ўзгарсин
   ]);
-  const M = new Map<string, Doc>(); for (const q of [c, a, b, d]) for (const r of must(q as { data: Doc[]; error: unknown }).data || []) if (!String(r.contract_id).startsWith("fwd:")) M.set(String(r.id), r); // 43-иш: ҳайдовчиси ҳали танланмаган чек гуруҳга чиқмайди
+  const M = new Map<string, Doc>(); for (const q of [c, a, b, d]) for (const r of must(q as { data: Doc[]; error: unknown }).data || []) if (!/^(fwd|choice):/.test(String(r.contract_id))) M.set(String(r.id), r); // 43-иш: ҳайдовчиси ҳали танланмаган чек гуруҳга чиқмайди
   return [...M.values()];
 }
 // ---- Тез тугмалар (эга, 25.12): ҳар карточканинг бўлимлари олдиндан тайёрлаб қўйилади (grw:<карточка>) ----
