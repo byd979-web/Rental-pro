@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact dc405457b55328b62f20e690a924aa4702de0866 tree 48b713128383cc9dae038fbe45a017ed21d0ba9b RPR76 70 mount. 10 routes completed: Search, Add, carlist, hs_obj, hs_rem, hs_exp, gpswatch, backup, profile, btns; 20 full UI/20 hybrid/6 legacy of 46; 26 remain. New 140 backup/profile and 76 btns local browser assertions green, role/input/navigations, mocked old handlers only; no real export/restore or profile/permission mutation. 39 Vitest/build/preflight/inventory green. Previous RPR74 5e41a7e5 full CI 53047630808 **93/93 SUCCESS**, mobile success; RPR72 90/90. Latest local design and CI pending. 19 remote hashes match. Plan/inventory/script/docs updated. Owner asleep no routine messages until morning. Next Gantt/header/daylist/cashlist, safe typed UI remaining; #172 paused. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89; NEVER merge. Real project access blocked; main v374 unchanged, no prod, archive/group/Storage/DB/finance/permissions changes.
+updated: 2027-01-01 03:41 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 dc405457b55328b62f20e690a924aa4702de0866; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 5e41a7e5e8d4a91b8061809adafef5968c25f3c0 tree 4907ee206b174a62c344e45aff82f9c666fe3392 RPR74 67 mount. 7 routes completed: Search, Add, carlist, hs_obj, hs_rem, hs_exp, gpswatch. 17 full UI/22 hybrid/7 legacy of 46; 29 remaining. 124 shell parity and 76 GPS display assertions +23 old mocked GPS behavior green, 42 component body checks and 39 Vitest/build/preflight/inventory green. Previous exact 3452f4d RPR72 local full design 390/1280 PASS, mobile green; full CI 53045602953 60 steps green, still running. Latest RPR74 full local design and CI pending. 21 remote blobs exact. Roadmap/inventory/script updated, Claude handoff docs. Owner asleep, no messages until 08–09 summary; independent ordinary work only. Next stage backup/export shell (no real restore/files), daylist and cashlist / Gantt headers, other legacy/hybrid by roadmap. #172 Claude paused; no parallel edits. Bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89; NEVER merge #190. Correct realty-crm permission absent, no bot/DB/finance/permissions/group/archive/Storage changes. Main v374 unchanged; production only separate approval.
 updated: 2027-01-01 03:21 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
