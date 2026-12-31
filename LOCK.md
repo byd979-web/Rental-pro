@@ -1,4 +1,13 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/fine-forms-v374
+task: 42-иш: дарров кўринадиган тўлов санаси/суммаси ва алоҳида қоидабузарлик куни; React+TS. 4 direct UI cases + 10 draft cases + fine-payer + 17 unit + build/preflight маҳаллий ўтди. fineNow/fineWrite/finePaySave байтгача бир хил. Жонли тасдиғи йўқ.
+updated: 2026-12-31 16:49 Тошкент
+рухсат: ажратилган UI ва синтетик тест; main/деплой, бот, база, молия алоҳида.
+checkpoint: main 4b494d6b65543e75dcb4cd4076aeca3c84cddd0a (v373 docs-only, final CI 86/86); #172 Claude тўхтатилган.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (эга 31.12 16:31: «Chat GPT'ga o'tkazib tursang, hozir to'xtab tur»)
 branch: main
 task: Навбат ChatGPT'да. main 128bca0 = v373 (ChatGPT #175, санани сақлаш). Claude PR #172 («Назорат маркази» React, design-ncreact 06ee6c5) тайёр, лекин эганинг сўзи билан тўхтатилган, main'га қўшилмаган; унинг тармоғида ҳали v373 рақами бор, кейин янги рақамга алмаштирилади. Кейинги бўш рақам ChatGPT'ники.
