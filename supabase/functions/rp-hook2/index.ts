@@ -11,6 +11,7 @@ import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { parseDriverDoc, CAP_HINT, pinflOk } from "./parse.js";
 import { docType } from "../_shared/doctype.js";
+import { saveBotDocument } from "../_shared/docname.js";
 import { pdfText } from "../_shared/pdf.js";
 import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
 import { type InBox, InRetry, makeInbox } from "./inbox.ts";
@@ -155,6 +156,10 @@ async function uidOf(tgId: string): Promise<string | null> {
 const slug = (s: string) => norm(s).toLowerCase().slice(0, 24);
 // Қайтаради: "new" — сақланди, "dup" — карточкада шу ҳужжат бор, қайта сақланмади, false — хато
 async function attach(uid: string, link: string, kind: string, bytes: Uint8Array, mime: string, side = ""): Promise<"new" | "dup" | false> {
+  if(await cfg("bot_docstore_draft")==="draft"){
+  const r=await saveBotDocument(admin,{uid,link,kind,bytes,mime,date:today(),side});
+  return r.status==='new'||r.status==='dup'?r.status:false;
+  }
   try {
     const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg", name = `${kind}_${bytes.length}.${ext}`;
     const { data: ex } = await admin.from("rp_docs").select("data").eq("user_id", uid).eq("coll", "documents");
@@ -248,8 +253,10 @@ async function saveBack(uid: string, chat: number, p: Doc, bytes: Uint8Array, mi
   const data: Doc = { ...d.data, botTs: Date.now(), ...(by ? { botBy: by } : {}) };
   if (p.until && !data.licenseUntil) data.licenseUntil = p.until;
   if (p.serial && !String(data.note || "").includes(p.serial)) data.note = [data.note, `Гувоҳнома картаси серияси ${p.serial}`].filter(Boolean).join(". ");
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id: d.id, data });
+  const wr=await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id: d.id, data });
+  if(wr.error){await say("⚠️ Ҳайдовчи карточкаси сақланмади. Қайта урининг.");return;}
   const saved = await attach(uid, "d:" + d.id, "Гувоҳнома (орқа)", bytes, mime, "back");
+  if(!saved){await say("⚠️ Ҳужжат расми карточкага сақланмади. Қайта урининг.");return;}
   const who = by ? await senderName(by) : "";
   await say(`🪪 Ҳайдовчилик гувоҳномасининг <b>орқа томони</b> — <b>${esc(data.name)}</b> карточкасига қўшилди${saved === "new" ? "\nРасм карточкага сақланди." : saved === "dup" ? "\nБу ҳужжат расми карточкада аллақачон бор, қайта сақланмади." : ""}\nБу чек ёки тўлов эмас, ҳисобга ёзилмади.\n⚠️ Бошқа ҳайдовчиники бўлса, иловада тўғрилаб қўйинг.${who ? "\n📨 Юборган: " + esc(who) : ""}`);
 }
@@ -266,6 +273,15 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
     const lim = Date.now() - 2 * 3600e3;
     d = list.filter((r) => r.data.src === "bot" && +r.data.botTs > lim && (!by || !r.data.botBy || String(r.data.botBy) === by) && (p.kind === "lic" ? !r.data.license : !r.data.passport)).sort((a, b) => +b.data.botTs - +a.data.botTs)[0];
     if (d && p.name && d.data.name && d.data.name !== "Номи ўқилмади") d = undefined;
+  }
+  if(await cfg("bot_docstore_draft")==="draft"){
+    const ids=list.filter(r=>(p.pinfl&&r.data.pinfl===p.pinfl)||(p.passport&&norm(r.data.passport)===norm(p.passport))||(p.license&&norm(r.data.license)===norm(p.license)));
+    const names=nm?list.filter(r=>norm(r.data.name)===nm||(toks.length>=2&&sameName(r.data.name,p.name))):[];
+    if(ids.length>1 || (ids.length===1&&names.length>0&&!names.some(r=>r.id===ids[0].id)) || (!ids.length&&names.length>1)){
+      await say("⚠️ Ҳужжат бир нечта ҳайдовчига мос. Қайси ҳайдовчиники эканини аниқланг. Автоматик боғланмади.");return;
+    }
+    d=ids[0]||names[0];
+    if(!d&&(!p.name||toks.length<2||!(p.pinfl||p.passport||p.license))){await say("⚠️ Ҳайдовчини ишончли аниқлаб бўлмади. Аниқроқ ҳужжат юборинг ёки карточкани танланг.");return;}
   }
   const isNew = !d;
   const id = d ? d.id : "d_" + (slug(p.name || "") || (norm(p.passport || p.license || p.pinfl) || crypto.randomUUID().slice(0, 8)).toLowerCase());
@@ -295,9 +311,12 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
     if (p.issued && (want.passport || (want.passportUntil && old.passportUntil))) want.issued = p.issued; }
   const { fill, ask } = chgSplit(data, want);
   Object.assign(data, fill);
-  await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
+  if(alien){await say("⚠️ Туғилган сана ёки ЖШШИР карточкадагидан бошқа. Ҳужжат бошқа одамники бўлиши мумкин, текшириб кўринг. Ҳужжат боғланмади.");return;}
+  const wr=await admin.from("rp_docs").upsert({ user_id: uid, coll: "drivers", id, data });
+  if(wr.error){await say("⚠️ Ҳайдовчи карточкаси сақланмади. Қайта урининг.");return;}
   if (!isNew) await askChange(admin, tgAsk, { uid, coll: "drivers", id, title: String(data.name || "Ҳайдовчи"), chat, by, cur: { ...old, ...data }, ask });
   const saved = await attach(uid, "d:" + id, p.kind === "lic" ? "Гувоҳнома" : "Паспорт", bytes, mime, p.kind === "lic" ? "front" : String(p.side || ""));
+  if(!saved){await say("⚠️ Ҳайдовчи маълумотлари сақланди, лекин ҳужжат файли сақланмади. Қайта урининг.");return;}
   const L = [
     `Ф.И.Ш.: <b>${data.name && data.name !== "Номи ўқилмади" ? esc(data.name) : "⚠️ ўқилмади"}</b>`,
     data.birth ? `Туғилган: ${dmy(data.birth)}` : "",

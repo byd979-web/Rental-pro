@@ -17,7 +17,7 @@ import { docType, docUntil, isPaper } from "../_shared/doctype.js";
 import { pdfJpeg, pdfText } from "../_shared/pdf.js";
 import { split as chgSplit, askChange, answerChange } from "../_shared/change.js";
 import { PK, applyPermit } from "../_shared/permit.js";
-import { article, fineType } from "../_shared/docname.js";
+import { article, fineType, saveBotDocument } from "../_shared/docname.js";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const BOT_FN = `${BASE}/functions/v1/rp-bot`, HOOK_FN = `${BASE}/functions/v1/rp-hook`;
@@ -910,11 +910,27 @@ async function permit(uid: string, chat: number, v: Doc, kind: string, till: str
 async function attachToCar(uid: string, chat: number, plate: string, compactText: string, kind: string, bytes: Uint8Array, mime: string, till = "", text = "", extra: Doc = {}) {
   try {
     const cars = (await userDocs(uid, ["vehicles"]))("vehicles");
-    const np = normPlate(plate);
-    let v = np ? cars.find((x) => normPlate(x.plate) === np) : undefined;
-    if (!v && compactText) v = cars.find((x) => normPlate(x.plate).length >= 6 && compactText.includes(normPlate(x.plate)));
-    if (!v && np) { const near = cars.filter((x) => lev1(normPlate(x.plate), np)); if (near.length === 1) v = near[0]; }
+    const np = normPlate(plate), strict=await cfg("bot_docstore_draft")==="draft";
+    const exact=np?cars.filter(x=>normPlate(x.plate)===np):[], textHits=compactText?cars.filter(x=>normPlate(x.plate).length>=6&&compactText.includes(normPlate(x.plate))):[];
+    let v = strict ? (exact.length===1 ? exact[0] : exact.length===0&&textHits.length===1?textHits[0]:undefined) : (exact[0]||textHits[0]);
+    if (!strict&&!v&&np) { const near = cars.filter((x) => lev1(normPlate(x.plate), np)); if (near.length === 1) v = near[0]; }
     if (!v) return false;
+    if(strict){
+    const r=await saveBotDocument(admin,{uid,link:"v:"+v.id,kind,bytes,mime,date:today(),extra:{...(till?{until:till}:{}),...extra}});
+    if(r.status==='error')return false;
+    if(r.status==='dup'){
+      const same=r.data||{}, add=Object.fromEntries(Object.entries({...extra,...(till?{until:till}:{})}).filter(([k,x])=>x&&!same[k]));
+      if(kind==="Техпаспорт"||Object.keys(add).length){
+        const wr=await admin.from("rp_docs").update({data:{...same,...add,...(kind==="Техпаспорт"?{ts:Date.now()}:{})}}).eq("user_id",uid).eq("coll","documents").eq("id",r.id);
+        if(wr.error)return false;
+      }
+      await tg("sendMessage",{chat_id:chat,text:`📎 Бу файл ${esc(v.name)} ${esc(v.plate)} карточкасида аввал сақланган.`,parse_mode:"HTML"});
+      await permit(uid,chat,v,kind,till||same.until||"",text,r.id);return true;
+    }
+    await tg("sendMessage",{chat_id:chat,text:`📎 Файл <b>${esc(v.name)} ${esc(v.plate)}</b> карточкасига сақланди (Авто → ҳужжатлар, «${esc(kind)}»).`,parse_mode:"HTML"});
+    await permit(uid,chat,v,kind,till,text,r.id);
+    return true;
+    }
     const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
     const name = `${kind}_${bytes.length}.${ext}`;
     const { data: ex } = await admin.from("rp_docs").select("id,data").eq("user_id", uid).eq("coll", "documents");
