@@ -3,5 +3,5 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const F = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'functions');
 const body = (f) => fs.readFileSync(path.join(F, f), 'utf8').replace(/^export /gm, '');
-const file = { fwd: 'rp-bot/fwd.ts', manual: 'rp-bot/manual.ts', choices: 'rp-bot/choices.ts', inbox: 'rp-hook2/inbox.ts' };
-export const inlineTs = (src) => { let once = false; return src.replace(/^import \{[^}]*\} from "\.\/(fwd|manual|inbox|choices)\.ts";$/gm, (_m, n) => body(file[n])).replace(/^import \{[^}]*\} from "\.\.\/_shared\/drvtg\.ts";$/gm, () => once ? '' : (once = true, body('_shared/drvtg.ts'))); };
+const file = { fwd: 'rp-bot/fwd.ts', manual: 'rp-bot/manual.ts', choices: 'rp-bot/choices.ts', notices: 'rp-bot/notices.ts', inbox: 'rp-hook2/inbox.ts' };
+export const inlineTs = (src) => { let once = false; return src.replace(/^import \{[^}]*\} from "\.\/(fwd|manual|inbox|choices|notices)\.ts";$/gm, (_m, n) => body(file[n])).replace(/^import \{[^}]*\} from "\.\.\/_shared\/drvtg\.ts";$/gm, () => once ? '' : (once = true, body('_shared/drvtg.ts'))); };

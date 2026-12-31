@@ -59,6 +59,17 @@ function q(t) {
 // Базадаги rp_driver_tg_set нинг қисқа нусхаси; асл SQL tests/tgid-sql.sh да синалади
 async function rpc(name, a) {
   if (/^rp_payout_/.test(name)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.' + name } };
+  if(name==="rp_notice_claim") {
+    const n=(T.noticeQueue||[]).find(x=>x.status==="new");
+    if(!n)return {data:null,error:null};
+    n.status="sending";return {data:{id:n.id,user:OUID,recipient:n.to,message:n.message,claim:"c-"+n.id},error:null};
+  }
+  if(name==="rp_notice_observer")return {data:a.p_tg===OWNER||a.p_tg===BEK,error:null};
+  if(name==="rp_notice_finish") {
+    const n=T.noticeQueue.find(x=>x.id===a.p_id);
+    if(!n||n.status!=="sending"||a.p_claim!=="c-"+n.id)return {data:false,error:null};
+    n.status=a.p_outcome;n.msg=a.p_msg;n.retry=a.p_retry;return {data:true,error:null};
+  }
   if(name==="rp_choice_commit") {
     const r=T.rp_receipts.find(x=>x.id===a.p_receipt), reject=code=>({data:{ok:false,code},error:null});
     if(!r || ![MA,MZ].includes(a.p_actor))return reject("forbidden");
@@ -91,6 +102,9 @@ globalThis.fetch = async (url, o = {}) => {
   if (url.includes('/file/bot')) return new Response(files[url.split('/').pop()] || url);
   if (url.includes('ocr.space')) { const v = ocr[await o.body.get('file').text()] ?? ''; return new Response(JSON.stringify(v === 'ERR' ? { IsErroredOnProcessing: true, ErrorMessage: 'E500' } : { ParsedResults: [{ ParsedText: v }] })); }
   const m = url.split('/').pop(), body = JSON.parse(o.body || '{}'), id = 900 + nid++; sent.push({ m, id, ...body });
+  if(m==="sendMessage" && body.text==="47 MOCK 429")return new Response(JSON.stringify({ok:false,error_code:429,parameters:{retry_after:7}}));
+  if(m==="sendMessage" && body.text==="47 MOCK LOST")throw new Error("network reset");
+  if(m==="sendMessage" && body.text==="47 MOCK BLOCKED")return new Response(JSON.stringify({ok:false,error_code:403}));
   if (m === 'sendPhoto' && photoFail > 0) { photoFail--; return new Response(JSON.stringify({ ok: false })); }
   return new Response(JSON.stringify({ ok: true, result: m === 'getFile' ? { file_path: 'p/' + body.file_id } : { message_id: id } }));
 };
@@ -311,4 +325,26 @@ c=card(await fwd(click(),user("7102")));
 const carMid=c.message_id||c.id;
 q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260",reply_to_message:{message_id:carMid}}});
 c=card(q45);ok(last().flags.choiceTarget==="r260"&&!!btn(c,/Telegram ID/),"45B: first receipt accepts just 260 in reply to exact card");
+// 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
+reset();
+T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});
+T.noticeQueue=[
+ {id:"a",to:OWNER,message:"47 MOCK owner",status:"new"},
+ {id:"b",to:BEK,message:"47 MOCK investor",status:"new"},
+ {id:"c",to:BEK,message:"47 MOCK 429",status:"new"},
+ {id:"d",to:OWNER,message:"47 MOCK LOST",status:"new"},
+ {id:"e",to:BEK,message:"47 MOCK BLOCKED",status:"new"},
+ {id:"f",to:MA,message:"47 MOCK unauthorized",status:"new"}
+];
+sent=[];
+let nr=await handler(new Request("https://x/",{method:"POST",headers:{"x-cron-secret":"C"},body:JSON.stringify({job:"receipt-notices"})}));
+let nd=await nr.json();
+ok(nd.sent===2&&nd.retry===1&&nd.uncertain===1&&nd.failed===2,"47 worker distinguishes delivery, explicit retry, uncertain and rejection");
+ok(sent.length===5&&sent.every(x=>x.m==="sendMessage"&&!x.document&&!x.photo&&!x.parse_mode)&&!sent.some(x=>String(x.chat_id)===MA),"47 text-only notices to permitted observers");
+ok(T.noticeQueue.find(x=>x.id==="c").retry===7&&T.noticeQueue.find(x=>x.id==="d").status==="uncertain","47 honors retry_after, parks ambiguous response");
+sent=[]; await handler(new Request("https://x/",{method:"POST",headers:{"x-cron-secret":"C"},body:JSON.stringify({job:"receipt-notices"})}));
+ok(!sent.length,"47 no repeat or retry of already-handled notice");
+T.rp_config.find(x=>x.key==="bot_notice_draft").value="off";T.noticeQueue.push({id:"new",to:OWNER,message:"47 MOCK disabled",status:"new"});
+sent=[];await handler(new Request("https://x/",{method:"POST",headers:{"x-cron-secret":"C"},body:JSON.stringify({job:"receipt-notices"})}));
+ok(sent.length===0&&T.noticeQueue.at(-1).status==="new","47 disabled flag: no send");
 console.log(fails ? `${fails} та хато` : `Ҳаммаси ўтди (${n})`); process.exit(fails ? 1 : 0);
