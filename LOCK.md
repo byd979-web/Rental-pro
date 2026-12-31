@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/fine-forms-v374
+task: #176 v374, 42-иш. 4 direct UI, 10 draft, 17 unit, fine-payer, TS build ва preflight маҳаллий success; full/mobile GitHub CI кутилмоқда. fineNow/fineWrite/finePaySave байтгача бир хил; vdate metadata only owner/history. Жонли тасдиғи йўқ.
+updated: 2026-12-31 16:49 Тошкент
+рухсат: ажратилган UI; main/деплой, бот, база, молия алоҳида.
+checkpoint: #176 477aa90032b8fa2f595430719ee3bcfd2bde6212; main 4b494d6b65543e75dcb4cd4076aeca3c84cddd0a (v373 docs-only). Claude #172 тўхтатилган.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/fine-forms-v374
 task: 42-иш: дарров кўринадиган тўлов санаси/суммаси ва алоҳида қоидабузарлик куни; React+TS. 4 direct UI cases + 10 draft cases + fine-payer + 17 unit + build/preflight маҳаллий ўтди. fineNow/fineWrite/finePaySave байтгача бир хил. Жонли тасдиғи йўқ.
 updated: 2026-12-31 16:49 Тошкент
 рухсат: ажратилган UI ва синтетик тест; main/деплой, бот, база, молия алоҳида.
