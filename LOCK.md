@@ -1,4 +1,13 @@
 # LOCK
+holder: бўш (v371 ЖОНЛИДА)
+branch: main
+task: #173, 36–38-иш якунланди; main CI 52940460373 82/82 success, Pages ва 6 жонли файл мос. Янги v372 макет тасдиқланган, жонлига тасдиқ йўқ.
+updated: 2026-12-31 14:56 Тошкент
+рухсат: кейинги иш ажратилган синов, жонли/бот/база/молия алоҳида.
+checkpoint: main d1edc9eaf5888f6a6c567506c7ea027587ea6a71 (docs-only); v371 live 32b946c68c57c03fe9449f4a24fcc66d60cc90f1.
+
+## Олдинги қулф
+# LOCK
 holder: ChatGPT (Dot)
 branch: main
 task: v371 ЖОНЛИДА (#173, 36–38-иш). Эга 14:33 тасдиқлади, PR 82/82 ва mobile success. Pages 52940459089 success, index/legacy/react/sw/cardbar/legacy-cardbar 6 HTTP 200 ва хэшлари exact candidate билан бир хил. Эгага хабар берилди. Final main CI 52940460373; docs ва қулфни якунлаш қолди.
