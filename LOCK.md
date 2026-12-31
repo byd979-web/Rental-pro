@@ -1,5 +1,14 @@
 # LOCK
 holder: ChatGPT (Dot)
+branch: chatgpt/bot-notices-47 (from #180 exact)
+task: Эга 31.12 21:37 «мендан сўрамасдан давом эт» деди. 45A/B 89/89 тайёр синовда. 46 UI макети алоҳида; ҳозир 47-иш: файлсиз назорат хабарлари, такрорсиз, синов нусхаси. #172 UI га тегилмайди.
+updated: 2026-12-31 21:37 Тошкент
+рухсат: оддий код ва синов; main/жонли бот/база/ҳуқуқ/реал молия алоҳида. Excel кейинга.
+checkpoint: #180 87768cf70aeb55356d5b3d0e801e0ca026bbea26; main 47886470b7c3c63fa93912a54a16be02f3599f11 v374.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
 branch: chatgpt/bot-choices-45
 task: #180 45A/B exact full CI 52996807766 89/89 success, 125/125 synthetic Telegram, 25 SQL PGlite ва native PostgreSQL concurrency success. Синов нусхаси, жонли тасдиғи йўқ. Ҳақиқий Telegram/OCR/банк, жонли миграция текширилмаган; жонли калитлар ўчиқ қолсин. Fine/utility янги йўл паритети алоҳида; эски йўл сақланган. 46 preview кейинги.
 updated: 2026-12-31 21:35 Тошкент
