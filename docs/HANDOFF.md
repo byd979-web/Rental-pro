@@ -339,3 +339,6 @@ A7 аввал #77 да бажарилган. Қўшимча синхронлаш
 ### 31.12 23:49 Тошкент · ChatGPT — 47B-2 синов қораламаси
 #186 (a0a3e83abce1c76db40832496345336ed7f0019a) 89/89 CI муваффақиятли. Эга 23:38 гуруҳ, архив, Storage тартиби 25.12 дагидек қолсин деди; archive-only, архивдан тугма очиш, 7 кунлик тозалаш тўхтатилди. 
 47B-2 original payout reject RPC audit observer, isolated flag OFF; 17 synthetic SQL, 130 tgid, 88 inbox. Native CI pending. No live sends, finance, permissions, data or storage edits. Next unaffected bot reporting, diagnostics, two Sheets, remaining payout reversal and unknown document classification.
+
+### 01.01 00:12 Тошкент · ChatGPT — 49A/B кунлик ҳисобот draft
+Existing rp-bot cashHold/ownOut/rtotal/rentPayment and UI paystatus/rentDays parity, read-only metrics, durable daily text outbox to D/B, no raw files. New daily-summary cron route OFF, no actual schedule/sends, no archives/group/retention changes. 16+14 calculations, 17 PGlite outbox, 10+4 worker mocks, standalone TypeScript. Need remaining payout reversal observer, diagnostics, 2 Sheets and full CI; #187 blocked by existing Jan 1 UI failure, #188 separate fix draft. Existing archive Excel and actual financial formulas untouched. 

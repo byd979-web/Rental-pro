@@ -2423,6 +2423,10 @@ Deno.serve(async (req) => {
       }
       if (job === "cashcheck") return Response.json(await runCashCheck());
       if (job === "receipt-notices") return Response.json(await notices.run());
+      if (job === "daily-summary") {
+        const { makeDailyReport } = await import("./dailyreport.ts");
+        return Response.json(await makeDailyReport({admin,today:tashkentToday,cashHold,ownOut,rtotal,rdailyNow,rentPayment,cashQ}).run());
+      }
       if (job === "backup") return Response.json(await runBackup());
       if (job === "setup") {
         const secret = await cfg("webhook_secret");
