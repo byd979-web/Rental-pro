@@ -182,6 +182,10 @@ jobs:
         if: contains(github.ref_name, 'ctreact')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js contracts; REACTOFF=1 W=$w TH=light,dark node tests/shot.js contracts; done
+      - name: 'Назорат маркази React ва эски (8-босқич 19-қадам), 360 ва 412 эни'
+        if: contains(github.ref_name, 'ncreact')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js control; REACTOFF=1 W=$w TH=light,dark node tests/shot.js control; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots
