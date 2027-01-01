@@ -2,9 +2,10 @@
 holder: Claude (Master update: PR #195 қабули, синов нусхаси)
 branch: claude/react-all-v376
 task: Эга 01.01 12:56 «Хаммасини ўзгартириб ёз деганманку». PR #195 (ChatGPT, 5bd4bb9) + янги main (9df2b0b, v375) → claude/react-all-v376. Фақат синов нусхаси: main, жонли илова, база, бот ва сервер функцияларига тегилмайди. ChatGPT тармоғи ва #172 ўзгармайди.
+rule: 01.01.2027 12:59 эга: «Бундан кейин хамма ўзгаришлар React TypeScript’да езилсин» — янги ўзгариш ва хато тузатиш фақат React+TS'да; хато эски JS'да бўлса, аввал ўша қисм TS'га кўчирилади (AGENTS.md, CLAUDE.md, docs/HANDOFF.md).
 updated: 2027-01-01 13:00 Тошкент (Claude, Master update)
 рухсат: фақат тармоқ ва сунъий синов; жонлига чиқариш алоҳида «ҳа»
-checkpoint: main 9df2b0b (v375); #195 5bd4bb9; #172 52065a2.
+checkpoint: main 9df2b0b (v375); #195 5bd4bb9; #172 52065a2; Claude тармоғи design-reactall-v376 (PR #200).
 
 ## Олдинги қулф
 # LOCK
