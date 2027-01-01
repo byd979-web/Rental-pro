@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact daa285e87b2240127ed9c6c754d42b03f4c0e70e tree 271bbe2c806c9637ed300cdda7cc0231847ee898 RPR105/170 mounts; 43 full/2 hybrid/1 legacy of 46 unchanged. Typed vehicle documents upload/camera (nonvehicle untouched), stock/uploaded image gallery, deposit/expense/docs/purchase/history/settings summaries, control edit, investor/audit/actions, history heading and monthly profit rows. GPS title+gpsData summary direct native summary preserving direct small-child semantics. 148/148 320/390 legacy/412/1280 exact DOM/file input/computed style, active/empty/stock/single/GPS/negative/armed/reader, six compact groups actual open-close, no upload/delete/save. v368 card four widths, build/preflight/39 Vitest/inventory green; 15 exact blobs/tree. Initial style assertion exposed prior GPS nested mount; actual direct root fixed, no weakening. Remaining vehicle cvDash legacy ring/gauge/gps + cvProf, permit summary/list shell; inspect true full before updating aliases. Control #172 paused Claude. Main v374 unchanged draft; bot #194 correct realty-crm blocked, #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. User received detailed morning report 08:25; no repeat.
+updated: 2027-01-01 08:41 Тошкент
+checkpoint: #195 daa285e87b2240127ed9c6c754d42b03f4c0e70e
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact 6f42db36d5af0f07f95342a91bc87b6ad5ff4f1d tree 103ac202634df14bca52de2c63eecf3f528c05cc RPR104/159 mounts; 43 full/2 hybrid/1 legacy of 46 unchanged (3 incomplete, 33 full overnight, 93% UI ONLY). Typed vehicle current rent quick driver-change/pause, vacant, direct summary, contract/edit, phone/Telegram, acts/sign and pause/rate history/draft forms. Existing rstart/rdaily/rdebt/plist/pauseOpen/PDR and all money/actions unchanged. 152/152 exact four-width DOM/input/style incl active/vacant/paused/signed/denied/sent/short/no-daily/draft/reader, actual summary and compact sheet open/close, unsaved edits. Corrected fixture valid end date for non-daily rental, no weakened assertions. Existing rates, compact layout, v368 card 4 widths, graphite allocation/pause/timeline green; build39 Vitest/preflight/inventory. 15 exact blobs/tree. RPR101 full118/118 mobile green; RPR102/103 full pending/mobile green. Next vehicle docs/gallery and remaining summary/actions; aliases still hybrid, control #172 paused. Main v374 unchanged, draft only; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. User requested detailed overnight report 08:24; deliver now incl plan/script.
 updated: 2027-01-01 08:25 Тошкент
 checkpoint: #195 6f42db36d5af0f07f95342a91bc87b6ad5ff4f1d
