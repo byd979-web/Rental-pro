@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact f49bb5e323abbcc2f39f9585ab8bbaf918185b3e tree a43078d70878b11d5843a4d1c8770ad842029860 RPR93/101 mounts; 38 full/7 hybrid/1 legacy of 46, 8 incomplete; 28 full overnight. Fines whole typed list, counters, avatar/photo, uncertain driver, discounts, paid/debt/partial/undo and original FinePayment/FineIncident and FormBox. 120/120 synthetic four-width exact DOM/FormData, actual open/cancel/date/amount draft/selector no save, mocked fine-payer50, date-draft10 scenarios, custom-form4 scenarios, fleet-fines all passed. Build/39 Vitest/preflight/inventory green. 15 exact remote blobs/tree. Prior CI [{"id":53066964294,"j":[{"status":"completed","conclusion":"success","steps":{"success":108}}]},{"id":53068334014,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":55,"in_progress":1,"pending":51}}]},{"id":53068996846,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":37,"in_progress":1,"pending":70}}]}]. All previous mobile runs green. Main v374 unchanged; bot #194 blocked correct realty-crm; #190 validation-only NEVER merge. No production, bot, group/archive/Storage, real finance/data/permissions. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 06:30 Тошкент
+checkpoint: #195 f49bb5e323abbcc2f39f9585ab8bbaf918185b3e
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 5687db386b349e9f9bbc52eebda5e101e5f3afed tree 946222589c44da82b66f476f8b0733a0a6e99c02 RPR92/99 mounts; 37 full/8 hybrid/1 legacy of 46, 9 incomplete; 27 full overnight. Investors/invest same typed page: receipt archive/status/filters, cards, net/gross KPIs, monthly & payout history, daily report, existing forms and handlers. 108 synthetic four-width exact DOM/FormData, filters, selector/edit no save; 9 invest +40 cash +93 cash-ui mocked regression checks all green. Build/39 Vitest/preflight/inventory green. RPR89 107/107, RPR90 full 75 green running/mobile green, RPR91 full 36 green running/mobile green. 16 exact blobs/tree. Main v374 unchanged; correct realty-crm blocked, bot #194; #190 validation-only NEVER merge. No live bot/data/group/archive/Storage/finance/permission changes. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 06:25 Тошкент
 checkpoint: #195 5687db386b349e9f9bbc52eebda5e101e5f3afed
