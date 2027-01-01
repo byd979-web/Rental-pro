@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/bot-v55-sheet-sync
+checkpoint: V55 rp-bot LIVE 8529c5b50d29e05c9ca4d95103dc96e472b3912b; rp-sheet V2 LIVE 9199bc35d907a40d6f97600cf578b0fdd809eecf, app V388 unchanged.
+task: Owner Jan2 00:55 explicitly approved V55 production, 00:56 requested exact two-Sheets automatic sync/deletion. Fresh private DB-only snapshot rp_private_backup_20270102_0056: 32 receipts, 3064 docs, 712 config; 0 diff receipts/docs, all 3 RLS and no anon/auth/service usage. Applied rp_v55_receipt_review_and_hash_guard after actual rollback dry run, verified RPC service-only, valid unique hash index. Deployed rp-bot V55 exact pin with flags off; GET 200, unauthorized POST 403. Deployed rp-sheet V2 exact pinned 9199bc (45 synthetic sheet tests; payout note exports exact recipient+purpose, stronger two-target ACK), GET 200/auth unauthorized 403. Enabled three bot_choice flags atomically, verified 2 approval accounts, no separate bot_fwd. Receipt count 32 and ops/payouts 2203 unchanged, zero snapshot diffs. Sheet V2 live log Jan2 01:00:13 Tashkent 2/2 verified target hash. Group v17, archive v4 unchanged; no user Telegram login, no actual financial writes or manual sends. User instructed operator to test existing receipt manually, no real approval on our behalf. Remaining last-void-only month clearing draft tools/google-sheet/Code.gs tested but target Apps Script code not deployed (connected Drive search did not find Rental Pro sheets, no Apps Script connector). Existing active months recalc from non-void rows. Do not claim full deletion edge verified until both actual Apps Scripts updated and target confirmed; don't alter manually maintained sheets. Old sheet pin 9b7a76a638c912138197e4b187928edb2635cd0b, rollback bot c77c69337471c4fe91a5072b188ba9f05896fa44 plus disable three new flags if fault; don't restore snapshot over new payments. Next check real operator receipt outcomes and scheduled 02:40 backup; no guessing or reprocessing. All synthetic 1111 bot plus 45 sheet, no real user Telegram test performed by Dot.
+updated: 2027-01-02 01:00 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V55 bot draft awaits explicit live approval)
 branch: chatgpt/bot-v55-archive-dedup
 checkpoint: 8529c5b50d29e05c9ca4d95103dc96e472b3912b tree 8204cf6c20ff597a26d2b5b576773e81338c9ecf, live V54 c77c693, app V388 unchanged.
