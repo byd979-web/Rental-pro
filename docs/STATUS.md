@@ -1,5 +1,10 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 05:54 Тошкент · ChatGPT · A8 тўлиқ дизайн синови кузатуви
+
+- RPR88 local full design completed with 2 marker-only failures (390/1280): global files form is now rendered directly by FormBox inside typed filesPage, but old test recognized only formbox/hxform mount markers. Visible DOM and FormData parity checks were green. No code/finance/data defect found. New strict check recognizes documents form only under [data-rpr=filesPage] when link and file controls are present; explicitly requires documents in seen list, retains original all-page visible count and FormData parity checks. Dedicated files-page 84/84 still green. RPR89 full local design restarted on corrected assertion; no production release. RPR89 version/code unchanged, test-only correction on same draft.
+
+
 ### 01.01.2027 05:52 Тошкент · ChatGPT · A8 Шартномалар ва ижарачи карточкаси тўлиқ UI (v375 қоралама)
 
 - Шартномалар: typed сарлавҳа/қидирув, мавжуд ctlist ва FormBox сақланган, empty card typed. TenantPage шахсий маълумотлар, 4 телефон/Telegram линклари, шартнома, қарз, кечикиш жаримаси, тўлов тарихи, файл рўйхати ва камера/юклаш, коммунал карточка ҳам typed. Ойлик тўлов формаси (USD/UZS, сана, курс, data-left, усул, hidden contract/type, cancel) оригинал aptPayData/state/penalty/aptMonths/aptRate/aptAuto ва event/save logic сақланган. Same legacy fallback; generic receipt/contract printable docView shared outside route remains legacy.
