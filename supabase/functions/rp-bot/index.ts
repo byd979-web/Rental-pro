@@ -1170,7 +1170,7 @@ const fwd = makeFwd({
 });
 
 const notices = makeNotices({admin,tg});
-const choiceDraft = makeChoiceDraft({ admin, tg, esc, money, dmy, loadUser, tag: (id: string) => carTag(id), userIdByTg, receiptApprovers, today: tashkentToday });
+const choiceDraft = makeChoiceDraft({ admin, tg, esc, money, dmy, loadUser, tag: (id: string) => carTag(id), userIdByTg, receiptApprovers, today: tashkentToday, rdailyNow, rentPayment, rtotal });
 
 // 44-иш: ўқилмаган чек (manual.ts). Фақат навбатдан (rp_config «bot_inbox») келган чекда ишлайди.
 const manual = makeManual({

@@ -8,7 +8,7 @@ let fails = 0, n = 0; const ok = (c, t) => { n++; console.log((c ? 'ok ' : 'FAIL
 function build() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rptg-')), fn = path.join(root, 'supabase', 'functions', 'rp-bot');
   const src = inlineTs(fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')).replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt)\.js"/g, (_m, x) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', x + '.js')).href)).replace(/^import [^\n]* from "(?:\.\.\/rp-report\/\w+\.ts|npm:fflate@[^"]+)";$/gm, '')
-    .replace(/^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m, (_m, x) => (x ? 'const {' + x + '} = globalThis.__safe;' : '')) + '\nglobalThis.__p={originOf,rentAt,driversOn,saidOf,driverDebt,loadUser};';
+    .replace(/^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m, (_m, x) => (x ? 'const {' + x + '} = globalThis.__safe;' : '')) + '\nglobalThis.__p={originOf,rentAt,driversOn,saidOf,driverDebt,loadUser,choiceRentProjection,rdailyNow,rentPayment,rtotal};';
   fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
   execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--outDir', tmp, path.join(tmp, 'bot.ts')]);
   return pathToFileURL(path.join(tmp, 'bot.js')).href;
@@ -366,6 +366,15 @@ let forged="bc:confirm:"+last().id+":"+last().flags.choiceRev;let blocked=await 
 reset(null);T.rp_config.push({key:"bot_choice_draft",value:"draft"},{key:"bot_choice_commit",value:"draft"},{key:"bot_choice_text_draft",value:"draft"});
 c=card(await fwd(click(),null));doc('ops','manual-similar',{kind:"in",rental:"r260",amount:last().amount,date:iso(1),src:"claude"});
 phrase=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260"}});c=card(phrase);ok(/ўхшаш тўлов/.test(cap(c))&&!btn(c,/Тасдиқлаш/)&&!!btn(c,/Бу бошқа тўлов/),"prior: same amount without ID is a warning, not a definite duplicate");c=card(await press(c,/Бу бошқа тўлов/));ok(!!btn(c,/Тасдиқлаш/)&&!ops().length,"prior: explicit review needed; separate confirm still required");
+// The proposed extra receipt covers the oldest unpaid calendar days, not necessarily its bank date.
+const {choiceRentProjection,rdailyNow,rentPayment,rtotal}=globalThis.__p;
+const rr={id:'cal-r',from:iso(2),daily:300000,offDays:0};
+const proj=(r,o,a,day=iso(0))=>choiceRentProjection(r,o,day,a,iso(0),rdailyNow,rentPayment);
+let a=proj(rr,[],900000);ok(a.allocations.length===3&&a.allocations[0].day===iso(2)&&a.allocations.every(x=>x.amount===300000)&&a.advance===0,"calendar: 900000 covers three oldest dates");
+let manual=[{rental:'cal-r',kind:'in',type:'Автомобиль ижараси',amount:900000,date:iso(0),src:'claude'}];a=proj(rr,manual,300000);ok(a.status.paid===300000&&!a.allocations.length&&a.advance===300000,"calendar: today already manually covered, further payment is advance");
+a=proj(rr,[{rental:'cal-r',kind:'in',amount:150000,date:iso(1)}],300000);ok(a.allocations[0].day===iso(2)&&a.allocations[0].amount===150000&&a.allocations[1].amount===150000,"calendar: partial oldest debt then next day");
+const special={...rr,offDates:[iso(1)],bonusDates:[iso(1)],prices:[{from:iso(0),daily:150000}]};a=proj(special,[],500000);ok(a.allocations.length===2&&a.allocations[1].amount===150000&&a.advance===50000&&a.total===rtotal(special,iso(0)),"calendar: bonus day and dated tariff match existing rental total");
+a=proj({...rr,pauses:[{from:iso(1),to:iso(1)}]},[{rental:'cal-r',kind:'out',amount:500000},{rental:'cal-r',kind:'in',type:'Депозит',amount:500000}],600000);ok(a.allocations.length===2&&a.existingDebt===600000&&a.advance===0,"calendar: pause, expense and deposit excluded");
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
 reset();
 T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});

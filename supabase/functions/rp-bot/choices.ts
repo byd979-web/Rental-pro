@@ -3,6 +3,26 @@ type ChoiceKind = "rent" | "payout" | "expense";
 type ChoiceDoc = Record<string, any>;
 type ChoiceBtn = { text: string; callback_data: string };
 const choiceLabels: Record<ChoiceKind, string> = { rent: "🚗 Ижара пули", payout: "👤 Инвестор ҳисобидан чиқим", expense: "🔧 Машина харажати" };
+// Read-only projection of additional rent coverage. Same FIFO calendar rule
+// (dated rates, explicit off-days, fallback 30-day rest and pauses), no ledger write.
+export function choiceRentProjection(r:ChoiceDoc,ops:ChoiceDoc[],date:string,amount:number,today:string,rate:(r:ChoiceDoc,d:string)=>number,eligible:(o:ChoiceDoc)=>boolean){
+  if(!r?.from||!r.daily||!/^\d{4}-\d{2}-\d{2}$/.test(r.from)||!Number.isFinite(amount)||amount<=0)return null;
+  const add=(d:string,n:number)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+  const off=Array.isArray(r.offDates)&&r.offDates.length?new Set<string>(r.offDates):null, offDays=r.offDays===''||r.offDays==null?2:Number(r.offDays)||0;
+  const pays=ops.filter(o=>o.rental===r.id&&eligible(o)&&Number(o.amount)>0);
+  const sum=pays.reduce((n,o)=>n+Number(o.amount),0);let old=sum,extra=amount,total=0;const allocations:{day:string;amount:number}[]=[];let status:{day:string;need:number;paid:number;reason:string}|null=null;
+  let d=r.from,i=0;
+  for(;i<1500&&d<=today&&(!r.end||d<r.end);i++,d=add(d,1)){
+    const free=off?off.has(d):offDays&&i%30>=30-offDays;
+    const paused=Array.isArray(r.pauses)&&r.pauses.some((p:ChoiceDoc)=>p?.from&&p.from<=d&&(!p.to||p.to>=d));
+    if(free||paused){if(d===date)status={day:d,need:0,paid:0,reason:free?(r.bonusDates?.includes(d)?"бонусли кун":"дам куни"):"танаффус"};continue;}
+    const need=rate(r,d);if(!Number.isFinite(need)||need<=0)return null;total+=need;
+    const was=Math.min(old,need);old-=was;const next=Math.min(extra,need-was);extra-=next;if(next>0)allocations.push({day:d,amount:next});
+    if(d===date)status={day:d,need,paid:was,reason:""};
+  }
+  if(i===1500&&d<=today&&(!r.end||d<r.end))return null;
+  return {status,allocations,advance:extra,existingDebt:Math.max(0,total-sum),total};
+}
 export function makeChoiceDraft(X: ChoiceDoc) {
   const { admin, tg, esc, money, dmy, loadUser, tag, userIdByTg, receiptApprovers } = X;
   const must = (res: ChoiceDoc) => { if (res.error) throw new Error("choice storage"); return res.data; };
@@ -85,6 +105,16 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       if(kind==="payout") L.push("Олувчи: "+esc(String(f.choiceRecipient||"❗ ёзинг").slice(0,80)));
       if(kind==="expense") L.push("Харажат: "+esc(String(f.choiceExpenseType||"❗ ёзинг").slice(0,60)), "Тўловчи: "+(f.choicePayer==="owner"?"Муҳаммадали":f.choicePayer==="investor"?"Инвестор":"❗ танланг"));
       if(kind!=="rent") L.push("Сабаб: "+esc(String(f.choicePurpose||"❗ ёзинг").slice(0,80)));
+      if(compact&&kind==="rent"&&selected){
+        const rent=u.rentals.find((a:ChoiceDoc)=>a.id===f.choiceTarget);
+        const a=rent&&X.rdailyNow&&X.rentPayment?choiceRentProjection(rent,u.ops||[],String(r.paid_date||""),Number(r.amount),X.today(),X.rdailyNow,X.rentPayment):null;
+        if(a&&(!X.rtotal||Math.abs(X.rtotal(rent,X.today())-a.total)<0.01)){
+          if(a.status){const d=a.status;L.push(d.reason?`📅 ${esc(dmy(d.day))}: ${d.reason}, тўлов талаб қилинмайди.`:d.paid>=d.need?`✅ ${esc(dmy(d.day))} кун ҳақи аввал тўланган.`:`📅 ${esc(dmy(d.day))}: аввал қопланган ${money(d.paid)}, қолдиқ ${money(d.need-d.paid)} сўм.`);}
+          if(a.allocations.length)L.push("Чек қўшилса қопланади:",...a.allocations.slice(0,5).map(p=>`• ${esc(dmy(p.day))}: ${money(p.amount)} сўм`));
+          if(a.allocations.length>5)L.push(`• Яна ${a.allocations.length-5} кун: ${money(a.allocations.slice(5).reduce((n,p)=>n+p.amount,0))} сўм`);
+          if(a.advance>0)L.push(`Аванс: ${money(a.advance)} сўм`);
+        }else L.push("Календар тақсимотини аниқлаб бўлмади. Иловада текширинг.");
+      }
       if (kind==="rent" && selected && r.origin_type==="user" && r.origin_tg && !f.choiceAuto && !f.choiceLinked) K.push([button(r,"bind","🔗 Шу чек ҳайдовчисининг Telegram ID’сини боғлаш")]);
       if(kind==="expense") K.push([button(r,"payer-owner","Муҳаммадали тўлади"),button(r,"payer-investor","Инвестор тўлади")]);
       K.push([button(r,"edit","✏️ Тузатиш")]);
