@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v379-fleet-filters
+checkpoint: 562dce7cacf0d9807b66ab6fb7bb55de70d59772 PR #204 v2.0.1 build 379 RPR113
+task: A8. v377 main 4e47fc6 post-CI 53127561893 125/125. Dot #203 a9f64d76 version history CI 53127502221 126/126. #204 ON #203, fleet/driver filters, driver sorting, dynamic version tests. #204 CI 53128339365 126/126. Local 308/308 fleet, 144/144 settings, 148/148 find, 324/324 driver profile, mobile 56 combinations, swipes, backup/refresh passed. No production, DB, finance, bot changes. #203 and #204 both drafts. Before release obtain approval, verify main and final combined CI. Preserve Dot work.
+updated: 2027-01-01 16:20 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v379-fleet-filters
 checkpoint: 562dce7cacf0d9807b66ab6fb7bb55de70d59772 PR #204 build 379
