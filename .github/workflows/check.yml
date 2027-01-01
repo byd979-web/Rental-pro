@@ -55,6 +55,7 @@ jobs:
       - run: node tests/ops-react.cjs
       - run: node tests/audit-react.cjs
       - run: node tests/invest-react.cjs
+      - run: node tests/invest-detail-react.cjs
       - run: node tests/carlist-react.cjs
       - run: node tests/daylist-react.cjs
       - run: node tests/util-react.cjs
