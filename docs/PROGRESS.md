@@ -1,5 +1,10 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### 01.01.2027 07:35 Тошкент · ChatGPT · A8 Бош саҳифа асосий блоклари (v375 қоралама)
+
+- Typed home view tabs, owner daily date/totals/eye/coverage/paid/wait and apartment due summary, held-cash tile, fleet/monthly income/expense/net/debt and existing HomeMoney, investor cards. Original dayStat, ownerDay, holdCalc, invCalc and all delegated actions unchanged. Reused computed investor display data in fallback to avoid duplicate invCalc, preserved CSS direct selector for tab layouts. 200/200 synthetic four-width DOM/visible computed style parity including yesterday/future/date, hidden sums, one/multiple apartments, negative/empty cash, investor, readonly, receipt, actual navigation and car/apt tab comparisons. Existing home57, cash-hold26, cash-ui93 synthetic regressions and mobile56 page/theme/width combinations green. RPR98 corrected design full local 537/537 (both legacy raw and mounted bonus/ordinary panel), exact corrected #195 CI 53076157472 running/mobile green. RPR99/139 mounts, 41 full/4 hybrid/1 legacy of 46 unchanged; 5 incomplete. Owner waiting car cards, problems/receipt/quick actions and classic/apt/car dashboard remain hybrid. #195 draft, main v374 unchanged; no real data/finance/bot/group/archive/Storage/permissions/production. 39 Vitest/build/preflight/inventory green.
+
+
 ### A8: бонус кун синови, RPR98 test-only
 
 - RPR97 full CI 53073738537 failed two design assertions (390/1280) because dayPanel now returns typed mount placeholders rather than raw bonus text; its 156/156 synthetic mounted tests passed. Corrected only the design test: assert original raw legacy panel and actual detached mounted typed bonus/normal panels, existing date/status/difference/financial equivalence assertions unchanged. 390 local design bonus check green; complete two-width design running. RPR98 app code unchanged; no production or real data changes.
