@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v381-rental-rates
+checkpoint: 0d5e0c4d94a6501beda893456b8ff5cd49df7d01 #206 V381 RPR115
+task: A8 #205 V380 1c43b87 driver metrics CI 53131816756 126/126. #206 V381 typed rental rates, off days, pauses, totals. PDF harness fixed: 240/240 rental debts, CPU pass. Final 53135007984 126/126 SUCCESS, including step 117. Local 6464 comparisons, 876 dates, 60 driver scenarios, rental 152, profile 356, fleet 308, settings 144 and mobile 56 passed. #203 → #204 → #205 → #206 stacked drafts. No deployment, DB or bot changes. Verify final combined main CI + owner approval before release.
+updated: 2027-01-01 17:23 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v381-rental-rates
 checkpoint: 0d5e0c4d94a6501beda893456b8ff5cd49df7d01 #206 V381
