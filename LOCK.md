@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/bot-v58-old-receipt
+checkpoint: LIVE rp-bot V58 2771e0f8eee2165b78393d0b0a3fad24e96f1cc7 tree f358f5e3a4f7d00cd443c545477865f269310780; sheet V3 and app V388 unchanged.
+task: Owner Jan2 02:38 «Чикар» approved V58. Predeploy private snapshot rp_private_backup_20270102_0238 34 receipts, 3065 docs, 721 configs, 0 links; zero differences, four RLS, no anon/authenticated/service usage. Actual rollback dry-run service-only and unauthorized review denial passed; migration rp_v58_exact_historical_receipt_resend_review applied exact source, security invoker, empty search path, service-only; prior RPC unchanged. V57 and V58 router/auth entrypoint tail and all auth lines identical, existing JWT=false and two webhook/cron secrets unchanged. V58 deployed exact pin, active; GET 200 and unauthorized POST 403. Postdeploy 34 receipts, 2204 ledger, 0 links, receipt/docs/links differences zero, 5 choice flags/2 approvers, queue zero. 1218 synthetic tests and strict TS. Operator invited to resend exact unbooked historical receipt; actual Telegram UI not independently tested (user denied Telegram login). No manual receipt, financial, group/archive or sheet changes. Rollback bot only to prior pin af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4, leave unused service-only V58 RPC harmless, preserve all newer data. Do not restore snapshot over new rows. Backup 02:30 and sheet 02:34 2/2 verified. Cash text proposal not implemented.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V58 draft awaits explicit approval)
 branch: chatgpt/bot-v58-old-receipt
 checkpoint: 2771e0f8eee2165b78393d0b0a3fad24e96f1cc7 tree f358f5e3a4f7d00cd443c545477865f269310780. LIVE V57 af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4, sheet V3 and app V388 unchanged.
