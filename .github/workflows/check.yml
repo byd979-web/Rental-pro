@@ -115,7 +115,9 @@ jobs:
       - run: node tests/settings-react.cjs
       - run: node tests/access-react.cjs
       - run: node tests/drvswipe.cjs
-      - run: node tests/cardbar.cjs
+      - run: RP_CARD_EXPECT=typed node tests/cardbar.cjs
+      - run: RP_CARD_MODE='index.html?react=0' RP_CARD_EXPECT=legacy RP_CARD_WIDTHS=390 node tests/cardbar.cjs
+      - run: RP_CARD_MODE=legacy.html RP_CARD_EXPECT=typed RP_CARD_WIDTHS=390 node tests/cardbar.cjs
       - run: node tests/calendar.cjs
       - run: node tests/profile-calendar-react.cjs
       - run: node tests/ledger-react.cjs

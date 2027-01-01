@@ -1,6 +1,14 @@
 // v314: машина ва ҳайдовчи карточкаси пастга сурилганда ўзи кичрайиб тепада қолади (қайси карточка очиқлиги доим кўринади),
 // машина очилганда фараси бир марта ёниб ўчади. Фақат кўриниш: ҳисоб ҳам, базага ёзиш ҳам йўқ.
 (() => {
+  if(window.RPR&&!window.RPR.off&&window.RPR.cardBar){
+    window.RPR.cardBar.installCardBar({
+      state:()=>({page,vsel,dsel,today,ready}),vehicle:id=>D.vehicles[id],driver:id=>D.drivers[id],
+      rentals:()=>list('rentals'),open:r=>ropen(r),debt:r=>rdebt(r),reduce:()=>rpReduce(),esc:v=>esc(v),
+      getRender:()=>window.render,setRender:r=>{window.render=r}
+    });document.documentElement.dataset.cardbar='typed';return
+  }
+  document.documentElement.dataset.cardbar='legacy';
   const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild }, root = document.documentElement, still = () => rpReduce();
 
   /* ---------- фара: жойи ҳар расм учун [чапдан %, тепадан %, эни %, бурчаги]. Янги машина расмига қўлда қўшилади ---------- */

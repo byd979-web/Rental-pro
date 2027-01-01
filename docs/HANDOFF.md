@@ -1,5 +1,12 @@
 # HANDOFF — ишни олиш ва топшириш (Claude ↔ ChatGPT)
 
+### A8 · 2.0.14 (V392) · Карточка кичрайиши ва фара TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v392-cardbar-ts. V391 устида алоҳида синов. `web/src/cardbar.ts` — машина ва ҳайдовчи карточкасининг 60px sticky header, фара бир марта ёниши, «Пул олиш», скролл ҳамда анимацияни камайтириш қоидаларини TypeScript’га ўтказди. `cardbar.js` host bridge ва React ўчганда аввалги fallback. Ҳисоб, база, GPS, расмлар ва дизайн ўзгармади.
+
+113 browser cardbar assertions (320/390/1280, React off, legacy), 501 ноёб тугма/678 control appearances 48 экранда 360/412/1280 V389 билан айнан бир хил, paycf 45, vehicle scanner 15, identity scanner 21, Vitest 76, strict build, version preflight, 8 metadata, 46 routes/183 components ўтди. Реал Telegram ва телефон қурилмаси синалмади. GitHub CI ва навбатдаги жонли версиялар текшируви қолди.
+
+
 ### A8 · 2.0.13 (V391) · Паспорт/ID TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v391-identity-doc-ts. V390 устида алоҳида синов. `web/src/identity-document.ts` — MRZ (TD3, TD1), ID олд матни, исм ва checksum TypeScript’да. `mrz.js` аввалги fallback ва OCR транспортни сақлади; сайт/legacy бир хил кечиктирилган ES module орқали юклайди, техпаспорт ҳам шу MRZ модулни ишлатади. Мавжуд майдонни сканер автоматик устидан ёзмайди, реал маълумотга тегилмади.

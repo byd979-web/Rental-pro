@@ -1,5 +1,24 @@
 (() => {
   var _a;
+  if (window.RPR && !window.RPR.off && window.RPR.cardBar) {
+    window.RPR.cardBar.installCardBar({
+      state: () => ({ page, vsel, dsel, today, ready }),
+      vehicle: (id) => D.vehicles[id],
+      driver: (id) => D.drivers[id],
+      rentals: () => list("rentals"),
+      open: (r) => ropen(r),
+      debt: (r) => rdebt(r),
+      reduce: () => rpReduce(),
+      esc: (v) => esc(v),
+      getRender: () => window.render,
+      setRender: (r) => {
+        window.render = r;
+      }
+    });
+    document.documentElement.dataset.cardbar = "typed";
+    return;
+  }
+  document.documentElement.dataset.cardbar = "legacy";
   const el = (h) => {
     const t = document.createElement("template");
     t.innerHTML = h.trim();
