@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938 tree 3f57f548080dc2813249c780c4031538b32a403b RPR108/182 mounts 46 full/0 hybrid/0 legacy (all route UI, not entire source/financial JS). Claude #172 nclist exact source + NC header/summary/tabs/category/status/footer typed. 280/280 synthetic 4 widths DOM/select/style/count, actual filters, first confirmation without write, correct vehicle open. RPR106 full CI design failed due classic section bar anchor not recognizing mounted k1wrap; corrected actual selector to accept direct/wrapped dashboard, final 176/176 vehicle overview passed incl exact bar position direct/fallback. No existing assertion weakened. Build/preflight/39 Vitest/inventory. Final full local design running /tmp/design108.log, do not modify source/bundle before completion. 17 exact blobs/tree. Latest #195 exact GitHub CI pending. RPR105 full121/121/mobile green; RPR106 failure documented, RPR107 pending. User 09:03 asked finish then Claude; docs/CLAUDE-HANDOFF-2027-01-01.md prepared. After local design and exact check verified, release coding lock to Claude, no further coding scope. No live/main/DB/finance/permissions/bot/groups/archive/Storage. Main v374 unchanged, explicit approval required for production.
+updated: 2027-01-01 09:09 Тошкент
+checkpoint: #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact e2005b19e68f87ff6cb9f35177160094fdc76083 tree 93468fe87fb9142a7e192201f6e7fa36a9fe3e6d RPR107/181 mounts; 45 full/0 hybrid/1 legacy of 46 (98% route UI, 35 routes migrated). Vehicle primary list/profile and transfer/return act subviews now typed; shared receipt/contract printable views typed. Exact original depData argument, no synthesized ID or formula change; original forms/actions, files/amount/date/print placeholders preserved. 188/188 synthetic 4 widths DOM/FormData/file target/style, actual open/edit unsaved, before/after asset identity; initial identical authorization placeholder replaced by distinct synthetic asset URLs, strengthened test. Existing v368 4 widths/graphite, build/preflight/39 Vitest/inventory. 15 exact blobs/tree. RPR104 full120/120 and mobile success, RPR105/106 full pending mobile green. Only control Назорат remains, #172 design-ncreact paused open draft (read-only inspected; groups component only). Port relevant Claude nclist source into #195 after lock and compare, never change #172; complete head/tabs/select/footer with exact existing ncItems and handlers. Main v374 unchanged, draft only; no live DB/data/finance/permissions/bot/group/archive/Storage/production. 
 updated: 2027-01-01 08:59 Тошкент
 checkpoint: #195 e2005b19e68f87ff6cb9f35177160094fdc76083
