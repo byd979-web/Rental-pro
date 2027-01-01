@@ -1,6 +1,14 @@
 # LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v381-rental-rates
+checkpoint: 0d5e0c4d94a6501beda893456b8ff5cd49df7d01 #206 V381
+task: PR #205 126/126. PR #206 117 PDF harness missing typedRates reproduced, fixed and extended with dual checks, 240/240 debts + monthly PDF CPU pass locally. Waiting exact CI.
+updated: 2027-01-01 16:56 Тошкент
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v381-rental-rates
 checkpoint: 10a116d25503dfb1ca2faeffc4dfe7a0da67014c #206 on #205
 task: #205 V380 driver metrics, #206 V381 typed rental charges. Local 6464 comparisons + 152 car rent checks passed. CI pending. No production changes.
 updated: 2027-01-01 16:29 Тошкент
