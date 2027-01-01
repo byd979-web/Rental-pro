@@ -7,7 +7,7 @@ node tests/react-inventory.cjs
 node tests/version-preflight.cjs
 git diff --exit-code -- r/rp-react.js
 # Playwright required (npm install --no-save playwright@1.49.1; npx playwright install chromium).
-for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react hold-react faces-react owner-pay-react menu-react reports-react cashlist-react gantt-react calendar-react files-page-react ctlist-react tenant-react ho-page-react settings-react access-react invest-react invest-detail-react fines-page-react fleet-root-react driver-profile-react car-rent-react car-details-react profile-calendar-react ledger-react owner-dashboard-react home-modes-react home-classic-react rpdet-react mobile; do
+for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react hold-react faces-react owner-pay-react menu-react reports-react cashlist-react gantt-react calendar-react files-page-react ctlist-react tenant-react ho-page-react settings-react access-react invest-react invest-detail-react fines-page-react fleet-root-react driver-profile-react car-rent-react car-details-react car-overview-react profile-calendar-react ledger-react owner-dashboard-react home-modes-react home-classic-react rpdet-react mobile; do
   node "tests/$test.cjs"
 done
 node tests/driver-doc-slots.mjs
