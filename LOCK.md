@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (V56 apartment draft awaits owner approval)
+branch: chatgpt/bot-v56-home-rent
+checkpoint: 9934f912fc7a525074d5d5a1f6e67b5685faaaf5 tree 5d827f1afb564d0762401b8c2b3634fd8cca5baa; live V55 bot 8529c5b50d29e05c9ca4d95103dc96e472b3912b and Sheets V2 9199bc35 remain unchanged.
+task: Owner Jan2 01:24 requests forwarded or operator receipt typed property name; actual property names Глинки 1–5, 8 март 1–3, Асака 1–4, Домрабад 1. One linked historic/active apartment contract found for Глинки 1; no assumptions for other properties. New gated home flow matches exact normalized registered property; Link 1 controlled synonym Глинки 1; group names require explicit number, no active lease on receipt date -> blocked, invalid new property clears previous choice, source Telegram ID not bound to driver. Existing contractState/aptPaid and dayRate used; exact rate must be available for receipt date, frozen USD/UZS in atomic SQL, disabled by default. New SQL supabase/sql/2027-01-02-choice-home.sql is full replacement with home branch, not deployed; verify current live rp_choice_commit matches prior body before replacing, dry run rollback and backup, separate bot_choice_home_draft flag after exact code deployment. Group and notice existing c:contract routes, no group changes. 1177 synthetic assertions (173 tgid, 81 receipt, 248 payout, 33 driverbot, 54 drvname, 88 inbox, 52 staffbot, 112 docbot, 10 report, 8 worker, 227 group, 22 archive, 45 sheet, 24 SQL), strict TS passed. Actual operator test not performed; no live deploy or DB/financial writes. Explicit owner release approval required. 02:40 backup monitor should not deploy draft. User may defer Apps Script last-void month, existing Sheets V2 2/2 remains.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/bot-v55-sheet-sync
 checkpoint: V55 rp-bot LIVE 8529c5b50d29e05c9ca4d95103dc96e472b3912b; rp-sheet V2 LIVE 9199bc35d907a40d6f97600cf578b0fdd809eecf, app V388 unchanged.
