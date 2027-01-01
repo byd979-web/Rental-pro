@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (two separate drafts await CI and owner approval)
+branch: chatgpt/v389-vehicle-doc-ts and chatgpt/bot-v59-diagnostics-ts
+checkpoint: APP draft V389 2.0.11 b78e9c5ec455a38a89acd225b46094a608c8a687 tree bf521010ed3e1b7d292b954bcc8f63bccdd40289 PR #215 base live V388 612d120db95befb1483abeb7f335a34fd047925c. BOT draft V59 9cc147dec211c46cebbb77ce70b03614b8137bf0 tree f2e5fa2df80370fb9f3bb79b8a9cca4b0f9a69a4 base live V58 2771e0f8eee2165b78393d0b0a3fad24e96f1cc7. Sheet V3 unchanged.
+task: Owner Jan2 02:43–02:46 asked continued unified React+TypeScript Mini App/site, bot TypeScript+Deno. App all 46/46 screen routes, 183 components, 15 root JS include bridge/fallback; new typed vehicle-registration OCR parser/VIN check and lazy shared type=module scanner bridge (legacy require is not defined reproduced on real synthetic file-selection browser test, fixed); fallback preserved, no design/data/formula changes. 180 parser parity,15 browser synthetic scanner checks normal/react=0/legacy,76 Vitest,45 paycf browser,24+864 paystatus,112 docbot,8 metadata,46 routes, strict build/preflight passed; GitHub CI pending #215. Actual OCR/Telegram not tested. Bot converts _shared/diagnostics.js to typed diagnostics.ts, imports and tests updated; 34 TS /16 JS vs 33/17, 561 exact previous/new diagnostics parity, 36 classifier and 8 worker, 1176 prior bot JS regression checks passed (195 tgid,81 receipt,248 payout,33 driverbot,54 drvname,88 inbox,52 staffbot,112 docbot,10 botreport,8 notice worker,227 group,22 archive,46 sheet) plus strict TS. No financial, schema, Telegram/group/archive, or production changes. V58 monitoring 34 receipts,2204 ledger, no new prompts/reopened, 0 duplicates/outstanding. User informed drafts; await explicit owner release approval, app CI green first; bot auth router byte-identical verify before V59 release. Do not merge bot branch wholesale into main; app and bot live pins separate. Rollback to V388/V58 respectively. Cash workflow remains proposed, not implemented.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/bot-v58-old-receipt
 checkpoint: LIVE rp-bot V58 2771e0f8eee2165b78393d0b0a3fad24e96f1cc7 tree f358f5e3a4f7d00cd443c545477865f269310780; sheet V3 and app V388 unchanged.
