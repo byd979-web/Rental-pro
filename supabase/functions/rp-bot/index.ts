@@ -886,7 +886,7 @@ async function findSame(uid: string, P: Key, skip = ""): Promise<{ hit: Record<s
   for (const o of [...(data || [])].sort((a, b) => rank[a.status] - rank[b.status])) {
     if (o.id === skip || o.flags?.auto === "notcheck") continue;
     const q = parseReceipt(o.ocr || "");
-    const k: Key = { amount: o.amount == null ? q.amount : Number(o.amount), date: q.date || o.paid_date, time: o.ocr ? q.time : o.paid_time, txn: q.txn || o.txn };
+    const k: Key = { amount: o.flags?.gross ? Number(o.flags.gross) : o.amount == null ? q.amount : Number(o.amount), date: q.date || o.paid_date, time: o.ocr ? q.time : o.paid_time, txn: q.txn || o.txn };
     const r = sameReceipt(P, k);
     if (r === "same") return { hit: o, sure: true };
     if (r === "maybe" && o.status !== "rejected") maybe ||= o;
@@ -1106,7 +1106,7 @@ async function decideReceipt(q: Record<string, any>, data: string) {
   if (act === "fine" && !owed.length) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Жарима қарзи қолмаган. «Қабул қилинди»ни босинг.", show_alert: true });
   if ((act === "ok" || act === "fine") && tg0) {
     let twin: Awaited<ReturnType<typeof findSame>>;
-    try { twin = await findSame(uid, { amount: Number(r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id); } catch {
+    try { twin = await findSame(uid, { amount: Number(r.flags?.gross || r.amount), date: r.paid_date, time: r.paid_time, txn: r.txn }, r.id); } catch {
       return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Кейин қайта урининг.", show_alert: true });
     }
     if ((twin?.sure && twin.hit.status === "approved") || opAlready(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date) || fineNear(u0, debtOf(u0, tg0).rentals, tg0.kind, Number(r.amount), r.paid_date)) {
@@ -1880,7 +1880,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const card = async (o: Doc) => o.flags?.choiceDraft ? await choiceDraft.show(o, await loadUser(uid), from) : o.flags?.manual ? await manual.show(o) : o.flags?.fwd ? await fwd.again(o) : await (async (u) => String(o.contract_id).startsWith("apt:") ? await aptReceipt(o, u, from, chat, false) : await ownerCard(o, u, chat))(await loadUser(uid));
   const seen = (o: Doc) => o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
     : o.flags?.choiceDraft && o.status === "pending" ? card(o)
-    : fo && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
+    : (fo || o.origin_type === "name") && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
     : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`);
   const { data: d1 } = await admin.from("rp_receipts").select("*").eq("user_id", uid).eq("tg_unique", uniq).maybeSingle();
   if (d1) return await seen(d1);
@@ -1919,6 +1919,9 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   if (R.currency !== "UZS") return say(`❌ Чек сўмда эмас (${R.currency}). Автоматик ёзилмади: иловада «Инвесторга пул бериш»да сўмдаги қийматини қўлда киритинг.`);
   let amount = P.amount;
   if (amount == null) { const cm = note.replace(/\s/g, "").match(/\d{4,}/); if (cm) amount = +cm[0]; }
+  // 54-иш: скриншот бўлиб келган ҳайдовчи чеки чекдаги исмдан танилади (калит «bot_drvname»; ўчиқ бўлса null)
+  const nm = fo || P.amount == null || isPaidService(ocr.text, P) ? null : await fwd.named(m, from, ocr.text, u, P.date, investorsOf(u).flatMap((i) => [String(i.name || ""), ...payNames(i)]).filter(Boolean));
+  if (nm) P.txn ||= fwd.txnLine(ocr.text);
   const fp = P.amount && P.date ? [P.amount, P.date, P.time || "", P.card || ""].join("|") : null;
   let same: Awaited<ReturnType<typeof findSame>>;
   try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
@@ -1943,6 +1946,9 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
     txn: P.txn, card: P.card, provider: P.provider || appOf(ocr.text), fingerprint: fp, ocr: (ocr.text || "").replace(TIN_RE, "$1…").slice(0, 4000),
     flags: { hash, note, noticeSubmitter: from, kind, what: KINDS[kind], for: payFor(ocr.text), lines: [], mid: m.message_id, ext, currency: R.currency, state: R.state, dir: R.dir, toName: R.toName, toCard: R.toCard, fromCard: R.fromCard, ...(apt ? { inv: M.inv?.id || "", util: util || "oth", year: taxYear(note + "\n" + ocr.text, P.date), acc: A.hits[0]?.acc || (util === "nalog" ? A.cad : A.read), accHit: aptIds, ...(byNote ? { byNote: true } : {}) } : {}), ...(P.amount == null ? { noteSum: true } : P.conf !== "high" ? { low: true } : {}), ...(ocr.clash ? { clash: ocr.clash } : {}), ...(same ? { maybe: same.hit.id } : {}), ...(verified ? { verified } : {}) },
   };
+  // Чек айнан очиқ жарима суммасида бўлиб, пул ходимга тушгани кўринмаса, аввалги йўлда қолади (жарима чеки бўлиши мумкин)
+  const byName = !!nm && !apt && !saidKind && (kind === "pul" || kind === "bsh") && (nm.toStaff || !fineHits(u, row).length) && !(await choiceDraft.enabled());
+  if (byName) Object.assign(row, fwd.nameRow(row, nm!, from, M.inv?.id || "", ocr.text));
   if (byDrv) Object.assign(row, { contract_id: "fwd:", origin_tg: fo!.id || null, origin_type: fo!.type, flags: { ...row.flags, fwd: true, by0: from, oname: fo!.name, inv: M.inv?.id || "" } });
   // Сумма ўқилмади (навбатда): рад этилмайди, расми билан сақланади ва суммаси қўлда сўралади
   const byHand = !byDrv && amount == null;
@@ -1958,7 +1964,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   }
   if (choice) return await choiceDraft.show({ ...row, status: "pending" }, u, from);
   if (byHand) return await manual.show({ ...row, status: "pending" });
-  if (byDrv) return await fwd.start({ ...row, status: "pending", created_at: ins.data.created_at }, u);
+  if (byDrv || byName) return await fwd.start({ ...row, status: "pending", created_at: ins.data.created_at }, u);
   // Автоматик ёзиш: эга ёққан, инвестор аниқ, чек такрор эмас ВА банк ташқаридан тасдиқлаган бўлса. Базадаги функция ҳам шуни қайта текширади.
   if (verified && M.inv && !same && (await cfg("payout_auto")) === "1") {
     const c = await commitPayout(id, from, M.inv.id, false, true);
