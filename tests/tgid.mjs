@@ -70,6 +70,11 @@ async function rpc(name, a) {
     if(!n||n.status!=="sending"||a.p_claim!=="c-"+n.id)return {data:false,error:null};
     n.status=a.p_outcome;n.msg=a.p_msg;n.retry=a.p_retry;return {data:true,error:null};
   }
+  if(name==="rp_choice_review") {
+    const r=T.rp_receipts.find(x=>x.id===a.p_receipt), deny=()=>({data:{ok:false},error:null});
+    if(!r||![MA,MZ].includes(a.p_actor)||!["pending","error","rejected"].includes(r.status)||!((r.contract_id||"").startsWith("payout:")||(r.status==="rejected"&&r.flags.choiceDraft))||Number(r.flags.choiceRev||0)!==a.p_rev||r.flags.auto||r.flags.choiceLedger||T.rp_docs.some(d=>d.data.receipt===r.id))return deny();
+    const f=r.flags;r.flags={...f,choiceKind:"",choiceTarget:"",choiceDraft:true,choiceRev:a.p_rev+1,reviewHistory:[...(f.reviewHistory||[]),{status:r.status,decided_by:r.decided_by,contract:r.contract_id}],kind:"bsh",what:"Тоифа танланмаган"};r.status="pending";r.contract_id="choice:";r.decided_at=null;r.decided_by=null;return {data:{ok:true},error:null};
+  }
   if(name==="rp_choice_commit") {
     const r=T.rp_receipts.find(x=>x.id===a.p_receipt), reject=code=>({data:{ok:false,code},error:null});
     if(!r || ![MA,MZ].includes(a.p_actor))return reject("forbidden");
@@ -325,6 +330,18 @@ c=card(await fwd(click(),user("7102")));
 const carMid=c.message_id||c.id;
 q45=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260",reply_to_message:{message_id:carMid}}});
 c=card(q45);ok(last().flags.choiceTarget==="r260"&&!!btn(c,/Telegram ID/),"45B: first receipt accepts just 260 in reply to exact card");
+// Review a legacy staff receipt without creating a duplicate or opening an approved receipt.
+reset(null); let legacy=upd("review-legacy",click(),null); await post(legacy);
+const reviewId=last().id;ok(last().contract_id.startsWith("payout:"),"review baseline: legacy unknown receipt misclassified as payout");
+last().status="rejected";last().decided_by=MA;
+T.rp_config.push({key:"bot_choice_draft",value:"draft"},{key:"bot_choice_commit",value:"draft"});
+legacy.message.message_id=mid++;let offered=await post(legacy);let offer=offered.find(x=>x.m==="sendMessage"&&btn(x,/қайта кўриб чиқиш/));
+ok(!!offer&&T.rp_receipts.length===1&&last().status==="rejected","review same file offers explicit reopen, no insertion");
+let denied=await press(offer,/қайта кўриб чиқиш/,BEK);ok(/Рухсат/.test(alert(denied))&&last().status==="rejected","review unauthorized cannot reopen");
+let reopened=card(await press(offer,/қайта кўриб чиқиш/,MA));ok(last().id===reviewId&&last().status==="pending"&&last().contract_id==="choice:"&&!!btn(reopened,/Ижара пули/)&&last().flags.reviewHistory.length===1,"review same row reopened with history and three choices");
+let staleReview=await press(offer,/қайта кўриб чиқиш/,MA);ok(/Рухсат/.test(alert(staleReview))&&T.rp_receipts.length===1&&!ops().length,"review old reopen button cannot create another receipt");
+reopened=card(await press(reopened,/Ижара пули/));reopened=card(await press(reopened,/260/));await press(reopened,/Тасдиқлаш/);ok(ops().length===1&&last().status==="approved","review confirmed once after correct rental selection");
+legacy.message.message_id=mid++;offered=await post(legacy);ok(!offered.some(x=>btn(x,/қайта кўриб чиқиш/))&&ops().length===1&&T.rp_receipts.length===1,"review approved repeat is blocked");
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
 reset();
 T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});

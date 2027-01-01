@@ -1878,10 +1878,10 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const note = String(m.caption || "").trim().slice(0, 200);
   const fo: FwdFrom | null = await fwd.origin(m, from); // 43-иш: йўналтирилган чекнинг асл жўнатувчиси (калит ўчиқ бўлса null)
   const card = async (o: Doc) => o.flags?.choiceDraft ? await choiceDraft.show(o, await loadUser(uid), from) : o.flags?.manual ? await manual.show(o) : o.flags?.fwd ? await fwd.again(o) : await (async (u) => String(o.contract_id).startsWith("apt:") ? await aptReceipt(o, u, from, chat, false) : await ownerCard(o, u, chat))(await loadUser(uid));
-  const seen = (o: Doc) => o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
+  const seen = async (o: Doc) => { if(m.chat?.type==="private" && !(o.flags?.mid===m.message_id && String(o.chat_id)===String(chat)) && await choiceDraft.offerReview(o,from,chat))return; return o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
     : o.flags?.choiceDraft && o.status === "pending" ? card(o)
     : (fo || o.origin_type === "name") && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
-    : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`);
+    : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`); };
   const { data: d1 } = await admin.from("rp_receipts").select("*").eq("user_id", uid).eq("tg_unique", uniq).maybeSingle();
   if (d1) return await seen(d1);
   if (!rp) await say(m.document ? "⏳ Файл ўқилмоқда…" : "⏳ Чек ўқилмоқда…");
@@ -1925,6 +1925,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const fp = P.amount && P.date ? [P.amount, P.date, P.time || "", P.card || ""].join("|") : null;
   let same: Awaited<ReturnType<typeof findSame>>;
   try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
+  if (same?.sure && same.hit.status === "rejected" && await choiceDraft.offerReview(same.hit,from,chat)) return;
   if (same?.sure && same.hit.status !== "rejected") return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
   const noSum = () => say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
   if (amount == null && !rp && !(fo && (ocr.err || ocr.text.trim()))) return noSum();
@@ -1954,7 +1955,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const byHand = !byDrv && amount == null;
   if (byHand) Object.assign(row, { contract_id: "fwd:", flags: { ...row.flags, manual: true, next: row.contract_id, by0: from } });
   const choice = !apt && m.chat?.type === "private" && await choiceDraft.enabled();
-  if (choice) Object.assign(row, { contract_id: "choice:", origin_tg: fo?.id || null, origin_type: fo?.type || null, flags: { ...row.flags, oname: fo?.name || "", fwd: false, manual: false, choiceDraft: true, choiceRev: 0 } });
+  if (choice) Object.assign(row, { contract_id: "choice:", origin_tg: fo?.id || null, origin_type: fo?.type || null, flags: { ...row.flags, oname: fo?.name || "", fwd: false, manual: false, choiceDraft: true, choiceRev: 0, kind: "bsh", what: "Тоифа танланмаган" } });
   if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { if (rp) throw new Error("receipt file"); return say(RECEIPT_SAVE_RETRY); }
   const ins = await admin.from("rp_receipts").insert(row).select("id,created_at").single();
   if (ins.error || !ins.data) {

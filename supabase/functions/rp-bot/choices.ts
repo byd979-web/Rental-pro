@@ -92,10 +92,28 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if(sent?.ok) await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:{...r.flags.choiceCards,[String(chat)]:mid},choiceCardRevs:{...r.flags.choiceCardRevs,[String(chat)]:rev(r)}}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
     return sent;
   }
+  // The exact rejected receipt remains in history; an authorized reviewer can
+  // explicitly request the same row, never create a new receipt or ledger.
+  async function offerReview(r: ChoiceDoc, from: string, chat: number|string) {
+    if(!await enabled() || !await allowed(from) || await userIdByTg(from)!==r.user_id ||
+       !["pending","error","rejected"].includes(r.status) || r.flags?.auto || r.flags?.choiceLedger ||
+       !(String(r.contract_id).startsWith("payout:") || (r.status==="rejected" && r.flags?.choiceDraft))) return false;
+    await tg("sendMessage",{chat_id:chat,text:"Бу чек аввал сақланган. Агар ҳисобга ёзилмаган бўлса, шу чекни қайта кўриб чиқиш мумкин. Янги тўлов яратилмайди.",reply_markup:{inline_keyboard:[[button(r,"review","🔄 Чекни қайта кўриб чиқиш")]]}});
+    return true;
+  }
   async function press(q: ChoiceDoc, data: string) {
     const [, act, id, v] = data.split(":"), from = String(q.from.id);
     const ans = (text: string) => tg("answerCallbackQuery", { callback_query_id: q.id, text, show_alert: true });
     const r = must(await admin.from("rp_receipts").select("*").eq("id", id).maybeSingle()) as ChoiceDoc | null;
+    if(act==="review"){
+      if(!r || !await enabled() || !await allowed(from) || r.user_id!==await userIdByTg(from) || String(rev(r))!==v || String(q.message?.chat?.id)!==from) return ans("Рухсат йўқ ёки карточка эскирган");
+      const x=await admin.rpc("rp_choice_review",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
+      if(x.error || !x.data?.ok) return ans("Қайта очилмади. Чек тарихини текширинг.");
+      const renewed=must(await admin.from("rp_receipts").select("*").eq("id",r.id).eq("user_id",r.user_id).maybeSingle());
+      if(!renewed || renewed.status!=="pending" || renewed.contract_id!=="choice:")return ans("Қайта очилмади");
+      await ans("Шу чек қайта очилди. Пул ёзилмади.");
+      return show(renewed,await loadUser(r.user_id),from);
+    }
     if (!r?.flags?.choiceDraft || r.contract_id !== "choice:" || r.user_id !== await userIdByTg(from) || !await allowed(from)) return ans("Рухсат йўқ");
     if (r.status !== "pending") return ans("Аллақачон кўриб чиқилган");
     if (String(rev(r)) !== v) { await ans("Карточка ўзгарган. Янги карточкани очинг."); return refreshCard(r,q.message.chat.id,q.message.message_id,await loadUser(r.user_id)); }
@@ -189,5 +207,5 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     await refreshCard({...r,...patch},m.chat.id,mid,await loadUser(uid));
     return true;
   }
-  return { enabled, show, press, said };
+  return { enabled, show, press, said, offerReview };
 }
