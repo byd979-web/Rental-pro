@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact d64fd667299a129037f55f3a22f645fffaf9695d tree dcfd8bf68355fd66055d953796125799025775b9 RPR94/106 mounts; 40 full/5 hybrid/1 legacy of 46, 6 incomplete, 30 full overnight. Permission/MCP two typed screens (header, loaded, error, owner, role requests, link and help); original server/owner auth, mutation/copy handlers unchanged, no real access/key read or writes. 132 synthetic checks four widths exact DOM/FormData/visible count, error/empty/readonly, draft only no submit, help, stale async read nav; existing 5-screen design exact 6 assertions in 390/1280 green, only strict mount markers revised. Build/39 Vitest/preflight/inventory green. 16 exact remote blobs/tree. Previous CI [{"id":53068334014,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":75,"in_progress":1,"pending":31}}]},{"id":53068996846,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":56,"in_progress":1,"pending":51}}]},{"id":53069531349,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":37,"in_progress":1,"pending":71}}]}], RPR90 full 108/108 and earlier, mobile green. Main v374 unchanged; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No production, real permissions, bot, group/archive/Storage, finance/data. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 06:35 Тошкент
+checkpoint: #195 d64fd667299a129037f55f3a22f645fffaf9695d
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact f49bb5e323abbcc2f39f9585ab8bbaf918185b3e tree a43078d70878b11d5843a4d1c8770ad842029860 RPR93/101 mounts; 38 full/7 hybrid/1 legacy of 46, 8 incomplete; 28 full overnight. Fines whole typed list, counters, avatar/photo, uncertain driver, discounts, paid/debt/partial/undo and original FinePayment/FineIncident and FormBox. 120/120 synthetic four-width exact DOM/FormData, actual open/cancel/date/amount draft/selector no save, mocked fine-payer50, date-draft10 scenarios, custom-form4 scenarios, fleet-fines all passed. Build/39 Vitest/preflight/inventory green. 15 exact remote blobs/tree. Prior CI [{"id":53066964294,"j":[{"status":"completed","conclusion":"success","steps":{"success":108}}]},{"id":53068334014,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":55,"in_progress":1,"pending":51}}]},{"id":53068996846,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":37,"in_progress":1,"pending":70}}]}]. All previous mobile runs green. Main v374 unchanged; bot #194 blocked correct realty-crm; #190 validation-only NEVER merge. No production, bot, group/archive/Storage, real finance/data/permissions. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 06:30 Тошкент
 checkpoint: #195 f49bb5e323abbcc2f39f9585ab8bbaf918185b3e
