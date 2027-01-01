@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact f9b1c684b4a803984b7ad599b55d8268ed2ae1d4 tree 87deea3b711b1c2f9eb92048ce72262165a5c325 RPR106/174 mounts; 43 full/2 hybrid/1 legacy of 46 unchanged. Vehicle classic dashboard insurance/liability rings, deposit/inspection/tint gauges, GPS readout, tech/passport/oil/license, profit/payback/idle rows typed; original k1n/depSom/depCalc/depU/vkm/carProfData/carEcon and all financial/actions remain. Permit heading/intro, fleet add summary, visible classic cal summary typed; compact removes structural cal summary. 168/168 exact four-width DOM/form/style incl active/empty/GPS/missing GPS/USD/negative/covered/no price/no deadlines/reader, disclosure/date draft and compact control/docs/finance; corrected fixture expected permit in existing docs group, did not weaken. Existing v368 card/compact/graphite, build39 Vitest/preflight/inventory green; 15 exact blobs/tree. Main list/profile now typed; transfer/return act subviews and shared printable views audit before declaring aliases full. Control #172 design-ncreact old draft, read-only reviewed; no overwrite. Main v374 unchanged; draft only; no real DB/finance/permissions/bot/group/archive/Storage/production. User 08:41 update sent; continue independently.
+updated: 2027-01-01 08:48 Тошкент
+checkpoint: #195 f9b1c684b4a803984b7ad599b55d8268ed2ae1d4
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact daa285e87b2240127ed9c6c754d42b03f4c0e70e tree 271bbe2c806c9637ed300cdda7cc0231847ee898 RPR105/170 mounts; 43 full/2 hybrid/1 legacy of 46 unchanged. Typed vehicle documents upload/camera (nonvehicle untouched), stock/uploaded image gallery, deposit/expense/docs/purchase/history/settings summaries, control edit, investor/audit/actions, history heading and monthly profit rows. GPS title+gpsData summary direct native summary preserving direct small-child semantics. 148/148 320/390 legacy/412/1280 exact DOM/file input/computed style, active/empty/stock/single/GPS/negative/armed/reader, six compact groups actual open-close, no upload/delete/save. v368 card four widths, build/preflight/39 Vitest/inventory green; 15 exact blobs/tree. Initial style assertion exposed prior GPS nested mount; actual direct root fixed, no weakening. Remaining vehicle cvDash legacy ring/gauge/gps + cvProf, permit summary/list shell; inspect true full before updating aliases. Control #172 paused Claude. Main v374 unchanged draft; bot #194 correct realty-crm blocked, #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. User received detailed morning report 08:25; no repeat.
 updated: 2027-01-01 08:41 Тошкент
 checkpoint: #195 daa285e87b2240127ed9c6c754d42b03f4c0e70e
