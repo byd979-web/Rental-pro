@@ -1,10 +1,11 @@
 # LOCK
-holder: Claude
-task: 53 · Ойлик PDF ҳисобот сервер вақтидан (CPU) ошиб тўхтагани (эга 01.01 10:12 «Ҳа, тузат»: синов нусхасида)
-branch: claude/pdf-oylik-cpu
-files: supabase/functions/rp-pdfreport/pdfs.ts, tests/pdfreport-cpu.mjs, .github/workflows/check.yml, docs/
-рухсат: фақат алоҳида тармоқда код ва синов. Деплой, main, cron, база ва ҳисоботни юбориш эганинг алоҳида «ҳа»си билан.
-since: 2027-01-01 10:25 Тошкент
+holder: бўш
+last: Claude, 53-иш тугади (эга 01.01 10:45 «Ҳа, PDF'ни чиқар», 10:58 «Ҳа, ҳисоботни юбор»)
+live: app v374; rp-pdfreport v12 → d6d35146470a3d09e907d1a9906200ad70f3d11f (claude/pdf-oylik-chiqarish, тармоқ ўчирилмасин); rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6 (ўзгармаган)
+warning: rp-pdfreport тузатиши (claude/pdf-oylik-cpu) ва бот коди (#194, #196) ҳали main'да ЭМАС: rp-pdfreport, rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. Декабрь ойлик ҳисоботи юборилган, қайта юборманг. claude/pdf-oylik-tekshiruv фақат синов, қўшилмайди.
+rollback: rp-pdfreport → d7aedd5297e5ed73401ac1a8cc1d01fa527464bf
+next: ҳар бири эганинг алоҳида «ҳа»си билан: claude/pdf-oylik-cpu main'га; #194 + #196 main'га, калитлар биттадан. ChatGPT: React #195.
+updated: 2027-01-01 11:08 Тошкент
 
 ## Previous checkpoint
 # LOCK
