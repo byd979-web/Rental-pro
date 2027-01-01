@@ -1,7 +1,7 @@
 name: Mobile layout checks
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'chatgpt/**']
 permissions:
   contents: read
 jobs:

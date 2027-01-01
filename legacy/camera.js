@@ -1,3 +1,6 @@
+function rpCameraGeometry() {
+  return window.RPR && !window.RPR.off ? window.RPR.cameraGeometry : null;
+}
 function shoot(steps) {
   return new Promise(async (res) => {
     let stream;
@@ -47,6 +50,8 @@ function shoot(steps) {
     };
     const rect = () => {
       const cw = w.clientWidth, ch = w.clientHeight, r = steps[i].r;
+      const typed = rpCameraGeometry();
+      if (typed) return typed.cameraFrame(cw, ch, r);
       if (!r) return { x: 0, y: 0, w: cw, h: ch, none: true };
       const asp = ch > cw ? 1 / r : r;
       let fw = cw * 0.9, fh = fw / asp;
@@ -78,7 +83,16 @@ function shoot(steps) {
       }
     };
     const crop = () => {
-      const R = rect(), cw = w.clientWidth, ch = w.clientHeight, vw = v.videoWidth, vh = v.videoHeight, s = Math.max(cw / vw, ch / vh), ox = (cw - vw * s) / 2, oy = (ch - vh * s) / 2;
+      const R = rect(), cw = w.clientWidth, ch = w.clientHeight, vw = v.videoWidth, vh = v.videoHeight;
+      const typed = rpCameraGeometry();
+      if (typed) {
+        const C = typed.cameraCrop(R, cw, ch, vw, vh), c2 = document.createElement("canvas");
+        c2.width = C.width;
+        c2.height = C.height;
+        c2.getContext("2d").drawImage(v, C.sx, C.sy, C.sw, C.sh, 0, 0, c2.width, c2.height);
+        return c2;
+      }
+      const s = Math.max(cw / vw, ch / vh), ox = (cw - vw * s) / 2, oy = (ch - vh * s) / 2;
       const sx = (R.x - ox) / s, sy = (R.y - oy) / s, sw = R.w / s, sh = R.h / s, k = Math.min(1, 2400 / Math.max(sw, sh));
       const c = document.createElement("canvas");
       c.width = Math.round(sw * k);
@@ -119,6 +133,8 @@ function shoot(steps) {
 window.RPCam = { shoot };
 const ONE = [{ t: "\u0421\u0443\u0440\u0430\u0442\u0433\u0430 \u043E\u043B\u0438\u043D\u0433", r: 0 }];
 const stepsFor = (kind, scan) => {
+  const typed = rpCameraGeometry();
+  if (typed) return typed.cameraSteps(kind, scan);
   if (scan) return [{ t: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043D\u0438 \u0440\u0430\u043C\u043A\u0430\u0433\u0430 \u0441\u0438\u0493\u0434\u0438\u0440\u0438\u043D\u0433", r: 1.5 }];
   if (/паспорт/i.test(kind)) return [{ t: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442: \u0440\u0430\u0441\u043C\u043B\u0438 \u0441\u0430\u04B3\u0438\u0444\u0430", r: 1.42 }, { t: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442: \u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u04B3\u0438\u0444\u0430 (\u043E\u0440\u049B\u0430)", r: 1.42 }];
   if (/гувоҳ|права|id/i.test(kind)) return [{ t: "\u041E\u043B\u0434 \u0442\u043E\u043C\u043E\u043D\u0438", r: 1.586 }, { t: "\u041E\u0440\u049B\u0430 \u0442\u043E\u043C\u043E\u043D\u0438", r: 1.586 }];
