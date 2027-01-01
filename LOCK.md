@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact e2005b19e68f87ff6cb9f35177160094fdc76083 tree 93468fe87fb9142a7e192201f6e7fa36a9fe3e6d RPR107/181 mounts; 45 full/0 hybrid/1 legacy of 46 (98% route UI, 35 routes migrated). Vehicle primary list/profile and transfer/return act subviews now typed; shared receipt/contract printable views typed. Exact original depData argument, no synthesized ID or formula change; original forms/actions, files/amount/date/print placeholders preserved. 188/188 synthetic 4 widths DOM/FormData/file target/style, actual open/edit unsaved, before/after asset identity; initial identical authorization placeholder replaced by distinct synthetic asset URLs, strengthened test. Existing v368 4 widths/graphite, build/preflight/39 Vitest/inventory. 15 exact blobs/tree. RPR104 full120/120 and mobile success, RPR105/106 full pending mobile green. Only control Назорат remains, #172 design-ncreact paused open draft (read-only inspected; groups component only). Port relevant Claude nclist source into #195 after lock and compare, never change #172; complete head/tabs/select/footer with exact existing ncItems and handlers. Main v374 unchanged, draft only; no live DB/data/finance/permissions/bot/group/archive/Storage/production. 
+updated: 2027-01-01 08:59 Тошкент
+checkpoint: #195 e2005b19e68f87ff6cb9f35177160094fdc76083
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact f9b1c684b4a803984b7ad599b55d8268ed2ae1d4 tree 87deea3b711b1c2f9eb92048ce72262165a5c325 RPR106/174 mounts; 43 full/2 hybrid/1 legacy of 46 unchanged. Vehicle classic dashboard insurance/liability rings, deposit/inspection/tint gauges, GPS readout, tech/passport/oil/license, profit/payback/idle rows typed; original k1n/depSom/depCalc/depU/vkm/carProfData/carEcon and all financial/actions remain. Permit heading/intro, fleet add summary, visible classic cal summary typed; compact removes structural cal summary. 168/168 exact four-width DOM/form/style incl active/empty/GPS/missing GPS/USD/negative/covered/no price/no deadlines/reader, disclosure/date draft and compact control/docs/finance; corrected fixture expected permit in existing docs group, did not weaken. Existing v368 card/compact/graphite, build39 Vitest/preflight/inventory green; 15 exact blobs/tree. Main list/profile now typed; transfer/return act subviews and shared printable views audit before declaring aliases full. Control #172 design-ncreact old draft, read-only reviewed; no overwrite. Main v374 unchanged; draft only; no real DB/finance/permissions/bot/group/archive/Storage/production. User 08:41 update sent; continue independently.
 updated: 2027-01-01 08:48 Тошкент
 checkpoint: #195 f9b1c684b4a803984b7ad599b55d8268ed2ae1d4
