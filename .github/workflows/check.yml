@@ -114,6 +114,7 @@ jobs:
       - run: node tests/drvswipe.cjs
       - run: node tests/cardbar.cjs
       - run: node tests/calendar.cjs
+      - run: node tests/profile-calendar-react.cjs
       - run: node tests/empty-calendar.cjs
       - run: node tests/cleanup.cjs
       - run: node tests/app-debt.cjs
