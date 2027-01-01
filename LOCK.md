@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: main
+checkpoint: V385 2.0.7 LIVE main 08a2c201cd17dc0074e6bed7c40d7b2b394204d5 #211 tree 2c555faf162af99070905717b66059ced5e7d9e1
+task: A8 React celebration. V384 postmerge 53158983576 passed 129/129. #211 CI 53160024844 129/129, mobile/backup 53160024814 passed. Released immediately on successful checks. All 15 changed blobs match tested bf7f85e. Pages 53163095097 success. V385 postmerge 53163096697 pending. No DB/bot/payment changes. 21:03 schedule disabled. Verify postmerge before next release.
+updated: 2027-01-01 21:05 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (V385 React)
 branch: chatgpt/v385-payment-celebration
 checkpoint: bf7f85efe7a5d79f220a08c21927e7c4c808f8ed #211
