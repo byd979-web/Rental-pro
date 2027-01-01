@@ -172,7 +172,7 @@ document.addEventListener("click", function(e) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v377"></script>
+<script src="legacy/backend.js?v378"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -1630,7 +1630,8 @@ html.authed #app .cs-row .cs-drv{width:100%;font-size:15px;font-weight:600}.cs-m
 .qp-ask{display:grid;gap:3px;padding:10px;margin:6px 0;border-radius:12px;border:2px solid var(--g);font-size:15px}
 .pay-tot{margin:8px 0;font-size:15px}
 
-</style><style>.nc-call{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--sky);font-weight:700}.nc-panel .nc-entry button[data-void]{margin:0 6px 6px}/* v332 жарима белгиси тугма */button.rm-chip{min-height:0;border:0;font-family:inherit;line-height:1.3;cursor:pointer;box-shadow:none}button.rm-chip.on{outline:2px solid currentColor;outline-offset:1px}.rm-chips>.fn-q,.rm-chips>.fn-qw{flex:1 1 100%;min-width:0}#app .cv-hero .fn-q .fn-b button:not(.p){background:#ffffff1f!important;color:inherit!important;border:1px solid #ffffff66!important}.fn-q{text-align:left;margin:6px 0 2px;position:relative;z-index:1}.fn-q .fn-b{display:flex;flex-wrap:wrap;gap:6px}.fn-q .fn-b button{flex:1 1 140px;min-height:44px;padding:0 10px}.fn-q .fn-b .fn-s{flex:0 1 auto}</style></head><body>
+</style><style>.nc-call{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--sky);font-weight:700}.nc-panel .nc-entry button[data-void]{margin:0 6px 6px}/* v332 жарима белгиси тугма */button.rm-chip{min-height:0;border:0;font-family:inherit;line-height:1.3;cursor:pointer;box-shadow:none}button.rm-chip.on{outline:2px solid currentColor;outline-offset:1px}.rm-chips>.fn-q,.rm-chips>.fn-qw{flex:1 1 100%;min-width:0}#app .cv-hero .fn-q .fn-b button:not(.p){background:#ffffff1f!important;color:inherit!important;border:1px solid #ffffff66!important}.fn-q{text-align:left;margin:6px 0 2px;position:relative;z-index:1}.fn-q .fn-b{display:flex;flex-wrap:wrap;gap:6px}.fn-q .fn-b button{flex:1 1 140px;min-height:44px;padding:0 10px}.fn-q .fn-b .fn-s{flex:0 1 auto}</style><script type="application/json" id="rp-release-history">[{"build":378,"version":"2.0.0","date":"2027-01-01","major":["React + TypeScript асосидаги янги интерфейс авлоди: 46 та йўналиш. Эски ҳисоблаш ва захира йўллари сақланган."],"features":["Созламаларда авлод, аниқ build рақами ва янгиланишлар тарихи кўринади."],"fixes":["Версия рақами саҳифанинг ҳақиқий йиғилмасига боғланган."]},{"build":377,"version":null,"date":"2027-01-01","major":[],"features":["Қидирув маълумотлари TypeScript орқали ишлайди."],"fixes":["Созламалардаги эски 296 рақами автоматик версия билан алмаштирилди.","Эски браузер нусхасида ҳисобот даврлари уланиши тикланди."]},{"build":376,"version":null,"date":"2027-01-01","major":["46 та интерфейс React + TypeScript’га ўтказилди; ҳисоб-китоб ва захира йўллари сақланди."],"features":[],"fixes":[]},{"build":375,"version":null,"date":"2027-01-01","major":[],"features":[],"fixes":["Ҳисоботда танланган давр тугмаси тўғри кўринади."]}]</script>
+</head><body>
 <button id="thm" type="button" onclick="RPTheme.toggle()"></button>
 <section id="landing" aria-label="Rental Pro">
  <div class="lshade"></div>
@@ -11369,7 +11370,7 @@ function settingsChunkH(kind) {
     case "install":
       return document.documentElement.classList.contains("tg") ? "" : card("\u0418\u043B\u043E\u0432\u0430\u0433\u0430 \u045E\u0440\u043D\u0430\u0442\u0438\u0448", '<p class="m">\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0451\u043A\u0438 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0433\u0430 \u043E\u0434\u0434\u0438\u0439 \u0438\u043B\u043E\u0432\u0430 \u043A\u0430\u0431\u0438 \u045E\u0440\u043D\u0430\u0442\u0438\u043D\u0433: \u0438\u043B\u043E\u0432\u0430\u043D\u0438 \u0431\u043E\u0448 \u044D\u043A\u0440\u0430\u043D\u0434\u0430 \u043E\u0447\u0430\u0441\u0438\u0437, \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u0441\u0438\u0437 \u04B3\u0430\u043C \u043A\u045E\u0440\u0438\u0448 \u043C\u0443\u043C\u043A\u0438\u043D.</p><button type="button" class="p" data-install="1">\u{1F4F2} \u040E\u0440\u043D\u0430\u0442\u0438\u0448</button>');
     case "backup":
-      return card("\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430", '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438\u043D\u0433\u0438\u0437 \u04B3\u0430\u0440 \u043A\u0443\u043D \u0442\u0443\u043D\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u0437\u0430\u0445\u0438\u0440\u0430\u043B\u0430\u043D\u0430\u0434\u0438 (\u043E\u0445\u0438\u0440\u0433\u0438 30 \u043A\u0443\u043D). \u0411\u043E\u0442\u0434\u0430 /zaxira \u0434\u0435\u0431 \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043E\u0445\u0438\u0440\u0433\u0438 \u043D\u0443\u0441\u0445\u0430 \u0441\u0438\u0437\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u044E\u043A\u043B\u0430\u0448 \u0432\u0430 \u0442\u0438\u043A\u043B\u0430\u0448: \u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u0441\u0430\u04B3\u0438\u0444\u0430\u0441\u0438\u0434\u0430.</p><small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: '.concat(appRelease(), "</small>"));
+      return card("\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430", '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438\u043D\u0433\u0438\u0437 \u04B3\u0430\u0440 \u043A\u0443\u043D \u0442\u0443\u043D\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u0437\u0430\u0445\u0438\u0440\u0430\u043B\u0430\u043D\u0430\u0434\u0438 (\u043E\u0445\u0438\u0440\u0433\u0438 30 \u043A\u0443\u043D). \u0411\u043E\u0442\u0434\u0430 /zaxira \u0434\u0435\u0431 \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043E\u0445\u0438\u0440\u0433\u0438 \u043D\u0443\u0441\u0445\u0430 \u0441\u0438\u0437\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u044E\u043A\u043B\u0430\u0448 \u0432\u0430 \u0442\u0438\u043A\u043B\u0430\u0448: \u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u0441\u0430\u04B3\u0438\u0444\u0430\u0441\u0438\u0434\u0430.</p>'.concat(releaseHistoryH()));
     case "lang":
       return card("\u0422\u0438\u043B / \u042F\u0437\u044B\u043A", act("lang", "uz", "\u040E\u0437\u0431\u0435\u043A\u0447\u0430") + " " + act("lang", "ru", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"));
     case "buttons":
@@ -11386,9 +11387,26 @@ function appRelease() {
   var _a2, _b, _c;
   return ((_c = (_b = (_a2 = document.querySelector('script[src^="r/rp-react.js?"]')) == null ? void 0 : _a2.getAttribute("src")) == null ? void 0 : _b.match(/[?&](v\d+)(?:&|$)/)) == null ? void 0 : _c[1]) || "\u2014";
 }
+function releaseHistory() {
+  var _a2;
+  try {
+    const build = Number(appRelease().slice(1)), entries = JSON.parse(((_a2 = document.getElementById("rp-release-history")) == null ? void 0 : _a2.textContent) || "[]");
+    const current = entries.find((e) => e.build === build);
+    return current ? { current, entries: entries.filter((e) => e.build <= build) } : null;
+  } catch (e) {
+    return null;
+  }
+}
+function releaseHistoryH() {
+  const h = releaseHistory();
+  if (!h) return "<small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: " + esc(appRelease()) + "</small>";
+  const label = h.current.version ? "v" + h.current.version + " (build " + h.current.build + ")" : "v" + h.current.build;
+  const categories = [["major", "\u041A\u0430\u0442\u0442\u0430 \u045E\u0437\u0433\u0430\u0440\u0438\u0448\u043B\u0430\u0440"], ["features", "\u042F\u043D\u0433\u0438 \u0444\u0443\u043D\u043A\u0446\u0438\u044F\u043B\u0430\u0440"], ["fixes", "\u0422\u0443\u0437\u0430\u0442\u0438\u043B\u0433\u0430\u043D \u0445\u0430\u0442\u043E\u043B\u0430\u0440"]];
+  return "<small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: " + esc(label) + '</small><details data-keep="release-history"><summary>\u042F\u043D\u0433\u0438\u043B\u0430\u043D\u0438\u0448\u043B\u0430\u0440 \u0442\u0430\u0440\u0438\u0445\u0438</summary>' + h.entries.map((e) => "<section><h3>" + esc(e.version ? "v" + e.version + " (build " + e.build + ")" : "v" + e.build) + "</h3><small>" + esc(e.date) + "</small>" + categories.filter(([k]) => e[k].length).map(([k, t]) => "<p><b>" + t + "</b></p><ul>" + e[k].map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>").join("") + "</section>").join("") + "</details>";
+}
 function settingsChunkD(kind) {
   var _a2;
-  return { kind, release: kind === "backup" ? appRelease() : void 0, rates: kind === "rates" ? Object.entries(D.settings).filter(([id, v]) => id.startsWith("rate-") && +v.rate > 0).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([id, v]) => ({ day: id.slice(5), value: "1 $ = " + (+v.rate).toLocaleString("ru-RU") + " \u0441\u045E\u043C" })) : [], account: !!window.RP, inTG: !!((_a2 = window.RP) == null ? void 0 : _a2.inTG), pin: kind === "pin" && !!localStorage.getItem("rp-pin"), tg: document.documentElement.classList.contains("tg") };
+  return { kind, release: kind === "backup" ? appRelease() : void 0, history: kind === "backup" ? releaseHistory() : void 0, rates: kind === "rates" ? Object.entries(D.settings).filter(([id, v]) => id.startsWith("rate-") && +v.rate > 0).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([id, v]) => ({ day: id.slice(5), value: "1 $ = " + (+v.rate).toLocaleString("ru-RU") + " \u0441\u045E\u043C" })) : [], account: !!window.RP, inTG: !!((_a2 = window.RP) == null ? void 0 : _a2.inTG), pin: kind === "pin" && !!localStorage.getItem("rp-pin"), tg: document.documentElement.classList.contains("tg") };
 }
 function settingsChunk(kind) {
   return window.RPR && RPR.has("settingsCard") ? '<div data-rpr="settingsCard" data-k="'.concat(kind, '" style="display:contents"></div>') : settingsChunkH(kind);
@@ -14638,14 +14656,14 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v377"></script>
-<script src="legacy/notif.js?v377"></script>
+<script src="legacy/report.js?v378"></script>
+<script src="legacy/notif.js?v378"></script>
 <script src="legacy/camera.js?v3"></script>
-<script src="legacy/nav.js?v377"></script>
-<script src="r/rp-react.js?v377"></script>
-<script src="legacy/cardbar.js?v377"></script>
-<script src="legacy/paystatus.js?v377"></script>
-<script src="legacy/paycf.js?v377"></script>
+<script src="legacy/nav.js?v378"></script>
+<script src="r/rp-react.js?v378"></script>
+<script src="legacy/cardbar.js?v378"></script>
+<script src="legacy/paystatus.js?v378"></script>
+<script src="legacy/paycf.js?v378"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;

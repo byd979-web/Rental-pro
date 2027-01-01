@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: 20
       - run: node tests/version-preflight.cjs
+      - run: node tests/release-history.cjs
       - run: node tests/fine.js
       - name: Тугмалар олдин (v147) ва ҳозир
         run: |

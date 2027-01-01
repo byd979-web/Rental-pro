@@ -134,7 +134,7 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 111,
+  version: 112,
   searchData,
   fineDraftPatch,
   fineLaw,

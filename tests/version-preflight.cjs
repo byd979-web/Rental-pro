@@ -8,3 +8,5 @@ assert(new RegExp('\\bversion:'+v+'[,}]').test(bundle),'React bundle version doe
 const release=sw.match(/const V\s*=\s*['"]rp-v(\d+)['"]/)?.[1];assert(release,'SW release missing');
 for(const [label,s] of [['index',index],['legacy',legacy],['SW',sw]])assert(s.includes('r/rp-react.js?v'+release),label+' React cache mismatch');
 console.log('version preflight: React',v,'app',release);
+
+require('../scripts/sync-release-history.cjs').run(true);
