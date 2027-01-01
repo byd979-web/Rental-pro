@@ -1,14 +1,12 @@
 # LOCK
-holder: Claude
-task: 55-иш, v375 чиқарилади (эга 01.01 12:48 «Ҳа, саналарни чиқар»). Фақат шу тузатиш; бот, база ва функцияларга тегилмайди.
-branch: claude/yanvar-sanalari
-last: Claude, 54-иш ЖОНЛИДА (эга 01.01 12:22 «Ҳа, чиқариб ёқ»): rp-bot v54, bot_drvname=approvers
-also: 55-иш (#188, январь саналари) СИНОВДА ТАЙЁР: claude/yanvar-sanalari, v375 номзоди, CI 53106579969 88/88. main эганинг «ҳа»сини кутади. index.html, legacy.html, sw.js ни ўзгартирадиган бошқа чиқаришдан олдин шуни ҳисобга олинг.
-live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v54 → c77c69337471c4fe91a5072b188ba9f05896fa44 (#198); rp-hook v55, rp-hook2 v49 → ecdefe6; калитлар bot_inbox=approvers, bot_drvname=approvers
-rollback: rp-bot → ecdefe6b0a9d26b7b428933ad8766168180205a6; калит bot_drvname қаторини ўчириш
-warning: бот коди (#194, #196, #198) main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. claude/bot-qabul-tekshiruv фақат синов, қўшилмайди.
-next: ҳақиқий ҳайдовчи чеки билан синаш; қолган калитлар ва main алоҳида «ҳа» билан.
-updated: 2027-01-01 12:24 Тошкент
+holder: бўш
+last: Claude, 55-иш ЖОНЛИДА, v375 (#199, main 9df2b0b; эга 01.01 12:48 «Ҳа, саналарни чиқар»)
+live: app v375 (Pages 53109326455 success, жонли sw.js = rp-v375, кириш саҳифаси очилади); rp-pdfreport v12 → d6d3514; rp-bot v54 → c77c69337471c4fe91a5072b188ba9f05896fa44 (#198); rp-hook v55, rp-hook2 v49 → ecdefe6; калитлар bot_inbox=approvers, bot_drvname=approvers
+rollback: app → 9df2b0b ни revert -m 1, кэш рақамини v376 қилиб; rp-bot → ecdefe6b0a9d26b7b428933ad8766168180205a6; калит bot_drvname қаторини ўчириш
+warning: бот коди (#194, #196, #198) main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. claude/bot-qabul-tekshiruv ва claude/sinov-yanvar-sanalari* фақат синов, қўшилмайди. #188 энди main'да бор (#199 ичида).
+next: #172 ва #195 v375 деб ёзилган: янги main'ни қўшиб, v376 ёки кейинги бўш рақамни олсин. Ҳақиқий ҳайдовчи чеки билан синаш; қолган калитлар ва main алоҳида «ҳа» билан.
+ci: main'даги тўлиқ синов 53109327705 кетяпти; шу код 53106579969 да 88/88 ўтган.
+updated: 2027-01-01 12:54 Тошкент
 
 ## Previous checkpoint
 # LOCK
