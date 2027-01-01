@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v376-search-parity
+checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 PR #202
+task: Explicit owner approval v377 #202 only. Verify Pages. Preserve Dot #203 a9f64d76 on chatgpt/v378-version-history. No bot/DB or #203 deployment.
+updated: 2027-01-01 15:46 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v378-version-history
 checkpoint: a9f64d76bb1fc9e28985582779a73b3817f4992c PR #203 draft
