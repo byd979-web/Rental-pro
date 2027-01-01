@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v380-driver-rating
+checkpoint: 562dce7cacf0d9807b66ab6fb7bb55de70d59772 #204
+task: A8 driver rating and debt days TS parity + version label (V 380). Separate draft on #204, no release.
+updated: 2027-01-01 16:23 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v379-fleet-filters
 checkpoint: 562dce7cacf0d9807b66ab6fb7bb55de70d59772 PR #204 v2.0.1 build 379 RPR113
