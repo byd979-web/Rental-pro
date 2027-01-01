@@ -25,8 +25,12 @@
   }
   let doneDay = "", requesting = false, party = null, expiry = 0, retryAt = 0;
   function clearParty() {
+    var _a;
     clearTimeout(expiry);
-    if (party) party.remove();
+    if (party) {
+      if (party.dataset.reactParty) (_a = window.RPR) == null ? void 0 : _a.unmount(party);
+      party.remove();
+    }
     party = null;
   }
   function eligible(s) {
@@ -34,30 +38,34 @@
     return on && (s == null ? void 0 : s.allPaid) && s.required > 0 && s.today === rpTashkentDate() && !document.hidden && navigator.onLine && document.documentElement.matches("html.authed:not(.locked):not(.offline)") && ((_a = window.RPDB) == null ? void 0 : _a.paymentsReady) && !((_b = document.activeElement) == null ? void 0 : _b.closest("form"));
   }
   function celebrate(s) {
-    var _a;
+    var _a, _b, _c;
     const box = party = document.createElement("aside");
     box.className = "rp-party";
     box.setAttribute("role", "status");
-    box.innerHTML = '<div class="rp-win"><span>\u{1F3C6}</span><strong>\u0411\u0430\u0440\u0447\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0430\u043C\u0430\u043B\u0433\u0430 \u043E\u0448\u0438\u0440\u0434\u0438!</strong><div></div><b></b></div>';
-    box.querySelector(".rp-win div").textContent = s.paid + " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \xB7 \u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u0443\u0448\u0443\u043C";
-    box.querySelector("b").textContent = num(s.income) + " \u0441\u045E\u043C";
-    if (!weak()) {
-      for (let i = 0; i < 96; i++) {
-        const paper = document.createElement("i");
-        paper.style.cssText = "left:" + Math.random() * 100 + "%;background:" + COLORS[i % COLORS.length];
-        box.append(paper);
-        const drift = Math.random() * 150 - 75;
-        (_a = paper.animate) == null ? void 0 : _a.call(paper, [
-          { transform: "translateY(-16px) rotate(0deg)" },
-          { transform: "translate(" + drift + "px,105vh) rotate(880deg)" }
-        ], { duration: 2600 + Math.random() * 1400, delay: Math.random() * 1200 });
+    const react = ((_b = (_a = window.RPR) == null ? void 0 : _a.has) == null ? void 0 : _b.call(_a, "paymentCelebration")) && window.RPR.mount("paymentCelebration", box, { paid: s.paid, income: num(s.income), motion: !weak() });
+    if (react) box.dataset.reactParty = "1";
+    else {
+      box.innerHTML = '<div class="rp-win"><span>\u{1F3C6}</span><strong>\u0411\u0430\u0440\u0447\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0430\u043C\u0430\u043B\u0433\u0430 \u043E\u0448\u0438\u0440\u0434\u0438!</strong><div></div><b></b></div>';
+      box.querySelector(".rp-win div").textContent = s.paid + " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \xB7 \u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u0443\u0448\u0443\u043C";
+      box.querySelector("b").textContent = num(s.income) + " \u0441\u045E\u043C";
+      if (!weak()) {
+        for (let i = 0; i < 96; i++) {
+          const paper = document.createElement("i");
+          paper.style.cssText = "left:" + Math.random() * 100 + "%;background:" + COLORS[i % COLORS.length];
+          box.append(paper);
+          const drift = Math.random() * 150 - 75;
+          (_c = paper.animate) == null ? void 0 : _c.call(paper, [
+            { transform: "translateY(-16px) rotate(0deg)" },
+            { transform: "translate(" + drift + "px,105vh) rotate(880deg)" }
+          ], { duration: 2600 + Math.random() * 1400, delay: Math.random() * 1200 });
+        }
       }
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "\u0401\u043F\u0438\u0448";
+      close.onclick = clearParty;
+      box.querySelector(".rp-win").append(close);
     }
-    const close = document.createElement("button");
-    close.type = "button";
-    close.textContent = "\u0401\u043F\u0438\u0448";
-    close.onclick = clearParty;
-    box.querySelector(".rp-win").append(close);
     box.addEventListener("click", (e) => {
       e.stopPropagation();
       clearParty();

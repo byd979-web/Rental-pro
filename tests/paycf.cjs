@@ -164,6 +164,7 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     ok(await p.evaluate(()=>claims.length===1 && !document.querySelector('.rp-party')), 'A3: сервер хатосида байрам йўқ');
     await p.evaluate(()=>window.dispatchEvent(new Event('online')));
     await p.waitForSelector('.rp-party',{timeout:3000});
+    ok(await p.locator('.rp-party .rp-win[data-renderer="react"]').count()===1, 'A3: React табриги битта');
     ok(await p.evaluate(()=>claims.length===2 && claims[1][0]==='rp_claim_fleet_day' && claims[1][1]===today && document.querySelector('.rp-party').textContent.includes(num(RPCF.summary().income))), 'A3: кун, сон ва тушум');
     if(process.env.A3_SHOTS){
       for(const width of [360,412]){
@@ -198,6 +199,7 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
       render();
     });
     await r2.p.waitForSelector('.rp-party',{timeout:3000});
+    ok(await r2.p.locator('.rp-party .rp-win[data-renderer="react"]').count()===1, 'A3: React табриги битта');
     ok(await r2.p.locator('.rp-party i').count()===0,'A3: ҳаракат чекланса фақат табрик');
     await r2.p.locator('.rp-party button').click();
     await tick(r2.p);

@@ -41,7 +41,10 @@
   let doneDay = '', requesting = false, party = null, expiry = 0, retryAt = 0;
   function clearParty() {
     clearTimeout(expiry);
-    if (party) party.remove();
+    if (party) {
+      if (party.dataset.reactParty) window.RPR?.unmount(party);
+      party.remove();
+    }
     party = null;
   }
   function eligible(s) {
@@ -53,26 +56,31 @@
     const box = party = document.createElement('aside');
     box.className = 'rp-party';
     box.setAttribute('role','status');
-    box.innerHTML = '<div class="rp-win"><span>🏆</span><strong>Барча машиналар бугунги тўловни амалга оширди!</strong><div></div><b></b></div>';
-    box.querySelector('.rp-win div').textContent = s.paid + ' та машина · Бугунги тушум';
-    box.querySelector('b').textContent = num(s.income) + ' сўм';
-    if (!weak()) {
-      for (let i=0; i<96; i++) {
-        const paper = document.createElement('i');
-        paper.style.cssText = 'left:'+Math.random()*100+'%;background:'+COLORS[i%COLORS.length];
-        box.append(paper);
-        const drift = Math.random()*150-75;
-        paper.animate?.([
-          {transform:'translateY(-16px) rotate(0deg)'},
-          {transform:'translate('+drift+'px,105vh) rotate(880deg)'}
-        ],{duration:2600+Math.random()*1400,delay:Math.random()*1200});
+    const react = window.RPR?.has?.('paymentCelebration') &&
+      window.RPR.mount('paymentCelebration', box, {paid:s.paid, income:num(s.income), motion:!weak()});
+    if (react) box.dataset.reactParty = '1';
+    else {
+      box.innerHTML = '<div class="rp-win"><span>🏆</span><strong>Барча машиналар бугунги тўловни амалга оширди!</strong><div></div><b></b></div>';
+      box.querySelector('.rp-win div').textContent = s.paid + ' та машина · Бугунги тушум';
+      box.querySelector('b').textContent = num(s.income) + ' сўм';
+      if (!weak()) {
+        for (let i=0; i<96; i++) {
+          const paper = document.createElement('i');
+          paper.style.cssText = 'left:'+Math.random()*100+'%;background:'+COLORS[i%COLORS.length];
+          box.append(paper);
+          const drift = Math.random()*150-75;
+          paper.animate?.([
+            {transform:'translateY(-16px) rotate(0deg)'},
+            {transform:'translate('+drift+'px,105vh) rotate(880deg)'}
+          ],{duration:2600+Math.random()*1400,delay:Math.random()*1200});
+        }
       }
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Ёпиш';
+      close.onclick = clearParty;
+      box.querySelector('.rp-win').append(close);
     }
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.textContent = 'Ёпиш';
-    close.onclick = clearParty;
-    box.querySelector('.rp-win').append(close);
     box.addEventListener('click', e => { e.stopPropagation(); clearParty(); });
     document.body.append(box);
     expiry = setTimeout(clearParty,6500);
