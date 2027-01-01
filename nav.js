@@ -1,6 +1,20 @@
 // v250: юқоридаги «Орқага» тугмалари олиб ташланди, қайтиш фақат шу орқали (акт саҳифалари ҳам).
 // «Орқага» тугмаси: телефоннинг орқага тугмаси ва Telegram'нинг ← тугмаси иловадан чиқариб юбормасдан, бир қадам орқага қайтаради.
 (()=>{
+ // Modern controller, with the original legacy path retained below.
+ if(window.RPR&&!window.RPR.off&&window.RPR.navigation){
+  const tgw=window.Telegram&&Telegram.WebApp;
+  window.RPR.navigation.installNavigation({
+   state:()=>({page,doc,sel,vsel,dsel,asel,actNew,...(page==='money'&&!classic?{ledger,ownerFilter}:{})}),
+   restore:o=>{({page,doc,sel,vsel,dsel}=o);asel=o.asel||'';actNew=o.actNew||null;if(page==='money'&&!classic){ledger=!!o.ledger;ownerFilter=o.ownerFilter||'all'}edit=null;fix=''},
+   view:()=>viewState(),restoreView:v=>viewRestore(v),navSame:()=>!!window.navSame,editing:()=>!!edit,
+   cashOpen:()=>!!(window.csOpened&&csOpened()),closeCash:()=>csClose(),closeReport:()=>repClose(),closeHandover:()=>hoClose(),
+   getRender:()=>window.render,setRender:r=>{window.render=r},backButton:tgw&&tgw.BackButton
+  });
+  document.documentElement.dataset.navigation='typed';
+  return
+ }
+ document.documentElement.dataset.navigation='legacy';
  const snap=()=>JSON.stringify({page,doc,sel,vsel,dsel,asel,actNew,...(page==='money'&&!classic?{ledger,ownerFilter}:{})});
  const depth=()=>page!=='home'||!!(doc||sel||vsel||dsel||asel||actNew);
  const tgw=window.Telegram&&Telegram.WebApp,BB=tgw&&tgw.BackButton;

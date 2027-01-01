@@ -1,5 +1,12 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### A8 · 2.0.12 (V390) · Навигация TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v390-navigation-ts. V389 PR #215 синови давомида алоҳида V389 устида ишланди. Эга барча тугма ва деталлар, пул ва ҳужжатларни сақлаб босқичма-босқич TypeScript’га ўтказишни топширди. `web/src/navigation.ts` — экран тарихи, Telegram BackButton, ойна, скролл ва фильтрни тиклаш бошқаруви. `nav.js` фақат host bridge ва аввалги legacy fallback’ни сақлайди; React ишламаса эски йўл фаол. Ҳеч қандай молиявий формула, маълумот ёки дизайн ўзгармади.
+
+Сунъий браузер текшируви: 360/412/1280 кенгликда V389 билан ҳар бир 48 экран/карточка бўйича 678 тугма кўриниши (501 ноёб) ва пастки меню айнан бир хил. Янги strict per-page тест CI’га қўшилди. return-place уч йўлда (React, react=0, legacy.html, Telegram BackButton тақлиди), home, cash-ui, calendar, drvswipe, btns-react, menu-react (76), vehicle-edit, photo-cancel, apt-page, paycf (45), scanner (15), Vitest (76), build/preflight ва 8 release metadata ўтди. Ҳақиқий телефон/Telegram синови эмас; GitHub CI қолди. Жонлига V389/V390 фақат синовдан кейин алоҳида тасдиқланган тартибда.
+
+
 ### A8 · 2.0.11 (V389) · Автомобиль ҳужжати TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v389-vehicle-doc-ts. V388 live 612d120; эга 02:43–02:46 сайт ва Mini App’ни битта React + TypeScript кодда давом эттиришни сўради. 46/46 экран React, 183 компонент; ички JavaScript ва захиралар ҳали бор. `web/src/vehicle-document.ts` — техпаспорт майдонлари ва VIN назорат рақамини TypeScript’га кўчирди. `vdoc.js` React ўчса олдинги парсерни ишлатади; `index.html` ва `legacy.html` бир хил кечиктириб юкланадиган scanner модулни ишлатади. Legacy файл танлашда аввал мавжуд require is not defined хатоси ҳақиқий браузерда такрорланди, type=module bridge билан бартараф этилди. Ҳеч қандай пул, база, бот ёки дизайн ўзгармади.
