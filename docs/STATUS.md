@@ -1,5 +1,10 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 14:03 Тошкент · ChatGPT · Claude #200 давоми (v376 синов)
+- Эга 13:58 Claude лимитидан кейин давом эттиришни ва бот жонли серверига тегмасликни сўради. Алоҳида `chatgpt/v376-fleet-fix` тармоғи #200 `df17aac9f8a0dafc0385b29bf42f9358f0e94e9c` устида, base main v375 `9df2b0b`. Claude #200 ва main ўзгармайди. RPR110, 182 компонент, 46/46 route UI; JS bridge/fallback қолган.
+- Exact CI 53110245286 98 босқич ўтган, `tests/fleet-root-react.cjs` 32/232 DOM parity йиқилган. Айнан шу head маҳаллий 232/32 қайта такрорланди. Манбада `<summary data-rpr=carAddSummary>` тўғри native disclosure; тест уни ўринбосар div деб DOM snapshot'дан ўчирган. React ва fallback markup/ҳаракат аслида мос. Фақат тестнинг normalization қисми native summary'ни сақлаб, mounting-only data-rpr/data-k атрибутларини олади; бошқа DOM/FormData текшируви ўзгармаган. 40 қўшимча actual click checks: 320/390/412/1280, иккала режимда ёпиқ/очиқ, inner disclosure, киритиш, ёпиш; `checkVisibility` native details hidden content учун. Қайта чизишда ички fold ҳолати сақланишини ҳисобга олган. Ҳеч қандай submit/save йўқ.
+- Маҳаллий 272/272 fleet, 176/176 overview, TypeScript, Vitest 42/42, version preflight ва route inventory ўтди. Илова, бот, база, молия, архив, гуруҳ ва ҳисоб формуласи файлларига тегилмади. CI exact янги head керак; main/жонли v375 ўзгармаган. Эга тасдиғисиз merge/deploy йўқ. Bot server access blocked; жонли ботни тўхтатиш йўқ.
+
 ### 01.01.2027 12:55 Тошкент · Claude · 55-иш, «Ҳисобот» давр тугмаси (#188) · v375 (эга 12:48 «Ҳа, саналарни чиқар»)
 
 - v375: босилган давр тугмаси ёнади, суммалар ўзгармаган, GitHub синови 88/88. Орқага: merge'ни revert ва кэш рақамини ошириш. Тафсилоти `docs/PROGRESS.md`.

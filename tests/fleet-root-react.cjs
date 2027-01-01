@@ -10,13 +10,34 @@ for(const [width,file,theme] of [[320,'index.html','dark'],[390,'legacy.html','l
  if(mode==='many')for(let i=0;i<33;i++)D.vehicles['z'+i]={name:'Кўп '+i,plate:'01 Z '+String(i).padStart(3,'0')+' ZZ',status:'Бўш'};if(mode==='filter'){LF.car='free';LF.drv='black'}if(mode==='search')q=pg==='drivers'?'Синов':'BYD'}
  PROF={me:'1',owner:!ro,list:[{tg_id:'1',name:'Demo',role:ro?'reader':'owner',buttons:{}}]};document.documentElement.classList.add('authed');document.documentElement.classList.toggle('ro',ro);document.documentElement.dataset.theme=theme;ready=true;page=pg;sel=doc=vsel=dsel=fix=armed='';edit=mode==='edit'?{k:pg==='drivers'?'drivers':'vehicles',id:'a',ret:{sel:'',vsel:'',dsel:'',page:pg}}:null;render()
  },[pg,mode,ro,old,theme]);
- const snap=(drawer=false)=>p.evaluate(drawer=>{const root=document.querySelector(drawer?'#hosh .hps-p':'#app'),a=root.cloneNode(true),markers=[...(root.dataset.rpr?[root.dataset.rpr]:[]),...Array.from(a.querySelectorAll('[data-rpr]'),x=>x.dataset.rpr)];for(const z of a.querySelectorAll('[data-rpr]'))z.replaceWith(...z.childNodes);for(const z of a.querySelectorAll('.hp'))z.remove();for(const z of a.querySelectorAll('.hp-on'))z.classList.remove('hp-on');for(const e of a.querySelectorAll('*')){if(e.tagName==='OPTION')e.removeAttribute('selected');const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
+ const snap=(drawer=false)=>p.evaluate(drawer=>{const root=document.querySelector(drawer?'#hosh .hps-p':'#app'),a=root.cloneNode(true),markers=[...(root.dataset.rpr?[root.dataset.rpr]:[]),...Array.from(a.querySelectorAll('[data-rpr]'),x=>x.dataset.rpr)];// A native summary is the React host, not a disposable wrapper. Keep its semantics in both snapshots.
+ for(const z of a.querySelectorAll('[data-rpr]')){if(z.tagName==='SUMMARY'){z.removeAttribute('data-rpr');z.removeAttribute('data-k')}else z.replaceWith(...z.childNodes)};for(const z of a.querySelectorAll('.hp'))z.remove();for(const z of a.querySelectorAll('.hp-on'))z.classList.remove('hp-on');for(const e of a.querySelectorAll('*')){if(e.tagName==='OPTION')e.removeAttribute('selected');const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
  return{markers,carf:CARF?.join(','),h:a.innerHTML.replace(/<!--.*?-->/g,''),fit:document.documentElement.scrollWidth<=innerWidth+2&&(!drawer||root.scrollWidth<=root.clientWidth+2),fd:[...root.querySelectorAll('form')].map(f=>[f.dataset.k,[...new FormData(f)].map(([k,v])=>[k,typeof v==='string'?v:v.name])]),text:root.textContent}},drawer);
  const compare=(a,b,label)=>{let i=0;while(i<a.h.length&&a.h[i]===b.h[i])i++;ok(a.h===b.h,width+' '+label+' DOM parity'+(a.h===b.h?'':' '+JSON.stringify([a.h.slice(Math.max(0,i-65),i+140),b.h.slice(Math.max(0,i-65),i+140)])));ok(a.fit&&JSON.stringify(a.fd)===JSON.stringify(b.fd),width+' '+label+' fit and form parity')};
  for(const [pg,mode,ro,old] of [['vehicles','full',false,false],['objects','full',false,true],['vehicles','empty',false,false],['vehicles','filter',false,false],['vehicles','search',false,false],['vehicles','many',false,false],['vehicles','edit',false,false],['vehicles','full',true,false],['drivers','full',false,false],['drivers','empty',false,false],['drivers','filter',false,false],['drivers','search',false,true],['drivers','edit',false,false],['drivers','full',true,false]]){
  await seed(pg,mode,ro,old);const a=await snap();await p.evaluate(()=>{RPR.off=true;render()});const b=await snap();await p.evaluate(()=>{RPR.off=false;render()});ok(a.markers.includes(pg==='drivers'?'driverRoot':'fleetRoot')&&a.markers.includes('formbox')&&(pg!=='drivers'||a.markers.includes('drvlist')&&a.markers.includes('driverListHeading'))&&!b.markers.length,width+' '+pg+' '+mode+' typed list');compare(a,b,pg+' '+mode+(old?' classic':''));
  if(pg!=='drivers')ok(a.carf===b.carf,width+' '+pg+' '+mode+' identical swipe order');
  }
+ // The native details disclosure must work on both the typed and fallback paths, not merely match markup.
+ for(const off of [false,true]){
+  await p.evaluate(off=>{RPR.off=off},off);await seed('vehicles','full');
+  const tag=await p.evaluate(()=>{const d=document.querySelector('details[data-keep=caradd]'),s=d?.firstElementChild;return {tag:s?.tagName,title:s?.textContent,typed:s?.dataset.rpr??'',open:d?.open,formVisible:!!d?.querySelector('form[data-k=vehicles]')?.checkVisibility()}});
+  ok(tag.tag==='SUMMARY'&&tag.title==='Қўшиш: янги машина, харажат, тўлов'&&tag.typed===(off?'':'carAddSummary')&&!tag.open&&!tag.formVisible,width+' native add disclosure closed '+(off?'fallback':'React')+' '+JSON.stringify(tag));
+  await p.locator('details[data-keep=caradd]>summary').click();
+  ok(await p.evaluate(()=>{const d=document.querySelector('details[data-keep=caradd]');return d.open&&d.querySelector('details.add>summary').checkVisibility()}),width+' native add disclosure opens '+(off?'fallback':'React'));
+  const inner=p.locator('details[data-keep=caradd] details.add:has(> form[data-k=vehicles])>summary');
+  // Existing UI intentionally restores open subsections across redraw (including React-off).
+  if(await inner.evaluate(e=>e.parentElement.open))await inner.click();
+  ok(await inner.evaluate(e=>!e.parentElement.open),width+' vehicle subgroup closed '+(off?'fallback':'React'));
+  await inner.click();
+  const field=p.locator('details[data-keep=caradd] form[data-k=vehicles] input[name=name]');
+  // Native details content-visibility settles on the next paint; test actual input interaction.
+  await field.waitFor({state:'visible',timeout:5000});await field.fill('Синов машина');
+  ok(await p.evaluate(()=>{const e=document.querySelector('details[data-keep=caradd] form[data-k=vehicles] input[name=name]');return e?.closest('details.add')?.open&&e.checkVisibility()&&e.value==='Синов машина'}),width+' vehicle form reachable '+(off?'fallback':'React'));
+  await p.locator('details[data-keep=caradd]>summary').click();
+  ok(await p.evaluate(()=>!document.querySelector('details[data-keep=caradd]').open),width+' native add disclosure closes '+(off?'fallback':'React'));
+ }
+ await p.evaluate(()=>{RPR.off=false});
  await seed('vehicles','many');ok(await p.evaluate(()=>document.querySelectorAll('.fleet .k1s:not([data-loop])').length===38&&document.querySelectorAll('.fleet [data-loop]').length===2&&document.querySelectorAll('.rp-listing').length===30),width+' all carousel cards and 30 rows');await p.locator('[data-rp-more]').click();ok(await p.evaluate(()=>document.querySelectorAll('.rp-listing').length===38),width+' more rows');
  await p.locator('[data-lf="car:rent"]').click();ok(await p.evaluate(()=>LF.car==='rent'&&CARF.length===2),width+' actual car filter');
  await seed('vehicles','full');await p.locator('#q').fill('BYD');ok(await p.evaluate(()=>q==='BYD'&&CARF.length===1),width+' actual car search');
