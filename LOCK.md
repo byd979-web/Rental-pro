@@ -1,10 +1,9 @@
 # LOCK
-holder: Claude (ChatGPT бот ишини қабул қилиш)
-branch: chatgpt/new-driver-notice-48c (#194) устида claude/bot-qabul-194
-task: #194 текшируви ва битта кичик тузатиш: rp-hook2 saveDriver, калит ўчиқ бўлганда ҳужжат жонлидагидек сақлансин + синов. #195, #190, main, база, деплой, гуруҳ, архив, молияга тегилмайди.
-updated: 2027-01-01 09:35 Тошкент
-рухсат: фақат синов нусхаси; жонлига эганинг алоҳида «ҳа»си.
-checkpoint: #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938; main 47886470b7c3c63fa93912a54a16be02f3599f11, live v374.
+holder: Claude (бот чиқарилиши: эга 01.01 09:55 «Ha, botunu çıkar» деди)
+branch: claude/bot-qabul-194 (#196, #194 устида)
+task: қабул текшируви тугади. #196 ecdefe6 + #190 бирга тўлиқ CI 53089222072: 89/89 success. Чиқариш каналнинг ўзида юритилади: фақат #196 даги SQL, rp-bot → rp-hook → rp-hook2, калитлар ўчиқ. rp-group, rp-sheet ва cron чиқарилмайди. #194 нинг ўз SQL файллари қўйилмасин. #190 ва claude/bot-qabul-tekshiruv main'га қўшилмайди.
+updated: 2027-01-01 09:57 Тошкент
+checkpoint: #196 ecdefe6b0a9d26b7b428933ad8766168180205a6; #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938; main 47886470b7c3c63fa93912a54a16be02f3599f11, live v374.
 
 ## Previous checkpoint
 # LOCK
