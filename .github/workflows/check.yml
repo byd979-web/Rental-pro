@@ -107,6 +107,7 @@ jobs:
       - run: node tests/apt-usd.cjs
       - run: node tests/apt-util.cjs
       - run: node tests/apt-page.cjs
+      - run: node tests/ho-page-react.cjs
       - run: node tests/drvswipe.cjs
       - run: node tests/cardbar.cjs
       - run: node tests/calendar.cjs

@@ -68,3 +68,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 05:52 ҳолати
 
 Шартномалар рўйхати ва ижарачи карточкаси тўлиқ typed UI, ойлик тўлов формаси/телефон/ҳужжат/коммунал/тарих сақланган. RPR89/90 mounts, 33 full/12 hybrid/1 legacy of 46, 13 incomplete; 23 overnight full. 140 targeted +248 existing synthetic regressions. No actual payment or production.
+
+## 06:07 ҳолати
+
+Квартиралар тўлиқ typed UI: хона, коммунал, солиқ ва тўлов drawer/form, мавжуд ҳисоб ва навигация сақланган. RPR90/93 mounts, 34 full/11 hybrid/1 legacy, 12 incomplete of 46, 24 full routes overnight. 148 targeted +132 existing synthetic checks. Main unchanged.

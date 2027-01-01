@@ -17,7 +17,7 @@
     "hs_ops": {"state":"full","label":"Охирги операциялар","component":"ops"},
     "hs_rem": {"state":"full","label":"Эслатмалар","component":"remlist"},
     "hs_exp": {"state":"full","label":"Харажатлар ва графиклар","component":"expg"},
-    "properties": {"state":"hybrid","label":"Квартиралар","component":"holist","next":"summary, property details and drawers"},
+    "properties": {"state":"full","label":"Квартиралар","component":"hoHead"},
     "hs_util": {"state":"full","label":"Коммунал тўловлар","component":"util"},
     "contracts": {"state":"full","label":"Шартномалар","component":"tenantPage"},
     "money": {"state":"hybrid","label":"Тўловлар","component":"payrows","next":"ownerPayments fully typed; ledger totals/filters/forms and audit detail remain hybrid; preserve transaction parity"},
