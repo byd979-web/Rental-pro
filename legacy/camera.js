@@ -2,6 +2,8 @@ function rpCameraGeometry() {
   return window.RPR && !window.RPR.off ? window.RPR.cameraGeometry : null;
 }
 function shoot(steps) {
+  const typed = rpCameraGeometry();
+  if (typed && window.RPR.cameraCapture) return window.RPR.cameraCapture.shoot(steps, typed);
   return new Promise(async (res) => {
     let stream;
     try {
@@ -50,8 +52,8 @@ function shoot(steps) {
     };
     const rect = () => {
       const cw = w.clientWidth, ch = w.clientHeight, r = steps[i].r;
-      const typed = rpCameraGeometry();
-      if (typed) return typed.cameraFrame(cw, ch, r);
+      const typed2 = rpCameraGeometry();
+      if (typed2) return typed2.cameraFrame(cw, ch, r);
       if (!r) return { x: 0, y: 0, w: cw, h: ch, none: true };
       const asp = ch > cw ? 1 / r : r;
       let fw = cw * 0.9, fh = fw / asp;
@@ -84,9 +86,9 @@ function shoot(steps) {
     };
     const crop = () => {
       const R = rect(), cw = w.clientWidth, ch = w.clientHeight, vw = v.videoWidth, vh = v.videoHeight;
-      const typed = rpCameraGeometry();
-      if (typed) {
-        const C = typed.cameraCrop(R, cw, ch, vw, vh), c2 = document.createElement("canvas");
+      const typed2 = rpCameraGeometry();
+      if (typed2) {
+        const C = typed2.cameraCrop(R, cw, ch, vw, vh), c2 = document.createElement("canvas");
         c2.width = C.width;
         c2.height = C.height;
         c2.getContext("2d").drawImage(v, C.sx, C.sy, C.sw, C.sh, 0, 0, c2.width, c2.height);
