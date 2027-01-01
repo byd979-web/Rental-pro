@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact 2e38ead2108bce66118352fc9104b8732dcd471e tree 440231c4a3813f3699f044f928883658e4a46d3f RPR100/144 mounts 41 full/4 hybrid/1 legacy of 46, 5 incomplete. Owner dashboard remaining brand/theme, receipt/error/quick actions, waiting cars driver/photo/plate with no zoom, grouped expiry/fine/debt/empty and navigation typed. Shared problem display data legacy/React, original dayStat/cashWho/ncItems/fineOwe/financial actions unchanged. Final296/296 synthetic four widths exact DOM/styles, photo+sticker, receipt/error, group alerts, three fine debts plus more, direct quick action root reader/custom and actual navigation. Initial home assertion caught real direct-child DOM root, fixed actual root not test; home57, fine-payer50, mobile56 green. Build/39 Vitest/preflight/inventory; 13 exact blobs/tree. RPR98 corrected local design537/537, full 53076157472 pending/mobile green, old RPR98 failed same obsolete bonus marker, RPR99 full53076803291 running. Next classic car/apt dashboard modes and overview/header; owner mode typed. Home remains hybrid until all modes, then vehicle/driver profile; control #172 paused. Main v374 unchanged, no real finance/data/bot/permissions/group/archive/Storage/production. Owner asleep no routine chat before 08.
+updated: 2027-01-01 07:43 Тошкент
+checkpoint: #195 2e38ead2108bce66118352fc9104b8732dcd471e
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact 3fe4841cf04e05f1bd16ebb0f624959fcf518e55 tree 2ea781b78c2b3241f7c3af6174f7f28fe8d55301 RPR99/139 mounts 41 full/4 hybrid/1 legacy of 46, 5 incomplete. Typed home tabs, owner daily date/sum/eye/coverage/paid-wait/apt summary, cash held, fleet/month metrics/debt/ existing HomeMoney, investor cards. Existing dayStat, ownerDay, holdCalc, invCalc, all financial/event logic unchanged; investor display shared with fallback avoids duplicate invCalc. 200/200 targeted synthetic four widths exact DOM/style, hidden/negative/empty/one+multi apt, owner/readonly and actual dates/nav/tab, no real saves. Home57, cash-hold26, cash-ui93, mobile56 all green. RPR98 corrected bonus test both raw and mounted, full local design 537/537 no failures; corrected 53076157472 full running/mobile success; RPR97 old failure raw marker only; RPR96 exact114/114+mobile success. Build39 Vitest/preflight/inventory. 15 exact blobs/tree. Next waiting-car cards/alerts/receipt/quick actions and classic/apt/car dashboard remain hybrid, then vehicle/driver profile; control #172 paused. No main/live/DB/bot/real finance/data/permissions/group/archive/Storage. Owner asleep no routine chat before 08.
 updated: 2027-01-01 07:36 Тошкент
 checkpoint: #195 3fe4841cf04e05f1bd16ebb0f624959fcf518e55
