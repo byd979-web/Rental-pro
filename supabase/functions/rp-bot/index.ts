@@ -978,7 +978,7 @@ async function handleReceipt(m: any) {
   const ext = /pdf/.test(mime) ? "pdf" : /png/.test(mime) ? "png" : "jpg";
   const save = async (status: string, flags: Doc) => {
     const id = crypto.randomUUID();
-    if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { await say(RECEIPT_SAVE_RETRY); return null; }
+  if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { await say(RECEIPT_SAVE_RETRY); return null; }
     const { data: rec, error } = await admin.from("rp_receipts").insert({
       id, user_id: uid, contract_id: row.key, chat_id: chat, tg_unique: uniq, tg_file_id: fid, status, amount: P.amount, paid_date: P.date, paid_time: P.time,
       txn: P.txn, card: P.card, provider: P.provider, fingerprint: fp, expected, flags: { hash, mid: m.message_id, ...(privacy?{noticeDirect:true,noticeDriverTg:String(chat),noticeUniqueTarget:nTargets===1,noticeAmountKnown:P.amount!=null&&P.conf==="high"&&!ocr.clash}:{}), ...flags }, ocr: (ocr.text || "").slice(0, 4000), ...(status === "rejected" ? { decided_at: new Date().toISOString() } : {}),
@@ -1876,7 +1876,8 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   // катта файл ўқилмайди: чекми, ҳужжатми — билиб бўлмайди, шунинг учун файл олдингидек ҳужжат йўлидан кетади
   if (size > 1000000 && !rp?.fail && typeof rp?.t2 !== "string") return m.document ? await handleDocFile(m) : say("Файл катта (1 МБ дан кам бўлсин).");
   const note = String(m.caption || "").trim().slice(0, 200);
-  const fo: FwdFrom | null = await fwd.origin(m, from); // 43-иш: йўналтирилган чекнинг асл жўнатувчиси (калит ўчиқ бўлса null)
+  const compactChoice=await choiceDraft.textEnabled();
+  const fo: FwdFrom | null = await fwd.origin(m, from,compactChoice); // 43-иш: йўналтирилган чекнинг асл жўнатувчиси (калит ўчиқ бўлса null)
   const card = async (o: Doc) => o.flags?.choiceDraft ? await choiceDraft.show(o, await loadUser(uid), from) : o.flags?.manual ? await manual.show(o) : o.flags?.fwd ? await fwd.again(o) : await (async (u) => String(o.contract_id).startsWith("apt:") ? await aptReceipt(o, u, from, chat, false) : await ownerCard(o, u, chat))(await loadUser(uid));
   const seen = async (o: Doc) => { if(m.chat?.type==="private" && !(o.flags?.mid===m.message_id && String(o.chat_id)===String(chat)) && await choiceDraft.offerReview(o,from,chat))return; return o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
     : o.flags?.choiceDraft && o.status === "pending" ? card(o)
@@ -1954,8 +1955,10 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   // Сумма ўқилмади (навбатда): рад этилмайди, расми билан сақланади ва суммаси қўлда сўралади
   const byHand = !byDrv && amount == null;
   if (byHand) Object.assign(row, { contract_id: "fwd:", flags: { ...row.flags, manual: true, next: row.contract_id, by0: from } });
-  const choice = !apt && m.chat?.type === "private" && await choiceDraft.enabled();
+  // Keep the existing specialized fine, public service and utility receipt routes.
+  const choice = !apt && m.chat?.type === "private" && await choiceDraft.enabled() && (!compactChoice || ((kind==="pul"||kind==="bsh") && !isPaidService(ocr.text,P)));
   if (choice) Object.assign(row, { contract_id: "choice:", origin_tg: fo?.id || null, origin_type: fo?.type || null, flags: { ...row.flags, oname: fo?.name || "", fwd: false, manual: false, choiceDraft: true, choiceRev: 0, kind: "bsh", what: "Тоифа танланмаган" } });
+  if(choice&&compactChoice){Object.assign(row.flags,{textFlow:true},await choiceDraft.suggest(row,u));}
   if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { if (rp) throw new Error("receipt file"); return say(RECEIPT_SAVE_RETRY); }
   const ins = await admin.from("rp_receipts").insert(row).select("id,created_at").single();
   if (ins.error || !ins.data) {
@@ -2303,7 +2306,7 @@ async function onMessage(m: any, rp?: Doc) {
   if (STAFF_BTN[text] === "close") { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); return; }
   if (STAFF_BTN[text]) return onMessage({ ...m, text: STAFF_BTN[text] });
   if (text === "/excel") return sendSheetExcel(chat, from);
-  if (m.reply_to_message && text && (await choiceDraft.said(m) || await payoutSaid(m) || await fwd.said(m) || await manual.said(m))) return;
+  if(text && (await choiceDraft.said(m) || (m.reply_to_message && (await payoutSaid(m) || await fwd.said(m) || await manual.said(m)))))return;
   if (text && await cashSaid(m)) return;
   const uid = await userIdByTg(from);
   if (text === "/bugun" || text === "/qarz") {

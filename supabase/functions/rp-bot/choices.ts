@@ -19,6 +19,10 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const r=await admin.from("rp_config").select("value").eq("key","bot_choice_commit").maybeSingle();
     return !r.error && r.data?.value === "draft";
   }
+  async function textEnabled(){
+    const r=await admin.from("rp_config").select("value").eq("key","bot_choice_text_draft").maybeSingle();
+    return !r.error && r.data?.value==="draft" && await enabled();
+  }
   const rev = (r: ChoiceDoc) => Number(r.flags?.choiceRev || 0);
   const button = (r: ChoiceDoc, act: string, text: string): ChoiceBtn => ({
     text: text.slice(0, 60), callback_data: `bc:${act}:${r.id}:${rev(r)}`,
@@ -34,6 +38,13 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if (!day || day > X.today()) return [];
     return u.rentals.filter((x: ChoiceDoc) => !x.void && x.from <= day && (!x.end || x.end >= day))
       .map((x: ChoiceDoc) => ({ id: x.id, name: [u.vehicles.find((v: ChoiceDoc) => v.id === x.vehicle)?.plate, u.drivers.find((d: ChoiceDoc) => d.id === x.driver)?.name || x.tenant, x.from].filter(Boolean).join(" · ") }));
+  }
+  async function suggest(r: ChoiceDoc,u: ChoiceDoc){
+    if(r.origin_type!=="user" || !r.origin_tg || !validDay(String(r.paid_date||"")))return {};
+    const link=await admin.from("rp_driver_tg").select("*").eq("user_id",r.user_id).eq("tg_id",r.origin_tg).is("unlinked_at",null).maybeSingle();
+    if(link.error||!link.data||!u.drivers.some((d:ChoiceDoc)=>d.id===link.data.driver&&!d.void))return {};
+    const ids=candidates(u,r,"rent").map((x:ChoiceDoc)=>x.id), found=u.rentals.filter((x:ChoiceDoc)=>x.driver===link.data.driver&&ids.includes(x.id));
+    return found.length===1&&(!found[0].end||found[0].end>r.paid_date)?{choiceKind:"rent",choiceTarget:found[0].id,choiceAuto:true,choiceLinked:true}:{};
   }
   function validDay(s: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || s > X.today()) return false;
@@ -52,7 +63,8 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const f = r.flags || {}, kind = f.choiceKind as ChoiceKind | undefined;
     const L = ["🧾 <b>Чек — тоифани танлаш</b>", Number(r.amount)>0 ? `Сумма: <b>${money(Number(r.amount))} сўм</b>` : "⚠️ Сумма ўқилмаган", r.paid_date ? `Сана: ${esc(dmy(r.paid_date))}` : "⚠️ Сана ўқилмаган",r.txn ? "Операция: "+esc(String(r.txn).slice(0,60)):"⚠️ Операция рақами ўқилмаган"];
     if((f.clash||f.low)&&!f.choiceAmountVerified) L.push("⚠️ Суммани чекдан текшириб, «сумма …» деб ёзинг.");
-    const K: ChoiceBtn[][] = choices(r);
+    const compact=f.textFlow===true;
+    const K: ChoiceBtn[][] = !compact || f.choiceMenu?choices(r):[];
     if (kind && choiceLabels[kind]) {
       const targets = candidates(u, r, kind), selected = targets.find((x: ChoiceDoc) => x.id === f.choiceTarget);
       L.push(`Тури: ${choiceLabels[kind]}`, selected ? `Танланган: <b>${esc(String(selected.name).slice(0, 100))}</b>${f.choiceAuto ? " (Telegram ID)" : ""}` : targets.length ? "Тегишли ҳисобни танланг." : "Мос ҳисоб топилмади. Текшириш керак.");
@@ -62,10 +74,11 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       if (kind==="rent" && selected && r.origin_type==="user" && r.origin_tg && !f.choiceAuto && !f.choiceLinked) K.push([button(r,"bind","🔗 Шу чек ҳайдовчисининг Telegram ID’сини боғлаш")]);
       if(kind==="expense") K.push([button(r,"payer-owner","Муҳаммадали тўлади"),button(r,"payer-investor","Инвестор тўлади")]);
       K.push([button(r,"edit","✏️ Тузатиш")]);
-      for (const x of targets.slice(0, 36)) K.push([button(r, "t" + await tag(String(x.id)), x.name)]);
-    } else L.push("Пул нима учун? Танланг.");
-    if(await commitEnabled() && ready(r,u)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
-    L.push("Пул тушганини банк иловасида текширинг. Бот банк тасдиғи эмас.", "⚠️ Синов қораламаси. Ҳисобга пул ёзилмади.");
+      if(!compact || !selected || f.choiceMenu)for (const x of targets.slice(0,36)) K.push([button(r,"t"+await tag(String(x.id)),x.name)]);
+    } else L.push(compact?"Нима учун? Масалан, 260 деб ёзинг ёки тоифани танланг.":"Пул нима учун? Танланг.");
+    if(compact&&!f.choiceMenu)K.push([button(r,"menu","Турини танлаш")]);
+    if(await commitEnabled() && ready(r,u) && !(compact&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
+    L.push("Пул тушганини банк иловасида текширинг. Бот банк тасдиғи эмас.", compact?"Ҳисобга ҳали пул ёзилмади.":"⚠️ Синов қораламаси. Ҳисобга пул ёзилмади.");
     K.push([button(r, "cancel", "❌ Бекор қилиш")]);
     const full=L.join("\n"); return { text: full.length<=1020?full:full.replace(/<[^>]+>/g,"").slice(0,1000).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
   }
@@ -119,7 +132,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if (String(rev(r)) !== v) { await ans("Карточка ўзгарган. Янги карточкани очинг."); return refreshCard(r,q.message.chat.id,q.message.message_id,await loadUser(r.user_id)); }
     const u = await loadUser(r.user_id), flags = { ...r.flags, choiceRev: rev(r)+1 };
     if(act==="confirm") {
-      if(!await commitEnabled() || !ready(r,u)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
+      if(!await commitEnabled() || !ready(r,u) || (r.flags.textFlow&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
       const res=await admin.rpc("rp_choice_commit",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
       if(res.error || !res.data?.ok) return ans("Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
       await ans("Тасдиқланди");
@@ -138,9 +151,12 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       const linked=await admin.rpc("rp_driver_tg_set",{p_user:r.user_id,p_tg:r.origin_tg,p_driver:rental.driver,p_expect:prior?.driver||"",p_actor:from,p_name:r.flags.oname||null,p_receipt:r.id,p_reason:"45B"});
       if(linked.error || !linked.data?.ok) return ans("Боғланмади");
       flags.choiceLinked=true;
+      if(flags.textFlow)flags.choiceAuto=true;
     }
     let status = "pending";
-    if (Object.hasOwn(choiceLabels, act)) {
+    if(act==="menu") flags.choiceMenu=true;
+    else if (Object.hasOwn(choiceLabels, act)) {
+      flags.choiceMenu=false;
       flags.choiceKind = act; flags.choiceTarget = ""; flags.choiceAuto = false; flags.choiceLinked = false;
       if(act==="payout") { flags.choiceRecipient=flags.choiceRecipient||String(flags.toName||""); flags.choicePurpose=flags.choicePurpose||String(flags.note||""); }
       if (act === "rent" && r.origin_type === "user" && r.origin_tg) {
@@ -159,7 +175,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       flags.choiceTarget = matches[0].id; flags.choiceAuto = false; flags.choiceLinked = false;
     } else if (act === "cancel") status = "rejected";
     else if (act==="payer-owner" || act==="payer-investor") { if(flags.choiceKind!=="expense") return ans("Харажатни танланг"); flags.choicePayer=act.slice(6); }
-    else if (act!=="bind") return ans("Номаълум амал");
+    else if (act!=="bind" && act!=="menu") return ans("Номаълум амал");
     flags.choiceBy = from;
     // CAS stops concurrent old-button changes. No operations or payouts can be written here.
     const res = must(await admin.from("rp_receipts").update({ flags, status, ...(status==="rejected"?{decided_by:from,decided_at:new Date().toISOString()}: {}) }).eq("id", id).eq("user_id", r.user_id).eq("status", "pending").contains("flags", { choiceRev: rev(r) }).select("id"));
@@ -168,24 +184,52 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if(status==="pending") return refreshCard({...r,flags},q.message.chat.id,q.message.message_id,u);
     return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:"❌ Бекор қилинди. Пул ёзилмади.",reply_markup:{inline_keyboard:[]}});
   }
+  // Only clear, bounded phrases are accepted. No guessed investor or payer.
+  function textHint(input:string){
+    const t=input.trim();
+    const car=/^(\d{3})(?:\s+(.{1,120}))?$/.exec(t);
+    if(car){if(!car[2])return {kind:"rent",plate:car[1]};
+      const x=car[2];const type=/мой|moy|oil/i.test(x)?"Мой алмаштириш":/шина|баллон|balon|shina/i.test(x)?"Шина":/таъмир|таъмирлаш|tamir|ta'mir|remont|ремонт/i.test(x)?"Таъмир":/ёқилғи|бензин|yoqilgi|benzin/i.test(x)?"Ёқилғи":"";
+      if(type)return {kind:"expense",plate:car[1],purpose:x,type};return null;}
+    const inv=/^(.{1,50}?)\s+(?:айтди|aytdi|деди|dedi)[,:]?\s*(.{1,100}?)\s+(?:учун|uchun)\s+(.{1,80}?)\s+(?:ўтказдим|o['’ʻ]?tkazdim|бердим|berdim)[.!]?$/i.exec(t);
+    return inv?{kind:"payout",investor:inv[1],purpose:inv[2],recipient:inv[3]}:null;
+  }
+  function nameKey(t:string){const map:Record<string,string>={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ҳ:"h",ц:"ts",ч:"ch",ш:"sh",ъ:"",ь:"",э:"e",ю:"yu",я:"ya",ў:"o",қ:"q",ғ:"g"};return [...t.toLowerCase()].map(c=>map[c]??c).join("").replace(/[^a-z0-9]/g,"")}
   async function said(m: ChoiceDoc): Promise<boolean> {
-    const from=String(m.from.id), mid=Number(m.reply_to_message?.message_id||0), chat=String(m.chat.id);
-    if(!mid || !await allowed(from)) return false;
+    const from=String(m.from.id), chat=String(m.chat.id);let mid=Number(m.reply_to_message?.message_id||0);
+    const hint=textHint(String(m.text||"")),plain=!!hint;
+    if(m.chat?.type!=="private"||(!mid&&(!plain||!await textEnabled()))||!await allowed(from))return false;
     const uid=await userIdByTg(from);
     if(!uid)return false;
-    const rows=must(await admin.from("rp_receipts").select("*").eq("user_id",uid).eq("status","pending").eq("contract_id","choice:").contains("flags",{choiceCards:{[chat]:mid}}).limit(2))||[];
-    const r=rows.length===1?rows[0]:null;
+    let query=admin.from("rp_receipts").select("*").eq("user_id",uid).eq("status","pending").eq("contract_id","choice:");
+    const rows=must(await (mid?query.contains("flags",{choiceCards:{[chat]:mid}}).limit(2):query.contains("flags",{textFlow:true}).limit(100)))||[];
+    const mine=mid?rows:rows.filter((x:ChoiceDoc)=>Number(x.flags?.choiceCards?.[chat])>0);
+    if(!mid&&(mine.length>1||rows.length>=100)){await tg("sendMessage",{chat_id:m.chat.id,text:"Бир нечта чек кутяпти. 260 рақамини айнан керакли чекка Жавоб қилиб юборинг."});return true;}
+    if(!mid&&mine.length===1)mid=Number(mine[0].flags.choiceCards[chat]);
+    const r=mine.length===1?mine[0]:null;
     if(!r)return false;
     const a=/^(сумма|сана|операция|олувчи|сабаб|харажат)\s+(.+)$/i.exec(String(m.text||"").trim());
     const say=(text:string)=>tg("sendMessage",{chat_id:m.chat.id,text});
     if(r.flags?.choiceCardRevs?.[chat]!==rev(r)) { await say("Карточка ўзгарган. Қайта кўриб, яна жавоб беринг."); await refreshCard(r,m.chat.id,mid,await loadUser(uid)); return true; }
     if(!a){
-      const car=/^\d{3}$/.exec(String(m.text||"").trim());
+      if(r.flags.textFlow&&hint?.kind==="payout"){
+        const u=await loadUser(uid),I=candidates(u,r,"payout").filter((x:ChoiceDoc)=>nameKey(String(x.name))===nameKey(hint.investor||""));
+        if(I.length!==1){await say("Инвестор аниқланмади. Тўлиқ исмини ёзинг ёки тугмадан танланг.");return true;}
+        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"payout",choiceTarget:I[0].id,choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceRecipient:hint.recipient,choicePurpose:hint.purpose,choiceBy:from};
+        const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+        if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}await refreshCard({...r,flags},m.chat.id,mid,u);return true;
+      }
+      const car=/^\d{3}$/.exec(String(m.text||"").trim()) || (r.flags.textFlow&&hint?.kind==="expense"?[hint.plate!]:null);
       if(car){
         const u=await loadUser(uid), V=u.vehicles.filter((v:ChoiceDoc)=>!v.void && /(?<!\d)\d{3}(?!\d)/.exec(String(v.plate||""))?.[0]===car[0]);
         if(V.length!==1){await say("Машина рақами ноаниқ. Тугмадан танланг.");return true;}
+        if(r.flags.textFlow&&hint?.kind==="expense"){
+          const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"expense",choiceTarget:V[0].id,choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceExpenseType:hint.type,choicePurpose:hint.purpose,choicePayer:"",choiceBy:from};
+          const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+          if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}await refreshCard({...r,flags},m.chat.id,mid,u);return true;
+        }
         const C=candidates(u,r,"rent"), R=u.rentals.filter((x:ChoiceDoc)=>x.vehicle===V[0].id&&C.some((c:ChoiceDoc)=>c.id===x.id));
-        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"rent",choiceTarget:R.length===1?R[0].id:"",choiceAuto:false,choiceLinked:false,choiceBy:from};
+        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"rent",choiceTarget:R.length===1?R[0].id:"",choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceBy:from};
         const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
         if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}
         await refreshCard({...r,flags},m.chat.id,mid,u);
@@ -207,5 +251,5 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     await refreshCard({...r,...patch},m.chat.id,mid,await loadUser(uid));
     return true;
   }
-  return { enabled, show, press, said, offerReview };
+  return { enabled, textEnabled, suggest, show, press, said, offerReview };
 }

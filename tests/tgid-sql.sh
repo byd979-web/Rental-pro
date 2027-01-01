@@ -121,6 +121,9 @@ A=$("${P[@]}" -At -c "$SUM")
 "${P[@]}" -f supabase/sql/2026-12-31-direct-receipt-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-doc-notices.rollback.sql
 "${P[@]}" -f supabase/sql/2026-12-31-ingress-notices.rollback.sql
+# Staff receipt review and atomic re-confirmation (isolated fixture).
+"${P[@]}" -f supabase/sql/2027-01-02-choice-review.sql
+"${P[@]}" -f tests/choice-review.sql
 N=$("${P[@]}" -At -c 'select count(*) from rp_receipt_notices')
 A=$("${P[@]}" -At -c "$SUM")
 "${P[@]}" -f supabase/sql/2026-12-31-legacy-notices.rollback.sql

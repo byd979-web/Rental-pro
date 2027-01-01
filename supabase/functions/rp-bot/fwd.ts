@@ -32,9 +32,9 @@ export function makeFwd(X: any) {
     const v = error ? "" : String(data?.value || "").trim();
     return v === "all" || (v === "approvers" && await X.canDecide(from));
   }
-  async function origin(m: FwdDoc, from: string): Promise<FwdFrom | null> {
+  async function origin(m: FwdDoc, from: string, choiceText=false): Promise<FwdFrom | null> {
     const o = originOf(m);
-    if (!o || m.chat?.type !== "private" || !(await on(from))) return null;
+    if (!o || m.chat?.type !== "private" || !(await on(from)) && !(choiceText && await X.canDecide(from))) return null;
     return o.id && await X.role(o.id) ? { type: "staff", id: "", name: o.name } : o;
   }
   // 54-иш: чекдаги жўнатувчи ва олувчи исми. Калит ўчиқ бўлса null, аввалги йўл.

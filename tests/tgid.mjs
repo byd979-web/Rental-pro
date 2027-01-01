@@ -342,6 +342,22 @@ let reopened=card(await press(offer,/қайта кўриб чиқиш/,MA));ok(l
 let staleReview=await press(offer,/қайта кўриб чиқиш/,MA);ok(/Рухсат/.test(alert(staleReview))&&T.rp_receipts.length===1&&!ops().length,"review old reopen button cannot create another receipt");
 reopened=card(await press(reopened,/Ижара пули/));reopened=card(await press(reopened,/260/));await press(reopened,/Тасдиқлаш/);ok(ops().length===1&&last().status==="approved","review confirmed once after correct rental selection");
 legacy.message.message_id=mid++;offered=await post(legacy);ok(!offered.some(x=>btn(x,/қайта кўриб чиқиш/))&&ops().length===1&&T.rp_receipts.length===1,"review approved repeat is blocked");
+// Text-first receipt, no forwarding feature flag required outside private choice flow.
+reset(null);T.rp_config.push({key:"bot_choice_draft",value:"draft"},{key:"bot_choice_commit",value:"draft"},{key:"bot_choice_text_draft",value:"draft"});
+c=card(await fwd(click(),user("7991")));ok(last().origin_tg==="7991"&&last().flags.textFlow===true&&/260 деб ёзинг/.test(cap(c))&&kb(c).length<=2,"text: first forwarded sender kept; one question, two fallback buttons");
+let plain260=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260"}});c=card(plain260);
+ok(last().flags.choiceTarget==="r260"&&!!btn(c,/Telegram ID/)&&!btn(c,/Тасдиқлаш/),"text: plain 260 selects sole pending receipt; first ID binding explicit");
+c=card(await press(c,/Telegram ID/));ok(links().some(x=>x.tg_id==="7991"&&x.driver==="d1")&&!!btn(c,/Тасдиқлаш/),"text: first driver identity bound, money still pending");
+await press(c,/Тасдиқлаш/);ok(ops().length===1&&last().status==="approved","text: first receipt confirmed once");
+c=card(await fwd(click(),user("7991"),{from:MZ}));ok(last().flags.choiceAuto===true&&last().flags.choiceTarget==="r260"&&!!btn(c,/Тасдиқлаш/)&&!btn(c,/Telegram ID/),"text: next forwarded receipt auto resolves driver and rental, same rights for Manzul");
+let cc=await fwd(click(),null,{from:MZ});let beforeRev=last().flags.choiceRev;let ambiguous=await post({message:{message_id:mid++,from:{id:+MZ},chat:{id:+MZ,type:"private"},text:"260"}});ok(/Бир нечта чек/.test(says(ambiguous))&&last().flags.choiceRev===beforeRev,"text: multiple pending require reply, no guess");
+let hiddenCard=card(await fwd(click(),{type:"hidden_user",sender_user_name:"Hidden"}));ok(!last().origin_tg&&!last().flags.choiceAuto&&!btn(hiddenCard,/Telegram ID/),"text: hidden sender cannot create identity mapping");
+// Natural-language text uses exact investor name, explicit recipient and purpose.
+reset(null);T.rp_config.push({key:"bot_choice_draft",value:"draft"},{key:"bot_choice_commit",value:"draft"},{key:"bot_choice_text_draft",value:"draft"});
+c=card(await fwd(click(),null));let phrase=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"Unknown aytdi, sement uchun Aliga o'tkazdim"}});ok(/Инвестор аниқланмади/.test(says(phrase))&&!last().flags.choiceTarget,"text payout: unknown investor never guessed");
+phrase=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"Sinov Investor aytdi, sement uchun Aliga o'tkazdim"}});c=card(phrase);
+ok(last().flags.choiceKind==="payout"&&last().flags.choiceTarget==="i1"&&last().flags.choiceRecipient==="Aliga"&&last().flags.choicePurpose==="sement"&&!!btn(c,/Тасдиқлаш/)&&pays().length===0,"text payout: exact investor purpose and recipient proposed, not booked");await press(c,/Тасдиқлаш/);ok(pays().length===1&&last().status==="approved","text payout: explicit approval writes once");
+c=card(await fwd(click(),null));phrase=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260 мой алмаштириш"}});c=card(phrase);ok(last().flags.choiceKind==="expense"&&last().flags.choiceTarget==="v260"&&last().flags.choiceExpenseType==="Мой алмаштириш"&&!btn(c,/Тасдиқлаш/),"text expense: exact vehicle and type, payer required");c=card(await press(c,/Муҳаммадали тўлади/));ok(!!btn(c,/Тасдиқлаш/),"text expense: choose payer before confirmation");await press(c,/Тасдиқлаш/);ok(T.rp_docs.some(x=>x.id==="cx_"+last().id&&x.data.payer==="owner"),"text expense: confirmed once");
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
 reset();
 T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});
