@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v376-search-parity
+checkpoint: dd8a002046fb7f44c65854e1779ce4a5f07d25dc PR #202 draft only. See docs/HANDOFF.md in this branch.
+task: Эга рухсати билан v376 #201 main a7fae221 жонли. Pages 53120128784 ва main 53120133335 125/125 ўтди. Сайт ва тунги/кундузги режим текширилди. Telegram аккаунтига кирилмади. #202 A8 search-data.ts + tests, 32/32 synthetic comparisons, workflow 53120519230 125/125, mobile + backup 53120519218 SUCCESS. Next: connect typed searchData to RPR, maintain scoped list/ops, money formatters and fallback, rebuild, UI parity. No release of #202 without separate approval. No DB, bot or real finance changes.
+updated: 2027-01-01 15:05 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v376-search-parity
 checkpoint: dd8a002046fb7f44c65854e1779ce4a5f07d25dc PR #202 draft
