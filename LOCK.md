@@ -1,20 +1,12 @@
 # LOCK
-holder: Claude
-task: 53 · ойлик PDF тузатишини main'га қўшиш (эга 01.01 11:34 «PDF'ни ҳозир қўш»)
-branch: claude/pdf-oylik-cpu
-рухсат: фақат шу тузатиш, синови ва ҳужжати main'га. Деплой йўқ.
-since: 2027-01-01 11:36 Тошкент
-
-## Previous checkpoint
-# LOCK
 holder: бўш
-last: Claude, 53-иш тугади (эга 01.01 10:45 «Ҳа, PDF'ни чиқар», 10:58 «Ҳа, ҳисоботни юбор»)
+last: Claude, 53-иш main'да (#197, 6eab781; эга 11:34 «PDF'ни ҳозир қўш»); 53-иш тугади (эга 01.01 10:45 «Ҳа, PDF'ни чиқар», 10:58 «Ҳа, ҳисоботни юбор»)
 live: app v374; rp-pdfreport v12 → d6d35146470a3d09e907d1a9906200ad70f3d11f (claude/pdf-oylik-chiqarish, тармоқ ўчирилмасин); rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6 (ўзгармаган)
-warning: rp-pdfreport тузатиши (claude/pdf-oylik-cpu) ва бот коди (#194, #196) ҳали main'да ЭМАС: rp-pdfreport, rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. Декабрь ойлик ҳисоботи юборилган, қайта юборманг. claude/pdf-oylik-tekshiruv фақат синов, қўшилмайди.
+warning: бот коди (#194, #196) ҳали main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. Декабрь ойлик ҳисоботи юборилган, қайта юборманг. claude/pdf-oylik-tekshiruv фақат синов, қўшилмайди.
 rollback: rp-pdfreport → d7aedd5297e5ed73401ac1a8cc1d01fa527464bf
-merge: claude/pdf-oylik-cpu main'га қўшилиши эганинг жавобини кутяпти (CI январь саналари сабабли 3 синовда йиқилади, тузатиши #188; docs/BUGS.md).
-next: ҳар бири эганинг алоҳида «ҳа»си билан: claude/pdf-oylik-cpu main'га; #194 + #196 main'га, калитлар биттадан. ChatGPT: React #195.
-updated: 2027-01-01 11:35 Тошкент
+ci: main CI 3 синовда йиқилади (gantt-react, rpdet-react, design; январь саналари, тузатиши #188, docs/BUGS.md).
+next: ҳар бири эганинг алоҳида «ҳа»си билан: #194 + #196 main'га, калитлар биттадан. ChatGPT: React #195.
+updated: 2027-01-01 11:42 Тошкент
 
 ## Previous checkpoint
 # LOCK
