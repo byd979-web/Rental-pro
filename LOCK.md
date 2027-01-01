@@ -1,4 +1,15 @@
 # LOCK
+holder: бўш (ChatGPT тугатди; эга 01.01 09:03 Claude'га топширишни сўради)
+branch: chatgpt/react-search-a8
+task: CLAUDE HANDOFF — #195 exact 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938 tree 3f57f548080dc2813249c780c4031538b32a403b RPR108/182 mounts; 46/46 route UI full, 0 hybrid/legacy (not all source/financial business logic); original JS bridge and fallback intentionally retained. Final exact local full design 537/537, 0 failures; mobile56 local; 280/280 control, 176/176 corrected classic vehicle anchor, 188 act/print, 39 Vitest/build/preflight/inventory. GitHub mobile run 53086575669 BOTH jobs success, final full run 53086575672 still running. Previous RPR106 full design failures fixed in actual anchor (now exact local 537/537), no test weakening. Main exact 47886470b7c3c63fa93912a54a16be02f3599f11 v374 unchanged. PR #195 105 changed files, only UI/bridge, report screen geometry, tests/docs/generated files/workflow. No backend/Supabase/bot/group/archive/storage/finance/permissions touched. Claude prior #172 untouched; take LOCK before editing, continue exact current draft, read docs/CLAUDE-HANDOFF-2027-01-01.md and STATUS/TASKS/ROADMAP. Verify final exact CI and correct base; do NOT deploy/merge without separate owner's release approval. If new commit, rerun exact CI. ChatGPT stops coding after handoff; no simultaneous work. Bot correct realty-crm access blocked, #194 separate, #190 validation only NEVER merge.
+updated: 2027-01-01 09:14 Тошкент
+checkpoint: #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида тасдиқ.
+handoff: https://github.com/byd979-web/Rental-pro/blob/chatgpt/react-search-a8/docs/CLAUDE-HANDOFF-2027-01-01.md
+release-check: https://github.com/byd979-web/Rental-pro/actions/runs/53086575672
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
 task: #195 exact 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938 tree 3f57f548080dc2813249c780c4031538b32a403b RPR108/182 mounts 46 full/0 hybrid/0 legacy (all route UI, not entire source/financial JS). Claude #172 nclist exact source + NC header/summary/tabs/category/status/footer typed. 280/280 synthetic 4 widths DOM/select/style/count, actual filters, first confirmation without write, correct vehicle open. RPR106 full CI design failed due classic section bar anchor not recognizing mounted k1wrap; corrected actual selector to accept direct/wrapped dashboard, final 176/176 vehicle overview passed incl exact bar position direct/fallback. No existing assertion weakened. Build/preflight/39 Vitest/inventory. Final full local design running /tmp/design108.log, do not modify source/bundle before completion. 17 exact blobs/tree. Latest #195 exact GitHub CI pending. RPR105 full121/121/mobile green; RPR106 failure documented, RPR107 pending. User 09:03 asked finish then Claude; docs/CLAUDE-HANDOFF-2027-01-01.md prepared. After local design and exact check verified, release coding lock to Claude, no further coding scope. No live/main/DB/finance/permissions/bot/groups/archive/Storage. Main v374 unchanged, explicit approval required for production.
