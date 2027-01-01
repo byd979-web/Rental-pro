@@ -46,6 +46,6 @@
     "profile": {"state":"full","label":"Профиль","component":"profile"},
     "btns": {"state":"full","label":"Тугмаларим","component":"btns"},
     "zalog": {"state":"full","label":"Залог баланси","component":"zalog"},
-    "settings": {"state":"hybrid","label":"Созламалар","component":"formbox","next":"individual cards; never change account/permission/PIN behavior"}
+    "settings": {"state":"full","label":"Созламалар","component":"settingsCard"}
   }
 }

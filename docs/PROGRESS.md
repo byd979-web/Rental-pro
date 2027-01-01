@@ -1,5 +1,10 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### 01.01.2027 06:20 Тошкент · ChatGPT · A8 Созламалар тўлиқ UI (v375 қоралама)
+
+- Settings heading, exchange-rate display (same last 10, same formatting), account status/logout, PIN status, install, backup text, language, buttons/profile/MCP navigation typed JSX; existing brand/categories/bot FormBox, exact permissions/handlers and legacy fallback retained. No settings, PIN, logout, permissions or live writes. 76/76 synthetic UI checks at 320/390 legacy/412/1280 day/night with empty/readonly/TG/full, exact DOM and FormData and profile/buttons navigation. Build, 39 Vitest, preflight/inventory passed. RPR91/94 mounts, 35 full/10 hybrid/1 legacy of 46, 11 incomplete, 25 full routes migrated overnight. Corrected RPR89 full CI 53065363451 107/107 and mobile green; RPR90 mobile green, full 53066964294 running 55 green. Main v374 unchanged. #195 draft only, no bot/DB/group/archive/Storage or financial/permission changes. Next investor screens and remaining hybrid routes; control #172 paused.
+
+
 ### 01.01.2027 06:07 Тошкент · ChatGPT · A8 Квартиралар тўлиқ UI (v375 қоралама)
 
 - Квартиралар сарлавҳа, жами банд/бўш, қарз, empty ва мавжуд holist/FormBox сақланган; hoDrawer тўлиқ typed JSX: хона ижарачи/телефон/қарз/қайтариш, уй коммунал ва йиллик солиқ, тўланган чекни таҳрирлаш, янги коммунал/солиқ тўлов формаси. Existing houses/roomsOf/hoCon/state/aptOwe/taxNow/utilAll/hoClose/hoDraw timing, original save/event handlers unchanged; outside #app mounted into original .hps-p and fallback exact. Pay draft not redrawn (same HOS guard).

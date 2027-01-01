@@ -72,3 +72,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 06:07 ҳолати
 
 Квартиралар тўлиқ typed UI: хона, коммунал, солиқ ва тўлов drawer/form, мавжуд ҳисоб ва навигация сақланган. RPR90/93 mounts, 34 full/11 hybrid/1 legacy, 12 incomplete of 46, 24 full routes overnight. 148 targeted +132 existing synthetic checks. Main unchanged.
+
+### 01.01.2027 06:20 Тошкент · ChatGPT · A8 Созламалар тўлиқ UI (v375 қоралама)
+
+- Settings heading, exchange-rate display (same last 10, same formatting), account status/logout, PIN status, install, backup text, language, buttons/profile/MCP navigation typed JSX; existing brand/categories/bot FormBox, exact permissions/handlers and legacy fallback retained. No settings, PIN, logout, permissions or live writes. 76/76 synthetic UI checks at 320/390 legacy/412/1280 day/night with empty/readonly/TG/full, exact DOM and FormData and profile/buttons navigation. Build, 39 Vitest, preflight/inventory passed. RPR91/94 mounts, 35 full/10 hybrid/1 legacy of 46, 11 incomplete, 25 full routes migrated overnight. Corrected RPR89 full CI 53065363451 107/107 and mobile green; RPR90 mobile green, full 53066964294 running 55 green. Main v374 unchanged. #195 draft only, no bot/DB/group/archive/Storage or financial/permission changes. Next investor screens and remaining hybrid routes; control #172 paused.
