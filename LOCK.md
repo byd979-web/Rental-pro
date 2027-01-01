@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v378-version-history
+checkpoint: a9f64d76bb1fc9e28985582779a73b3817f4992c PR #203 draft
+ task: Owner 15:41 approved semantic version and release notes. v2.0.0 (build 378) on exact #202 head, original #202 remains independently ready. Local 144/144 settings, 148/148 search, 46/46 Vitest, 8 metadata checks, build/preflight green; exact GitHub full and mobile pending. No release without owner approval. Live v376 unchanged; no bot/DB/finance. Active project can resume from #203 after verifying lock and CI.
+updated: 2027-01-01 15:45 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/v378-version-history
 checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 PR #202 baseline
