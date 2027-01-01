@@ -72,6 +72,10 @@ let fail = 0; const t = (c, m) => { console.log((c ? '✓ ' : '✗ FAIL ') + m);
   const scripts = [...html.matchAll(/<script src="([^"]+\?v\d+)"[^>]*><\/script>/g)].map(m => m[1]);
   t(scripts.length >= 8 && scripts.every(k => s.store.has(k)), 'релиздаги барча версияланган скриптлар биринчи ўрнатишда кэшланади');
   s.net.mode = 'down';
+  const pdfLoader=html.match(/script\.src='\.\/(pdf\.js\?v\d+)'/);
+  t(!!pdfLoader, 'PDF модул юклагичи релизда бор');
+  if(pdfLoader){ t(s.store.has(pdfLoader[1])&&s.store.has('pdf.js?v233'), 'янги ва аввалги PDF модуллари кэшланади');
+   const pdfs=await Promise.all([s.go(pdfLoader[1]),s.go('pdf.js?v233')]);t(pdfs.every(x=>x.ok), 'иккала PDF модули интернетсиз очилади'); }
   const offline = await Promise.all(scripts.map(k => s.go(k)));
   t(offline.every(x => x.ok), 'релиз скриптлари аввалги кэшга боғлиқ эмас, интернетсиз очилади');
 

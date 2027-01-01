@@ -1,5 +1,11 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.18 (V396) · PDF ҳисобот ва эски браузер модули · синов
+
+02.01.2027 · Dot · chatgpt/v396-pdf-report-ts. V391 2.0.13 жонли: PR217, fabf5e5ef80842cddf4d4cb50560d7a04645b57d. `web/src/pdf-report.ts` — GPS, кирим/чиқим, сўм ва доллар қарзи, жарима, муддат ва операция саҳифаларини аввалги шаклдан TypeScript’га кўчирди. `pdf.js` олдинги fallback ва PDF генераторини сақлади. Эски WebView йиғилмасида PDF/шартнома dynamic import мавжуд бўлмаган require() га айлангани аниқланди; lazy ES module loader икки йўлда ҳам ишлайди. Кэшда аввалги ва янги PDF йўли мавжуд.
+
+378 complete page-array parity (empty/1/3 cars, 1–31 days, 0–53 operations, positive/negative, UZS/USD debts), 42 browser assertions for actual loader/DOM with synthetic canvas and PDF writer (normal, React off, legacy, report and contract), SW offline old/new, 164 reports, 501 controls/678 appearances/48 screens exact V395 at 360/412/1280, strict build, 76 Vitest, legacy and metadata passed. Actual PDF library rasterization/download and real GPS/data not tested. No DB, calculation, role or Telegram changes. Remote CI required.
+
 ### A8 · 2.0.17 (V395) · Чек билдиришномаси TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v395-receipt-notification-ts. `web/src/receipt-notification.ts` — чек ҳолати, ким тасдиқлагани, қисман тўлов белгиси, Тошкент вақти ва кутувдаги чекларни такрорламасдан кўрсатиш TypeScript’да. Аввалги қоидалар, эски fallback, Supabase сўровлари ва ваколатлар сақланди. Ҳақиқий чек ёки ҳисобга ёзиш амаллари ўзгармади.

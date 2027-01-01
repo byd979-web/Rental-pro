@@ -197,6 +197,8 @@ jobs:
       - run: node tests/identity-doc-browser.cjs
       - run: node --experimental-strip-types --no-warnings tests/camera-geometry-ts.mjs
       - run: node --experimental-strip-types --no-warnings tests/receipt-notification-ts.mjs
+      - run: node --experimental-strip-types --no-warnings tests/pdf-report-ts.mjs
+      - run: node tests/pdf-report-browser.cjs
       - run: node tests/camera-geometry-browser.cjs
       - name: 'Синхронлаш: ходим хабари ҳайдовчига кетмайди (A7)'
         run: node tests/sync-recipients.mjs

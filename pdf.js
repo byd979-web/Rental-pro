@@ -70,7 +70,8 @@ function pages(d){
 
 export async function makePdf(d,progress){
  await libs();
- const P=pages(d),W=794,H=1123;
+ const typed=window.RPR&&!window.RPR.off&&window.RPR.pdfReport;
+ const P=typed?typed.pages(d):pages(d),W=794,H=1123;
  // алоҳида тоза iframe: илованинг замонавий CSS ranglari (color()) html2canvas ни бузмасин
  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.appendChild(fr);
  const doc=fr.contentDocument;doc.open();doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}${CSS}</style></head><body></body></html>`);doc.close();
@@ -121,3 +122,4 @@ export async function htmlPdf(P,today){
  }finally{fr.remove()}
  return new Uint8Array(pdf.output('arraybuffer'));
 }
+if(typeof window!=='undefined')window.RPPdfModule={makePdf,htmlPdf};
