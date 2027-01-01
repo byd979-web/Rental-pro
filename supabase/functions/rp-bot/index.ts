@@ -1172,7 +1172,7 @@ const fwd = makeFwd({
   approvers: async () => (await receiptApprovers()) || ((await admin.from("rp_allowed").select("tg_id").eq("role", "owner")).data || []).map((x) => String(x.tg_id)),
 });
 
-const choiceDraft = makeChoiceDraft({ admin, tg, esc, money, dmy, loadUser, tag: (id: string) => carTag(id), userIdByTg, receiptApprovers, today: tashkentToday, rdailyNow, rentPayment, rtotal, driverDebt });
+const choiceDraft = makeChoiceDraft({ admin, tg, esc, money, dmy, loadUser, tag: (id: string) => carTag(id), userIdByTg, receiptApprovers, today: tashkentToday, rdailyNow, rentPayment, rtotal, driverDebt, dayRate, aptPaid, contractState });
 const notices = makeNotices({admin,tg,details: choiceDraft.noticeDetails});
 
 // 44-иш: ўқилмаган чек (manual.ts). Фақат навбатдан (rp_config «bot_inbox») келган чекда ишлайди.

@@ -80,8 +80,9 @@ async function rpc(name, a) {
     if(!r || ![MA,MZ].includes(a.p_actor))return reject("forbidden");
     if(r.status==="approved")return {data:{ok:true,code:"already"},error:null};
     if(r.status!=="pending" || r.flags.choiceRev!==a.p_rev)return reject("stale");
-    const k=r.flags.choiceKind, id=(k==="rent"?"rc_":k==="payout"?"po_":"cx_")+r.id;
+    const k=r.flags.choiceKind, id=(k==="rent"||k==="home"?"rc_":k==="payout"?"po_":"cx_")+r.id;
     doc(k==="payout"?"payouts":"ops",id,{amount:r.amount,receipt:r.id,txn:r.txn,kind:k==="expense"?"out":"in",payer:r.flags.choicePayer,rental:k==="rent"?r.flags.choiceTarget:undefined,date:r.paid_date,investor:k==="payout"?r.flags.choiceTarget:undefined,to:r.flags.choiceRecipient,reason:r.flags.choicePurpose});
+    if(k==="home"){const c=T.rp_docs.find(d=>d.coll==="contracts"&&d.id===r.flags.choiceTarget);const o=T.rp_docs.at(-1);Object.assign(o.data,{contract:c.id,property:c.data.property,type:"Ижара",usdRate:r.flags.choiceHomeRate,usd:Math.round(r.amount*100/r.flags.choiceHomeRate)/100});r.contract_id="c:"+c.id;}
     r.status="approved"; r.decided_by=a.p_actor;return {data:{ok:true,code:"written",id},error:null};
   }
   if (name !== 'rp_driver_tg_set') return { data: 'TOKEN', error: null };
@@ -102,8 +103,10 @@ let uploads = [];
 globalThis.__mock = { createClient: () => ({ from: q, rpc, storage: { from: () => ({ upload: async (p) => { uploads.push(p); return { error: null }; } }) }, auth: { admin: { listUsers: async () => ({ data: { users: [{ id: OUID, email: `tg${OWNER}@users.rentalpro.app` }] } }) } } }) };
 let handler; globalThis.Deno = { env: { get: () => '' }, serve: (h) => { handler = h; } };
 let sent = [];
+let failHomeRate=false;
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
+  if (url.includes('cbu.uz'))return Response.json(failHomeRate?[]:[{Rate:12000}]);
   if (url.includes('/file/bot')) return new Response(files[url.split('/').pop()] || url);
   if (url.includes('ocr.space')) { const v = ocr[await o.body.get('file').text()] ?? ''; return new Response(JSON.stringify(v === 'ERR' ? { IsErroredOnProcessing: true, ErrorMessage: 'E500' } : { ParsedResults: [{ ParsedText: v }] })); }
   const m = url.split('/').pop(), body = JSON.parse(o.body || '{}'), id = 900 + nid++; sent.push({ m, id, ...body });
@@ -377,6 +380,31 @@ a=proj(rr,[{rental:'cal-r',kind:'in',amount:150000,date:iso(1)}],300000);ok(a.al
 ok(a.allocations[1].remaining===150000,"calendar: partial daily remainder exact");
 const special={...rr,offDates:[iso(1)],bonusDates:[iso(1)],prices:[{from:iso(0),daily:150000}]};a=proj(special,[],500000);ok(a.allocations.length===2&&a.allocations[1].amount===150000&&a.advance===50000&&a.total===rtotal(special,iso(0)),"calendar: bonus day and dated tariff match existing rental total");
 a=proj({...rr,pauses:[{from:iso(1),to:iso(1)}]},[{rental:'cal-r',kind:'out',amount:500000},{rental:'cal-r',kind:'in',type:'Депозит',amount:500000}],600000);ok(a.allocations.length===2&&a.existingDebt===600000&&a.advance===0,"calendar: pause, expense and deposit excluded");
+// V56 home receipt: exact registered house name, date-specific contract, no guess.
+function setupHome(){
+  reset(null);T.rp_config.push({key:"bot_choice_draft",value:"draft"},{key:"bot_choice_commit",value:"draft"},{key:"bot_choice_text_draft",value:"draft"},{key:"bot_choice_home_draft",value:"draft"});
+  for(const [id,name] of [["h1","Глинки 1"],["h3","Глинки 3"],["h81","8 март 1"],["h82","8 март 2"]])doc("properties",id,{name});
+  doc("contracts","c1",{property:"h1",tenant:"Синов Ижарачи",start:iso(30),rent:500,day:1});
+  doc("contracts","c3",{property:"h3",tenant:"Синов Бошқа",start:iso(5),rent:400,day:1});
+  doc("contracts","c82",{property:"h82",tenant:"Синов 8 март",start:iso(5),rent:400,day:1});
+}
+const homeText=(text)=>post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text}});
+setupHome();c=card(await fwd(click(),null));phrase=await homeText("Link 1");c=card(phrase);
+ok(last().flags.choiceKind==="home"&&last().flags.choiceTarget==="c1"&&last().flags.choiceHomeRate===12000&&/Глинки 1/.test(cap(c))&&!!btn(c,/Тасдиқлаш/),"home: Link 1 aliases exact Глинки 1, active contract and reviewed rate");
+await press(c,/Тасдиқлаш/);
+ok(last().status==="approved"&&T.rp_docs.some(x=>x.id==="rc_"+last().id&&x.data.contract==="c1"&&x.data.usd===25&&x.data.amount===300000),"home: confirmed once to exact contract, currency frozen");
+setupHome();c=card(await fwd(click(),null));phrase=await homeText("8 mart");
+ok(/Қайси квартира/.test(says(phrase))&&!last().flags.choiceTarget,"home: 8 mart without number requests exact home");
+c=card(await homeText("8 mart 2"));ok(last().flags.choiceTarget==="c82"&&!!btn(c,/Тасдиқлаш/),"home: correct numbered apartment");
+setupHome();c=card(await fwd(click(),null));phrase=await homeText("8 mart 1");
+ok(/шартномаси топилмади/.test(says(phrase))&&!last().flags.choiceTarget,"home: no active contract no guessed booking");
+setupHome();c=card(await fwd(click(),null));c=card(await homeText("Глинки 1"));const oldHome=c;phrase=await homeText("8 mart");ok(!last().flags.choiceTarget&&!btn(card(phrase),/Тасдиқлаш/),"home: ambiguous new name invalidates prior home selection");
+await press(oldHome,/Тасдиқлаш/);ok(last().status==="pending","home: stale home card cannot book");
+setupHome();c=card(await fwd(click(),null));failHomeRate=true;c=card(await homeText("Глинки 1"));ok(!last().flags.choiceHomeExact&&!btn(c,/Тасдиқлаш/)&&!!btn(c,/Курсни қайта текшириш/),"home: rate unavailable blocks confirmation");
+failHomeRate=false;c=card(await press(c,/Курсни қайта текшириш/));ok(last().flags.choiceHomeExact&&!!btn(c,/Тасдиқлаш/),"home: exact rate retry enables confirmation");
+setupHome();c=card(await fwd(click({d:iso(10)}),null));phrase=await homeText("Глинки 3");ok(/шартномаси топилмади/.test(says(phrase))&&!last().flags.choiceTarget,"home: future lease not selected for older receipt");
+setupHome();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_home_draft");c=card(await fwd(click(),null));await homeText("Глинки 1");ok(!last().flags.choiceTarget,"home: old V55 flag off preserves old behavior");
+
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
 reset();
 T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});

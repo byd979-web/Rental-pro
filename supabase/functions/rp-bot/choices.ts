@@ -1,8 +1,8 @@
 // 45A/B: opt-in draft and separately gated atomic confirmation. Never enable flags on live without owner approval.
-type ChoiceKind = "rent" | "payout" | "expense";
+type ChoiceKind = "rent" | "payout" | "expense" | "home";
 type ChoiceDoc = Record<string, any>;
 type ChoiceBtn = { text: string; callback_data: string };
-const choiceLabels: Record<ChoiceKind, string> = { rent: "🚗 Ижара пули", payout: "👤 Инвестор ҳисобидан чиқим", expense: "🔧 Машина харажати" };
+const choiceLabels: Record<ChoiceKind, string> = { rent: "🚗 Ижара пули", payout: "👤 Инвестор ҳисобидан чиқим", expense: "🔧 Машина харажати", home: "🏠 Квартира ижараси" };
 // Read-only projection of additional rent coverage. Same FIFO calendar rule
 // (dated rates, explicit off-days, fallback 30-day rest and pauses), no ledger write.
 export function choiceRentProjection(r:ChoiceDoc,ops:ChoiceDoc[],date:string,amount:number,today:string,rate:(r:ChoiceDoc,d:string)=>number,eligible:(o:ChoiceDoc)=>boolean){
@@ -43,16 +43,25 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const r=await admin.from("rp_config").select("value").eq("key","bot_choice_text_draft").maybeSingle();
     return !r.error && r.data?.value==="draft" && await enabled();
   }
+  async function homeEnabled(){
+    const r=await admin.from("rp_config").select("value").eq("key","bot_choice_home_draft").maybeSingle();
+    return !r.error&&r.data?.value==="draft"&&await textEnabled();
+  }
   const rev = (r: ChoiceDoc) => Number(r.flags?.choiceRev || 0);
   const button = (r: ChoiceDoc, act: string, text: string): ChoiceBtn => ({
     text: text.slice(0, 60), callback_data: `bc:${act}:${r.id}:${rev(r)}`,
   });
-  function choices(r: ChoiceDoc) { return (Object.keys(choiceLabels) as ChoiceKind[]).map(k => [button(r, k, choiceLabels[k])]); }
+  function choices(r: ChoiceDoc,home:boolean) { return (Object.keys(choiceLabels) as ChoiceKind[]).filter(k=>k!=="home"||home).map(k => [button(r, k, choiceLabels[k])]); }
   function candidates(u: ChoiceDoc, r: ChoiceDoc, kind: ChoiceKind) {
     if (kind === "payout") return u.all.filter((x: ChoiceDoc) => x.coll === "investors" && !x.data?.void)
       .map((x: ChoiceDoc) => ({ id: x.id, name: x.data.name || "Инвестор" }));
     if (kind === "expense") return u.vehicles.filter((x: ChoiceDoc) => !x.void)
       .map((x: ChoiceDoc) => ({ id: x.id, name: x.plate || x.name || "Машина" }));
+    if(kind==="home"){
+      const day=String(r.paid_date||"");if(!validDay(day))return [];
+      return (u.contracts||[]).filter((c:ChoiceDoc)=>!c.void&&c.start&&c.start<=day&&(!c.end||c.end>=day)&&Number(c.rent)>0&&(u.properties||[]).some((p:ChoiceDoc)=>p.id===c.property&&!p.void))
+        .map((c:ChoiceDoc)=>({id:c.id,name:[u.properties.find((p:ChoiceDoc)=>p.id===c.property)?.name,c.tenant,c.start].filter(Boolean).join(" · ")}));
+    }
     // An explicitly chosen rental, not a guessed current vehicle. Same-day handovers remain distinct.
     const day = r.paid_date;
     if (!day || day > X.today()) return [];
@@ -75,6 +84,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if (!Object.hasOwn(choiceLabels,kind || "") || !Number.isSafeInteger(Number(r.amount)) || Number(r.amount)<=0 || !validDay(String(r.paid_date||"")) || String(r.txn||"").replace(/[^a-z0-9]/gi,"").length<4 || f.state==="bad" || (f.currency||"UZS")!=="UZS") return false;
     if((f.clash || f.low) && !f.choiceAmountVerified) return false;
     if (!candidates(u,r,kind).some((x: ChoiceDoc)=>x.id===f.choiceTarget)) return false;
+    if(kind==="home")return f.choiceHomeExact===true&&f.choiceHomeRateDate===r.paid_date&&Number.isFinite(Number(f.choiceHomeRate))&&Number(f.choiceHomeRate)>0;
     if(kind==="payout") return !!String(f.choiceRecipient||"").trim() && !!String(f.choicePurpose||"").trim();
     if(kind==="expense") return ["owner","investor"].includes(f.choicePayer) && !!String(f.choiceExpenseType||"").trim() && !!String(f.choicePurpose||"").trim();
     return true;
@@ -85,7 +95,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const norm=(v:unknown)=>String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/[lio]/g,c=>c==="o"?"0":"1");
     const tx=norm(r.txn),f=r.flags||{},all=(u.all||[]).filter((x:ChoiceDoc)=>["ops","payouts"].includes(x.coll)&&x.data&&!x.data.void);
     const exact=all.filter((x:ChoiceDoc)=>x.data.receipt===r.id||["rc_"+r.id,"cx_"+r.id,"po_"+r.id].includes(x.id)||String(x.id).startsWith("rc_"+r.id+"_")||(tx.length>=4&&norm(x.data.txn)===tx));
-    const maybe=exact.length?[]:all.filter((x:ChoiceDoc)=>{const d=x.data;const sameTarget=f.choiceKind==="rent"?x.coll==="ops"&&d.kind==="in"&&d.rental===f.choiceTarget:f.choiceKind==="expense"?x.coll==="ops"&&d.kind==="out"&&d.vehicle===f.choiceTarget:f.choiceKind==="payout"?x.coll==="payouts"&&d.investor===f.choiceTarget:false;
+    const maybe=exact.length?[]:all.filter((x:ChoiceDoc)=>{const d=x.data;const sameTarget=f.choiceKind==="home"?x.coll==="ops"&&d.kind==="in"&&d.contract===f.choiceTarget:f.choiceKind==="rent"?x.coll==="ops"&&d.kind==="in"&&d.rental===f.choiceTarget:f.choiceKind==="expense"?x.coll==="ops"&&d.kind==="out"&&d.vehicle===f.choiceTarget:f.choiceKind==="payout"?x.coll==="payouts"&&d.investor===f.choiceTarget:false;
       return !!f.choiceTarget&&sameTarget&&!norm(d.txn)&&Number(d.amount)===Number(r.amount)&&Number(r.amount)>0&&Math.abs(Date.parse(String(d.date))-Date.parse(String(r.paid_date)))<=3*864e5;
     });
     return {exact,maybe};
@@ -98,13 +108,20 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const L = ["🧾 <b>Чек — тоифани танлаш</b>", Number(r.amount)>0 ? `Сумма: <b>${money(Number(r.amount))} сўм</b>` : "⚠️ Сумма ўқилмаган", r.paid_date ? `Сана: ${esc(dmy(r.paid_date))}` : "⚠️ Сана ўқилмаган",r.txn ? "Операция: "+esc(String(r.txn).slice(0,60)):"⚠️ Операция рақами ўқилмаган"];
     if((f.clash||f.low)&&!f.choiceAmountVerified) L.push("⚠️ Суммани чекдан текшириб, «сумма …» деб ёзинг.");
     const compact=f.textFlow===true,prior=compact?priorPayment(r,u):{exact:[],maybe:[]},seen=prior.maybe.length&&f.choicePossibleReviewed===reviewKey(r,prior);
-    const K: ChoiceBtn[][] = !compact || f.choiceMenu?choices(r):[];
+    const home=await homeEnabled();
+    const K: ChoiceBtn[][] = !compact || f.choiceMenu?choices(r,home):[];
     if (kind && choiceLabels[kind]) {
       const targets = candidates(u, r, kind), selected = targets.find((x: ChoiceDoc) => x.id === f.choiceTarget);
       L.push(`Тури: ${choiceLabels[kind]}`, selected ? `Танланган: <b>${esc(String(selected.name).slice(0, 100))}</b>${f.choiceAuto ? " (Telegram ID)" : ""}` : targets.length ? "Тегишли ҳисобни танланг." : "Мос ҳисоб топилмади. Текшириш керак.");
       if(kind==="payout") L.push("Олувчи: "+esc(String(f.choiceRecipient||"❗ ёзинг").slice(0,80)));
       if(kind==="expense") L.push("Харажат: "+esc(String(f.choiceExpenseType||"❗ ёзинг").slice(0,60)), "Тўловчи: "+(f.choicePayer==="owner"?"Муҳаммадали":f.choicePayer==="investor"?"Инвестор":"❗ танланг"));
-      if(kind!=="rent") L.push("Сабаб: "+esc(String(f.choicePurpose||"❗ ёзинг").slice(0,80)));
+      if(kind!=="rent"&&kind!=="home") L.push("Сабаб: "+esc(String(f.choicePurpose||"❗ ёзинг").slice(0,80)));
+      if(kind==="home"&&selected){
+        if(ready(r,u)&&X.contractState&&X.aptPaid){const c=u.contracts.find((a:ChoiceDoc)=>a.id===f.choiceTarget), rate=Number(f.choiceHomeRate), usd=Math.round(Number(r.amount)*100/rate)/100;
+          const after=X.contractState(c,X.aptPaid(u.ops,c.id,u.settings)+usd,X.today());
+          L.push(`Курс: ${money(rate)} сўм · $ ${usd.toFixed(2)}`,`Тасдиқланса қолган ижара қарзи: $ ${Number(after.debt).toFixed(2)}`);
+        }else if(!f.choiceHomeExact||f.choiceHomeRateDate!==r.paid_date){L.push("⚠️ Чек санасининг аниқ курси топилмади. Ҳисобга ёзилмайди.");K.push([button(r,"home-rate","Курсни қайта текшириш")]);}
+      }
       if(compact&&kind==="rent"&&selected){
         const rent=u.rentals.find((a:ChoiceDoc)=>a.id===f.choiceTarget);
         const a=rent&&X.rdailyNow&&X.rentPayment?choiceRentProjection(rent,u.ops||[],String(r.paid_date||""),Number(r.amount),X.today(),X.rdailyNow,X.rentPayment):null;
@@ -119,11 +136,11 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       if(kind==="expense") K.push([button(r,"payer-owner","Муҳаммадали тўлади"),button(r,"payer-investor","Инвестор тўлади")]);
       K.push([button(r,"edit","✏️ Тузатиш")]);
       if(!compact || !selected || f.choiceMenu)for (const x of targets.slice(0,36)) K.push([button(r,"t"+await tag(String(x.id)),x.name)]);
-    } else L.push(compact?"Нима учун? Масалан, 260 деб ёзинг ёки тоифани танланг.":"Пул нима учун? Танланг.");
+    } else L.push(compact?(home?"Нима учун? Масалан, 260 ёки Глинки 1 деб ёзинг, ёхуд тоифани танланг.":"Нима учун? Масалан, 260 деб ёзинг ёки тоифани танланг."):"Пул нима учун? Танланг.");
     if(compact&&!f.choiceMenu)K.push([button(r,"menu","Турини танлаш")]);
     if(compact&&prior.exact.length)L.push(priorWarning(r,u));
     if(compact&&prior.maybe.length){L.push("⚠️ Иловада шу суммадаги ўхшаш тўлов бор. Чекни солиштиринг.",...prior.maybe.slice(0,3).map(paymentLine));if(!seen)K.push([button(r,"otherpay","Бу бошқа тўлов")]);}
-    if(!prior.exact.length&&(!prior.maybe.length||seen)&&await commitEnabled() && ready(r,u) && !(compact&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
+    if(!prior.exact.length&&(!prior.maybe.length||seen)&&await commitEnabled() && (kind!=="home"||home) && ready(r,u) && !(compact&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
     L.push("Пул тушганини банк иловасида текширинг. Бот банк тасдиғи эмас.", compact?"Ҳисобга ҳали пул ёзилмади.":"⚠️ Синов қораламаси. Ҳисобга пул ёзилмади.");
     K.push([button(r, "cancel", "❌ Бекор қилиш")]);
     const full=L.join("\n"); return { text: full.length<=1020?full:full.replace(/<[^>]+>/g,"").slice(0,1000).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
@@ -174,10 +191,21 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       return L.join("\n");
     }catch{return "Кунлар тақсимотини қайта текшириш керак.";}
   }
+  async function confirmedHomeDetails(id:string,uid:string){
+    try{
+      const r=must(await admin.from("rp_receipts").select("*").eq("id",id).eq("user_id",uid).maybeSingle());
+      if(!r||r.status!=="approved"||r.flags?.choiceKind!=="home")return "";
+      const u=await loadUser(uid), c=u.contracts.find((x:ChoiceDoc)=>x.id===r.flags.choiceTarget);
+      const ops=u.ops.filter((x:ChoiceDoc)=>x.id==="rc_"+r.id&&x.receipt===r.id&&x.contract===c?.id&&x.type==="Ижара"&&!x.void);
+      if(!c||ops.length!==1||!X.contractState||!X.aptPaid)return "Квартира ҳисобини қайта текширинг.";
+      const t=ops[0], a=X.contractState(c,X.aptPaid(u.ops,c.id,u.settings),X.today()), p=u.properties.find((x:ChoiceDoc)=>x.id===c.property);
+      return [`🏠 ${p?.name||"Квартира"} · ${c.tenant||""}`,`Сана: ${dmy(t.date)} · ${money(Number(t.amount))} сўм = $ ${Number(t.usd).toFixed(2)}`,`Қолган ижара қарзи: $ ${Number(a.debt).toFixed(2)}`,a.next?`Кейинги тўлов: ${dmy(a.next)} · $ ${Number(a.left).toFixed(2)}`:""].filter(Boolean).join("\n");
+    }catch{return "Квартира ҳисобини қайта текширинг.";}
+  }
   async function noticeDetails(n:ChoiceDoc){
     if(n.event!=="approved")return "";
     try{const x=must(await admin.from("rp_receipt_notices").select("receipt_id").eq("id",n.id).eq("user_id",n.user).eq("status","sending").eq("claim_token",n.claim).maybeSingle());
-      return x?.receipt_id?await confirmedRentDetails(x.receipt_id,n.user):"";
+      return x?.receipt_id?(await confirmedRentDetails(x.receipt_id,n.user)||await confirmedHomeDetails(x.receipt_id,n.user)):"";
     }catch{return "";}
   }
   async function offerReview(r: ChoiceDoc, from: string, chat: number|string) {
@@ -206,10 +234,10 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const u = await loadUser(r.user_id), flags = { ...r.flags, choiceRev: rev(r)+1 };
     if(act==="confirm") {
       if(r.flags.textFlow){const p=priorPayment(r,u);if(p.exact.length)return ans("Бу чек аввал ҳисобга киритилган. Иккинчи марта ёзилмайди.");if(p.maybe.length&&r.flags.choicePossibleReviewed!==reviewKey(r,p))return ans("Иловада ўхшаш тўлов бор. Текширинг.");}
-      if(!await commitEnabled() || !ready(r,u) || (r.flags.textFlow&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
+      if(!await commitEnabled() || (r.flags.choiceKind==="home"&&!await homeEnabled()) || !ready(r,u) || (r.flags.textFlow&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
       const res=await admin.rpc("rp_choice_commit",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
       if(res.error || !res.data?.ok) return ans("Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
-      const details=r.flags.textFlow&&r.flags.choiceKind==="rent"?await confirmedRentDetails(r.id,r.user_id):"";
+      const details=r.flags.textFlow&&r.flags.choiceKind==="rent"?await confirmedRentDetails(r.id,r.user_id):r.flags.choiceKind==="home"?await confirmedHomeDetails(r.id,r.user_id):"";
       await ans("Тасдиқланди");
       return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:("✅ ТАСДИҚЛАНДИ. Ҳисобга бир марта ёзилди."+(details?"\n"+details:"")).slice(0,1020),reply_markup:{inline_keyboard:[]}});
     }
@@ -231,8 +259,12 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     let status = "pending";
     if(act==="otherpay"){
       const p=priorPayment(r,u);if(!flags.textFlow||p.exact.length||!p.maybe.length)return ans("Текшириш керак");flags.choicePossibleReviewed=reviewKey(r,p);
+    }else if(act==="home-rate"){
+      if(flags.choiceKind!=="home"||!await homeEnabled())return ans("Рухсат йўқ");
+      await setHomeRate(r,u,flags);
     }else if(act==="menu") flags.choiceMenu=true;
     else if (Object.hasOwn(choiceLabels, act)) {
+      if(act==="home"&&!await homeEnabled())return ans("Рухсат йўқ");
       flags.choiceMenu=false;
       flags.choiceKind = act; flags.choiceTarget = ""; flags.choiceAuto = false; flags.choiceLinked = false;
       if(act==="payout") { flags.choiceRecipient=flags.choiceRecipient||String(flags.toName||""); flags.choicePurpose=flags.choicePurpose||String(flags.note||""); }
@@ -250,6 +282,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       for (const x of candidates(u, r, flags.choiceKind)) if (await tag(String(x.id)) === act.slice(1)) matches.push(x);
       if (matches.length !== 1) return ans("Ҳисоб топилмади ёки ноаниқ");
       flags.choiceTarget = matches[0].id; flags.choiceAuto = false; flags.choiceLinked = false;
+      if(flags.choiceKind==="home"){if(!await homeEnabled())return ans("Рухсат йўқ");await setHomeRate(r,u,flags);}
     } else if (act === "cancel") status = "rejected";
     else if (act==="payer-owner" || act==="payer-investor") { if(flags.choiceKind!=="expense") return ans("Харажатни танланг"); flags.choicePayer=act.slice(6); }
     else if (act!=="bind" && act!=="menu") return ans("Номаълум амал");
@@ -272,16 +305,36 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     return inv?{kind:"payout",investor:inv[1],purpose:inv[2],recipient:inv[3]}:null;
   }
   function nameKey(t:string){const map:Record<string,string>={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ҳ:"h",ц:"ts",ч:"ch",ш:"sh",ъ:"",ь:"",э:"e",ю:"yu",я:"ya",ў:"o",қ:"q",ғ:"g"};return [...t.toLowerCase()].map(c=>map[c]??c).join("").replace(/[^a-z0-9]/g,"")}
+  function homeKey(t:string){
+    let k=nameKey(t.replace(/^(?:квартира|kvartira|уй|uy)\s+/i,"").replace(/^(?:sakkizinchi|саккизинчи|восьмое)\s+mart/i,"8 mart").replace(/^саккизинчи\s+март/i,"8 март"));
+    k=k.replace(/^(?:linki?|glink)(?=\d|$)/,"glinki");return k;
+  }
+  function homeMatches(u:ChoiceDoc,input:string){
+    const k=homeKey(input);if(!k||/^\d+$/.test(k))return [];
+    const props=(u.properties||[]).filter((p:ChoiceDoc)=>!p.void&&p.name), exact=props.filter((p:ChoiceDoc)=>homeKey(p.name)===k);
+    return exact.length?exact:props.filter((p:ChoiceDoc)=>new RegExp("^"+k+"[0-9]+$").test(homeKey(p.name)));
+  }
+  async function setHomeRate(r:ChoiceDoc,u:ChoiceDoc,f:ChoiceDoc){
+    f.choiceHomeExact=false;f.choiceHomeRate=null;f.choiceHomeRateDate=null;
+    if(!validDay(String(r.paid_date||""))||!X.dayRate)return;
+    try {const rate=await X.dayRate(u.settings,r.paid_date);if(rate?.exact===true&&Number.isFinite(Number(rate.r))&&Number(rate.r)>0){f.choiceHomeRate=Number(rate.r);f.choiceHomeRateDate=r.paid_date;f.choiceHomeExact=true;}}catch{/* fail closed */}
+  }
   async function said(m: ChoiceDoc): Promise<boolean> {
     const from=String(m.from.id), chat=String(m.chat.id);let mid=Number(m.reply_to_message?.message_id||0);
-    const hint=textHint(String(m.text||"")),plain=!!hint;
-    if(m.chat?.type!=="private"||(!mid&&(!plain||!await textEnabled()))||!await allowed(from))return false;
+    const inputText=String(m.text||"").trim(),hint=textHint(inputText);
+    if(m.chat?.type!=="private"||(!mid&&!await textEnabled())||!await allowed(from))return false;
     const uid=await userIdByTg(from);
     if(!uid)return false;
+    let homeU:ChoiceDoc|null=null, homes:ChoiceDoc[]=[];
+    const homeFlag=!hint&&inputText.length<=100&&await homeEnabled();
+    if(!mid&&!hint&&!homeFlag)return false;
     let query=admin.from("rp_receipts").select("*").eq("user_id",uid).eq("status","pending").eq("contract_id","choice:");
     const rows=must(await (mid?query.contains("flags",{choiceCards:{[chat]:mid}}).limit(2):query.contains("flags",{textFlow:true}).limit(100)))||[];
     const mine=mid?rows:rows.filter((x:ChoiceDoc)=>Number(x.flags?.choiceCards?.[chat])>0);
-    if(!mid&&(mine.length>1||rows.length>=100)){await tg("sendMessage",{chat_id:m.chat.id,text:"Бир нечта чек кутяпти. 260 рақамини айнан керакли чекка Жавоб қилиб юборинг."});return true;}
+    if(!mine.length&&rows.length<100)return false;
+    if(homeFlag){const u:ChoiceDoc=await loadUser(uid);homeU=u;homes=homeMatches(u,inputText);}
+    if(!mid&&!hint&&!homes.length)return false;
+    if(!mid&&(mine.length>1||rows.length>=100)){await tg("sendMessage",{chat_id:m.chat.id,text:"Бир нечта чек кутяпти. Машина ёки уй номини айнан керакли чекка Жавоб қилиб юборинг."});return true;}
     if(!mid&&mine.length===1)mid=Number(mine[0].flags.choiceCards[chat]);
     const r=mine.length===1?mine[0]:null;
     if(!r)return false;
@@ -289,6 +342,22 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const say=(text:string)=>tg("sendMessage",{chat_id:m.chat.id,text});
     if(r.flags?.choiceCardRevs?.[chat]!==rev(r)) { await say("Карточка ўзгарган. Қайта кўриб, яна жавоб беринг."); await refreshCard(r,m.chat.id,mid,await loadUser(uid)); return true; }
     if(!a){
+      if(r.flags.textFlow&&homeU&&homes.length){
+        const clearSelection=async (message:string)=>{
+          const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"home",choiceTarget:"",choiceAuto:false,choiceLinked:false,choiceHomeExact:false,choiceHomeRate:null,choiceHomeRateDate:null,choiceBy:from};
+          const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("user_id",uid).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+          if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return;}
+          await refreshCard({...r,flags},m.chat.id,mid,homeU!);await say(message);
+        };
+        if(homes.length!==1||homeKey(inputText)!==homeKey(homes[0].name)){await clearSelection("Қайси квартира? "+homes.map((p:ChoiceDoc)=>p.name).join(", ")+". Тўлиқ номини ёзинг.");return true;}
+        const u=homeU, C=candidates(u,r,"home"), active=u.contracts.filter((c:ChoiceDoc)=>c.property===homes[0].id&&C.some((x:ChoiceDoc)=>x.id===c.id));
+        if(!active.length){await clearSelection(homes[0].name+": чек санасида амалдаги ижара шартномаси топилмади. Пул ёзилмади.");return true;}
+        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"home",choiceTarget:active.length===1?active[0].id:"",choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceBy:from};
+        if(active.length===1)await setHomeRate(r,u,flags);
+        const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("user_id",uid).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+        if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}
+        await refreshCard({...r,flags},m.chat.id,mid,u);if(active.length!==1)await say("Бир нечта шартнома бор. Аниқ ижарачини танланг.");return true;
+      }
       if(r.flags.textFlow&&hint?.kind==="payout"){
         const u=await loadUser(uid),I=candidates(u,r,"payout").filter((x:ChoiceDoc)=>nameKey(String(x.name))===nameKey(hint.investor||""));
         if(I.length!==1){await say("Инвестор аниқланмади. Тўлиқ исмини ёзинг ёки тугмадан танланг.");return true;}
@@ -313,13 +382,13 @@ export function makeChoiceDraft(X: ChoiceDoc) {
         if(R.length!==1)await say("Ижараси ноаниқ. Аниқ ижарани танланг.");
         return true;
       }
-      await say("Машина рақами 260; сумма 300000; сана 2026-12-31; операция …; олувчи …; сабаб …; харажат … шаклида ёзинг.");return true;
+      await say("Машина рақами 260 ёки квартира номи Глинки 1; сумма 300000; сана 2026-12-31; операция …; олувчи …; сабаб …; харажат … шаклида ёзинг.");return true;
     }
     const f={...r.flags,choiceRev:rev(r)+1}, patch:ChoiceDoc={flags:f}, input=a[2].trim().slice(0,300);
     const field=a[1].toLowerCase();
     let before:unknown, after:unknown;
     if(field==="сумма") { const n=Number(input.replace(/\s/g,"")); if(!Number.isSafeInteger(n)||n<=0){await say("Нотўғри сумма");return true;} before=r.amount;after=n;patch.amount=n;f.choiceAmountVerified=true; }
-    else if(field==="сана") { if(!validDay(input)){await say("Сана нотўғри");return true;} before=r.paid_date;after=input;patch.paid_date=input; f.choiceTarget=""; f.choiceAuto=false; }
+    else if(field==="сана") { if(!validDay(input)){await say("Сана нотўғри");return true;} before=r.paid_date;after=input;patch.paid_date=input; f.choiceTarget=""; f.choiceAuto=false; f.choiceHomeExact=false; f.choiceHomeRate=null; f.choiceHomeRateDate=null; }
     else if(field==="операция"){ if(!/^[0-9A-Za-z ._/-]{4,100}$/.test(input)||input.replace(/[^a-z0-9]/gi,"").length<4){await say("Операция рақами нотўғри");return true;} before=r.txn;after=input;patch.txn=input; }
     else { const key=field==="олувчи"?"choiceRecipient":field==="сабаб"?"choicePurpose":"choiceExpenseType"; before=f[key]||"";after=input;f[key]=input; }
     f.choiceEdits=[...(Array.isArray(f.choiceEdits)?f.choiceEdits:[]),{field,before,after,actor:from,at:new Date().toISOString()}];
