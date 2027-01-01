@@ -73,6 +73,7 @@ jobs:
       - run: node tests/zalog.js
       - run: node tests/contract.js
       - run: node tests/rentbtn.js
+      - run: node tests/report-period.cjs
       - run: node tests/design.js
       - run: node tests/calcsame.js
       - run: node tests/cash.mjs

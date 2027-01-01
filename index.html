@@ -1799,7 +1799,7 @@ function cashPage(){
  (window.RPR&&RPR.has('cashlist')?'<div data-rpr="cashlist" style="display:contents"></div>':cashRowsH(G))+(N.length>L.length?'<button type="button" class="pay-more" data-paymore="1">Яна кўрсатиш ('+(N.length-L.length)+' та)</button>':'')+due+'</div>'
 }
 // Орқага қайтганда саҳифадаги фильтрлар ўша ҳолатига қайтади (nav.js чақиради).
-const viewState=()=>({fleet:fleetPosition(),months:{...calM},days:{...calD},folds:{...OPEN},sections:{...SECT},cvp:{...CVP,back:CVP.back.map(x=>({...x}))},audit:{f:AUD.f,w:AUD.w,veh:AUD.veh,drv:AUD.drv,n:AUD.n},cash:[CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO],pay:[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS],nc:[ncScope,ncPeriod,ncCat],rep:[rf,rt,scope],lf:{...LF},cal:[CALM,CALV,CALO,CALD],q,rp:rpSelection,inv:[invDay,INVT],bh:{...BHD},max:rpFleetMax});
+const viewState=()=>({fleet:fleetPosition(),months:{...calM},days:{...calD},folds:{...OPEN},sections:{...SECT},cvp:{...CVP,back:CVP.back.map(x=>({...x}))},audit:{f:AUD.f,w:AUD.w,veh:AUD.veh,drv:AUD.drv,n:AUD.n},cash:[CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO],pay:[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS],nc:[ncScope,ncPeriod,ncCat],rep:[rf,rt,scope,repPicked],lf:{...LF},cal:[CALM,CALV,CALO,CALD],q,rp:rpSelection,inv:[invDay,INVT],bh:{...BHD},max:rpFleetMax});
 function viewRestore(v){if(!v)return;try{if(v.cvp)CVP={...v.cvp,back:[...(v.cvp.back||[])]};
  restoreVehicle=v.fleet||null;
  if(v.months)calM={...v.months};
@@ -1807,7 +1807,7 @@ function viewRestore(v){if(!v)return;try{if(v.cvp)CVP={...v.cvp,back:[...(v.cvp.
  if(v.sections)Object.assign(SECT,v.sections);
  if(v.audit)Object.assign(AUD,v.audit);
  if(v.folds){for(const k of Object.keys(OPEN))delete OPEN[k];Object.assign(OPEN,v.folds)}
- [CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO]=v.cash;[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS]=v.pay;[ncScope,ncPeriod,ncCat]=v.nc;[rf,rt,scope]=v.rep;Object.assign(LF,v.lf);[CALM,CALV,CALO,CALD]=v.cal;q=v.q;rpSelection=v.rp;[invDay,INVT]=v.inv;if(v.bh)BHD=v.bh;rpFleetMax=v.max
+ [CASHP,CASHG,CASHV,CASHD,CASH1,CASH2,CASHO]=v.cash;[PAYF,PAYQ,PAYN,PAYD1,PAYD2,PAYSC,PAYAUTO,DEBTF,DEBTS]=v.pay;[ncScope,ncPeriod,ncCat]=v.nc;[rf,rt,scope,repPicked='']=v.rep;Object.assign(LF,v.lf);[CALM,CALV,CALO,CALD]=v.cal;q=v.q;rpSelection=v.rp;[invDay,INVT]=v.inv;if(v.bh)BHD=v.bh;rpFleetMax=v.max
 }catch(e){console.warn('view',e)}}
 function cashOpen(v){const[p,g,w]=v.split(':');CASHP=CASHPS[p]?p:'today';CASHG=CASHGS[g]?g:'car';CASHV=w==='ops'?'ops':'cars';CASHD=CASH1=CASH2=CASHO='';PAYN=60;page='cash';doc=sel=dsel=vsel=asel=fix=armed=q='';edit=actNew=null;render();scrollTo(0,0)}
 // Карточкадан «Тўловлар»га ўтганда ҳар доим тоза фильтр: олдинги қидирув ва саналар аралашмайди.
