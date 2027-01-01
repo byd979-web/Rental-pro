@@ -122,3 +122,28 @@ describe('кунлик нарх рўйхати (ходим «шу кундан �
     expect(c.rdebt(r)).toBe(600_000);
   });
 });
+
+describe('V381 daily price history', () => {
+  it('keeps authors, dates and custom fields without sorting the stored array', () => {
+    const prices = [
+      {from:'2027-01-01',daily:'99000',by:'A',ts:123},
+      {from:'2026-12-25',daily:120000,by:'B',ts:122},
+    ];
+    const lease = rent({prices});
+    const c = makeCalc({},TODAY);
+    expect(c.plist(lease)).toEqual([prices[1],{...prices[0],daily:99000}]);
+    expect(prices[0].daily).toBe('99000');
+    expect(c.rdaily(lease)).toBe(120000);
+    expect(c.rdaily(lease,'2027-01-01')).toBe(99000);
+  });
+  it('preserves legacy second-month marker across leap day', () => {
+    expect(makeCalc({},TODAY).plist(rent({from:'2024-01-31',daily2:85000})))
+      .toEqual([{from:'2024-02-29',daily:85000,old:1}]);
+  });
+  it('uses each price on its own day and excludes overlapping repair and off days once', () => {
+    const lease=rent({from:'2026-12-25', prices:[{from:'2026-12-28',daily:200000}],
+      pauses:[{from:'2026-12-26',to:'2026-12-27'},{from:'2026-12-27',to:'2026-12-28'}],
+      offDates:['2026-12-27']});
+    expect(makeCalc({},TODAY).rtotal(lease)).toBe(300000);
+  });
+});

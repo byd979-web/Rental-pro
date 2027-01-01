@@ -44,7 +44,11 @@ function gen(seed) {
 // Иловадаги формулалар (index.html дан айнан олинади)
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const grab = (re) => { const m = html.match(re); if (!m) throw new Error('index.html: топилмади ' + re); return m[0]; };
-const appSrc = [/const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const plist=r=>[^\n]*/, /const rdaily=\(r,d=today\)=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
+// Exercise the same bridge as the browser, including the no-React fallback.
+const calcSource = fs.readFileSync(path.join(ROOT, 'web/src/calc.ts'), 'utf8');
+const compiled = ts.transpileModule(calcSource, {compilerOptions: {target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS}}).outputText;
+const {makeRentalRates} = vm.runInNewContext(compiled + ';exports', {exports:{}});
+const appSrc = [/function typedRates\(\)[^\n]*/, /const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const plist=r=>[^\n]*/, /const rdaily=\(r,d=today\)=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
 let pdfData = null;
 globalThis.__stub = {
   fetchFonts: async () => ({ r: new Uint8Array(), b: new Uint8Array() }),
@@ -65,7 +69,17 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
   const j = await res.json(); ok(j.sent === 1 && pdfData, 'тасодифий ' + seed + ': PDF тузилмади ' + JSON.stringify(j));
   if (!pdfData) continue;
   // 1) қарз: иловадаги rtotal − тўловлар
-  const ctx = { today: TODAY, Math, Date, Set, Array, String, Number }; vm.createContext(ctx); vm.runInContext(appSrc + '\nthis.rtotal=rtotal;this.ropen=ropen;', ctx);
+  const ctx = { window: {}, today: TODAY, Math, Date, Set, Array, String, Number }; vm.createContext(ctx); vm.runInContext(appSrc + '\nthis.rtotal=rtotal;this.ropen=ropen;', ctx);
+  const api = makeRentalRates(TODAY);
+  const linked = { ...ctx, RPR: {off:false, rentalRates: () => api} };
+  linked.window = linked;
+  vm.createContext(linked);
+  vm.runInContext(appSrc + '\nthis.rtotal=rtotal;this.ropen=ropen;this.api=typedRates();', linked);
+  ok(linked.api === api, 'TypeScript ижара ҳисоби уланди');
+  for (const [id, r] of Object.entries(DATA.rentals)) {
+    ok(linked.rtotal(r) === ctx.rtotal(r), 'TypeScript ва захира жами: '+seed+' '+id);
+    ok(linked.ropen(r) === ctx.ropen(r), 'TypeScript ва захира ҳолати: '+seed+' '+id);
+  }
   const want = []; for (const [id, r] of Object.entries(DATA.rentals)) { const paid = Object.values(DATA.ops).filter((o) => o.rental === id && o.kind !== 'out' && o.type !== 'Депозит').reduce((s, o) => s + o.amount, 0); const x = Math.max(0, ctx.rtotal(r) - paid); if (x > 0) want.push(x); n++; }
   const got = pdfData.debts.map((d) => d.amt);
   ok(JSON.stringify(want.sort((a, b) => a - b)) === JSON.stringify(got.sort((a, b) => a - b)), 'тасодифий ' + seed + ': қарз иловадан фарқ қилади ' + want.reduce((s, x) => s + x, 0) + ' ≠ ' + got.reduce((s, x) => s + x, 0));

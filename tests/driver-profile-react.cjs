@@ -13,7 +13,18 @@ for(const z of a.querySelectorAll('.e3d[data-cp]')){if(/^[0-9a-f]+$/i.test(z.dat
  return{markers,h:a.innerHTML.replace(/<!--.*?-->/g,'').replace(/\uFE0F/g,''),fit:document.documentElement.scrollWidth<=innerWidth+2&&(!drawer||root.scrollWidth<=root.clientWidth+2),fd:[...root.querySelectorAll('form')].map(f=>[f.dataset.k,[...new FormData(f)].map(([k,v])=>[k,typeof v==='string'?v:v.name])]),text:root.textContent}},drawer);
  const compare=(a,b,label)=>{let i=0;while(i<a.h.length&&a.h[i]===b.h[i])i++;ok(a.h===b.h,width+' '+label+' DOM parity'+(a.h===b.h?'':' '+JSON.stringify([a.h.slice(Math.max(0,i-65),i+140),b.h.slice(Math.max(0,i-65),i+140)])));ok(a.fit&&JSON.stringify(a.fd)===JSON.stringify(b.fd),width+' '+label+' fit and form parity')};
  for(const [mode,ro] of [['full',false],['empty',false],['sticker',false],['black',false],['auto',false],['unknown',false],['edit',false],['full',true]]){
- await seed(mode,ro);const a=await snap();await p.evaluate(()=>{RPR.off=true;render()});const b=await snap();await p.evaluate(()=>{RPR.off=false;render()});ok(['driverHeroTop','driverHeroName','driverHeroMeta','driverPhoto','driverFlags','driverDocsHead','driverBlack','driverNotesHead','driverNoteForm','drvside'].every(n=>a.markers.includes(n))&&!b.markers.length,width+' '+mode+' new typed sections');compare(a,b,mode);
+ await seed(mode,ro);
+ ok(await p.evaluate(()=>{
+  const read=()=>{
+   const d={...D.drivers.d,id:'d'},b=drvBal(d);
+   return JSON.stringify({balance:b,price:dPrice(b),days:dDays(b),score:drvScore(d)});
+  };
+  const result=read();
+  if(!RPR.driverMetrics||RPR.off)return false;
+  RPR.off=true;
+  try{return result===read()}finally{RPR.off=false}
+ }),width+' '+mode+' driver balance, price, days and rating parity');
+ const a=await snap();await p.evaluate(()=>{RPR.off=true;render()});const b=await snap();await p.evaluate(()=>{RPR.off=false;render()});ok(['driverHeroTop','driverHeroName','driverHeroMeta','driverPhoto','driverFlags','driverDocsHead','driverBlack','driverNotesHead','driverNoteForm','drvside'].every(n=>a.markers.includes(n))&&!b.markers.length,width+' '+mode+' new typed sections');compare(a,b,mode);
  }
  // Open actual document slots with active / missing / ambiguous vehicle and typed deadline controls.
  for(const mode of ['full','empty','ambiguous']){

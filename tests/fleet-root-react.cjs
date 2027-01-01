@@ -38,6 +38,26 @@ for(const [width,file,theme] of [[320,'index.html','dark'],[390,'legacy.html','l
   ok(await p.evaluate(()=>!document.querySelector('details[data-keep=caradd]').open),width+' native add disclosure closes '+(off?'fallback':'React'));
  }
  await p.evaluate(()=>{RPR.off=false});
+ await seed('vehicles','full');
+ for(const filter of ['all','rent','free','fix','off']){
+  ok(await p.evaluate(key=>{
+   LF.car=key;
+   const read=()=>{const d=fleetRootData(carSort(),list('rentals'),list('rentals'));return JSON.stringify([CARF,d.chips,d.count,d.empty])};
+   const typed=read();
+   RPR.off=true;
+   try{return !!RPR.listFilters&&typed===read()}finally{RPR.off=false}
+  },filter),width+' fleet filter parity '+filter);
+ }
+ await seed('drivers','full');
+ for(const filter of ['all','on','off','black']){
+  ok(await p.evaluate(key=>{
+   LF.drv=key;
+   const read=()=>JSON.stringify([driverRootData().chips,drvSort(drvLF()).map(x=>[x.d.id,x.on,x.left,x.g])]);
+   const typed=read();
+   RPR.off=true;
+   try{return !!RPR.listFilters&&typed===read()}finally{RPR.off=false}
+  },filter),width+' driver filter and order parity '+filter);
+ }
  await seed('vehicles','many');ok(await p.evaluate(()=>document.querySelectorAll('.fleet .k1s:not([data-loop])').length===38&&document.querySelectorAll('.fleet [data-loop]').length===2&&document.querySelectorAll('.rp-listing').length===30),width+' all carousel cards and 30 rows');await p.locator('[data-rp-more]').click();ok(await p.evaluate(()=>document.querySelectorAll('.rp-listing').length===38),width+' more rows');
  await p.locator('[data-lf="car:rent"]').click();ok(await p.evaluate(()=>LF.car==='rent'&&CARF.length===2),width+' actual car filter');
  await seed('vehicles','full');await p.locator('#q').fill('BYD');ok(await p.evaluate(()=>q==='BYD'&&CARF.length===1),width+' actual car search');
