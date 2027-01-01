@@ -3,12 +3,12 @@ import { CarLine, type CarLineD } from './carline';
 // Ҳамма сумма ва матн эски ҳисобдан тайёр келади (rpDetData). Тугмалар (data-p, data-doc, data-vopen, data-hopen) эски умумий
 // босиш ишловчиси орқали ишлайди. Фаол, Пассив, Ижарада ва Бўш машиналар қаторлари ҳам typed JSX.
 
-type Op = { id: string; type: string; info: string; inc: boolean; amt: string; sub: string };
+export type Op = { id: string; type: string; info: string; inc: boolean; amt: string; sub: string };
 type Due = { at: string; id: string; c: string; u: string; dash: string; b: string; label: string; sm: string };
 type Exp = { id: string; t: string; b: string };
 export type RpdetD = { t: string; kind: 'ops' | 'dates' | 'exp' | 'cars'; ops: Op[]; dates: Due[]; exp: Exp[]; cars:CarLineD[] };
 
-function OpRow({ r }: { r: Op }) {
+export function OpRow({ r }: { r: Op }) {
   return (
     <div className="row">
       <div>

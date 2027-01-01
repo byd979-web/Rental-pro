@@ -19,7 +19,7 @@
     "hs_exp": {"state":"full","label":"Харажатлар ва графиклар","component":"expg"},
     "properties": {"state":"hybrid","label":"Квартиралар","component":"holist","next":"summary, property details and drawers"},
     "hs_util": {"state":"full","label":"Коммунал тўловлар","component":"util"},
-    "contracts": {"state":"hybrid","label":"Шартномалар","component":"ctlist","next":"header, search and detail; forms remain compatible"},
+    "contracts": {"state":"full","label":"Шартномалар","component":"tenantPage"},
     "money": {"state":"hybrid","label":"Тўловлар","component":"payrows","next":"ownerPayments fully typed; ledger totals/filters/forms and audit detail remain hybrid; preserve transaction parity"},
     "backup": {"state":"full","label":"Захира ва экспорт","component":"backup"},
     "perm": {"state":"hybrid","label":"Рухсатлар","component":"hxbox","next":"read-only shell; leave server permission checks"},

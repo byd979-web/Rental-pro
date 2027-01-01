@@ -1,5 +1,12 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### 01.01.2027 05:52 Тошкент · ChatGPT · A8 Шартномалар ва ижарачи карточкаси тўлиқ UI (v375 қоралама)
+
+- Шартномалар: typed сарлавҳа/қидирув, мавжуд ctlist ва FormBox сақланган, empty card typed. TenantPage шахсий маълумотлар, 4 телефон/Telegram линклари, шартнома, қарз, кечикиш жаримаси, тўлов тарихи, файл рўйхати ва камера/юклаш, коммунал карточка ҳам typed. Ойлик тўлов формаси (USD/UZS, сана, курс, data-left, усул, hidden contract/type, cancel) оригинал aptPayData/state/penalty/aptMonths/aptRate/aptAuto ва event/save logic сақланган. Same legacy fallback; generic receipt/contract printable docView shared outside route remains legacy.
+- 140/140 local targeted: 320/390 legacy/412/1280 day/night, root/edit/empty, debt/paid/future/readonly, exact normalized DOM/form controls, actual search, open/cancel payment, dynamic USD→UZS and typed amount unchanged on rate change, correct edit and first confirmation. No real writes. Additional existing synthetic regression 248 checks: ctlist 19, apt-usd 57 (mock payment/currency/double-entry cases), apt-util 21, util 40, apt-page 111, all passed. Build/39 Vitest/preflight/inventory passed. RPR87 full 53062864747 82 green running, RPR88 full 53064383113 40 green running, mobile both passed; RPR89 local design pending.
+- RPR89/90 registered mounts, 33 full/12 hybrid/1 legacy of 46, 13 incomplete; 23 full routes migrated overnight. #195 draft only, no production, bot, DB, permissions, financial or group/archive/Storage changes. Next property summary/header and typed hoDraw sections plus remaining hybrid routes. Control #172 paused separate.
+
+
 ### 01.01.2027 05:45 Тошкент · ChatGPT · A8 Ҳужжатлар ва Тафсилотлар тўлиқ UI (v375 қоралама)
 
 - Ҳужжатлар умумий саҳифа: sarlavha, mavjud FormBox upload, empty state, document metadata, original B(asset) access plus same asset regex, "Очиш" and first "Яшириш" confirmation. No actual file retrieval/upload/deletion; synthetic metadata and inert local URLs only. 84/84 local checks, four widths/legacy/day-night, exact DOM/form/type, empty/readonly, invalid asset and void filtering, draft selected object & first confirmation.

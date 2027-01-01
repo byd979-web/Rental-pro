@@ -77,6 +77,7 @@ jobs:
       - run: node tests/rpdet-react.cjs
       - run: node tests/remlist-react.cjs
       - run: node tests/ctlist-react.cjs
+      - run: node tests/tenant-react.cjs
       - run: node tests/react-inventory.cjs
       - run: node tests/find-react.cjs
       - run: node tests/add-react.cjs
