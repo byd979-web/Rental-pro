@@ -7,7 +7,7 @@ const html=read('index.html');
 const script='const $='+html.split('<script>\nconst $=')[1].split('render();(window.RP?RP.ready')[0];
 const stub=new Proxy(function(){return stub},{get:(o,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:stub});
 const env={Element:class {},history:stub,MutationObserver:stub,requestAnimationFrame(){},Image:stub,document:stub,window:{addEventListener(){},matchMedia:stub},location:{search:'',href:'http://localhost'},navigator:{userAgent:''},matchMedia:stub,localStorage:{getItem:()=>null},sessionStorage:stub,console,URLSearchParams,URL,setTimeout(){},setInterval(){},assert};
-const app=vm.runInNewContext(script+'\n;({D,rtotal,rdebt,dayItem,rentDays,drvBal,ncForecast,nhTodayRows,setDay:d=>today=d})',env,{timeout:5000});
+const app=vm.runInNewContext(script+'\n;({D,rtotal,rdebt,dayItem,rentDays,drvBal,dPrice,dDays,drvScore,ncForecast,nhTodayRows,setDay:d=>today=d})',env,{timeout:5000});
 const {makeCalc}=vm.runInNewContext(compile(read('web/src/calc.ts'))+';exports',{exports:{}});
 const services=['rp-bot','rp-hook2','rp-mcp'].map(name=>{
   const src=read('supabase/functions/'+name+'/index.ts');
@@ -76,3 +76,41 @@ assert.equal(app.nhTodayRows({C:[{r:fixed,dd:0,debt:456000}]})[0].off,false);
 app.setDay('2026-12-29');
 assert.equal(app.nhTodayRows({C:[{r,dd:r.daily,debt:2800000}]})[0].off,true);
 console.log('Rental finance:',checks,'dates across 5 calculators and 7 payment scenarios passed (with staff price lists)');
+
+// Compare the application bridge with its original implementation on isolated records.
+{
+  const metrics=vm.runInNewContext(compile(read('web/src/driver-metrics.ts'))+';exports',{exports:{}});
+  const driver={name:'Test',id:'d'};
+  const readMetrics=()=>{
+    const b=app.drvBal(driver);
+    return JSON.stringify([b,app.dPrice(b),app.dDays(b),app.drvScore(driver)]);
+  };
+  let comparisons=0;
+  const snapshot=JSON.stringify(D);
+  try {
+    for(const k of Object.keys(D))D[k]={};
+    D.vehicles.v={name:'Test'};D.drivers.d=driver;
+    app.setDay('2027-01-02');
+    for(const opts of [{},{end:'2027-01-01'},{daily:250000,prices:[{from:'2027-01-02',daily:350000}]},
+      {pauses:[{from:'2026-12-28',to:'2027-01-01'}]},{offDates:['2026-12-30']}]){
+      D.rentals.r={...r,...opts};
+      for(const amount of [0,110000,5000000])for(const paid of [false,true])for(const damage of [0,200000]){
+        D.ops={a:{rental:'r',amount,kind:'in',date:'2027-01-01'},b:{rental:'r',amount:77777,kind:'in',type:'Депозит'}};
+        D.fines={a:{driver:'d',paid,payer:'owner',date:'2026-12-25',amount:110000,paidAmount:90000}};
+        D.acts={a:{rental:'r',type:'in',damageSum:damage}};
+        const original=JSON.stringify(D);
+        env.window.RPR=env.RPR={off:true,driverMetrics:metrics};
+        const expected=readMetrics();
+        env.RPR.off=false;
+        assert.equal(readMetrics(),expected,'driver totals and rating '+comparisons);
+        assert.equal(JSON.stringify(D),original,'metrics cannot write to records');
+        comparisons++;
+      }
+    }
+  } finally {
+    delete env.window.RPR;delete env.RPR;
+    Object.assign(D,JSON.parse(snapshot));
+  }
+  assert.equal(comparisons,60);
+  console.log('Driver calculation parity:',comparisons);
+}
