@@ -20,7 +20,10 @@ export function makeNotices(X: NoticeCtx) {
           outcome="failed";
         } else {
         // No parse mode, no attached file/link, no raw forwarded receipt.
-        const r=await tg("sendMessage",{chat_id:n.recipient,text:n.message,disable_web_page_preview:true},AbortSignal.timeout(8000));
+        const extra=n.event==="approved"&&X.details?await X.details(n).catch(()=>""):"";
+        const fresh=extra?await admin.rpc("rp_notice_observer",{p_uid:n.user,p_tg:n.recipient}):permission;
+        if(fresh.error||fresh.data!==true){outcome="failed";}else{
+        const r=await tg("sendMessage",{chat_id:n.recipient,text:(String(n.message)+(extra?"\n"+extra:"")).slice(0,3500),disable_web_page_preview:true},AbortSignal.timeout(8000));
         if(r?.ok===true && Number.isSafeInteger(Number(r.result?.message_id)) && Number(r.result.message_id)>0){
           outcome="sent";msg=Number(r.result.message_id);
         } else if(r?.ok===false && r.error_code===429 && Number.isInteger(r.parameters?.retry_after) && r.parameters.retry_after>0 && r.parameters.retry_after<=86400) {
@@ -28,6 +31,7 @@ export function makeNotices(X: NoticeCtx) {
           outcome="retry";delay=r.parameters.retry_after;
         } else if(r?.ok===false && Number.isInteger(r.error_code) && r.error_code>=400 && r.error_code<500){
           outcome="failed";
+        }
         }
         }
       } catch { /* lost response may have delivered: uncertain */ }

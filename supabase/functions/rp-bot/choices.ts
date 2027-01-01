@@ -10,15 +10,15 @@ export function choiceRentProjection(r:ChoiceDoc,ops:ChoiceDoc[],date:string,amo
   const add=(d:string,n:number)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
   const off=Array.isArray(r.offDates)&&r.offDates.length?new Set<string>(r.offDates):null, offDays=r.offDays===''||r.offDays==null?2:Number(r.offDays)||0;
   const pays=ops.filter(o=>o.rental===r.id&&eligible(o)&&Number(o.amount)>0);
-  const sum=pays.reduce((n,o)=>n+Number(o.amount),0);let old=sum,extra=amount,total=0;const allocations:{day:string;amount:number}[]=[];let status:{day:string;need:number;paid:number;reason:string}|null=null;
+  const sum=pays.reduce((n,o)=>n+Number(o.amount),0);let old=sum,extra=amount,total=0;const allocations:{day:string;amount:number;remaining:number}[]=[];let status:{day:string;need:number;paid:number;paidAfter:number;reason:string}|null=null;
   let d=r.from,i=0;
   for(;i<1500&&d<=today&&(!r.end||d<r.end);i++,d=add(d,1)){
     const free=off?off.has(d):offDays&&i%30>=30-offDays;
     const paused=Array.isArray(r.pauses)&&r.pauses.some((p:ChoiceDoc)=>p?.from&&p.from<=d&&(!p.to||p.to>=d));
-    if(free||paused){if(d===date)status={day:d,need:0,paid:0,reason:free?(r.bonusDates?.includes(d)?"бонусли кун":"дам куни"):"танаффус"};continue;}
+    if(free||paused){if(d===date)status={day:d,need:0,paid:0,paidAfter:0,reason:free?(r.bonusDates?.includes(d)?"бонусли кун":"дам куни"):"танаффус"};continue;}
     const need=rate(r,d);if(!Number.isFinite(need)||need<=0)return null;total+=need;
-    const was=Math.min(old,need);old-=was;const next=Math.min(extra,need-was);extra-=next;if(next>0)allocations.push({day:d,amount:next});
-    if(d===date)status={day:d,need,paid:was,reason:""};
+    const was=Math.min(old,need);old-=was;const next=Math.min(extra,need-was);extra-=next;if(next>0)allocations.push({day:d,amount:next,remaining:Math.max(0,need-was-next)});
+    if(d===date)status={day:d,need,paid:was,paidAfter:was+next,reason:""};
   }
   if(i===1500&&d<=today&&(!r.end||d<r.end))return null;
   return {status,allocations,advance:extra,existingDebt:Math.max(0,total-sum),total};
@@ -153,6 +153,33 @@ export function makeChoiceDraft(X: ChoiceDoc) {
   }
   // The exact rejected receipt remains in history; an authorized reviewer can
   // explicitly request the same row, never create a new receipt or ledger.
+  // Re-read the actual committed rental ledger, not the preview or an OCR guess.
+  async function confirmedRentDetails(receiptId:string,uid:string){
+    try{
+      const r=must(await admin.from("rp_receipts").select("*").eq("id",receiptId).eq("user_id",uid).maybeSingle());
+      if(!r||r.status!=="approved"||!r.flags?.choiceDraft||r.flags?.choiceKind!=="rent"||!r.flags?.textFlow)return "";
+      const u=await loadUser(uid), target=r.flags.choiceTarget, rent=u.rentals.find((x:ChoiceDoc)=>x.id===target), ledger=u.ops.filter((o:ChoiceDoc)=>o.id==="rc_"+r.id&&o.receipt===r.id&&o.rental===target&&o.kind==="in"&&!o.void&&Number(o.amount)===Number(r.amount));
+      if(!rent||ledger.length!==1||!validDay(String(ledger[0].date||""))||!X.rdailyNow||!X.rentPayment)return "Кунлар тақсимотини қайта текшириш керак.";
+      const a=choiceRentProjection(rent,u.ops.filter((o:ChoiceDoc)=>o.id!==ledger[0].id),ledger[0].date,Number(ledger[0].amount),X.today(),X.rdailyNow,X.rentPayment);
+      if(!a||(X.rtotal&&Math.abs(X.rtotal(rent,X.today())-a.total)>=0.01))return "Кунлар тақсимотини қайта текшириш керак.";
+      const plate=String(u.vehicles.find((v:ChoiceDoc)=>v.id===rent.vehicle)?.plate||"Машина").slice(0,40);
+      const L=[`🚗 ${plate} · ${money(Number(ledger[0].amount))} сўм`,`Тўлов санаси: ${dmy(ledger[0].date)}`];
+      if(a.allocations.length)L.push("Қопланган кунлар:",...a.allocations.slice(0,5).map(p=>`• ${dmy(p.day)}: ${money(p.amount)} сўм${p.remaining>0?` · қолди ${money(p.remaining)} сўм`:" · тўлиқ"}`));
+      if(a.allocations.length>5)L.push(`• Яна ${a.allocations.length-5} кун: ${money(a.allocations.slice(5).reduce((n,p)=>n+p.amount,0))} сўм`);
+      if(a.advance>0)L.push(`Аванс: ${money(a.advance)} сўм`);
+      if(a.status&&!a.status.reason)L.push(`${dmy(a.status.day)} кун қолдиғи: ${money(Math.max(0,a.status.need-a.status.paidAfter))} сўм`);
+      let totalDebt=Math.max(0,a.existingDebt-Number(ledger[0].amount));
+      if(X.driverDebt&&X.rtotal&&X.rentPayment){const b=X.driverDebt(u,X.today(),[],{id:rent.id,doc:rent,kind:"r"});const rents=u.rentals.filter((x:ChoiceDoc)=>b.rentals.has(x.id));const ids=new Set(rents.map((x:ChoiceDoc)=>x.id));const accrued=rents.reduce((sum:number,x:ChoiceDoc)=>sum+X.rtotal(x,X.today()),0);const paid=u.ops.filter((o:ChoiceDoc)=>ids.has(o.rental)&&X.rentPayment(o)).reduce((sum:number,o:ChoiceDoc)=>sum+Number(o.amount||0),0);totalDebt=Math.max(0,accrued-paid);if(Number(b.fine)>0)L.push(`Жарима қарзи (алоҳида): ${money(Number(b.fine))} сўм`);}
+      L.push(`Ҳайдовчининг қолган жами ижара қарзи: ${money(totalDebt)} сўм`);
+      return L.join("\n");
+    }catch{return "Кунлар тақсимотини қайта текшириш керак.";}
+  }
+  async function noticeDetails(n:ChoiceDoc){
+    if(n.event!=="approved")return "";
+    try{const x=must(await admin.from("rp_receipt_notices").select("receipt_id").eq("id",n.id).eq("user_id",n.user).eq("status","sending").eq("claim_token",n.claim).maybeSingle());
+      return x?.receipt_id?await confirmedRentDetails(x.receipt_id,n.user):"";
+    }catch{return "";}
+  }
   async function offerReview(r: ChoiceDoc, from: string, chat: number|string) {
     if(!await enabled() || !await allowed(from) || await userIdByTg(from)!==r.user_id ||
        !["pending","error","rejected"].includes(r.status) || r.flags?.auto || r.flags?.choiceLedger ||
@@ -182,8 +209,9 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       if(!await commitEnabled() || !ready(r,u) || (r.flags.textFlow&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
       const res=await admin.rpc("rp_choice_commit",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
       if(res.error || !res.data?.ok) return ans("Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
+      const details=r.flags.textFlow&&r.flags.choiceKind==="rent"?await confirmedRentDetails(r.id,r.user_id):"";
       await ans("Тасдиқланди");
-      return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:"✅ ТАСДИҚЛАНДИ. Ҳисобга бир марта ёзилди.",reply_markup:{inline_keyboard:[]}});
+      return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:("✅ ТАСДИҚЛАНДИ. Ҳисобга бир марта ёзилди."+(details?"\n"+details:"")).slice(0,1020),reply_markup:{inline_keyboard:[]}});
     }
     if(act==="edit") {
       await ans("Шу чекка Жавоб қилиб: сумма 300000, сана 2026-12-31, операция ..., олувчи ..., сабаб ..., харажат ... ёзинг.");
@@ -300,5 +328,5 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     await refreshCard({...r,...patch},m.chat.id,mid,await loadUser(uid));
     return true;
   }
-  return { enabled, textEnabled, suggest, show, press, said, offerReview, priorWarning };
+  return { enabled, textEnabled, suggest, show, press, said, offerReview, priorWarning, noticeDetails };
 }

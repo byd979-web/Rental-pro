@@ -62,7 +62,7 @@ async function rpc(name, a) {
   if(name==="rp_notice_claim") {
     const n=(T.noticeQueue||[]).find(x=>x.status==="new");
     if(!n)return {data:null,error:null};
-    n.status="sending";return {data:{id:n.id,user:OUID,recipient:n.to,message:n.message,claim:"c-"+n.id},error:null};
+    n.status="sending";return {data:{id:n.id,user:OUID,recipient:n.to,message:n.message,claim:"c-"+n.id,event:n.event},error:null};
   }
   if(name==="rp_notice_observer")return {data:a.p_tg===OWNER||a.p_tg===BEK,error:null};
   if(name==="rp_notice_finish") {
@@ -81,7 +81,7 @@ async function rpc(name, a) {
     if(r.status==="approved")return {data:{ok:true,code:"already"},error:null};
     if(r.status!=="pending" || r.flags.choiceRev!==a.p_rev)return reject("stale");
     const k=r.flags.choiceKind, id=(k==="rent"?"rc_":k==="payout"?"po_":"cx_")+r.id;
-    doc(k==="payout"?"payouts":"ops",id,{amount:r.amount,receipt:r.id,kind:k==="expense"?"out":"in",payer:r.flags.choicePayer,investor:k==="payout"?r.flags.choiceTarget:undefined,to:r.flags.choiceRecipient,reason:r.flags.choicePurpose});
+    doc(k==="payout"?"payouts":"ops",id,{amount:r.amount,receipt:r.id,txn:r.txn,kind:k==="expense"?"out":"in",payer:r.flags.choicePayer,rental:k==="rent"?r.flags.choiceTarget:undefined,date:r.paid_date,investor:k==="payout"?r.flags.choiceTarget:undefined,to:r.flags.choiceRecipient,reason:r.flags.choicePurpose});
     r.status="approved"; r.decided_by=a.p_actor;return {data:{ok:true,code:"written",id},error:null};
   }
   if (name !== 'rp_driver_tg_set') return { data: 'TOKEN', error: null };
@@ -348,7 +348,8 @@ c=card(await fwd(click(),user("7991")));ok(last().origin_tg==="7991"&&last().fla
 let plain260=await post({message:{message_id:mid++,from:{id:+MA},chat:{id:+MA,type:"private"},text:"260"}});c=card(plain260);
 ok(last().flags.choiceTarget==="r260"&&!!btn(c,/Telegram ID/)&&!btn(c,/Тасдиқлаш/),"text: plain 260 selects sole pending receipt; first ID binding explicit");
 c=card(await press(c,/Telegram ID/));ok(links().some(x=>x.tg_id==="7991"&&x.driver==="d1")&&!!btn(c,/Тасдиқлаш/),"text: first driver identity bound, money still pending");
-await press(c,/Тасдиқлаш/);ok(ops().length===1&&last().status==="approved","text: first receipt confirmed once");
+let actualConfirmed=card(await press(c,/Тасдиқлаш/));ok(ops().length===1&&last().status==="approved","text: first receipt confirmed once");ok(/Қопланган кунлар/.test(cap(actualConfirmed))&&/Тўлов санаси/.test(cap(actualConfirmed))&&/қолган жами ижара қарзи/.test(cap(actualConfirmed)),"text: actual ledger reread gives confirmation allocation dates and remaining debt");
+T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});T.noticeQueue=[{id:"confirmed-test",to:OWNER,event:"approved",status:"new",message:"Approved"}];T.rp_receipt_notices=[{id:"confirmed-test",user_id:OUID,receipt_id:last().id,status:"sending",claim_token:"c-confirmed-test"}];sent=[];await handler(new Request("https://x/",{method:"POST",headers:{"x-cron-secret":"C"},body:JSON.stringify({job:"receipt-notices"})}));ok(sent.some(x=>x.m==="sendMessage"&&String(x.chat_id)===OWNER&&/қолган жами ижара қарзи/.test(x.text)&&/Қопланган кунлар/.test(x.text)),"text: observer single approved notice includes verified days/debt");
 c=card(await fwd(click(),user("7991"),{from:MZ}));ok(last().flags.choiceAuto===true&&last().flags.choiceTarget==="r260"&&!!btn(c,/Тасдиқлаш/)&&!btn(c,/Telegram ID/),"text: next forwarded receipt auto resolves driver and rental, same rights for Manzul");
 let cc=await fwd(click(),null,{from:MZ});let beforeRev=last().flags.choiceRev;let ambiguous=await post({message:{message_id:mid++,from:{id:+MZ},chat:{id:+MZ,type:"private"},text:"260"}});ok(/Бир нечта чек/.test(says(ambiguous))&&last().flags.choiceRev===beforeRev,"text: multiple pending require reply, no guess");
 let hiddenCard=card(await fwd(click(),{type:"hidden_user",sender_user_name:"Hidden"}));ok(!last().origin_tg&&!last().flags.choiceAuto&&!btn(hiddenCard,/Telegram ID/),"text: hidden sender cannot create identity mapping");
@@ -373,6 +374,7 @@ const proj=(r,o,a,day=iso(0))=>choiceRentProjection(r,o,day,a,iso(0),rdailyNow,r
 let a=proj(rr,[],900000);ok(a.allocations.length===3&&a.allocations[0].day===iso(2)&&a.allocations.every(x=>x.amount===300000)&&a.advance===0,"calendar: 900000 covers three oldest dates");
 let manual=[{rental:'cal-r',kind:'in',type:'Автомобиль ижараси',amount:900000,date:iso(0),src:'claude'}];a=proj(rr,manual,300000);ok(a.status.paid===300000&&!a.allocations.length&&a.advance===300000,"calendar: today already manually covered, further payment is advance");
 a=proj(rr,[{rental:'cal-r',kind:'in',amount:150000,date:iso(1)}],300000);ok(a.allocations[0].day===iso(2)&&a.allocations[0].amount===150000&&a.allocations[1].amount===150000,"calendar: partial oldest debt then next day");
+ok(a.allocations[1].remaining===150000,"calendar: partial daily remainder exact");
 const special={...rr,offDates:[iso(1)],bonusDates:[iso(1)],prices:[{from:iso(0),daily:150000}]};a=proj(special,[],500000);ok(a.allocations.length===2&&a.allocations[1].amount===150000&&a.advance===50000&&a.total===rtotal(special,iso(0)),"calendar: bonus day and dated tariff match existing rental total");
 a=proj({...rr,pauses:[{from:iso(1),to:iso(1)}]},[{rental:'cal-r',kind:'out',amount:500000},{rental:'cal-r',kind:'in',type:'Депозит',amount:500000}],600000);ok(a.allocations.length===2&&a.existingDebt===600000&&a.advance===0,"calendar: pause, expense and deposit excluded");
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
