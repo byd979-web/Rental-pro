@@ -70,10 +70,11 @@ async function rpc(name, a) {
     if(!n||n.status!=="sending"||a.p_claim!=="c-"+n.id)return {data:false,error:null};
     n.status=a.p_outcome;n.msg=a.p_msg;n.retry=a.p_retry;return {data:true,error:null};
   }
-  if(name==="rp_choice_review") {
+  if(name==="rp_choice_review"||name==="rp_choice_resend_review") {
     const r=T.rp_receipts.find(x=>x.id===a.p_receipt), deny=()=>({data:{ok:false},error:null});
     if(!r||![MA,MZ].includes(a.p_actor)||!["pending","error","rejected"].includes(r.status)||!((r.contract_id||"").startsWith("payout:")||(r.status==="rejected"&&r.flags.choiceDraft))||Number(r.flags.choiceRev||0)!==a.p_rev||r.flags.auto||r.flags.choiceLedger||T.rp_docs.some(d=>d.data.receipt===r.id))return deny();
-    const f=r.flags;r.flags={...f,choiceKind:"",choiceTarget:"",choiceDraft:true,choiceRev:a.p_rev+1,reviewHistory:[...(f.reviewHistory||[]),{status:r.status,decided_by:r.decided_by,contract:r.contract_id}],kind:"bsh",what:"Тоифа танланмаган"};r.status="pending";r.contract_id="choice:";r.decided_at=null;r.decided_by=null;return {data:{ok:true},error:null};
+    if(name==="rp_choice_resend_review"&&![OWNER,MA,MZ].includes(String(r.flags.noticeSubmitter||r.chat_id)))return deny();
+    const f=r.flags;r.flags={...f,choiceKind:"",choiceTarget:"",choiceDraft:true,textFlow:T.rp_config.some(x=>x.key==="bot_choice_text_draft"&&x.value==="draft"),choiceRev:a.p_rev+1,reviewHistory:[...(f.reviewHistory||[]),{status:r.status,decided_by:r.decided_by,contract:r.contract_id}],kind:"bsh",what:"Тоифа танланмаган"};r.status="pending";r.contract_id="choice:";r.decided_at=null;r.decided_by=null;return {data:{ok:true},error:null};
   }
   if(name==="rp_choice_commit") {
     const r=T.rp_receipts.find(x=>x.id===a.p_receipt), reject=code=>({data:{ok:false,code},error:null});
@@ -437,6 +438,38 @@ setupStrict();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_text_only_dr
 setupStrict();sc=tc(await fwd(click({id:""}),null));sc=tc(await homeText("260"));ok(!btn(sc,/Тасдиқлаш/)&&ttext(sc).includes("операция …"),"V57 missing transaction explains exact text correction");
 sc=tc(await homeText("операция 7777771111"));ok(!!btn(sc,/Тасдиқлаш/),"V57 typed transaction without reply works for one pending receipt");
 
+// V58 resend: do not require an extra old-review button for an unbooked legacy receipt.
+setupStrict();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_draft");
+let resendLegacy=upd("v58-legacy",click(),null);await post(resendLegacy);
+let oldReceipt=last().id;last().status="rejected";last().decided_by=MA;
+T.rp_config.push({key:"bot_choice_draft",value:"draft"});
+resendLegacy.message.message_id=mid++;
+let resendUI=await post(resendLegacy), resendCard=tc(resendUI);
+ok(ttext(resendCard)==="Нима учун тўлов?"&&kb(resendCard).length===0&&last().id===oldReceipt&&last().status==="pending"&&T.rp_receipts.length===1&&!ops().length&&!pays().length,"V58 old rejected receipt directly asks purpose, same row no ledger");
+if(ttext(resendCard)==="Нима учун тўлов?"){
+  const identicalRetry=await post(resendLegacy);ok(!identicalRetry.some(x=>ttext(x)==="Нима учун тўлов?")&&T.rp_receipts.length===1,"V58 delivery replay does not duplicate the question");
+  resendCard=tc(await homeText("260"));ok(!!btn(resendCard,/Тасдиқлаш/),"V58 typed target after rerouting");
+  await press(resendCard,/Тасдиқлаш/);resendLegacy.message.message_id=mid++;
+  resendUI=await post(resendLegacy);
+  ok(!resendUI.some(x=>ttext(x)==="Нима учун тўлов?")&&/аввал ҳисобга киритилган/.test(says(resendUI))&&ops().length===1&&T.rp_receipts.length===1,"V58 approved resend shows existing payment, no second ledger");
+}
+setupStrict();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_draft");
+let pendingLegacy=upd("v58-pending",click(),null,{from:OWNER});await post(pendingLegacy);oldReceipt=last().id;
+T.rp_config.push({key:"bot_choice_draft",value:"draft"});
+let otherAccount=structuredClone(pendingLegacy);otherAccount.message.from.id=+MZ;otherAccount.message.chat.id=+MZ;otherAccount.message.message_id=mid++;
+resendCard=tc(await post(otherAccount));ok(ttext(resendCard)==="Нима учун тўлов?"&&kb(resendCard).length===0&&String(resendCard.chat_id)===MZ&&last().id===oldReceipt&&T.rp_receipts.length===1,"V58 pending old receipt other authorized account receives text question, not a photo");
+setupStrict();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_draft");
+let samePaidText=click(),sameLegacy=upd("v58-same1",samePaidText,null);await post(sameLegacy);oldReceipt=last().id;
+T.rp_config.push({key:"bot_choice_draft",value:"draft"});
+resendCard=tc(await post(upd("v58-same2",samePaidText,null)));
+ok(ttext(resendCard)==="Нима учун тўлов?"&&last().id===oldReceipt&&T.rp_receipts.length===1,"V58 exact same transaction new image reopens original pending receipt");
+
+setupStrict();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_draft");
+let blockedLegacy=upd("v58-blocked",click(),null);await post(blockedLegacy);oldReceipt=last().id;
+doc("ops","prior-linked",{receipt:oldReceipt,kind:"in",amount:last().amount});
+T.rp_config.push({key:"bot_choice_draft",value:"draft"});
+blockedLegacy.message.message_id=mid++;resendUI=await post(blockedLegacy);
+ok(/қайта очиб бўлмади/.test(says(resendUI))&&!resendUI.some(x=>ttext(x)==="Нима учун тўлов?")&&T.rp_receipts.length===1&&last().id===oldReceipt,"V58 existing linked ledger blocks reopening even if receipt pending");
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
 reset();
 T.rp_config.push({key:"cron_secret",value:"C"},{key:"bot_notice_draft",value:"draft"});

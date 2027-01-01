@@ -154,24 +154,26 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     K.push([button(r, "cancel", "❌ Бекор қилиш")]);
     const full=L.join("\n"); return { text: full.length<=limit?full:full.replace(/<[^>]+>/g,"").slice(0,limit-20).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
   }
-  async function show(r: ChoiceDoc, u: ChoiceDoc, from: string) {
+  async function show(r: ChoiceDoc, u: ChoiceDoc, from: string, incomingMid?: number) {
     const fromCan=await allowed(from) && await userIdByTg(from)===r.user_id;
     const to = fromCan ? [from] : (await receiptApprovers() || []);
     const recipients: string[]=[];
     for(const x of [...new Set<string>(to)]) if(await allowed(x) && await userIdByTg(x)===r.user_id) recipients.push(x);
     const pdf = r.flags.ext === "pdf";
-    const cards: Record<string,number> = {...r.flags.choiceCards}, cardRevs: Record<string,number> = {...r.flags.choiceCardRevs}, textCards:Record<string,boolean>={...r.flags.choiceTextCards};
+    const cards: Record<string,number> = {...r.flags.choiceCards}, cardRevs: Record<string,number> = {...r.flags.choiceCardRevs}, textCards:Record<string,boolean>={...r.flags.choiceTextCards}, promptMids:Record<string,number>={...r.flags.choicePromptMids};
     const strict=r.flags.textFlow===true&&await strictEnabled();
     for (const chat of recipients) {
-      const asText=strict&&fromCan&&String(chat)===String(r.chat_id);
+      const asText=strict&&fromCan;
+      const replyMid=incomingMid || (String(chat)===String(r.chat_id)?Number(r.flags.mid):0);
+      if(asText&&incomingMid&&promptMids[String(chat)]===incomingMid&&cards[String(chat)])continue;
       const s=await screen(r,u,asText?3800:1020);
-      const sent=asText?await tg("sendMessage",{chat_id:chat,text:s.text,parse_mode:"HTML",reply_markup:s.kb,...(r.flags.mid?{reply_parameters:{message_id:Number(r.flags.mid),allow_sending_without_reply:true}}:{})}):await tg(pdf ? "sendDocument" : "sendPhoto", {
+      const sent=asText?await tg("sendMessage",{chat_id:chat,text:s.text,parse_mode:"HTML",reply_markup:s.kb,...(replyMid?{reply_parameters:{message_id:replyMid,allow_sending_without_reply:true}}:{})}):await tg(pdf ? "sendDocument" : "sendPhoto", {
         chat_id: chat, [pdf ? "document" : "photo"]: r.tg_file_id, caption: s.text, parse_mode: "HTML", reply_markup: s.kb,
       });
-      if(sent?.ok && sent.result?.message_id) { cards[String(chat)]=Number(sent.result.message_id); cardRevs[String(chat)]=rev(r);textCards[String(chat)]=asText; }
+      if(sent?.ok && sent.result?.message_id) { cards[String(chat)]=Number(sent.result.message_id); cardRevs[String(chat)]=rev(r);textCards[String(chat)]=asText; if(asText&&replyMid)promptMids[String(chat)]=replyMid; }
     }
     // A later button has a new revision; never overwrite its edits with card metadata.
-    await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:cards,choiceCardRevs:cardRevs,choiceTextCards:textCards}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
+    await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:cards,choiceCardRevs:cardRevs,choiceTextCards:textCards,choicePromptMids:promptMids}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
     if (!fromCan || !recipients.length) await tg("sendMessage", { chat_id: r.chat_id, text: "⏳ Чек сақланди. Муҳаммадали тасдиғини кутяпти." });
   }
   async function editCard(r:ChoiceDoc,chat:string|number,mid:number,content:string,kb:ChoiceDoc,html=false){
@@ -224,10 +226,25 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       return x?.receipt_id?(await confirmedRentDetails(x.receipt_id,n.user)||await confirmedHomeDetails(x.receipt_id,n.user)):"";
     }catch{return "";}
   }
-  async function offerReview(r: ChoiceDoc, from: string, chat: number|string) {
+  async function offerReview(r: ChoiceDoc, from: string, chat: number|string, incomingMid?: number) {
     if(!await enabled() || !await allowed(from) || await userIdByTg(from)!==r.user_id ||
        !["pending","error","rejected"].includes(r.status) || r.flags?.auto || r.flags?.choiceLedger ||
        !(String(r.contract_id).startsWith("payout:") || (r.status==="rejected" && r.flags?.choiceDraft))) return false;
+    // In strict mode a new physical resend by an authorized operator is the
+    // explicit request to review that same unbooked row. No extra button/photo.
+    if(incomingMid && String(chat)===from && await strictEnabled()){
+      const x=await admin.rpc("rp_choice_resend_review",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
+      if(x.error || !x.data?.ok){
+        await tg("sendMessage",{chat_id:chat,text:"Бу чекни қайта очиб бўлмади. Аввалги ҳисобни текширинг. Янги тўлов ёзилмади."});
+        return true;
+      }
+      const renewed=must(await admin.from("rp_receipts").select("*").eq("id",r.id).eq("user_id",r.user_id).maybeSingle());
+      if(!renewed || renewed.status!=="pending" || renewed.contract_id!=="choice:"){
+        await tg("sendMessage",{chat_id:chat,text:"Чек ҳолати ўзгарган. Янги тўлов ёзилмади."});return true;
+      }
+      await show(renewed,await loadUser(r.user_id),from,incomingMid);
+      return true;
+    }
     await tg("sendMessage",{chat_id:chat,text:"Бу чек аввал сақланган. Агар ҳисобга ёзилмаган бўлса, шу чекни қайта кўриб чиқиш мумкин. Янги тўлов яратилмайди.",reply_markup:{inline_keyboard:[[button(r,"review","🔄 Чекни қайта кўриб чиқиш")]]}});
     return true;
   }
@@ -440,5 +457,5 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     await refreshCard({...r,...patch},m.chat.id,mid,await loadUser(uid));
     return true;
   }
-  return { enabled, textEnabled, suggest, show, press, said, offerReview, priorWarning, noticeDetails };
+  return { enabled, textEnabled, strictEnabled, suggest, show, press, said, offerReview, priorWarning, noticeDetails };
 }

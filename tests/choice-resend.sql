@@ -1,0 +1,23 @@
+-- V58 old owner/staff receipts: operator resends the exact existing unbooked row.
+insert into rp_config(key,value) values('bot_choice_text_only_draft','draft') on conflict(key) do update set value=excluded.value;
+select seedreview('58000000-0000-0000-0000-000000000001','rejected','580000000001');
+update rp_receipts set chat_id=1000,decided_by=null,flags=flags-'noticeSubmitter' where id='58000000-0000-0000-0000-000000000001';
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000001','2000',0)->>'code'='review_opened','V58 old trusted owner rejection missing legacy actor reopens');
+select review_assert((select status='pending' and contract_id='choice:' and flags->>'textFlow'='true' and flags->>'hash'='synthetic' and flags->'reviewHistory'->0->>'status'='rejected' from rp_receipts where id='58000000-0000-0000-0000-000000000001'),'V58 same row and prior history preserved');
+select review_assert(not exists(select 1 from rp_docs where data->>'receipt'='58000000-0000-0000-0000-000000000001'),'V58 review no ledger');
+select seedreview('58000000-0000-0000-0000-000000000002','rejected','580000000002');
+update rp_receipts set decided_by=null where id='58000000-0000-0000-0000-000000000002';
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000002','2001',0)->>'code'='review_opened','V58 legacy staff rejection without actor opens by other approver');
+select seedreview('58000000-0000-0000-0000-000000000003','rejected','580000000003');
+update rp_receipts set chat_id=7000,decided_by=null,flags=flags-'noticeSubmitter' where id='58000000-0000-0000-0000-000000000003';
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000003','2000',0)->>'code'='not_staff_receipt','V58 unknown external old receipt not reclassified');
+select seedreview('58000000-0000-0000-0000-000000000004','approved','580000000004');
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000004','2000',0)->>'code'='not_reviewable','V58 approved never reopens');
+select seedreview('58000000-0000-0000-0000-000000000005','pending','580000000005');
+insert into rp_docs(user_id,coll,id,data) values('11111111-1111-1111-1111-111111111111','ops','rc_58000000-0000-0000-0000-000000000005','{"void":true}');
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000005','2000',0)->>'code'='ledger_exists','V58 linked ledger including void blocks');
+select seedreview('58000000-0000-0000-0000-000000000006','rejected','580000000004');
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000006','2000',0)->>'code'='duplicate','V58 approved bank txn blocks different record');
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000006','1000',0)->>'code'='forbidden','V58 owner not approver');
+select review_assert(public.rp_choice_resend_review('58000000-0000-0000-0000-000000000006','4000',0)->>'code'='forbidden','V58 observer not approver');
+select review_assert(not has_function_privilege('anon','rp_choice_resend_review(uuid,text,integer)','execute') and not has_function_privilege('authenticated','rp_choice_resend_review(uuid,text,integer)','execute') and has_function_privilege('service_role','rp_choice_resend_review(uuid,text,integer)','execute'),'V58 private RPC only');
