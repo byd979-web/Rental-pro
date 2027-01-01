@@ -5,7 +5,9 @@ create or replace function public.rp_direct_receipt_notice()
 returns trigger language plpgsql security invoker set search_path='' as $$
 declare f jsonb; place text; who text; plate_hint text; rdata jsonb; txt text; ev text; x record;
 begin
- if current_user not in ('service_role','postgres') or not public.rp_legacy_notice_enabled() or coalesce((select value from public.rp_config where key='bot_direct_receipt_draft'),'')<>'draft' then return new; end if;
+ -- Ўзи алоҳида шарт: PostgreSQL шартдаги ҳамма функцияга ҳуқуқни олдиндан текширади. Битта шартда турса, иловадан ёзиш «permission denied» билан тўхтайди.
+ if current_user not in ('service_role','postgres') then return new; end if;
+ if not public.rp_legacy_notice_enabled() or coalesce((select value from public.rp_config where key='bot_direct_receipt_draft'),'')<>'draft' then return new; end if;
  f:=coalesce(new.flags,'{}'::jsonb);
  if f->>'noticeDirect' is distinct from 'true' or f->>'noticeDriverTg' is distinct from new.chat_id::text or new.user_id is distinct from public.rp_owner_uid() or not exists(select 1 from public.rp_tenant_chats t where t.user_id=new.user_id and t.chat_id=new.chat_id) then return new;end if;
  -- Only new direct submissions; approvals are emitted by existing verified-ledger 47B trigger.

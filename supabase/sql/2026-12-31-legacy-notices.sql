@@ -78,7 +78,9 @@ create or replace function public.rp_legacy_receipt_notice_trigger()
 returns trigger language plpgsql security invoker set search_path='' as $$
 declare a text;
 begin
- if current_user not in ('service_role','postgres') or not public.rp_legacy_notice_enabled() or new.user_id is distinct from public.rp_owner_uid() or new.flags->>'choiceDraft'='true' then return new; end if;
+ -- Ўзи алоҳида шарт: PostgreSQL шартдаги ҳамма функцияга ҳуқуқни олдиндан текширади. Битта шартда турса, иловадан ёзиш «permission denied» билан тўхтайди.
+ if current_user not in ('service_role','postgres') then return new; end if;
+ if not public.rp_legacy_notice_enabled() or new.user_id is distinct from public.rp_owner_uid() or new.flags->>'choiceDraft'='true' then return new; end if;
  if TG_OP='UPDATE' and old.status=new.status then return new; end if;
  if new.status='approved' then
    -- Never replay old approved rows: only a genuine state transition creates a candidate.
@@ -100,7 +102,9 @@ create or replace function public.rp_legacy_ledger_notice_trigger()
 returns trigger language plpgsql security invoker set search_path='' as $$
 declare id text;
 begin
- if current_user not in ('service_role','postgres') or not public.rp_legacy_notice_enabled() then return null; end if;
+ -- Ўзи алоҳида шарт: PostgreSQL шартдаги ҳамма функцияга ҳуқуқни олдиндан текширади. Битта шартда турса, иловадан ёзиш «permission denied» билан тўхтайди.
+ if current_user not in ('service_role','postgres') then return null; end if;
+ if not public.rp_legacy_notice_enabled() then return null; end if;
  -- Statement-level transition table sees the final total, not partial rows of a multi-row upsert.
  for id in select distinct case when n.coll='fines' then n.data->>'payReceipt' else n.data->>'receipt' end
    from notice_new_rows n where n.coll in ('ops','payouts','fines') and n.user_id=public.rp_owner_uid() loop
