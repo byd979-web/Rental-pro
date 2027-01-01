@@ -1,5 +1,12 @@
 # Rental Pro: умумий иш ҳолати
 
+### 01.01.2027 05:07 Тошкент · ChatGPT · A8 Молиявий ҳисобот тафсилотлари (v375 қоралама)
+
+- Ҳисоботда сана ва объект фильтрлари, тезкор ҳисобот, автомобиль самарадорлиги, кирим/чиқим/фойда/қарз, харажат турлари, авто фойдаси, ҳайдовчилар тўлови ва CSV/JSON/restore тугмалари typed JSX. Оригинал repOps, repExGroups, repCarProfit, repDrvPay, carEcon, money, date and export/restore handlers preserved. Hero, рейтинг, прогноз, график эски: route hybrid, тўлиқ деб белгиланмади.
+- 112 synthetic checks passed: four widths including legacy, day/night, empty/profit/loss, scope and pending restore display, exact normalized DOM and card entrance animations, actual scope/date selection, January 1 equal-range quarter selection. No export, restore, database or financial mutation. Build/39 Vitest/preflight/inventory passed. RPR81 full 53056196068 98/98 and mobile green; RPR83 mobile 53057831004 green and full 53057831048 still running.
+- RPR84/81 registered mounts, 27 full/18 hybrid/1 legacy (control #172 untouched) of 46 routes, 19 incomplete. Main v374 unchanged, draft #195 only. Next: typed hero + ranking/forecasts/charts, then Gantt banner/remaining hybrid screens. Bot #194 separate, realty-crm blocked, no production.
+
+
 ### 01.01.2027 04:48 Тошкент · ChatGPT · A8 Бугунги тўловлар ва Яна (v375 қоралама)
 
 - Бугунги тўловлар: owner UI тўлиқ typed JSX (7 фильтр, totals, қарзлар, ёпилган ижара, contact links) ва classic daily UI (quick payment confirmation/cancel, return). Existing ownerDay/dayItem/quickPay/rdebt/rdaily/save handlers unchanged. 40 baseline marker reds ->144 local checks passed across four widths, both layouts/roles, exact DOM parity; actual filter and confirmation/cancel only. Money route owner view typed, ledger and forms remain hybrid. Existing cash-ui 93 synthetic checks incl double payment guards and 8x4x2 display pass.

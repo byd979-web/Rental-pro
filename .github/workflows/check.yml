@@ -62,6 +62,7 @@ jobs:
       - run: node tests/faces-react.cjs
       - run: node tests/owner-pay-react.cjs
       - run: node tests/menu-react.cjs
+      - run: node tests/reports-react.cjs
       - run: node tests/gantt-react.cjs
       - run: node tests/driver-doc-slots.mjs
       - run: node tests/drvside-react.cjs
