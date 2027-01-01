@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (V384 payment status)
+branch: chatgpt/v384-payment-status
+checkpoint: 8c2ba46edbda636acbcbce9b47988b09a374329b
+task: A8: migrate paystatus to TypeScript, parity tests. V383 postmerge pending.
+updated: 2027-01-01 20:02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: main
 checkpoint: V383 2.0.5 LIVE main 8c2ba46edbda636acbcbce9b47988b09a374329b tree 28da17869ba62e392091f74dba37eb0311792321 #209
