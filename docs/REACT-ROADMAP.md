@@ -48,3 +48,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 05:07 ҳолати
 
 Ҳисобот тафсилотлари, фильтрлар, экспорт/тиклаш UI typed: RPR84/81 mounts, 27 full/18 hybrid/1 legacy of 46. 19 йўналиш қолди. 112 local checks. Hero/ranking/forecast/chart still legacy. No actual export/restore or finance/data changes.
+
+## 05:14 ҳолати
+
+Ҳисобот тўлиқ typed UI: RPR85/83 mounts, 28 full/17 hybrid/1 legacy, 18 incomplete of 46, 18 routes transferred overnight. 164 local checks. Formula/print/PDF/export/restore logic unchanged; no live data. Next Gantt day detail and remaining hybrid.

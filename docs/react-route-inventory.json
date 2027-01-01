@@ -39,7 +39,7 @@
     "remind": {"state":"full","label":"Ҳужжат муддатлари","component":"remind"},
     "fines": {"state":"hybrid","label":"Жарималар","component":"fineincident","next":"list and counters, keep payment/edit workflow unchanged"},
     "calendar": {"state":"hybrid","label":"Календар","component":"formbox","next":"general calendar grid and day details; preserve month/date semantics"},
-    "reports": {"state":"hybrid","label":"Ҳисобот","component":"reportFilters","next":"hero, rank, forecast and chart remain old; typed detail filters, results, fleet, export/restore controls; no formula changes"},
+    "reports": {"state":"full","label":"Ҳисобот","component":"reportHero"},
     "investors": {"state":"hybrid","label":"Инвестор ҳисоби","component":"invest","next":"same as invest route; reading and statements before controls"},
     "invest": {"state":"hybrid","label":"Инвестор","component":"invest","next":"remaining investorsPage, no financial mutation changes"},
     "files": {"state":"hybrid","label":"Ҳужжатлар","component":"formbox","next":"file list display, existing upload/access stays"},
