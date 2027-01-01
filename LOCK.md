@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 58fe932cfa9c11f0cc3cb9a1d05ee57d3acb28de tree 7869d787199cb500ae98db6d6592caf12f5f49ac RPR91/94 mounts; 35 full/10 hybrid/1 legacy of 46, 11 incomplete; 25 full overnight. Settings 10 typed chunks + existing FormBox brand/categories/bot, original handlers, PIN presence only, no real mutations/account actions. 76/76 four-width synthetic DOM/form parity, actual buttons/profile nav, build/39 Vitest/preflight/inventory green. Corrected RPR89 full 53065363451 107/107/mobile green. RPR90 53066964294 55 green running/mobile 53066964266 green. 15 exact remote blobs/tree. Main unchanged, bot #194 blocked correct realty-crm, #190 validation-only NEVER merge; no production, group/archive/Storage, finance, permissions, bot changes. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 06:20 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 58fe932cfa9c11f0cc3cb9a1d05ee57d3acb28de
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 44e645f351190965571e82bcccc548c0b704c75d tree 6033bbf063c45d7022530dc2cdd97d44d8bf85a1 RPR90/93 mounts; 34 full/11 hybrid/1 legacy of 46, 12 incomplete; 24 full overnight. Property page heading/summary/empty, existing holist/FormBox and whole hoDrawer typed incl room, utilities/tax, existing paid/edit, payment form, exact original CSS/timing HOS pay guard, same helpers and save/event logic. 148 synthetic 4 widths exact DOM (actual drawer root), FormData & navigations/open/close/draft, 132 existing apt-page111/apt-util21 regressions green. 39 Vitest/build/preflight/inventory green. RPR87 full 53062864747 105/105/mobile success; RPR88 old full failed only obsolete files form marker, corrected RPR89 ab8f7047 full 53065363451 59 green running/mobile success. RPR90 CI pending. 15 exact blobs/tree. Main v374 unchanged; bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next remaining hybrid sections. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 06:08 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
