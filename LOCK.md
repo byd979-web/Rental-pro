@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, sequential owner-approved V383 release)
+branch: main
+checkpoint: V382 live main 81217727485a32c5ae7466c80a968c2bad337914, main CI 53151718289 127/127 success. #209 V383 head 8572a8509ad2f25431c5d3759d9803ac6cd4ef9e, current candidate 225d6bf zero diff.
+task: Owner 01.01 19:26 asked individual live releases, acknowledged V382 then V383 after checks. V383 full 53151435521 129/129, mobile+backup 53151435556 green; current main exact V382 and merge candidate contains main, files identical to tested head. Merge only #209 after recheck. No DB/bot/archive/finance/permission changes; verify live assets and postmerge CI.
+updated: 2027-01-01 19:53 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: main
 checkpoint: V382 2.0.4 LIVE main 81217727485a32c5ae7466c80a968c2bad337914 tree 9ded762b23aa469f164640c663d9b06615f77c9f #208
