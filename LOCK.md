@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (V58 draft awaits explicit approval)
+branch: chatgpt/bot-v58-old-receipt
+checkpoint: 2771e0f8eee2165b78393d0b0a3fad24e96f1cc7 tree f358f5e3a4f7d00cd443c545477865f269310780. LIVE V57 af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4, sheet V3 and app V388 unchanged.
+task: Owner Jan2 02:29 reported previous receipts still not showing purpose question. Live 34 receipts (8 approved, 22 rejected, 4 pending), 2204 ledger, no duplicate linked receipt refs, zero queue errors. A 02:21 utility receipt has explicit caption-derived home/account match and one committed ledger; never reopen approved. New 02:20 pending choice text card exists. Legacy repeat path offered extra button, ignored exact matching pending transaction, and old rejected records all missing decided_by (16 payout rows, 15 owner/1 authorized staff). V58 exact same file/hash/transaction resends by verified current approver bypass extra old-review button and reopen only original unbooked owner/current approver payout or rejected choice; strict flag, exact same workspace, status/ledger/approved txn, original actor and revision checked server-side. Separate service-only rp_choice_resend_review SQL; preserve previous RPC and ledger. Unknown external receipt blocked; approved shows existing payment. Text question no lists/photos, authorized other account text; same message replay no duplicate question. 1218 synthetic checks (195 tgid, 81 receipt,248 payout,33 driverbot,54 drvname,88 inbox,52 staffbot,112 docbot,10 botreport,8 worker,227 group,22 archive,46 sheet,42 SQL) strict TS passed; first tests failed before code and actual SQL old-owner denied before fix. Exact remote tree verified. No deploy until owner agrees; then fresh private backup, rollback dry run, apply new RPC service-only, check auth/webhook unchanged, deploy exact V58, verify GET/unauth POST and counts. No sheet, archive, group, actual financial record changes or Telegram login. Cash proposal separate. 02:30 scheduled backup verified succeeded: 11 objects including table JSON 57719 bytes, full JSON 1074107 bytes, xlsx 109804, 7 receipt images and summary manifest; no restore claimed. Sheet ack 2/2 at 02:34. No reprocessing. User notified.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/bot-v57-text-only
 checkpoint: LIVE rp-bot V57 and rp-sheet V3 af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4 tree 22ff6072ee347b4abe4c3736264f40b0ee385c2d; V388 app unchanged.
