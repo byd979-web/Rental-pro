@@ -3,7 +3,9 @@
 // Пул бу ерда ёзилмайди: тасдиқлаш, такрор ва жарима қоидалари аввалгидек decideReceipt'да (rc:ok, rc:no, rc:fine).
 // Ёқиш калити: rp_config «bot_fwd» = approvers (фақат receipt_approvers) ёки all (тасдиқ ҳуқуқи бор ҳамма). Калит йўқ бўлса, бот эски йўлда ишлайди.
 // Тест: node tests/tgid.mjs
+// 54-иш: чек йўналтирилмаган бўлса (скриншот), ҳайдовчи чекдаги исмидан танилади (_shared/drvname.ts), кейинги қадамлар бир хил. Калити алоҳида: «bot_drvname», тест: node tests/drvname.mjs
 import { driversOf, driversOn, isDay, originOf, rentAt, saidOf } from "../_shared/drvtg.ts";
+import { creditOf, driverByName, type NameHit, txnLine } from "../_shared/drvname.ts";
 
 // deno-lint-ignore no-explicit-any
 type FwdDoc = Record<string, any>;
@@ -25,8 +27,8 @@ export function makeFwd(X: any) {
   const rejectBtn = (r: FwdDoc): FwdBtn => ({ text: "❌ Бекор қилиш", callback_data: `rc:no:${r.id}` });
 
   // Калит кешланмайди: ўчирилса, эски йўл дарров қайтади
-  async function on(from: string): Promise<boolean> {
-    const { data, error } = await admin.from("rp_config").select("value").eq("key", "bot_fwd").maybeSingle();
+  async function on(from: string, key = "bot_fwd"): Promise<boolean> {
+    const { data, error } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle();
     const v = error ? "" : String(data?.value || "").trim();
     return v === "all" || (v === "approvers" && await X.canDecide(from));
   }
@@ -35,6 +37,18 @@ export function makeFwd(X: any) {
     if (!o || m.chat?.type !== "private" || !(await on(from))) return null;
     return o.id && await X.role(o.id) ? { type: "staff", id: "", name: o.name } : o;
   }
+  // 54-иш: чекдаги жўнатувчи ва олувчи исми. Калит ўчиқ бўлса null, аввалги йўл.
+  async function named(m: FwdDoc, from: string, ocr: string, u: FwdDoc, day: string | null, other: string[]): Promise<NameHit | null> {
+    if (m.chat?.type !== "private" || !(await on(from, "bot_drvname"))) return null;
+    const ap = await X.approvers(), W = must(await admin.from("rp_allowed").select("tg_id,note")) || [], d = isDay(day) && day! <= X.today() ? day! : X.today();
+    return driverByName(ocr, u.drivers, (id) => rentAt(u.rentals, id, d).how !== "none", W.filter((x: FwdDoc) => ap.includes(String(x.tg_id))).map((x: FwdDoc) => String(x.note || "")), other);
+  }
+  // Ёзувга қўшиладиган майдонлар: жўнатувчи исми, комиссиясиз сумма. Танилган бўлса, кейинги қадамлар «fwd:» чеклариники билан бир хил
+  const nameRow = (row: FwdDoc, h: NameHit, by: string, inv: string, ocr: string): FwdDoc => {
+    const c = row.flags.noteSum ? null : creditOf(ocr, row.amount);
+    return { contract_id: "fwd:", origin_tg: null, origin_type: "name", amount: c ? c.sum : row.amount,
+      flags: { ...row.flags, fwd: true, by0: by, inv, oname: h.from, toName2: h.to, toStaff: h.toStaff, nameDrv: h.drv, nameSure: h.sure, nameMany: h.many, ...(c ? { gross: row.amount, fee: c.fee } : {}) } };
+  };
   const active = async (r: FwdDoc): Promise<FwdDoc | null> => !r.origin_tg ? null
     : must(await admin.from("rp_driver_tg").select("*").eq("user_id", r.user_id).eq("tg_id", r.origin_tg).is("unlinked_at", null).maybeSingle()) || null;
   // Фақат ҳали тасдиқланмаган чек ўзгаради
@@ -49,13 +63,15 @@ export function makeFwd(X: any) {
   const fit = (t: string) => t.length <= 1020 ? t : t.replace(/<[^>]+>/g, "").slice(0, 1000).replace(/&[a-z]{0,4}$/, "") + "…";
   const head = (r: FwdDoc) => {
     const f = r.flags || {};
-    return [`🧾 <b>Йўналтирилган чек</b>${r.provider ? " · " + esc(r.provider) : ""}`,
+    return [`🧾 <b>${r.origin_type === "name" ? "Ҳайдовчининг чеки" : "Йўналтирилган чек"}</b>${r.provider ? " · " + esc(r.provider) : ""}`,
       Number(r.amount) > 0 ? `💰 <b>${money(Number(r.amount))} сўм</b>${f.low ? " ⚠️ аниқ ўқилмади, расмга қаранг" : f.noteSum ? " (изоҳдан олинди)" : ""}` : "💰 ❌ Сумма ўқилмади",
+      f.fee ? `➖ Комиссия ${money(Number(f.fee))} сўм қўшилмади (чекда жами ${money(Number(f.gross))})` : "",
       f.clash ? `⚠️ Иккинчи ўқишда бошқа сумма чиқди: ${money(f.clash)} сўм` : "",
       isDay(r.paid_date) ? `📅 ${dmy(r.paid_date)}${r.paid_time ? " " + String(r.paid_time).slice(0, 5) : ""}${dayOk(r) ? "" : " ⚠️ келажакдаги сана"}` : "📅 ❌ Сана ўқилмади",
       r.txn ? `🔢 Операция: <code>${esc(r.txn)}</code>` : ""].filter(Boolean);
   };
   const sender = (r: FwdDoc) => {
+    if (r.origin_type === "name") return [`💳 Чекда жўнатувчи: ${r.flags?.oname ? `«${esc(r.flags.oname)}»` : "ўқилмади"}`, r.flags?.toName2 ? `➡️ Олувчи: «${esc(r.flags.toName2)}»` : "", !r.flags?.toStaff ? "⚠️ Пул Муҳаммадалига тушгани чекдан кўринмаяпти. Текширинг" : ""].filter(Boolean).join("\n");
     const n = r.flags?.oname ? ` («${esc(r.flags.oname)}»)` : "";
     return r.origin_type === "user" ? `✈️ Telegram${n || " (исмсиз)"}` : r.origin_type === "hidden" ? `🙈 Жўнатувчи Telegram'да яширилган${n}` : r.origin_type === "bot" ? `🤖 Чекни бот юборган${n}`
       : r.origin_type === "staff" ? "👥 Чек ўз ходимимизнинг аккаунтидан" : `📢 Чек ${r.origin_type === "channel" ? "каналдан" : "гуруҳдан"}${n}`;
@@ -83,7 +99,7 @@ export function makeFwd(X: any) {
     const t = await tag(String(d.id)), veh = r.flags?.veh || rentAt(u.rentals, d.id, dayOk(r) ? r.paid_date : X.today()).list[0]?.vehicle, v = vehOf(u, veh);
     const was = cur ? drvOf(u, cur.driver) : null, L = [sender(r), `🚗 ${v ? `<b>${esc(num3(v))}</b>-машина. ` : ""}Ҳайдовчиси: <b>${esc(d.name || "исмсиз")}</b>`], K: FwdBtn[][] = [];
     if (r.origin_type !== "user") {
-      L.push("❓ <b>Шу ҳайдовчи тўлаганми?</b>", "Жўнатувчи аниқ эмас, шунинг учун Telegram аккаунт боғланмайди.");
+      L.push("❓ <b>Шу ҳайдовчи тўлаганми?</b>", r.origin_type === "name" ? "Чекда исми қисқа ёзилган." : "Жўнатувчи аниқ эмас, шунинг учун Telegram аккаунт боғланмайди.");
       K.push([btn("✅ Ҳа, шу ҳайдовчи", "j" + t, r)]);
     } else if (cur) {
       L.push(`ℹ️ Бу Telegram ҳозир <b>${esc(was?.name || "ўчирилган ҳайдовчи")}</b>га боғланган.`, "❓ <b>Фақат шу чек учунми ёки боғланиш ҳам ўзгарсинми?</b>");
@@ -113,10 +129,11 @@ export function makeFwd(X: any) {
     if (!t) return { text: text(r, ["⚠️ Танланган ижара топилмади. Ҳайдовчини қайта танланг."]), kb: { inline_keyboard: [[btn("🔄 Бошқа ҳайдовчи", "x", r)], [rejectBtn(r)]] } };
     const d = drvOf(u, t.doc.driver), v = vehOf(u, t.doc.vehicle), at = rentAt(u.rentals, t.doc.driver, r.paid_date), day = dmy(r.paid_date).slice(0, 5), rode = t.doc.from <= r.paid_date && (!t.doc.end || r.paid_date <= t.doc.end);
     const bal = X.driverDebt(u, T, [], t), a = Number(r.amount), inApp = a > 0 ? X.opAlready(u, bal.rentals, "r", a, r.paid_date) : undefined, near = !inApp && a > 0 ? X.fineNear(u, bal.rentals, "r", a, r.paid_date) : undefined, failed = f.state === "bad";
-    const L = [`👤 Ҳайдовчи: <b>${esc(d?.name || t.tenant || "")}</b>${f.how === "tg" ? " (Telegram орқали танилди)" : " (сиз танладингиз)"}`,
+    const L = [`👤 Ҳайдовчи: <b>${esc(d?.name || t.tenant || "")}</b>${f.how === "tg" ? " (Telegram орқали танилди)" : f.how === "name" ? " (чекдаги исмидан танилди)" : " (сиз танладингиз)"}`,
       `🚗 Машина: <b>${esc(num3(v))}</b>${v?.name ? " " + esc(v.name) : ""}${rode ? ` (${day} да шу машинани минган)` : ""}`, "📂 Ижара пули", bal.debt > 0 ? `Қарзи: ${money(bal.debt)} сўм${bal.fine > 0 ? ` (шундан жарима: ${money(bal.fine)})` : ""}` : "Қарзи йўқ, бу олдиндан тўлов бўлади"];
     if (!rode) L.push(`⚠️ ${day} куни бу ижара очиқ эмас эди. Текширинг`);
     if (f.veh && at.how === "one" && at.list[0].id === t.id && f.veh !== t.doc.vehicle) L.push(`ℹ️ Сиз ${esc(num3(vehOf(u, f.veh)))} ни босгансиз, лекин ${day} куни у ${esc(num3(v))} ни минган`);
+    if (r.origin_type === "name") L.unshift(sender(r));
     if (failed) L.push("❌ Чекда тўлов ўтмагани ёки кутилаётгани ёзилган");
     else if (f.state !== "ok") L.push("⚠️ Чекда «муваффақиятли» ёзуви аниқ эмас");
     if (f.maybe) L.push("⚠️ Шу сана ва суммада ўхшаш чек бор. Бошқа тўлов эканини текширинг");
@@ -163,7 +180,7 @@ export function makeFwd(X: any) {
     await save(r, { contract_id: "r:" + hit.id });
     return final(r, u);
   }
-  async function settle(r: FwdDoc, u: FwdDoc, drv: string, how: "tg" | "pick"): Promise<FwdScreen> {
+  async function settle(r: FwdDoc, u: FwdDoc, drv: string, how: "tg" | "pick" | "name"): Promise<FwdScreen> {
     await save(r, { contract_id: "fwd:", flags: { ...r.flags, drv, how } });
     return await step(r, u);
   }
@@ -187,6 +204,11 @@ export function makeFwd(X: any) {
     const f = r.flags, own = await X.canDecide(String(f.by0)), say = (t: string) => tg("sendMessage", { chat_id: r.chat_id, text: t, parse_mode: "HTML" });
     if (!own) await say("⏳ Чек сақланди. Муҳаммадали тасдиғини кутяпти.");
     let why = "";
+    if (r.origin_type === "name") {
+      const d = drvOf(u, f.nameDrv);
+      if (d) return show(r, f.nameSure ? await settle(r, u, d.id, "name") : await confirm(r, u, d));
+      return show(r, await askCar(r, u, false, f.nameMany > 1 ? `⚠️ Бу исмга ${f.nameMany} та ҳайдовчи мос келади.` : ""));
+    }
     if (r.origin_type === "user" && r.origin_tg) {
       const cur = await active(r);
       if (cur && drvOf(u, cur.driver)) return show(r, await settle(r, u, cur.driver, "tg"));
@@ -211,7 +233,8 @@ export function makeFwd(X: any) {
   }
   // Кутилаётган чек яна йўналтирилса, карточкаси қайта чиқади (масалан, биринчисида узилган бўлса)
   async function again(r: FwdDoc): Promise<void> {
-    const u = await X.loadUser(r.user_id), cur = asking(r) ? await active(r) : null;
+    const u = await X.loadUser(r.user_id), cur = asking(r) ? await active(r) : null, nd = r.origin_type === "name" && asking(r) ? drvOf(u, r.flags.nameDrv) : null;
+    if (nd) return show(r, r.flags.nameSure ? await settle(r, u, nd.id, "name") : await confirm(r, u, nd));
     await show(r, cur && drvOf(u, cur.driver) ? await settle(r, u, cur.driver, "tg") : await step(r, u));
   }
 
@@ -279,7 +302,8 @@ export function makeFwd(X: any) {
       }
       if (act === "n") {
         if (!(Number(r.amount) > 0)) return ans("Аввал суммани шу хабарга «Жавоб» қилиб ёзинг", true);
-        await save(r, { contract_id: "payout:" + (r.flags.inv || ""), flags: { ...r.flags, drv: "", how: "" } });
+        const { gross, fee: _fee, ...f0 } = r.flags; // инвестор йўлида чекдаги жами сумма қолади, аввалгидек
+        await save(r, { contract_id: "payout:" + (r.flags.inv || ""), ...(gross ? { amount: gross } : {}), flags: { ...f0, drv: "", how: "" } });
         await ans("Инвестор карточкаси пастда");
         await editCard(q.message.chat.id, q.message.message_id, { text: text(r, ["👤 Ҳайдовчининг чеки эмас. Карточкаси пастда."]), kb: { inline_keyboard: [] } });
         await X.ownerCard(r, u, q.message.chat.id);
@@ -321,5 +345,5 @@ export function makeFwd(X: any) {
     }
     return true;
   }
-  return { origin, start, next, again, press, said, chk, refresh: async (q: FwdDoc, r: FwdDoc) => editCard(q.message.chat.id, q.message.message_id, await step(r, await X.loadUser(r.user_id))) };
+  return { origin, named, nameRow, txnLine, start, next, again, press, said, chk, refresh: async (q: FwdDoc, r: FwdDoc) => editCard(q.message.chat.id, q.message.message_id, await step(r, await X.loadUser(r.user_id))) };
 }
