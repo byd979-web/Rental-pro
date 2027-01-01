@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact 6c4f2f800a68c0f3780fa44c5e8c4d95c18d5b74 tree 3fb4be387326e785b03fc9649338afaf4fa5ee03 RPR101/146 mounts 41 full/4 hybrid/1 legacy of 46, 5 incomplete. Typed full car/apt home modes, owner/classic/reader header/profile/bell/image, %, ring, chart, monthly and today finance, driver/car and tenant rows, apt payment and quick actions, remembered detail disclosure. Original nhMonths, nhCarData, nhTodayRows, ownerDay, aptOwe, state, finance and delegated events unchanged; exact legacy fallback. 208/208 four widths exact DOM/style, negative/empty/photos/readonly, actual nav and unsaved rental/payment draft; cash-ui93, apt-usd57, mobile56 all green; build39 Vitest/preflight/inventory. 15 exact blobs/tree. RPR98 corrected 53076157472 full116/116/mobile green, RPR99 53076803291 last84 running, RPR100 53077540056 full running/mobile green 53077540101. Next classic overview rpOverview + hmLogo then home full, remaining vehicle/driver profiles; control #172 paused. Main v374 unchanged; no production/real data/finance/permissions/bot/group/archive/Storage. Owner morning report scheduled 08:30.
+updated: 2027-01-01 07:56 Тошкент
+checkpoint: #195 6c4f2f800a68c0f3780fa44c5e8c4d95c18d5b74
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact 2e38ead2108bce66118352fc9104b8732dcd471e tree 440231c4a3813f3699f044f928883658e4a46d3f RPR100/144 mounts 41 full/4 hybrid/1 legacy of 46, 5 incomplete. Owner dashboard remaining brand/theme, receipt/error/quick actions, waiting cars driver/photo/plate with no zoom, grouped expiry/fine/debt/empty and navigation typed. Shared problem display data legacy/React, original dayStat/cashWho/ncItems/fineOwe/financial actions unchanged. Final296/296 synthetic four widths exact DOM/styles, photo+sticker, receipt/error, group alerts, three fine debts plus more, direct quick action root reader/custom and actual navigation. Initial home assertion caught real direct-child DOM root, fixed actual root not test; home57, fine-payer50, mobile56 green. Build/39 Vitest/preflight/inventory; 13 exact blobs/tree. RPR98 corrected local design537/537, full 53076157472 pending/mobile green, old RPR98 failed same obsolete bonus marker, RPR99 full53076803291 running. Next classic car/apt dashboard modes and overview/header; owner mode typed. Home remains hybrid until all modes, then vehicle/driver profile; control #172 paused. Main v374 unchanged, no real finance/data/bot/permissions/group/archive/Storage/production. Owner asleep no routine chat before 08.
 updated: 2027-01-01 07:43 Тошкент
 checkpoint: #195 2e38ead2108bce66118352fc9104b8732dcd471e
