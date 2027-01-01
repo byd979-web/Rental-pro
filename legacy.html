@@ -2366,7 +2366,34 @@ function ncCall(x) {
   const p = r && owPhone(r);
   return p && p.length <= 15 ? '<a class="nc-call" href="tel:+' + p + '">\u049A\u045E\u043D\u0493\u0438\u0440\u043E\u049B \u049B\u0438\u043B\u0438\u0448</a>' : "";
 }
+function ncPanelData() {
+  const items = ncItems(), inS = items.filter((x) => ncScope === "all" || x.scope === ncScope), cats2 = Object.keys(NCC).filter((k) => k === ncCat || inS.some((x) => x.cat === k)), pool = inS.filter((x) => ncCat === "all" || x.cat === ncCat), un = (v) => String(v).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const groups = Object.entries(ncPeriods).map(([k, label]) => {
+    const rows = pool.filter((x) => x.period === k && ncIn(x, ncPeriod));
+    if (!rows.length) return null;
+    return { k, head: (ncPeriod === "tom" ? "\u042D\u0440\u0442\u0430\u0433\u0430" : label) + " \xB7 " + rows.length, fold: (k === "later" || k === "month") && ncPeriod === "all", rows: rows.map((x) => {
+      var _a2, _b, _c;
+      const m = /^data-([a-z-]+)="([^"]*)"$/.exec(String(x.attr)), call = ncCall(x), tel2 = /href="tel:\+([^"]*)"/.exec(call);
+      return { an: m ? m[1] : "", av: m ? un(m[2]) : "", title: String((_a2 = x.title) != null ? _a2 : ""), who: String((_b = x.who) != null ? _b : ""), badge: String((_c = x.badge) != null ? _c : ""), tel: tel2 ? tel2[1] : "", fowe: x.key.startsWith("fowe:") ? x.key.slice(5) : "", task: x.task || "", arm: !!x.task && armed === x.task, tom: !!x.task && x.n <= 0 };
+    }) };
+  }).filter(Boolean);
+  return {
+    groups,
+    dark: document.documentElement.dataset.theme === "dark",
+    date: fdt(today),
+    summary: ["late", "now", "week"].map((key) => ({ key, text: ncPeriods[key], count: pool.filter((x) => x.period === key).length, active: ncPeriod === key })),
+    periods: [["tom", "\u042D\u0440\u0442\u0430\u0433\u0430"], ["d30", "30 \u043A\u0443\u043D"], ["all", "\u0411\u0430\u0440\u0447\u0430\u0441\u0438"]].map(([key, t]) => ({ key, text: t + " \xB7 " + pool.filter((x) => ncIn(x, key)).length, active: ncPeriod === key })),
+    scopes: Object.entries({ all: "\u0411\u0430\u0440\u0447\u0430\u0441\u0438", car: "\u0410\u0432\u0442\u043E", apt: "\u0423\u0439\u043B\u0430\u0440", driver: "\u04B2\u0430\u0439\u0434\u043E\u0432\u0447\u0438", task: "\u0428\u0430\u0445\u0441\u0438\u0439", receipt: "\u0427\u0435\u043A\u043B\u0430\u0440 \xB7 " + (ncReceiptState === "ok" ? ncReceipts.length : "\u2026") }).map(([key, text]) => ({ key, text, active: ncScope === key })),
+    cats: [{ key: "all", text: "\u0411\u0430\u0440\u0447\u0430 \u0442\u0443\u0440\u043B\u0430\u0440 \xB7 " + inS.length }, ...cats2.map((key) => ({ key, text: NCC[key] + " \xB7 " + inS.filter((x) => x.cat === key).length }))],
+    category: ncCat,
+    error: ncReceiptState === "error"
+  };
+}
 function ncPanel() {
+  var _a2;
+  return ((_a2 = window.RPR) == null ? void 0 : _a2.has("ncPanel")) ? carRentPart("ncPanel", ncPanelData(), ncPanelH()) : ncPanelH();
+}
+function ncPanelH() {
   const items = ncItems(), inS = items.filter((x) => ncScope === "all" || x.scope === ncScope), cats2 = Object.keys(NCC).filter((k) => k === ncCat || inS.some((x) => x.cat === k)), pool = inS.filter((x) => ncCat === "all" || x.cat === ncCat);
   const tabs = (attr, obj, current) => '<div class="nc-tabs">' + Object.entries(obj).map(([k, t]) => oBtn(ncAttr(attr, k) + ' aria-pressed="' + (k === current) + '"', t)).join("") + "</div>";
   const groups = Object.entries(ncPeriods).map(([k, label]) => {
@@ -4356,7 +4383,10 @@ function rprOut() {
     }
   });
 }
-const RPRP = { carActHead: (el) => {
+const RPRP = { ncPanel: (el) => {
+  var _a2;
+  return { d: (_a2 = CHN[el.dataset.k]) == null ? void 0 : _a2.d };
+}, carActHead: (el) => {
   var _a2;
   return { d: (_a2 = CHN[el.dataset.k]) == null ? void 0 : _a2.d };
 }, carActInfo: (el) => {
@@ -4612,7 +4642,10 @@ const RPRP = { carActHead: (el) => {
 }, hist: (el) => ({ rows: histData(hist(el.dataset.vid)) }), chains: (el) => {
   const x = chnEl(el);
   return { rows: x.C.map((c) => chainData(c, x.car)), withV: x.withV, empty: x.emptyT };
-} }, RPRF = { carActHead: (el) => {
+} }, RPRF = { ncPanel: (el) => {
+  var _a2;
+  return ((_a2 = CHN[el.dataset.k]) == null ? void 0 : _a2.h) || "";
+}, carActHead: (el) => {
   var _a2;
   return ((_a2 = CHN[el.dataset.k]) == null ? void 0 : _a2.h) || "''";
 }, carActInfo: (el) => {
@@ -5828,7 +5861,7 @@ function secTabs() {
     const [sub2, n] = I[k] || ["", 0];
     return '<button type="button" class="sec-t '.concat(cl, '" data-sect="').concat(k, '">').concat(n > 0 ? '<span class="sec-n">'.concat(n, "</span>") : "", '<span class="sec-i">').concat(ic, "</span><b>").concat(esc(l), "</b><small>").concat(esc(sub2), "</small></button>");
   }).join("");
-  const top = (x) => x && x.parentElement && x.parentElement.dataset.rpr ? x.parentElement : x, after = top(cv.querySelector(":scope>.k1wrap") || cv.querySelector(":scope>.cv-acts,:scope>[data-rpr]>.cv-acts") || cv.querySelector(":scope>.cv-hero,:scope>[data-rpr]>.cv-hero"));
+  const top = (x) => x && x.parentElement && x.parentElement.dataset.rpr ? x.parentElement : x, after = top(cv.querySelector(":scope>.k1wrap,:scope>[data-rpr]>.k1wrap") || cv.querySelector(":scope>.cv-acts,:scope>[data-rpr]>.cv-acts") || cv.querySelector(":scope>.cv-hero,:scope>[data-rpr]>.cv-hero"));
   after.after(bar);
   let key = SECT[kind];
   if (key && key !== "all" && !used.has(key)) key = "";
