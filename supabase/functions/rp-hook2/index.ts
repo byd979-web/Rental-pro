@@ -275,7 +275,8 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
     d = list.filter((r) => r.data.src === "bot" && +r.data.botTs > lim && (!by || !r.data.botBy || String(r.data.botBy) === by) && (p.kind === "lic" ? !r.data.license : !r.data.passport)).sort((a, b) => +b.data.botTs - +a.data.botTs)[0];
     if (d && p.name && d.data.name && d.data.name !== "Номи ўқилмади") d = undefined;
   }
-  if(await cfg("bot_docstore_draft")==="draft"){
+  const strict=await cfg("bot_docstore_draft")==="draft";
+  if(strict){
     const ids=list.filter(r=>(p.pinfl&&r.data.pinfl===p.pinfl)||(p.passport&&norm(r.data.passport)===norm(p.passport))||(p.license&&norm(r.data.license)===norm(p.license)));
     const names=nm?list.filter(r=>norm(r.data.name)===nm||(toks.length>=2&&sameName(r.data.name,p.name))):[];
     if(ids.length>1 || (ids.length===1&&names.length>0&&!names.some(r=>r.id===ids[0].id)) || (!ids.length&&names.length>1)){
@@ -312,7 +313,8 @@ async function saveDriver(uid: string, chat: number, p: Doc, bytes: Uint8Array, 
     if (p.issued && (want.passport || (want.passportUntil && old.passportUntil))) want.issued = p.issued; }
   const { fill, ask } = chgSplit(data, want);
   Object.assign(data, fill);
-  if(alien){await say("⚠️ Туғилган сана ёки ЖШШИР карточкадагидан бошқа. Ҳужжат бошқа одамники бўлиши мумкин, текшириб кўринг. Ҳужжат боғланмади.");return;}
+  // Калит ўчиқ бўлса жонлидагидек: ҳужжат сақланади, пастда огоҳлантирилади (warn). Фақат янги қатъий йўлда боғланмайди.
+  if(strict&&alien){await say("⚠️ Туғилган сана ёки ЖШШИР карточкадагидан бошқа. Ҳужжат бошқа одамники бўлиши мумкин, текшириб кўринг. Ҳужжат боғланмади.");return;}
   const source=SENDER.getStore()?.noticeSource;
   const draft=isNew&&source?.actor===by&&String(chat)===by&&await cfg("bot_driver_notice_draft")==="draft"&&(await cfg("receipt_approvers")).split(/[,\s]+/).includes(by);
   if(draft&&source){
