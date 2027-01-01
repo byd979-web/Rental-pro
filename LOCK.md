@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (V389 жонли, V390–V393 синовда; V62 бот, Sheet V4 жонли)
+branch: chatgpt/v393-camera-ts; chatgpt/bot-v62-context-ts
+checkpoint: V393 PR #219 exact head c05177b55e2d2948d9c94677393dc3d9a0e569c6 tree 283f48ee53716167fefc6327a1df5a5a5df87850 stacked on V392 674c77dbdff0c669710d1c52e94304d60543250a. V389 main 306a8a2823782270e9faccb8b53f03b0af77018a, bot V62 and Sheet V4 both pin 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 verified again.
+task: Owner explicit 03:08:52 permission "Jonli efir chiqarishda hamma versiyalari, hammasi kerak . Mendan so'ramasdan avtomatik qo'shaver, chiqaraver, mendan rozilik so'ramasdan" for each fully tested sequential release. V390 PR216 134/134 initial green, mobile11/11+backup9/9 green, repeat full CI 53209153285 at 69/132 (paycf running, no failures). Do not release until repeat success; user informed. V391 PR217 initial 136/136 green; retarget to main only after V390 live. V392 initial CI 53209631971 at 63/136, design test running, no failures. V393 camera frame/crop/step geometry converted to TypeScript, exact 196 parity, 33 camera browser (fake canvas stream, React/off/legacy), 501 controls/678 appearances/48 screens at 360/412/1280 exact V392, 76 Vitest, 45 paycf, photo cancellation, 15 vehicle and 21 identity scanner, docbot passed with local tsc PATH, strict build, metadata and legacy. Real device/Telegram camera not tested. Mobile/backup workflow expanded to stacked chatgpt/** branches while preserving main gate; V393 CI 53211227983 and mobile/backup 53211227901 running. No production changes this run. Release sequentially only after exact full, mobile and backup checks, main/head and ledger invariants, announce before merge, verify live exact hashes. No actual financial, role/permission, deletion, paid service, Telegram login, group/archive changes. Next CI check and one safe migration step if pending.
+updated: 2027-01-02 03:44 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V390 repeat CI pending; V392 drafted; V62/V4 live)
 branch: chatgpt/v392-cardbar-ts; chatgpt/bot-v62-context-ts
 checkpoint: LIVE APP V389 merge 306a8a2823782270e9faccb8b53f03b0af77018a; LIVE BOT V62 and Sheets V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 tree a08726b085c77e8b2b3649a53d46f7e1be1d0536. APP V390 a49e361e2586244bc1fb4611549584b58d338ba3 PR #216 retargeted main V389. V391 76640b7226d86aa02a5b6fb250fb1ebc724fc61e PR #217 stacked on V390. V392 674c77dbdff0c669710d1c52e94304d60543250a tree f92e3141b3cde4be2a16b99de8741c9871d5f036 PR #218 stacked on V391.
