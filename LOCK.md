@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: main
+checkpoint: V384 2.0.6 LIVE main eb0b66ddd8874bbb199bf7000bb3682e1718ba37 #210
+task: A8 payment status TypeScript. #209 postmerge 129/129 pass. #210 exact 4a1741c CI 53156053344 129/129, mobile + backup 53156053425 pass. All 15 changed file blob SHAs match main. Pages 53158982206 success. Postmerge CI 53158983576 pending. No DB/bot or real payment changes. Next verify postmerge and continue A8, do not repeat #210.
+updated: 2027-01-01 20:30 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (V384 payment status)
 branch: chatgpt/v384-payment-status
 checkpoint: 4a1741c8fa06d5c434782c47cef27c9ced18bafc #210
