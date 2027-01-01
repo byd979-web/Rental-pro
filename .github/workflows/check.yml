@@ -118,6 +118,7 @@ jobs:
       - run: node tests/ledger-react.cjs
       - run: node tests/owner-dashboard-react.cjs
       - run: node tests/home-modes-react.cjs
+      - run: node tests/home-classic-react.cjs
       - run: node tests/empty-calendar.cjs
       - run: node tests/cleanup.cjs
       - run: node tests/app-debt.cjs

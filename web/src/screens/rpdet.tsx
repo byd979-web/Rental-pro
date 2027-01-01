@@ -4,7 +4,7 @@ import { CarLine, type CarLineD } from './carline';
 // босиш ишловчиси орқали ишлайди. Фаол, Пассив, Ижарада ва Бўш машиналар қаторлари ҳам typed JSX.
 
 export type Op = { id: string; type: string; info: string; inc: boolean; amt: string; sub: string };
-type Due = { at: string; id: string; c: string; u: string; dash: string; b: string; label: string; sm: string };
+export type Due = { at: string; id: string; c: string; u: string; dash: string; b: string; label: string; sm: string };
 type Exp = { id: string; t: string; b: string };
 export type RpdetD = { t: string; kind: 'ops' | 'dates' | 'exp' | 'cars'; ops: Op[]; dates: Due[]; exp: Exp[]; cars:CarLineD[] };
 
@@ -36,7 +36,7 @@ export function OpRow({ r }: { r: Op }) {
   );
 }
 
-function Ring({ x }: { x: Due }) {
+export function Ring({ x }: { x: Due }) {
   const at = x.at === 'hopen' ? { 'data-hopen': x.id } : { 'data-vopen': x.id };
   return (
     <button type="button" className="rp-due" {...at}>
