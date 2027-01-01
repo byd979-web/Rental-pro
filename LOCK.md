@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v383-occupancy
+checkpoint: 8572a8509ad2f25431c5d3759d9803ac6cd4ef9e #209 V383 RPR117 draft (combined V382 #208 and V383, base main V381 9d9b837)
+task: V382 #208 127/127 + mobile/backup complete. V383 occupancy/assigned/paused/labels/kinds/current active car selection TS; 150/150 bundle+fallback, 64/64 Vitest, fleet 308/308, permit 108/108, vehicle availability test baseline harness repaired + synthetic return/offline pass, build/preflight metadata pass. Exact tree 28da17869ba62e392091f74dba37eb0311792321. #209 retargeted main and reopened to run combined mobile/backup and full CI; initial full run 53151379659; verify latest exact runs. No production/DB/bot/archive/financial changes; #208 remains intact; no repeat merge. Owner has not approved V382/V383 live release. Continue next A8 only after checking lock.
+updated: 2027-01-01 19:25 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, A8 TypeScript migration)
 branch: chatgpt/v383-occupancy
 checkpoint: dd8f9ed3c81997421be51ec520b2956438be45d3 #208 V382, 127/127 CI, mobile/backup success
