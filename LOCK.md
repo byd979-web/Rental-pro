@@ -1,5 +1,6 @@
 # LOCK
-holder: бўш
+holder: Claude
+task: 54-иш жонлига (эга 01.01 12:22 «Ҳа, чиқариб ёқ»): фақат rp-bot → c77c693, кейин bot_drvname=approvers
 last: Claude, 54-иш (чекдаги исмдан ҳайдовчини таниш) синов нусхасида тайёр: #198, c77c693, тўлиқ CI 53104014471 89/89
 also: Claude (бошқа иш), claude/yanvar-sanalari: #188 (январь саналари) main устида СИНОВДА, эга 01.01 12:04 «Ҳа, саналарни сина». Файллар: index.html, legacy.html, sw.js, tests. Ботга тегилмайди, main эганинг «ҳа»сисиз ўзгармайди.
 live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6; калит bot_inbox=approvers (11:12). 54-иш жонлида ЭМАС.
