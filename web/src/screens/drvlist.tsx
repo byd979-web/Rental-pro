@@ -22,7 +22,7 @@ export type DrvRow = {
 function Av({ x }: { x: DrvRow }) {
   const p = x.pic;
   if (p && p.stk) return <img className="drv-av stk" src={p.src} alt="" data-zoom={p.zoom} />;
-  return p ? <img className="drv-av" src={p.src} alt="" /> : <span className="drv-av drv-ini">{x.ini}</span>;
+  return p ? <img className="drv-av" src={p.src} alt="" data-zoom={p.zoom||undefined} /> : <span className="drv-av drv-ini">{x.ini}</span>;
 }
 
 function Stars({ s }: { s: { sc: number; stars: number } }) {

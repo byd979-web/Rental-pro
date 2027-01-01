@@ -7,7 +7,7 @@ node tests/react-inventory.cjs
 node tests/version-preflight.cjs
 git diff --exit-code -- r/rp-react.js
 # Playwright required (npm install --no-save playwright@1.49.1; npx playwright install chromium).
-for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react hold-react faces-react owner-pay-react menu-react reports-react cashlist-react gantt-react calendar-react files-page-react ctlist-react tenant-react ho-page-react settings-react access-react invest-react invest-detail-react fines-page-react rpdet-react mobile; do
+for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react hold-react faces-react owner-pay-react menu-react reports-react cashlist-react gantt-react calendar-react files-page-react ctlist-react tenant-react ho-page-react settings-react access-react invest-react invest-detail-react fines-page-react fleet-root-react rpdet-react mobile; do
   node "tests/$test.cjs"
 done
 GANTT_FILE=legacy.html GANTT_WIDTH=390 GANTT_THEME=light node tests/gantt-react.cjs
