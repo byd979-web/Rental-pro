@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: main
+checkpoint: V386 2.0.8 LIVE main 9b031dea514e0ac05dea78bd294453d09814a8b5 #212 tree e17d7c11a106898ab71c82c48c1bd678ceae694c
+task: V385 push 53163096697 129/129 success. #212 5d884bd CI 53164226955 129/129, mobile/backup 53164226943 success. 16/16 files match main, Pages 53167444603 success. V386 postmerge 53167446166 pending. Bot synthetic 173/173, live Telegram unverified. No DB/bot edits. Next verify push CI and continue A8.
+updated: 2027-01-01 21:40 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (V386 React)
 branch: chatgpt/v386-card-confetti
 checkpoint: 5d884bd2baa01cf9fef9ca22ab73fe14e26d5173 #212
