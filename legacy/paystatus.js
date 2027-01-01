@@ -52,5 +52,12 @@
   }
   const api = { carState, daySummary, openRental };
   if (typeof module === "object" && module.exports) module.exports = api;
-  if (root) root.RPPay = api;
+  if (root) {
+    const current = () => root.RPR && !root.RPR.off && root.RPR.paymentStatus || api;
+    root.RPPay = {
+      carState: (ctx, vid) => current().carState(ctx, vid),
+      openRental: (ctx, vid) => current().openRental(ctx, vid),
+      daySummary: (ctx) => current().daySummary(ctx)
+    };
+  }
 })(typeof window !== "undefined" ? window : null);

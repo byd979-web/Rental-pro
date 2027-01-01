@@ -1,5 +1,12 @@
 # CHANGELOG — версиялар тарихи
 
+### A8 · 2.0.6 (V384) · Тўлов ҳолати TypeScript’да · синов
+
+01.01.2027 · ChatGPT · chatgpt/v384-payment-status. Асос V383 (8c2ba46, #209), V382 ва V383 жонлига чиққан. web/src/payment-status.ts ва main.tsx (RPR 118) орқали очиқ ижара, машина тўлов ҳолати ва кунлик тушум уланди. paystatus.js ҳамда legacy нусхада React ўчганда ёки юкланмаганда эски ҳисоб сақланади. База, бот, ҳақиқий тўловлар ва дизайн ўзгармади.
+
+npm run build, npm test (44), tests/paystatus.mjs (24 + 864 таққослаш), tests/version-preflight.cjs, tests/release-history.cjs (8) ва tests/react-inventory.cjs (46 саҳифа) ўтди. Маҳаллий Chromium бинар файли йўқ. Экранлар, тўлов анимацияси, mobile/backup ва якуний CI учун GitHub Actions ва handoff-lock/LOCK.md ни текширинг. Ҳисоб фарқ қилса чиқаришни тўхтатинг. Қайтиш нуқтаси V383, база тикланмайди.
+
+
 ### A8 · 2.0.5 (V383) · Автопарк ҳолати TypeScript’да · синов
 
 01.01.2027 · Dot. V382 #208 (dd8f9ed) тўлиқ 127/127, mobile ва backup муваффақиятли. V383 алоҳида тармоқда шу код устида, жонли V381 ўзгармаган.
