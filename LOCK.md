@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (V386 React)
+branch: chatgpt/v386-card-confetti
+checkpoint: 08a2c201cd17dc0074e6bed7c40d7b2b394204d5
+task: A8 TS daily card confetti, synthetic bot tests 173 pass. V385 postmerge pending.
+updated: 2027-01-01 21:12 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: main
 checkpoint: V385 2.0.7 LIVE main 08a2c201cd17dc0074e6bed7c40d7b2b394204d5 #211 tree 2c555faf162af99070905717b66059ced5e7d9e1
