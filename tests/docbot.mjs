@@ -393,6 +393,21 @@ T.rp_config.find(r=>r.key==='bot_driver_notice_draft').value='off';
 OCR=PASS.replace('TESTOV','NEWOFFOV').replace('ALI','JASUR').replace('AA0000001','AA0000763').replace('30102900000011','30102900000763');
 fileBytes=new Uint8Array([95,96,97,99]);await call(photo(STAFF,'ҳайдовчи паспорт'));
 ok(driverRPC.length===2&&docs('drivers').length===n48c+2,'48C flag off old driver path preserved');
+// Қабул текшируви (01.01.2027): «bot_docstore_draft» ўчиқ бўлса, туғилган сана ёки ЖШШИР карточкадагидан бошқа ҳужжат ҳам жонли ботдагидек сақланади ва огоҳлантирилади.
+{
+  const flag = T.rp_config.find((r) => r.key === 'bot_docstore_draft'), put = (id, name, no) => T.rp_docs.push({ user_id: OUID, coll: 'drivers', id, data: { name, birth: '1985-03-04', passport: no, phone: '' } });
+  const text = (sur, no) => PASS.replace('TESTOV', sur).replace('VALIYEVICH', '').replace('AA0000001', no).replace('30102900000011', '30102900000' + no.slice(-3));
+  const of = (id) => docs('documents').filter((r) => r.data.link === 'd:' + id && !r.data.void), card = (id) => docs('drivers').find((r) => r.id === id).data;
+  flag.value = 'off'; put('dal1', 'Begonov Ali', 'AA0000551'); OCR = text('BEGONOV', 'AA0000551'); fileBytes = new Uint8Array([11, 12, 13, 14, 15]);
+  const up0 = uploads.length, a = say(await call(photo(STAFF, 'ҳайдовчи паспорт')));
+  ok(of('dal1').length === 1 && uploads.length === up0 + 1, 'калит ўчиқ: туғилган санаси бошқа ҳужжат расми йўқолмайди, карточкага сақланади');
+  ok(/Ҳайдовчи ҳужжати ўқилди/.test(a) && /бошқа одамники бўлиши мумкин/.test(a), 'калит ўчиқ: сақланди, лекин «бошқа одамники бўлиши мумкин» деб огоҳлантирди');
+  ok(card('dal1').birth === '1985-03-04' && card('dal1').passport === 'AA0000551' && card('dal1').passportUntil === '2030-06-04', 'калит ўчиқ: бор туғилган сана алмашмайди, бўш муддат жонлидагидек тўлади');
+  flag.value = 'draft'; put('dal2', 'Yotov Ali', 'AA0000552'); OCR = text('YOTOV', 'AA0000552'); fileBytes = new Uint8Array([21, 22, 23, 24, 25]);
+  const was = JSON.stringify(card('dal2')), b = say(await call(photo(STAFF, 'ҳайдовчи паспорт')));
+  ok(!of('dal2').length && JSON.stringify(card('dal2')) === was && /Ҳужжат боғланмади/.test(b), 'калит ёқиқ: бундай ҳужжат ўзи боғланмайди, карточка ўзгармайди');
+  flag.value = 'off';
+}
 await import('./docstore.mjs');
 console.log(fails ? `\n${fails} та муаммо` : '\nҲаммаси ўтди');
 process.exit(fails ? 1 : 0);

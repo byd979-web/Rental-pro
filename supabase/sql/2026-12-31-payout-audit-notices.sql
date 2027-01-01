@@ -10,7 +10,9 @@ begin
  if to_jsonb(new)->>'action' is distinct from 'receipt.reject'
     or not (to_jsonb(new) ?& array['receipt','user_id','actor','before','after','at'])
  then return new; end if;
- if current_user not in ('service_role','postgres') or coalesce((select value from public.rp_config where key='bot_notice_payout_audit_draft'),'')<>'draft'
+ -- Ўзи алоҳида шарт: PostgreSQL шартдаги ҳамма функцияга ҳуқуқни олдиндан текширади. Битта шартда турса, иловадан ёзиш «permission denied» билан тўхтайди.
+ if current_user not in ('service_role','postgres') then return new; end if;
+ if coalesce((select value from public.rp_config where key='bot_notice_payout_audit_draft'),'')<>'draft'
    or not public.rp_legacy_notice_enabled() or new.action<>'receipt.reject'
    or new.receipt is null or new.user_id is distinct from public.rp_owner_uid()
    or not public.rp_legacy_notice_actor(new.actor)
