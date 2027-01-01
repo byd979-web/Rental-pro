@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 44e645f351190965571e82bcccc548c0b704c75d tree 6033bbf063c45d7022530dc2cdd97d44d8bf85a1 RPR90/93 mounts; 34 full/11 hybrid/1 legacy of 46, 12 incomplete; 24 full overnight. Property page heading/summary/empty, existing holist/FormBox and whole hoDrawer typed incl room, utilities/tax, existing paid/edit, payment form, exact original CSS/timing HOS pay guard, same helpers and save/event logic. 148 synthetic 4 widths exact DOM (actual drawer root), FormData & navigations/open/close/draft, 132 existing apt-page111/apt-util21 regressions green. 39 Vitest/build/preflight/inventory green. RPR87 full 53062864747 105/105/mobile success; RPR88 old full failed only obsolete files form marker, corrected RPR89 ab8f7047 full 53065363451 59 green running/mobile success. RPR90 CI pending. 15 exact blobs/tree. Main v374 unchanged; bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next remaining hybrid sections. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 06:08 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 44e645f351190965571e82bcccc548c0b704c75d; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact ab8f7047d2e6686f71febf593c8d2fd3917deb46 tree 776b505f2a0df8c84dbfcfe89cdb068c9b0678d6 RPR89/90 mounts; 33 full/12 hybrid/1 legacy of 46, 13 incomplete; 23 full overnight. Contracts/tenant entire UI 140 targeted & 248 existing synthetic regressions green, 39 Vitest/build/preflight/inventory green. Test-only correction after RPR88 full local design: exactly 2 assertion failures old marker-only f.closest(formbox/hxform) missed typed filesPage documents form, visible DOM/FormData parity green. New strict scoped marker documents form under filesPage with link+file controls, require documents in seen; all old FormData/visible comparisons intact, files-page 84/84. RPR89 code/version unchanged, new exact full CI pending and local corrected design running. RPR87 full 53062864747 82 green running/mobile pass; RPR88 full 53064383113 40 green running/mobile pass. 6 exact blobs/tree. Main v374 untouched, bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next property UI/hoDraw or more hybrids after corrected assertion validated. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 05:54 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
