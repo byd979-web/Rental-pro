@@ -11,17 +11,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        day: ['2027-01-02', '2027-01-04', '2027-01-31', '2027-04-01']
+        day: ['2027-01-03', '2027-01-05']
         group:
           - 'design.js check.js'
           - 'fine.js sync.cjs debts.cjs ops-react.cjs carlist-react.cjs driver-doc-slots.mjs holist-react.cjs remlist-react.cjs photo-cancel.cjs contract.js calcsame.js home.cjs expense-effect.cjs month.cjs apt-page.cjs calendar.cjs app-debt.cjs fine-custom-form.cjs fleet-swipe.cjs car-card.cjs driver-expenses.cjs audit-fixes.cjs sync-recipients.mjs'
           - 'sw.mjs gps.cjs zalog-react.cjs audit-react.cjs daylist-react.cjs drvside-react.cjs expg-react.cjs ctlist-react.cjs purchase.cjs rentbtn.js cash.mjs cash-hold.cjs receipt-state.cjs apt-usd.cjs drvswipe.cjs empty-calendar.cjs fine-payer.cjs fleet-fines.cjs return-place.cjs car-card-v368.cjs more-menu.cjs pay-days.cjs'
           - 'refresh.mjs gaps.cjs aptlist.cjs invest-react.cjs gantt-react.cjs cashlist-react.cjs rpdet-react.cjs vehicle-edit.cjs zalog.js report-period.cjs cash-ui.cjs paycf.cjs rates.cjs apt-util.cjs cardbar.cjs cleanup.cjs fine-date-draft.cjs errlog-ui.cjs smooth.cjs car-compact-layout.cjs cost-usd.cjs shrink.cjs'
+          - 'archchan.mjs archive.mjs botreport.mjs docbot.mjs driverbot.mjs errlog.mjs exports-clean.mjs finephoto.mjs formulas.mjs group.mjs mcp.mjs payout.mjs pdf.mjs pdfreport-cpu.mjs pdfreport.mjs permit.mjs policy.mjs receipt.mjs remind.mjs safe.mjs sheet.mjs sheetx.mjs staffbot.mjs sverka.mjs tgphoto.mjs xlbutton.mjs xlview.mjs'
+        include:
+          - {day: '2027-01-02', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
+          - {day: '2027-01-04', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
+          - {day: '2027-01-31', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
+          - {day: '2027-03-01', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
+          - {day: '2027-04-01', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium && npm i -g typescript >/dev/null
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium && npm i -g typescript >/dev/null && (cd web && npm ci --no-audit --no-fund >/dev/null)
       - name: Сана
         run: |
           sudo timedatectl set-ntp false || true
