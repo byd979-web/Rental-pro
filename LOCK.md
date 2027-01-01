@@ -1,9 +1,9 @@
 # LOCK
-holder: ChatGPT (Dot, V381 app release)
+holder: бўш
 branch: chatgpt/release-v381
 checkpoint: 9d9b837f6b4751c5040c49f0e5922b744ec411da main #207 V381 RPR115
-task: Owner approved V381 app production release 2027-01-01 17:26 Tashkent. Exact #206 CI 53135007984 126/126 SUCCESS. main 4e47fc6 equals original #202 tree (zero file diff). Combined PR #207 exact head 0d5e0c4, merge candidate 0ba9191 zero diff versus tested head. Full CI 53138320379 126/126 SUCCESS and mobile/backup 53138320393 SUCCESS. #207 merged into main 9d9b837; zero file diff vs exact tested head. Live site verified: index.html, legacy.html, sw.js and r/rp-react.js SHA256 equal main. Main postmerge CI 53141362586 pending; no DB/bot/archive/financial data changes. Do not edit in parallel.
-updated: 2027-01-01 17:56 Тошкент
+task: Owner approved V381 app production release 2027-01-01 17:26 Tashkent. Exact #206 CI 53135007984 126/126 SUCCESS. main 4e47fc6 equals original #202 tree (zero file diff). Combined PR #207 exact head 0d5e0c4, merge candidate 0ba9191 zero diff versus tested head. Full CI 53138320379 126/126 SUCCESS and mobile/backup 53138320393 SUCCESS. #207 merged into main 9d9b837; zero file diff vs exact tested head. Live site verified: index.html, legacy.html, sw.js and r/rp-react.js SHA256 equal main. Main postmerge CI 53141362586 126/126 SUCCESS. V381 release complete. No DB/bot/archive/financial data changes. Next A8 work starts from main 9d9b837; no repeat merge, no parallel edits.
+updated: 2027-01-01 18:20 Тошкент
 
 ## Previous checkpoint
 # LOCK
