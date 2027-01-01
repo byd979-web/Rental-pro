@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/v378-version-history
+checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 PR #202 baseline
+task: Owner 01.01 15:41 requested semantic version + build + categorized release history. Separate draft on exact #202; no merge/deploy, no bot/DB. #202 remains ready, do not concurrently edit release files.
+updated: 2027-01-01 15:42 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v376-search-parity
 checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 PR #202
