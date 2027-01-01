@@ -1,5 +1,7 @@
 # LOCK
-holder: бўш
+holder: Claude
+task: 55-иш, v375 чиқарилади (эга 01.01 12:48 «Ҳа, саналарни чиқар»). Фақат шу тузатиш; бот, база ва функцияларга тегилмайди.
+branch: claude/yanvar-sanalari
 last: Claude, 54-иш ЖОНЛИДА (эга 01.01 12:22 «Ҳа, чиқариб ёқ»): rp-bot v54, bot_drvname=approvers
 also: 55-иш (#188, январь саналари) СИНОВДА ТАЙЁР: claude/yanvar-sanalari, v375 номзоди, CI 53106579969 88/88. main эганинг «ҳа»сини кутади. index.html, legacy.html, sw.js ни ўзгартирадиган бошқа чиқаришдан олдин шуни ҳисобга олинг.
 live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v54 → c77c69337471c4fe91a5072b188ba9f05896fa44 (#198); rp-hook v55, rp-hook2 v49 → ecdefe6; калитлар bot_inbox=approvers, bot_drvname=approvers
