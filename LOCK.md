@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact fe439f52401cd23242e4682050503350b048498c tree 01430e4c31b15a808c6f883475720e292b0f43b3 RPR97/128 mounts; 40 full/5 hybrid/1 legacy of 46, 6 incomplete; 30 full overnight. Shared profile calendars typed month header, anchored banner, sheet counters/notes/legend, day actions/status/receipt-fine explanations/history and old calGrid/dayRows/formH preserved. Existing rentDays, allocation and handlers unchanged. 156 synthetic exact DOM/FormData/action/header styles, actual month/banner/details; repair/bonus/empty; regressions calendar76, finepayer50 (legacy and typed), compact carcard4 widths, rates, empty-calendar, driver-profile120 all green. Build/39 Vitest/preflight/inventory. 17 exact remote blobs. Prior CI [{"id":53072520473,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":60,"in_progress":1,"pending":51}}]}], RPR95 113/113, RPR94 112/112 and earlier mobile green. Profiles still hybrid wrappers. Main v374 unchanged; correct realty-crm blocked bot #194, #190 validation-only NEVER merge. No real finance/data/bot/group/archive/Storage/permissions/production. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 07:07 Тошкент
+checkpoint: #195 fe439f52401cd23242e4682050503350b048498c
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 57d137e274d8539e084189247889bdb874b3d2b5 tree d9caa04a824991c4b7919c49048d50dd25532547 RPR96/117 mounts; 40 full/5 hybrid/1 legacy of 46, 6 incomplete; 30 full overnight. Driver hero/car/phone/photo/flags and docs/notes/blacklist typed, existing drawer moves unchanged. Restored shared mini/history photo zoom and sticker metadata. 120/120 synthetic profile exact DOM/FormData (same emoji codepoint, existing icon skin differs), actual address PDF drawer, notes edit/cancel, blacklist form no submit. Mocked drvside173, drvswipe51, expenses5, fine-custom4, fleet-fines rerun green; 39 Vitest/build/preflight/inventory. Calendar and profile wrappers remain hybrid. 17 exact remote blobs. Prior CI [{"id":53070117946,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":101,"in_progress":1,"pending":8}}]},{"id":53070915940,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":66,"in_progress":1,"pending":44}}]}], RPR93 111/111, RPR92 110/110, RPR91 109/109 and earlier mobile green. Main v374 unchanged; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No production, real DB/files/finance/permissions/bot/group/Storage/archive. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 06:56 Тошкент
 checkpoint: #195 57d137e274d8539e084189247889bdb874b3d2b5
