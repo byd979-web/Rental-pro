@@ -199,6 +199,11 @@ jobs:
       - run: node --experimental-strip-types --no-warnings tests/receipt-notification-ts.mjs
       - run: node --experimental-strip-types --no-warnings tests/pdf-report-ts.mjs
       - run: node tests/pdf-report-browser.cjs
+      - name: Excel workbook parity and browser export/restore preview
+        run: |
+          npm i --ignore-scripts --no-save --prefix /tmp/rp-excel-test exceljs@4.4.0
+          RP_EXCELJS_PATH=/tmp/rp-excel-test/node_modules/exceljs/excel.js node --experimental-strip-types --no-warnings tests/excel-report-ts.mjs
+          RP_EXCELJS_BROWSER=/tmp/rp-excel-test/node_modules/exceljs/dist/exceljs.min.js node tests/excel-report-browser.cjs
       - run: node tests/camera-geometry-browser.cjs
       - name: 'Синхронлаш: ходим хабари ҳайдовчига кетмайди (A7)'
         run: node tests/sync-recipients.mjs

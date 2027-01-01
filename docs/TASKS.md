@@ -1,5 +1,11 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.19 (V397) · Excel ҳисобот TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v397-excel-report-ts. `web/src/excel-report.ts` — операция танлаш, кирим/чиқим, пул курсини танлаш, машина ҳолати, ҳайдовчи, таннарх ва ҳужжат белгиларининг мавжуд ёрдамчилари TypeScript’да. `xl.js` чиройли Excel варақлари ва яширин data_ тиклаш варақларининг аввалги дизайни ҳамда fallback сақланди. Эски WebView йиғилмасида Excel экспорт/тиклаш dynamic import require() га айлангани аниқланди; browser-native lazy module йўли тузатилди. SheetJS CDN аввалги URL, кэшда аввалги ва янги Excel йўллари сақланди.
+
+60 real ExcelJS@4.4.0 workbook and XLSX round-trip comparisons (12 synthetic workbooks, full models incl styles/hidden rows, only library-generated conditional-format UUID normalized after round-trip), 48 browser export/read-preview checks (web, React off, legacy, real ExcelJS writer, synthetic SheetJS response, no real file send), exact 501 controls/678 appearances/48 screens at 360/412/1280, SW old/new cache, strict build, 76 Vitest and metadata passed. Real SheetJS CDN read and production data not tested; no actual accounting, records, Sheets sync config, Telegram or permissions changed. Remote full CI required; V391 live, V392–V397 sequentially queued.
+
 ### A8 · 2.0.18 (V396) · PDF ҳисобот ва эски браузер модули · синов
 
 02.01.2027 · Dot · chatgpt/v396-pdf-report-ts. V391 2.0.13 жонли: PR217, fabf5e5ef80842cddf4d4cb50560d7a04645b57d. `web/src/pdf-report.ts` — GPS, кирим/чиқим, сўм ва доллар қарзи, жарима, муддат ва операция саҳифаларини аввалги шаклдан TypeScript’га кўчирди. `pdf.js` олдинги fallback ва PDF генераторини сақлади. Эски WebView йиғилмасида PDF/шартнома dynamic import мавжуд бўлмаган require() га айлангани аниқланди; lazy ES module loader икки йўлда ҳам ишлайди. Кэшда аввалги ва янги PDF йўли мавжуд.
