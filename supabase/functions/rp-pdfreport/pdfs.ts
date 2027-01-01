@@ -23,6 +23,10 @@ const fontkitOnce = {
   create(bytes: Uint8Array, name?: string): any {
     // deno-lint-ignore no-explicit-any
     const font: any = (fontkit as any).create(bytes, name), lay = font.layout.bind(font), seen = new Map<string, unknown>();
+    // pdf-lib ҳарф кенглигини glyph.advanceWidth дан олади, ҳарфлар ўрнини силжитиш (GPOS) ҳисобини ишлатмайди: ўша ортиқча иш қилинмайди.
+    const eng = font._layoutEngine?.engine, place = eng?.position?.bind(eng);
+    // deno-lint-ignore no-explicit-any
+    if (place) eng.position = (run: any) => (run.direction === "rtl" ? place(run) : { kern: true });
     font.layout = (t: string, ...rest: unknown[]) => { let run = seen.get(t); if (!run) { run = lay(t, ...rest); seen.set(t, run); } return run; };
     return font;
   },
