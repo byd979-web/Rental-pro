@@ -1,4 +1,13 @@
 # LOCK
+holder: Claude (Master update: PR #195 қабули, синов нусхаси)
+branch: claude/react-all-v376
+task: Эга 01.01 12:56 «Хаммасини ўзгартириб ёз деганманку». PR #195 (ChatGPT, 5bd4bb9) + янги main (9df2b0b, v375) → claude/react-all-v376. Фақат синов нусхаси: main, жонли илова, база, бот ва сервер функцияларига тегилмайди. ChatGPT тармоғи ва #172 ўзгармайди.
+updated: 2027-01-01 13:00 Тошкент (Claude, Master update)
+рухсат: фақат тармоқ ва сунъий синов; жонлига чиқариш алоҳида «ҳа»
+checkpoint: main 9df2b0b (v375); #195 5bd4bb9; #172 52065a2.
+
+## Олдинги қулф
+# LOCK
 holder: бўш
 last: Claude, 55-иш ЖОНЛИДА, v375 (#199, main 9df2b0b; эга 01.01 12:48 «Ҳа, саналарни чиқар»)
 live: app v375 (Pages 53109326455 success, жонли sw.js = rp-v375, кириш саҳифаси очилади); rp-pdfreport v12 → d6d3514; rp-bot v54 → c77c69337471c4fe91a5072b188ba9f05896fa44 (#198); rp-hook v55, rp-hook2 v49 → ecdefe6; калитлар bot_inbox=approvers, bot_drvname=approvers
