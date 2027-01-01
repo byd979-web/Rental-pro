@@ -1,4 +1,13 @@
 # LOCK
+holder: Claude
+task: 54-иш, чекдаги исмдан ҳайдовчини таниш (эга 01.01 11:53 «Синовда ёз»). Фақат синов нусхаси, жонли бот ва базага тегилмайди.
+branch: claude/bot-chek-ismi (claude/bot-qabul-194 устида)
+live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6; калит bot_inbox=approvers (11:12)
+warning: бот коди (#194, #196) main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг.
+updated: 2027-01-01 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 last: Claude, 53-иш main'да (#197, 6eab781; эга 11:34 «PDF'ни ҳозир қўш»); 53-иш тугади (эга 01.01 10:45 «Ҳа, PDF'ни чиқар», 10:58 «Ҳа, ҳисоботни юбор»)
 live: app v374; rp-pdfreport v12 → d6d35146470a3d09e907d1a9906200ad70f3d11f (claude/pdf-oylik-chiqarish, тармоқ ўчирилмасин); rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6 (ўзгармаган)
