@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (V57 draft awaits explicit approval)
+branch: chatgpt/bot-v57-text-only
+checkpoint: af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4 tree 22ff6072ee347b4abe4c3736264f40b0ee385c2d; live V56 bot 9934f912fc7a525074d5d5a1f6e67b5685faaaf5 and Sheets V2 9199bc35 unchanged.
+task: Owner Jan2 02:02 reported old menu/category/driver lists unacceptable; wants receipt -> text-only question -> type plate/home/investor reason -> final confirm/edit/cancel. Mockups 6 sent, no live change. V57 gated bot_choice_text_only_draft: initial reply plain without new photo or buttons to submitting approver, old menu refreshes to text-only, exact typed driver name if ambiguous, only final three buttons, typed expense payer/rate/duplicate review/cancel; explains unread txn, no guessing. First forwarded visible Telegram ID binds atomically with final approval via existing rp_driver_tg_set, conflict blocks payment. Investor honorific and recipient-first format accepted, exact original instruction retained separately from corrected recipient/purpose, Sheets V3 payload displays original instruction and exact txn. New full SQL replacement supabase/sql/2027-01-02-choice-text-only.sql tested locally only; verify exact current V56 function body/permissions, snapshot, rollback dry run before apply; deploy V57 bot and V3 sheet exact ref; then enable strict flag exclusively after explicit owner approval. 1200 synthetic assertions (188 tgid,81 receipt,248 payout,33 driverbot,54 drvname,88 inbox,52 staffbot,112 docbot,10 botreport,8 worker,227 group,22 archive,46 sheet,31 SQL) + strict TS passed. 01:56 actual old receipt has textFlow true, rent target selected, txn missing, no ledger; user informed to type real operation ID, don't approve or edit actual rows. Cash text flow discussed at 02:10 (260 300000 нақд etc.) is proposed only, no coding/financial changes yet. User deferred Apps Script update. No group/archive/Telegram login/real payment. Await approval.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/bot-v56-home-rent
 checkpoint: LIVE rp-bot V56 9934f912fc7a525074d5d5a1f6e67b5685faaaf5 tree 5d827f1afb564d0762401b8c2b3634fd8cca5baa; Sheets V2 9199bc35 and V388 app unchanged.
