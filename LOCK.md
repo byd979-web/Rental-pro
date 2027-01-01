@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/bot-v56-home-rent
+checkpoint: LIVE rp-bot V56 9934f912fc7a525074d5d5a1f6e67b5685faaaf5 tree 5d827f1afb564d0762401b8c2b3634fd8cca5baa; Sheets V2 9199bc35 and V388 app unchanged.
+task: Owner Jan2 01:32 explicitly approved V56. Verified actual prior rp_choice_commit body exactly matched repository, service scope, two approvers, 32 receipts and 2203 ledger, private 00:56 backup has zero two-way diffs for receipts and financial/contracts/properties. Dry-run actual replacement rollback passed; applied rp_v56_atomic_home_rent_choice, exact body and private RPC verified. Deployed V56 exact wrapper, GET 200 unauth POST 403; then inserted only bot_choice_home_draft='draft' guarded by exact RPC and original three flags/two approvers. Verified four flags, no receipts/financial diffs, sheet 2/2. No live group/archive/login or real money/test changes. 1177 synthetic checks, strict TS. First actual operator home receipt remains to observe. Exact home name, date-specific contract, confirmed historical rate; no guess if multiple or no active lease; same typed flow and old car/investor/expense retained. Rollback: disable only home flag, bot wrapper previous V55 8529c5b50d29e05c9ca4d95103dc96e472b3912b, restore previous rp_choice_commit from 2026-12-31-choice-commit.sql only after verifying no active home draft; preserve committed home payments, never restore data over new operations. Continue read-only 02:40 storage backup and actual receipt outcomes, no duplicate deployment.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V56 apartment draft awaits owner approval)
 branch: chatgpt/bot-v56-home-rent
 checkpoint: 9934f912fc7a525074d5d5a1f6e67b5685faaaf5 tree 5d827f1afb564d0762401b8c2b3634fd8cca5baa; live V55 bot 8529c5b50d29e05c9ca4d95103dc96e472b3912b and Sheets V2 9199bc35 remain unchanged.
