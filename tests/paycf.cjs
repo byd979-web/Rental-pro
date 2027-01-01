@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 let n = 0;
 const ok = (c, t) => { if (!c) console.log('✗ ' + t); assert(c, t); n++; console.log('✅ ' + t); };
 
-async function open(browser, reducedMotion) {
+async function open(browser, reducedMotion, file='index.html') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, serviceWorkers: 'block' });
   const p = await ctx.newPage(), errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -18,7 +18,7 @@ async function open(browser, reducedMotion) {
     if (u.origin !== 'http://rental.test' || !file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return r.abort();
     return r.fulfill({ path: file });
   });
-  await p.goto('http://rental.test/index.html');
+  await p.goto('http://rental.test/'+file);
   await p.waitForTimeout(800);
   // 16 та машина, ҳаммаси бугун ижарада (рўйхат узун бўлсин: кўринмаганлари тўхташи керак)
   await p.evaluate(() => {
@@ -56,6 +56,7 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
   try {
     const { ctx, p, errors } = await open(browser, 'no-preference');
     ok(await p.evaluate(() => !!window.RPPay && !!window.RPCF), 'paystatus.js ва paycf.js юкланди');
+    ok(await p.evaluate(()=>RPCF.typedDay()),'TypeScript табрик бошқаруви уланди');
     ok((await p.evaluate(() => RPCF.count())) === 0, 'тўлов йўқ → конфетти йўқ');
 
     await p.evaluate(() => {
@@ -221,6 +222,25 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     await tick(r2.p);
     ok(await r2.p.evaluate(()=>!document.querySelector('.rp-party') && page==='vehicles' && !vsel),'A3: ёпиш тугмаси ортидаги карточка очилмайди');
     await r2.ctx.close();
+
+    // Legacy fallback uses the same claim, backoff and once-per-day rules.
+    const old=await open(browser,'reduce','legacy.html?react=0');
+    ok(await old.p.evaluate(()=>!RPCF.typedDay()),'A3: эски браузерда захира бошқаруви уланди');
+    await old.p.evaluate(()=>{
+      window.claims=[];
+      window.RPDB={paymentsReady:true,sb:{rpc:async(name,args)=>{claims.push([name,args.p_day]);return {data:true}}}};
+      for(const r of list('rentals'))D.ops['old'+r.id]={kind:'in',rental:r.id,date:today,amount:rdebt(r)};
+      render();
+    });
+    await old.p.waitForSelector('.rp-party',{timeout:3000});
+    ok(await old.p.evaluate(()=>claims.length===1&&claims[0][0]==='rp_claim_fleet_day'&&claims[0][1]===today),'A3: захирада сервер тасдиғи бир марта');
+    ok(await old.p.locator('.rp-party .rp-win:not([data-renderer="react"])').count()===1,'A3: захира табриги');
+    await old.p.evaluate(()=>{for(let i=0;i<10;i++)RPCF.refresh()});
+    ok(await old.p.evaluate(()=>claims.length===1&&document.querySelectorAll('.rp-party').length===1),'A3: захирада такрорланмайди');
+    await old.p.locator('.rp-party button').click();
+    ok(await old.p.evaluate(()=>!document.querySelector('.rp-party')),'A3: захира табриги ёпилади');
+    ok(old.errors.length===0,'A3: захира саҳифасида хато йўқ');
+    await old.ctx.close();
   } finally {
     await browser.close();
   }

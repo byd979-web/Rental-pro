@@ -85,7 +85,15 @@
     document.body.append(box);
     expiry = setTimeout(clearParty,6500);
   }
+  // Select one controller at startup; toggling React cannot reset an in-flight server claim.
+  const dayControl = window.RPR && !window.RPR.off && window.RPR.fleetCelebration?.createController({
+    eligible, party: () => party?.dataset || null, clear: clearParty, summary,
+    claim: day => RPDB.sb.rpc('rp_claim_fleet_day', {p_day:day}),
+    show: now => { celebrate(now); party.dataset.total=String(now.income); party.dataset.count=String(now.paid); },
+    now: () => Date.now(),
+  });
   async function checkDay(s) {
+    if (dayControl) return dayControl.check(s);
     if (party && (!eligible(s) || doneDay !== s.today || party.dataset.total !== String(s.income) ||
       party.dataset.count !== String(s.paid))) clearParty();
     if (!eligible(s) || doneDay === s.today || requesting || Date.now()<retryAt) return;
@@ -272,12 +280,12 @@
     window.addEventListener('resize', () => { for (const [cv, st] of live) size(cv, st); });
     new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)clearParty();else soon()});
-    window.addEventListener('online',()=>{retryAt=0;soon()});
+    window.addEventListener('online',()=>{retryAt=0;dayControl?.resetRetry?.();soon()});
     document.addEventListener('focusout',soon);
     setInterval(soon, 60000); // 00:00 (Тошкент) да кун алмашса ҳам қайта ҳисобланади
     refresh();
   }
-  window.RPCF = { refresh, set: (v) => { on = !!v; refresh(); }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => motionLoop ? motionLoop.running() : !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
+  window.RPCF = { typedDay: () => !!dayControl, refresh, set: (v) => { on = !!v; refresh(); }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => motionLoop ? motionLoop.running() : !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
