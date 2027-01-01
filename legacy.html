@@ -8602,7 +8602,20 @@ function repOps() {
   return ops().filter((o) => (!rf || o.date >= rf) && (!rt || o.date <= rt) && inScope(o, scope)).sort((a, b) => b.date.localeCompare(a.date));
 }
 const qStart = () => today.slice(0, 5) + String(Math.floor((+today.slice(5, 7) - 1) / 3) * 3 + 1).padStart(2, "0") + "-01";
+let repPicked = "";
+function repBounds(k) {
+  return [k === "a" ? "" : k === "m" ? ym + "-01" : k === "q" ? qStart() : k === "y" ? today.slice(0, 4) + "-01-01" : day(-k), k === "a" ? "" : today];
+}
+function repPick(k) {
+  [rf, rt] = repBounds(k);
+  repPicked = ["0", "6", "m", "q", "y", "a"].includes(k) ? k : "";
+}
 function repKey() {
+  if (repPicked) {
+    const [a, b] = repBounds(repPicked);
+    if (rf === a && rt === b) return repPicked;
+    repPicked = "";
+  }
   if (!rf && !rt) return "a";
   if (rt !== today) return "c";
   if (rf === today) return "0";
@@ -12036,8 +12049,7 @@ document.addEventListener("click", async (e) => {
   }
   const r = b.dataset.r;
   if (r) {
-    rt = r === "a" ? "" : today;
-    rf = r === "a" ? "" : r === "m" ? ym + "-01" : r === "q" ? qStart() : r === "y" ? today.slice(0, 4) + "-01-01" : day(-r);
+    repPick(r);
     render();
   }
   if (b.dataset.perm !== void 0) {
@@ -12270,8 +12282,13 @@ document.addEventListener("change", (e) => {
     return;
   }
   const v = e.target.value;
-  if (f === "rf") rf = v;
-  else if (f === "rt") rt = v;
+  if (f === "rf") {
+    rf = v;
+    repPicked = "";
+  } else if (f === "rt") {
+    rt = v;
+    repPicked = "";
+  }
   else if (f === "invday") invDay = v;
   else if (f === "pf") {
     PAYD1 = v;

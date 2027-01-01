@@ -49,14 +49,16 @@ const root=path.resolve(__dirname,'..');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&!!document.querySelector('#app > *')&&!document.querySelector('#app').textContent.includes('кўрсатиб бўлмади')),pg+theme+width);
    const palette=await p.evaluate(()=>{
     const style=sel=>getComputedStyle(document.querySelector(sel));
-    const panel=({home:'.bh-h',vehicles:'.fleet .k1s:not(.rp-vacant):not([data-loop])',calendar:'.cal-head'})[page];
-    return [style('body').backgroundColor,style('#nav').backgroundColor,panel?style(panel).backgroundImage:null];
+    const panel=({home:'.bh-h',vehicles:'.fleet .k1s:not(.rp-vacant):not([data-loop]):not(.rp-fine-open)',calendar:'.cal-head'})[page];
+    const fine=page==='vehicles'&&document.querySelector('.fleet .k1s:not([data-loop]).rp-fine-open');
+    return [style('body').backgroundColor,style('#nav').backgroundColor,panel?style(panel).backgroundImage:null,fine?getComputedStyle(fine).backgroundImage:null];
    });
    const day=theme==='light';
    assert.equal(palette[0],day?'rgb(224, 245, 233)':'rgb(16, 18, 20)',pg+theme+width);
    assert.equal(palette[1],day?'rgb(255, 255, 255)':'rgb(25, 29, 32)');
    if(pg==='home')assert(palette[2].includes('rgb(0, 121, 79)'),pg+theme+palette[2]);
    else if(palette[2])assert.equal(palette[2].includes('rgb(0, 102, 73)'),day,pg+theme+palette[2]);
+   if(pg==='vehicles'){assert(palette[2], 'non-fine card must be present');assert(palette[3], 'fine card must be present');assert(palette[3].includes(day?'rgb(255, 244, 243)':'rgb(107, 31, 41)'), 'fine card red palette '+theme+palette[3]);}
    if(pg==='calendar')assert(await p.evaluate(()=>document.querySelector('.cal-box').offsetHeight<650&&document.querySelectorAll('.cal-wk .cal-bar').length===0&&document.querySelectorAll('.cal-d small').length>=28));
    if(pg==='vehicles')assert(await p.locator('.fleet .k1s:not([data-loop]) .rp-open').count());
    if(pg==='home')assert.equal(await p.locator('.rp-grid button').count(),4);
