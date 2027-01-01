@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v382-a8-next
+checkpoint: dd8f9ed3c81997421be51ec520b2956438be45d3 #208 V382 RPR116 (draft)
+task: A8 document permit selection, current pair/newest history/returned rental and vehicle deadline logic migrated to TypeScript. Local 108/108 parity including fallback, 61/61 Vitest, driver profile 356/356, settings 144/144, four car card widths, document slots and due tests, build/preflight pass. Exact tree 9ded762b23aa469f164640c663d9b06615f77c9f. PR CI 53145446395 + mobile/backup 53145446387 pending. Live V381 9d9b837 confirmed; no production/DB/bot/archive changes. Next A8 can continue from #208 after checking status; no duplicate work or deployment without explicit approval.
+updated: 2027-01-01 18:31 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, A8 TypeScript migration)
 branch: chatgpt/v382-a8-next
 checkpoint: 9d9b837f6b4751c5040c49f0e5922b744ec411da main V381
