@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш (V55 bot draft awaits explicit live approval)
+branch: chatgpt/bot-v55-archive-dedup
+checkpoint: 8529c5b50d29e05c9ca4d95103dc96e472b3912b tree 8204cf6c20ff597a26d2b5b576773e81338c9ecf, live V54 c77c693, app V388 unchanged.
+task: Jan2 owner requested text-first receipt flow, verified Telegram ID, actual approved allocation per day and remaining debt, duplicate check reuse in group/archive. Draft tested 1097 synthetic assertions across 12 JS test suites plus 14 SQL checks; no production rollout or actual receipt/ledger writes. Exact live archive v4 hashes bytes, group v17 uses receipt ID to update same topic message. New V55 dedup suppresses known repeated screenshots; exact file hash unique index and review RPC are draft SQL only. No group/archive code or actual files changed; simultaneous or ambiguous Telegram delivery still requires live monitoring. Deploy only after explicit owner approval, fresh backup, read-only live pin checks, SQL dry run including unique index, verify no existing duplicate hashes, then safe bot rollout with flags off first. Leave group/archive untouched. Remaining exact runtime verification and real authorized operator test, never manual Telegram login or cash insertion. Existing 02:40 backup monitor remains.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: Dot
 branch: chatgpt/bot-receipt-review
 checkpoint: V388 2.0.10 #214 draft head 56a15740823afa7a9f1fcc79196fb3edc5f3f3b8 tree 83991ad056092191cf3cd34e589b140ed43fadc0 base V387 e6b2ec6
