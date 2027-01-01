@@ -13,9 +13,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tests/version-preflight.cjs
-      - run: node tests/fine.js
-      - name: Тугмалар олдин (v147) ва ҳозир
+      - if: ${{ !cancelled() }}
+        run: node tests/version-preflight.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/fine.js
+      - if: ${{ !cancelled() }}
+        name: Тугмалар олдин (v147) ва ҳозир
         run: |
           npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
           git fetch -q --depth=1 origin dde14dd660722eb94eda1090e6923f324d5710b2
@@ -29,7 +32,8 @@ jobs:
             node -e "for(const[n,f]of[['ОЛДИН','/tmp/old$w.json'],['ҲОЗИР','/tmp/new$w.json']]){const o=require(f);for(const[k,L]of Object.entries(o.pages))for(const s of L)if(/[Ии]жар|[Тт]опшир|[Шш]артнома/.test(s))console.log(n,'['+k+']',s)}"
 
           done
-      - name: Тугмалар v171 ва ҳозир
+      - if: ${{ !cancelled() }}
+        name: Тугмалар v171 ва ҳозир
         run: |
           git fetch -q --depth=1 origin 503b3fd964a857c1c8432d0b691ddf2c0d183dfc || git fetch -q origin main
           git worktree add -q /tmp/v171 503b3fd964a857c1c8432d0b691ddf2c0d183dfc
@@ -39,81 +43,153 @@ jobs:
             echo "== v171 билан, эни $w"
             node tests/buttons-diff.js /tmp/o171_$w.json /tmp/n171_$w.json || true
           done
-      - name: React йиғилиши (web/ манбаси r/rp-react.js билан бир хил)
+      - if: ${{ !cancelled() }}
+        name: React йиғилиши (web/ манбаси r/rp-react.js билан бир хил)
         run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/
-      - name: 'Пул ҳисоби синовлари (Vitest, 8-босқич)'
+      - if: ${{ !cancelled() }}
+        name: 'Пул ҳисоби синовлари (Vitest, 8-босқич)'
         run: cd web && npm test
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node tests/sw.mjs
-      - run: node tests/refresh.mjs
-      - run: node tests/sync.cjs
-      - run: node tests/gps.cjs
-      - run: node tests/gaps.cjs
-      - run: node tests/debts.cjs
-      - run: node tests/zalog-react.cjs
-      - run: node tests/aptlist.cjs
-      - run: node tests/ops-react.cjs
-      - run: node tests/audit-react.cjs
-      - run: node tests/invest-react.cjs
-      - run: node tests/carlist-react.cjs
-      - run: node tests/daylist-react.cjs
-      - run: node tests/gantt-react.cjs
-      - run: node tests/driver-doc-slots.mjs
-      - run: node tests/drvside-react.cjs
-      - run: node tests/cashlist-react.cjs
-      - run: node tests/holist-react.cjs
-      - run: node tests/expg-react.cjs
-      - run: node tests/rpdet-react.cjs
-      - run: node tests/remlist-react.cjs
-      - run: node tests/ctlist-react.cjs
-      - run: node tests/vehicle-edit.cjs
-      - run: node tests/photo-cancel.cjs
-      - run: node tests/purchase.cjs
-      - run: node tests/check.js
-      - run: node tests/zalog.js
-      - run: node tests/contract.js
-      - run: node tests/rentbtn.js
-      - run: node tests/design.js
-      - run: node tests/calcsame.js
-      - run: node tests/cash.mjs
-      - run: node tests/cash-ui.cjs
-      - run: node tests/home.cjs
-      - run: node tests/cash-hold.cjs
-      - run: node tests/paycf.cjs
-      - run: node tests/expense-effect.cjs
-      - run: node tests/receipt-state.cjs
-      - run: node tests/rates.cjs
-      - run: npm i -g typescript >/dev/null && node tests/month.cjs
-      - run: node tests/apt-usd.cjs
-      - run: node tests/apt-util.cjs
-      - run: node tests/apt-page.cjs
-      - run: node tests/drvswipe.cjs
-      - run: node tests/cardbar.cjs
-      - run: node tests/calendar.cjs
-      - run: node tests/empty-calendar.cjs
-      - run: node tests/cleanup.cjs
-      - run: node tests/app-debt.cjs
-      - run: node tests/fine-payer.cjs
-      - run: node tests/fine-date-draft.cjs
-      - run: node tests/fine-custom-form.cjs
-      - run: node tests/fleet-fines.cjs
-      - run: node tests/errlog-ui.cjs
-      - run: node tests/fleet-swipe.cjs
-      - run: node tests/return-place.cjs
-      - run: node tests/smooth.cjs
-      - run: node tests/car-card.cjs
-      - run: node tests/car-card-v368.cjs
-      - run: node tests/car-compact-layout.cjs
-      - run: node tests/driver-expenses.cjs
-      - run: node tests/more-menu.cjs
-      - run: node tests/cost-usd.cjs
-      - run: node tests/audit-fixes.cjs
-      - run: node tests/pay-days.cjs
-      - run: node tests/shrink.cjs
-      - name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
+      - if: ${{ !cancelled() }}
+        run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - if: ${{ !cancelled() }}
+        run: node tests/sw.mjs
+      - if: ${{ !cancelled() }}
+        run: node tests/refresh.mjs
+      - if: ${{ !cancelled() }}
+        run: node tests/sync.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/gps.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/gaps.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/debts.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/zalog-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/aptlist.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/ops-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/audit-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/invest-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/carlist-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/daylist-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/gantt-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/driver-doc-slots.mjs
+      - if: ${{ !cancelled() }}
+        run: node tests/drvside-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/cashlist-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/holist-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/expg-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/rpdet-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/remlist-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/ctlist-react.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/vehicle-edit.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/photo-cancel.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/purchase.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/check.js
+      - if: ${{ !cancelled() }}
+        run: node tests/zalog.js
+      - if: ${{ !cancelled() }}
+        run: node tests/contract.js
+      - if: ${{ !cancelled() }}
+        run: node tests/rentbtn.js
+      - if: ${{ !cancelled() }}
+        run: node tests/design.js
+      - if: ${{ !cancelled() }}
+        run: node tests/calcsame.js
+      - if: ${{ !cancelled() }}
+        run: node tests/cash.mjs
+      - if: ${{ !cancelled() }}
+        run: node tests/cash-ui.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/home.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/cash-hold.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/paycf.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/expense-effect.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/receipt-state.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/rates.cjs
+      - if: ${{ !cancelled() }}
+        run: npm i -g typescript >/dev/null && node tests/month.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/apt-usd.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/apt-util.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/apt-page.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/drvswipe.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/cardbar.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/calendar.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/empty-calendar.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/cleanup.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/app-debt.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/fine-payer.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/fine-date-draft.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/fine-custom-form.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/fleet-fines.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/errlog-ui.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/fleet-swipe.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/return-place.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/smooth.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/car-card.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/car-card-v368.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/car-compact-layout.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/driver-expenses.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/more-menu.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/cost-usd.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/audit-fixes.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/pay-days.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/shrink.cjs
+      - if: ${{ !cancelled() }}
+        name: Инвестор тўлови базада (вақтинчалик PostgreSQL)
         run: bash tests/payout-sql.sh
-      - run: npm i -g typescript >/dev/null && node tests/errlog.mjs && node tests/driverbot.mjs && node tests/exports-clean.mjs && node tests/archchan.mjs && node tests/sheet.mjs && node tests/sheetx.mjs && node tests/xlview.mjs && node tests/xlbutton.mjs && node tests/archive.mjs && node tests/staffbot.mjs && node tests/mcp.mjs && node tests/tgphoto.mjs && node tests/group.mjs && node tests/pdf.mjs && node tests/permit.mjs && node tests/docbot.mjs && node tests/finephoto.mjs && node tests/policy.mjs && node tests/receipt.mjs && node tests/botreport.mjs && node tests/payout.mjs && node tests/payout.mjs nosql && node tests/sverka.mjs && node tests/pdfreport.mjs && node tests/pdfreport-cpu.mjs && node tests/remind.mjs && node tests/safe.mjs && node tests/formulas.mjs
-      - name: 6 та ҳисоб олдин ва кейин бир хилми
+      - if: ${{ !cancelled() }}
+        run: npm i -g typescript >/dev/null && node tests/errlog.mjs && node tests/driverbot.mjs && node tests/exports-clean.mjs && node tests/archchan.mjs && node tests/sheet.mjs && node tests/sheetx.mjs && node tests/xlview.mjs && node tests/xlbutton.mjs && node tests/archive.mjs && node tests/staffbot.mjs && node tests/mcp.mjs && node tests/tgphoto.mjs && node tests/group.mjs && node tests/pdf.mjs && node tests/permit.mjs && node tests/docbot.mjs && node tests/finephoto.mjs && node tests/policy.mjs && node tests/receipt.mjs && node tests/botreport.mjs && node tests/payout.mjs && node tests/payout.mjs nosql && node tests/sverka.mjs && node tests/pdfreport.mjs && node tests/pdfreport-cpu.mjs && node tests/remind.mjs && node tests/safe.mjs && node tests/formulas.mjs
+      - if: ${{ !cancelled() }}
+        name: 6 та ҳисоб олдин ва кейин бир хилми
         run: |
           git fetch -q --depth=1 origin main
           git worktree add -q /tmp/base FETCH_HEAD
@@ -122,16 +198,20 @@ jobs:
           echo "Олдин: $(cat /tmp/before.json)"
           echo "Кейин: $(cat /tmp/after.json)"
           diff /tmp/before.json /tmp/after.json
-      - name: Тезлик ўлчови (олдин ва кейин, телефон 4 баробар секин)
+      - if: ${{ !cancelled() }}
+        name: Тезлик ўлчови (олдин ва кейин, телефон 4 баробар секин)
         run: |
           [ -d /tmp/base ] || { git fetch -q --depth=1 origin main && git worktree add -q /tmp/base FETCH_HEAD; }
           echo "Олдин: $(node tests/perf.js /tmp/base)"
           node tests/perf.js > /tmp/perf.json; echo "Кейин: $(cat /tmp/perf.json)"
           node -e "const r=require('/tmp/perf.json');const ok=r.same===0&&r.back.renders===1&&r.hold&&r.hold.held===0&&r.hold.after===1&&!r.errors.length;console.log(ok?'тезлик текшируви ўтди':'тезлик текшируви ЎТМАДИ: '+JSON.stringify({same:r.same,back:r.back,hold:r.hold,errors:r.errors}));process.exit(ok?0:1)"
-      - name: Тўлов ҳолати (конфетти шарти, Master update A1)
+      - if: ${{ !cancelled() }}
+        name: Тўлов ҳолати (конфетти шарти, Master update A1)
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --experimental-strip-types --no-warnings tests/paystatus.mjs
-      - name: 'Синхронлаш: ходим хабари ҳайдовчига кетмайди (A7)'
+      - if: ${{ !cancelled() }}
+        run: node --experimental-strip-types --no-warnings tests/paystatus.mjs
+      - if: ${{ !cancelled() }}
+        name: 'Синхронлаш: ходим хабари ҳайдовчига кетмайди (A7)'
         run: node tests/sync-recipients.mjs
