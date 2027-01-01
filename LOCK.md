@@ -1,4 +1,13 @@
 # LOCK
+holder: Claude (ChatGPT бот ишини қабул қилиш)
+branch: chatgpt/new-driver-notice-48c (#194) устида claude/bot-qabul-194
+task: #194 текшируви ва битта кичик тузатиш: rp-hook2 saveDriver, калит ўчиқ бўлганда ҳужжат жонлидагидек сақлансин + синов. #195, #190, main, база, деплой, гуруҳ, архив, молияга тегилмайди.
+updated: 2027-01-01 09:35 Тошкент
+рухсат: фақат синов нусхаси; жонлига эганинг алоҳида «ҳа»си.
+checkpoint: #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938; main 47886470b7c3c63fa93912a54a16be02f3599f11, live v374.
+
+## Previous checkpoint
+# LOCK
 holder: бўш (ChatGPT тугатди; эга 01.01 09:03 Claude'га топширишни сўради)
 branch: chatgpt/react-search-a8
 task: CLAUDE HANDOFF — #195 exact 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938 tree 3f57f548080dc2813249c780c4031538b32a403b RPR108/182 mounts; 46/46 route UI full, 0 hybrid/legacy (not all source/financial business logic); original JS bridge and fallback intentionally retained. Final exact local full design 537/537, 0 failures; mobile56 local; 280/280 control, 176/176 corrected classic vehicle anchor, 188 act/print, 39 Vitest/build/preflight/inventory. GitHub mobile run 53086575669 BOTH jobs success, final full run 53086575672 still running. Previous RPR106 full design failures fixed in actual anchor (now exact local 537/537), no test weakening. Main exact 47886470b7c3c63fa93912a54a16be02f3599f11 v374 unchanged. PR #195 105 changed files, only UI/bridge, report screen geometry, tests/docs/generated files/workflow. No backend/Supabase/bot/group/archive/storage/finance/permissions touched. Claude prior #172 untouched; take LOCK before editing, continue exact current draft, read docs/CLAUDE-HANDOFF-2027-01-01.md and STATUS/TASKS/ROADMAP. Verify final exact CI and correct base; do NOT deploy/merge without separate owner's release approval. If new commit, rerun exact CI. ChatGPT stops coding after handoff; no simultaneous work. Bot correct realty-crm access blocked, #194 separate, #190 validation only NEVER merge.
