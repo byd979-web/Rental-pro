@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 56c37e75c55a9f4aae30feb60fd74c59989a533c tree 2b544350484f02da7d4df143e3821983f5048983 RPR86/84 mounts; 29 full/16 hybrid/1 legacy of 46, 17 incomplete; 19 full overnight. Whole Gantt typed UI, original banner DOM parent/geometry, scroll, day allocation and handlers. 372 local synthetic (93 each 393,320 dark,390 legacy light,1280 dark), exact DOM, actual month/day/close/tap/driver/vehicle; partial, due, paid, repair, pause, off/bonus, future, no rental, Jan1. Existing calendar 76 and pay-days 66 checks passed, build/39 Vitest/preflight/inventory green. CI now 4 Gantt layouts. RPR85 mobile 53060785481/local full design success, full 53060785492 31 green running; RPR84 full 53059944046 53 green running. RPR86 CI pending. 15 exact blobs/tree. Main v374 untouched; bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next remaining hybrid route shells. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 05:22 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 56c37e75c55a9f4aae30feb60fd74c59989a533c; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact ef81d811e1d551a4aa46452189817655220e6fb6 tree b5909fd5c5dc1a1d2962c830a42660a3b4d8b97b RPR85/83 mounts; 28 full/17 hybrid/1 legacy of 46, 18 incomplete; 18 full overnight. Report whole UI typed incl hero, SVG, sort/rank, forecasts, charts, filters and export/restore display. Original financial helpers and PDF/print logic intact; 164 synthetic checks including four widths/legacy, DOM and animations parity, multi-year/donut, scope+date+quarter, rank and actual nav. 39 Vitest/build/preflight/inventory green. RPR83 full 53057831048 100/100/mobile success, RPR84 mobile success and local full design pass, full 53059944046 44 steps running. RPR85 local design/CI pending. 15 blobs and exact tree. Main v374 untouched; bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next Gantt day detail then remaining hybrids. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 05:15 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
