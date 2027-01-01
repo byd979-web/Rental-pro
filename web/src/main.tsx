@@ -147,7 +147,7 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 120,
+  version: 121,
   cardConfetti,
   paymentStatus,
   occupancy,

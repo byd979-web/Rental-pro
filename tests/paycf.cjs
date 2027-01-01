@@ -96,6 +96,13 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     ok(await p.evaluate(() => [...document.querySelectorAll('canvas.rp-cf')].every((c) => +getComputedStyle(c).zIndex < 0)), 'конфетти контент остида (матн ва расмни тўсмайди)');
     ok(await p.evaluate(() => RPCF.running()), 'экранда кўринганда анимация ишлаяпти');
 
+    await p.emulateMedia({reducedMotion:'reduce'});
+    await p.waitForFunction(()=>!RPCF.running(),null,{timeout:3000});
+    ok(await p.evaluate(()=>RPCF.count()>0 && !!document.querySelector('.rp-paid canvas.rp-cf')), 'Ҳаракат ўчса, тўлов белгиси қолади');
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await p.waitForFunction(()=>RPCF.running(),null,{timeout:3000});
+    ok(await p.evaluate(()=>RPCF.count())===cv,'Ҳаракат тикланганда белги кўпаймайди');
+
     // Карточка очилганда ҳам
     await p.evaluate(() => { vsel = 'v0'; render(); });
     await tick(p);
