@@ -2,7 +2,7 @@
 holder: ChatGPT (Dot, V381 app release)
 branch: chatgpt/release-v381
 checkpoint: 0d5e0c4d94a6501beda893456b8ff5cd49df7d01 #206 V381 RPR115
-task: Owner approved V381 app production release 2027-01-01 17:26 Tashkent. Exact #206 CI 53135007984 126/126 SUCCESS. main 4e47fc6 equals original #202 tree (zero file diff). Prepare exact combined PR to main, verify and deploy only app; no DB/bot/archive/financial data changes. Do not edit in parallel.
+task: Owner approved V381 app production release 2027-01-01 17:26 Tashkent. Exact #206 CI 53135007984 126/126 SUCCESS. main 4e47fc6 equals original #202 tree (zero file diff). Combined PR #207 exact head 0d5e0c4, merge candidate 0ba9191 zero diff versus tested head. Full CI 53138320379 and mobile 53138320393 pending. Hold until both green, then merge exact head, verify main/Pages; no DB/bot/archive/financial data changes. Do not edit in parallel.
 updated: 2027-01-01 17:26 Тошкент
 
 ## Previous checkpoint
