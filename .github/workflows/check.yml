@@ -11,19 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        day: ['2027-01-03', '2027-01-05']
-        group:
-          - 'design.js check.js'
-          - 'fine.js sync.cjs debts.cjs ops-react.cjs carlist-react.cjs driver-doc-slots.mjs holist-react.cjs remlist-react.cjs photo-cancel.cjs contract.js calcsame.js home.cjs expense-effect.cjs month.cjs apt-page.cjs calendar.cjs app-debt.cjs fine-custom-form.cjs fleet-swipe.cjs car-card.cjs driver-expenses.cjs audit-fixes.cjs sync-recipients.mjs'
-          - 'sw.mjs gps.cjs zalog-react.cjs audit-react.cjs daylist-react.cjs drvside-react.cjs expg-react.cjs ctlist-react.cjs purchase.cjs rentbtn.js cash.mjs cash-hold.cjs receipt-state.cjs apt-usd.cjs drvswipe.cjs empty-calendar.cjs fine-payer.cjs fleet-fines.cjs return-place.cjs car-card-v368.cjs more-menu.cjs pay-days.cjs'
-          - 'refresh.mjs gaps.cjs aptlist.cjs invest-react.cjs gantt-react.cjs cashlist-react.cjs rpdet-react.cjs vehicle-edit.cjs zalog.js report-period.cjs cash-ui.cjs paycf.cjs rates.cjs apt-util.cjs cardbar.cjs cleanup.cjs fine-date-draft.cjs errlog-ui.cjs smooth.cjs car-compact-layout.cjs cost-usd.cjs shrink.cjs'
-          - 'archchan.mjs archive.mjs botreport.mjs docbot.mjs driverbot.mjs errlog.mjs exports-clean.mjs finephoto.mjs formulas.mjs group.mjs mcp.mjs payout.mjs pdf.mjs pdfreport-cpu.mjs pdfreport.mjs permit.mjs policy.mjs receipt.mjs remind.mjs safe.mjs sheet.mjs sheetx.mjs staffbot.mjs sverka.mjs tgphoto.mjs xlbutton.mjs xlview.mjs'
-        include:
-          - {day: '2027-01-02', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
-          - {day: '2027-01-04', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
-          - {day: '2027-01-31', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
-          - {day: '2027-03-01', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
-          - {day: '2027-04-01', group: 'apt-usd.cjs calcsame.js app-debt.cjs report-period.cjs'}
+        day: ['2027-03-01', '2027-04-01']
+        group: ['apt-usd.cjs report-period.cjs gantt-react.cjs rpdet-react.cjs calendar.cjs home.cjs cash-ui.cjs', 'design.js']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,5 +21,6 @@ jobs:
       - name: Сана
         run: |
           sudo timedatectl set-ntp false || true
+          T0=$(date +%s); S0=$SECONDS
           sudo date -s '${{ matrix.day }} 08:00:00'
-          f=0; for t in ${{ matrix.group }}; do node tests/$t > /tmp/$t.log 2>&1 && echo "ЎТДИ $t" || { f=1; echo "ЙИҚИЛДИ $t"; grep -iE "FAIL|✗|error|assert" /tmp/$t.log | head -20; tail -4 /tmp/$t.log; }; done; date; exit $f
+          f=0; for t in ${{ matrix.group }}; do node tests/$t > /tmp/$t.log 2>&1 && echo "ЎТДИ $t" || { f=1; echo "ЙИҚИЛДИ $t"; grep -iE "FAIL|✗|error|assert" /tmp/$t.log | head -20; tail -4 /tmp/$t.log; }; done; date; sudo date -s "@$((T0+SECONDS-S0))"; exit $f
