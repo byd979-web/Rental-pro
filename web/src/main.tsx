@@ -39,6 +39,7 @@ import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
 import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
+import { reportPeriod } from './report-period';
 import { fineDraftPatch } from './fine-draft';
 import { FinePayScreen, FineIncidentScreen } from './screens/fineforms';
 import fineFormsCss from './screens/fineforms.css?inline';
@@ -132,9 +133,11 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 109,
+  version: 110,
   fineDraftPatch,
   fineLaw,
+  // 01.01.2027: «Ҳисобот» даврлари TypeScript'да (эски repBounds/repKey шуни чақиради)
+  reportPeriod,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
   icon,
   icons,
