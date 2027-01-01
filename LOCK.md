@@ -1,6 +1,14 @@
 # LOCK
 holder: ChatGPT (V387 React)
 branch: chatgpt/v387-motion
+checkpoint: 9cbc2cae099e0cfef58c879be6ac284cddbf1c28 #213
+task: V387 card lifecycle. CI [[53168771034,"Mobile layout checks","in_progress",null],[53168771014,"Иловани текшириш","in_progress",null]] and V386 push 53167446166 pending.
+updated: 2027-01-01 21:51 Тошкент
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (V387 React)
+branch: chatgpt/v387-motion
 checkpoint: 9b031dea514e0ac05dea78bd294453d09814a8b5
 task: A8 TypeScript card animation lifecycle. V386 push pending.
 updated: 2027-01-01 21:49 Тошкент
