@@ -4,7 +4,7 @@
     "control": {"state":"legacy","label":"Назорат","next":"#172 paused Claude draft; reconcile separately, never overwrite"},
     "rpDetail": {"state":"full","label":"Тафсилотлар","component":"rpdet"},
     "menu": {"state":"full","label":"Яна","component":"menu"},
-    "home": {"state":"hybrid","label":"Бош саҳифа","component":"homesecs","next":"owner daily summary, held cash, monthly metrics, investor cards and tabs typed; waiting cars, receipt/quick actions, problems and classic/apt/car dashboard remaining"},
+    "home": {"state":"hybrid","label":"Бош саҳифа","component":"homesecs","next":"owner whole dashboard UI typed; remaining classic overview/header and car/apt dashboard modes"},
     "faces": {"state":"full","label":"Ҳужжатдан юз расми","component":"faces"},
     "gaps": {"state":"full","label":"Тўлдирилмаган","component":"gaps"},
     "audit": {"state":"full","label":"Ким ўзгартирди","component":"audit"},
