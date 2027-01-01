@@ -11,6 +11,8 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:844}});const errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+ // Pin the ordinary same-month sample; verify the first-day boundary separately below.
+ await p.clock.setFixedTime(new Date('2027-01-20T07:00:00Z'));
  await p.goto(URL);await p.waitForTimeout(1500);
  await p.evaluate(()=>{for(const k in D)D[k]={};D.settings['rate-'+today]={rate:12000,date:today,auto:true};
   D.properties.p1={name:'Уй 1',type:'Уй',address:'Намуна кўча',status:'Ижарада'};
@@ -40,6 +42,15 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const R=await cmp('Кирим','received');ok(R.n===2&&/\$/.test(R.t)&&/Чек/.test(R.t),'Кирим: бу ойдаги 2 тўлов, долларли квартира тўлови ва «Чек» тугмаси бор');
  const S=await cmp('Харажатлар','spent');ok(S.n===2&&/Намуна изоҳ/.test(S.t),'Харажатлар: бу ойдаги 2 харажат, изоҳи билан');
  const N=await cmp('Соф пул оқими','net');ok(N.n===4,'Соф пул оқими: 4 ёзув');
+ // On Jan 1, yesterday and two days ago belong to December, not January.
+ await p.clock.setFixedTime(new Date('2027-01-01T07:00:00Z'));
+ const saved=await p.evaluate(()=>{const x={today,ym,ops:JSON.stringify(D.ops)};today='2027-01-01';ym='2027-01';
+  D.ops.o1.date='2026-12-31';D.ops.o2.date=today;D.ops.o3.date=today;D.ops.o4.date='2026-12-30';D.ops.o5.date='2026-11-22';return x});
+ const J1=await cmp('1 январь Кирим','received');ok(J1.n===1&&/\$/.test(J1.t),'1 январь: фақат янги ой кирими');
+ const J2=await cmp('1 январь Харажат','spent');ok(J2.n===1&&/Намуна изоҳ/.test(J2.t),'1 январь: фақат янги ой харажати');
+ const J3=await cmp('1 январь Соф пул оқими','net');ok(J3.n===2,'1 январь: декабрь ёзувлари қўшилмайди');
+ await p.clock.setFixedTime(new Date('2027-01-20T07:00:00Z'));
+ await p.evaluate(x=>{today=x.today;ym=x.ym;D.ops=JSON.parse(x.ops)},saved);
  const T=await cmp('Муддатлар','dates');ok(T.n>=4&&/ўтди/.test(T.t)&&/Бугун/.test(T.t)&&/кун қолди/.test(T.t),'Муддатлар: ўтган, бугунги ва қолган муддатлар ('+T.n+')');
  const E=await cmp('Бугун кутилаётган','expected');
  await cmp('Фаол машиналар','live',null,false);

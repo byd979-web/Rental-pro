@@ -529,6 +529,14 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   const first=await p.evaluate(()=>{const r=document.querySelector('.pay-list .pay-row b');if(!r)return '';const c=r.cloneNode(true);c.querySelectorAll('.plate').forEach(x=>x.replaceWith(x.title));return c.textContent.split(' • ')[0]});
   if(first){await p.fill('#paysearch',first);await p.waitForTimeout(200);const r=await p.evaluate(q=>({n:document.querySelectorAll('.pay-list .pay-row').length,all:[...document.querySelectorAll('.pay-list .pay-row')].every(x=>x.dataset.txt.includes(q.toLowerCase())),foc:document.activeElement&&document.activeElement.id}),first);ok(r.n>0&&r.all&&r.foc==='paysearch',W+': қидирув «'+first+'» бўйича '+r.n+' та топди');}
   await p.evaluate(()=>{PAYQ='';PAYF='all'});
+  // Year/month/quarter boundary: equal date ranges must retain the selected tab.
+  {const q=await p.evaluate(()=>{const keep=[today,ym,rf,rt,repPicked];const results=[];try{
+    for(const t of ['2027-01-01','2027-04-01','2027-02-01','2027-01-15']){today=t;ym=t.slice(0,7);
+      const start={0:t,6:day(-6),m:ym+'-01',q:qStart(),y:t.slice(0,4)+'-01-01',a:''};
+      for(const k of ['0','6','m','q','y','a']){repPick(k);results.push(repKey()===k&&rf===start[k]&&rt===(k==='a'?'':t))}
+    }repPick('m');rf='2026-12-10';rt='2026-12-20';results.push(repKey()==='c');
+    return results.every(Boolean);
+  }finally{[today,ym,rf,rt,repPicked]=keep}});ok(q,W+': report preset stays selected across equal-range year/month boundaries');}
   // 5) Молиявий ҳисоботлар
   await go('reports');
   const rp=await p.evaluate(()=>({h:(document.querySelector('.pay-h1')||{}).textContent||'',chips:[...document.querySelectorAll('.rep-chips [data-r]')].map(x=>x.dataset.r),svg:!!document.querySelector('.rep-svg'),objs:document.querySelectorAll('.rep-obj').length,xl:!!document.querySelector('.rep-ex [data-x="xlsx"]'),pdf:!!document.querySelector('.rep-ex [data-pdf]'),old:!!document.querySelector('[data-rep="d"]')&&!!document.querySelector('#repcal [data-f="rf"]')}));
@@ -1007,7 +1015,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const app=document.querySelector('#app'),RO=RPR.off;
     const look=(pg,id)=>{const out=[];SECT={v:'all',d:'all'};page=pg;if(pg==='drivers'){dsel=id;vsel=''}else{vsel=id;dsel=''}sel='';render();const sx=[...app.querySelectorAll('.sec-bar [data-sect]')].map(b=>b.dataset.sect);for(const k of ['',...sx]){if(k){const b=app.querySelector('.sec-bar [data-sect="'+k+'"]');if(b)b.click()}out.push(k+':'+[...app.querySelectorAll('section,details,div.row,button')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim())}SECT={v:'all',d:'all'};render();return{out,react:!!app.querySelector('[data-rpr="calgrid"] [data-calday]')}};
     let same=true,react=true,diff='';for(const[pg,id]of [['vehicles','tgv1'],['drivers','tgd1']]){const on=look(pg,id);RPR.off=true;const off=look(pg,id);RPR.off=RO;react=react&&on.react&&!off.react;if(on.out.join('|')!==off.out.join('|')){same=false;diff=pg+' '+(()=>{const i=on.out.findIndex((x,j)=>x!==off.out[j]);if(i<0)return'кетма-кетлик';const a=on.out[i],b=off.out[i]||'';let k=0;while(k<a.length&&a[k]===b[k])k++;return a.slice(0,30)+' … '+a.slice(Math.max(0,k-100),k+140)+' ≠ '+b.slice(Math.max(0,k-100),k+140)})()}}
-    look('vehicles','tgv1');const day=d1(-3),db=app.querySelector('[data-rpr="calgrid"] [data-calday="tgv1|'+day+'"]');let sel1=false,nav=false;if(db){db.click();sel1=calD.tgv1===day&&!!app.querySelector('[data-rpr="calgrid"] button.sel')}
+    const day=d1(-3);calM.tgv1=day.slice(0,7);calD.tgv1='';look('vehicles','tgv1');const db=app.querySelector('[data-rpr="calgrid"] [data-calday="tgv1|'+day+'"]');let sel1=false,nav=false;if(db){db.click();sel1=calD.tgv1===day&&!!app.querySelector('[data-rpr="calgrid"] button.sel[data-calday="tgv1|'+day+'"]')}
     const nb=app.querySelector('[data-calm^="tgv1:"]');if(nb){const m0=calM.tgv1;nb.click();nav=calM.tgv1!==m0&&!!app.querySelector('[data-rpr="calgrid"] [data-calday]')}
     const k=JSON.parse(keep),c0=JSON.parse(cm);D.vehicles=k.v;D.ops=k.o;D.rentals=k.r;D.drivers=k.d;D.history=k.h;D.fines=k.f;calM=c0.m;calD=c0.d;vsel='';dsel='';page='home';render();return{n,bad,same,react,diff,sel1,nav}});
    ok(!cg.bad.length&&cg.n===8,W+': тўлов календари тўри React ва эскисида бир хил (машина ва ҳайдовчи, 3 ой, танланган кун билан) '+cg.bad.join(' | '));
@@ -1354,17 +1362,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!fa.miss.length&&fa.np>=2&&fa.nr>=1&&fa.nh>=4&&['brand','properties','tasks','in','out','carpay','carex','categories','bot','history','drivers','vehicles','rentals','contracts','fix','permits','acts'].every(k=>fa.seen.includes(k)),W+': кўчирилган формалар React\'да чизилди '+JSON.stringify(fa.seen)+' '+fa.miss+' hx='+fa.nh+' ijara='+fa.nr);
    ok(!Object.keys(fa.diffs).length,W+': ҳамма саҳифалар формалар билан эскисидек, юбориладиган маълумот бир хил '+JSON.stringify(fa.diffs).slice(0,1500));}
   // v230: календар кунидаги «воқеа ёзиш» формаси қайта чизилганда сана, машина ва ҳайдовчи ўзгармайди, бошқа кун босилса янги сана ёзилади; ёзилган изоҳ сақланади
-  {await go('vehicles');const dq=await p.evaluate(()=>{const RO=RPR.off,ck=JSON.stringify(calD),out=[];
+  {await go('vehicles');const dq=await p.evaluate(()=>{const RO=RPR.off,ck=JSON.stringify(calD),cm=JSON.stringify(calM),out=[];
     const v=list('vehicles').filter(v=>!v.void).find(v=>list('rentals').some(r=>r.vehicle===v.id&&ropen(r)))||list('vehicles').filter(v=>!v.void)[0];if(!v)return{err:'машина йўқ'};
     const dd=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),a=dd(2),b=dd(4);
     const df=()=>[...document.querySelectorAll('#app form[data-k="history"]')].find(f=>f.closest('.dayadd'));
-    for(const off of [false,true]){RPR.off=off;page='vehicles';dsel='';sel='';edit=null;doc='';fix='';actNew=null;vsel=v.id;calD[v.id]=a;render();
+    for(const off of [false,true]){RPR.off=off;page='vehicles';dsel='';sel='';edit=null;doc='';fix='';actNew=null;vsel=v.id;calM[v.id]=a.slice(0,7);calD[v.id]=a;render(); // кун ўз ойида очилади (ой бошида 2 кун олдин = ўтган ой)
       let f=df();if(!f){out.push('форма йўқ');continue}const v0=f.elements.vehicle.value,r0=f.elements.driver.value;f.elements.note.value='синов изоҳ';render();f=df();
       const s1=[f.elements.date.value===a,f.elements.vehicle.value===v0,f.elements.driver.value===r0,f.elements.note.value==='синов изоҳ',!!f.closest('details')?.open||true];
-      calD[v.id]=b;render();f=df();const s2=f&&f.elements.date.value===b;
+      calM[v.id]=b.slice(0,7);calD[v.id]=b;render();f=df();const s2=f&&f.elements.date.value===b;
       const hf=[...document.querySelectorAll('#app form[data-k="history"]')].find(x=>!x.closest('.dayadd'));
       out.push((off?'эски':'React')+':'+s1.join(',')+','+s2+','+(!hf||hf.elements.vehicle.value===v.id)+(off?'':','+!!f.closest('[data-rpr="hxform"]')))}
-    RPR.off=RO;Object.keys(calD).forEach(k=>delete calD[k]);Object.assign(calD,JSON.parse(ck));vsel='';page='home';render();return{out}});
+    RPR.off=RO;calM=JSON.parse(cm);Object.keys(calD).forEach(k=>delete calD[k]);Object.assign(calD,JSON.parse(ck));vsel='';page='home';render();return{out}});
    ok(!dq.err&&dq.out.length===2&&dq.out.every(x=>!/false/.test(x)),W+': календардаги воқеа формаси: қайта чизилганда сана, машина, ҳайдовчи ва ёзилган изоҳ тўғри қолади '+JSON.stringify(dq));}
   // v231: 5 та кичик саҳифа («Яна», Рухсатлар, MCP, Профиль, Тугмаларим) React'да эскисидек; рухсат ва MCP қутилари юклангандан кейин ҳам бир хил
   {await go('home');const sp=await p.evaluate(async()=>{
