@@ -1,5 +1,12 @@
 # CHANGELOG — версиялар тарихи
 
+### A8 · 2.0.13 (V391) · Паспорт/ID TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v391-identity-doc-ts. V390 устида алоҳида синов. `web/src/identity-document.ts` — MRZ (TD3, TD1), ID олд матни, исм ва checksum TypeScript’да. `mrz.js` аввалги fallback ва OCR транспортни сақлади; сайт/legacy бир хил кечиктирилган ES module орқали юклайди, техпаспорт ҳам шу MRZ модулни ишлатади. Мавжуд майдонни сканер автоматик устидан ёзмайди, реал маълумотга тегилмади.
+
+89 parser parity, 21 synthetic file-selection (normal, React off, legacy), 15 vehicle scanner, 76 Vitest, photo-cancel, 112 docbot, return-place, strict build/preflight, 8 metadata, 46 route/183 components текширилди. Реал OCR ва Telegram қурилмаси синалмади. Жонлига чиқариш учун эга рухсати ва CI, V389/V390 дан кейин.
+
+
 ### A8 · 2.0.12 (V390) · Навигация TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v390-navigation-ts. V389 PR #215 синови давомида алоҳида V389 устида ишланди. Эга барча тугма ва деталлар, пул ва ҳужжатларни сақлаб босқичма-босқич TypeScript’га ўтказишни топширди. `web/src/navigation.ts` — экран тарихи, Telegram BackButton, ойна, скролл ва фильтрни тиклаш бошқаруви. `nav.js` фақат host bridge ва аввалги legacy fallback’ни сақлайди; React ишламаса эски йўл фаол. Ҳеч қандай молиявий формула, маълумот ёки дизайн ўзгармади.
