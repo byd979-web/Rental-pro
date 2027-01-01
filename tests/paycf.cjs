@@ -58,8 +58,17 @@ const tick = (p, ms = 400) => p.waitForTimeout(ms);
     ok(await p.evaluate(() => !!window.RPPay && !!window.RPCF), 'paystatus.js ва paycf.js юкланди');
     ok((await p.evaluate(() => RPCF.count())) === 0, 'тўлов йўқ → конфетти йўқ');
 
+    await p.evaluate(() => {
+      const api=RPR.cardConfetti;
+      window.cardCalls={size:0,draw:0};
+      RPR.cardConfetti={...api,
+        size(...a){cardCalls.size++;return api.size(...a)},
+        draw(...a){cardCalls.draw++;return api.draw(...a)}
+      };
+    });
     await payAll(p, 'v0');
     await tick(p);
+    ok(await p.evaluate(()=>cardCalls.size>0 && cardCalls.draw>0),'TypeScript карточка конфеттисини чизди');
     const cv = await p.evaluate(() => RPCF.count());
     ok(cv >= 1, 'v0 тўлади → карточкада конфетти бор (' + cv + ' та)');
     // Бир хил маълумотда конфетти ўчиқ ва ёқиқ: карточкаларнинг жойи ва ўлчами бир хил бўлиши шарт
