@@ -1,6 +1,14 @@
 # LOCK
 holder: ChatGPT (V386 React)
 branch: chatgpt/v386-card-confetti
+checkpoint: 5d884bd2baa01cf9fef9ca22ab73fe14e26d5173 #212
+task: V386 card confetti TS. Bot tests 173 pass. CI [[53164226943,"Mobile layout checks","in_progress",null],[53164226955,"Иловани текшириш","in_progress",null]] and V385 push 53163096697 pending.
+updated: 2027-01-01 21:13 Тошкент
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (V386 React)
+branch: chatgpt/v386-card-confetti
 checkpoint: 08a2c201cd17dc0074e6bed7c40d7b2b394204d5
 task: A8 TS daily card confetti, synthetic bot tests 173 pass. V385 postmerge pending.
 updated: 2027-01-01 21:12 Тошкент
