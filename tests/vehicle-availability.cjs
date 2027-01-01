@@ -61,7 +61,9 @@ const check=(busy)=>{
    return {error:fail?Error('offline'):null};
  }})};
  const uid='demo',ro=false,loading=new Map(),cache={},emit=()=>{};
- db=eval('({'+batch+'})');
+ const badCode=backend.split('\n').find(l=>l.trim().startsWith('const bad='));
+ assert(badCode,'backend error handler missing');
+ db=eval('(()=>{'+badCode+';return ({'+batch+'})})()');
  const run=()=>api.actRet('new','ret',today,{type:'in',date:today});
  await assert.rejects(run(),/offline/);
  assert.equal(D.rentals.new.end,undefined);

@@ -133,6 +133,8 @@ jobs:
       - run: node tests/errlog-ui.cjs
       - run: node tests/fleet-swipe.cjs
       - run: node tests/fleet-root-react.cjs
+      - run: node tests/occupancy-react.cjs
+      - run: node tests/vehicle-availability.cjs
       - run: node tests/return-place.cjs
       - run: node tests/smooth.cjs
       - run: node tests/car-card.cjs

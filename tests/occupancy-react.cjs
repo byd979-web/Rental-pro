@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+(async()=>{const browser=await chromium.launch();let checks=0;try{
+ for(const [file,width] of [['index.html',320],['legacy.html',412],['index.html',1280]]){
+ const p=await browser.newPage({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return r.abort();return r.fulfill({path:f})});
+ await p.clock.setFixedTime(new Date('2027-01-01T07:00:00Z'));await p.goto('http://rental.test/'+file);await p.waitForFunction(()=>window.RPR?.occupancy);
+ const results=await p.evaluate(()=>{const api=RPR.occupancy,calls={};RPR.occupancy={...api};for(const k of Object.keys(api)){calls[k]=0;RPR.occupancy[k]=(...a)=>{calls[k]++;return api[k](...a)}}
+ const v=[{id:'a',status:'Ижарада'},{id:'b',status:'Таъмирда'},{id:'c',status:'Фаол эмас'},{id:'d',status:'Бўш'}],r={id:'r',vehicle:'a',driver:'d',from:'2026-12-25',daily:300000};
+ const cases=[['active',[r]],['future',[{...r,from:'2027-01-02'}]],['returned',[{...r,end:'2027-01-01'}]],['void',[{...r,void:true}]],['tenant',[{...r,driver:' ',tenant:'Old'}]],['no driver',[{...r,driver:' '}]],['fixed end',[{...r,daily:0,to:'2027-01-01'}]],['fixed expired',[{...r,daily:0,to:'2026-12-31'}]],['pause',[{...r,pauses:[{from:'2027-01-01'}]}]],['past pause',[{...r,pauses:[{from:'2026-12-24',to:'2026-12-31'}]}]],['overlap',[r,{...r,id:'later',from:'2026-12-31',pauses:[{from:'2027-01-01'}]}]],['multi',[r,{...r,id:'b',vehicle:'b'}]]];
+ const snap=rs=>({assigned:rs.map(assignedNow),paused:rs.map(pausedNow),has:rs.map(hasDriver),active:activeCars(v,rs).map(x=>x.id),kind:v.map(x=>carKind(x,rs)),labels:v.map(x=>vehicleLabel(x,rs.find(y=>y.vehicle===x.id&&assignedNow(y)))),boolean:vehicleLabel(v[0],true)});
+ return cases.map(([name,rs])=>{const before=JSON.stringify([v,rs]),start={...calls};RPR.off=false;const typed=snap(rs),mid={...calls};RPR.off=true;const fallback=snap(rs);RPR.off=false;return {name,typed,fallback,stable:JSON.stringify([v,rs])===before,used:Object.keys(calls).every(k=>mid[k]>start[k]&&calls[k]===mid[k])}})
+ });
+ for(const x of results){assert.deepEqual(x.typed,x.fallback,file+' '+width+' '+x.name);assert(x.stable);assert(x.used);checks+=3}
+ const by=Object.fromEntries(results.map(x=>[x.name,x.typed]));assert.deepEqual(by.active.active,['r']);assert.equal(by.active.kind[0],'rent');assert.equal(by.returned.kind[0],'free');assert.equal(by.void.kind[0],'free');assert.equal(by.tenant.assigned[0],true);assert.equal(by['fixed end'].assigned[0],true);assert.equal(by['fixed expired'].assigned[0],false);assert.equal(by.pause.kind[0],'off');assert.deepEqual(by.pause.active,[]);assert.equal(by.overlap.kind[0],'rent');assert.deepEqual(by.overlap.active,[]);assert.equal(by.active.kind[1],'fix');assert.equal(by.active.kind[2],'off');assert.deepEqual(errors,[]);checks+=14;await p.close();console.log(file,width,'occupancy checks passed');
+ }
+}finally{await browser.close()}console.log(checks+' occupancy parity checks passed')})().catch(e=>{console.error(e);process.exit(1)});
