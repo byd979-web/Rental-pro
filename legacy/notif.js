@@ -15,8 +15,13 @@
   document.body.appendChild(pop);
   let rows = [], seen = 0;
   const stt = { pending: "\u{1F7E1} \u041C\u0443\u04B3\u0430\u043C\u043C\u0430\u0434\u0430\u043B\u0438 \u0442\u0430\u0441\u0434\u0438\u0493\u0438\u043D\u0438 \u043A\u0443\u0442\u043C\u043E\u049B\u0434\u0430", error: "\u26A0\uFE0F \u0421\u0430\u049B\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D, \u049B\u0430\u0439\u0442\u0430 \u0443\u0440\u0438\u043D\u0438\u0448 \u043A\u0435\u0440\u0430\u043A", approved: "\u{1F7E2} \u0422\u045E\u043B\u043E\u0432 \u0442\u0430\u0441\u0434\u0438\u049B\u043B\u0430\u043D\u0434\u0438", rejected: "\u{1F534} \u0427\u0435\u043A \u0440\u0430\u0434 \u044D\u0442\u0438\u043B\u0434\u0438" };
+  function rpNotice() {
+    return window.RPR && !window.RPR.off ? window.RPR.receiptNotification : null;
+  }
   function receiptInfo(r) {
     var _a, _b, _c, _d, _e, _f;
+    const typed = rpNotice();
+    if (typed) return typed.receiptInfo(r, { data: typeof D === "undefined" ? {} : D, profiles: typeof PROF === "undefined" ? void 0 : PROF, today: typeof today === "undefined" ? "" : today, homeLabel: typeof homeLbl === "function" ? homeLbl : void 0, carState: window.RPPay && typeof list === "function" ? (v) => RPPay.carState({ today, rentals: list("rentals"), ops: list("ops"), rentDays, rdebt }, v) : void 0 });
     const id = String(r.contract_id || "").startsWith("r:") ? r.contract_id.slice(2) : "";
     const rent = id && typeof D !== "undefined" && ((_a = D.rentals) == null ? void 0 : _a[id]);
     const car = rent && ((_b = D.vehicles) == null ? void 0 : _b[rent.vehicle]);
@@ -91,10 +96,17 @@
         if (data.length < 250) break;
       }
       const had = rows.filter(waits).length;
-      const unique = new Map(pending.map((r) => [r.id, r]));
-      ncReceipts = [...unique.values()];
+      const typed = rpNotice();
+      if (typed) {
+        const merged = typed.mergeNotices(pending, recent.data);
+        ncReceipts = merged.waiting;
+        rows = merged.rows;
+      } else {
+        const unique = new Map(pending.map((r) => [r.id, r]));
+        ncReceipts = [...unique.values()];
+        rows = ncReceipts.concat(recent.data.filter((r) => !waits(r) && !unique.has(r.id)));
+      }
       ncReceiptState = "ok";
-      rows = ncReceipts.concat(recent.data.filter((r) => !waits(r) && !unique.has(r.id)));
       paint();
       if (typeof page !== "undefined" && page === "investors" && typeof invLoad === "function" && before !== JSON.stringify(ncReceipts)) invLoad();
       const now = rows.filter(waits).length;

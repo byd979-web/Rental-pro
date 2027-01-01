@@ -1,5 +1,11 @@
 # Rental Pro: умумий иш ҳолати
 
+### A8 · 2.0.17 (V395) · Чек билдиришномаси TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v395-receipt-notification-ts. `web/src/receipt-notification.ts` — чек ҳолати, ким тасдиқлагани, қисман тўлов белгиси, Тошкент вақти ва кутувдаги чекларни такрорламасдан кўрсатиш TypeScript’да. Аввалги қоидалар, эски fallback, Supabase сўровлари ва ваколатлар сақланди. Ҳақиқий чек ёки ҳисобга ёзиш амаллари ўзгармади.
+
+5070 exact notice parity comparisons (synthetic pending/approved/error/rejected, payer/property/investor, dates, unknown actor, partial amounts and duplicates), receipt-state browser web/react-off/legacy passed, owner dashboard and 144 owner-payment checks, 501 controls/678 appearances/48 screens at 360/412/1280 exact V394, 76 Vitest, strict build, legacy and metadata passed. No live Telegram, financial operations or permissions changed. Remote CI required; V390 live, V391–V395 sequentially queued.
+
 ### A8 · 2.0.16 (V394) · Камера бошқаруви TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v394-camera-capture-ts. `web/src/camera-capture.ts` — сурат олиш, олд-орқа, зум, автофокус, бекор қилиш ва файлга айлантиришни TypeScript’га кўчирди; `camera.js` улаш ва эски fallback сақланди. V390 (2.0.12) жонли: PR216, db391ee088e6efcd06d2d76ce295de6ab1b00a58; V391–V393 навбатда.
