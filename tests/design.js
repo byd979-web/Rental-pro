@@ -99,9 +99,15 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(dg&&dg.ok1&&dg.ok2&&dg.noBtn,W+': ҳайдовчи қаторининг исталган жойини босса карточкаси очилади (рўйхат ва қидирувда), «Очиш» тугмаси йўқ');
   const bo=await p.evaluate(()=>{const r=list('rentals').find(r=>!r.void&&r.daily&&r.from&&r.from<today&&!r.end&&D.rentals[r.id]);if(!r)return null;const d=r.from;
    const R1={...r,offDates:[d],bonusDates:[d]},R2={...r,offDates:[d]};const s1=rentDays(R1).st,s2=rentDays(R2).st;const diff=Object.keys(s1).filter(k=>s1[k]!==s2[k]);
-   const x=calDay(r.vehicle,[R1],d,ops(),[],[]);const html=dayPanel(r.vehicle,[R1],d,s1[d],x);const html2=dayPanel(r.vehicle,[R2],d,s2[d],calDay(r.vehicle,[R2],d,ops(),[],[]));
+   const panel=(R,st)=>dayPanel(r.vehicle,[R],d,st[d],calDay(r.vehicle,[R],d,ops(),[],[])),RO=RPR.off,box=document.createElement('div');
+   const check=(a,b)=>/Бонусли кун/.test(a)&&/data-bontog/.test(a)&&!/Бонусли кун/.test(b)&&/Бонус кун қилиш/.test(b);
+   let card,typed;
+   try{RPR.off=true;const html=panel(R1,s1),html2=panel(R2,s2);card=check(html,html2);
+    RPR.off=false;const mounted=(R,st)=>{box.innerHTML=panel(R,st);const nodes=[...box.querySelectorAll('[data-rpr]')];let ok=true;try{for(const el of nodes)if(!RPR.mount(el.dataset.rpr,el,RPRP[el.dataset.rpr](el)))ok=false;return{html:box.innerHTML,ok:ok&&!!box.querySelector('[data-rpr=profileDayHead] h3')&&!!box.querySelector('[data-rpr=profileDayActions] [data-bontog]')}}finally{for(const el of nodes)RPR.unmount(el)}};
+    const a=mounted(R1,s1),b=mounted(R2,s2);typed=a.ok&&b.ok&&check(a.html,b.html)
+   }finally{RPR.off=RO}
    const t1=rtotal({...R1,id:r.id}),t2=rtotal({...R2,id:r.id});
-   return{a:s1[d],b:s2[d],lab:stT(s1[d]),card:/Бонусли кун/.test(html)&&/data-bontog/.test(html)&&!/Бонусли кун/.test(html2)&&/Бонус кун қилиш/.test(html2),diff:diff.join(),d,money:t1===t2}});
+   return{a:s1[d],b:s2[d],lab:stT(s1[d]),card:card&&typed,diff:diff.join(),d,money:t1===t2}});
   ok(bo===null||(bo.a==='off bon'&&bo.b==='off'&&bo.lab==='🎁 бонусли кун'&&bo.card&&bo.diff===bo.d&&bo.money),W+': бонусли кун календарда 🎁, кунни босса «Бонусли кун» ойнаси, пул ҳисоби дам олиш куни билан бир хил');
   ok(dv.img===1&&dv.ini===dv.n-1,W+': расми бор ҳайдовчида расм, қолганларида бош ҳарфлар');
   // Тартиб: минаётганлар тепада, қарзини бермасдан кетганлар қизил

@@ -1,5 +1,10 @@
 # Rental Pro: умумий иш ҳолати
 
+### A8: бонус кун синови, RPR98 test-only
+
+- RPR97 full CI 53073738537 failed two design assertions (390/1280) because dayPanel now returns typed mount placeholders rather than raw bonus text; its 156/156 synthetic mounted tests passed. Corrected only the design test: assert original raw legacy panel and actual detached mounted typed bonus/normal panels, existing date/status/difference/financial equivalence assertions unchanged. 390 local design bonus check green; complete two-width design running. RPR98 app code unchanged; no production or real data changes.
+
+
 ### 01.01.2027 07:20 Тошкент · ChatGPT · A8 Тўловлар ва касса (v375 қоралама)
 
 - Ledger head, net/credit/debit controls, search, date filters, debt totals/filter/sort, period totals, empty/paging, bounded change audit + back navigation typed JSX. Existing HomeTiles, PayChips, PayRows/PayGen, FormBox (including edit), ownerPayments, and original ops/payCovMap/debtCarRows/ownerDay/financial formulas and delegated handlers unchanged. 216/216 synthetic four-width React/fallback DOM, FormData, computed styles, owner/classic/readonly, debt/deposit, date range, query, 69 operations/pagination and 100-row audit disclosure, expense draft opening without save. Preserved heading CSS direct selector; only pre-existing indentation/newlines and icon skin normalized in tests. Existing owner-pay 144 and cash-ui regression suite passed; 39 Vitest/build/preflight/inventory green. RPR98/134 mounts, 41 full/4 hybrid/1 legacy of 46, 5 incomplete; 31 full routes converted overnight. RPR96 exact full CI 114/114/mobile green, RPR97 mobile green/full pending. #195 draft, main v374 unchanged; no real finance/data/bot/group/archive/Storage/permissions/production. Next home dashboard and remaining vehicle/driver profile wrappers; control #172 paused.
