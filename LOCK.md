@@ -1,6 +1,14 @@
 # LOCK
 holder: ChatGPT (V384 payment status)
 branch: chatgpt/v384-payment-status
+checkpoint: 4a1741c8fa06d5c434782c47cef27c9ced18bafc #210
+task: A8 V384 payment status. 44 + 24 + 864 local pass. CI [[53156053425,"Mobile layout checks","queued",null],[53156053344,"Иловани текшириш","in_progress",null]] pending. Do not edit in parallel.
+updated: 2027-01-01 20:05 Тошкент
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (V384 payment status)
+branch: chatgpt/v384-payment-status
 checkpoint: 8c2ba46edbda636acbcbce9b47988b09a374329b
 task: A8: migrate paystatus to TypeScript, parity tests. V383 postmerge pending.
 updated: 2027-01-01 20:02 Тошкент
