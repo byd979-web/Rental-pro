@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact 25f0b9f70807d29c916e8fe0ea4e0fdbee055559 tree d5bbd0d31f25731496adada98f0933e44a07b8bb RPR103/151 mounts; 43 full/2 hybrid/1 legacy of 46 (3 incomplete, 33 full overnight, 93% UI ONLY). Driver document upload/camera/deadline forms typed, not raw HTML; list count/vehicle history title+avatar+days typed; direct bag movement, original file/permit/financial handlers preserved. Final exact 324/324 four-width profile DOM/FormData incl active/empty/ambiguous, 232/232 fleet/list, drvside173, drvswipe51 isolated rerun (first concurrent rapid gesture failed; test untouched), driver-doc-slots, build/preflight/39 Vitest/inventory. 16 exact blobs/tree. RPR100 full117/117/mobile green; RPR101/102 full pending/mobile green. Next vehicle profile (objects/vehicles alias), control #172 paused. Main v374 unchanged; draft only; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. Morning report 08:30.
+updated: 2027-01-01 08:18 Тошкент
+checkpoint: #195 25f0b9f70807d29c916e8fe0ea4e0fdbee055559
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact 31a193c7239e7445449e0c4bba76456ee6bc16b9 tree 7f37a02e0ffce03b9ae56b090a9da452cbd231eb RPR102/148 mounts 42 full/3 hybrid/1 legacy of 46, 4 incomplete, 32 full overnight. Home all modes typed including classic overview/monthly net/received/spent/pending/debt/fleet, earliest grouped deadline rings, SVG navigation, logo/profile/avatar/staff position. Reused Ring and rpDueD for date details/overview. Original rpFleet/rpDates/rpExpected, all money/actions unchanged. 128/128 four-width exact DOM/styles (only existing class whitespace/emoji skin/indentation normalization), actual deadline car/contract/finance/profile links. Graphite allocation/advance/pause/timeline and mobile56, build39 Vitest/preflight/inventory green. Full local design running in /tmp/design102.log; do not modify bundle before it completes. 16 exact blobs/tree. RPR99 full117/117, RPR98 corrected full116/116, RPR100/101 full pending/mobile green when available. Home full UI (not total code/logic); remaining drivers, objects/vehicles alias (profile), control #172 paused. Next driver drawer typed forms and remaining history title/body wrappers; preserve actual direct drv-bag slot movement. Main unchanged v374; bot #194 blocked correct realty-crm; #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. Report scheduled 08:30.
 updated: 2027-01-01 08:02 Тошкент
 checkpoint: #195 31a193c7239e7445449e0c4bba76456ee6bc16b9
