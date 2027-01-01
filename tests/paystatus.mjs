@@ -245,3 +245,41 @@ ok('20 машина, 60 кунлик тарих → 1 сониядан тез', 
 });
 
 console.log('Ҳаммаси ўтди: ' + n + ' та');
+
+// Exercise the actual browser bridge with TypeScript on, off, and absent.
+const typed = await import(path.join(ROOT, 'web/src/payment-status.ts'));
+const today = '2027-01-01';
+const vehicles = [{id:'a'}, {id:'b'}];
+const rentals = vehicles.map(({id}) => ({id, vehicle:id, from:today, daily:80000}));
+const payments = [['a',100000],['a',50000],['b',80000]].map(([rental,amount]) => ({rental,amount,date:today}));
+const states = ['paid','part','due','pause','pauserep','off'];
+let comparisons = 0;
+for (const file of ['paystatus.js','legacy/paystatus.js']) {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT,file),'utf8'), {window});
+  const calls = {carState:0, daySummary:0, openRental:0};
+  const paymentStatus = Object.fromEntries(Object.keys(calls).map(k=>[k,(...args)=>{
+    calls[k]++;
+    return typed[k](...args);
+  }]));
+  for (const a of states) for (const b of states) for (let n=0;n<=3;n++) {
+    const ctx = {today,vehicles,rentals,ops:payments.slice(0,n),rdebt:()=>0,
+      rentDays:r=>({st:{[today]:r.id==='a'?a:b}})};
+    const before=JSON.stringify(ctx);
+    const expected=Pay.daySummary(ctx);
+    assert.equal(expected.income,[0,100000,150000,230000][n]);
+    assert.equal(expected.required,[a,b].filter(s=>['paid','part','due'].includes(s)).length);
+    for (const mode of ['missing','on','off']) {
+      window.RPR=mode==='missing'?undefined:{off:mode==='off',paymentStatus};
+      const counts={...calls};
+      for (const k of Object.keys(calls)) {
+        const result=window.RPPay[k](ctx,'a');
+        assert.deepEqual(structuredClone(result),Pay[k](ctx,'a'));
+        assert.equal(calls[k]-counts[k],Number(mode==='on'));
+      }
+      assert.equal(JSON.stringify(ctx),before);
+      comparisons++;
+    }
+  }
+}
+console.log(comparisons,'payment bridge scenarios passed');

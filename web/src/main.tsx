@@ -42,6 +42,7 @@ import { fineLaw } from './fine-law';
 import * as driverMetrics from './driver-metrics';
 import * as listFilters from './list-filters';
 import * as documentPermits from './document-permits';
+import * as paymentStatus from './payment-status';
 import * as occupancy from './occupancy';
 import { searchData } from './search-data';
 import { reportPeriod } from './report-period';
@@ -144,7 +145,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 117,
+  version: 118,
+  paymentStatus,
   occupancy,
   documentPermits,
   rentalRates,
