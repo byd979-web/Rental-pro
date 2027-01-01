@@ -52,3 +52,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 05:14 ҳолати
 
 Ҳисобот тўлиқ typed UI: RPR85/83 mounts, 28 full/17 hybrid/1 legacy, 18 incomplete of 46, 18 routes transferred overnight. 164 local checks. Formula/print/PDF/export/restore logic unchanged; no live data. Next Gantt day detail and remaining hybrid.
+
+## 05:21 ҳолати
+
+Машиналар календари тўлиқ typed UI, кун баннери ва жойлашув/орқага қайтиш сақланган. RPR86/84 mounts, 29 full/16 hybrid/1 legacy of 46, 17 incomplete, 19 overnight completed. 372 local checks + calendar 76/pay-days 66. No financial logic, production or data changes. Next remaining hybrid sections.

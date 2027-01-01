@@ -1,5 +1,12 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### 01.01.2027 05:21 Тошкент · ChatGPT · A8 Машиналар календари тўлиқ UI (v375 қоралама)
+
+- Gantt'нинг ойи, сарлавҳа/легенда, барча кун ва машина қаторлари, танланган кун баннери, тўлов манбаси/тақсимоти, тўлиқ/қисман/қарз, дам/бонус, таъмир/пауза, келгуси ва бўш кун, ҳайдовчи тугмаси ва изоҳ тўлиқ React+TypeScript UI. .bn direct sibling of .gx-wrap in .bn-box, existing bnPlace/calPost timing and scroll unchanged. dayOutData shares original formatting with all legacy calendars; rentDays, rdaily, allocation and original event handlers untouched.
+- 372/372 targeted synthetic checks (93 each at 393,320 dark,390 legacy light,1280 dark): exact normalized DOM, original banner geometry/selection, real month/day/close/tap/driver/vehicle actions, 50% partial, ordinary and bonus rest, Jan1 / December boundary. Existing calendar 76 and pay-days 66 checks passed incl old car and driver calendar, 3 page versions; 39 Vitest/build/preflight/inventory passed. CI will run four Gantt configurations. RPR85 mobile 53060785481 and local full design 390/1280 passed; full 53060785492 31 green running; RPR84 full 53059944046 53 green running.
+- RPR86/84 mounts: 29 full /16 hybrid /1 legacy of 46, 17 incomplete. 19 full routes migrated overnight. #195 draft only, main v374 unchanged; no bot/DB/group/archive/Storage/permissions/real finance/production. Next remaining hybrid route shells (permission/MCP purely UI mock or contracts/driver list) and generic calendar; control #172 remains separate.
+
+
 ### 01.01.2027 05:14 Тошкент · ChatGPT · A8 Молиявий ҳисобот тўлиқ UI (v375 қоралама)
 
 - Молиявий ҳисобот сарлавҳа, фойда ва давр таққослаши, чизиқли SVG, объектлар тушуми, бандлик, рейтинг, 7/30 кунлик прогноз, кун якуни, устунли/доиравий график ва экспорт/тиклаш назоратларигача тўлиқ React+TypeScript. Original repHeroState, ownerRankState, ncReportState shared with fallback, report.js original print/PDF/mono functions untouched; repData and existing financial helpers retained. No dangerous HTML introduced by JSX.

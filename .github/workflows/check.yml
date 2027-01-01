@@ -64,6 +64,9 @@ jobs:
       - run: node tests/menu-react.cjs
       - run: node tests/reports-react.cjs
       - run: node tests/gantt-react.cjs
+      - run: GANTT_FILE=legacy.html GANTT_WIDTH=390 GANTT_THEME=light node tests/gantt-react.cjs
+      - run: GANTT_WIDTH=320 GANTT_THEME=dark node tests/gantt-react.cjs
+      - run: GANTT_WIDTH=1280 GANTT_THEME=dark node tests/gantt-react.cjs
       - run: node tests/driver-doc-slots.mjs
       - run: node tests/drvside-react.cjs
       - run: node tests/cashlist-react.cjs

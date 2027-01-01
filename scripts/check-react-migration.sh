@@ -10,6 +10,9 @@ git diff --exit-code -- r/rp-react.js
 for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react hold-react faces-react owner-pay-react menu-react reports-react cashlist-react gantt-react rpdet-react mobile; do
   node "tests/$test.cjs"
 done
+GANTT_FILE=legacy.html GANTT_WIDTH=390 GANTT_THEME=light node tests/gantt-react.cjs
+GANTT_WIDTH=320 GANTT_THEME=dark node tests/gantt-react.cjs
+GANTT_WIDTH=1280 GANTT_THEME=dark node tests/gantt-react.cjs
 mkdir -p shots
 node tests/gpswatch.js
 node tests/design.js
