@@ -491,3 +491,29 @@ function repCharts() {
   if (!d.O.length) return "";
   return card("\u0413\u0440\u0430\u0444\u0438\u043A (" + periodText(from, to) + ")", (d.days > 1 ? barSVG(d.series, false) + '<small><span class="g">\u25A0</span> \u043A\u0438\u0440\u0438\u043C &nbsp; <span class="r">\u25A0</span> \u0447\u0438\u049B\u0438\u043C</small>' : "") + '<h2 style="margin-top:12px">\u041A\u0438\u0440\u0438\u043C \u0442\u0443\u0440\u043B\u0430\u0440\u0438</h2>' + donutHTML(d.byIn, false) + '<h2 style="margin-top:12px">\u0427\u0438\u049B\u0438\u043C \u0442\u0443\u0440\u043B\u0430\u0440\u0438</h2>' + donutHTML(d.byOut, false));
 }
+function reportChartsData() {
+  const [from, to] = repRange("c"), d = repData(from, to);
+  if (!d.O.length) return null;
+  const series = d.series, w = 640, h = 190, L = 34, T = 10, B = 26, max = Math.max(1, ...series.flatMap((s) => [s.in, s.out])), n = series.length, gw = (w - L - 6) / n, bw = Math.max(2.5, Math.min(16, gw / 2.5)), ch = h - T - B, every = Math.ceil(n / 9);
+  const grid = Array.from({ length: 4 }, (_, i) => {
+    const y = T + ch - ch * i / 3;
+    return { y, ty: y + 3, label: short(max * i / 3) };
+  });
+  const bars = series.map((s, i) => {
+    const x = L + i * gw + gw / 2, hi = ch * s.in / max, ho = ch * s.out / max;
+    return { ix: x - bw - 0.5, iy: T + ch - hi, ih: hi, ox: x + 0.5, oy: T + ch - ho, oh: ho, x, label: i % every === 0 ? s.label : null };
+  });
+  const donut = (items) => {
+    let top = items.slice(0, 6);
+    const rest = items.slice(6).reduce((s, x) => s + x[1], 0);
+    if (rest) top.push(["\u0411\u043E\u0448\u049B\u0430", rest]);
+    const tot = top.reduce((s, x) => s + x[1], 0) || 1, C = 2 * Math.PI * 38;
+    let off = 0;
+    return top.map(([k, v], i) => {
+      const len = C * v / tot, seg = { label: k, amount: num(v), pct: Math.round(100 * v / tot), color: PAL[i % PAL.length], dash: len + " " + (C - len), offset: -off };
+      off += len;
+      return seg;
+    });
+  };
+  return { title: "\u0413\u0440\u0430\u0444\u0438\u043A (" + periodText(from, to) + ")", bar: d.days > 1 ? { w, h, l: L, bw, grid, bars } : null, incoming: donut(d.byIn), outgoing: donut(d.byOut) };
+}

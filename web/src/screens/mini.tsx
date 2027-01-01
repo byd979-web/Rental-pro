@@ -3,6 +3,6 @@ export type MiniD = { src?: string; stk?: boolean; zoom?: string; ini?: string }
 
 export function Mini({ m, cls = 'drv-mini' }: { m: MiniD; cls?: string }) {
   if (!m) return null;
-  if (m.src) return <img className={cls + (m.stk ? ' stk' : '')} src={m.src} alt="" data-zoom={m.stk ? m.zoom : undefined} />;
+  if (m.src) return <img className={cls + (m.stk ? ' stk' : '')} src={m.src} alt="" data-zoom={m.zoom || undefined} />;
   return <span className={cls + ' drv-ini'}>{m.ini}</span>;
 }

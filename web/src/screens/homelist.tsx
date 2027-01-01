@@ -6,6 +6,8 @@ type It = { vid: string; cid: string; ini: string; pu: boolean; name: string; su
 export function HomeList(props: Record<string, unknown>) {
   const items = (Array.isArray(props.items) ? props.items : []) as It[];
   return (
+    <>
+    {props.page===true ? <h1>🚗 Ижарадаги объектлар</h1> : null}
     <div className="hm-list">
       {items.length ? (
         items.map((x, i) => (
@@ -32,5 +34,6 @@ export function HomeList(props: Record<string, unknown>) {
         <p className="m">Ҳозир ижарада объект йўқ.</p>
       )}
     </div>
+    </>
   );
 }

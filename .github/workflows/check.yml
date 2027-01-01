@@ -55,9 +55,21 @@ jobs:
       - run: node tests/ops-react.cjs
       - run: node tests/audit-react.cjs
       - run: node tests/invest-react.cjs
+      - run: node tests/invest-detail-react.cjs
       - run: node tests/carlist-react.cjs
       - run: node tests/daylist-react.cjs
+      - run: node tests/util-react.cjs
+      - run: node tests/hold-react.cjs
+      - run: node tests/faces-react.cjs
+      - run: node tests/owner-pay-react.cjs
+      - run: node tests/menu-react.cjs
+      - run: node tests/reports-react.cjs
       - run: node tests/gantt-react.cjs
+      - run: node tests/calendar-react.cjs
+      - run: node tests/files-page-react.cjs
+      - run: GANTT_FILE=legacy.html GANTT_WIDTH=390 GANTT_THEME=light node tests/gantt-react.cjs
+      - run: GANTT_WIDTH=320 GANTT_THEME=dark node tests/gantt-react.cjs
+      - run: GANTT_WIDTH=1280 GANTT_THEME=dark node tests/gantt-react.cjs
       - run: node tests/driver-doc-slots.mjs
       - run: node tests/drvside-react.cjs
       - run: node tests/cashlist-react.cjs
@@ -66,6 +78,15 @@ jobs:
       - run: node tests/rpdet-react.cjs
       - run: node tests/remlist-react.cjs
       - run: node tests/ctlist-react.cjs
+      - run: node tests/tenant-react.cjs
+      - run: node tests/react-inventory.cjs
+      - run: node tests/find-react.cjs
+      - run: node tests/add-react.cjs
+      - run: node tests/a8-shells-react.cjs
+      - run: node tests/gpswatch-react.cjs
+      - run: node tests/backup-profile-react.cjs
+      - run: node tests/btns-react.cjs
+      - run: mkdir -p shots && node tests/gpswatch.js
       - run: node tests/vehicle-edit.cjs
       - run: node tests/photo-cancel.cjs
       - run: node tests/purchase.cjs
@@ -88,24 +109,40 @@ jobs:
       - run: node tests/apt-usd.cjs
       - run: node tests/apt-util.cjs
       - run: node tests/apt-page.cjs
+      - run: node tests/ho-page-react.cjs
+      - run: node tests/settings-react.cjs
+      - run: node tests/access-react.cjs
       - run: node tests/drvswipe.cjs
       - run: node tests/cardbar.cjs
       - run: node tests/calendar.cjs
+      - run: node tests/profile-calendar-react.cjs
+      - run: node tests/ledger-react.cjs
+      - run: node tests/owner-dashboard-react.cjs
+      - run: node tests/home-modes-react.cjs
+      - run: node tests/home-classic-react.cjs
       - run: node tests/empty-calendar.cjs
       - run: node tests/cleanup.cjs
       - run: node tests/app-debt.cjs
       - run: node tests/fine-payer.cjs
       - run: node tests/fine-date-draft.cjs
       - run: node tests/fine-custom-form.cjs
+      - run: node tests/fines-page-react.cjs
       - run: node tests/fleet-fines.cjs
       - run: node tests/errlog-ui.cjs
       - run: node tests/fleet-swipe.cjs
+      - run: node tests/fleet-root-react.cjs
       - run: node tests/return-place.cjs
       - run: node tests/smooth.cjs
       - run: node tests/car-card.cjs
       - run: node tests/car-card-v368.cjs
       - run: node tests/car-compact-layout.cjs
       - run: node tests/driver-expenses.cjs
+      - run: node tests/driver-profile-react.cjs
+      - run: node tests/car-rent-react.cjs
+      - run: node tests/car-details-react.cjs
+      - run: node tests/car-overview-react.cjs
+      - run: node tests/car-act-react.cjs
+      - run: node tests/ncpanel-react.cjs
       - run: node tests/more-menu.cjs
       - run: node tests/cost-usd.cjs
       - run: node tests/audit-fixes.cjs

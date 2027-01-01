@@ -1,4 +1,4 @@
-// «🔔 Эслатмалар» рўйхати (8-босқич 17-қадам, 31.12). Сарлавҳа эски кодда қолади.
+// «🔔 Эслатмалар» рўйхати (8-босқич 17-қадам, 31.12). Саҳифа сарлавҳаси React'да.
 // Сана, ном ва тур эски ҳисобдан тайёр келади (remData). «Бажарилди» тугмаси (data-t, data-void) эски умумий босиш
 // ишловчиси орқали ишлайди: биринчи босишда «Тасдиқлайсизми?», иккинчисида белгилайди. Бу ер ҳеч нарса сақламайди.
 
@@ -9,6 +9,8 @@ export function Remlist(props: Record<string, unknown>) {
   const d = props.d as RemlistD | undefined;
   if (!d) return null;
   return (
+    <>
+    {props.page===true ? <h1>🔔 Эслатмалар</h1> : null}
     <section className="c">
       <h2>Эслатмалар</h2>
       {d.rows.length ? (
@@ -36,5 +38,6 @@ export function Remlist(props: Record<string, unknown>) {
         <p className="m">Яқин муддатлар йўқ.</p>
       )}
     </section>
+    </>
   );
 }

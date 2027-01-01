@@ -14,7 +14,7 @@ const root = path.resolve(__dirname,'..');
     return u.origin==='http://rental.test' && file.startsWith(root+path.sep) && fs.statSync(file,{throwIfNoEntry:false})?.isFile()
       ?r.fulfill({path:file}):r.abort();
   });
-  await p.goto('http://rental.test/index.html');
+  await p.goto('http://rental.test/index.html?carcard=0');
   const result=await p.evaluate(()=>{
     for(const key in D)D[key]={};
     today='2027-01-05';ym='2027-01';
@@ -24,8 +24,9 @@ const root = path.resolve(__dirname,'..');
     D.ops.a={rental:'r',kind:'in',type:'Автомобиль ижараси',amount:100000,date:'2027-01-03',vehicle:'v'};
     calM.v=ym;vsel='v';
     const normal=x=>x.replace(/[\u00a0\u202f]/g,' ');
+    const ro=RPR.off;RPR.off=true;const oldCal=calView('v','Demo');RPR.off=ro;ready=true;document.documentElement.classList.add('authed');page='vehicles';vsel='v';render();const typedCal=document.querySelector('.kc')?.textContent||'';
     return [normal(cvTopData(v,[r],[]).tiles[0].val),debtCarRows([r])[0].daily,
-      normal(carTop(v,[r],[])).includes('420 000'),normal(calView('v','Demo')).includes('720 000'),
+      normal(carTop(v,[r],[])).includes('420 000'),normal(oldCal).includes('720 000')&&normal(typedCal).includes('720 000'),
       normal(repHero()).includes('420 000'),rdebt(r),rdaily(r,'2027-01-04'),rdaily(r,'2027-01-06'),
       String(debtCarRows([r])[0].days).replace('.',','),dDays(drvBal({id:'d',...D.drivers.d}))];
   });

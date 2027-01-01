@@ -182,6 +182,10 @@ jobs:
         if: contains(github.ref_name, 'ctreact')
         run: |
           for w in 360 412; do W=$w TH=light,dark node tests/shot.js contracts; REACTOFF=1 W=$w TH=light,dark node tests/shot.js contracts; done
+      - name: 'Бутун илова React (PR 195 + v375) ва эски, асосий саҳифалар, 360 ва 412 эни'
+        if: contains(github.ref_name, 'reactall')
+        run: |
+          for w in 360 412; do W=$w TH=light,dark node tests/shot.js home vehicles drivers cash reports control properties contracts debts; REACTOFF=1 W=$w TH=light,dark node tests/shot.js home vehicles drivers cash reports control properties contracts debts; done
       - name: Расмларни shots шохобчасига сақлаш
         run: |
           cd shots

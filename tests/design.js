@@ -3,7 +3,10 @@
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));const DATA=require('./fixture.js');
 // Generated bundle must match the checked-in React source release, even as it advances.
-const RPR_VERSION=Number(fs.readFileSync(path.join(ROOT,'web/src/main.tsx'),'utf8').match(/\bversion:\s*(\d+)\s*,/)?.[1]);
+const RPR_SOURCE=fs.readFileSync(path.join(ROOT,'web/src/main.tsx'),'utf8');
+const RPR_VERSION=Number(RPR_SOURCE.match(/\bversion:\s*(\d+)\s*,/)?.[1]);
+const RPR_KEYS=[...(RPR_SOURCE.match(/const screens:[^=]*=\s*\{([^}]+)\}/)?.[1]||'').matchAll(/\b(\w+)\s*:/g)].map(x=>x[1]).sort();
+if(RPR_KEYS.length<64||new Set(RPR_KEYS).size!==RPR_KEYS.length)throw new Error('Invalid React screen registry');
 if(!Number.isInteger(RPR_VERSION)||RPR_VERSION<1)throw new Error('React source version not found');
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/json','.wasm':'application/wasm','.mjs':'text/javascript'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
@@ -96,9 +99,15 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
   ok(dg&&dg.ok1&&dg.ok2&&dg.noBtn,W+': ҳайдовчи қаторининг исталган жойини босса карточкаси очилади (рўйхат ва қидирувда), «Очиш» тугмаси йўқ');
   const bo=await p.evaluate(()=>{const r=list('rentals').find(r=>!r.void&&r.daily&&r.from&&r.from<today&&!r.end&&D.rentals[r.id]);if(!r)return null;const d=r.from;
    const R1={...r,offDates:[d],bonusDates:[d]},R2={...r,offDates:[d]};const s1=rentDays(R1).st,s2=rentDays(R2).st;const diff=Object.keys(s1).filter(k=>s1[k]!==s2[k]);
-   const x=calDay(r.vehicle,[R1],d,ops(),[],[]);const html=dayPanel(r.vehicle,[R1],d,s1[d],x);const html2=dayPanel(r.vehicle,[R2],d,s2[d],calDay(r.vehicle,[R2],d,ops(),[],[]));
+   const panel=(R,st)=>dayPanel(r.vehicle,[R],d,st[d],calDay(r.vehicle,[R],d,ops(),[],[])),RO=RPR.off,box=document.createElement('div');
+   const check=(a,b)=>/Бонусли кун/.test(a)&&/data-bontog/.test(a)&&!/Бонусли кун/.test(b)&&/Бонус кун қилиш/.test(b);
+   let card,typed;
+   try{RPR.off=true;const html=panel(R1,s1),html2=panel(R2,s2);card=check(html,html2);
+    RPR.off=false;const mounted=(R,st)=>{box.innerHTML=panel(R,st);const nodes=[...box.querySelectorAll('[data-rpr]')];let ok=true;try{for(const el of nodes)if(!RPR.mount(el.dataset.rpr,el,RPRP[el.dataset.rpr](el)))ok=false;return{html:box.innerHTML,ok:ok&&!!box.querySelector('[data-rpr=profileDayHead] h3')&&!!box.querySelector('[data-rpr=profileDayActions] [data-bontog]')}}finally{for(const el of nodes)RPR.unmount(el)}};
+    const a=mounted(R1,s1),b=mounted(R2,s2);typed=a.ok&&b.ok&&check(a.html,b.html)
+   }finally{RPR.off=RO}
    const t1=rtotal({...R1,id:r.id}),t2=rtotal({...R2,id:r.id});
-   return{a:s1[d],b:s2[d],lab:stT(s1[d]),card:/Бонусли кун/.test(html)&&/data-bontog/.test(html)&&!/Бонусли кун/.test(html2)&&/Бонус кун қилиш/.test(html2),diff:diff.join(),d,money:t1===t2}});
+   return{a:s1[d],b:s2[d],lab:stT(s1[d]),card:card&&typed,diff:diff.join(),d,money:t1===t2}});
   ok(bo===null||(bo.a==='off bon'&&bo.b==='off'&&bo.lab==='🎁 бонусли кун'&&bo.card&&bo.diff===bo.d&&bo.money),W+': бонусли кун календарда 🎁, кунни босса «Бонусли кун» ойнаси, пул ҳисоби дам олиш куни билан бир хил');
   ok(dv.img===1&&dv.ini===dv.n-1,W+': расми бор ҳайдовчида расм, қолганларида бош ҳарфлар');
   // Тартиб: минаётганлар тепада, қарзини бермасдан кетганлар қизил
@@ -678,8 +687,8 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(/Тест Эга/.test(lb.vl),W+': машина карточкасида кичик сатр кўринди: '+lb.vl);
    ok(lb.none,W+': ҳеч ким ўзгартирмаган карточкада сатр йўқ');}
   // React (v187): қобиқ юкланди, ҳали ҳеч бир экран React'да эмас; ?react=0 билан ўчирилса илова эскисидек ишлайди
-  {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
-   ok(r.m==='ok'&&r.v===RPR_VERSION&&r.n===64&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
+  {const r=await p.evaluate(()=>({m:document.documentElement.dataset.react,v:window.RPR&&RPR.version,n:window.RPR?RPR.list().length:-1,keys:window.RPR?RPR.list().sort():[],h:window.RPR?RPR.has('home'):null,rm:window.RPR?RPR.has('remind'):null,dl:window.RPR?RPR.has('drvlist'):null}));
+   ok(r.m==='ok'&&r.v===RPR_VERSION&&r.n===RPR_KEYS.length&&JSON.stringify(r.keys)===JSON.stringify(RPR_KEYS)&&r.h===false&&r.rm===true&&r.dl===true,W+': React қобиғи юкланди: муддатлар, ҳайдовчилар рўйхати, ҳайдовчи баланси ва муддатлари React\'да '+JSON.stringify(r));
    const look=async q=>{const p2=await b.newPage({viewport:{width:W,height:900}});const e2=[];p2.on('pageerror',e=>e2.push(String(e)));
     await p2.goto(URL+q);await p2.waitForTimeout(1500);
     const r=await p2.evaluate(()=>({m:document.documentElement.dataset.react,off:!!(window.RPR&&RPR.off),t:document.body.innerText.replace(/\s+/g,' ').trim(),fn:typeof render}));await p2.close();return{...r,e:e2}};
@@ -1348,7 +1357,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const cmpN=(name,props,old)=>{const el=document.createElement('div');document.body.append(el);RPR.mount(name,el,props);const a0=document.createElement('div');a0.innerHTML=strip(el.innerHTML);const a=kids(a0);RPR.unmount(el);el.remove();const o=document.createElement('div');o.innerHTML=strip(old);const b=kids(o);let i=0;while(i<a.length&&a[i]===b[i])i++;return a===b?'':a.slice(Math.max(0,i-60),i+140)+' ≠ '+b.slice(Math.max(0,i-60),i+140)};
     const T=['tasks','readings','meters','payouts','investors','properties','brand','fines','documents','in','out','carpay','carex','categories','bot','history','drivers','vehicles','rentals','contracts','fix','permits','acts'],app=document.querySelector('#app'),RO=RPR.off,bad=[],seen=new Set(),miss=[],diffs={};
     const look=pg=>{actNew=null;if(typeof pg==='object'){page=pg.p;dsel='';vsel='';sel='';edit=null;doc='';fix='';pg.f();render()}else{const [p0,ff]=pg.split('!'),[pp,vv]=p0.split('#');page=pp;dsel='';vsel=vv||'';sel='';edit=null;doc='';fix=ff||'';render()}const F=[...app.querySelectorAll('form[data-k]')];
-      return{t:[...app.querySelectorAll('section,div,button,label,input,select,details,summary,form')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),fd:F.map(f=>f.dataset.k+'='+JSON.stringify([...new FormData(f)].map(([a,b])=>[a,typeof b==='string'?b:'file']))).join('|'),rk:F.filter(f=>f.closest('[data-rpr="formbox"],[data-rpr="hxform"]')).map(f=>f.dataset.k),ks:F.map(f=>f.dataset.k)}};
+      return{t:[...app.querySelectorAll('section,div,button,label,input,select,details,summary,form')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),fd:F.map(f=>f.dataset.k+'='+JSON.stringify([...new FormData(f)].map(([a,b])=>[a,typeof b==='string'?b:'file']))).join('|'),rk:F.filter(f=>f.closest('[data-rpr="formbox"],[data-rpr="hxform"]')||(f.dataset.k==='documents'&&f.closest('[data-rpr="filesPage"]')&&f.elements.link&&f.elements.file)).map(f=>f.dataset.k),ks:F.map(f=>f.dataset.k)}};
     const V1=list('vehicles').filter(v=>!v.void).slice(0,2).map(v=>'vehicles#'+v.id),O=list('ops').filter(o=>!o.void),P1=[O.find(o=>o.kind==='in'),O.find(o=>o.kind==='out'&&o.vehicle),O.find(o=>o.kind==='out'&&!o.vehicle)].filter(Boolean).map(o=>'money!'+o.id);V1.push(...P1);const calK=JSON.stringify(calD),d0=new Date(Date.now()-2*864e5).toISOString().slice(0,10),RO1=list('rentals').filter(r=>!r.void&&ropen(r)).slice(0,1),DR1=list('drivers').filter(d=>!d.void).slice(0,1);let nh=0;
     for(const v of list('vehicles').filter(v=>!v.void).slice(0,2))V1.push({n:'кун '+v.id,p:'vehicles',f:()=>{vsel=v.id;calD[v.id]=d0}});
     for(const r of RO1)for(const t of ['out','in'])V1.push({n:'акт '+t,p:'vehicles',f:()=>{vsel=r.vehicle;actNew={type:t,rid:r.id}}});
@@ -1359,7 +1368,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
       if(on.t!==off.t||on.fd!==off.fd){let i=0;while(i<on.t.length&&on.t[i]===off.t[i])i++;diffs[nm]=on.t===off.t?(()=>{let k=0;while(k<on.fd.length&&on.fd[k]===off.fd[k])k++;return 'FD '+on.fd.slice(Math.max(0,k-150),k+250)+' ≠ '+off.fd.slice(Math.max(0,k-150),k+250)})():on.t.slice(Math.max(0,i-80),i+120)+' ≠ '+off.t.slice(Math.max(0,i-80),i+120)}}
     actNew=null;dsel='';Object.keys(calD).forEach(k=>delete calD[k]);Object.assign(calD,JSON.parse(calK));page='home';vsel='';fix='';render();return{np:P1.length,nh,nr:RO1.length,bad:bad.join(' | '),seen:[...seen].sort(),miss,diffs}});
    ok(!fa.bad,W+': ҳамма саҳифалардаги React формалари эскиси билан бир хил '+fa.bad);
-   ok(!fa.miss.length&&fa.np>=2&&fa.nr>=1&&fa.nh>=4&&['brand','properties','tasks','in','out','carpay','carex','categories','bot','history','drivers','vehicles','rentals','contracts','fix','permits','acts'].every(k=>fa.seen.includes(k)),W+': кўчирилган формалар React\'да чизилди '+JSON.stringify(fa.seen)+' '+fa.miss+' hx='+fa.nh+' ijara='+fa.nr);
+   ok(!fa.miss.length&&fa.np>=2&&fa.nr>=1&&fa.nh>=4&&['brand','properties','tasks','documents','in','out','carpay','carex','categories','bot','history','drivers','vehicles','rentals','contracts','fix','permits','acts'].every(k=>fa.seen.includes(k)),W+': кўчирилган формалар React\'да чизилди '+JSON.stringify(fa.seen)+' '+fa.miss+' hx='+fa.nh+' ijara='+fa.nr);
    ok(!Object.keys(fa.diffs).length,W+': ҳамма саҳифалар формалар билан эскисидек, юбориладиган маълумот бир хил '+JSON.stringify(fa.diffs).slice(0,1500));}
   // v230: календар кунидаги «воқеа ёзиш» формаси қайта чизилганда сана, машина ва ҳайдовчи ўзгармайди, бошқа кун босилса янги сана ёзилади; ёзилган изоҳ сақланади
   {await go('vehicles');const dq=await p.evaluate(()=>{const RO=RPR.off,ck=JSON.stringify(calD),cm=JSON.stringify(calM),out=[];
@@ -1379,7 +1388,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     const kids=n=>{let o='',t='';for(const c of n.childNodes){if(c.nodeType===3){t+=c.textContent;continue}if(t){o+=JSON.stringify(t);t=''}if(c.nodeType===1)o+=norm(c)}return o+(t?JSON.stringify(t):'')};
     const norm=n=>{const op=n.tagName==='OPTION';return'<'+n.tagName.toLowerCase()+[...n.attributes].filter(a=>!(op&&a.name==='selected')&&!(a.name==='data-rpr')).map(a=>' '+a.name+'='+JSON.stringify(a.name==='style'?n.style.cssText:a.value)).sort().join('')+(op?' :sel='+n.selected:'')+(n.tagName==='INPUT'?' :v='+n.value+' :c='+n.checked:'')+'>'+kids(n)+'</>'};
     const strip=h=>h.replace(/>\s+</g,'><');
-    const flat=el=>{const d=document.createElement('div');d.innerHTML=strip(el.innerHTML);d.querySelectorAll('[data-rpr][data-k]').forEach(x=>x.replaceWith(...x.childNodes));return kids(d)};
+    const flat=el=>{const d=document.createElement('div');d.innerHTML=strip(el.innerHTML);d.querySelectorAll('[data-rpr][data-k],[data-rpr="profile"],[data-rpr="btns"],[data-rpr="menu"],[data-rpr="permHead"],[data-rpr="mcpHead"]').forEach(x=>x.replaceWith(...x.childNodes));return kids(d)};
     const app=document.querySelector('#app'),RO=RPR.off,kp=PROF,kpc=permCall,kmc=mcpCall,kmn=mcpNew,out={},bad=[],react={};
     PROF={owner:true,me:'11',list:[{tg_id:'11',name:'Эга <b>',role:'owner',position:'Раҳбар',phone:'+998 90 000 00 00',photo:''},{tg_id:'22',name:'Ходим Бир',role:'staff',position:'',phone:'',photo:'',buttons:{nav:['vehicles'],home:[]}}]};btnEd=null;btnTg=null;
     permCall=async b=>b.list?{list:[{role:'owner',tg_id:'11',note:'Эга'},{role:'staff',tg_id:'22',note:'Ходим "1"',shared:true,can_write:false,can_approve:true,report:false}],requests:[{tg_id:'33',name:'Сўровчи',username:'u_1'}]}:{};
@@ -1388,7 +1397,7 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
     for(const pg of ['menu','perm','mcpkeys','profile','btns']){const R={};
       for(const off of [false,true]){RPR.off=off;page=pg;sel='';dsel='';vsel='';edit=null;doc='';fix='';render();await wait(120);
         R[off?'off':'on']={t:[...app.querySelectorAll('section,div,button,label,input,select,details,summary,p,h1,h2')].filter(e=>e.offsetParent!==null).length+':'+app.innerText.replace(/\s+/g,' ').trim(),k:flat(app)};
-        if(!off)react[pg]=!!app.querySelector('[data-rpr="hxbox"]')&&(!['perm','mcpkeys'].includes(pg)||!!app.querySelector((pg==='perm'?'#permbox':'#mcpbox')+'[data-rpr="hxbox"] .c'))}
+        if(!off)react[pg]=!!app.querySelector(pg==='menu'?'[data-rpr="menu"]':pg==='profile'?'[data-rpr="profile"]':pg==='btns'?'[data-rpr="btns"]':pg==='perm'?'[data-rpr="permHead"]':'[data-rpr="mcpHead"]')&&(!['perm','mcpkeys'].includes(pg)||!!app.querySelector(pg==='perm'?'#permbox[data-rpr="permContent"] .c':'#mcpbox[data-rpr="mcpContent"] .c'))}
       if(R.on.t!==R.off.t){let i=0;while(i<R.on.t.length&&R.on.t[i]===R.off.t[i])i++;bad.push(pg+' матн: '+R.on.t.slice(Math.max(0,i-60),i+100)+' ≠ '+R.off.t.slice(Math.max(0,i-60),i+100))}
       else if(R.on.k!==R.off.k){let i=0;while(i<R.on.k.length&&R.on.k[i]===R.off.k[i])i++;bad.push(pg+' тузилиш: '+R.on.k.slice(Math.max(0,i-80),i+140)+' ≠ '+R.off.k.slice(Math.max(0,i-80),i+140))}
       out[pg]=R.on.t.length}

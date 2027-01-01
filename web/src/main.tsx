@@ -1,3 +1,27 @@
+import { NcPanel } from './screens/nclist';
+import { CarActHead, CarActInfo, CarActCompare, CarActPics, CarActDeposit, CarActDocsTitle, PrintableDoc } from './screens/car-act';
+import { CarLegacyDash, CarLegacyProfit, CarPermitIntro, CarAddSummary } from './screens/car-overview';
+import { CarDetailSummary, CarDetailTitle, CarDetailControl, CarDetailEdit, CarDetailGallery, CarDetailUpload, CarDetailInvestor, CarDetailAudit, CarDetailSettings, CarDetailMonths, CarDetailGpsTitle } from './screens/car-details';
+import { CarRentQuick, CarRentVacant, CarRentSummary, CarRentMeta, CarRentPhone, CarRentActions, CarRentPause, CarRentRates } from './screens/car-rent';
+import { HomeOverview, HomeLogo } from './screens/home-classic';
+import { HomeAptMode, HomeCarMode } from './screens/home-modes';
+import { OwnerQuickActions, OwnerBrand, OwnerReceiptActions, OwnerWaiting, OwnerProblems, HomeViewTabs, OwnerDaily, OwnerHeld, OwnerSummary, OwnerInvestors } from './screens/owner-dashboard';
+import { LedgerHead, LedgerActions, LedgerSearch, LedgerFilters, LedgerFooter, LedgerAudit } from './screens/ledger';
+import { ProfileCalHead, ProfileCalMore, ProfileCalBanner, ProfileCalSummary, ProfileCalNotes, ProfileCalLegend, ProfileCalSheetTitle, ProfileDayHead, ProfileDayActions, ProfileDayExplain, ProfileDayHist } from './screens/profile-calendar';
+import { DriverHeroTop, DriverHeroName, DriverHeroMeta, DriverPhoto, DriverFlags, DriverDocsHead, DriverBlack, DriverNoteForm, DriverNotesHead, DriverChainsHead, DriverChainsTotal, DriverListHeading } from './screens/driver-profile';
+import { FleetRoot, DriverRoot } from './screens/fleet-root';
+import { PermHead, MCPHead, AccessError, PermContent, MCPContent } from './screens/access';
+import { FineListHead, FineList } from './screens/fines-page';
+import { InvHead, InvEmpty, InvArchive, InvCard, InvDay } from './screens/invest-detail';
+import { SettingsCard } from './screens/settings';
+import { HoHead, HoSummary, HoDrawer } from './screens/hopage';
+import { TenantPage, ContractHead, ContractEmpty } from './screens/tenant';
+import { CalendarPage, CalendarEvents } from './screens/calendar';
+import { ReportHero, ReportOwner, ReportFilters, ReportRows, ReportExports } from './screens/reports';
+import { Menu } from './screens/menu';
+import { OwnerPay, DayClassic } from './screens/ownerpay';
+import { Faces } from './screens/faces';
+import { Hold } from './screens/hold';
 // Rental Pro: React экранлари. Эски илова (index.html) ҳар бир экранни чизишдан олдин
 // window.RPR.has(ном) ни сўрайди: true бўлса React чизади, бўлмаса эски код чизади.
 // Ўчириш тугмаси: config.js даги RP_REACT_ON=false, ёки localStorage rp_react_off=1,
@@ -15,13 +39,14 @@ import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
 import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
+import { reportPeriod } from './report-period';
 import { fineDraftPatch } from './fine-draft';
 import { FinePayScreen, FineIncidentScreen } from './screens/fineforms';
 import fineFormsCss from './screens/fineforms.css?inline';
 import { CarPanel } from './screens/carpanel';
 import { CvActs } from './screens/cvacts';
 import { CvFines, OilBar } from './screens/cvfines';
-import { Files } from './screens/files';
+import { Files, FilesPage } from './screens/files';
 import { Gps } from './screens/gps';
 import { Hist } from './screens/hist';
 import { Chains } from './screens/chains';
@@ -57,8 +82,9 @@ import { Ops } from './screens/ops';
 import { Audit } from './screens/audit';
 import { Invest } from './screens/invest';
 import { Carlist } from './screens/carlist';
+import { Util } from './screens/util';
 import { Daylist } from './screens/daylist';
-import { Gantt } from './screens/gantt';
+import { Gantt, GanttHead, GanttDays, GanttPage } from './screens/gantt';
 import { install as errInstall } from './errlog';
 import { DrvSide } from './screens/drvside';
 import { FineSheet } from './screens/finesheet';
@@ -71,12 +97,18 @@ import { Ctlist } from './screens/ctlist';
 import { Remlist } from './screens/remlist';
 import { Rpdet } from './screens/rpdet';
 import { Expg } from './screens/expg';
+import { Find } from './screens/find';
+import { AddPage } from './screens/addpage';
+import { GpsWatch } from './screens/gpswatch';
+import { BackupPage } from './screens/backuppage';
+import { Profile } from './screens/profile';
+import { Btns } from './screens/btns';
 
 type ScreenFn = FunctionComponent<Record<string, unknown>>;
 
 // 3-босқич: «Ҳужжат муддатлари» экрани ва «Ҳайдовчилар» рўйхати
 // 4-босқич, 1-қисм: ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари
-const screens: Record<string, ScreenFn> = { finepay: FinePayScreen, fineincident: FineIncidentScreen, gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, ctlist: Ctlist, remlist: Remlist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, carpanel: CarPanel, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
+const screens: Record<string, ScreenFn> = { ncPanel: NcPanel,  carActHead: CarActHead, carActInfo: CarActInfo, carActCompare: CarActCompare, carActPics: CarActPics, carActDeposit: CarActDeposit, carActDocsTitle: CarActDocsTitle, printableDoc: PrintableDoc,  carLegacyDash: CarLegacyDash, carLegacyProfit: CarLegacyProfit, carPermitIntro: CarPermitIntro, carAddSummary: CarAddSummary,  carDetailSummary: CarDetailSummary, carDetailTitle: CarDetailTitle, carDetailControl: CarDetailControl, carDetailEdit: CarDetailEdit, carDetailGallery: CarDetailGallery, carDetailUpload: CarDetailUpload, carDetailInvestor: CarDetailInvestor, carDetailAudit: CarDetailAudit, carDetailSettings: CarDetailSettings, carDetailMonths: CarDetailMonths, carDetailGpsTitle: CarDetailGpsTitle,  carRentQuick: CarRentQuick, carRentVacant: CarRentVacant, carRentSummary: CarRentSummary, carRentMeta: CarRentMeta, carRentPhone: CarRentPhone, carRentActions: CarRentActions, carRentPause: CarRentPause, carRentRates: CarRentRates,  homeOverview: HomeOverview, homeLogo: HomeLogo, homeAptMode: HomeAptMode, homeCarMode: HomeCarMode, ownerQuickActions: OwnerQuickActions, ownerBrand: OwnerBrand, ownerReceiptActions: OwnerReceiptActions, ownerWaiting: OwnerWaiting, ownerProblems: OwnerProblems, homeViewTabs: HomeViewTabs, ownerDaily: OwnerDaily, ownerHeld: OwnerHeld, ownerSummary: OwnerSummary, ownerInvestors: OwnerInvestors, ledgerHead: LedgerHead, ledgerActions: LedgerActions, ledgerSearch: LedgerSearch, ledgerFilters: LedgerFilters, ledgerFooter: LedgerFooter, ledgerAudit: LedgerAudit, profileCalHead: ProfileCalHead, profileCalMore: ProfileCalMore, profileCalBanner: ProfileCalBanner, profileCalSummary: ProfileCalSummary, profileCalNotes: ProfileCalNotes, profileCalLegend: ProfileCalLegend, profileCalSheetTitle: ProfileCalSheetTitle, profileDayHead: ProfileDayHead, profileDayActions: ProfileDayActions, profileDayExplain: ProfileDayExplain, profileDayHist: ProfileDayHist, driverHeroTop: DriverHeroTop, driverHeroName: DriverHeroName, driverHeroMeta: DriverHeroMeta, driverPhoto: DriverPhoto, driverFlags: DriverFlags, driverDocsHead: DriverDocsHead, driverBlack: DriverBlack, driverNoteForm: DriverNoteForm, driverNotesHead: DriverNotesHead, driverChainsHead: DriverChainsHead, driverChainsTotal: DriverChainsTotal, driverListHeading: DriverListHeading, fleetRoot: FleetRoot, driverRoot: DriverRoot, permHead: PermHead, mcpHead: MCPHead, accessError: AccessError, permContent: PermContent, mcpContent: MCPContent, fineListHead: FineListHead, fineList: FineList, invHead: InvHead, invEmpty: InvEmpty, invArchive: InvArchive, invCard: InvCard, invDay: InvDay, settingsCard: SettingsCard, hoHead: HoHead, hoSummary: HoSummary, hoDrawer: HoDrawer, tenantPage: TenantPage, contractHead: ContractHead, contractEmpty: ContractEmpty, filesPage: FilesPage, calendarPage: CalendarPage, calendarEvents: CalendarEvents, ganttPage: GanttPage, reportHero: ReportHero, reportOwner: ReportOwner, reportFilters: ReportFilters, reportRows: ReportRows, reportExports: ReportExports, menu: Menu, ownerpay: OwnerPay, dayclassic: DayClassic, faces: Faces, hold: Hold, ganttHead: GanttHead, ganttDays: GanttDays, util: Util, btns: Btns, backup: BackupPage, profile: Profile, gpswatch: GpsWatch, addpage: AddPage, find: Find, finepay: FinePayScreen, fineincident: FineIncidentScreen, gaps: Gaps, month: Month, debts: Debts, zalog: Zalog, aptlist: AptList, ops: Ops, audit: Audit, invest: Invest, carlist: Carlist, daylist: Daylist, gantt: Gantt, drvside: DrvSide, finesheet: FineSheet, cashlist: Cashlist, holist: Holist, ctlist: Ctlist, remlist: Remlist, rpdet: Rpdet, expg: Expg, remind: Remind, drvlist: DrvList, drvsheet: DrvSheet, drvtiles: DrvTiles, drvdue: DrvDue, rows: Rows, renthead: RentHead, permits: Permits, cartop: CarTop, carpanel: CarPanel, cvacts: CvActs, cvfines: CvFines, oilbar: OilBar, files: Files, gps: Gps, hist: Hist, chains: Chains, cvcost: CvCost, exlist: ExList, buyrows: BuyRows, depcard: DepCard, calgrid: CalGrid, dayrows: DayRows, drvbal: DrvBal, drvscore: DrvScore, drvops: DrvOps, renthist: RentHist, drvwho: DrvWho, dnrows: DnRows, payrows: PayRows, paygen: PayGen, homesecs: HomeSecs, homedrv: HomeDrv, homelist: HomeList, hometiles: HomeTiles, homerow: HomeRow, homemoney: HomeMoney, homebtns: HomeBtns, homeocc: HomeOcc, paychips: PayChips, formbox: FormBox, hxform: HxForm, hxbox: HxBox };
 const roots = new WeakMap<Element, Root>();
 
 function isOff(): boolean {
@@ -101,9 +133,11 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 70,
+  version: 110,
   fineDraftPatch,
   fineLaw,
+  // 01.01.2027: «Ҳисобот» даврлари TypeScript'да (эски repBounds/repKey шуни чақиради)
+  reportPeriod,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
   icon,
   icons,

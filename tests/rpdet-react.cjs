@@ -1,16 +1,16 @@
 // «Тафсилотлар» рўйхатлари React синови (8-босқич 16-қадам, 30.12): ўйлаб топилган маълумот билан. Ҳақиқий маълумот йўқ.
 // Текширади: Кирим, Харажатлар, Соф пул оқими, Муддатлар ва «Бугун кутилаётган авто тўлови» React'да чизилади, эски (захира)
 // кўриниш билан HTML'и айнан бир хил (сўм ва долларли тўлов, квартира тўлови, ўтган ва бугунги муддат, бўш рўйхат), тугмалар
-// тўғри бўлимни очади; Фаол, Пассив, Ижарада ва Бўш рўйхатлари эски кодда қолади.
+// тўғри бўлимни очади; Фаол, Пассив, Ижарада ва Бўш рўйхатлари ҳам React'да.
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(__dirname,'..');
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mjs':'text/javascript','.webp':'image/webp'};
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
-let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
-(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
- const b=await chromium.launch();const p=await b.newPage({viewport:{width:393,height:844}});const errs=[];
+let fail=0,n=0;const ok=(c,t)=>{n++;console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
+(async()=>{await new Promise(r=>srv.listen(0,r));const URL=`http://127.0.0.1:${srv.address().port}/${process.env.RPDET_FILE||"index.html"}`;
+ const b=await chromium.launch();const p=await b.newPage({viewport:{width:Number(process.env.RPDET_WIDTH)||393,height:844}});const errs=[];
  p.on('pageerror',e=>errs.push(e.message));
- await p.route('**/*',r=>r.request().url().startsWith(URL.replace('/index.html',''))?r.continue():r.abort());
+ await p.route('**/*',r=>r.request().url().startsWith(URL.slice(0,URL.lastIndexOf('/')))?r.continue():r.abort());
  // Pin the ordinary same-month sample; verify the first-day boundary separately below.
  await p.clock.setFixedTime(new Date('2027-01-20T07:00:00Z'));
  await p.goto(URL);await p.waitForTimeout(1500);
@@ -53,7 +53,18 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  await p.evaluate(x=>{today=x.today;ym=x.ym;D.ops=JSON.parse(x.ops)},saved);
  const T=await cmp('Муддатлар','dates');ok(T.n>=4&&/ўтди/.test(T.t)&&/Бугун/.test(T.t)&&/кун қолди/.test(T.t),'Муддатлар: ўтган, бугунги ва қолган муддатлар ('+T.n+')');
  const E=await cmp('Бугун кутилаётган','expected');
- await cmp('Фаол машиналар','live',null,false);
+ await p.evaluate(()=>{D.vehicles.v3={name:'Тест & пaссив',plate:'01A333AA',status:'Таъмирда',mileage:20000,oilKm:19999};D.vehicles.v1.mileage=10000;D.vehicles.v1.oilKm=10200;D.vehicles.v1.kmLog={[calAdd(today,-1)]:43};D.drivers.d1={name:'Намуна <ҳайдовчи>'};D.rentals.r1.driver='d1';VDISP['01A111AA']='car979.jpg';D.documents.mockavatar={link:'d:d1',kind:'Фото',name:'mock.jpg',asset:'mockavatar',date:today};STK.mockavatar='car979.jpg';D.fines.f1={vehicle:'v1',driver:'d1',date:today,amount:100000};D.fines.f2={vehicle:'v1',driver:'d1',date:today,amount:200000};});
+ if(process.env.RPDET_THEME)await p.evaluate(t=>document.documentElement.dataset.theme=t,process.env.RPDET_THEME);
+ const live=await cmp('Фаол машиналар','live');ok(live.t.includes('Мой:')&&live.t.includes('2 та жарима')&&live.t.includes('Кеча 43'), 'fleet detail includes oil, two fines and mileage');
+ ok(await p.evaluate(()=>!!document.querySelector('.rp-vehicle[data-vopen="v1"] img.rp-thumb')&&!!document.querySelector('.rp-person[data-dopen="d1"] img.cl-dav')), 'synthetic car and driver images preserved');
+ await cmp('Пассив машиналар','idle');await cmp('Ижарадаги машиналар','rent');await cmp('Бўш машиналар','free');
+ await p.evaluate(()=>{rpSelection='rent';render()});
+ const driver=await p.evaluate(()=>{const b=document.querySelector('[data-rpr="rpdet"] [data-dopen="d1"]');if(!b)return false;b.click();return dsel==='d1'});ok(driver,'fleet row driver link opens correct driver');
+ await p.evaluate(()=>{dsel=vsel=sel='';page='rpDetail';rpSelection='rent';render()});
+ const vehicle=await p.evaluate(()=>{const b=document.querySelector('[data-rpr="rpdet"] .rp-vehicle[data-vopen="v1"]');if(!b)return false;b.click();return vsel==='v1'});ok(vehicle,'fleet row vehicle link opens correct vehicle');
+ await p.evaluate(()=>{dsel=vsel=sel='';page='rpDetail';rpSelection='rent';render()});
+ const editOpen=await p.evaluate(()=>{const b=document.querySelector('[data-rpr="rpdet"] [data-edit="vehicles:v1"]');if(!b)return false;b.click();return edit?.k==='vehicles'&&edit?.id==='v1'&&!!document.querySelector('form[data-k="vehicles"]')?.closest('details')?.open});ok(editOpen,'vehicle edit opens correct form without saving');
+ await p.evaluate(()=>{edit=null;dsel=vsel=sel='';page='rpDetail';render()});
  await cmp('бўш Харажатлар','spent',()=>{for(const [k,o] of Object.entries(D.ops))if(o.kind==='out')delete D.ops[k]});
  await cmp('бўш Муддатлар','dates',()=>{for(const k in D)D[k]={}});
  await p.evaluate(()=>{location.reload()});await p.waitForTimeout(1500);
@@ -61,4 +72,4 @@ let fail=0;const ok=(c,t)=>{console.log((c?'OK   ':'FAIL ')+t);if(!c)fail++};
  const c1=await p.evaluate(async()=>{const x=document.querySelector('#app [data-rpr="rpdet"] [data-vopen="v1"]');if(!x)return 'йўқ';x.click();await new Promise(r=>setTimeout(r,300));return page+'|'+vsel});
  ok(/^vehicles\|v1$|v1/.test(c1),'машина муддати босилса шу машина карточкаси очилади ('+c1+')');
  ok(!errs.length,'саҳифада JS хато йўқ'+(errs.length?': '+errs.join(' | ').slice(0,300):''));
- await b.close();srv.close();console.log(fail?'FAIL: '+fail:'ALL OK');process.exit(fail?1:0)})();
+ await b.close();srv.close();console.log(n+' checks; '+(fail?'FAIL: '+fail:'ALL OK'));process.exit(fail?1:0)})();

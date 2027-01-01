@@ -18,6 +18,9 @@ export type DrvSheetD = {
   rows?: unknown[];
   form?: string;
   permitRows?: unknown[];
+  uploadData?: {link:string;kind:string};
+  deadlineData?: {driver:string;kind:string;vehicle:string;vehicleName:string;until:string}|null;
+  permitData?: {driver:string;kinds:[string,string][];vehicles:[string,string][]};
   docRows?: { id: string; href: string; img: boolean; kind: string; sub: string }[];
   docStatus?: string; docClass?: string; docDate?: string; docAddress?: string; docVehicle?: string; docMissing?: boolean; upload?: string; edit?: string;
 };
@@ -85,7 +88,7 @@ function PermitBox({ d }: { d: DrvSheetD }) {
     <>
       {d.rows?.length ? <Permits rows={d.rows} /> : <p className="ds-m">Ҳали киритилмаган.</p>}
       <h3>Янгисини қўшиш ёки муддатини янгилаш</h3>
-      <form data-k="permits" dangerouslySetInnerHTML={{ __html: d.form || '' }} />
+      <form data-k="permits">{d.permitData?<><input type="hidden" name="driver" value={d.permitData.driver}/><label>Ҳужжат<select name="kind">{d.permitData.kinds.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><label>Машина<select name="vehicle">{d.permitData.vehicles.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><label>Қачонгача<input name="until" type="date" required/></label><button className="p">Сақлаш</button></>:null}</form>
     </>
   );
 }
@@ -96,8 +99,8 @@ function DocSlot({ d }: { d: DrvSheetD }) {
     {d.permitRows?.length ? <Permits rows={d.permitRows} /> : null}
     <h3>Ҳужжат файллари</h3>
     {d.docRows?.length ? d.docRows.map(f => <div className="ds-d drv-doc-file" key={f.id}><span><b>{f.kind}</b><small>{f.sub}</small></span><a href={f.href} target="_blank" rel="noopener">Очиш</a></div>) : <p className="ds-m">Ҳали файл юкланмаган.</p>}
-    <div dangerouslySetInnerHTML={{ __html: d.upload || '' }} />
-    {d.form ? <><h3>Муддатни янгилаш</h3><form data-k="permits" dangerouslySetInnerHTML={{ __html: d.form }} /></> : null}
+    <div>{d.uploadData?<div className="carbtn"><label className="up">PDF / расм юклаш<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-up={d.uploadData.link} data-kind={d.uploadData.kind} hidden/></label><button type="button" className="up" data-cam="" data-up={d.uploadData.link} data-kind={d.uploadData.kind}>📷 Камера</button></div>:null}</div>
+    {d.deadlineData ? <><h3>Муддатни янгилаш</h3><form data-k="permits"><input type="hidden" name="driver" value={d.deadlineData.driver}/><input type="hidden" name="kind" value={d.deadlineData.kind}/><input type="hidden" name="vehicle" value={d.deadlineData.vehicle}/><p>{d.deadlineData.vehicleName}</p><label>Қачонгача<input name="until" type="date" required defaultValue={d.deadlineData.until}/></label><button className="p">Сақлаш</button></form></> : null}
     <p><button type="button" data-edit={'drivers:' + d.edit}>✏️ Ҳайдовчи маълумотларини таҳрирлаш</button></p>
   </>;
 }
