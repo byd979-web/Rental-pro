@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v376-search-parity
+checkpoint: dd8a002046fb7f44c65854e1779ce4a5f07d25dc PR #202
+task: Owner asked to continue React + TypeScript. A8 attach searchData, build bundle, test UI parity. No production changes.
+updated: 2027-01-01 15:11 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v376-search-parity
 checkpoint: dd8a002046fb7f44c65854e1779ce4a5f07d25dc PR #202 draft only. See docs/HANDOFF.md in this branch.
