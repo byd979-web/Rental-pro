@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact dc12efd75111e49ae06a5e8bcfecaec2056c9243 tree 6cf003d59ed6bf34f6628c55a4604439a3b8b16d RPR87/86 mounts; 30 full/15 hybrid/1 legacy of 46, 16 incomplete; 20 full overnight. Rental calendar whole UI typed: month/week/upcoming, date/object filters, timeline, rental links, deadlines and original FormBox for tasks. 192 synthetic checks across 320/390 legacy/412/1280, day/night, DOM+form parity, date/year boundary, actual filters/nav/new rental form and task draft, no save; transient hp-on/hp decorations normalization same as menu. Existing calObjs/calItems/rentDays/rdaily/events handlers preserved. Build/39 Vitest/preflight/inventory green. RPR84 full 53059944046 101/101 success/mobile; RPR85 full 53060785492 68 green running/mobile+local full design success; RPR86 53061516902 52 green running/mobile success. RPR87 CI/local design/old calendar regression pending. 16 remote blobs/tree exact. Main v374 unchanged; bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next files/contracts/property/driver list/rpDetail remaining. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 05:33 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 dc12efd75111e49ae06a5e8bcfecaec2056c9243; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 56c37e75c55a9f4aae30feb60fd74c59989a533c tree 2b544350484f02da7d4df143e3821983f5048983 RPR86/84 mounts; 29 full/16 hybrid/1 legacy of 46, 17 incomplete; 19 full overnight. Whole Gantt typed UI, original banner DOM parent/geometry, scroll, day allocation and handlers. 372 local synthetic (93 each 393,320 dark,390 legacy light,1280 dark), exact DOM, actual month/day/close/tap/driver/vehicle; partial, due, paid, repair, pause, off/bonus, future, no rental, Jan1. Existing calendar 76 and pay-days 66 checks passed, build/39 Vitest/preflight/inventory green. CI now 4 Gantt layouts. RPR85 mobile 53060785481/local full design success, full 53060785492 31 green running; RPR84 full 53059944046 53 green running. RPR86 CI pending. 15 exact blobs/tree. Main v374 untouched; bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next remaining hybrid route shells. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 05:22 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
