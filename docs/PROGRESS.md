@@ -1,5 +1,12 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### 01.01.2027 05:32 Тошкент · ChatGPT · A8 Ижара календари тўлиқ UI (v375 қоралама)
+
+- Ижара календарининг ой/ҳафта/келгуси ижара, объект фильтрлари, ой катаклари/бандлик, ижара карточкалари, ҳафталик timeline, муддат/эслатма рўйхати тўлиқ typed React. Existing FormBox for tasks retained, same open/form data and draft preservation. Shared rpTimelineData model, old calObjs/calItems/rentDays/rdaily/vdv/events and handlers unchanged; no dangerous markup added. Existing task form/old fallback remains.
+- 192/192 local synthetic checks: exact normalized DOM at 320/390 legacy/412/1280, day/night, empty/readonly/edit, month/week/upcoming, scope/date/January 1 & December, actual calendar navigation, direct car/contract links, new rental form (no save), task draft retained. Transient help decoration hp/hp-on normalized as previous menu test; all other DOM and form controls compared. Build/39 Vitest/version preflight/inventory green. RPR84 full 53059944046 101/101 and mobile success. RPR85 full 53060785492 68 green running (mobile/local full design success), RPR86 full 53061516902 52 green running (mobile success). RPR87 local full design and calendar regression running.
+- RPR87/86 mounts: 30 full/15 hybrid/1 legacy of 46, 16 incomplete, 20 full routes transferred overnight. #195 draft only; main v374, bot, DB, group/archive/Storage, permissions and financial operations untouched. Next remaining hybrid route sections: files, contracts, property, driver list, rpDetail. #172 control paused separately.
+
+
 ### 01.01.2027 05:21 Тошкент · ChatGPT · A8 Машиналар календари тўлиқ UI (v375 қоралама)
 
 - Gantt'нинг ойи, сарлавҳа/легенда, барча кун ва машина қаторлари, танланган кун баннери, тўлов манбаси/тақсимоти, тўлиқ/қисман/қарз, дам/бонус, таъмир/пауза, келгуси ва бўш кун, ҳайдовчи тугмаси ва изоҳ тўлиқ React+TypeScript UI. .bn direct sibling of .gx-wrap in .bn-box, existing bnPlace/calPost timing and scroll unchanged. dayOutData shares original formatting with all legacy calendars; rentDays, rdaily, allocation and original event handlers untouched.

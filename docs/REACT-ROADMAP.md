@@ -56,3 +56,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 05:21 ҳолати
 
 Машиналар календари тўлиқ typed UI, кун баннери ва жойлашув/орқага қайтиш сақланган. RPR86/84 mounts, 29 full/16 hybrid/1 legacy of 46, 17 incomplete, 19 overnight completed. 372 local checks + calendar 76/pay-days 66. No financial logic, production or data changes. Next remaining hybrid sections.
+
+## 05:32 ҳолати
+
+Ижара календари тўлиқ typed UI: ой, ҳафта, брон, объект/кун фильтри, муддат ва эслатма формаси. RPR87/86 mounts, 30 full/15 hybrid/1 legacy, 16 incomplete. 192 local checks; 20 full routes completed overnight. No production or financial/data changes.
