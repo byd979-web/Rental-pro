@@ -135,7 +135,18 @@ jobs:
       - run: node tests/fleet-root-react.cjs
       - run: node tests/occupancy-react.cjs
       - run: node tests/vehicle-availability.cjs
-      - run: node tests/return-place.cjs
+      - run: RP_NAV_EXPECT=typed node tests/return-place.cjs
+      - run: RP_NAV_TEST='index.html?react=0' RP_NAV_EXPECT=legacy node tests/return-place.cjs
+      - run: RP_NAV_TEST=legacy.html RP_NAV_EXPECT=typed node tests/return-place.cjs
+      - name: Navigation migration exact per-page button parity
+        run: |
+          git fetch -q --depth=1 origin b78e9c5ec455a38a89acd225b46094a608c8a687
+          git worktree add -q /tmp/v389 b78e9c5ec455a38a89acd225b46094a608c8a687
+          for w in 360 412 1280; do
+            node tests/buttons.js /tmp/v389 $w > /tmp/navold$w.json
+            node tests/buttons.js . $w > /tmp/navnew$w.json
+            node tests/buttons-diff.js /tmp/navold$w.json /tmp/navnew$w.json --per-page
+          done
       - run: node tests/smooth.cjs
       - run: node tests/car-card.cjs
       - run: node tests/car-card-v368.cjs
