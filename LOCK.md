@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/bot-v57-text-only
+checkpoint: LIVE rp-bot V57 and rp-sheet V3 af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4 tree 22ff6072ee347b4abe4c3736264f40b0ee385c2d; V388 app unchanged.
+task: Owner Jan2 02:15 «Ха» explicitly approved V57. Snapshot rp_private_backup_20270102_0215 32 receipts/3064 docs/0 driver links + config; exact receipt/docs/links at snapshot, four RLS and no anon/auth/service schema usage. Exact old V56 RPC verified; actual rollback dry-run passed; rp_v57_text_only_atomic_driver_link applied exact and service-only. Initial deployment auto-review rejected JWT=false; verified existing V56 already false, identical protected bot entrypoint SHA f2704f45, both webhook/cron secrets configured, previous unauthorized 403, same two approvers; retry approved and deployed V57. Sheet V2 false existing, identical cron authenticator, deployed V3. Both GET 200 and unauth POST 403. Only bot_choice_text_only_draft enabled guarded by exact RPC, previous 4 flags and 2 approvers. Final 32 receipts, 2203 ledger, ledger diff 0, 0 driver links, prior sheet 2/2. One existing pending receipt changed only choiceCards/choiceTextCards during rollout, no linked ledger, actual text card shown/current financial confirmation not tested. No actual payment writes, no group/archive/login. 1200 synthetic checks, strict TS. Cash text transactions remain proposed, user has not approved implementation of finance rule; do not guess cash. Existing Google Apps Script last-void issue deferred. Rollback: disable strict flag only, pin previous bot V56 9934f912, sheet V2 9199bc35 if necessary, restore V56 SQL only after exact validation and preserve new ledger/links. Do not restore data over live.
+updated: 2027-01-02 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V57 draft awaits explicit approval)
 branch: chatgpt/bot-v57-text-only
 checkpoint: af943a0d5e3bf11a5dcc4ecaddb46acf9aece9e4 tree 22ff6072ee347b4abe4c3736264f40b0ee385c2d; live V56 bot 9934f912fc7a525074d5d5a1f6e67b5685faaaf5 and Sheets V2 9199bc35 unchanged.
