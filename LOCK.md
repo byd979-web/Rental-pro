@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, A8 TypeScript migration)
+branch: chatgpt/v382-a8-next
+checkpoint: 9d9b837f6b4751c5040c49f0e5922b744ec411da main V381
+task: Owner said start at 18:26. Review remaining legacy app functions and move one coherent unit to TypeScript with parity tests. No live release, bot, DB, archive or financial rule changes. Avoid parallel edits.
+updated: 2027-01-01 18:26 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/release-v381
 checkpoint: 9d9b837f6b4751c5040c49f0e5922b744ec411da main #207 V381 RPR115
