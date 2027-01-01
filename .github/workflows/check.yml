@@ -72,6 +72,7 @@ jobs:
       - run: GANTT_WIDTH=320 GANTT_THEME=dark node tests/gantt-react.cjs
       - run: GANTT_WIDTH=1280 GANTT_THEME=dark node tests/gantt-react.cjs
       - run: node tests/driver-doc-slots.mjs
+      - run: node tests/document-permits-react.cjs
       - run: node tests/drvside-react.cjs
       - run: node tests/cashlist-react.cjs
       - run: node tests/holist-react.cjs

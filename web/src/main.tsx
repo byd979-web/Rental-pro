@@ -41,6 +41,7 @@ import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
 import * as driverMetrics from './driver-metrics';
 import * as listFilters from './list-filters';
+import * as documentPermits from './document-permits';
 import { searchData } from './search-data';
 import { reportPeriod } from './report-period';
 import { fineDraftPatch } from './fine-draft';
@@ -142,7 +143,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 115,
+  version: 116,
+  documentPermits,
   rentalRates,
   driverMetrics,
   listFilters,
