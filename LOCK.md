@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, Claude лимити; эга 01.01 13:58 ишни давом эттиришни сўради)
+branch: chatgpt/v376-fleet-fix
+checkpoint: Claude PR #200 df17aac9f8a0dafc0385b29bf42f9358f0e94e9c; main 9df2b0bad360262d46249aad2e399e077943ad03 (v375)
+task: React+TypeScript: fleet-root parity, missing details summary; preserve existing UI/functions. Exact CI 53110245286 failed 32/232 same DOM discrepancy. Fix and test, independent branch based on #200; no edits to Claude branch/main. Бот жонли серверига тегилмайди (эга 13:58), база/молия/архив/гуруҳ/ҳуқуқ/деплой алоҳида.
+updated: 2027-01-01 13:59 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: Claude (Master update: PR #195 қабули, синов нусхаси)
 branch: claude/react-all-v376
 task: Эга 01.01 12:56 «Хаммасини ўзгартириб ёз деганманку». PR #195 (ChatGPT, 5bd4bb9) + янги main (9df2b0b, v375) → claude/react-all-v376. Фақат синов нусхаси: main, жонли илова, база, бот ва сервер функцияларига тегилмайди. ChatGPT тармоғи ва #172 ўзгармайди.
