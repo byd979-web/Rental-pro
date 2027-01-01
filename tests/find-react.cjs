@@ -23,19 +23,32 @@ let failed=0;const ok=(v,t)=>{console.log((v?'OK   ':'FAIL ')+t);if(!v)failed++}
     D.ops.o3={kind:'in',type:'Ижара',date:today,amount:12345,note:'Намуна ўчирилган',void:true};
     document.documentElement.classList.add('authed');ready=true;page='find';q='';vsel='';dsel='';sel='';doc='';edit=null;render();
    },theme);
+   await p.evaluate(()=>{
+    const search=RPR.searchData;
+    window.searchCalls=0;
+    RPR.searchData=(...args)=>{window.searchCalls++;return search(...args)};
+   });
    const snap=()=>p.evaluate(()=>{const app=document.querySelector('#app'),a=app.cloneNode(true),w=a.querySelector('[data-rpr="find"]');if(w)w.replaceWith(...w.childNodes);
     for(const h of a.querySelectorAll('.hp'))h.remove();for(const h of a.querySelectorAll('.hp-on'))h.classList.remove('hp-on');
     for(const e of a.querySelectorAll('*')){const at=[...e.attributes].map(x=>[x.name,x.name==='style'?e.style.cssText:x.value]).sort((x,y)=>x[0].localeCompare(y[0]));for(const [n] of at)e.removeAttribute(n);for(const [n,v] of at)e.setAttribute(n,v)}
     return{r:!!app.querySelector('[data-rpr="find"]'),h:a.innerHTML.replace(/<!--.*?-->/g,''),n:a.querySelectorAll('.row').length,t:a.textContent,input:app.querySelector('#q')?.value};
    });
    const cmp=async(query,count)=>{
-    await p.locator('#q').fill(query);const A=await snap();await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});
+    await p.locator('#q').fill(query);const A=await snap();
+    ok(await p.evaluate(()=>{
+     const before=window.searchCalls,typed=findData();
+     RPR.off=true;
+     try{return window.searchCalls===before+1&&JSON.stringify(typed)===JSON.stringify(findData())&&window.searchCalls===before+1}
+     finally{RPR.off=false}
+    }),tag+' '+query+' TypeScript and fallback search data');await p.evaluate(()=>{RPR.off=true;render()});const B=await snap();await p.evaluate(()=>{RPR.off=false;render()});
     let i=0;while(i<A.h.length&&A.h[i]===B.h[i])i++;
     ok(A.r&&!B.r,tag+' '+query+' React/fallback');
     ok(A.h===B.h&&A.input===B.input,tag+' '+query+' DOM parity'+(A.h===B.h?'':' '+JSON.stringify([A.h.slice(Math.max(0,i-50),i+100),B.h.slice(Math.max(0,i-50),i+100)])));
     ok(A.n===count&&!A.t.includes('ўчирилган'),tag+' '+query+' '+A.n+' valid results');return A;
    };
+   await p.evaluate(()=>{window.searchCalls=0});
    await cmp('',0);await cmp('намуна',6);await cmp('TEST123',1);await cmp('01A111AA',1);await cmp('250000',1);await cmp('<уй>',2);await cmp('ҳеч нарса',0);
+   ok(await p.evaluate(()=>window.searchCalls>7),tag+' React screen invokes typed search');
    await p.locator('#q').fill('намуна');
    ok(await p.evaluate(()=>document.activeElement.id==='q'&&document.activeElement.selectionStart===q.length),tag+' input focus and caret survive re-render');
    const action=async(selector,read)=>{await p.locator(selector).first().evaluate(e=>e.click());const out=await p.evaluate(read);await p.evaluate(()=>{page='find';q='намуна';vsel='';dsel='';sel='';doc='';edit=null;render()});return out};

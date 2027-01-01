@@ -172,7 +172,7 @@ document.addEventListener("click", function(e) {
 </script>
 <script src="legacy/config.js"></script>
 <script src="legacy/supabase.js"></script>
-<script src="legacy/backend.js?v376"></script>
+<script src="legacy/backend.js?v377"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -9857,14 +9857,24 @@ function repOps() {
 }
 const qStart = () => today.slice(0, 5) + String(Math.floor((+today.slice(5, 7) - 1) / 3) * 3 + 1).padStart(2, "0") + "-01";
 let repPicked = "";
+const RPP = () => window.RPR && !RPR.off && RPR.reportPeriod;
 function repBounds(k) {
+  const P = RPP();
+  if (P) return P.periodBounds(k, today);
   return [k === "a" ? "" : k === "m" ? ym + "-01" : k === "q" ? qStart() : k === "y" ? today.slice(0, 4) + "-01-01" : day(-k), k === "a" ? "" : today];
 }
 function repPick(k) {
   [rf, rt] = repBounds(k);
-  repPicked = ["0", "6", "m", "q", "y", "a"].includes(k) ? k : "";
+  const P = RPP();
+  repPicked = P ? P.pickKey(k) : ["0", "6", "m", "q", "y", "a"].includes(k) ? k : "";
 }
 function repKey() {
+  const P = RPP();
+  if (P) {
+    const r = P.periodKey(rf, rt, repPicked, today);
+    repPicked = r.picked;
+    return r.key;
+  }
   if (repPicked) {
     const [a, b] = repBounds(repPicked);
     if (rf === a && rt === b) return repPicked;
@@ -10165,6 +10175,20 @@ function debts() {
 }
 function findData() {
   var _a2;
+  if (window.RPR && !RPR.off && typeof RPR.searchData === "function") return RPR.searchData(q, {
+    contracts: () => list("contracts"),
+    properties: () => list("properties"),
+    vehicles: () => list("vehicles"),
+    drivers: () => list("drivers"),
+    operations: () => ops(),
+    propertyName: (id) => pname(id),
+    tenant: (id) => {
+      var _a3;
+      return (_a3 = D.contracts[id]) == null ? void 0 : _a3.tenant;
+    },
+    investor: (o) => opInvL(o),
+    formatAmount: (o) => aptIn(o) ? aptAmt(o) : money(o.amount, +o.usdRate || rate(o.date))
+  });
   const rows = [], str = (x) => String(x != null ? x : ""), add = (kind, t, f, title, info) => list(t).filter((x) => !x.void && hit(f(x).join(" "))).forEach((x) => rows.push({ kind, id: str(x.id), title: str(title(x)), info: str(info(x)) }));
   if (q) {
     add("contract", "contracts", (c) => [c.tenant, c.phone, pname(c.property)], (c) => c.tenant, (c) => c.phone);
@@ -11345,7 +11369,7 @@ function settingsChunkH(kind) {
     case "install":
       return document.documentElement.classList.contains("tg") ? "" : card("\u0418\u043B\u043E\u0432\u0430\u0433\u0430 \u045E\u0440\u043D\u0430\u0442\u0438\u0448", '<p class="m">\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0451\u043A\u0438 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0433\u0430 \u043E\u0434\u0434\u0438\u0439 \u0438\u043B\u043E\u0432\u0430 \u043A\u0430\u0431\u0438 \u045E\u0440\u043D\u0430\u0442\u0438\u043D\u0433: \u0438\u043B\u043E\u0432\u0430\u043D\u0438 \u0431\u043E\u0448 \u044D\u043A\u0440\u0430\u043D\u0434\u0430 \u043E\u0447\u0430\u0441\u0438\u0437, \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u0441\u0438\u0437 \u04B3\u0430\u043C \u043A\u045E\u0440\u0438\u0448 \u043C\u0443\u043C\u043A\u0438\u043D.</p><button type="button" class="p" data-install="1">\u{1F4F2} \u040E\u0440\u043D\u0430\u0442\u0438\u0448</button>');
     case "backup":
-      return card("\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430", '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438\u043D\u0433\u0438\u0437 \u04B3\u0430\u0440 \u043A\u0443\u043D \u0442\u0443\u043D\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u0437\u0430\u0445\u0438\u0440\u0430\u043B\u0430\u043D\u0430\u0434\u0438 (\u043E\u0445\u0438\u0440\u0433\u0438 30 \u043A\u0443\u043D). \u0411\u043E\u0442\u0434\u0430 /zaxira \u0434\u0435\u0431 \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043E\u0445\u0438\u0440\u0433\u0438 \u043D\u0443\u0441\u0445\u0430 \u0441\u0438\u0437\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u044E\u043A\u043B\u0430\u0448 \u0432\u0430 \u0442\u0438\u043A\u043B\u0430\u0448: \u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u0441\u0430\u04B3\u0438\u0444\u0430\u0441\u0438\u0434\u0430.</p><small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: 296</small>');
+      return card("\u0417\u0430\u0445\u0438\u0440\u0430 \u043D\u0443\u0441\u0445\u0430", '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442\u043B\u0430\u0440\u0438\u043D\u0433\u0438\u0437 \u04B3\u0430\u0440 \u043A\u0443\u043D \u0442\u0443\u043D\u0434\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u043A \u0437\u0430\u0445\u0438\u0440\u0430\u043B\u0430\u043D\u0430\u0434\u0438 (\u043E\u0445\u0438\u0440\u0433\u0438 30 \u043A\u0443\u043D). \u0411\u043E\u0442\u0434\u0430 /zaxira \u0434\u0435\u0431 \u0451\u0437\u0441\u0430\u043D\u0433\u0438\u0437, \u043E\u0445\u0438\u0440\u0433\u0438 \u043D\u0443\u0441\u0445\u0430 \u0441\u0438\u0437\u0433\u0430 \u044E\u0431\u043E\u0440\u0438\u043B\u0430\u0434\u0438. \u049A\u045E\u043B\u0434\u0430 \u044E\u043A\u043B\u0430\u0448 \u0432\u0430 \u0442\u0438\u043A\u043B\u0430\u0448: \u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u0441\u0430\u04B3\u0438\u0444\u0430\u0441\u0438\u0434\u0430.</p><small>\u0418\u043B\u043E\u0432\u0430 \u0432\u0435\u0440\u0441\u0438\u044F\u0441\u0438: '.concat(appRelease(), "</small>"));
     case "lang":
       return card("\u0422\u0438\u043B / \u042F\u0437\u044B\u043A", act("lang", "uz", "\u040E\u0437\u0431\u0435\u043A\u0447\u0430") + " " + act("lang", "ru", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"));
     case "buttons":
@@ -11358,9 +11382,13 @@ function settingsChunkH(kind) {
       return "";
   }
 }
+function appRelease() {
+  var _a2, _b, _c;
+  return ((_c = (_b = (_a2 = document.querySelector('script[src^="r/rp-react.js?"]')) == null ? void 0 : _a2.getAttribute("src")) == null ? void 0 : _b.match(/[?&](v\d+)(?:&|$)/)) == null ? void 0 : _c[1]) || "\u2014";
+}
 function settingsChunkD(kind) {
   var _a2;
-  return { kind, rates: kind === "rates" ? Object.entries(D.settings).filter(([id, v]) => id.startsWith("rate-") && +v.rate > 0).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([id, v]) => ({ day: id.slice(5), value: "1 $ = " + (+v.rate).toLocaleString("ru-RU") + " \u0441\u045E\u043C" })) : [], account: !!window.RP, inTG: !!((_a2 = window.RP) == null ? void 0 : _a2.inTG), pin: kind === "pin" && !!localStorage.getItem("rp-pin"), tg: document.documentElement.classList.contains("tg") };
+  return { kind, release: kind === "backup" ? appRelease() : void 0, rates: kind === "rates" ? Object.entries(D.settings).filter(([id, v]) => id.startsWith("rate-") && +v.rate > 0).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([id, v]) => ({ day: id.slice(5), value: "1 $ = " + (+v.rate).toLocaleString("ru-RU") + " \u0441\u045E\u043C" })) : [], account: !!window.RP, inTG: !!((_a2 = window.RP) == null ? void 0 : _a2.inTG), pin: kind === "pin" && !!localStorage.getItem("rp-pin"), tg: document.documentElement.classList.contains("tg") };
 }
 function settingsChunk(kind) {
   return window.RPR && RPR.has("settingsCard") ? '<div data-rpr="settingsCard" data-k="'.concat(kind, '" style="display:contents"></div>') : settingsChunkH(kind);
@@ -14610,14 +14638,14 @@ async function start() {
 render();
 (window.RP ? RP.ready : Promise.resolve()).then(start);
 </script>
-<script src="legacy/report.js?v376"></script>
-<script src="legacy/notif.js?v376"></script>
+<script src="legacy/report.js?v377"></script>
+<script src="legacy/notif.js?v377"></script>
 <script src="legacy/camera.js?v3"></script>
-<script src="legacy/nav.js?v376"></script>
-<script src="r/rp-react.js?v376"></script>
-<script src="legacy/cardbar.js?v376"></script>
-<script src="legacy/paystatus.js?v376"></script>
-<script src="legacy/paycf.js?v376"></script>
+<script src="legacy/nav.js?v377"></script>
+<script src="r/rp-react.js?v377"></script>
+<script src="legacy/cardbar.js?v377"></script>
+<script src="legacy/paystatus.js?v377"></script>
+<script src="legacy/paycf.js?v377"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
