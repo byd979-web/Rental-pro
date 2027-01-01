@@ -1,6 +1,14 @@
 # LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v376-search-parity
+checkpoint: dd8a002046fb7f44c65854e1779ce4a5f07d25dc PR #202 draft
+task: v376 live a7fae221 PR #201 Pages 53120128784 success. Home and theme checked. CI main 53120133335 running. #202 A8 typed search staged + tests, 32/32 synthetic comparisons. No runtime switch. Verify CI before next step. No permissions, finance, DB or bot changes.
+updated: 2027-01-01 14:39 Тошкент
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v376-search-parity
 checkpoint: a7fae2217ba67a73f108d83fd20ae7110b172ef7 v376 live PR #201 approved and merged.
 task: A8 search data TypeScript + synthetic comparison, isolated draft. No new release. Pages 53120128784 success, public home and theme checked. Main CI 53120133335 running.
 updated: 2027-01-01 14:37 Тошкент
