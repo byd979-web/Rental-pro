@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (v376 release approval pending, no active code changes)
+branch: chatgpt/v376-fleet-fix
+checkpoint: PR #201 exact 000fd9ed4896dfac4b0c67bc236133f6834755a3 tree 0d76d929e01ded0a58fa9db1cc9ef0b31cf828e1. Main v375 9df2b0bad360262d46249aad2e399e077943ad03.
+task: full exact CI 53116868690 125/125 SUCCESS, exact mobile 53116868684 both jobs SUCCESS; #201 mergeable draft; RPR110/182 components, 46/46 tracked route interfaces, legacy business bridge retained. User notified 14:28 and explicit approval requested; wait. No main/production changes without approval. Bot blocked for production access by owner, don't touch existing live bot. No DB/finance/storage/group/permissions changes. New head/base requires re-verification. Old #195/#200 remain unchanged; #201 is validated candidate.
+updated: 2027-01-01 14:28 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, Claude лимити; эга 01.01 13:58 давом этишни сўради)
 branch: chatgpt/v376-fleet-fix
 checkpoint: PR #201 exact 000fd9ed4896dfac4b0c67bc236133f6834755a3 tree 0d76d929e01ded0a58fa9db1cc9ef0b31cf828e1, RPR110/182 mounts, 46/46 route UIs; main 9df2b0b v375.
