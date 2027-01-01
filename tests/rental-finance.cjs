@@ -8,7 +8,7 @@ const script='const $='+html.split('<script>\nconst $=')[1].split('render();(win
 const stub=new Proxy(function(){return stub},{get:(o,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:stub});
 const env={Element:class {},history:stub,MutationObserver:stub,requestAnimationFrame(){},Image:stub,document:stub,window:{addEventListener(){},matchMedia:stub},location:{search:'',href:'http://localhost'},navigator:{userAgent:''},matchMedia:stub,localStorage:{getItem:()=>null},sessionStorage:stub,console,URLSearchParams,URL,setTimeout(){},setInterval(){},assert};
 const app=vm.runInNewContext(script+'\n;({D,rtotal,rdebt,dayItem,rentDays,drvBal,dPrice,dDays,drvScore,ncForecast,nhTodayRows,setDay:d=>today=d})',env,{timeout:5000});
-const {makeCalc}=vm.runInNewContext(compile(read('web/src/calc.ts'))+';exports',{exports:{}});
+const {makeCalc,makeRentalRates}=vm.runInNewContext(compile(read('web/src/calc.ts'))+';exports',{exports:{}});
 const services=['rp-bot','rp-hook2','rp-mcp'].map(name=>{
   const src=read('supabase/functions/'+name+'/index.ts');
   const start=src.indexOf('const autoOff =');
@@ -40,6 +40,9 @@ let checks=0;
 function check(lease,t,amount){
   app.setDay(t);
   assert.equal(app.rtotal(lease),amount,'mini '+t);
+  env.window.RPR=env.RPR={off:false,rentalRates:makeRentalRates};
+  try {assert.equal(app.rtotal(lease),amount,'typed app '+t)}
+  finally {delete env.window.RPR;delete env.RPR}
   assert.equal(makeCalc(D,t).rtotal(lease),amount,'react '+t);
   for(const s of services)assert.equal(s.rtotal(lease,t),amount,s.name+' '+t);
   checks++;
@@ -99,7 +102,7 @@ console.log('Rental finance:',checks,'dates across 5 calculators and 7 payment s
         D.fines={a:{driver:'d',paid,payer:'owner',date:'2026-12-25',amount:110000,paidAmount:90000}};
         D.acts={a:{rental:'r',type:'in',damageSum:damage}};
         const original=JSON.stringify(D);
-        env.window.RPR=env.RPR={off:true,driverMetrics:metrics};
+        env.window.RPR=env.RPR={off:true,driverMetrics:metrics,rentalRates:makeRentalRates};
         const expected=readMetrics();
         env.RPR.off=false;
         assert.equal(readMetrics(),expected,'driver totals and rating '+comparisons);

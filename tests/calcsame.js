@@ -33,9 +33,17 @@ function gen(seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;r
  await p.goto(URL);await p.waitForTimeout(1500);let bad=0,n=0;
  const sets=[['fixture',DATA],...[1,2,3,4,5].map(s=>['тасодифий '+s,gen(s)])];
  for(const[name,DT]of sets)for(const td of ['2026-11-15','2026-12-17','2027-01-05','2027-02-20']){
-  const r=await p.evaluate(([DT,td])=>{for(const k in D)D[k]={};for(const k in DT)D[k]=JSON.parse(JSON.stringify(DT[k]));const keep=today;today=td;ym=td.slice(0,7);
+  const r=await p.evaluate(([DT,td])=>{for(const k in D)D[k]={};for(const k in DT)D[k]=JSON.parse(JSON.stringify(DT[k]));const keep=today,wasOff=RPR.off;today=td;ym=td.slice(0,7);
    try{const C=RPR.calc(D,td),diff=[];let n=0;const same=(what,a,b)=>{n++;const A=JSON.stringify(a),B=JSON.stringify(b);if(A!==B)diff.push(what+': эски '+A.slice(0,200)+' янги '+B.slice(0,200))};
-    const R=list('rentals');for(const r of R){same('rtotal '+r.id,rtotal(r),C.rtotal(r));same('rdebt '+r.id,rdebt(r),C.rdebt(r));same('ropen '+r.id,ropen(r),C.ropen(r));same('rdaily '+r.id,rdaily(r),C.rdaily(r));same('d2From '+r.id,d2From(r),C.d2From(r));same('offA '+r.id,offA(r),C.offA(r));
+    const R=list('rentals');
+    // First exercise the linked bundle, then disable it for all original reference comparisons.
+    RPR.off=false;
+    if(!RPR.rentalRates||typedRates()!==RPR.rentalRates(td))throw Error('Rental pricing bridge missing');
+    const sample=r=>[rtotal(r),rdaily(r),plist(r),ropen(r),offD(r),offA(r),[...(offSet(r)||[])],d2From(r),rdebt(r)];
+    const linked=R.map(sample);
+    RPR.off=true;
+    R.forEach((r,i)=>same('linked rental '+r.id,sample(r),linked[i]));
+    for(const r of R){same('rtotal '+r.id,rtotal(r),C.rtotal(r));same('rdebt '+r.id,rdebt(r),C.rdebt(r));same('ropen '+r.id,ropen(r),C.ropen(r));same('rdaily '+r.id,rdaily(r),C.rdaily(r));same('d2From '+r.id,d2From(r),C.d2From(r));same('offA '+r.id,offA(r),C.offA(r));
      if(r.vehicle){const o=depCalc(r),c=C.depCalc(r);same('depCalc '+r.id,{...o,Fi:o.Fi.map(x=>x.id)},{...c,Fi:c.Fi.map(x=>x.id)})}}
     same('rchains',rchains(R).map(c=>[c.k,c.from,c.e,c.open,c.days,c.R.map(x=>x.id)]),C.rchains(C.list('rentals')).map(c=>[c.k,c.from,c.e,c.open,c.days,c.R.map(x=>x.id)]));
     for(const c of list('contracts')){same('state '+c.id,state(c),C.state(c));same('active '+c.id,active(c),C.active(c))}
@@ -44,7 +52,7 @@ function gen(seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;r
     const busy=P.filter(p=>CC.some(c=>c.property===p.id&&active(c))).length,S=CC.map(c=>({c,...state(c)})),debtU=S.reduce((s,x)=>s+cents(x.debt),0)/100,debt=list('rentals').filter(r=>r.daily||r.to<today).reduce((s,r)=>s+rdebt(r),0);
     const V=list('vehicles'),oR=list('rentals').filter(r=>r.from<=today&&ropen(r)),dep=oR.reduce((a,r)=>a+depSom(r,today),0),tot=V.length+P.length,occ=tot?Math.round((oR.length+busy)/tot*100):0;
     same('6 та ҳисоб',{daromad:inc,xarajat:out,sof_foyda:inc-out,zalog:dep,qarz:debt,qarz_usd:debtU,bandlik:occ},C.totals6());
-    return{n,diff,t6:C.totals6()}}finally{today=keep;ym=keep.slice(0,7)}},[DT,td]);
+    return{n,diff,t6:C.totals6()}}finally{RPR.off=wasOff;today=keep;ym=keep.slice(0,7)}},[DT,td]);
   n+=r.n;if(r.diff.length){bad+=r.diff.length;console.log('FAIL '+name+' '+td+':\n  '+r.diff.slice(0,8).join('\n  '))}else console.log('ok '+name+' '+td+': '+r.n+' та ҳисоб бир хил, 6 та ҳисоб '+JSON.stringify(r.t6))}
  if(errs.length){bad++;console.log('FAIL саҳифада хато: '+errs.join(' | '))}
  await b.close();srv.close();if(bad){console.log(bad+' та фарқ');process.exit(1)}console.log('Ҳаммаси ўтди: '+n+' та ҳисоб эски ва янгида бир хил')})().catch(e=>{console.error(e);process.exit(1)});

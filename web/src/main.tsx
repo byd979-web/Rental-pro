@@ -29,7 +29,7 @@ import { Hold } from './screens/hold';
 import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { createElement, type FunctionComponent } from 'react';
-import { makeCalc } from './calc';
+import { makeCalc, makeRentalRates } from './calc';
 import { Remind } from './screens/remind';
 import { DrvList } from './screens/drvlist';
 import { DrvDue } from './screens/drvcard';
@@ -135,8 +135,15 @@ if (!document.getElementById('rp-car-top-style')) {
   document.head.appendChild(style);
 }
 
+// Keep only the date and pure functions. Refresh automatically at a Tashkent day change.
+let rates: { date: string; api: ReturnType<typeof makeRentalRates> } | undefined;
+function rentalRates(date: string) {
+  if (!rates || rates.date !== date) rates = {date, api: makeRentalRates(date)};
+  return rates.api;
+}
 const RPR = {
-  version: 114,
+  version: 115,
+  rentalRates,
   driverMetrics,
   listFilters,
   searchData,
