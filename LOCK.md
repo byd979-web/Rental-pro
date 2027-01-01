@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact 6f42db36d5af0f07f95342a91bc87b6ad5ff4f1d tree 103ac202634df14bca52de2c63eecf3f528c05cc RPR104/159 mounts; 43 full/2 hybrid/1 legacy of 46 unchanged (3 incomplete, 33 full overnight, 93% UI ONLY). Typed vehicle current rent quick driver-change/pause, vacant, direct summary, contract/edit, phone/Telegram, acts/sign and pause/rate history/draft forms. Existing rstart/rdaily/rdebt/plist/pauseOpen/PDR and all money/actions unchanged. 152/152 exact four-width DOM/input/style incl active/vacant/paused/signed/denied/sent/short/no-daily/draft/reader, actual summary and compact sheet open/close, unsaved edits. Corrected fixture valid end date for non-daily rental, no weakened assertions. Existing rates, compact layout, v368 card 4 widths, graphite allocation/pause/timeline green; build39 Vitest/preflight/inventory. 15 exact blobs/tree. RPR101 full118/118 mobile green; RPR102/103 full pending/mobile green. Next vehicle docs/gallery and remaining summary/actions; aliases still hybrid, control #172 paused. Main v374 unchanged, draft only; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. User requested detailed overnight report 08:24; deliver now incl plan/script.
+updated: 2027-01-01 08:25 Тошкент
+checkpoint: #195 6f42db36d5af0f07f95342a91bc87b6ad5ff4f1d
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: #195 exact 25f0b9f70807d29c916e8fe0ea4e0fdbee055559 tree d5bbd0d31f25731496adada98f0933e44a07b8bb RPR103/151 mounts; 43 full/2 hybrid/1 legacy of 46 (3 incomplete, 33 full overnight, 93% UI ONLY). Driver document upload/camera/deadline forms typed, not raw HTML; list count/vehicle history title+avatar+days typed; direct bag movement, original file/permit/financial handlers preserved. Final exact 324/324 four-width profile DOM/FormData incl active/empty/ambiguous, 232/232 fleet/list, drvside173, drvswipe51 isolated rerun (first concurrent rapid gesture failed; test untouched), driver-doc-slots, build/preflight/39 Vitest/inventory. 16 exact blobs/tree. RPR100 full117/117/mobile green; RPR101/102 full pending/mobile green. Next vehicle profile (objects/vehicles alias), control #172 paused. Main v374 unchanged; draft only; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No real data/finance/bot/permissions/group/archive/Storage/production. Morning report 08:30.
 updated: 2027-01-01 08:18 Тошкент
 checkpoint: #195 25f0b9f70807d29c916e8fe0ea4e0fdbee055559
