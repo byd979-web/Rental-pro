@@ -1,4 +1,13 @@
 # LOCK
+holder: Claude
+task: 53 · Ойлик PDF ҳисобот сервер вақтидан (CPU) ошиб тўхтагани (эга 01.01 10:12 «Ҳа, тузат»: синов нусхасида)
+branch: claude/pdf-oylik-cpu
+files: supabase/functions/rp-pdfreport/pdfs.ts, tests/pdfreport-cpu.mjs, .github/workflows/check.yml, docs/
+рухсат: фақат алоҳида тармоқда код ва синов. Деплой, main, cron, база ва ҳисоботни юбориш эганинг алоҳида «ҳа»си билан.
+since: 2027-01-01 10:25 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 last: Claude, бот чиқарилиши тугади (эга 01.01 09:55 «Ha, botunu çıkar»)
 live: app v374; rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6b0a9d26b7b428933ad8766168180205a6 (#196, #194 устида). Калитлар ўчиқ. База: bot_20270101_1…4, захира rp_backup_20270101_receipts.
