@@ -5,7 +5,7 @@ import { sheetXlsx } from "../rp-report/sheetx.ts";
 import { monthSheet, openOn } from "../rp-report/xlview.ts";
 import { strFromU8, strToU8, unzipSync, zipSync } from "npm:fflate@0.8.2";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.js";
+import { ACTOR, actorFetch, wrapServe } from "../_shared/actor.ts";
 import { text as audText, keyboard as audKb } from "../_shared/auditfmt.ts";
 import { type FwdFrom, makeFwd } from "./fwd.ts";
 import { makeManual } from "./manual.ts";

@@ -3,7 +3,7 @@
 // rp_config "sheet_cfg" = {"uid": "...", "urls": ["https://script.google.com/macros/s/.../exec", ...]} (эганинг ўз Apps Script манзиллари).
 // rp_config "sheet_sig" = охирги юборилган ҳолат; "sheet_log" = охирги натижа (манзилсиз).
 import "../_shared/safe.ts";
-import { targetKey } from "../_shared/sheet-target.js";
+import { targetKey } from "../_shared/sheet-target.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
