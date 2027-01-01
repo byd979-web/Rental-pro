@@ -1,6 +1,6 @@
 (function() {
   "use strict";
-  var _a, _b;
+  var _a, _b, _c;
   if (typeof window === "undefined" || !window.RPPay) return;
   const MQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const weak = () => MQ && MQ.matches || navigator.hardwareConcurrency && navigator.hardwareConcurrency < 2 || navigator.deviceMemory && navigator.deviceMemory <= 1;
@@ -39,7 +39,7 @@
     return on && (s == null ? void 0 : s.allPaid) && s.required > 0 && s.today === rpTashkentDate() && !document.hidden && navigator.onLine && document.documentElement.matches("html.authed:not(.locked):not(.offline)") && ((_a2 = window.RPDB) == null ? void 0 : _a2.paymentsReady) && !((_b2 = document.activeElement) == null ? void 0 : _b2.closest("form"));
   }
   function celebrate(s) {
-    var _a2, _b2, _c;
+    var _a2, _b2, _c2;
     const box = party = document.createElement("aside");
     box.className = "rp-party";
     box.setAttribute("role", "status");
@@ -55,7 +55,7 @@
           paper.style.cssText = "left:" + Math.random() * 100 + "%;background:" + COLORS[i % COLORS.length];
           box.append(paper);
           const drift = Math.random() * 150 - 75;
-          (_c = paper.animate) == null ? void 0 : _c.call(paper, [
+          (_c2 = paper.animate) == null ? void 0 : _c2.call(paper, [
             { transform: "translateY(-16px) rotate(0deg)" },
             { transform: "translate(" + drift + "px,105vh) rotate(880deg)" }
           ], { duration: 2600 + Math.random() * 1400, delay: Math.random() * 1200 });
@@ -74,7 +74,21 @@
     document.body.append(box);
     expiry = setTimeout(clearParty, 6500);
   }
+  const dayControl = window.RPR && !window.RPR.off && ((_a = window.RPR.fleetCelebration) == null ? void 0 : _a.createController({
+    eligible,
+    party: () => (party == null ? void 0 : party.dataset) || null,
+    clear: clearParty,
+    summary,
+    claim: (day) => RPDB.sb.rpc("rp_claim_fleet_day", { p_day: day }),
+    show: (now) => {
+      celebrate(now);
+      party.dataset.total = String(now.income);
+      party.dataset.count = String(now.paid);
+    },
+    now: () => Date.now()
+  }));
   async function checkDay(s) {
+    if (dayControl) return dayControl.check(s);
     if (party && (!eligible(s) || doneDay !== s.today || party.dataset.total !== String(s.income) || party.dataset.count !== String(s.paid))) clearParty();
     if (!eligible(s) || doneDay === s.today || requesting || Date.now() < retryAt) return;
     requesting = true;
@@ -164,7 +178,7 @@
       }
     }
   }
-  const motionLoop = (_b = (_a = cardFX()) == null ? void 0 : _a.createLoop) == null ? void 0 : _b.call(_a, live, drop, () => !!weak());
+  const motionLoop = (_c = (_b = cardFX()) == null ? void 0 : _b.createLoop) == null ? void 0 : _c.call(_b, live, drop, () => !!weak());
   let raf = 0, last = 0;
   function loop(t) {
     raf = 0;
@@ -297,14 +311,16 @@
       else soon();
     });
     window.addEventListener("online", () => {
+      var _a2;
       retryAt = 0;
+      (_a2 = dayControl == null ? void 0 : dayControl.resetRetry) == null ? void 0 : _a2.call(dayControl);
       soon();
     });
     document.addEventListener("focusout", soon);
     setInterval(soon, 6e4);
     refresh();
   }
-  window.RPCF = { refresh, set: (v) => {
+  window.RPCF = { typedDay: () => !!dayControl, refresh, set: (v) => {
     on = !!v;
     refresh();
   }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => motionLoop ? motionLoop.running() : !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };

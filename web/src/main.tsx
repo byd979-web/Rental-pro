@@ -1,4 +1,5 @@
 import * as cardConfetti from './card-confetti';
+import * as fleetCelebration from './fleet-celebration';
 import { PaymentCelebration } from './screens/payment-celebration';
 import { NcPanel } from './screens/nclist';
 import { CarActHead, CarActInfo, CarActCompare, CarActPics, CarActDeposit, CarActDocsTitle, PrintableDoc } from './screens/car-act';
@@ -147,7 +148,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 121,
+  version: 122,
+  fleetCelebration,
   cardConfetti,
   paymentStatus,
   occupancy,
