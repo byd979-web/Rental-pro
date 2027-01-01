@@ -59,11 +59,25 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if(kind==="expense") return ["owner","investor"].includes(f.choicePayer) && !!String(f.choiceExpenseType||"").trim() && !!String(f.choicePurpose||"").trim();
     return true;
   }
+  // Match the ledger independently of the receipt date. A moved app entry still
+  // has the same receipt/transaction ID. Amount-only proximity is never proof.
+  function priorPayment(r:ChoiceDoc,u:ChoiceDoc){
+    const norm=(v:unknown)=>String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/[lio]/g,c=>c==="o"?"0":"1");
+    const tx=norm(r.txn),f=r.flags||{},all=(u.all||[]).filter((x:ChoiceDoc)=>["ops","payouts"].includes(x.coll)&&x.data&&!x.data.void);
+    const exact=all.filter((x:ChoiceDoc)=>x.data.receipt===r.id||["rc_"+r.id,"cx_"+r.id,"po_"+r.id].includes(x.id)||String(x.id).startsWith("rc_"+r.id+"_")||(tx.length>=4&&norm(x.data.txn)===tx));
+    const maybe=exact.length?[]:all.filter((x:ChoiceDoc)=>{const d=x.data;const sameTarget=f.choiceKind==="rent"?x.coll==="ops"&&d.kind==="in"&&d.rental===f.choiceTarget:f.choiceKind==="expense"?x.coll==="ops"&&d.kind==="out"&&d.vehicle===f.choiceTarget:f.choiceKind==="payout"?x.coll==="payouts"&&d.investor===f.choiceTarget:false;
+      return !!f.choiceTarget&&sameTarget&&!norm(d.txn)&&Number(d.amount)===Number(r.amount)&&Number(r.amount)>0&&Math.abs(Date.parse(String(d.date))-Date.parse(String(r.paid_date)))<=3*864e5;
+    });
+    return {exact,maybe};
+  }
+  function paymentLine(x:ChoiceDoc){const d=x.data||{};return `📅 ${esc(d.date?dmy(d.date):"Сана аниқ эмас")} · ${money(Number(d.amount)||0)} сўм · ${d.src==="bot"?"Telegram бот":d.src==="claude"?"Иловадаги ҳисоб ёзуви":d.receipt?"Чек билан боғланган ҳисоб ёзуви":"Иловада сақланган ёзув (манба аниқ эмас)"}`;}
+  function priorWarning(r:ChoiceDoc,u:ChoiceDoc){const p=priorPayment(r,u);return p.exact.length?"⚠️ Бу тўлов аввал ҳисобга киритилган. Иккинчи марта пул ёзилмайди.\n"+p.exact.slice(0,4).map(paymentLine).join("\n"):"";}
+  const reviewKey=(r:ChoiceDoc,p:ReturnType<typeof priorPayment>)=>JSON.stringify([r.paid_date,r.amount,r.txn,r.flags?.choiceKind,r.flags?.choiceTarget,p.maybe.map((x:ChoiceDoc)=>[x.id,x.data.date,x.data.amount]).sort()]);
   async function screen(r: ChoiceDoc, u: ChoiceDoc) {
     const f = r.flags || {}, kind = f.choiceKind as ChoiceKind | undefined;
     const L = ["🧾 <b>Чек — тоифани танлаш</b>", Number(r.amount)>0 ? `Сумма: <b>${money(Number(r.amount))} сўм</b>` : "⚠️ Сумма ўқилмаган", r.paid_date ? `Сана: ${esc(dmy(r.paid_date))}` : "⚠️ Сана ўқилмаган",r.txn ? "Операция: "+esc(String(r.txn).slice(0,60)):"⚠️ Операция рақами ўқилмаган"];
     if((f.clash||f.low)&&!f.choiceAmountVerified) L.push("⚠️ Суммани чекдан текшириб, «сумма …» деб ёзинг.");
-    const compact=f.textFlow===true;
+    const compact=f.textFlow===true,prior=compact?priorPayment(r,u):{exact:[],maybe:[]},seen=prior.maybe.length&&f.choicePossibleReviewed===reviewKey(r,prior);
     const K: ChoiceBtn[][] = !compact || f.choiceMenu?choices(r):[];
     if (kind && choiceLabels[kind]) {
       const targets = candidates(u, r, kind), selected = targets.find((x: ChoiceDoc) => x.id === f.choiceTarget);
@@ -77,7 +91,9 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       if(!compact || !selected || f.choiceMenu)for (const x of targets.slice(0,36)) K.push([button(r,"t"+await tag(String(x.id)),x.name)]);
     } else L.push(compact?"Нима учун? Масалан, 260 деб ёзинг ёки тоифани танланг.":"Пул нима учун? Танланг.");
     if(compact&&!f.choiceMenu)K.push([button(r,"menu","Турини танлаш")]);
-    if(await commitEnabled() && ready(r,u) && !(compact&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
+    if(compact&&prior.exact.length)L.push(priorWarning(r,u));
+    if(compact&&prior.maybe.length){L.push("⚠️ Иловада шу суммадаги ўхшаш тўлов бор. Чекни солиштиринг.",...prior.maybe.slice(0,3).map(paymentLine));if(!seen)K.push([button(r,"otherpay","Бу бошқа тўлов")]);}
+    if(!prior.exact.length&&(!prior.maybe.length||seen)&&await commitEnabled() && ready(r,u) && !(compact&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
     L.push("Пул тушганини банк иловасида текширинг. Бот банк тасдиғи эмас.", compact?"Ҳисобга ҳали пул ёзилмади.":"⚠️ Синов қораламаси. Ҳисобга пул ёзилмади.");
     K.push([button(r, "cancel", "❌ Бекор қилиш")]);
     const full=L.join("\n"); return { text: full.length<=1020?full:full.replace(/<[^>]+>/g,"").slice(0,1000).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
@@ -132,6 +148,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if (String(rev(r)) !== v) { await ans("Карточка ўзгарган. Янги карточкани очинг."); return refreshCard(r,q.message.chat.id,q.message.message_id,await loadUser(r.user_id)); }
     const u = await loadUser(r.user_id), flags = { ...r.flags, choiceRev: rev(r)+1 };
     if(act==="confirm") {
+      if(r.flags.textFlow){const p=priorPayment(r,u);if(p.exact.length)return ans("Бу чек аввал ҳисобга киритилган. Иккинчи марта ёзилмайди.");if(p.maybe.length&&r.flags.choicePossibleReviewed!==reviewKey(r,p))return ans("Иловада ўхшаш тўлов бор. Текширинг.");}
       if(!await commitEnabled() || !ready(r,u) || (r.flags.textFlow&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
       const res=await admin.rpc("rp_choice_commit",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
       if(res.error || !res.data?.ok) return ans("Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
@@ -154,7 +171,9 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       if(flags.textFlow)flags.choiceAuto=true;
     }
     let status = "pending";
-    if(act==="menu") flags.choiceMenu=true;
+    if(act==="otherpay"){
+      const p=priorPayment(r,u);if(!flags.textFlow||p.exact.length||!p.maybe.length)return ans("Текшириш керак");flags.choicePossibleReviewed=reviewKey(r,p);
+    }else if(act==="menu") flags.choiceMenu=true;
     else if (Object.hasOwn(choiceLabels, act)) {
       flags.choiceMenu=false;
       flags.choiceKind = act; flags.choiceTarget = ""; flags.choiceAuto = false; flags.choiceLinked = false;
@@ -251,5 +270,5 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     await refreshCard({...r,...patch},m.chat.id,mid,await loadUser(uid));
     return true;
   }
-  return { enabled, textEnabled, suggest, show, press, said, offerReview };
+  return { enabled, textEnabled, suggest, show, press, said, offerReview, priorWarning };
 }

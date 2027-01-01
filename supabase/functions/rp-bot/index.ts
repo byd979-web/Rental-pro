@@ -1879,7 +1879,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   const compactChoice=await choiceDraft.textEnabled();
   const fo: FwdFrom | null = await fwd.origin(m, from,compactChoice); // 43-иш: йўналтирилган чекнинг асл жўнатувчиси (калит ўчиқ бўлса null)
   const card = async (o: Doc) => o.flags?.choiceDraft ? await choiceDraft.show(o, await loadUser(uid), from) : o.flags?.manual ? await manual.show(o) : o.flags?.fwd ? await fwd.again(o) : await (async (u) => String(o.contract_id).startsWith("apt:") ? await aptReceipt(o, u, from, chat, false) : await ownerCard(o, u, chat))(await loadUser(uid));
-  const seen = async (o: Doc) => { if(m.chat?.type==="private" && !(o.flags?.mid===m.message_id && String(o.chat_id)===String(chat)) && await choiceDraft.offerReview(o,from,chat))return; return o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
+  const seen = async (o: Doc) => { if(compactChoice&&o.status==="approved"){const msg=choiceDraft.priorWarning(o,await loadUser(uid));if(msg)return say(msg);} if(m.chat?.type==="private" && !(o.flags?.mid===m.message_id && String(o.chat_id)===String(chat)) && await choiceDraft.offerReview(o,from,chat))return; return o.flags?.mid && o.flags.mid === m.message_id && o.chat_id === chat ? (rp && o.status === "pending" && !o.flags.cardMid ? card(o) : null) // Telegram айнан шу хабарни қайта етказди; навбатда карточкаси чиқмай узилган бўлса, қайта чиқади
     : o.flags?.choiceDraft && o.status === "pending" ? card(o)
     : (fo || o.origin_type === "name") && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
     : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`); };
@@ -1927,6 +1927,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   let same: Awaited<ReturnType<typeof findSame>>;
   try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status === "rejected" && await choiceDraft.offerReview(same.hit,from,chat)) return;
+  if(compactChoice&&same?.sure&&same.hit.status==="approved"){const msg=choiceDraft.priorWarning(same.hit,u);if(msg)return say(msg);}
   if (same?.sure && same.hit.status !== "rejected") return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
   const noSum = () => say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
   if (amount == null && !rp && !(fo && (ocr.err || ocr.text.trim()))) return noSum();
