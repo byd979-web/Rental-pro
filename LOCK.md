@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 5687db386b349e9f9bbc52eebda5e101e5f3afed tree 946222589c44da82b66f476f8b0733a0a6e99c02 RPR92/99 mounts; 37 full/8 hybrid/1 legacy of 46, 9 incomplete; 27 full overnight. Investors/invest same typed page: receipt archive/status/filters, cards, net/gross KPIs, monthly & payout history, daily report, existing forms and handlers. 108 synthetic four-width exact DOM/FormData, filters, selector/edit no save; 9 invest +40 cash +93 cash-ui mocked regression checks all green. Build/39 Vitest/preflight/inventory green. RPR89 107/107, RPR90 full 75 green running/mobile green, RPR91 full 36 green running/mobile green. 16 exact blobs/tree. Main v374 unchanged; correct realty-crm blocked, bot #194; #190 validation-only NEVER merge. No live bot/data/group/archive/Storage/finance/permission changes. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 06:25 Тошкент
+checkpoint: #195 5687db386b349e9f9bbc52eebda5e101e5f3afed
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 58fe932cfa9c11f0cc3cb9a1d05ee57d3acb28de tree 7869d787199cb500ae98db6d6592caf12f5f49ac RPR91/94 mounts; 35 full/10 hybrid/1 legacy of 46, 11 incomplete; 25 full overnight. Settings 10 typed chunks + existing FormBox brand/categories/bot, original handlers, PIN presence only, no real mutations/account actions. 76/76 four-width synthetic DOM/form parity, actual buttons/profile nav, build/39 Vitest/preflight/inventory green. Corrected RPR89 full 53065363451 107/107/mobile green. RPR90 53066964294 55 green running/mobile 53066964266 green. 15 exact remote blobs/tree. Main unchanged, bot #194 blocked correct realty-crm, #190 validation-only NEVER merge; no production, group/archive/Storage, finance, permissions, bot changes. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 06:20 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
