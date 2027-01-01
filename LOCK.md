@@ -1,6 +1,14 @@
 # LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v381-rental-rates
+checkpoint: 10a116d25503dfb1ca2faeffc4dfe7a0da67014c #206 on #205
+task: #205 V380 driver metrics, #206 V381 typed rental charges. Local 6464 comparisons + 152 car rent checks passed. CI pending. No production changes.
+updated: 2027-01-01 16:29 Тошкент
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v381-rental-rates
 checkpoint: 1c43b877a88dda256ed27e05129ed0563f56947e PR #205
 task: A8 daily rental price timeline and charges reuse tested TypeScript. #205 CI 53131816756 pending. No release.
 updated: 2027-01-01 16:27 Тошкент
