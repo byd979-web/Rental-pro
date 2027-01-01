@@ -1,0 +1,16 @@
+// Vehicle presentation only. The existing JS bridge owns all financial and document logic.
+type Gallery={link:string;main:string;photos:string[]}
+type Upload={link:string;kinds:[string,string][]}
+type Row={title:string;sub:string;value:string;cls:string}
+export function CarDetailSummary(p:Record<string,unknown>){const d=p.d as {title:string;sub:string};return <><b>{d.title}</b><br/><small>{d.sub}</small></>}
+export function CarDetailTitle(p:Record<string,unknown>){return <h2>{String(p.d??'')}</h2>}
+export function CarDetailControl(){return <><h2>📁 Ҳужжатлар ва суғурта</h2><small>Муддатлар</small></>}
+export function CarDetailEdit(p:Record<string,unknown>){return <p><button type="button" data-edit={'vehicles:'+String(p.d)}>✏️ Муддатларни киритиш / таҳрирлаш</button></p>}
+export function CarDetailGallery(p:Record<string,unknown>){const d=p.d as Gallery;return <section className="c">{d.main?<img className="carimg" style={{aspectRatio:'16/9'}} src={d.main} alt=""/>:<div className="carimg ph" style={{aspectRatio:'16/9'}}>Расм йўқ</div>}{d.photos.length?<div className="gal">{d.photos.map((src,i)=><a key={i} href={src} target="_blank" rel="noopener"><img src={src} alt="" loading="lazy"/></a>)}</div>:null}<div className="carbtn"><label className="up sm">Расм қўшиш<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-up={d.link} data-kind="Расм" hidden/></label><label className="up sm">📷 Камера<input type="file" accept="image/*" capture="environment" data-up={d.link} data-kind="Расм" hidden/></label></div></section>}
+export function CarDetailUpload(p:Record<string,unknown>){const d=p.d as Upload;return <div className="carbtn">{d.kinds.map(([k,t])=><Pair key={k} kind={k} text={t} link={d.link}/>)}</div>}
+function Pair({kind,text,link}:{kind:string;text:string;link:string}){return <><label className="up">{text}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-up={link} data-kind={kind} hidden/></label><button type="button" className="up" data-cam="" data-up={link} data-kind={kind}>📷 Камера</button></>}
+export function CarDetailInvestor(){return <p className="carbtn"><button type="button" data-p="investors">🤝 Инвестор ҳисоби ›</button></p>}
+export function CarDetailAudit(p:Record<string,unknown>){return <p className="carbtn"><button type="button" data-audgo={'v:'+String(p.d)}>🕓 Ким ўзгартирди ›</button></p>}
+export function CarDetailSettings(p:Record<string,unknown>){const d=p.d as {id:string;armed:boolean};return <><small>Хато икки марта қўшилган бўлса, ортиқчасини ўчиринг. Тарих ва тўловлар ҳисобдан ўчмайди.</small><p><button type="button" data-edit={'vehicles:'+d.id}>✏️ Таҳрирлаш</button>{' '}<button type="button" data-t="vehicles" data-void={d.id}>{d.armed?'Тасдиқлайсизми?':'🗑 Автомобилни ўчириш'}</button></p></>}
+export function CarDetailMonths(p:Record<string,unknown>){const rows=p.d as Row[];return <section className="c"><h2>📅 Ойлар бўйича фойда</h2>{rows.length?rows.map((r,i)=><div className="row" key={i}><div>{r.title}<br/><small>{r.sub}</small></div><div><b className={r.cls}>{r.value}</b><br/><small></small></div></div>):<p className="m">Ҳали кирим ва харажат йўқ.</p>}</section>}
+export function CarDetailGpsTitle(p:Record<string,unknown>){return <><b>🛰 GPS</b><br/><small>{String(p.d??'')+' · батафсил учун босинг'}</small></>}
