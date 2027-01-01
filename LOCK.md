@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v388-party-control
+checkpoint: V388 2.0.10 #214 draft head 56a15740823afa7a9f1fcc79196fb3edc5f3f3b8 tree 83991ad056092191cf3cd34e589b140ed43fadc0 base V387 e6b2ec6
+ task: Owner 22:21 confirmed Dot takes over from Project, V387 live. V388 fleet celebration claim/retry/dedup controller TypeScript, legacy preserved. Local 76/76 Vitest, 45/45 actual browser tests including legacy, 24 payment +864 comparisons, build/preflight/8 metadata, 46/46 route UI and 183 registered components (internal TS migration incomplete). Exact CI 53172985485 and mobile/backup 53172985451 in progress. V387 main postmerge 53171835378 pending. No changes to live, DB, bot, Telegram/archive, or finance. Owner wants independently tested versions released one by one. Verify prior main and candidate CI, no parallel work, no untested merge. Project handed off and Dot owns ongoing follow-up.
+updated: 2027-01-01 22:26 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, owner requested handoff)
 branch: chatgpt/v388-party-control
 checkpoint: V387 live e6b2ec60410744d62cdcb83cf44e6f4cb3be49e7, tree 6f9717745df4f8bb28032716f82e3d496976db13
