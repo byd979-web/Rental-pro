@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: #195 exact 14a9fd8433aa7f702614227af4c6125d13f767bb tree fd5257801bacabb3833786f5ed2521bdf6c2199b RPR98/134 mounts 41 full/4 hybrid/1 legacy. Test-only correction: RPR97 53073738537 failed design bonus assertion raw dayPanel now returns mount placeholder. New narrow test asserts both legacy raw and actual mounted typed bonus/ordinary panels and retains original status/date/financial equivalence; 390 local green, 1280 full design running. RPR98 app code unchanged; ledger216/216, owner-pay144, cash-ui93, profile calendar156, build 39 Vitest. RPR96 full114/114, mobile RPR97/98 green. New exact CI pending. No main/live/bot/group/archive/Storage/real finance/data/permissions. Control #172 paused. Next owner dashboard typed sections after design run.
+updated: 2027-01-01 07:30 Тошкент
+checkpoint: #195 14a9fd8433aa7f702614227af4c6125d13f767bb
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact b976c25997867a11a32cce2b9ce88973bdbe2eea tree e6d6cd392c885c661362b0cb1cb009f49cc5db5f RPR98/134 mounts; 41 full/4 hybrid/1 legacy of 46, 5 incomplete; 31 full overnight. Ledger heading, net/credit/debit controls, date/search/debt filter/sort/totals, pagination/empty and bounded audit + back typed; existing HomeTiles/PayChips/PayRows/PayGen/FormBox (fix/in/out), ownerPayments and all original financial helpers/handlers unchanged. 216/216 four-width synthetic DOM/FormData/computed style, actual date/search/debt/sort/page/audit/expense opening, no real saves; owner-pay144 and cash-ui93 mock regression, 39 Vitest/build/preflight/inventory green. 15 exact blobs and tree. RPR96 full 114/114/mobile success, RPR97 full 53073738537 pending/mobile success; earlier full green. Main v374 unchanged; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No real finance/data/bot/group/archive/Storage/permissions/production; control #172 paused. Next home and remaining driver/vehicle profile wrappers. Owner asleep no routine chat before 08.
 updated: 2027-01-01 07:21 Тошкент
 checkpoint: #195 b976c25997867a11a32cce2b9ce88973bdbe2eea
