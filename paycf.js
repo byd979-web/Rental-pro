@@ -122,6 +122,7 @@
 
   // ---- зарралар
   const live = new Map(); // canvas -> {ctx,w,h,P,vis}
+  const cardFX = () => window.RPR && !window.RPR.off && window.RPR.cardConfetti;
   function seed(st) {
     const n = Math.max(10, Math.min(28, Math.round((st.w * st.h) / 2600)));
     st.P = Array.from({ length: n }, () => ({
@@ -131,6 +132,7 @@
     }));
   }
   function size(cv, st) {
+    const fx = cardFX(); if (fx) return fx.size(cv, st);
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     if (w === st.w && h === st.h) return;
@@ -140,6 +142,7 @@
     seed(st);
   }
   function draw(st, t) {
+    const fx = cardFX(); if (fx) return fx.draw(st, t);
     const { ctx, w, h } = st;
     ctx.clearRect(0, 0, w, h);
     const a = 0.12 + 0.08 * Math.sin(t / 380); // енгил яшил нур (pulse)
@@ -160,6 +163,7 @@
     ctx.globalAlpha = 1;
   }
   function step(st, dt) {
+    const fx = cardFX(); if (fx) return fx.step(st, dt);
     for (const p of st.P) { p.y += (p.vy * dt) / 1000; if (p.y > st.h + 6) { p.y = -6; p.x = Math.random() * st.w; } }
   }
 

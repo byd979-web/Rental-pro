@@ -1,5 +1,12 @@
 # Rental Pro: умумий иш ҳолати
 
+### A8 · 2.0.8 (V386) · Машина карточкаси конфеттиси TypeScript’да · синов
+
+01.01.2027 · ChatGPT · chatgpt/v386-card-confetti. Асос V385 (#211, 08a2c20). web/src/card-confetti.ts, main.tsx RPR 120. Тўлаган машина карточкасидаги зарралар, ўлчам ва ҳаракат TypeScript’га ўтди. paycf.js да эски захира қолди. Сервер, бот, тўлов ҳисоби ўзгармади.
+
+Маҳаллий npm run build ва Vitest 48/48 (4 янги), tests/paystatus.mjs 24+864, версия, тарих ва 46 саҳифа ўтди. Сунъий бот тестлари driverbot 33, staffbot 52, receipt 78, botreport 10 ўтди. Жонли Telegram етказилиши синалмади. Экран ва якуний CI учун GitHub Actions ва handoff-lock/LOCK.md га қаранг. Қайтиш V385.
+
+
 ### A8 · 2.0.7 (V385) · Кунлик табрик React’да · синов
 
 01.01.2027 · ChatGPT · chatgpt/v385-payment-celebration. Асос V384 (#210, eb0b66d). Барча машиналар тўлаганда табрик, сумма ва конфетти web/src/screens/payment-celebration.tsx да чизилади. RPR 119. paycf.js эски браузер учун захира ва сервер тасдиғига жавоб беради. tests/paycf.cjs оддий ва камайтирилган ҳаракатда React табриги битта эканини текширади. База, бот, молиявий қоидалар ўзгармади.

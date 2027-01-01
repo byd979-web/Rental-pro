@@ -95,6 +95,7 @@
   }
   css.textContent += "\n    .rp-party{position:fixed;inset:0;z-index:9998;pointer-events:auto;overflow:hidden;display:grid;place-items:center;background:#032b323d;overscroll-behavior:contain;overflow-y:auto}\n    .rp-party button{margin-top:16px;border:1px solid #ffffff59;border-radius:22px;background:#ffffff14;color:white;padding:10px 30px;min-height:44px;font:inherit}\n    .rp-party i{pointer-events:none;position:absolute;top:-12px;width:7px;height:13px;border-radius:2px}\n    .rp-party .rp-win{position:relative;z-index:1;width:min(86%,365px);border:1px solid #ffffff52;border-radius:28px;\n      background:radial-gradient(ellipse at 50% 0,#107762,#073038 80%);box-shadow:0 20px 60px #001c2870;\n      text-align:center;color:white;padding:22px 18px 26px;line-height:1.25}\n    .rp-win span{font-size:46px;line-height:1.3}\n    .rp-win strong{display:block;font-size:21px;text-wrap:balance;margin:10px auto 18px}\n    .rp-win div{font-size:14px;color:#d1ede3;border-top:1px solid #ffffff36;padding-top:16px}\n    .rp-win b{display:block;margin-top:5px;color:#93ffd2;font-size:clamp(20px,6.5vw,28px);overflow-wrap:anywhere}\n    @media(prefers-reduced-motion:no-preference){.rp-win{animation:rp-win-in .42s ease-out}}\n    @keyframes rp-win-in{from{opacity:0;transform:translateY(12px) scale(.96)}}\n    html.locked .rp-party,html:not(.authed) .rp-party{display:none}\n  ";
   const live = /* @__PURE__ */ new Map();
+  const cardFX = () => window.RPR && !window.RPR.off && window.RPR.cardConfetti;
   function seed(st) {
     const n = Math.max(10, Math.min(28, Math.round(st.w * st.h / 2600)));
     st.P = Array.from({ length: n }, () => ({
@@ -110,6 +111,8 @@
     }));
   }
   function size(cv, st) {
+    const fx = cardFX();
+    if (fx) return fx.size(cv, st);
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     if (w === st.w && h === st.h) return;
@@ -121,6 +124,8 @@
     seed(st);
   }
   function draw(st, t) {
+    const fx = cardFX();
+    if (fx) return fx.draw(st, t);
     const { ctx, w, h } = st;
     ctx.clearRect(0, 0, w, h);
     const a = 0.12 + 0.08 * Math.sin(t / 380);
@@ -148,6 +153,8 @@
     ctx.globalAlpha = 1;
   }
   function step(st, dt) {
+    const fx = cardFX();
+    if (fx) return fx.step(st, dt);
     for (const p of st.P) {
       p.y += p.vy * dt / 1e3;
       if (p.y > st.h + 6) {
