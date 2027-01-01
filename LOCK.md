@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: main
+checkpoint: V382 2.0.4 LIVE main 81217727485a32c5ae7466c80a968c2bad337914 tree 9ded762b23aa469f164640c663d9b06615f77c9f #208
+ task: Owner 01.01 19:26 explicitly approved V382 live and requested each tested version individually live; #208 exact 127/127 plus mobile/backup all green; merge zero diff against tested head. Live index.html, legacy.html, sw.js, r/rp-react.js all SHA256 match main. Postmerge run 53151718289 pending. #209 V383 8572a8509ad2f25431c5d3759d9803ac6cd4ef9e draft, latest full 53151435521 pending, mobile/backup 53151435556 green; verify full and exact current merge candidate after V382 main pass before releasing separately. No bot/DB/archives/financial changes. Do not remerge #208.
+updated: 2027-01-01 19:28 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, owner explicit V382 live release)
 branch: main
 checkpoint: #208 head dd8f9ed3c81997421be51ec520b2956438be45d3, base 9d9b837, candidate 0a9010e zero file difference
