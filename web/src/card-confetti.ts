@@ -47,3 +47,39 @@ export function step(st: State, dt: number) {
   for (const p of st.P) { p.y += (p.vy * dt) / 1000; if (p.y > st.h + 6) { p.y = -6; p.x = Math.random() * st.w; } }
 }
 
+
+// One frame request for the entire fleet. Pause without losing the paid marker.
+export function createLoop(
+  live: Map<HTMLCanvasElement, State & {vis: boolean}>,
+  drop: (canvas: HTMLCanvasElement) => void,
+  reduced: () => boolean
+) {
+  let pending: number | null = null;
+  let last: number | null = null;
+  function kick() {
+    if (document.hidden || reduced() || !live.size) {
+      if (pending !== null) cancelAnimationFrame(pending);
+      pending = last = null;
+      return;
+    }
+    if (pending === null) pending = requestAnimationFrame(frame);
+  }
+  function frame(time: number) {
+    pending = null;
+    if (document.hidden || reduced()) { last = null; return; }
+    if (last !== null && time - last < 1000 / 30 - 2) { kick(); return; }
+    const elapsed = last === null ? 16 : Math.min(time - last, 100);
+    let visible = false;
+    for (const [canvas,state] of live) {
+      if (!canvas.isConnected) { drop(canvas); continue; }
+      if (!state.vis) continue;
+      visible = true;
+      size(canvas,state);
+      step(state,elapsed);
+      draw(state,time);
+    }
+    last = visible ? time : null;
+    if (visible) kick();
+  }
+  return {kick, running: () => pending !== null};
+}

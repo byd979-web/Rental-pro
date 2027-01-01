@@ -167,10 +167,11 @@
     for (const p of st.P) { p.y += (p.vy * dt) / 1000; if (p.y > st.h + 6) { p.y = -6; p.x = Math.random() * st.w; } }
   }
 
+  const motionLoop = cardFX()?.createLoop?.(live, drop, () => !!weak());
   let raf = 0, last = 0;
   function loop(t) {
     raf = 0;
-    if (document.hidden) return;
+    if (document.hidden || weak()) return;
     let any = false;
     if (t - last >= 1000 / FPS - 2) {
       const dt = Math.min(100, last ? t - last : 16);
@@ -183,7 +184,13 @@
     } else any = [...live.values()].some((s) => s.vis);
     if (any) raf = requestAnimationFrame(loop);
   }
-  const kick = () => { if (!raf && !weak() && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
+  const kick = () => {
+    if (motionLoop) return motionLoop.kick();
+    if (weak() || document.hidden) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+  };
   document.addEventListener('visibilitychange', kick);
   if (MQ && MQ.addEventListener) MQ.addEventListener('change', () => { for (const [cv, st] of live) { size(cv, st); draw(st, 0); } kick(); });
 
@@ -270,7 +277,7 @@
     setInterval(soon, 60000); // 00:00 (Тошкент) да кун алмашса ҳам қайта ҳисобланади
     refresh();
   }
-  window.RPCF = { refresh, set: (v) => { on = !!v; refresh(); }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
+  window.RPCF = { refresh, set: (v) => { on = !!v; refresh(); }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => motionLoop ? motionLoop.running() : !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

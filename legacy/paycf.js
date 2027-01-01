@@ -1,5 +1,6 @@
 (function() {
   "use strict";
+  var _a, _b;
   if (typeof window === "undefined" || !window.RPPay) return;
   const MQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const weak = () => MQ && MQ.matches || navigator.hardwareConcurrency && navigator.hardwareConcurrency < 2 || navigator.deviceMemory && navigator.deviceMemory <= 1;
@@ -25,24 +26,24 @@
   }
   let doneDay = "", requesting = false, party = null, expiry = 0, retryAt = 0;
   function clearParty() {
-    var _a;
+    var _a2;
     clearTimeout(expiry);
     if (party) {
-      if (party.dataset.reactParty) (_a = window.RPR) == null ? void 0 : _a.unmount(party);
+      if (party.dataset.reactParty) (_a2 = window.RPR) == null ? void 0 : _a2.unmount(party);
       party.remove();
     }
     party = null;
   }
   function eligible(s) {
-    var _a, _b;
-    return on && (s == null ? void 0 : s.allPaid) && s.required > 0 && s.today === rpTashkentDate() && !document.hidden && navigator.onLine && document.documentElement.matches("html.authed:not(.locked):not(.offline)") && ((_a = window.RPDB) == null ? void 0 : _a.paymentsReady) && !((_b = document.activeElement) == null ? void 0 : _b.closest("form"));
+    var _a2, _b2;
+    return on && (s == null ? void 0 : s.allPaid) && s.required > 0 && s.today === rpTashkentDate() && !document.hidden && navigator.onLine && document.documentElement.matches("html.authed:not(.locked):not(.offline)") && ((_a2 = window.RPDB) == null ? void 0 : _a2.paymentsReady) && !((_b2 = document.activeElement) == null ? void 0 : _b2.closest("form"));
   }
   function celebrate(s) {
-    var _a, _b, _c;
+    var _a2, _b2, _c;
     const box = party = document.createElement("aside");
     box.className = "rp-party";
     box.setAttribute("role", "status");
-    const react = ((_b = (_a = window.RPR) == null ? void 0 : _a.has) == null ? void 0 : _b.call(_a, "paymentCelebration")) && window.RPR.mount("paymentCelebration", box, { paid: s.paid, income: num(s.income), motion: !weak() });
+    const react = ((_b2 = (_a2 = window.RPR) == null ? void 0 : _a2.has) == null ? void 0 : _b2.call(_a2, "paymentCelebration")) && window.RPR.mount("paymentCelebration", box, { paid: s.paid, income: num(s.income), motion: !weak() });
     if (react) box.dataset.reactParty = "1";
     else {
       box.innerHTML = '<div class="rp-win"><span>\u{1F3C6}</span><strong>\u0411\u0430\u0440\u0447\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0430\u043C\u0430\u043B\u0433\u0430 \u043E\u0448\u0438\u0440\u0434\u0438!</strong><div></div><b></b></div>';
@@ -163,10 +164,11 @@
       }
     }
   }
+  const motionLoop = (_b = (_a = cardFX()) == null ? void 0 : _a.createLoop) == null ? void 0 : _b.call(_a, live, drop, () => !!weak());
   let raf = 0, last = 0;
   function loop(t) {
     raf = 0;
-    if (document.hidden) return;
+    if (document.hidden || weak()) return;
     let any = false;
     if (t - last >= 1e3 / FPS - 2) {
       const dt = Math.min(100, last ? t - last : 16);
@@ -186,7 +188,11 @@
     if (any) raf = requestAnimationFrame(loop);
   }
   const kick = () => {
-    if (!raf && !weak() && !document.hidden) {
+    if (motionLoop) return motionLoop.kick();
+    if (weak() || document.hidden) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf) {
       last = 0;
       raf = requestAnimationFrame(loop);
     }
@@ -301,7 +307,7 @@
   window.RPCF = { refresh, set: (v) => {
     on = !!v;
     refresh();
-  }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
+  }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => motionLoop ? motionLoop.running() : !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

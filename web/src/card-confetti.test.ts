@@ -37,3 +37,38 @@ it('advances particles by elapsed time and wraps only past the bottom edge',()=>
   step(s,100);expect(p.y).toBe(106);
   step(s,1);expect(p.y).toBe(-6);expect(p.x).toBeGreaterThanOrEqual(0);expect(p.x).toBeLessThan(s.w);
 });
+
+import {createLoop} from './card-confetti';
+function fixture() {
+  let callback:FrameRequestCallback;
+  let reduced=false;
+  const doc={hidden:false};
+  vi.stubGlobal('document',doc);
+  vi.stubGlobal('window',{devicePixelRatio:1});
+  vi.stubGlobal('requestAnimationFrame',vi.fn((f:FrameRequestCallback)=>{callback=f;return 0}));
+  vi.stubGlobal('cancelAnimationFrame',vi.fn());
+  const cv={isConnected:true,getBoundingClientRect:()=>({width:100,height:100})};
+  const st={...state(),vis:true};
+  const live=new Map([[cv as HTMLCanvasElement,st]]);
+  const api=createLoop(live,c=>live.delete(c),()=>reduced);
+  return {api,st,doc,cv,live,tick:(t:number)=>callback(t),reduce:(v:boolean)=>{reduced=v;api.kick()}};
+}
+it('stops immediately on reduced motion and resumes only once',()=>{
+  const {api,tick,reduce,live}=fixture();
+  api.kick();tick(100);expect(api.running()).toBe(true);
+  reduce(true);expect(api.running()).toBe(false);
+  expect(cancelAnimationFrame).toHaveBeenCalledWith(0);
+  expect(live.size).toBe(1);
+  reduce(false);api.kick();expect(requestAnimationFrame).toHaveBeenCalledTimes(3);
+});
+it('checks motion before drawing and suspends a hidden page',()=>{
+  const {api,tick,doc,st}=fixture();api.kick();doc.hidden=true;tick(100);
+  expect(st.ctx.clearRect).not.toHaveBeenCalled();expect(api.running()).toBe(false);
+  doc.hidden=false;api.kick();tick(400);expect(st.ctx.clearRect).toHaveBeenCalledTimes(1);
+});
+it('throttles frames and releases disconnected cards',()=>{
+  const {api,tick,cv,st,live}=fixture();api.kick();tick(100);tick(116);tick(133);
+  expect(st.ctx.clearRect).toHaveBeenCalledTimes(2);
+  st.vis=false;tick(170);expect(api.running()).toBe(false);
+  cv.isConnected=false;api.kick();tick(200);expect(live.size).toBe(0);
+});
