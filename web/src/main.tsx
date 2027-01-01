@@ -1,3 +1,4 @@
+import * as cardBar from './cardbar';
 import * as identityDocument from './identity-document';
 import * as navigation from './navigation';
 import * as vehicleDocument from './vehicle-document';
@@ -151,7 +152,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 125,
+  version: 126,
+  cardBar,
   identityDocument,
   navigation,
   vehicleDocument,

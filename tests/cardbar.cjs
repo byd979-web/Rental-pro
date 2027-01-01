@@ -5,12 +5,12 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),DATA=require('./fixture.js');
 const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
 (async()=>{const browser=await chromium.launch(),errors=[];try{
- for(const W of [320,390,1280]){
+ for(const W of (process.env.RP_CARD_WIDTHS||'320,390,1280').split(',').map(Number)){
   const c=await browser.newContext({viewport:{width:W,height:844},hasTouch:W<700,isMobile:W<700,serviceWorkers:'block'}),p=await c.newPage();
   p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
    if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({path:f})});
-  await p.goto('http://rental.test/index.html');const ev=(f,a)=>p.evaluate(f,a),w=t=>p.waitForTimeout(t);
+  await p.goto('http://rental.test/'+(process.env.RP_CARD_MODE||'index.html'));if(process.env.RP_CARD_EXPECT)assert.equal(await p.evaluate(()=>document.documentElement.dataset.cardbar),process.env.RP_CARD_EXPECT);const ev=(f,a)=>p.evaluate(f,a),w=t=>p.waitForTimeout(t);
   await ev(DATA=>{for(const k in D)D[k]={};for(const k in DATA)D[k]=DATA[k];{const r=list('rentals').find(r=>ropen(r)&&r.driver&&D.drivers[r.driver]);D.vehicles[r.vehicle].plate='01 A 188 UB'}D.vehicles.zz={name:'Намуна расмсиз',plate:'01 A 999 ZZ',status:'Бўш'};window.LN=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList?.contains('cb-l'))LN++}))).observe(document.body,{childList:true,subtree:true});
    document.documentElement.classList.add('authed');PROF={me:'1',owner:true,list:[{name:'Demo',tg_id:'1',role:'owner',buttons:{}}]};document.querySelector('#msg').textContent='';ready=true;page='home';render()},DATA);
   const go=async(pg,v='',d='')=>{await ev(([a,b,c])=>{page=a;vsel=b;dsel=c;render();scrollTo(0,0)},[pg,v,d]);await w(500)};
