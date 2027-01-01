@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, V381 app release)
+branch: chatgpt/release-v381
+checkpoint: 0d5e0c4d94a6501beda893456b8ff5cd49df7d01 #206 V381 RPR115
+task: Owner approved V381 app production release 2027-01-01 17:26 Tashkent. Exact #206 CI 53135007984 126/126 SUCCESS. main 4e47fc6 equals original #202 tree (zero file diff). Prepare exact combined PR to main, verify and deploy only app; no DB/bot/archive/financial data changes. Do not edit in parallel.
+updated: 2027-01-01 17:26 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v381-rental-rates
 checkpoint: 0d5e0c4d94a6501beda893456b8ff5cd49df7d01 #206 V381 RPR115
