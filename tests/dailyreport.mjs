@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {execFileSync} from 'node:child_process';import {pathToFileURL} from 'node:url';
 const root=path.dirname(path.dirname(new URL(import.meta.url).pathname)),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'dailyreport-'));
-const src=fs.readFileSync(path.join(root,'supabase/functions/rp-bot/dailyreport.ts'),'utf8').replace(/"\.\.\/_shared\/(dailycash|dailyfleet)\.js"/g,(_,n)=>JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared',n+'.js')).href));
+const src=fs.readFileSync(path.join(root,'supabase/functions/rp-bot/dailyreport.ts'),'utf8').replace(/"\.\.\/_shared\/(dailycash|dailyfleet)\.ts"/g,(_,n)=>JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared',n+'.ts')).href));
 fs.writeFileSync(path.join(tmp,'r.ts'),src);
 execFileSync('tsc',['--noCheck','--target','es2022','--module','esnext','--outDir',tmp,path.join(tmp,'r.ts')]);
 const {makeDailyReport}=await import(pathToFileURL(path.join(tmp,'r.js')).href);

@@ -1,10 +1,10 @@
 // 49B draft: private end-of-day report, only read business records + durable text queue.
-import { dailyCash, cashText } from "../_shared/dailycash.js";
-import { dailyFleet } from "../_shared/dailyfleet.js";
+import { dailyCash, cashText } from "../_shared/dailycash.ts";
+import { dailyFleet } from "../_shared/dailyfleet.ts";
 type Ctx=Record<string,any>;
 const fmt=(v:number|null)=>v===null?"аниқланмаган":Math.round(v).toLocaleString("ru-RU").replace(/\s/g," ");
 const countVal=(v:unknown)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0?v:null;
-export function dailyReportText(c:Ctx,f:Ctx,pending:number|null,errors:number|null,diag:string|null=null){
+export function dailyReportText(c:ReturnType<typeof dailyCash>,f:Ctx,pending:number|null,errors:number|null,diag:string|null=null){
   const chunks=[cashText(c),"🚗 Авто ижараси",`Кутилаётган: ${fmt(f.expected)} · тушган: ${fmt(f.income)} сўм`,`Ижара қарзи: ${fmt(f.debt)} сўм`,`Тўлиқ: ${f.paid} · қисман: ${f.part} · тўламаган: ${f.due}`];
   if(f.unknown)chunks.push(`Текшириш керак машиналар: ${f.unknown}`);
   chunks.push(`Чеклар ҳозир: кутувда ${fmt(pending)} · хато ${fmt(errors)}`);

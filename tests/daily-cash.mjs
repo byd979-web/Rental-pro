@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-import {dailyCash, cashText} from '../supabase/functions/_shared/dailycash.js';
+import {dailyCash, cashText} from '../supabase/functions/_shared/dailycash.ts';
 // Reuse exact existing bot cashHold + ownOut; no new financial formula.
 const src=fs.readFileSync(new URL('../supabase/functions/rp-bot/index.ts',import.meta.url),'utf8');
 const a=src.indexOf('function cashHold('), b=src.indexOf('// ---------- кунлик сверка',a);

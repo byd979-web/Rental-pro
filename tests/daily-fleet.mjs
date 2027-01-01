@@ -5,7 +5,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
-import {dailyFleet} from '../supabase/functions/_shared/dailyfleet.js';
+import {dailyFleet} from '../supabase/functions/_shared/dailyfleet.ts';
 const root=path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const bot=read('supabase/functions/rp-bot/index.ts');
