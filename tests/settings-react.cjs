@@ -14,6 +14,8 @@ for(const [width,file,theme] of [[320,'index.html','dark'],[390,'legacy.html','l
  const compare=(a,b,label)=>{let i=0;while(i<a.h.length&&a.h[i]===b.h[i])i++;ok(a.h===b.h,width+' '+label+' DOM parity'+(a.h===b.h?'':' '+JSON.stringify([a.h.slice(Math.max(0,i-65),i+140),b.h.slice(Math.max(0,i-65),i+140)])));ok(a.fit&&JSON.stringify(a.fd)===JSON.stringify(b.fd),width+' '+label+' fit and form parity')};
  for(const [mode,ro] of [['full',false],['empty',false],['tg',false],['full',true]]){
  await seed(mode,ro);const a=await snap();await p.evaluate(()=>{RPR.off=true;render()});const b=await snap();await p.evaluate(()=>{RPR.off=false;render()});ok(a.markers.filter(x=>x==='settingsCard').length===10&&a.markers.filter(x=>x==='formbox').length===3&&!b.markers.length,width+' '+mode+' typed settings and existing forms');compare(a,b,mode);
+ const release=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/rp-v(\d+)/)[1];
+ ok([a,b].every(x=>x.text.includes('Илова версияси: v'+release)&&!x.text.includes('Илова версияси: 296')),width+' '+mode+' release label matches service worker');
  ok(await p.evaluate(mode=>{let a=document.querySelector('#app');return a.querySelectorAll('[data-rpr="settingsCard"] .row').length===(mode==='empty'?0:10)&&!!a.querySelector('[data-pin="off"]')===(mode==='full')&&!!a.querySelector('[data-install]')===(mode!=='tg')&&!!a.querySelector('[data-logout]')===(mode==='full')},mode),width+' '+mode+' account/PIN/rates visibility');
  }
  await seed('full');await p.locator('#app [data-p="btns"]').click();ok(await p.evaluate(()=>page==='btns'),width+' buttons navigation');

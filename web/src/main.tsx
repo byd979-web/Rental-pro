@@ -39,6 +39,7 @@ import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
 import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
+import { searchData } from './search-data';
 import { reportPeriod } from './report-period';
 import { fineDraftPatch } from './fine-draft';
 import { FinePayScreen, FineIncidentScreen } from './screens/fineforms';
@@ -133,7 +134,8 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 110,
+  version: 111,
+  searchData,
   fineDraftPatch,
   fineLaw,
   // 01.01.2027: «Ҳисобот» даврлари TypeScript'да (эски repBounds/repKey шуни чақиради)

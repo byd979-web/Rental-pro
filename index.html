@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v376"></script>
+<script src="backend.js?v377"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -5075,6 +5075,12 @@ function debts(){
 }
 // A8: Қидирув экран React+TS. Фақат тайёр матн, мавжуд қидириш ва сумма формулалари ўзгармайди.
 function findData(){
+ if(window.RPR&&!RPR.off&&typeof RPR.searchData==='function')return RPR.searchData(q,{
+  contracts:()=>list('contracts'),properties:()=>list('properties'),
+  vehicles:()=>list('vehicles'),drivers:()=>list('drivers'),operations:()=>ops(),
+  propertyName:id=>pname(id),tenant:id=>D.contracts[id]?.tenant,investor:o=>opInvL(o),
+  formatAmount:o=>aptIn(o)?aptAmt(o):money(o.amount,+o.usdRate||rate(o.date))
+ });
  const rows=[],str=x=>String(x??''),add=(kind,t,f,title,info)=>list(t).filter(x=>!x.void&&hit(f(x).join(' '))).forEach(x=>rows.push({kind,id:str(x.id),title:str(title(x)),info:str(info(x))}));
  if(q){
   add('contract','contracts',c=>[c.tenant,c.phone,pname(c.property)],c=>c.tenant,c=>c.phone);
@@ -5656,8 +5662,10 @@ const fold=(k,t,body)=>`<details class="c add" ${edit?.k===k||k==='fix'?'open':'
 function ctListH(){return card('Рўйхат',list('contracts').filter(c=>hit([c.tenant,c.phone,pname(c.property)].join(' '))).map(c=>{const s=state(c);return row(esc(c.tenant),esc(c.phone+', '+pname(c.property)),usdT(c.rent),s.debt?`<span class="r">Қарз ${usdT(s.debt)}</span> `+aptBtn(c)+' '+act('open',c.id,'Очиш'):'Қарз йўқ '+act('open',c.id,'Очиш'))+` <button type="button" data-t="contracts" data-void="${esc(c.id)}">${armed===c.id?'Тасдиқлайсизми?':'🗑'}</button>`}).join('')||empty('Шартнома топилмади.'))}
 function ctListD(){return{rows:list('contracts').filter(c=>hit([c.tenant,c.phone,pname(c.property)].join(' '))).map(c=>{const s=state(c);return{id:String(c.id),tenant:String(c.tenant??''),info:c.phone+', '+pname(c.property),rent:usdT(c.rent),debt:s.debt?usdT(s.debt):'',apt:!!(s.debt&&aptOwe(c)),arm:armed===c.id}})}}
 const contractHeadH=()=>'<h1>Ижарачилар ва шартномалар</h1>'+search();
-function settingsChunkH(kind){switch(kind){case 'head':return '<h1>Созламалар</h1>';case 'rates':return card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'));case 'account':return window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):'';case 'pin':return card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`);case 'install':return document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`);case 'backup':return card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: 296</small>`);case 'lang':return card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'));case 'buttons':return card('🧩 Тугмаларим',`<p class="m">Пастки қатор ва бош саҳифа тугмаларини танлаш.</p><button type="button" class="p" data-p="btns">Очиш</button>`);case 'profile':return card('👤 Профиль',`<p class="m">Расм, исм, лавозим ва телефон.</p><button type="button" class="p" data-p="profile">Очиш</button>`);case 'mcp':return card('🔑 MCP ҳаволалар',`<p class="m">Claude, ChatGPT ва бошқа AI учун ҳар одамга битта ҳавола. Фақат Дилмурод очади.</p><button type="button" class="p" data-p="mcpkeys">Очиш</button>`);default:return ''}}
-function settingsChunkD(kind){return{kind,rates:kind==='rates'?Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>({day:id.slice(5),value:'1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм'})):[],account:!!window.RP,inTG:!!window.RP?.inTG,pin:kind==='pin'&&!!localStorage.getItem('rp-pin'),tg:document.documentElement.classList.contains('tg')}}
+function settingsChunkH(kind){switch(kind){case 'head':return '<h1>Созламалар</h1>';case 'rates':return card('Киритилган курслар',Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>row(esc(id.slice(5)),'','1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм')).join('')||empty('Ҳали курс киритилмаган.'));case 'account':return window.RP?card('Ҳисоб',`<p class="m">${RP.inTG?'Telegram орқали кирилган.':'Telegram ҳисоби орқали кирилган.'}</p>`+(RP.inTG?'':act('logout','1','Чиқиш'))):'';case 'pin':return card('PIN қулф',`<p class="m">Иловани очганда PIN сўралади (шу қурилмада). Ҳозир: <b>${localStorage.getItem('rp-pin')?'ёқилган':'ўчирилган'}</b>.</p><button type="button" class="p" data-pin="set">${localStorage.getItem('rp-pin')?'PIN ни ўзгартириш':'PIN ўрнатиш'}</button> ${localStorage.getItem('rp-pin')?'<button type="button" data-pin="off">Ўчириш</button>':''}`);case 'install':return document.documentElement.classList.contains('tg')?'':card('Иловага ўрнатиш',`<p class="m">Телефон ёки компьютерга оддий илова каби ўрнатинг: иловани бош экранда очасиз, интернетсиз ҳам кўриш мумкин.</p><button type="button" class="p" data-install="1">📲 Ўрнатиш</button>`);case 'backup':return card('Захира нусха',`<p class="m">Маълумотларингиз ҳар кун тунда автоматик захираланади (охирги 30 кун). Ботда /zaxira деб ёзсангиз, охирги нусха сизга юборилади. Қўлда юклаш ва тиклаш: Ҳисобот саҳифасида.</p><small>Илова версияси: ${appRelease()}</small>`);case 'lang':return card('Тил / Язык',act('lang','uz','Ўзбекча')+' '+act('lang','ru','Русский'));case 'buttons':return card('🧩 Тугмаларим',`<p class="m">Пастки қатор ва бош саҳифа тугмаларини танлаш.</p><button type="button" class="p" data-p="btns">Очиш</button>`);case 'profile':return card('👤 Профиль',`<p class="m">Расм, исм, лавозим ва телефон.</p><button type="button" class="p" data-p="profile">Очиш</button>`);case 'mcp':return card('🔑 MCP ҳаволалар',`<p class="m">Claude, ChatGPT ва бошқа AI учун ҳар одамга битта ҳавола. Фақат Дилмурод очади.</p><button type="button" class="p" data-p="mcpkeys">Очиш</button>`);default:return ''}}
+// Use the release requested by this page, even while a newer service worker waits.
+function appRelease(){return document.querySelector('script[src^="r/rp-react.js?"]')?.getAttribute('src')?.match(/[?&](v\d+)(?:&|$)/)?.[1]||'—'}
+function settingsChunkD(kind){return{kind,release:kind==='backup'?appRelease():undefined,rates:kind==='rates'?Object.entries(D.settings).filter(([id,v])=>id.startsWith('rate-')&&+v.rate>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10).map(([id,v])=>({day:id.slice(5),value:'1 $ = '+(+v.rate).toLocaleString('ru-RU')+' сўм'})):[],account:!!window.RP,inTG:!!window.RP?.inTG,pin:kind==='pin'&&!!localStorage.getItem('rp-pin'),tg:document.documentElement.classList.contains('tg')}}
 function settingsChunk(kind){return window.RPR&&RPR.has('settingsCard')?`<div data-rpr="settingsCard" data-k="${kind}" style="display:contents"></div>`:settingsChunkH(kind)}
 const pages={
  control:['Назорат',ncPanel],
@@ -6684,14 +6692,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v376"></script>
-<script src="notif.js?v376"></script>
+<script src="report.js?v377"></script>
+<script src="notif.js?v377"></script>
 <script src="camera.js?v3"></script>
-<script src="nav.js?v376"></script>
-<script src="r/rp-react.js?v376"></script>
-<script src="cardbar.js?v376"></script>
-<script src="paystatus.js?v376"></script>
-<script src="paycf.js?v376"></script>
+<script src="nav.js?v377"></script>
+<script src="r/rp-react.js?v377"></script>
+<script src="cardbar.js?v377"></script>
+<script src="paystatus.js?v377"></script>
+<script src="paycf.js?v377"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
