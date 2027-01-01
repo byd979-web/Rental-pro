@@ -1,7 +1,7 @@
 # LOCK
 holder: бўш
 last: Claude, 54-иш ЖОНЛИДА (эга 01.01 12:22 «Ҳа, чиқариб ёқ»): rp-bot v54, bot_drvname=approvers
-also: Claude (бошқа иш), claude/yanvar-sanalari: #188 (январь саналари) main устида СИНОВДА, эга 01.01 12:04 «Ҳа, саналарни сина». Файллар: index.html, legacy.html, sw.js, tests. Ботга тегилмайди, main эганинг «ҳа»сисиз ўзгармайди.
+also: 55-иш (#188, январь саналари) СИНОВДА ТАЙЁР: claude/yanvar-sanalari, v375 номзоди, CI 53106579969 88/88. main эганинг «ҳа»сини кутади. index.html, legacy.html, sw.js ни ўзгартирадиган бошқа чиқаришдан олдин шуни ҳисобга олинг.
 live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v54 → c77c69337471c4fe91a5072b188ba9f05896fa44 (#198); rp-hook v55, rp-hook2 v49 → ecdefe6; калитлар bot_inbox=approvers, bot_drvname=approvers
 rollback: rp-bot → ecdefe6b0a9d26b7b428933ad8766168180205a6; калит bot_drvname қаторини ўчириш
 warning: бот коди (#194, #196, #198) main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. claude/bot-qabul-tekshiruv фақат синов, қўшилмайди.
