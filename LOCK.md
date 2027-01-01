@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, owner requested handoff)
+branch: chatgpt/v388-party-control
+checkpoint: V387 live e6b2ec60410744d62cdcb83cf44e6f4cb3be49e7, tree 6f9717745df4f8bb28032716f82e3d496976db13
+task: Owner 22:21 accepted handing project to Dot. Continue A8 paycf.js remaining control into TypeScript with parity, no DB/bot/Telegram/financial changes. V387 PR full 129/129/mobile/backup/Pages green, main 53171835378 still in progress; verify before next release. No parallel edits.
+updated: 2027-01-01 22:22 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: main
 checkpoint: V387 2.0.9 LIVE main e6b2ec60410744d62cdcb83cf44e6f4cb3be49e7 #213 tree 6f9717745df4f8bb28032716f82e3d496976db13
