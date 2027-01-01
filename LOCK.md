@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, Claude лимити; эга 01.01 13:58 давом этишни сўради)
+branch: chatgpt/v376-fleet-fix
+checkpoint: PR #201 exact 000fd9ed4896dfac4b0c67bc236133f6834755a3 tree 0d76d929e01ded0a58fa9db1cc9ef0b31cf828e1, RPR110/182 mounts, 46/46 route UIs; main 9df2b0b v375.
+task: #200 exact baseline 232 checks/32 false negatives reproduced. Native summary host was incorrectly removed by old DOM snapshot; actual UI unchanged. New normalization preserves native element/attrs and adds 40 real close/open/form input checks. 272/272 fleet, 176/176 overview, 42/42 Vitest/typecheck/preflight/inventory green. Full GitHub 53116868690 and mobile 53116868684 running, #201 mergeable draft. No source/UI/finance/bot/DB changes relative to #200, no edit Claude branch or main. User 13:58 asks pause production bot access; existing working bot remains. No deploy/merge, real financial or permission/data changes without explicit approval. Continue after exact full CI; if next fails, reproduce and correct targeted test or real issue (React/TS), no weakening. 
+updated: 2027-01-01 14:05 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, Claude лимити; эга 01.01 13:58 ишни давом эттиришни сўради)
 branch: chatgpt/v376-fleet-fix
 checkpoint: Claude PR #200 df17aac9f8a0dafc0385b29bf42f9358f0e94e9c; main 9df2b0bad360262d46249aad2e399e077943ad03 (v375)
