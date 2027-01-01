@@ -16,14 +16,34 @@ export async function fetchFonts() {
   return { r, b };
 }
 
+// 01.01.2027: ойлик ҳисобот сервернинг 2 сониялик CPU чегарасидан ошиб тўхтаган эди. Энг оғир иш — матнни ҳарфларга териш (font.layout).
+// Бир хил матн (сана, ҳафта куни, сарлавҳа) бир марта терилади. Натижа ўзгармайди: layout бир хил матнга доим бир хил жавоб беради.
+const fontkitOnce = {
+  // deno-lint-ignore no-explicit-any
+  create(bytes: Uint8Array, name?: string): any {
+    // deno-lint-ignore no-explicit-any
+    const font: any = (fontkit as any).create(bytes, name), lay = font.layout.bind(font), seen = new Map<string, unknown>();
+    font.layout = (t: string, ...rest: unknown[]) => { let run = seen.get(t); if (!run) { run = lay(t, ...rest); seen.set(t, run); } return run; };
+    return font;
+  },
+};
+// Устунга сиғадиган энг узун бош қисми. Илгари охиридан биттадан ҳарф қисқартириларди, энди ярмига бўлиб изланади, жавоби бир хил.
+export const fitText = (t: string, max: number, width: (s: string) => number) => {
+  if (t.length < 2 || width(t) <= max) return t;
+  let lo = 1, hi = t.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (width(t.slice(0, m)) <= max) lo = m; else hi = m - 1; }
+  return t.slice(0, lo);
+};
+
 export async function buildPdf(d: Doc, fb: { r: Uint8Array; b: Uint8Array }): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.registerFontkit(fontkit);
+  // deno-lint-ignore no-explicit-any
+  pdf.registerFontkit(fontkitOnce as any);
   const fr = await pdf.embedFont(fb.r, { subset: true }), fB = await pdf.embedFont(fb.b, { subset: true });
   let pg: PDFPage, y = 0, title = "", sub = "";
   const txt = (s: string, x: number, yy: number, size: number, f: PDFFont, c = "#0f172a", al: "l" | "r" | "c" = "l", w = 0) => {
     let t = String(s ?? "");
-    if (w) while (t.length > 1 && f.widthOfTextAtSize(t, size) > w - 6) t = t.slice(0, -1);
+    if (w) t = fitText(t, w - 6, (q) => f.widthOfTextAtSize(q, size));
     const tw = f.widthOfTextAtSize(t, size);
     const px = al === "r" ? x + w - tw - 3 : al === "c" ? x + (w - tw) / 2 : x + 3;
     pg.drawText(t, { x: px, y: yy, size, font: f, color: hex(c) });
