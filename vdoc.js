@@ -1,5 +1,5 @@
 // Автомобиль ҳужжати (техпаспорт) расмидан маълумот ажратиш.
-import {remoteText} from './mrz.js?v27';
+import {remoteText} from './mrz.js?v391';
 const BR=['CHEVROLET','DAEWOO','RAVON','KIA','HYUNDAI','TOYOTA','LADA','VAZ','ISUZU','BYD','CHERY','HAVAL','JETOUR','GEELY','CHANGAN','FORD','HONDA','NISSAN','MERCEDES','BMW','AUDI','VOLKSWAGEN','LEXUS','MAZDA','MITSUBISHI','RENAULT','SKODA','SUZUKI','PEUGEOT','OPEL','TESLA','JAC','FAW','GAZ','UAZ','LIFAN','DONGFENG','FOTON','HOWO','MAN','SCANIA','VOLVO'];
 const MODELS=['NEXIA','LACETTI','GENTRA','COBALT','SPARK','MATIZ','DAMAS','LABO','TRACKER','ONIX','MALIBU','EQUINOX','TAHOE','TRAVERSE','CAPTIVA','EPICA','ORLANDO','TRAILBLAZER','MONZA','ACCENT','ELANTRA','SONATA','TUCSON','CERATO','RIO','SPORTAGE','CAMRY','COROLLA','GRANTA','VESTA','NIVA'];
 // VIN назорат рақами (9-белги). Хитой (L…) ва Шимолий Америка (1–5…) VIN ларида у мажбурий.

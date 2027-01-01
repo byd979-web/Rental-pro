@@ -14,7 +14,7 @@ function docNo(s){const n=s.replace(/</g,'');const m=n.match(/^([A-Z]{2})(\d{7})
 const pinfl=(...ss)=>{for(const s of ss){const m=fixDigits(s.replace(/</g,'')).match(/\d{14}/);if(m)return m[0]}return''};
 
 // Матндан MRZ қаторларини топиш: узун, фақат A-Z 0-9 < белгили қаторлар
-export function parseMRZ(text){
+function parseMRZLegacy(text){
   const lines=String(text||'').toUpperCase().split(/\r?\n/).map(l=>l.replace(/[^A-Z0-9<]/g,'').replace(/([LKCSI])\1{3,}/g,m=>'<'.repeat(m.length))).filter(l=>l.length>=26);
   // TD3 (паспорт): 2 қатор x 44
   for(let i=0;i+1<lines.length;i++){
@@ -44,7 +44,7 @@ export function parseMRZ(text){
 }
 
 // ID карта ОЛД томони (MRZ йўқ): Familiyasi/Surname, Ismi/Given name, Tug'ilgan sanasi, Karta raqami
-export function parseFront(text){
+function parseFrontLegacy(text){
   const T=String(text||'').replace(/\r/g,''),lines=T.split('\n').map(l=>l.trim()).filter(Boolean);
   const up=l=>/^[A-Z'ʻ‘`-]{2,}(\s[A-Z'ʻ‘`-]{2,})*$/.test(l.replace(/[.,]/g,''));
   const after=re=>{const i=lines.findIndex(l=>re.test(l));if(i<0)return'';
@@ -63,7 +63,13 @@ export function parseFront(text){
   return{type:'front',country:'UZB',surname,given,number:nm?nm[1]+' '+nm[2]:'',birth,expiry,pinfl:'',valid:false};
 }
 const cap=s=>s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
-export const fullName=r=>cap([r.surname,r.given].filter(Boolean).join(' '));
+const fullNameLegacy=r=>cap([r.surname,r.given].filter(Boolean).join(' '));
+
+// Modern typed parser shares the same OCR transport; preserve the old parser when disabled.
+const typedIdentity=()=>typeof window!=='undefined'&&window.RPR&&!window.RPR.off&&window.RPR.identityDocument;
+export function parseMRZ(text){const t=typedIdentity();return t?t.parseMRZ(text):parseMRZLegacy(text)}
+export function parseFront(text){const t=typedIdentity();return t?t.parseFront(text):parseFrontLegacy(text)}
+export function fullName(r){const t=typedIdentity();return t?t.fullName(r):fullNameLegacy(r)}
 
 // ---- Расмни тайёрлаш ва OCR ----
 let worker=null,loading=null;
@@ -148,3 +154,5 @@ export async function scanDocument(file,progress){
   }
   return null;
 }
+
+if(typeof window!=="undefined")window.RPIdentityDoc={preload,scanDocument,fullName};
