@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v376-search-parity
+checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 PR #202
+task: A8 v377 RPR111 PR #202 draft: typed search integrated, automatic settings release replaces 296, legacy rebuilt. CI 53124370744 125/125 SUCCESS and mobile + backup 53124370404 SUCCESS. Local find 148/148, settings 92/92 (16 previous label failures), report periods 33/33. Isolated simulated next v378 release auto-label 16/16, no settings code edits. Keep release number automatic for every future build. Live main v376 a7fae221 unchanged. Await explicit v377 release approval. No bot/DB or real payments.
+updated: 2027-01-01 15:39 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v376-search-parity
 checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 #202 v377 draft
