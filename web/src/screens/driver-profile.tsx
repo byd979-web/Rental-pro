@@ -15,3 +15,8 @@ export function DriverBlack(p:Record<string,unknown>){const d=p.d as Black|undef
 type NoteForm={did:string;nid:string;date:string;text:string;editing:boolean};
 export function DriverNoteForm(p:Record<string,unknown>){const d=p.d as NoteForm|undefined;if(!d)return null;return <form data-k={d.editing?'dnote-e':'dnote'}><input type="hidden" name="drv" value={d.did}/><input type="hidden" name="nid" value={d.nid}/><label>Сана<input name="date" type="date" defaultValue={d.date}/></label><label>Изоҳ<textarea name="text" rows={3} required placeholder="Масалан: вақтида тўлайди, машинага эҳтиёт" defaultValue={d.text}/></label><button className="p">{d.editing?'Сақлаш':'Изоҳ қўшиш'}</button>{d.editing?<> <button type="button" data-dnedit="">Бекор</button></>:null}</form>}
 export function DriverNotesHead(p:Record<string,unknown>){const d=p.d as {id:string;count:number;mini:Pic}|undefined;if(!d)return null;return <><h2><Mini pic={d.mini}/>📝 Бизнинг изоҳлар ({d.count})</h2><p className="carbtn"><button type="button" data-audgo={'d:'+d.id}>🕓 Ким ўзгартирди ›</button></p></>}
+
+export function DriverChainsHead(p:Record<string,unknown>){const d=p.d as {mini:Pic;count:number}|undefined;return d?<h2><Mini pic={d.mini}/>🚗 Қайси машинани минган ({d.count})</h2>:null}
+export function DriverChainsTotal(p:Record<string,unknown>){return <small>Жами {Number(p.days)||0} кун</small>}
+
+export function DriverListHeading(p:Record<string,unknown>){return <h2>Рўйхат ({Number(p.count)||0})</h2>}

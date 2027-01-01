@@ -10,6 +10,9 @@ git diff --exit-code -- r/rp-react.js
 for test in find-react add-react a8-shells-react gpswatch-react backup-profile-react btns-react daylist-react util-react hold-react faces-react owner-pay-react menu-react reports-react cashlist-react gantt-react calendar-react files-page-react ctlist-react tenant-react ho-page-react settings-react access-react invest-react invest-detail-react fines-page-react fleet-root-react driver-profile-react profile-calendar-react ledger-react owner-dashboard-react home-modes-react home-classic-react rpdet-react mobile; do
   node "tests/$test.cjs"
 done
+node tests/driver-doc-slots.mjs
+node tests/drvside-react.cjs
+node tests/drvswipe.cjs
 GANTT_FILE=legacy.html GANTT_WIDTH=390 GANTT_THEME=light node tests/gantt-react.cjs
 GANTT_WIDTH=320 GANTT_THEME=dark node tests/gantt-react.cjs
 GANTT_WIDTH=1280 GANTT_THEME=dark node tests/gantt-react.cjs

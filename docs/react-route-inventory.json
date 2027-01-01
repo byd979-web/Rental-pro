@@ -35,7 +35,7 @@
     "vehicles": {"state":"hybrid","label":"Авто","component":"cartop","next":"typed fleet list/carousel/header/actions, shared calendar; remaining vehicle profile and forms wrappers"},
     "carlist": {"state":"full","label":"Автомобиллар","component":"carlist"},
     "gantt": {"state":"full","label":"Машиналар календари","component":"ganttPage"},
-    "drivers": {"state":"hybrid","label":"Ҳайдовчилар","component":"drvlist","next":"typed list, hero/photo/flags, docs/notes/blacklist and shared calendar; remaining profile wrappers/drawers"},
+    "drivers": {"state":"full","label":"Ҳайдовчилар","component":"driverRoot"},
     "remind": {"state":"full","label":"Ҳужжат муддатлари","component":"remind"},
     "fines": {"state":"full","label":"Жарималар","component":"fineList"},
     "calendar": {"state":"full","label":"Календар","component":"calendarPage"},
