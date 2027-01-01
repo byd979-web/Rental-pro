@@ -1,4 +1,12 @@
 # LOCK
+holder: Claude
+task: 53 · ойлик PDF тузатишини main'га қўшиш (эга 01.01 11:06 «Ҳа, main'га қўш»)
+branch: claude/pdf-oylik-cpu
+рухсат: фақат шу тузатиш, синови ва ҳужжати main'га. Деплой, #172, #194, #195, #196 кирмайди.
+since: 2027-01-01 11:10 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 last: Claude, 53-иш тугади (эга 01.01 10:45 «Ҳа, PDF'ни чиқар», 10:58 «Ҳа, ҳисоботни юбор»)
 live: app v374; rp-pdfreport v12 → d6d35146470a3d09e907d1a9906200ad70f3d11f (claude/pdf-oylik-chiqarish, тармоқ ўчирилмасин); rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6 (ўзгармаган)
