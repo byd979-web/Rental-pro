@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 2823d071dc0f198255825fd0b5e1f61aa47baf35 tree 87f867014ccf9b6bda1136d7282f437c801966e5 RPR89/90 mounts; 33 full/12 hybrid/1 legacy of 46, 13 incomplete; 23 full overnight. Contracts root header/search/list existing FormBox + entire tenant UI typed incl contact, identity, agreement/penalty/debt, original monthly payment form USD/UZS and data-left/aptRate/aptAuto, docs+util/history. Generic docView preview outside route remains old. 140 targeted local +248 existing synthetic ctlist19/apt-usd57/apt-util21/util40/apt-page111, all green; no actual finance, file reads/uploads or deletion, original state/penalty/aptMonths/save/event unchanged. 39 Vitest/build/preflight/inventory green. RPR87 full 53062864747 82 green running/mobile pass; RPR88 full 53064383113 40 green running/mobile pass. RPR89 local design/CI pending. 17 exact blobs/tree. Main v374 unchanged, bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next property UI and hoDraw drawer, remaining hybrid; Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 05:53 Тошкент
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+checkpoint: #195 2823d071dc0f198255825fd0b5e1f61aa47baf35; #188 91388b3e3c7ef8e086524e788d855396b5789c0e; #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3; main 47886470b7c3c63fa93912a54a16be02f3599f11.
+
+## Олдинги қулф
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact b83cdd166c2d2ecef6b36807f4940c137b49e68a tree 33c0278b946320a910e8c10aa1f9b7853a7f2396 RPR88/87 mounts; 32 full/13 hybrid/1 legacy of 46, 14 incomplete; 22 full overnight. Global FilesPage full with upload-only FormBox, original B/asset regex and metadata/confirm; 84 local checks. rpDetail remaining live/idle/rent/free rows typed CarLine, unchanged helpers, photos/plate/driver/status/fines/oil/mileage/details/edit, 224 local checks four widths. 308 targeted local, 39 Vitest/build/preflight/inventory green, no actual file access/upload/delete/save. RPR85 full 101/101/mobile, RPR86 full 104/104/mobile; RPR87 full 53062864747 53 green running, mobile 53062864780 success. RPR88 CI pending. 18 exact blobs/tree. Main v374 unchanged, bot #194 e0bbd9fcf2bcde10fa497d0e7fb79a5754d664c3, #190 validation-only d36b940236abab4f5ccec11ada4764dee5c1b56b 89/89 NEVER merge. Correct realty-crm blocked; no bot/group/archive/Storage/data/finance/permissions/production changes. Next contracts list/header and tenant sections, property/driver/vehicle/fines. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 05:46 Тошкент
 рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
