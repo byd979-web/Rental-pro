@@ -1,9 +1,11 @@
 # LOCK
-holder: Claude (бот чиқарилиши: эга 01.01 09:55 «Ha, botunu çıkar» деди)
-branch: claude/bot-qabul-194 (#196, #194 устида)
-task: қабул текшируви тугади. #196 ecdefe6 + #190 бирга тўлиқ CI 53089222072: 89/89 success. Чиқариш каналнинг ўзида юритилади: фақат #196 даги SQL, rp-bot → rp-hook → rp-hook2, калитлар ўчиқ. rp-group, rp-sheet ва cron чиқарилмайди. #194 нинг ўз SQL файллари қўйилмасин. #190 ва claude/bot-qabul-tekshiruv main'га қўшилмайди.
-updated: 2027-01-01 09:57 Тошкент
-checkpoint: #196 ecdefe6b0a9d26b7b428933ad8766168180205a6; #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938; main 47886470b7c3c63fa93912a54a16be02f3599f11, live v374.
+holder: бўш
+last: Claude, бот чиқарилиши тугади (эга 01.01 09:55 «Ha, botunu çıkar»)
+live: app v374; rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6b0a9d26b7b428933ad8766168180205a6 (#196, #194 устида). Калитлар ўчиқ. База: bot_20270101_1…4, захира rp_backup_20270101_receipts.
+warning: бот коди ҳали main'да ЭМАС. rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. #190 ва claude/bot-qabul-tekshiruv main'га қўшилмайди. #194 нинг ўз SQL файллари қўйилмасин.
+rollback: учала функцияни 98c0ad9cd0d9d8848e7daaed415b251f1bc03831 га қайтариш; тафсилоти #196 docs/PROGRESS.md
+next: ҳар бири эганинг алоҳида «ҳа»си билан: #194 + #196 main'га, калитлар биттадан. ChatGPT: React #195 5bd4bb982bcf9f7d50e5017a3b1d2e775d197938.
+updated: 2027-01-01 10:12 Тошкент
 
 ## Previous checkpoint
 # LOCK
