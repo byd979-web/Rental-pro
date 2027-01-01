@@ -47,7 +47,9 @@ export function payload(all: { coll: string; id: string; data: Doc }[], at: stri
     const note = String(d.note || "").slice(0, 300), to = String(d.to || "").trim().slice(0, 200), why = String(d.reason || "").trim().slice(0, 300);
     // The existing Apps Script displays note in Comments and resolves investor by ID separately.
     // Do not infer a person, purpose or amount from this text; all come from the confirmed ledger.
-    return [to ? "Кимга: " + to : "", why ? "Сабаб: " + why : "", note].filter(Boolean).join(" · ");
+    const instruction=String(d.instruction||"").slice(0,300);
+    const auditNote=instruction?["Асл изоҳ: "+instruction,d.txn?"Операция: "+String(d.txn).slice(0,100):""].filter(Boolean).join(" · "):note;
+    return [to ? "Кимга: " + to : "", why ? "Сабаб: " + why : "", auditNote].filter(Boolean).join(" · ");
   };
   return {
     app: "rental-pro", v: 1, at,

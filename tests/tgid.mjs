@@ -81,7 +81,13 @@ async function rpc(name, a) {
     if(r.status==="approved")return {data:{ok:true,code:"already"},error:null};
     if(r.status!=="pending" || r.flags.choiceRev!==a.p_rev)return reject("stale");
     const k=r.flags.choiceKind, id=(k==="rent"||k==="home"?"rc_":k==="payout"?"po_":"cx_")+r.id;
-    doc(k==="payout"?"payouts":"ops",id,{amount:r.amount,receipt:r.id,txn:r.txn,kind:k==="expense"?"out":"in",payer:r.flags.choicePayer,rental:k==="rent"?r.flags.choiceTarget:undefined,date:r.paid_date,investor:k==="payout"?r.flags.choiceTarget:undefined,to:r.flags.choiceRecipient,reason:r.flags.choicePurpose});
+    if(k==="rent"&&T.rp_config.some(x=>x.key==="bot_choice_text_only_draft"&&x.value==="draft")&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked){
+      const driver=T.rp_docs.find(d=>d.coll==="rentals"&&d.id===r.flags.choiceTarget)?.data.driver, existing=T.rp_driver_tg.find(x=>x.tg_id===r.origin_tg&&!x.unlinked_at);
+      if(existing&&existing.driver!==driver)return reject("link_conflict");
+      if(!existing)T.rp_driver_tg.push({user_id:OUID,tg_id:r.origin_tg,driver,unlinked_at:null});
+      r.flags.choiceLinked=true;r.flags.choiceAuto=true;
+    }
+    doc(k==="payout"?"payouts":"ops",id,{amount:r.amount,receipt:r.id,txn:r.txn,kind:k==="expense"?"out":"in",payer:r.flags.choicePayer,rental:k==="rent"?r.flags.choiceTarget:undefined,date:r.paid_date,investor:k==="payout"?r.flags.choiceTarget:undefined,to:r.flags.choiceRecipient,reason:r.flags.choicePurpose,instruction:r.flags.choiceInstruction});
     if(k==="home"){const c=T.rp_docs.find(d=>d.coll==="contracts"&&d.id===r.flags.choiceTarget);const o=T.rp_docs.at(-1);Object.assign(o.data,{contract:c.id,property:c.data.property,type:"Ижара",usdRate:r.flags.choiceHomeRate,usd:Math.round(r.amount*100/r.flags.choiceHomeRate)/100});r.contract_id="c:"+c.id;}
     r.status="approved"; r.decided_by=a.p_actor;return {data:{ok:true,code:"written",id},error:null};
   }
@@ -404,6 +410,32 @@ setupHome();c=card(await fwd(click(),null));failHomeRate=true;c=card(await homeT
 failHomeRate=false;c=card(await press(c,/Курсни қайта текшириш/));ok(last().flags.choiceHomeExact&&!!btn(c,/Тасдиқлаш/),"home: exact rate retry enables confirmation");
 setupHome();c=card(await fwd(click({d:iso(10)}),null));phrase=await homeText("Глинки 3");ok(/шартномаси топилмади/.test(says(phrase))&&!last().flags.choiceTarget,"home: future lease not selected for older receipt");
 setupHome();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_home_draft");c=card(await fwd(click(),null));await homeText("Глинки 1");ok(!last().flags.choiceTarget,"home: old V55 flag off preserves old behavior");
+
+// V57 text-only cards: no menu or driver list, final three buttons.
+function setupStrict(){setupHome();T.rp_config.push({key:"bot_choice_text_only_draft",value:"draft"});T.rp_docs.find(x=>x.coll==="investors"&&x.id==="i1").data.name="Бекзод";}
+const tc=s=>[...s].reverse().find(x=>x.m==="editMessageText"||(x.m==="sendMessage"&&x.reply_markup))||{};
+const ttext=x=>String(x.text||"");
+setupStrict();let sc=tc(await fwd(click(),{type:"user",sender_user:{id:987654321,first_name:"Synthetic"}}));
+ok(ttext(sc)==="Нима учун тўлов?"&&kb(sc).length===0,"V57 initial text only, no repeated photo or buttons");
+sc=tc(await homeText("260"));
+ok(kb(sc).length===3&&!!btn(sc,/Тасдиқлаш/)&&!!btn(sc,/Тузатиш/)&&!!btn(sc,/Бекор қилиш/)&&!kb(sc).some(x=>/боғлаш|Турини|Birinchi/.test(x.text)),"V57 final only confirm/edit/cancel, no driver list");
+ok(T.rp_driver_tg.length===0,"V57 no identity binding before approval");
+await press(sc,/Тасдиқлаш/);ok(last().status==="approved"&&T.rp_driver_tg.some(x=>x.tg_id==="987654321"&&x.driver==="d1"),"V57 final confirmation binds first real Telegram ID once");
+sc=tc(await fwd(click(),{type:"user",sender_user:{id:987654321,first_name:"Synthetic"}}));
+ok(last().flags.choiceAuto===true&&!!btn(sc,/Тасдиқлаш/)&&/Telegram ID/.test(ttext(sc)),"V57 next receipt recognized without list");
+setupStrict();sc=tc(await fwd(click(),null));sc=tc(await homeText("Bekzod aka aytdi, Aliga sement uchun"));
+ok(last().flags.choiceTarget==="i1"&&last().flags.choiceRecipient==="Aliga"&&last().flags.choicePurpose==="sement"&&last().flags.choiceInstruction==="Bekzod aka aytdi, Aliga sement uchun"&&kb(sc).length===3,"V57 investor honorific and recipient-first phrase exact original retained");
+sc=tc(await homeText("олувчи Вали"));ok(last().flags.choiceRecipient==="Вали"&&last().flags.choiceInstruction.includes("Aliga")&&!!btn(sc,/Тасдиқлаш/),"V57 edit recipient without losing original text");
+await press(sc,/Тасдиқлаш/);ok(pays().some(x=>x.data.to==="Вали"&&x.data.instruction.includes("Aliga")),"V57 confirmed edited recipient and original instruction both preserved");
+setupStrict();sc=tc(await fwd(click(),null));sc=tc(await homeText("260 мой алмаштириш"));
+ok(!kb(sc).some(x=>/тўлади/.test(x.text))&&/тўловчи/.test(ttext(sc))&&!btn(sc,/Тасдиқлаш/),"V57 expense payer typed, no special button");
+sc=tc(await homeText("тўловчи Муҳаммадали"));ok(!!btn(sc,/Тасдиқлаш/),"V57 typed payer enables confirm");
+setupStrict();sc=tc(await fwd(click(),null));sc=tc(await homeText("8 mart"));ok(!kb(sc).length&&!last().flags.choiceTarget,"V57 ambiguous apartment no list or buttons");
+sc=tc(await homeText("8 mart 2"));ok(kb(sc).length===3&&!!btn(sc,/Тасдиқлаш/),"V57 named apartment only final buttons");
+
+setupStrict();T.rp_config=T.rp_config.filter(x=>x.key!=="bot_choice_text_only_draft");let oldV57=card(await fwd(click(),null));T.rp_config.push({key:"bot_choice_text_only_draft",value:"draft"});let oldUpdated=card(await press(oldV57,/Турини танлаш/));ok(cap(oldUpdated)==="Нима учун тўлов?"&&kb(oldUpdated).length===0,"V57 old category menu refreshes to text-only");
+setupStrict();sc=tc(await fwd(click({id:""}),null));sc=tc(await homeText("260"));ok(!btn(sc,/Тасдиқлаш/)&&ttext(sc).includes("операция …"),"V57 missing transaction explains exact text correction");
+sc=tc(await homeText("операция 7777771111"));ok(!!btn(sc,/Тасдиқлаш/),"V57 typed transaction without reply works for one pending receipt");
 
 // 47A: new cron worker on actual mock bot entrypoint (no real Telegram).
 reset();

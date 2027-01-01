@@ -24,7 +24,7 @@ const DOCS = [
   { coll: 'ops', id: 'o6', data: { date: '2026-12-08', kind: 'in', amount: 450000, method: 'Банк картаси', vehicle: 'v2' } },
   { coll: 'ops', id: 'o7', data: { date: '2026-11-02', kind: 'in', amount: 777000, method: 'Банк картаси', vehicle: 'v1' } },
   { coll: 'ops', id: 'o8', data: { date: '2027-01-02', kind: 'in', amount: 200000, method: 'Банк картаси', vehicle: 'v1' } },
-  { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1', to:'Синов Али', reason:'Цемент учун', note:'Чек (бот) №TEST' } },
+  { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1', to:'Синов Али', reason:'Цемент учун', note:'Чек (бот) №TEST', instruction:'Бекзод ака айтди, Синов Алига цемент учун',txn:'TEST-123' } },
   { coll: 'investors', id: 'i1', data: { name: 'Инвестор А' } },
 ];
 const uid='synthetic-owner', u1='https://script.google.com/macros/s/SYNTHETIC000000000001/exec',u2='https://script.google.com/macros/s/SYNTHETIC000000000002/exec',u3='https://script.google.com/macros/s/SYNTHETIC000000000003/exec';
@@ -42,6 +42,7 @@ globalThis.__mock = { createClient: () => admin }; globalThis.Deno = { env: { ge
 const mod = await import(pathToFileURL(path.join(tmp, 'f.js')).href);
 const P = mod.payload(DOCS, '2026-12-25T00:00:00Z'), J = JSON.stringify(P);
 ok(P.payouts[0].amount===500000&&P.payouts[0].investor==='i1'&&P.payouts[0].note.includes('Синов Али')&&P.payouts[0].note.includes('Цемент учун'),'confirmed payout preserves exact recipient, purpose, investor and amount');
+ok(P.payouts[0].note.includes('Бекзод ака айтди, Синов Алига цемент учун')&&P.payouts[0].note.includes('TEST-123'),'V57 Sheets exact original instruction and operation ID');
 ok(P.ops.length === 8 && P.payouts.length === 1, 'ҳамма кирим, чиқим ва инвестор ўтказмаси юборилди');
 ok(!/AA0000000|\+998|00000000000000/.test(J), 'паспорт, ЖШШИР ва телефон юборилмади');
 // Actual server run contract, synthetic inputs only. No Google network.

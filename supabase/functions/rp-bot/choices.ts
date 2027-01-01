@@ -47,6 +47,10 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     const r=await admin.from("rp_config").select("value").eq("key","bot_choice_home_draft").maybeSingle();
     return !r.error&&r.data?.value==="draft"&&await textEnabled();
   }
+  async function strictEnabled(){
+    const r=await admin.from("rp_config").select("value").eq("key","bot_choice_text_only_draft").maybeSingle();
+    return !r.error&&r.data?.value==="draft"&&await textEnabled();
+  }
   const rev = (r: ChoiceDoc) => Number(r.flags?.choiceRev || 0);
   const button = (r: ChoiceDoc, act: string, text: string): ChoiceBtn => ({
     text: text.slice(0, 60), callback_data: `bc:${act}:${r.id}:${rev(r)}`,
@@ -103,24 +107,28 @@ export function makeChoiceDraft(X: ChoiceDoc) {
   function paymentLine(x:ChoiceDoc){const d=x.data||{};return `📅 ${esc(d.date?dmy(d.date):"Сана аниқ эмас")} · ${money(Number(d.amount)||0)} сўм · ${d.src==="bot"?"Telegram бот":d.src==="claude"?"Иловадаги ҳисоб ёзуви":d.receipt?"Чек билан боғланган ҳисоб ёзуви":"Иловада сақланган ёзув (манба аниқ эмас)"}`;}
   function priorWarning(r:ChoiceDoc,u:ChoiceDoc){const p=priorPayment(r,u);return p.exact.length?"⚠️ Бу тўлов аввал ҳисобга киритилган. Иккинчи марта пул ёзилмайди.\n"+p.exact.slice(0,4).map(paymentLine).join("\n"):"";}
   const reviewKey=(r:ChoiceDoc,p:ReturnType<typeof priorPayment>)=>JSON.stringify([r.paid_date,r.amount,r.txn,r.flags?.choiceKind,r.flags?.choiceTarget,p.maybe.map((x:ChoiceDoc)=>[x.id,x.data.date,x.data.amount]).sort()]);
-  async function screen(r: ChoiceDoc, u: ChoiceDoc) {
+  async function screen(r: ChoiceDoc, u: ChoiceDoc,limit=1020) {
     const f = r.flags || {}, kind = f.choiceKind as ChoiceKind | undefined;
-    const L = ["🧾 <b>Чек — тоифани танлаш</b>", Number(r.amount)>0 ? `Сумма: <b>${money(Number(r.amount))} сўм</b>` : "⚠️ Сумма ўқилмаган", r.paid_date ? `Сана: ${esc(dmy(r.paid_date))}` : "⚠️ Сана ўқилмаган",r.txn ? "Операция: "+esc(String(r.txn).slice(0,60)):"⚠️ Операция рақами ўқилмаган"];
+    const strict=f.textFlow===true&&await strictEnabled();
+    if(strict&&(!kind||!f.choiceTarget)){
+      return {text:"Нима учун тўлов?",kb:{inline_keyboard:[]}};
+    }
+    const L = [strict?"🧾 <b>Чек маълумоти</b>":"🧾 <b>Чек — тоифани танлаш</b>", Number(r.amount)>0 ? `Сумма: <b>${money(Number(r.amount))} сўм</b>` : "⚠️ Сумма ўқилмаган", r.paid_date ? `Сана: ${esc(dmy(r.paid_date))}` : "⚠️ Сана ўқилмаган",r.txn ? "Операция: "+esc(String(r.txn).slice(0,60)):"⚠️ Операция рақами ўқилмаган"];
     if((f.clash||f.low)&&!f.choiceAmountVerified) L.push("⚠️ Суммани чекдан текшириб, «сумма …» деб ёзинг.");
     const compact=f.textFlow===true,prior=compact?priorPayment(r,u):{exact:[],maybe:[]},seen=prior.maybe.length&&f.choicePossibleReviewed===reviewKey(r,prior);
     const home=await homeEnabled();
-    const K: ChoiceBtn[][] = !compact || f.choiceMenu?choices(r,home):[];
+    const K: ChoiceBtn[][] = !strict&&(!compact || f.choiceMenu)?choices(r,home):[];
     if (kind && choiceLabels[kind]) {
       const targets = candidates(u, r, kind), selected = targets.find((x: ChoiceDoc) => x.id === f.choiceTarget);
       L.push(`Тури: ${choiceLabels[kind]}`, selected ? `Танланган: <b>${esc(String(selected.name).slice(0, 100))}</b>${f.choiceAuto ? " (Telegram ID)" : ""}` : targets.length ? "Тегишли ҳисобни танланг." : "Мос ҳисоб топилмади. Текшириш керак.");
-      if(kind==="payout") L.push("Олувчи: "+esc(String(f.choiceRecipient||"❗ ёзинг").slice(0,80)));
+      if(kind==="payout"){ L.push("Олувчи: "+esc(String(f.choiceRecipient||"❗ ёзинг").slice(0,80))); if(strict&&f.choiceInstruction)L.push("Асл изоҳ: "+esc(String(f.choiceInstruction).slice(0,300))); }
       if(kind==="expense") L.push("Харажат: "+esc(String(f.choiceExpenseType||"❗ ёзинг").slice(0,60)), "Тўловчи: "+(f.choicePayer==="owner"?"Муҳаммадали":f.choicePayer==="investor"?"Инвестор":"❗ танланг"));
       if(kind!=="rent"&&kind!=="home") L.push("Сабаб: "+esc(String(f.choicePurpose||"❗ ёзинг").slice(0,80)));
       if(kind==="home"&&selected){
         if(ready(r,u)&&X.contractState&&X.aptPaid){const c=u.contracts.find((a:ChoiceDoc)=>a.id===f.choiceTarget), rate=Number(f.choiceHomeRate), usd=Math.round(Number(r.amount)*100/rate)/100;
           const after=X.contractState(c,X.aptPaid(u.ops,c.id,u.settings)+usd,X.today());
           L.push(`Курс: ${money(rate)} сўм · $ ${usd.toFixed(2)}`,`Тасдиқланса қолган ижара қарзи: $ ${Number(after.debt).toFixed(2)}`);
-        }else if(!f.choiceHomeExact||f.choiceHomeRateDate!==r.paid_date){L.push("⚠️ Чек санасининг аниқ курси топилмади. Ҳисобга ёзилмайди.");K.push([button(r,"home-rate","Курсни қайта текшириш")]);}
+        }else if(!f.choiceHomeExact||f.choiceHomeRateDate!==r.paid_date){L.push("⚠️ Чек санасининг аниқ курси топилмади. Ҳисобга ёзилмайди.");if(strict)L.push("«курс» деб ёзиб қайта текширинг.");else K.push([button(r,"home-rate","Курсни қайта текшириш")]);}
       }
       if(compact&&kind==="rent"&&selected){
         const rent=u.rentals.find((a:ChoiceDoc)=>a.id===f.choiceTarget);
@@ -132,39 +140,47 @@ export function makeChoiceDraft(X: ChoiceDoc) {
           if(a.advance>0)L.push(`Аванс: ${money(a.advance)} сўм`);
         }else L.push("Календар тақсимотини аниқлаб бўлмади. Иловада текширинг.");
       }
-      if (kind==="rent" && selected && r.origin_type==="user" && r.origin_tg && !f.choiceAuto && !f.choiceLinked) K.push([button(r,"bind","🔗 Шу чек ҳайдовчисининг Telegram ID’сини боғлаш")]);
-      if(kind==="expense") K.push([button(r,"payer-owner","Муҳаммадали тўлади"),button(r,"payer-investor","Инвестор тўлади")]);
+      if (kind==="rent" && selected && r.origin_type==="user" && r.origin_tg && !f.choiceAuto && !f.choiceLinked){if(strict)L.push("Тасдиқланса, асл жўнатувчи Telegram ID’си шу ҳайдовчига боғланади.");else K.push([button(r,"bind","🔗 Шу чек ҳайдовчисининг Telegram ID’сини боғлаш")]);}
+      if(kind==="expense"){if(!strict)K.push([button(r,"payer-owner","Муҳаммадали тўлади"),button(r,"payer-investor","Инвестор тўлади")]);else if(!["owner","investor"].includes(f.choicePayer))L.push("«тўловчи Муҳаммадали» ёки «тўловчи инвестор» деб ёзинг.");}
       K.push([button(r,"edit","✏️ Тузатиш")]);
-      if(!compact || !selected || f.choiceMenu)for (const x of targets.slice(0,36)) K.push([button(r,"t"+await tag(String(x.id)),x.name)]);
+      if(!strict&&(!compact || !selected || f.choiceMenu))for (const x of targets.slice(0,36)) K.push([button(r,"t"+await tag(String(x.id)),x.name)]);
     } else L.push(compact?(home?"Нима учун? Масалан, 260 ёки Глинки 1 деб ёзинг, ёхуд тоифани танланг.":"Нима учун? Масалан, 260 деб ёзинг ёки тоифани танланг."):"Пул нима учун? Танланг.");
-    if(compact&&!f.choiceMenu)K.push([button(r,"menu","Турини танлаш")]);
+    if(!strict&&compact&&!f.choiceMenu)K.push([button(r,"menu","Турини танлаш")]);
     if(compact&&prior.exact.length)L.push(priorWarning(r,u));
-    if(compact&&prior.maybe.length){L.push("⚠️ Иловада шу суммадаги ўхшаш тўлов бор. Чекни солиштиринг.",...prior.maybe.slice(0,3).map(paymentLine));if(!seen)K.push([button(r,"otherpay","Бу бошқа тўлов")]);}
-    if(!prior.exact.length&&(!prior.maybe.length||seen)&&await commitEnabled() && (kind!=="home"||home) && ready(r,u) && !(compact&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
+    if(compact&&prior.maybe.length){L.push("⚠️ Иловада шу суммадаги ўхшаш тўлов бор. Чекни солиштиринг.",...prior.maybe.slice(0,3).map(paymentLine));if(!seen){if(strict)L.push("Агар бошқа тўлов эканини текширган бўлсангиз, «бошқа тўлов» деб ёзинг.");else K.push([button(r,"otherpay","Бу бошқа тўлов")]);}}
+    if(!prior.exact.length&&(!prior.maybe.length||seen)&&await commitEnabled() && (kind!=="home"||home) && ready(r,u) && !(compact&&!strict&&kind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!f.choiceAuto&&!f.choiceLinked)) K.push([button(r,"confirm","✅ Тасдиқлаш")]);
+    if(strict&&!r.txn)L.push("Операция рақамини чекдан топиб «операция …» деб ёзинг.");
     L.push("Пул тушганини банк иловасида текширинг. Бот банк тасдиғи эмас.", compact?"Ҳисобга ҳали пул ёзилмади.":"⚠️ Синов қораламаси. Ҳисобга пул ёзилмади.");
     K.push([button(r, "cancel", "❌ Бекор қилиш")]);
-    const full=L.join("\n"); return { text: full.length<=1020?full:full.replace(/<[^>]+>/g,"").slice(0,1000).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
+    const full=L.join("\n"); return { text: full.length<=limit?full:full.replace(/<[^>]+>/g,"").slice(0,limit-20).replace(/&[^; ]*$/,"")+"…", kb: { inline_keyboard: K } };
   }
   async function show(r: ChoiceDoc, u: ChoiceDoc, from: string) {
     const fromCan=await allowed(from) && await userIdByTg(from)===r.user_id;
     const to = fromCan ? [from] : (await receiptApprovers() || []);
     const recipients: string[]=[];
     for(const x of [...new Set<string>(to)]) if(await allowed(x) && await userIdByTg(x)===r.user_id) recipients.push(x);
-    const s = await screen(r, u), pdf = r.flags.ext === "pdf";
-    const cards: Record<string,number> = {...r.flags.choiceCards}, cardRevs: Record<string,number> = {...r.flags.choiceCardRevs};
+    const pdf = r.flags.ext === "pdf";
+    const cards: Record<string,number> = {...r.flags.choiceCards}, cardRevs: Record<string,number> = {...r.flags.choiceCardRevs}, textCards:Record<string,boolean>={...r.flags.choiceTextCards};
+    const strict=r.flags.textFlow===true&&await strictEnabled();
     for (const chat of recipients) {
-      const sent=await tg(pdf ? "sendDocument" : "sendPhoto", {
+      const asText=strict&&fromCan&&String(chat)===String(r.chat_id);
+      const s=await screen(r,u,asText?3800:1020);
+      const sent=asText?await tg("sendMessage",{chat_id:chat,text:s.text,parse_mode:"HTML",reply_markup:s.kb,...(r.flags.mid?{reply_parameters:{message_id:Number(r.flags.mid),allow_sending_without_reply:true}}:{})}):await tg(pdf ? "sendDocument" : "sendPhoto", {
         chat_id: chat, [pdf ? "document" : "photo"]: r.tg_file_id, caption: s.text, parse_mode: "HTML", reply_markup: s.kb,
       });
-      if(sent?.ok && sent.result?.message_id) { cards[String(chat)]=Number(sent.result.message_id); cardRevs[String(chat)]=rev(r); }
+      if(sent?.ok && sent.result?.message_id) { cards[String(chat)]=Number(sent.result.message_id); cardRevs[String(chat)]=rev(r);textCards[String(chat)]=asText; }
     }
     // A later button has a new revision; never overwrite its edits with card metadata.
-    await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:cards,choiceCardRevs:cardRevs}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
+    await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:cards,choiceCardRevs:cardRevs,choiceTextCards:textCards}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
     if (!fromCan || !recipients.length) await tg("sendMessage", { chat_id: r.chat_id, text: "⏳ Чек сақланди. Муҳаммадали тасдиғини кутяпти." });
   }
+  async function editCard(r:ChoiceDoc,chat:string|number,mid:number,content:string,kb:ChoiceDoc,html=false){
+    const asText=r.flags?.choiceTextCards?.[String(chat)]===true;
+    return tg(asText?"editMessageText":"editMessageCaption",{chat_id:chat,message_id:mid,[asText?"text":"caption"]:content, ...(html?{parse_mode:"HTML"}:{}),reply_markup:kb});
+  }
   async function refreshCard(r: ChoiceDoc, chat: string|number, mid: number, u: ChoiceDoc) {
-    const s=await screen(r,u);
-    const sent=await tg("editMessageCaption",{chat_id:chat,message_id:mid,caption:s.text,parse_mode:"HTML",reply_markup:s.kb});
+    const s=await screen(r,u,r.flags?.choiceTextCards?.[String(chat)]===true?3800:1020);
+    const sent=await editCard(r,chat,mid,s.text,s.kb,true);
     if(sent?.ok) await admin.from("rp_receipts").update({flags:{...r.flags,choiceCards:{...r.flags.choiceCards,[String(chat)]:mid},choiceCardRevs:{...r.flags.choiceCardRevs,[String(chat)]:rev(r)}}}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)});
     return sent;
   }
@@ -232,14 +248,16 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if (r.status !== "pending") return ans("Аллақачон кўриб чиқилган");
     if (String(rev(r)) !== v) { await ans("Карточка ўзгарган. Янги карточкани очинг."); return refreshCard(r,q.message.chat.id,q.message.message_id,await loadUser(r.user_id)); }
     const u = await loadUser(r.user_id), flags = { ...r.flags, choiceRev: rev(r)+1 };
+    const strict=r.flags.textFlow===true&&await strictEnabled();
+    if(strict&&(act==="menu"||Object.hasOwn(choiceLabels,act)||act.startsWith("t")||act==="bind"||act.startsWith("payer-"))){await ans("Машина ёки уй номини матн билан ёзинг.");return refreshCard(r,q.message.chat.id,q.message.message_id,u);}
     if(act==="confirm") {
       if(r.flags.textFlow){const p=priorPayment(r,u);if(p.exact.length)return ans("Бу чек аввал ҳисобга киритилган. Иккинчи марта ёзилмайди.");if(p.maybe.length&&r.flags.choicePossibleReviewed!==reviewKey(r,p))return ans("Иловада ўхшаш тўлов бор. Текширинг.");}
-      if(!await commitEnabled() || (r.flags.choiceKind==="home"&&!await homeEnabled()) || !ready(r,u) || (r.flags.textFlow&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
+      if(!await commitEnabled() || (r.flags.choiceKind==="home"&&!await homeEnabled()) || !ready(r,u) || (r.flags.textFlow&&!strict&&r.flags.choiceKind==="rent"&&r.origin_type==="user"&&r.origin_tg&&!r.flags.choiceAuto&&!r.flags.choiceLinked)) return ans("Маълумот тўлиқ эмас ёки синов ёқилмаган");
       const res=await admin.rpc("rp_choice_commit",{p_receipt:r.id,p_actor:from,p_rev:rev(r)});
-      if(res.error || !res.data?.ok) return ans("Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
+      if(res.error || !res.data?.ok) return ans(res.data?.code==="link_conflict"?"Telegram ID бошқа ҳайдовчига боғланган. Ҳисобга пул ёзилмади.": "Ёзилмади. Текширинг: "+String(res.data?.code||"storage"));
       const details=r.flags.textFlow&&r.flags.choiceKind==="rent"?await confirmedRentDetails(r.id,r.user_id):r.flags.choiceKind==="home"?await confirmedHomeDetails(r.id,r.user_id):"";
       await ans("Тасдиқланди");
-      return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:("✅ ТАСДИҚЛАНДИ. Ҳисобга бир марта ёзилди."+(details?"\n"+details:"")).slice(0,1020),reply_markup:{inline_keyboard:[]}});
+      return editCard(r,q.message.chat.id,q.message.message_id,("✅ ТАСДИҚЛАНДИ. Ҳисобга бир марта ёзилди."+(details?"\n"+details:"")).slice(0,1020),{inline_keyboard:[]});
     }
     if(act==="edit") {
       await ans("Шу чекка Жавоб қилиб: сумма 300000, сана 2026-12-31, операция ..., олувчи ..., сабаб ..., харажат ... ёзинг.");
@@ -292,7 +310,7 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if (!res?.length) return ans("Карточка ўзгарган. Қайта очинг.");
     await ans(status === "rejected" ? "Бекор қилинди. Пул ёзилмади." : "Танлов сақланди. Пул ёзилмади.");
     if(status==="pending") return refreshCard({...r,flags},q.message.chat.id,q.message.message_id,u);
-    return tg("editMessageCaption",{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:"❌ Бекор қилинди. Пул ёзилмади.",reply_markup:{inline_keyboard:[]}});
+    return editCard(r,q.message.chat.id,q.message.message_id,"❌ Бекор қилинди. Пул ёзилмади.",{inline_keyboard:[]});
   }
   // Only clear, bounded phrases are accepted. No guessed investor or payer.
   function textHint(input:string){
@@ -302,7 +320,9 @@ export function makeChoiceDraft(X: ChoiceDoc) {
       const x=car[2];const type=/мой|moy|oil/i.test(x)?"Мой алмаштириш":/шина|баллон|balon|shina/i.test(x)?"Шина":/таъмир|таъмирлаш|tamir|ta'mir|remont|ремонт/i.test(x)?"Таъмир":/ёқилғи|бензин|yoqilgi|benzin/i.test(x)?"Ёқилғи":"";
       if(type)return {kind:"expense",plate:car[1],purpose:x,type};return null;}
     const inv=/^(.{1,50}?)\s+(?:айтди|aytdi|деди|dedi)[,:]?\s*(.{1,100}?)\s+(?:учун|uchun)\s+(.{1,80}?)\s+(?:ўтказдим|o['’ʻ]?tkazdim|бердим|berdim)[.!]?$/i.exec(t);
-    return inv?{kind:"payout",investor:inv[1],purpose:inv[2],recipient:inv[3]}:null;
+    if(inv)return {kind:"payout",investor:inv[1],purpose:inv[2],recipient:inv[3]};
+    const inv2=/^(.{1,50}?)\s+(?:айтди|aytdi|деди|dedi)[,:]?\s*(.{1,80}?(?:га|ка|қа|ga|ka|qa))\s+(.{1,120}?)\s+(?:учун|uchun)[.!]?$/i.exec(t);
+    return inv2?{kind:"payout",investor:inv2[1],recipient:inv2[2],purpose:inv2[3]}:null;
   }
   function nameKey(t:string){const map:Record<string,string>={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ҳ:"h",ц:"ts",ч:"ch",ш:"sh",ъ:"",ь:"",э:"e",ю:"yu",я:"ya",ў:"o",қ:"q",ғ:"g"};return [...t.toLowerCase()].map(c=>map[c]??c).join("").replace(/[^a-z0-9]/g,"")}
   function homeKey(t:string){
@@ -322,26 +342,47 @@ export function makeChoiceDraft(X: ChoiceDoc) {
   async function said(m: ChoiceDoc): Promise<boolean> {
     const from=String(m.from.id), chat=String(m.chat.id);let mid=Number(m.reply_to_message?.message_id||0);
     const inputText=String(m.text||"").trim(),hint=textHint(inputText);
+    const strictText=await strictEnabled(), a0=/^(сумма|сана|операция|олувчи|сабаб|харажат|тўловчи|инвестор)\s+(.+)$/i.exec(inputText);
+    const simpleCommand=strictText&&(/^(бекор|бошқа тўлов|курс)$/i.test(inputText)||!!a0);
+    const namedCar=strictText&&!hint?/^(\d{3})\s+(.{2,100})$/.exec(inputText):null;
     if(m.chat?.type!=="private"||(!mid&&!await textEnabled())||!await allowed(from))return false;
     const uid=await userIdByTg(from);
     if(!uid)return false;
     let homeU:ChoiceDoc|null=null, homes:ChoiceDoc[]=[];
-    const homeFlag=!hint&&inputText.length<=100&&await homeEnabled();
-    if(!mid&&!hint&&!homeFlag)return false;
+    const homeFlag=!hint&&!simpleCommand&&!namedCar&&inputText.length<=100&&await homeEnabled();
+    if(!mid&&!hint&&!homeFlag&&!simpleCommand&&!namedCar)return false;
     let query=admin.from("rp_receipts").select("*").eq("user_id",uid).eq("status","pending").eq("contract_id","choice:");
     const rows=must(await (mid?query.contains("flags",{choiceCards:{[chat]:mid}}).limit(2):query.contains("flags",{textFlow:true}).limit(100)))||[];
     const mine=mid?rows:rows.filter((x:ChoiceDoc)=>Number(x.flags?.choiceCards?.[chat])>0);
     if(!mine.length&&rows.length<100)return false;
     if(homeFlag){const u:ChoiceDoc=await loadUser(uid);homeU=u;homes=homeMatches(u,inputText);}
-    if(!mid&&!hint&&!homes.length)return false;
+    if(!mid&&!hint&&!homes.length&&!simpleCommand&&!namedCar)return false;
     if(!mid&&(mine.length>1||rows.length>=100)){await tg("sendMessage",{chat_id:m.chat.id,text:"Бир нечта чек кутяпти. Машина ёки уй номини айнан керакли чекка Жавоб қилиб юборинг."});return true;}
     if(!mid&&mine.length===1)mid=Number(mine[0].flags.choiceCards[chat]);
     const r=mine.length===1?mine[0]:null;
     if(!r)return false;
-    const a=/^(сумма|сана|операция|олувчи|сабаб|харажат)\s+(.+)$/i.exec(String(m.text||"").trim());
+    const a=strictText?a0:/^(сумма|сана|операция|олувчи|сабаб|харажат)\s+(.+)$/i.exec(inputText);
     const say=(text:string)=>tg("sendMessage",{chat_id:m.chat.id,text});
     if(r.flags?.choiceCardRevs?.[chat]!==rev(r)) { await say("Карточка ўзгарган. Қайта кўриб, яна жавоб беринг."); await refreshCard(r,m.chat.id,mid,await loadUser(uid)); return true; }
+    if(strictText&&/^(бекор|бошқа тўлов|курс)$/i.test(inputText)){
+      const u=await loadUser(uid), flags={...r.flags,choiceRev:rev(r)+1,choiceBy:from};
+      if(inputText.toLowerCase()==="бекор"){
+        const ok=must(await admin.from("rp_receipts").update({flags,status:"rejected",decided_by:from,decided_at:new Date().toISOString()}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+        if(ok?.length)await editCard(r,m.chat.id,mid,"❌ Бекор қилинди. Пул ёзилмади.",{inline_keyboard:[]});return true;
+      }
+      if(inputText.toLowerCase()==="курс"){if(r.flags.choiceKind!=="home"){await say("Квартира танланмаган.");return true;}await setHomeRate(r,u,flags);}
+      else {const p=priorPayment(r,u);if(p.exact.length||!p.maybe.length){await say("Текшириш керак.");return true;}flags.choicePossibleReviewed=reviewKey(r,p);}
+      const ok=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+      if(ok?.length)await refreshCard({...r,flags},m.chat.id,mid,u);return true;
+    }
     if(!a){
+      const invalidate=async (u:ChoiceDoc,msg:string,kind:ChoiceKind)=>{
+        if(strictText){
+          const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:kind,choiceTarget:"",choiceAuto:false,choiceLinked:false,choiceBy:from};
+          const updated=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("user_id",uid).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
+          if(updated?.length)await refreshCard({...r,flags},m.chat.id,mid,u);
+        }await say(msg);
+      };
       if(r.flags.textFlow&&homeU&&homes.length){
         const clearSelection=async (message:string)=>{
           const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"home",choiceTarget:"",choiceAuto:false,choiceLinked:false,choiceHomeExact:false,choiceHomeRate:null,choiceHomeRateDate:null,choiceBy:from};
@@ -359,27 +400,27 @@ export function makeChoiceDraft(X: ChoiceDoc) {
         await refreshCard({...r,flags},m.chat.id,mid,u);if(active.length!==1)await say("Бир нечта шартнома бор. Аниқ ижарачини танланг.");return true;
       }
       if(r.flags.textFlow&&hint?.kind==="payout"){
-        const u=await loadUser(uid),I=candidates(u,r,"payout").filter((x:ChoiceDoc)=>nameKey(String(x.name))===nameKey(hint.investor||""));
-        if(I.length!==1){await say("Инвестор аниқланмади. Тўлиқ исмини ёзинг ёки тугмадан танланг.");return true;}
-        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"payout",choiceTarget:I[0].id,choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceRecipient:hint.recipient,choicePurpose:hint.purpose,choiceBy:from};
+        const u=await loadUser(uid), invName=String(hint.investor||"").replace(/\s+(?:ака|aka)$/i,""),I=candidates(u,r,"payout").filter((x:ChoiceDoc)=>nameKey(String(x.name))===nameKey(invName)||nameKey(String(x.name).replace(/\s+(?:ака|aka)$/i,""))===nameKey(invName));
+        if(I.length!==1){await invalidate(u,strictText?"Инвестор аниқланмади. Тўлиқ исми, олувчи ва сабабини ёзинг.":"Инвестор аниқланмади. Тўлиқ исмини ёзинг ёки тугмадан танланг.","payout");return true;}
+        const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"payout",choiceTarget:I[0].id,choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceRecipient:hint.recipient,choicePurpose:hint.purpose,choiceInstruction:inputText.slice(0,300),choiceBy:from};
         const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
         if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}await refreshCard({...r,flags},m.chat.id,mid,u);return true;
       }
-      const car=/^\d{3}$/.exec(String(m.text||"").trim()) || (r.flags.textFlow&&hint?.kind==="expense"?[hint.plate!]:null);
+      const car=/^\d{3}$/.exec(inputText) || (namedCar?[namedCar[1]]:null) || (r.flags.textFlow&&hint?.kind==="expense"?[hint.plate!]:null);
       if(car){
         const u=await loadUser(uid), V=u.vehicles.filter((v:ChoiceDoc)=>!v.void && /(?<!\d)\d{3}(?!\d)/.exec(String(v.plate||""))?.[0]===car[0]);
-        if(V.length!==1){await say("Машина рақами ноаниқ. Тугмадан танланг.");return true;}
+        if(V.length!==1){await invalidate(u,strictText?"Машина рақами ноаниқ. Тўлиқ давлат рақамини текширинг.":"Машина рақами ноаниқ. Тугмадан танланг.","rent");return true;}
         if(r.flags.textFlow&&hint?.kind==="expense"){
           const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"expense",choiceTarget:V[0].id,choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceExpenseType:hint.type,choicePurpose:hint.purpose,choicePayer:"",choiceBy:from};
           const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
           if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}await refreshCard({...r,flags},m.chat.id,mid,u);return true;
         }
-        const C=candidates(u,r,"rent"), R=u.rentals.filter((x:ChoiceDoc)=>x.vehicle===V[0].id&&C.some((c:ChoiceDoc)=>c.id===x.id));
+        const C=candidates(u,r,"rent"), R=u.rentals.filter((x:ChoiceDoc)=>x.vehicle===V[0].id&&C.some((c:ChoiceDoc)=>c.id===x.id)&&(!namedCar||nameKey(u.drivers.find((d:ChoiceDoc)=>d.id===x.driver)?.name||x.tenant||"")===nameKey(namedCar[2])));
         const flags={...r.flags,choiceRev:rev(r)+1,choiceKind:"rent",choiceTarget:R.length===1?R[0].id:"",choiceAuto:false,choiceLinked:false,choiceMenu:false,choiceBy:from};
         const saved=must(await admin.from("rp_receipts").update({flags}).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
         if(!saved?.length){await say("Карточка ўзгарган. Қайта очинг.");return true;}
         await refreshCard({...r,flags},m.chat.id,mid,u);
-        if(R.length!==1)await say("Ижараси ноаниқ. Аниқ ижарани танланг.");
+        if(R.length!==1)await say(strictText?"Ижараси ноаниқ. Машина рақами ва ҳайдовчининг тўлиқ исмини ёзинг.":"Ижараси ноаниқ. Аниқ ижарани танланг.");
         return true;
       }
       await say("Машина рақами 260 ёки квартира номи Глинки 1; сумма 300000; сана 2026-12-31; операция …; олувчи …; сабаб …; харажат … шаклида ёзинг.");return true;
@@ -390,6 +431,8 @@ export function makeChoiceDraft(X: ChoiceDoc) {
     if(field==="сумма") { const n=Number(input.replace(/\s/g,"")); if(!Number.isSafeInteger(n)||n<=0){await say("Нотўғри сумма");return true;} before=r.amount;after=n;patch.amount=n;f.choiceAmountVerified=true; }
     else if(field==="сана") { if(!validDay(input)){await say("Сана нотўғри");return true;} before=r.paid_date;after=input;patch.paid_date=input; f.choiceTarget=""; f.choiceAuto=false; f.choiceHomeExact=false; f.choiceHomeRate=null; f.choiceHomeRateDate=null; }
     else if(field==="операция"){ if(!/^[0-9A-Za-z ._/-]{4,100}$/.test(input)||input.replace(/[^a-z0-9]/gi,"").length<4){await say("Операция рақами нотўғри");return true;} before=r.txn;after=input;patch.txn=input; }
+    else if(field==="тўловчи"){if(f.choiceKind!=="expense"){await say("Аввал машина харажатини танланг.");return true;}const n=nameKey(input), payer=n==="investor"?"investor":n==="muhammadali"||n==="muhamadali"?"owner":"";if(!payer){await say("Муҳаммадали ёки инвестор деб ёзинг.");return true;}before=f.choicePayer;after=payer;f.choicePayer=payer;}
+    else if(field==="инвестор"){const u=await loadUser(uid), matches=candidates(u,r,"payout").filter((x:ChoiceDoc)=>nameKey(x.name.replace(/\s+(?:ака|aka)$/i,""))===nameKey(input.replace(/\s+(?:ака|aka)$/i,"")));if(matches.length!==1||f.choiceKind!=="payout"){await say("Инвестор аниқ эмас.");return true;}before=f.choiceTarget;after=matches[0].id;f.choiceTarget=after;}
     else { const key=field==="олувчи"?"choiceRecipient":field==="сабаб"?"choicePurpose":"choiceExpenseType"; before=f[key]||"";after=input;f[key]=input; }
     f.choiceEdits=[...(Array.isArray(f.choiceEdits)?f.choiceEdits:[]),{field,before,after,actor:from,at:new Date().toISOString()}];
     const updated=must(await admin.from("rp_receipts").update(patch).eq("id",r.id).eq("status","pending").contains("flags",{choiceRev:rev(r)}).select("id"));
