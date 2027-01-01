@@ -1,5 +1,12 @@
 # CHANGELOG — версиялар тарихи
 
+### 01.01.2027 05:45 Тошкент · ChatGPT · A8 Ҳужжатлар ва Тафсилотлар тўлиқ UI (v375 қоралама)
+
+- Ҳужжатлар умумий саҳифа: sarlavha, mavjud FormBox upload, empty state, document metadata, original B(asset) access plus same asset regex, "Очиш" and first "Яшириш" confirmation. No actual file retrieval/upload/deletion; synthetic metadata and inert local URLs only. 84/84 local checks, four widths/legacy/day-night, exact DOM/form/type, empty/readonly, invalid asset and void filtering, draft selected object & first confirmation.
+- Тафсилотлар: Фаол/Пассив/Ижарада/Бўш typed CarLine, same original carLine appearance and helper inputs; car/driver photos, plate, status, fine count, oil/expiry, owner/mileage, edit and actual links. Existing receipt, report, expected payment and deadline sections retained. 224/224 checks (56 each current 393,320 dark,390 legacy light,1280 dark), including synthetic image assets, exactly normalized DOM, Jan1 totals, correct driver/vehicle/edit links, no saves.
+- 308 local targeted checks, 39 Vitest/build/preflight/inventory passed. RPR85 exact full 53060785492 101/101 and mobile success; RPR86 full 53061516902 104/104 and mobile success; RPR87 mobile 53062864780 success, full 53062864747 53 steps running. RPR88/87 registered mounts; 32 full/13 hybrid/1 legacy of 46, 14 incomplete, 22 full routes transferred overnight. #195 draft; main v374, bot, DB, group/archive/Storage, permissions and financial operations untouched. Next contract list/header and tenant details, property/driver/vehicle/fines. #172 control paused.
+
+
 ### 01.01.2027 05:32 Тошкент · ChatGPT · A8 Ижара календари тўлиқ UI (v375 қоралама)
 
 - Ижара календарининг ой/ҳафта/келгуси ижара, объект фильтрлари, ой катаклари/бандлик, ижара карточкалари, ҳафталик timeline, муддат/эслатма рўйхати тўлиқ typed React. Existing FormBox for tasks retained, same open/form data and draft preservation. Shared rpTimelineData model, old calObjs/calItems/rentDays/rdaily/vdv/events and handlers unchanged; no dangerous markup added. Existing task form/old fallback remains.

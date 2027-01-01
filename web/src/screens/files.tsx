@@ -33,3 +33,9 @@ export function Files(props: Record<string, unknown>) {
     </>
   );
 }
+
+// Global documents route: preserve original list and upload-only form, no file mutation in renderer.
+import { FormBox } from './formbox';
+type DocPageRow={id:string;name:string;info:string;href:string;armed:boolean};
+type DocPage={form:Record<string,unknown>|null;rows:DocPageRow[]};
+export function FilesPage(props:Record<string,unknown>){const d=props.d as DocPage|undefined;if(!d)return null;return <><h1>Ҳужжатлар</h1><div className="two">{d.form?<FormBox d={d.form}/>:<section className="c"><h2>Файл юклаш</h2><p className="m">Аввал объект қўшинг.</p></section>}<section className="c"><h2>Файллар</h2>{d.rows.length?d.rows.map(r=><div className="row" key={r.id}><div>{r.name}<br/><small>{r.info}</small></div><div>{r.href?<a href={r.href} target="_blank">Очиш</a>:null}<br/><small><button data-t="documents" data-void={r.id}>{r.armed?'Тасдиқлайсизми?':'Яшириш'}</button></small></div></div>):<p className="m">Ҳали файл йўқ.</p>}</section></div></>}

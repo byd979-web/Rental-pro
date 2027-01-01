@@ -1,11 +1,12 @@
+import { CarLine, type CarLineD } from './carline';
 // «Тафсилотлар» саҳифаси: Кирим, Харажатлар, Соф пул оқими, Муддатлар ва «Бугун кутилаётган авто тўлови» (8-босқич 16-қадам, 30.12).
 // Ҳамма сумма ва матн эски ҳисобдан тайёр келади (rpDetData). Тугмалар (data-p, data-doc, data-vopen, data-hopen) эски умумий
-// босиш ишловчиси орқали ишлайди. Фаол, Пассив, Ижарада ва Бўш машиналар рўйхати эски кодда қолади.
+// босиш ишловчиси орқали ишлайди. Фаол, Пассив, Ижарада ва Бўш машиналар қаторлари ҳам typed JSX.
 
 type Op = { id: string; type: string; info: string; inc: boolean; amt: string; sub: string };
 type Due = { at: string; id: string; c: string; u: string; dash: string; b: string; label: string; sm: string };
 type Exp = { id: string; t: string; b: string };
-export type RpdetD = { t: string; kind: 'ops' | 'dates' | 'exp'; ops: Op[]; dates: Due[]; exp: Exp[] };
+export type RpdetD = { t: string; kind: 'ops' | 'dates' | 'exp' | 'cars'; ops: Op[]; dates: Due[]; exp: Exp[]; cars:CarLineD[] };
 
 function OpRow({ r }: { r: Op }) {
   return (
@@ -68,7 +69,7 @@ export function Rpdet(props: Record<string, unknown>) {
           ))}
         </div>
       ) : null
-    ) : d.exp.length ? (
+    ) : d.kind==='cars' ? (d.cars.length?d.cars.map(r=><CarLine d={r} key={r.id}/>):null) : d.exp.length ? (
       d.exp.map((x, i) => (
         <button className="rowb" data-vopen={x.id} key={i}>
           {x.t}

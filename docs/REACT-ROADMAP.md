@@ -60,3 +60,7 @@ Rental Pro: LOCK.md (handoff-lock), docs/HANDOFF.md, TASKS.md, STATUS.md, PROGRE
 ## 05:32 ҳолати
 
 Ижара календари тўлиқ typed UI: ой, ҳафта, брон, объект/кун фильтри, муддат ва эслатма формаси. RPR87/86 mounts, 30 full/15 hybrid/1 legacy, 16 incomplete. 192 local checks; 20 full routes completed overnight. No production or financial/data changes.
+
+## 05:45 ҳолати
+
+Ҳужжатлар (умумий файллар) ва Тафсилотлар (фаол, пассив, ижарада, бўш автолар) тўлиқ typed UI. RPR88/87 mounts: 32 full/13 hybrid/1 legacy, 14 incomplete of 46; 22 full routes overnight. 308 local checks, no actual document upload/delete/save or production. Next contracts/tenant and other hybrid routes.

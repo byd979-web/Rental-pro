@@ -2,7 +2,7 @@
   "definition": "full = route UI rendered by React, existing JS bridge and legacy fallback remain; hybrid = some UI React; legacy = main UI remains old. Not a percentage of source code or business logic.",
   "routes": {
     "control": {"state":"legacy","label":"Назорат","next":"#172 paused Claude draft; reconcile separately, never overwrite"},
-    "rpDetail": {"state":"hybrid","label":"Тафсилотлар","component":"rpdet","next":"remaining selections outside RPDET_R"},
+    "rpDetail": {"state":"full","label":"Тафсилотлар","component":"rpdet"},
     "menu": {"state":"full","label":"Яна","component":"menu"},
     "home": {"state":"hybrid","label":"Бош саҳифа","component":"homesecs","next":"ownerHome, calendar summary and compact dashboard"},
     "faces": {"state":"full","label":"Ҳужжатдан юз расми","component":"faces"},
@@ -42,7 +42,7 @@
     "reports": {"state":"full","label":"Ҳисобот","component":"reportHero"},
     "investors": {"state":"hybrid","label":"Инвестор ҳисоби","component":"invest","next":"same as invest route; reading and statements before controls"},
     "invest": {"state":"hybrid","label":"Инвестор","component":"invest","next":"remaining investorsPage, no financial mutation changes"},
-    "files": {"state":"hybrid","label":"Ҳужжатлар","component":"formbox","next":"file list display, existing upload/access stays"},
+    "files": {"state":"full","label":"Ҳужжатлар","component":"filesPage"},
     "profile": {"state":"full","label":"Профиль","component":"profile"},
     "btns": {"state":"full","label":"Тугмаларим","component":"btns"},
     "zalog": {"state":"full","label":"Залог баланси","component":"zalog"},
