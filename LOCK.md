@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: main
+checkpoint: V383 2.0.5 LIVE main 8c2ba46edbda636acbcbce9b47988b09a374329b tree 28da17869ba62e392091f74dba37eb0311792321 #209
+ task: Owner 01.01 19:26 requested V382 then each tested version individually live. V382 #208 main 8121772 postmerge 53151718289 127/127 success. V383 #209 exact CI 53151435521 129/129, mobile/backup 53151435556 success; current merge candidate zero diff to tested head. Merged independently #209, live SHA256 index.html, legacy.html, sw.js, r/rp-react.js all match main; push CI 53154991495 pending. No DB/bot/archives/financial/permission changes. Do not repeat #208/#209. Next A8 after checking lock and postmerge CI.
+updated: 2027-01-01 19:57 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Dot, sequential owner-approved V383 release)
 branch: main
 checkpoint: V382 live main 81217727485a32c5ae7466c80a968c2bad337914, main CI 53151718289 127/127 success. #209 V383 head 8572a8509ad2f25431c5d3759d9803ac6cd4ef9e, current candidate 225d6bf zero diff.
