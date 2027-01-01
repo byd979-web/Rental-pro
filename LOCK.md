@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v379-fleet-filters
+checkpoint: a9f64d76bb1fc9e28985582779a73b3817f4992c #203
+task: A8 migrate driver and fleet filters and driver sorting to TypeScript. Based on #203, separate draft, no deployment or data changes.
+updated: 2027-01-01 15:51 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v378-version-history
 checkpoint: 4e47fc6ef5e2481b1a3157d90525777316dab422 v377 live. Next #203 a9f64d76bb1fc9e28985582779a73b3817f4992c draft
