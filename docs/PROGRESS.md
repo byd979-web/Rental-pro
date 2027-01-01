@@ -1,5 +1,11 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### A8 · 2.0.16 (V394) · Камера бошқаруви TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v394-camera-capture-ts. `web/src/camera-capture.ts` — сурат олиш, олд-орқа, зум, автофокус, бекор қилиш ва файлга айлантиришни TypeScript’га кўчирди; `camera.js` улаш ва эски fallback сақланди. V390 (2.0.12) жонли: PR216, db391ee088e6efcd06d2d76ce295de6ab1b00a58; V391–V393 навбатда.
+
+196 geometry parity, 45 synthetic camera browser assertions (web, React off, legacy; zoom, autofocus, two JPEG, skip, cancel, denied camera), 501 unique controls / 678 appearances / 48 screens at 360/412/1280 exact V393, 76 Vitest, strict build, photo cancel, 15 vehicle and 21 identity scanner, legacy and release metadata passed. Real phone camera/Telegram not tested. No database, receipts, roles or design changes. Full remote CI required before sequential release.
+
 ### A8 · 2.0.15 (V393) · Ҳужжат камераси геометрияси TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v393-camera-ts. V392 устида алоҳида синов. `web/src/camera-geometry.ts` — камера рамкаси, crop ўлчамлари ва ҳужжат олд-орқа қадамлари TypeScript’да; `camera.js` орқали эски захира ва upload йўли сақланди. Камерадан фойдаланиш, дизайн, база ва ҳисоблар ўзгармади. Mobile/backup workflow энди чатнинг кетма-кет синов тармоқларида ҳам ишлайди; main текширувлари сақланди.

@@ -1,3 +1,4 @@
+import * as cameraCapture from './camera-capture';
 import * as cameraGeometry from './camera-geometry';
 import * as cardBar from './cardbar';
 import * as identityDocument from './identity-document';
@@ -153,7 +154,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 127,
+  version: 128,
+  cameraCapture,
   cameraGeometry,
   cardBar,
   identityDocument,

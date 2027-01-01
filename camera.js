@@ -1,7 +1,7 @@
 // Илованинг ўз камераси: рамка, олд/орқа томон, тез тугма, зум.
 // shoot(steps) -> [File,...] | null (бекор) | {err}; step={t:'сарлавҳа',r:рамка нисбати (0 = рамкасиз),skip:true}
 function rpCameraGeometry(){return window.RPR&&!window.RPR.off?window.RPR.cameraGeometry:null}
-function shoot(steps){return new Promise(async(res)=>{
+function shoot(steps){const typed=rpCameraGeometry();if(typed&&window.RPR.cameraCapture)return window.RPR.cameraCapture.shoot(steps,typed);return new Promise(async(res)=>{
  let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false})}catch(e){return res({err:e})}
  const w=document.createElement('div');w.id='camov';
