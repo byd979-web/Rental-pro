@@ -157,6 +157,19 @@ reset(); files.R = 'BYTES-R'; ocr['BYTES-R'] = { one: click() }; const upd = { m
 await post(upd); s = await post(upd);
 ok(s.length === 0 && T.rp_receipts.length === 1, 'Telegram хабарни қайта етказса, «такрорий» деб айбланмайди');
 
+// V55: duplicates are not archived again, even if a new screenshot/file ID arrives.
+reset(); T.rp_config.push({key:'bot_choice_draft',value:'draft'},{key:'bot_choice_text_draft',value:'draft'});
+await send('V55a',hamkor()); await press('rc:ok:'+last().id);
+const keptId=last().id;
+s=await send('V55b',hamkor({clock:'21:05',id:'beae7la9-ded5-4246-961d-6b'}));
+ok(T.rp_receipts.length===1&&last().id===keptId&&ops().length===1&&/аввал юборилган/.test(toDrv(s)),'V55: same payment on new screenshot keeps one archive/receipt row');
+reset(); T.rp_config.push({key:'bot_choice_draft',value:'draft'},{key:'bot_choice_text_draft',value:'draft'});
+await send('V55c',click()); await press('rc:no:'+last().id);
+s=await send('V55d',click()+'\n ');
+ok(T.rp_receipts.length===1&&last().status==='rejected'&&ops().length===0,'V55: rejected receipt re-sent by driver keeps original file and no second record');
+s=await send('V55e',click({no:'5420031885',t:'18:02'}));
+ok(T.rp_receipts.length===2&&last().status==='pending','V55: genuinely separate payment can be submitted');
+
 // ---- 4) чек эмас, хато, эски
 reset(); s = await send('H', '5:00 1 . 4G RAJAB OYI 30 KUNLIK TAQVIMI 10-DEKABR 2026 - 8-YANVAR 2027 9202');
 ok(/тўлов чекига ўхшамайди/.test(toDrv(s)) && /Чек эмас/.test(toOwn(s).caption) && !btns(toOwn(s)).length && last().status === 'rejected', 'тақвим расми чек деб қабул қилинмади');

@@ -922,7 +922,8 @@ async function handleReceipt(m: any) {
   }
   if (!fid) return;
   if (size > 1000000) return say("Файл катта. Илтимос, чекнинг скриншотини расм қилиб юборинг.");
-  const { data: dup } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle();
+  const { data: dup, error: dupErr } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle();
+  if (dupErr) return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг.");
   const again = async (o: Doc) => {
     if(privacy&&!links.some(l=>l.user_id===o.user_id))return await say(DUP_SAY); // no cross-workspace receipt disclosure
     if (o.flags?.mid && o.flags.mid === m.message_id) return; // Telegram айнан шу хабарни қайта етказди
@@ -942,7 +943,8 @@ async function handleReceipt(m: any) {
   const bytes = new Uint8Array(await (await fetch(`https://api.telegram.org/file/bot${await bot()}/${path}`)).arrayBuffer());
   const hash = await sha256(bytes);
   {
-    const { data: hd } = await admin.from("rp_receipts").select("*").contains("flags", { hash }).order("created_at", { ascending: true }).limit(1);
+    const { data: hd, error: hashErr } = await admin.from("rp_receipts").select("*").contains("flags", { hash }).order("created_at", { ascending: true }).limit(1);
+    if (hashErr) return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг.");
     if (hd && hd.length) return await again(hd[0]);
   }
   const ocr = await readReceipt(bytes, fname, mime);
@@ -999,8 +1001,9 @@ async function handleReceipt(m: any) {
   // 2) эски чек қайта юборилган (янги скриншот бўлса ҳам): ёзилмайди, иккала томонга хабар
   let same: Awaited<ReturnType<typeof findSame>>;
   try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
-  if (same?.sure && same.hit.status !== "rejected") {
-    if (!(await save("rejected", { auto: "dup", of: same.hit.id, lines: [RESEND] }))) return;
+  if (same?.sure && (same.hit.status !== "rejected" || await choiceDraft.textEnabled())) {
+    // V55: reuse the first receipt and its archive reference; do not store another screenshot of the same payment.
+    if (!(await choiceDraft.textEnabled()) && !(await save("rejected", { auto: "dup", of: same.hit.id, lines: [RESEND] }))) return;
     await resendAlert(same.hit, fid, mime, who);
     return say(DUP_SAY);
   }
@@ -1883,7 +1886,8 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
     : o.flags?.choiceDraft && o.status === "pending" ? card(o)
     : (fo || o.origin_type === "name") && o.flags?.fwd && o.status === "pending" && /^(fwd|r):/.test(String(o.contract_id)) ? fwd.again(o)
     : say(`🔴 <b>БУ ЧЕК АВВАЛ ЮБОРИЛГАН!</b>\nҲолати: <b>${STATUS_UZ[o.status] || o.status}</b>${o.amount ? "\nСумма: " + money(Number(o.amount)) + " сўм" : ""}\nЯнги ёзув қўшилмади.${o.status === "pending" || o.status === "error" ? "\nТасдиқлаш учун олдинги хабардаги тугмани ёки иловадаги «Инвестор ҳисоби» бўлимини очинг." : ""}`); };
-  const { data: d1 } = await admin.from("rp_receipts").select("*").eq("user_id", uid).eq("tg_unique", uniq).maybeSingle();
+  const { data: d1, error: dupErr } = await admin.from("rp_receipts").select("*").eq("user_id", uid).eq("tg_unique", uniq).maybeSingle();
+  if (dupErr) { if (rp) throw Error("receipt identity lookup"); return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (d1) return await seen(d1);
   if (!rp) await say(m.document ? "⏳ Файл ўқилмоқда…" : "⏳ Чек ўқилмоқда…");
   const gf = await tg("getFile", { file_id: fid });
@@ -1895,7 +1899,8 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   if (rp && !got?.ok && !copy) throw new Error("telegram file");
   const bytes = new Uint8Array(await (copy || got!).arrayBuffer());
   const hash = await sha256(bytes);
-  const { data: hd } = await admin.from("rp_receipts").select("*").eq("user_id", uid).contains("flags", { hash }).limit(1);
+  const { data: hd, error: hashErr } = await admin.from("rp_receipts").select("*").eq("user_id", uid).contains("flags", { hash }).limit(1);
+  if (hashErr) { if (rp) throw Error("receipt hash lookup"); return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (hd && hd.length) return await seen(hd[0]);
   const ocr = rp?.fail ? { P: parseReceipt(""), text: "", err: "unread", clash: 0 } : await readReceipt(bytes, fname, mime, rp);
   if (rp && !rp.fail && ocr.err) throw new Error("ocr"); // навбат қайта уринади
@@ -1928,7 +1933,7 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   try { same = await findSame(uid, P); } catch { return say("⚠️ Чек тарихини текшириб бўлмади. Тўлов ёзилмади. Бироздан кейин қайта юборинг."); }
   if (same?.sure && same.hit.status === "rejected" && await choiceDraft.offerReview(same.hit,from,chat)) return;
   if(compactChoice&&same?.sure&&same.hit.status==="approved"){const msg=choiceDraft.priorWarning(same.hit,u);if(msg)return say(msg);}
-  if (same?.sure && same.hit.status !== "rejected") return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
+  if (same?.sure && (same.hit.status !== "rejected" || compactChoice)) return say(`🔴 <b>ШУНДАЙ ЧЕК АВВАЛ ЁЗИЛГАН!</b>\nСумма: ${money(Number(same.hit.amount))} сўм, ҳолати: <b>${STATUS_UZ[same.hit.status] || same.hit.status}</b>\nЯнги ёзув қўшилмади.`);
   const noSum = () => say("❌ Сумма ўқилмади. Чекни қайта юборинг, изоҳга суммани ёзинг (масалан: <code>500000 ёқилғи</code>).");
   if (amount == null && !rp && !(fo && (ocr.err || ocr.text.trim()))) return noSum();
   const HL = homesOf(u.properties), NH = noteHomes(note, HL as unknown as { id: string; name: string }[]), saidKind = kindIn(note) || (NH.length && utilOf(note) ? "kom" : ""), kind0 = payKind(ocr.text, R, note), kind = saidKind ? saidKind : A.hits.length || (A.read && kind0 === "bsh") ? "kom" : kind0;
@@ -1963,7 +1968,12 @@ async function handleOwnerReceipt(m: any, rp?: Doc) {
   if (!await saveReceiptFile(uid, id, ext, bytes, mime)) { if (rp) throw new Error("receipt file"); return say(RECEIPT_SAVE_RETRY); }
   const ins = await admin.from("rp_receipts").insert(row).select("id,created_at").single();
   if (ins.error || !ins.data) {
-    if (/duplicate|23505/i.test(`${ins.error?.code || ""} ${ins.error?.message || ""}`)) { const { data: o } = await admin.from("rp_receipts").select("*").eq("tg_unique", uniq).maybeSingle(); if (o) return await seen(o); }
+    if (/duplicate|23505/i.test(`${ins.error?.code || ""} ${ins.error?.message || ""}`)) {
+      const { data: o } = await admin.from("rp_receipts").select("*").eq("user_id",uid).eq("tg_unique", uniq).maybeSingle();
+      if (o) return await seen(o);
+      const { data: h } = await admin.from("rp_receipts").select("*").eq("user_id",uid).contains("flags",{hash}).limit(1);
+      if (h?.length) return await seen(h[0]);
+    }
     if (rp) throw new Error("receipt row");
     return say("⚠️ Чек сақланмади. Бироздан кейин қайта юборинг.");
   }
