@@ -1,4 +1,12 @@
 # LOCK
+holder: бўш
+branch: chatgpt/v378-version-history
+checkpoint: 4e47fc6ef5e2481b1a3157d90525777316dab422 v377 live. Next #203 a9f64d76bb1fc9e28985582779a73b3817f4992c draft
+task: Эга рухсати билан #202 v377 main 4e47fc6 жонли. Pages 53127560545 SUCCESS, сайт очилди. Синовдан ўтган 5db742e билан 0 файл фарқи. PR CI 53124370744 125/125 ва mobile/backup 53124370404 SUCCESS. Main такрорий синов 53127561893 давом этмоқда. Шахсий кабинетга кирилмади, база ва бот ўзгармади. Dot #203 (v2.0.0 build 378) алоҳида қоралама, CI текширилсин, янги рухсатсиз жонлига чиқарилмасин.
+updated: 2027-01-01 15:47 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (Codex, Rental Pro project)
 branch: chatgpt/v376-search-parity
 checkpoint: 5db742e30809bfa65012b22bbf39ee854921c438 PR #202
