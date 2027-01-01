@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, A8 TypeScript migration)
+branch: chatgpt/v383-occupancy
+checkpoint: dd8f9ed3c81997421be51ec520b2956438be45d3 #208 V382, 127/127 CI, mobile/backup success
+ task: Continue A8: migrate existing occupancy selection and read-only status helpers with exact parity. No release, DB, bot, archive, financial rules, or simultaneous edits.
+updated: 2027-01-01 19:21 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v382-a8-next
 checkpoint: dd8f9ed3c81997421be51ec520b2956438be45d3 #208 V382 RPR116 (draft)
