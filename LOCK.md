@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Codex, Rental Pro project)
+branch: chatgpt/v376-fleet-fix
+checkpoint: 000fd9ed4896dfac4b0c67bc236133f6834755a3 main 9df2b0bad360262d46249aad2e399e077943ad03 CI 125/125, mobile + backup passed.
+task: Owner explicitly approved v376 release and continuation. Merge only tested PR #201, verify Pages. No bot, DB, finance, permissions or storage edits.
+updated: 2027-01-01 14:35 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT (v376 release approval pending, no active code changes)
 branch: chatgpt/v376-fleet-fix
 checkpoint: PR #201 exact 000fd9ed4896dfac4b0c67bc236133f6834755a3 tree 0d76d929e01ded0a58fa9db1cc9ef0b31cf828e1. Main v375 9df2b0bad360262d46249aad2e399e077943ad03.
