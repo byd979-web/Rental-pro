@@ -39,6 +39,7 @@ import { Permits } from './screens/permits';
 import { CarTop } from './screens/cartop';
 import carTopCss from './screens/cartop.css?inline';
 import { fineLaw } from './fine-law';
+import * as driverMetrics from './driver-metrics';
 import * as listFilters from './list-filters';
 import { searchData } from './search-data';
 import { reportPeriod } from './report-period';
@@ -135,7 +136,8 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 113,
+  version: 114,
+  driverMetrics,
   listFilters,
   searchData,
   fineDraftPatch,

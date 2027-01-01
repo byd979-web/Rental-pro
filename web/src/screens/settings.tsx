@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 type ReleaseEntry={build:number;version:string|null;date:string;major:string[];features:string[];fixes:string[]};
 type ReleaseHistory={current:ReleaseEntry;entries:ReleaseEntry[]};
-const releaseLabel=(e:ReleaseEntry)=>e.version?`v${e.version} (build ${e.build})`:`v${e.build}`;
+const releaseLabel=(e:ReleaseEntry)=>e.version?`${e.version} (V${e.build})`:`v${e.build}`;
 const categories=[['major','Катта ўзгаришлар'],['features','Янги функциялар'],['fixes','Тузатилган хатолар']] as const;
 function ReleaseInfo({release,history}:{release?:string;history?:ReleaseHistory|null}){return <><small>{'Илова версияси: '+(history?releaseLabel(history.current):release||'—')}</small>{history?<details data-keep="release-history"><summary>Янгиланишлар тарихи</summary>{history.entries.map(e=><section key={e.build}><h3>{releaseLabel(e)}</h3><small>{e.date}</small>{categories.filter(([k])=>e[k].length).map(([k,t])=><Fragment key={k}><p><b>{t}</b></p><ul>{e[k].map((x,i)=><li key={i}>{x}</li>)}</ul></Fragment>)}</section>)}</details>:null}</> }
 type SettingsData={history?:ReleaseHistory|null;kind:string;release?:string;rates:{day:string;value:string}[];account:boolean;inTG:boolean;pin:boolean;tg:boolean};
