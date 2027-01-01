@@ -1,12 +1,12 @@
 # LOCK
-holder: Claude
-task: 54-иш жонлига (эга 01.01 12:22 «Ҳа, чиқариб ёқ»): фақат rp-bot → c77c693, кейин bot_drvname=approvers
-last: Claude, 54-иш (чекдаги исмдан ҳайдовчини таниш) синов нусхасида тайёр: #198, c77c693, тўлиқ CI 53104014471 89/89
+holder: бўш
+last: Claude, 54-иш ЖОНЛИДА (эга 01.01 12:22 «Ҳа, чиқариб ёқ»): rp-bot v54, bot_drvname=approvers
 also: Claude (бошқа иш), claude/yanvar-sanalari: #188 (январь саналари) main устида СИНОВДА, эга 01.01 12:04 «Ҳа, саналарни сина». Файллар: index.html, legacy.html, sw.js, tests. Ботга тегилмайди, main эганинг «ҳа»сисиз ўзгармайди.
-live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6; калит bot_inbox=approvers (11:12). 54-иш жонлида ЭМАС.
+live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v54 → c77c69337471c4fe91a5072b188ba9f05896fa44 (#198); rp-hook v55, rp-hook2 v49 → ecdefe6; калитлар bot_inbox=approvers, bot_drvname=approvers
+rollback: rp-bot → ecdefe6b0a9d26b7b428933ad8766168180205a6; калит bot_drvname қаторини ўчириш
 warning: бот коди (#194, #196, #198) main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг. claude/bot-qabul-tekshiruv фақат синов, қўшилмайди.
-next: эганинг «ҳа»сидан кейин rp-bot → c77c693, сўнг bot_drvname=approvers. Қолганлари ҳам алоҳида «ҳа» билан.
-updated: 2027-01-01 12:23 Тошкент
+next: ҳақиқий ҳайдовчи чеки билан синаш; қолган калитлар ва main алоҳида «ҳа» билан.
+updated: 2027-01-01 12:24 Тошкент
 
 ## Previous checkpoint
 # LOCK
