@@ -2,6 +2,7 @@
 holder: Claude
 task: 54-иш, чекдаги исмдан ҳайдовчини таниш (эга 01.01 11:53 «Синовда ёз»). Фақат синов нусхаси, жонли бот ва базага тегилмайди.
 branch: claude/bot-chek-ismi (claude/bot-qabul-194 устида)
+also: Claude (бошқа иш), claude/yanvar-sanalari: #188 (январь саналари) main устида СИНОВДА, эга 01.01 12:04 «Ҳа, саналарни сина». Файллар: index.html, legacy.html, sw.js, tests. Ботга тегилмайди, main эганинг «ҳа»сисиз ўзгармайди.
 live: app v374; rp-pdfreport v12 → d6d3514; rp-bot v53, rp-hook v55, rp-hook2 v49 → ecdefe6; калит bot_inbox=approvers (11:12)
 warning: бот коди (#194, #196) main'да ЭМАС: rp-bot, rp-hook, rp-hook2 ни main'дан чиқарманг.
 updated: 2027-01-01 Тошкент
