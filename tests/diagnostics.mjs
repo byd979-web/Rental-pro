@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {backupHealth,sheetHealth,quotaHealth,queueHealth,siteHealth,botHealth,gpsHealth} from '../supabase/functions/_shared/diagnostics.js';
+import {backupHealth,sheetHealth,quotaHealth,queueHealth,siteHealth,botHealth,gpsHealth} from '../supabase/functions/_shared/diagnostics.ts';
 const now=Date.parse('2027-01-01T04:00:00Z'),at=new Date(now-10*60000).toISOString();
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('ok '+m)};
 const good={at,json:true,excel:true,pending:0,failed:0,rows:1,docs:1};
@@ -36,4 +36,8 @@ ok(gpsHealth([{gpsTime:new Date(now-3*3600000).toISOString()}],now).status==='fa
 ok(gpsHealth([{}],now).status==='unknown','missing GPS time unknown');
 ok(backupHealth({...good,failed:1,pending:-1},now).status==='fault','known failed backup despite unknown pending');
 ok(queueHealth(null,1).status==='fault','verified error even when queue count unavailable');
+ok(backupHealth({...good,rows:'1'},now).status==='unknown','typed backup rejects string row count');
+ok(backupHealth({...good,rows:-1},now).status==='fault','negative row count is not healthy');
+ok(quotaHealth({verified:true,used:100,limit:0,scope:'org'}).status==='unknown','zero quota denominator is unknown');
+ok(gpsHealth([{gpsTime:at},{gpsTime:'invalid'}],now).status==='unknown','mixed missing telemetry remains unknown');
 console.log(n+' diagnostics classifier assertions passed');

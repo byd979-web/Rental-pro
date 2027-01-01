@@ -1,5 +1,5 @@
 // 49C draft runtime: no file/ledger/permission changes, only read evidence + private alert outbox.
-import {backupHealth,sheetHealth,queueHealth,siteHealth,botHealth,gpsHealth,quotaHealth} from "../_shared/diagnostics.js";
+import {backupHealth,sheetHealth,queueHealth,siteHealth,botHealth,gpsHealth,quotaHealth} from "../_shared/diagnostics.ts";
 import {targetKey} from "../_shared/sheet-target.js";
 type Ctx=Record<string,any>;
 const APP="https://byd979-web.github.io/Rental-pro/";

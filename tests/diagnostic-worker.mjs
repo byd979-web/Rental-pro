@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {execFileSync} from 'node:child_process';import {pathToFileURL} from 'node:url';
 const root=path.dirname(path.dirname(new URL(import.meta.url).pathname)),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'diag-work-'));
 import {targetKey} from '../supabase/functions/_shared/sheet-target.js';
-const src=fs.readFileSync(path.join(root,'supabase/functions/rp-bot/diagnostic.ts'),'utf8').replace('"../_shared/diagnostics.js"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/diagnostics.js')).href)).replace('"../_shared/sheet-target.js"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/sheet-target.js')).href));
+const src=fs.readFileSync(path.join(root,'supabase/functions/rp-bot/diagnostic.ts'),'utf8').replace('"../_shared/diagnostics.ts"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/diagnostics.ts')).href)).replace('"../_shared/sheet-target.js"',JSON.stringify(pathToFileURL(path.join(root,'supabase/functions/_shared/sheet-target.js')).href));
 fs.writeFileSync(path.join(tmp,'d.ts'),src);
 execFileSync('tsc',['--noCheck','--target','es2022','--module','esnext','--outDir',tmp,path.join(tmp,'d.ts')]);
 const {makeDiagnostics}=await import(pathToFileURL(path.join(tmp,'d.js')).href);
