@@ -21,6 +21,6 @@ jobs:
       - name: Сана
         run: |
           sudo timedatectl set-ntp false || true
-          T0=$(date +%s); S0=$SECONDS
+          T0=$(date +%s); S0=$(cut -d. -f1 /proc/uptime)
           sudo date -s '${{ matrix.day }} 08:00:00'
-          f=0; for t in ${{ matrix.group }}; do node tests/$t > /tmp/$t.log 2>&1 && echo "ЎТДИ $t" || { f=1; echo "ЙИҚИЛДИ $t"; grep -iE "FAIL|✗|error|assert" /tmp/$t.log | head -20; tail -4 /tmp/$t.log; }; done; date; sudo date -s "@$((T0+SECONDS-S0))"; exit $f
+          f=0; for t in ${{ matrix.group }}; do node tests/$t > /tmp/$t.log 2>&1 && echo "ЎТДИ $t" || { f=1; echo "ЙИҚИЛДИ $t"; grep -iE "FAIL|✗|error|assert" /tmp/$t.log | head -20; tail -4 /tmp/$t.log; }; done; date; sudo date -s "@$((T0+$(cut -d. -f1 /proc/uptime)-S0))"; exit $f
