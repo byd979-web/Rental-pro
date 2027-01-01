@@ -43,6 +43,12 @@ export async function load(uid: string) {
 export function payload(all: { coll: string; id: string; data: Doc }[], at: string) {
   const of = (c: string) => all.filter((r) => r.coll === c);
   const num = (x: unknown) => (typeof x === "number" && isFinite(x) ? x : +String(x ?? "").replace(/\s/g, "") || 0);
+  const payoutNote = (d: Doc) => {
+    const note = String(d.note || "").slice(0, 300), to = String(d.to || "").trim().slice(0, 200), why = String(d.reason || "").trim().slice(0, 300);
+    // The existing Apps Script displays note in Comments and resolves investor by ID separately.
+    // Do not infer a person, purpose or amount from this text; all come from the confirmed ledger.
+    return [to ? "Кимга: " + to : "", why ? "Сабаб: " + why : "", note].filter(Boolean).join(" · ");
+  };
   return {
     app: "rental-pro", v: 1, at,
     vehicles: of("vehicles").map(({ id, data: d }) => ({ id, name: String(d.name || ""), plate: String(d.plate || ""), void: !!d.void })),
@@ -51,7 +57,7 @@ export function payload(all: { coll: string; id: string; data: Doc }[], at: stri
     rentals: of("rentals").map(({ id, data: d }) => ({ id, vehicle: d.vehicle || "", tenant: String(d.tenant || d.driverName || "") })),
     investors: of("investors").map(({ id, data: d }) => ({ id, name: String(d.name || "") })),
     ops: of("ops").map(({ id, data: d }) => ({ id, date: String(d.date || ""), kind: d.kind === "out" ? "out" : "in", amount: num(d.amount), method: String(d.method || ""), vehicle: d.vehicle || "", rental: d.rental || "", contract: d.contract || "", type: String(d.type || ""), note: String(d.note || "").slice(0, 300), payer: String(d.payer || ""), void: !!d.void })),
-    payouts: of("payouts").map(({ id, data: d }) => ({ id, date: String(d.date || ""), amount: num(d.amount), method: String(d.method || ""), investor: d.investor || "", note: String(d.note || "").slice(0, 300), void: !!d.void })),
+    payouts: of("payouts").map(({ id, data: d }) => ({ id, date: String(d.date || ""), amount: num(d.amount), method: String(d.method || ""), investor: d.investor || "", note: payoutNote(d), void: !!d.void })),
   };
 }
 async function send(url: string, body: string): Promise<boolean> {

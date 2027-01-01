@@ -24,7 +24,7 @@ const DOCS = [
   { coll: 'ops', id: 'o6', data: { date: '2026-12-08', kind: 'in', amount: 450000, method: 'Банк картаси', vehicle: 'v2' } },
   { coll: 'ops', id: 'o7', data: { date: '2026-11-02', kind: 'in', amount: 777000, method: 'Банк картаси', vehicle: 'v1' } },
   { coll: 'ops', id: 'o8', data: { date: '2027-01-02', kind: 'in', amount: 200000, method: 'Банк картаси', vehicle: 'v1' } },
-  { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1' } },
+  { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1', to:'Синов Али', reason:'Цемент учун', note:'Чек (бот) №TEST' } },
   { coll: 'investors', id: 'i1', data: { name: 'Инвестор А' } },
 ];
 const uid='synthetic-owner', u1='https://script.google.com/macros/s/SYNTHETIC000000000001/exec',u2='https://script.google.com/macros/s/SYNTHETIC000000000002/exec',u3='https://script.google.com/macros/s/SYNTHETIC000000000003/exec';
@@ -41,6 +41,7 @@ function reset(urls=[u1,u2]){config={sheet_cfg:JSON.stringify({uid,urls})};poste
 globalThis.__mock = { createClient: () => admin }; globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
 const mod = await import(pathToFileURL(path.join(tmp, 'f.js')).href);
 const P = mod.payload(DOCS, '2026-12-25T00:00:00Z'), J = JSON.stringify(P);
+ok(P.payouts[0].amount===500000&&P.payouts[0].investor==='i1'&&P.payouts[0].note.includes('Синов Али')&&P.payouts[0].note.includes('Цемент учун'),'confirmed payout preserves exact recipient, purpose, investor and amount');
 ok(P.ops.length === 8 && P.payouts.length === 1, 'ҳамма кирим, чиқим ва инвестор ўтказмаси юборилди');
 ok(!/AA0000000|\+998|00000000000000/.test(J), 'паспорт, ЖШШИР ва телефон юборилмади');
 // Actual server run contract, synthetic inputs only. No Google network.
@@ -127,6 +128,15 @@ ok(G[2][10] === REF['Год'][2][10], '«Год»: январ формуласи
 const J27 = sheets.find((x) => x.name === 'Январь 27');
 ok(!!J27 && sheets.indexOf(J27) === sheets.findIndex((x) => x.name === D) + 1, '«Январь 27» декабрдан нусха олиниб, ундан кейин очилди');
 ok(J27 && J27.g[0][0] === 'Январь' && J27.g[3][4] === 200 && J27.g[2][4] === '', 'январь: 2-кун 200, қолган кунлар бўш');
+// A single void must not clear other operations or historical manually maintained sheets.
+let after=structuredClone(P); after.ops.find(o=>o.id==='o1').void=true;
+ctx.build_(ss, after);
+ok(at(D,'E5')===''&&at(D,'F5')===100&&at(D,'E35')===1885,'void exact card receipt leaves same-day cash and other expense intact');
+ok(Rd[3][125]===500&&/Синов Али/.test(Rd[3][127])&&/Цемент учун/.test(Rd[3][127]),'payout comments show exact payee and purpose, amount and investor unchanged');
+after.ops.find(o=>o.id==='o8').void=true;
+ctx.build_(ss,after);
+ok(at('Январь 27','E4')===''&&at(D,'F5')===100,'last void-only month clears old receipt without clearing another month');
+ok(JSON.stringify(sheets.find((x)=>x.name==='Ноябрь 26').g)===before,'void does not modify historical November sheet');
 // Кунлик Excel: калитсиз ёки нотўғри калит билан жадвал берилмайди; тўғри калит билан .xlsx қайтади
 let fetched = null;
 Object.assign(ctx, { ScriptApp: { getOAuthToken: () => 'tok' }, Utilities: { base64Encode: (b) => Buffer.from(b).toString('base64') },

@@ -70,8 +70,15 @@ function build_(ss, p) {
   };
   var ok = function (o) { return !o.void && /^\d{4}-\d{2}-\d{2}$/.test(o.date) && o.amount > 0; };
   var months = {};
-  (p.ops || []).filter(ok).forEach(function (o) { add_(months, o.date).ops.push(o); });
-  (p.payouts || []).filter(ok).forEach(function (x) { add_(months, x.date).pay.push(x); });
+  // Include void-only months if their managed worksheet already exists, so the last deleted
+  // entry also clears its old cell. Never create an empty month for a void-only record.
+  var touch = function (o, field) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date)) return;
+    if (ok(o)) { add_(months, o.date)[field].push(o); return; }
+    if (o.void && ss.getSheetByName(sheetName_(+o.date.slice(0,4), +o.date.slice(5,7)-1))) add_(months, o.date);
+  };
+  (p.ops || []).forEach(function (o) { touch(o,'ops'); });
+  (p.payouts || []).forEach(function (x) { touch(x,'pay'); });
   Object.keys(months).map(Number).sort(function (a, b) { return a - b; }).forEach(function (key) {
     if (key < FROM) return;
     var M = months[key];
