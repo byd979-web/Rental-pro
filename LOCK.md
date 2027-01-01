@@ -1,6 +1,15 @@
 # LOCK
 holder: ChatGPT (Dot)
 branch: chatgpt/react-search-a8
+task: A8 #195 exact 57d137e274d8539e084189247889bdb874b3d2b5 tree d9caa04a824991c4b7919c49048d50dd25532547 RPR96/117 mounts; 40 full/5 hybrid/1 legacy of 46, 6 incomplete; 30 full overnight. Driver hero/car/phone/photo/flags and docs/notes/blacklist typed, existing drawer moves unchanged. Restored shared mini/history photo zoom and sticker metadata. 120/120 synthetic profile exact DOM/FormData (same emoji codepoint, existing icon skin differs), actual address PDF drawer, notes edit/cancel, blacklist form no submit. Mocked drvside173, drvswipe51, expenses5, fine-custom4, fleet-fines rerun green; 39 Vitest/build/preflight/inventory. Calendar and profile wrappers remain hybrid. 17 exact remote blobs. Prior CI [{"id":53070117946,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":101,"in_progress":1,"pending":8}}]},{"id":53070915940,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":66,"in_progress":1,"pending":44}}]}], RPR93 111/111, RPR92 110/110, RPR91 109/109 and earlier mobile green. Main v374 unchanged; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No production, real DB/files/finance/permissions/bot/group/Storage/archive. Control #172 paused. Owner asleep no routine chat before 08.
+updated: 2027-01-01 06:56 Тошкент
+checkpoint: #195 57d137e274d8539e084189247889bdb874b3d2b5
+рухсат: оддий React/TS код ва синов; main/production/бот/база/ҳуқуқ/молия алоҳида.
+
+## Previous checkpoint
+# LOCK
+holder: ChatGPT (Dot)
+branch: chatgpt/react-search-a8
 task: A8 #195 exact 87f74da7597665b6f63643cebb09fc0dac6916fa tree c2229a5666ebf463dd6810b427314bcd4887b1b6 RPR95/108 mounts; 40 full/5 hybrid/1 legacy of 46, 6 incomplete, 30 full overnight. Typed fleet & driver listing roots, filters, search, all slides/photos, cyclic fleet clones/owner/classic/quick actions/CarLine/paging; original forms/use existing drvlist. Restored pre-existing ordinary driver-photo zoom omission. 232/232 synthetic four-width exact DOM/FormData, real filter/search/paging/profile open, identical order. Mocked fleet-swipe 24 cars three widths, fleet-fines, drvswipe51, rpdet56, mobile56 all green; build/39 Vitest/preflight/inventory. Profiles still hybrid, no full count inflation. 16 exact remote blobs. Prior CI [{"id":53068334014,"j":[{"status":"completed","conclusion":"success","steps":{"success":109}}]},{"id":53068996846,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":77,"in_progress":1,"pending":30}}]},{"id":53069531349,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":60,"in_progress":1,"pending":48}}]},{"id":53070117946,"j":[{"status":"in_progress","conclusion":null,"steps":{"success":56,"in_progress":1,"pending":53}}]}], earlier RPR90 full 108/108, mobile green. Main v374 unchanged; bot #194 correct realty-crm blocked; #190 validation-only NEVER merge. No actual DB/finance/permissions/bot/group/archive/Storage/production. Control #172 paused. Owner asleep no routine chat before 08.
 updated: 2027-01-01 06:42 Тошкент
 checkpoint: #195 87f74da7597665b6f63643cebb09fc0dac6916fa
