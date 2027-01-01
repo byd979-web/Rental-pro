@@ -7,7 +7,7 @@ const VW=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2],VV=c=>/\d/.test(c)?+c:+'12345678_1
 export const vinCD=v=>{let t=0;for(let i=0;i<17;i++)t+=VV(v[i])*VW[i];const r=t%11;return r===10?'X':String(r)};
 export const vinCDok=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v)&&v[8]===vinCD(v);
 const cap=s=>s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase());
-export function parseVehicleDoc(text){
+function parseVehicleDocLegacy(text){
  const T=String(text||'').toUpperCase().replace(/[‘’`´]/g,"'"),flat=T.replace(/\s+/g,' ');
  const out={};
  // давлат рақами
@@ -35,6 +35,11 @@ export function parseVehicleDoc(text){
  const tp=rest2.match(/\b([A-Z]{3})\s?(\d{7})\b/)||rest2.match(/\b([A-Z]{2})\s?(\d{7})\b/);if(tp)out.techpass=tp[1]+' '+tp[2];
  return out;
 }
+// The modern app owns parsing; older clients retain the same local fallback.
+export function parseVehicleDoc(text){
+ const typed=typeof window!=='undefined'&&window.RPR&&!window.RPR.off&&window.RPR.vehicleDocument;
+ return typed?typed.parseVehicleDoc(text):parseVehicleDocLegacy(text);
+}
 export async function scanVehicleDoc(file){
  for(const rot of[0,90,270]){
   const t=await remoteText(file,0,1800,rot);
@@ -44,3 +49,6 @@ export async function scanVehicleDoc(file){
  }
  return null;
 }
+
+// Lazy type=module bridge works in both normal and compiled legacy pages.
+if(typeof window!=="undefined")window.RPVehicleDoc={scanVehicleDoc};

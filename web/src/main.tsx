@@ -1,3 +1,4 @@
+import * as vehicleDocument from './vehicle-document';
 import * as cardConfetti from './card-confetti';
 import * as fleetCelebration from './fleet-celebration';
 import { PaymentCelebration } from './screens/payment-celebration';
@@ -148,7 +149,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 122,
+  version: 123,
+  vehicleDocument,
   fleetCelebration,
   cardConfetti,
   paymentStatus,

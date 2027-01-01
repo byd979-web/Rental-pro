@@ -1,5 +1,12 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.11 (V389) · Автомобиль ҳужжати TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v389-vehicle-doc-ts. V388 live 612d120; эга 02:43–02:46 сайт ва Mini App’ни битта React + TypeScript кодда давом эттиришни сўради. 46/46 экран React, 183 компонент; ички JavaScript ва захиралар ҳали бор. `web/src/vehicle-document.ts` — техпаспорт майдонлари ва VIN назорат рақамини TypeScript’га кўчирди. `vdoc.js` React ўчса олдинги парсерни ишлатади; `index.html` ва `legacy.html` бир хил кечиктириб юкланадиган scanner модулни ишлатади. Legacy файл танлашда аввал мавжуд require is not defined хатоси ҳақиқий браузерда такрорланди, type=module bridge билан бартараф этилди. Ҳеч қандай пул, база, бот ёки дизайн ўзгармади.
+
+Синов: 180 парсер/захира таққослаш, 15 браузерда сунъий OCR билан ҳақиқий файл танлаш (index, react=0, legacy), 76 Vitest, 45 paycf браузер, 24+864 paystatus, 112 docbot, 8 release metadata, 46 route, TypeScript/build/legacy preflight ўтди. Ҳақиқий OCR ва Telegram қурилмаси синалмади; GitHub CI ва эга рухсати қолди. Қайтиш V388, маълумотлар ўзгармайди.
+
+
 ### A8 · 2.0.10 (V388) · Кунлик табрик бошқаруви TypeScript’да · синов
 
 01.01.2027 · Dot. Эга 22:21 Project ишини қабул қилишни сўради. V387 main e6b2ec6 (#213) жонли; PR CI 129/129, mobile/backup ва Pages муваффақиятли. Қулф бўшатилган ҳолда қабул қилинди.

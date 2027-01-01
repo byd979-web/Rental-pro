@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as typed from '../web/src/vehicle-document.ts';
+const original=fs.readFileSync(new URL('../vdoc.js',import.meta.url),'utf8');
+const mocked=original.replace(/^import \{remoteText\} from [^\n]+\n/m,'const remoteText=(...args)=>globalThis.__vehicleOcr(...args);\n');
+const legacy=await import('data:text/javascript;base64,'+Buffer.from(mocked).toString('base64'));
+let n=0;const ok=(a,b,msg)=>{assert.deepEqual(a,b,msg);n++};
+const vin=(v)=>v.slice(0,8)+typed.vinCD(v)+v.slice(9);
+const valid=vin('LGXCE4CB0N2000001'),bad=valid.slice(0,8)+(valid[8]==='0'?'1':'0')+valid.slice(9);
+const variants=['','nonsense','TEXPASPORT','01 A 777 AA','01 777 AAA','2024 YIL','BYD SONG PLUS YILI 2023','CHEVROLET COBALT','01.02.2023','AA 1234567',valid,bad,'WVWZZZ1JZXW000001'];
+delete globalThis.window;
+for(const x of variants)for(const y of variants){const f=x+'\n'+y;ok(typed.parseVehicleDoc(f),legacy.parseVehicleDoc(f),'legacy output parity');}
+ok(typed.parseVehicleDoc('01 A 777 AA\nVIN '+valid+'\nAAF 0000077').vin,valid,'valid VIN');
+ok(typed.parseVehicleDoc('01 A 777 AA\nVIN '+bad).vinBad,true,'bad checksum flagged');
+ok(typed.parseVehicleDoc('01 A 777 AA\nVIN '+bad).vin,undefined,'bad VIN not entered');
+let calls=0;
+globalThis.window={RPR:{off:false,vehicleDocument:{parseVehicleDoc(t){calls++;return typed.parseVehicleDoc(t)}}}};
+ok(legacy.parseVehicleDoc('01 A 777 AA'),typed.parseVehicleDoc('01 A 777 AA'),'modern integration uses typed parser');ok(calls,1,'typed parser invoked');
+window.RPR.off=true;ok(legacy.parseVehicleDoc('01 A 777 AA'),typed.parseVehicleDoc('01 A 777 AA'),'disabled React fallback');ok(calls,1,'off flag avoids modern parser');
+window.RPR.off=false;
+const rotations=[];globalThis.__vehicleOcr=async(_file,_zero,_limit,rot)=>{rotations.push(rot);return rot===270?'01 A 777 AA\nVIN '+valid:''};
+const s=await legacy.scanVehicleDoc({});ok(rotations,[0,90,270],'scanner retries same orientations');ok(s.vin,valid,'scanner uses typed parser');ok(calls,4,'typed parser used for all three orientations');
+globalThis.__vehicleOcr=async()=>null;await assert.rejects(legacy.scanVehicleDoc({}),/Сервер/);n++;
+console.log(n+' vehicle document TypeScript/fallback assertions passed');
