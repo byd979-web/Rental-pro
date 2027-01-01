@@ -119,6 +119,7 @@ jobs:
       - run: node tests/fine-payer.cjs
       - run: node tests/fine-date-draft.cjs
       - run: node tests/fine-custom-form.cjs
+      - run: node tests/fines-page-react.cjs
       - run: node tests/fleet-fines.cjs
       - run: node tests/errlog-ui.cjs
       - run: node tests/fleet-swipe.cjs

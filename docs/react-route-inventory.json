@@ -37,7 +37,7 @@
     "gantt": {"state":"full","label":"Машиналар календари","component":"ganttPage"},
     "drivers": {"state":"hybrid","label":"Ҳайдовчилар","component":"drvlist","next":"list header, filters, profile and remaining drawers"},
     "remind": {"state":"full","label":"Ҳужжат муддатлари","component":"remind"},
-    "fines": {"state":"hybrid","label":"Жарималар","component":"fineincident","next":"list and counters, keep payment/edit workflow unchanged"},
+    "fines": {"state":"full","label":"Жарималар","component":"fineList"},
     "calendar": {"state":"full","label":"Календар","component":"calendarPage"},
     "reports": {"state":"full","label":"Ҳисобот","component":"reportHero"},
     "investors": {"state":"full","label":"Инвестор ҳисоби","component":"invCard"},
