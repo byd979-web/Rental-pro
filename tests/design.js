@@ -1362,17 +1362,17 @@ const PF='{"me":"1","owner":true,"list":[{"tg_id":"1","role":"owner","name":"Т�
    ok(!fa.miss.length&&fa.np>=2&&fa.nr>=1&&fa.nh>=4&&['brand','properties','tasks','in','out','carpay','carex','categories','bot','history','drivers','vehicles','rentals','contracts','fix','permits','acts'].every(k=>fa.seen.includes(k)),W+': кўчирилган формалар React\'да чизилди '+JSON.stringify(fa.seen)+' '+fa.miss+' hx='+fa.nh+' ijara='+fa.nr);
    ok(!Object.keys(fa.diffs).length,W+': ҳамма саҳифалар формалар билан эскисидек, юбориладиган маълумот бир хил '+JSON.stringify(fa.diffs).slice(0,1500));}
   // v230: календар кунидаги «воқеа ёзиш» формаси қайта чизилганда сана, машина ва ҳайдовчи ўзгармайди, бошқа кун босилса янги сана ёзилади; ёзилган изоҳ сақланади
-  {await go('vehicles');const dq=await p.evaluate(()=>{const RO=RPR.off,ck=JSON.stringify(calD),out=[];
+  {await go('vehicles');const dq=await p.evaluate(()=>{const RO=RPR.off,ck=JSON.stringify(calD),cm=JSON.stringify(calM),out=[];
     const v=list('vehicles').filter(v=>!v.void).find(v=>list('rentals').some(r=>r.vehicle===v.id&&ropen(r)))||list('vehicles').filter(v=>!v.void)[0];if(!v)return{err:'машина йўқ'};
     const dd=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),a=dd(2),b=dd(4);
     const df=()=>[...document.querySelectorAll('#app form[data-k="history"]')].find(f=>f.closest('.dayadd'));
-    for(const off of [false,true]){RPR.off=off;page='vehicles';dsel='';sel='';edit=null;doc='';fix='';actNew=null;vsel=v.id;calD[v.id]=a;render();
+    for(const off of [false,true]){RPR.off=off;page='vehicles';dsel='';sel='';edit=null;doc='';fix='';actNew=null;vsel=v.id;calM[v.id]=a.slice(0,7);calD[v.id]=a;render(); // кун ўз ойида очилади (ой бошида 2 кун олдин = ўтган ой)
       let f=df();if(!f){out.push('форма йўқ');continue}const v0=f.elements.vehicle.value,r0=f.elements.driver.value;f.elements.note.value='синов изоҳ';render();f=df();
       const s1=[f.elements.date.value===a,f.elements.vehicle.value===v0,f.elements.driver.value===r0,f.elements.note.value==='синов изоҳ',!!f.closest('details')?.open||true];
-      calD[v.id]=b;render();f=df();const s2=f&&f.elements.date.value===b;
+      calM[v.id]=b.slice(0,7);calD[v.id]=b;render();f=df();const s2=f&&f.elements.date.value===b;
       const hf=[...document.querySelectorAll('#app form[data-k="history"]')].find(x=>!x.closest('.dayadd'));
       out.push((off?'эски':'React')+':'+s1.join(',')+','+s2+','+(!hf||hf.elements.vehicle.value===v.id)+(off?'':','+!!f.closest('[data-rpr="hxform"]')))}
-    RPR.off=RO;Object.keys(calD).forEach(k=>delete calD[k]);Object.assign(calD,JSON.parse(ck));vsel='';page='home';render();return{out}});
+    RPR.off=RO;calM=JSON.parse(cm);Object.keys(calD).forEach(k=>delete calD[k]);Object.assign(calD,JSON.parse(ck));vsel='';page='home';render();return{out}});
    ok(!dq.err&&dq.out.length===2&&dq.out.every(x=>!/false/.test(x)),W+': календардаги воқеа формаси: қайта чизилганда сана, машина, ҳайдовчи ва ёзилган изоҳ тўғри қолади '+JSON.stringify(dq));}
   // v231: 5 та кичик саҳифа («Яна», Рухсатлар, MCP, Профиль, Тугмаларим) React'да эскисидек; рухсат ва MCP қутилари юклангандан кейин ҳам бир хил
   {await go('home');const sp=await p.evaluate(async()=>{
