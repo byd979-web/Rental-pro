@@ -1,61 +1,29 @@
 name: Иловани текшириш
-# ФАҚАТ СИНОВ: main'га қўшилмайди
+# ФАҚАТ СИНОВ: main'га қўшилмайди. Ҳамма экран синовлари ой бошидаги саналарда
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  legacy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 20}
-      - run: ./build-legacy.sh && git diff --stat && git diff --exit-code -- legacy.html legacy
-  compare:
-    permissions: {contents: write}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 20}
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: git fetch -q --depth=1 origin main && git worktree add -q /tmp/base FETCH_HEAD && git -C /tmp/base log --oneline -1
-      - name: Эски кодда синов йиқилиши керак
-        run: cp tests/report-period.cjs /tmp/base/tests/ && cp -r node_modules /tmp/base/ && if node /tmp/base/tests/report-period.cjs; then echo "КУТИЛМАГАН - эски кодда ўтди"; exit 1; else echo "эски кодда йиқилди - тўғри"; fi
-      - run: SHOTS=$PWD/shots node tests/report-period.cjs /tmp/base
-      - name: Расмларни shots-yanvar тармоғига
-        run: |
-          cd shots && git init -q -b shots-yanvar && git -c user.name=ci -c user.email=ci@local add -A && git -c user.name=ci -c user.email=ci@local commit -qm "shots ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-yanvar
-  mobile:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node tests/motion.cjs
-      - if: ${{ !cancelled() }}
-        run: node tests/mobile.cjs
   dates:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        day: ['2027-01-02', '2027-01-07', '2027-02-01', '2027-04-01']
-        group: ['gantt-react.cjs rpdet-react.cjs report-period.cjs home.cjs calendar.cjs cash-ui.cjs', 'design.js']
+        day: ['2027-01-02', '2027-01-04', '2027-01-31', '2027-04-01']
+        group:
+          - 'design.js check.js'
+          - 'fine.js sync.cjs debts.cjs ops-react.cjs carlist-react.cjs driver-doc-slots.mjs holist-react.cjs remlist-react.cjs photo-cancel.cjs contract.js calcsame.js home.cjs expense-effect.cjs month.cjs apt-page.cjs calendar.cjs app-debt.cjs fine-custom-form.cjs fleet-swipe.cjs car-card.cjs driver-expenses.cjs audit-fixes.cjs sync-recipients.mjs'
+          - 'sw.mjs gps.cjs zalog-react.cjs audit-react.cjs daylist-react.cjs drvside-react.cjs expg-react.cjs ctlist-react.cjs purchase.cjs rentbtn.js cash.mjs cash-hold.cjs receipt-state.cjs apt-usd.cjs drvswipe.cjs empty-calendar.cjs fine-payer.cjs fleet-fines.cjs return-place.cjs car-card-v368.cjs more-menu.cjs pay-days.cjs'
+          - 'refresh.mjs gaps.cjs aptlist.cjs invest-react.cjs gantt-react.cjs cashlist-react.cjs rpdet-react.cjs vehicle-edit.cjs zalog.js report-period.cjs cash-ui.cjs paycf.cjs rates.cjs apt-util.cjs cardbar.cjs cleanup.cjs fine-date-draft.cjs errlog-ui.cjs smooth.cjs car-compact-layout.cjs cost-usd.cjs shrink.cjs'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - name: Сана ${{ matrix.day }} да
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium && npm i -g typescript >/dev/null
+      - name: Сана
         run: |
           sudo timedatectl set-ntp false || true
           sudo date -s '${{ matrix.day }} 08:00:00'
-          f=0; for t in ${{ matrix.group }}; do echo "== $t"; node tests/$t > /tmp/$t.log 2>&1 && { echo "ЎТДИ $t"; } || { f=1; echo "ЙИҚИЛДИ $t"; grep -iE "FAIL|✗|error|assert" /tmp/$t.log | head -20; }; tail -2 /tmp/$t.log; done; date; exit $f
+          f=0; for t in ${{ matrix.group }}; do node tests/$t > /tmp/$t.log 2>&1 && echo "ЎТДИ $t" || { f=1; echo "ЙИҚИЛДИ $t"; grep -iE "FAIL|✗|error|assert" /tmp/$t.log | head -20; tail -4 /tmp/$t.log; }; done; date; exit $f
