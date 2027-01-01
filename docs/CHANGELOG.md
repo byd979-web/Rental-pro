@@ -1,5 +1,9 @@
 # CHANGELOG — версиялар тарихи
 
+### 01.01.2027 · v375 · «Ҳисобот»да босилган давр тугмаси ёнади (ChatGPT #188, Claude)
+
+- Ой, чорак ёки йил бошида саналар бир хил бўлса ҳам босилган тугма ва унинг сарлавҳаси чиқади; орқага қайтганда ҳам сақланади. Суммалар, база ва бот ўзгармади.
+- Синов: tests/report-period.cjs; ой бошидаги саналарга боғлиқ 5 та синов тузатилди. Орқага: шу merge'ни revert ва кэш рақамини ошириш.
 ### 01.01.2027 09:08 Тошкент · ChatGPT · A8 Назорат маркази ва Claude топшириш (v375 қоралама)
 
 - Completed final route control using Claude #172 exact nclist source (groups) and typed full panel root, brand/title, totals, scopes, periods, category, error state and footer. Original ncItems/ncCall/ncSync/event handlers preserved; old #172 branch/PR untouched. 280/280 synthetic four-width exact DOM/select/count/computed style including all periods/scopes/category, receipt error/loading/ok, empty/reader, actual filters, first completion confirmation without save and correct vehicle navigation. RPR106 full CI design failed classic section placement after wrapped k1wrap; corrected actual secTabs anchor to accept direct and mounted dashboard and added direct/fallback placement tests, not weakened existing regression; final vehicle overview 176/176 local checks passed. RPR108/182 registered mounts, 46 full/0 hybrid/0 legacy of 46 route UI entries (36 migrated); original JS calculations, bridge and legacy fallback remain. Full local design and exact final GitHub CI must finish before any release. User 09:03 requested finish and hand over to Claude; dedicated docs/CLAUDE-HANDOFF-2027-01-01.md prepared. Main v374 unchanged, v375 draft; no live data/finance/bot/group/archive/Storage/permissions/production. RPR105 full121/121/mobile success; previous RPR106 failure documented; RPR107 CI pending (may have same pre-fix failure).

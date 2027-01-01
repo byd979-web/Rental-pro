@@ -132,7 +132,7 @@ if (!document.getElementById('rp-car-top-style')) {
 }
 
 const RPR = {
-  version: 108,
+  version: 109,
   fineDraftPatch,
   fineLaw,
   // 29-иш: ҳайдовчи карточкасидаги 3D белгилар
