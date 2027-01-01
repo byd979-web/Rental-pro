@@ -1,5 +1,6 @@
 // Илованинг ўз камераси: рамка, олд/орқа томон, тез тугма, зум.
 // shoot(steps) -> [File,...] | null (бекор) | {err}; step={t:'сарлавҳа',r:рамка нисбати (0 = рамкасиз),skip:true}
+function rpCameraGeometry(){return window.RPR&&!window.RPR.off?window.RPR.cameraGeometry:null}
 function shoot(steps){return new Promise(async(res)=>{
  let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false})}catch(e){return res({err:e})}
@@ -23,6 +24,7 @@ function shoot(steps){return new Promise(async(res)=>{
  const shots=[];let i=0,busy=false,closed=false;
  const finish=async(val)=>{if(closed)return;closed=true;tr.stop&&stream.getTracks().forEach(t=>t.stop());w.remove();res(val===null?null:await Promise.all(shots))};
  const rect=()=>{const cw=w.clientWidth,ch=w.clientHeight,r=steps[i].r;
+  const typed=rpCameraGeometry();if(typed)return typed.cameraFrame(cw,ch,r);
   if(!r)return{x:0,y:0,w:cw,h:ch,none:true};
   const asp=ch>cw?1/r:r;let fw=cw*.9,fh=fw/asp;const maxh=ch*.64;if(fh>maxh){fh=maxh;fw=fh*asp}
   return{x:(cw-fw)/2,y:Math.max(60,(ch-fh)/2-30),w:fw,h:fh}};
@@ -32,7 +34,9 @@ function shoot(steps){return new Promise(async(res)=>{
   if(!R.none){fr.style.left=R.x+'px';fr.style.top=R.y+'px';fr.style.width=R.w+'px';fr.style.height=R.h+'px'}
   ck.style.display=(i>0&&s.skip!==false&&steps.length>1)?'block':'none';
   cs.textContent="📸 Олиш";busy=false;try{v.play()?.catch?.(()=>{})}catch{}};
- const crop=()=>{const R=rect(),cw=w.clientWidth,ch=w.clientHeight,vw=v.videoWidth,vh=v.videoHeight,s=Math.max(cw/vw,ch/vh),ox=(cw-vw*s)/2,oy=(ch-vh*s)/2;
+ const crop=()=>{const R=rect(),cw=w.clientWidth,ch=w.clientHeight,vw=v.videoWidth,vh=v.videoHeight;
+  const typed=rpCameraGeometry();if(typed){const C=typed.cameraCrop(R,cw,ch,vw,vh),c=document.createElement('canvas');c.width=C.width;c.height=C.height;c.getContext('2d').drawImage(v,C.sx,C.sy,C.sw,C.sh,0,0,c.width,c.height);return c}
+  const s=Math.max(cw/vw,ch/vh),ox=(cw-vw*s)/2,oy=(ch-vh*s)/2;
   const sx=(R.x-ox)/s,sy=(R.y-oy)/s,sw=R.w/s,sh=R.h/s,k=Math.min(1,2400/Math.max(sw,sh));
   const c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(v,Math.max(0,sx),Math.max(0,sy),Math.min(vw,sw),Math.min(vh,sh),0,0,c.width,c.height);return c};
  const snap=(ev)=>{
@@ -50,6 +54,7 @@ function shoot(steps){return new Promise(async(res)=>{
 window.RPCam={shoot};
 const ONE=[{t:'Суратга олинг',r:0}];
 const stepsFor=(kind,scan)=>{
+ const typed=rpCameraGeometry();if(typed)return typed.cameraSteps(kind,scan);
  if(scan)return[{t:'Ҳужжатни рамкага сиғдиринг',r:1.5}];
  if(/паспорт/i.test(kind))return[{t:'Паспорт: расмли саҳифа',r:1.42},{t:'Паспорт: кейинги саҳифа (орқа)',r:1.42}];
  if(/гувоҳ|права|id/i.test(kind))return[{t:'Олд томони',r:1.586},{t:'Орқа томони',r:1.586}];

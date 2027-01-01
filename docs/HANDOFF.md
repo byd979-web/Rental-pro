@@ -1,5 +1,11 @@
 # HANDOFF — ишни олиш ва топшириш (Claude ↔ ChatGPT)
 
+### A8 · 2.0.15 (V393) · Ҳужжат камераси геометрияси TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v393-camera-ts. V392 устида алоҳида синов. `web/src/camera-geometry.ts` — камера рамкаси, crop ўлчамлари ва ҳужжат олд-орқа қадамлари TypeScript’да; `camera.js` орқали эски захира ва upload йўли сақланди. Камерадан фойдаланиш, дизайн, база ва ҳисоблар ўзгармади. Mobile/backup workflow энди чатнинг кетма-кет синов тармоқларида ҳам ишлайди; main текширувлари сақланди.
+
+196 exact legacy/typed geometry parity, 33 synthetic camera browser checks (web, React off, legacy; frames, 2 JPEG, cancellation, denied camera), 501 ноёб тугма / 678 control appearances / 48 экран-карточка, 76 Vitest, strict build, 45 payment animation, 15 vehicle scanner, 21 identity scanner, photo cancellation, docbot ва version metadata синовлари ўтди. Реал қурилма камера ва Telegram синалмади. Remote CI ва V390–V392 кетма-кет жонли текшируви қолди.
+
 ### A8 · 2.0.14 (V392) · Карточка кичрайиши ва фара TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v392-cardbar-ts. V391 устида алоҳида синов. `web/src/cardbar.ts` — машина ва ҳайдовчи карточкасининг 60px sticky header, фара бир марта ёниши, «Пул олиш», скролл ҳамда анимацияни камайтириш қоидаларини TypeScript’га ўтказди. `cardbar.js` host bridge ва React ўчганда аввалги fallback. Ҳисоб, база, GPS, расмлар ва дизайн ўзгармади.
