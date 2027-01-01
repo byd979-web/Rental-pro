@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT (Dot, owner explicit V382 live release)
+branch: main
+checkpoint: #208 head dd8f9ed3c81997421be51ec520b2956438be45d3, base 9d9b837, candidate 0a9010e zero file difference
+task: Owner 01.01 19:26 explicitly requested V382 live and each version one-by-one. Exact #208 CI 127/127 and mobile/backup green. Merge only #208; verify live assets and postmerge CI. #209 V383 remains draft pending exact CI; don't merge it in this release. No DB, bot, archives, finances or permissions.
+updated: 2027-01-01 19:41 Тошкент
+
+## Previous checkpoint
+# LOCK
 holder: бўш
 branch: chatgpt/v383-occupancy
 checkpoint: 8572a8509ad2f25431c5d3759d9803ac6cd4ef9e #209 V383 RPR117 draft (combined V382 #208 and V383, base main V381 9d9b837)
