@@ -1,8 +1,8 @@
 # LOCK
-holder: Dot
+holder: бўш
 branch: chatgpt/v388-party-control
 checkpoint: V388 2.0.10 #214 draft head 56a15740823afa7a9f1fcc79196fb3edc5f3f3b8 tree 83991ad056092191cf3cd34e589b140ed43fadc0 base V387 e6b2ec6
- task: Owner 22:21 confirmed Dot takes over from Project, V387 live. V388 fleet celebration claim/retry/dedup controller TypeScript, legacy preserved. Local 76/76 Vitest, 45/45 actual browser tests including legacy, 24 payment +864 comparisons, build/preflight/8 metadata, 46/46 route UI and 183 registered components (internal TS migration incomplete). Exact CI 53172985485 129/129 and mobile/backup 53172985451 green; V387 main postmerge 53171835378 129/129. Main unchanged and merge candidate zero diff; acquiring release lock. No changes to live, DB, bot, Telegram/archive, or finance. Owner wants independently tested versions released one by one. Verify prior main and candidate CI, no parallel work, no untested merge. Project handed off and Dot owns ongoing follow-up.
+ task: Owner 22:21 confirmed Dot takes over from Project, V387 live. V388 fleet celebration claim/retry/dedup controller TypeScript, legacy preserved. Local 76/76 Vitest, 45/45 actual browser tests including legacy, 24 payment +864 comparisons, build/preflight/8 metadata, 46/46 route UI and 183 registered components (internal TS migration incomplete). Exact CI 53172985485 129/129 and mobile/backup 53172985451 green; V387 main postmerge 53171835378 129/129. Main unchanged and merge candidate zero diff; merged #214 to main 612d120db95befb1483abeb7f335a34fd047925c, zero diff with tested head; Pages and postmerge CI pending. No changes to live, DB, bot, Telegram/archive, or finance. Owner wants independently tested versions released one by one. Verify prior main and candidate CI, no parallel work, no untested merge. Project handed off and Dot owns ongoing follow-up.
 updated: 2027-01-01 22:54 Тошкент
 
 ## Previous checkpoint
