@@ -1,5 +1,10 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+## V453 (2.0.75, React 187) — recovery candidate, 2027-01-03
+- Driver side, profile sheet, rating and detailed debt display moved to strict TypeScript; normalized whole executable AST unchanged, 220 generated regions, 12371 TS / 1498 main JS (89.2%).
+- Local build, typecheck, 76 Vitest, legacy, 10 actret, 876 rental dates, 7 payment scenarios, 60 driver parity, 31 inline finance and metadata tests passed. Corrected generated-label prefix collision during build; no executable code changed. Local browser unavailable; full CI mandatory.
+- No production data, financial logic, permission, Telegram/archive/group, design or Sheets changes.
+
 ## V452 (2.0.74, React 186) — recovery candidate, 2027-01-03
 - Vehicle profile, rental card helpers, vehicle list and photo views migrated into strict TypeScript. Full normalized executable AST identical to V451; 215 generated regions, 12333 TS / 1533 main JS = 88.9%.
 - Local build, typecheck, 76 Vitest tests, legacy generation, 10 actret checks, 876 rental dates, 7 payment scenarios, 60 driver parity checks, 31 inline finance and release metadata checks passed. Full browser CI required because local Chromium unavailable.
