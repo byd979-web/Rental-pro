@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {split,line,askChange,answerChange} from '../supabase/functions/_shared/change.js';
+const source=fileURLToPath(new URL('../supabase/functions/_shared/change.ts',import.meta.url));
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rental-change-ts-'));
+try{execFileSync('tsc',['--strict','--target','es2022','--module','esnext','--skipLibCheck','--outDir',tmp,source]);assert.equal(fs.readFileSync(path.join(tmp,'change.js'),'utf8'),fs.readFileSync(source.replace(/\.ts$/,'.js'),'utf8'))}finally{fs.rmSync(tmp,{recursive:true,force:true})}
+assert.deepEqual(split({name:'Old',color:' Blue '},{name:'New',color:'blue',vin:'X',license:''}),{fill:{vin:'X'},ask:{name:'New'}});
+assert.ok(!line('passport','1234567','9876543').includes('9876543'));
+assert.match(line('name','<old>','<new>'),/&lt;new&gt;/);
+const configs=new Map(), docs=new Map([['doc',{name:'Old',color:'Red',history:[]}]]), msgs=[];
+let allow=true;
+const admin={from(table){const fields={};return {select(){return this},eq(k,v){fields[k]=v;return this},async maybeSingle(){return {data:table==='rp_allowed'?(allow?{tg_id:'1'}:null):table==='rp_config'?(configs.has(fields.key)?{value:configs.get(fields.key)}:null):table==='rp_profiles'?{name:'Test'}:docs.has(fields.id)?{data:docs.get(fields.id)}:null}},async upsert(v){if(table==='rp_config')configs.set(v.key,v.value);if(table==='rp_docs')docs.set(v.id,v.data);return {error:null}}}}};
+const tg=async(method,payload)=>{msgs.push({method,payload})};
+const ask=async()=>{await askChange(admin,tg,{uid:'test',coll:'drivers',id:'doc',title:'Test',chat:1,cur:{name:'Old',color:'Red'},ask:{name:'New',color:'Blue'}});return [...configs.keys()].at(-1).slice(4)};
+const answer=(id,yes)=>answerChange(admin,tg,{id:'callback',data:'chg:'+(yes?'y':'n')+':'+id,from:{id:1},message:{chat:{id:1},message_id:1}});
+let id=await ask();allow=false;await answer(id,true);assert.equal(docs.get('doc').name,'Old');allow=true;await answer(id,false);assert.equal(docs.get('doc').name,'Old');
+id=await ask();docs.get('doc').color='Green';await answer(id,true);assert.equal(docs.get('doc').name,'New');assert.equal(docs.get('doc').color,'Green');assert.equal(docs.get('doc').history.length,1);await answer(id,true);assert.equal(docs.get('doc').history.length,1);
+console.log('Strict emitted JS, permission, reject, approve, stale field, history, duplicate, privacy: OK.');

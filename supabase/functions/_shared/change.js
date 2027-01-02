@@ -3,9 +3,9 @@
 // «Ҳа»: янги қиймат ёзилади, эскиси ёзувнинг history сида қолади. «Йўқ»: ҳеч нарса ўзгармайди. Савол rp_config «chg:<id>» да, ўчирилмайди.
 // rp-hook (машина) ва rp-hook2 (ҳайдовчи, тугма жавоби) иккаласи ишлатади: бирга ўзгартирилади.
 export const LBL = {
-  owner: "Эгаси", color: "Ранги", modelFull: "Модели", ownerAddress: "Эгасининг манзили", techIssued: "Техпаспорт берилган сана", techUntil: "Техпаспорт муддати",
-  ownerPinfl: "Эгасининг ЖШШИР", vin: "VIN", name: "Номи", insuranceUntil: "Суғурта", inspectionUntil: "Техкўрик", tintUntil: "Тонировка", liabilityUntil: "Жавобгарлик",
-  licenseUntil: "Гувоҳнома муддати", passportUntil: "Паспорт муддати", cat: "Гувоҳнома тоифаси", until: "Муддати", passport: "Паспорт рақами", license: "Гувоҳнома рақами", issued: "Паспорт берилган сана",
+    owner: "Эгаси", color: "Ранги", modelFull: "Модели", ownerAddress: "Эгасининг манзили", techIssued: "Техпаспорт берилган сана", techUntil: "Техпаспорт муддати",
+    ownerPinfl: "Эгасининг ЖШШИР", vin: "VIN", name: "Номи", insuranceUntil: "Суғурта", inspectionUntil: "Техкўрик", tintUntil: "Тонировка", liabilityUntil: "Жавобгарлик",
+    licenseUntil: "Гувоҳнома муддати", passportUntil: "Паспорт муддати", cat: "Гувоҳнома тоифаси", until: "Муддати", passport: "Паспорт рақами", license: "Гувоҳнома рақами", issued: "Паспорт берилган сана",
 };
 // Рақами кўрсатилмайдиган майдонлар (шахсий рақам): «янгиси ўқилди» деб ёзилади
 const HIDE = new Set(["ownerPinfl", "pinfl", "passport", "license"]);
@@ -13,13 +13,16 @@ const same = (a, b) => String(a ?? "").replace(/\s+/g, " ").trim().toUpperCase()
 const empty = (v) => v === undefined || v === null || String(v).trim() === "";
 // want ичидан: бўш жойга тушадиганлари (fill) ва бор қийматни алмаштирадиганлари (ask)
 export function split(cur, want) {
-  const fill = {}, ask = {};
-  for (const [k, v] of Object.entries(want || {})) {
-    if (empty(v)) continue;
-    if (empty(cur?.[k])) fill[k] = v;
-    else if (!same(cur[k], v)) ask[k] = v;
-  }
-  return { fill, ask };
+    const fill = {}, ask = {};
+    for (const [k, v] of Object.entries(want || {})) {
+        if (empty(v))
+            continue;
+        if (empty(cur?.[k]))
+            fill[k] = v;
+        else if (!same(cur[k], v))
+            ask[k] = v;
+    }
+    return { fill, ask };
 }
 const dmy = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v).split("-").reverse().join(".") : String(v);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -30,46 +33,66 @@ export const kb = (id) => ({ inline_keyboard: [[{ text: "✅ Ҳа", callback_dat
 export const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
 // Савол юборади. o: { uid, coll, id, title, chat, by, cur, ask }
 export async function askChange(admin, tg, o) {
-  const keys = Object.keys(o.ask || {});
-  if (!keys.length) return false;
-  const rid = crypto.randomUUID().replace(/-/g, "").slice(0, 10), old = Object.fromEntries(keys.map((k) => [k, o.cur?.[k] ?? ""]));
-  const { error } = await admin.from("rp_config").upsert({ key: "chg:" + rid, value: JSON.stringify({ uid: o.uid, coll: o.coll, doc: o.id, title: o.title, set: o.ask, old, chat: o.chat, by: String(o.by || ""), at: Date.now() }) });
-  if (error) throw error;
-  const text = `✏️ <b>${esc(o.title)}</b>\nҲужжатдан бошқача ўқилди:\n${keys.map((k) => line(k, old[k], o.ask[k])).join("\n")}\n\nАлмаштирайми? Эскиси тарихда сақланиб қолади.`;
-  await tg("sendMessage", { chat_id: o.chat, parse_mode: "HTML", text, reply_markup: kb(rid) });
-  return true;
+    const keys = Object.keys(o.ask || {});
+    if (!keys.length)
+        return false;
+    const rid = crypto.randomUUID().replace(/-/g, "").slice(0, 10), old = Object.fromEntries(keys.map((k) => [k, o.cur?.[k] ?? ""]));
+    const { error } = await admin.from("rp_config").upsert({ key: "chg:" + rid, value: JSON.stringify({ uid: o.uid, coll: o.coll, doc: o.id, title: o.title, set: o.ask, old, chat: o.chat, by: String(o.by || ""), at: Date.now() }) });
+    if (error)
+        throw error;
+    const text = `✏️ <b>${esc(o.title)}</b>\nҲужжатдан бошқача ўқилди:\n${keys.map((k) => line(k, old[k], o.ask[k])).join("\n")}\n\nАлмаштирайми? Эскиси тарихда сақланиб қолади.`;
+    await tg("sendMessage", { chat_id: o.chat, parse_mode: "HTML", text, reply_markup: kb(rid) });
+    return true;
 }
 // «chg:y:<id>» / «chg:n:<id>» тугмаси
 export async function answerChange(admin, tg, cq) {
-  const m = /^chg:([yn]):([a-z0-9]{6,16})$/.exec(String(cq.data || ""));
-  const done = (text, alert = false) => tg("answerCallbackQuery", { callback_query_id: cq.id, text, show_alert: alert });
-  if (!m) return done("Тушунмадим");
-  const { data: st } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(cq.from?.id)).maybeSingle();
-  if (!st) return done("Бу тугма фақат ходимлар учун", true);
-  const key = "chg:" + m[2], { data: row } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle();
-  let c = null; try { c = row ? JSON.parse(row.value) : null; } catch { c = null; }
-  if (!c) return done("Савол топилмади", true);
-  if (c.done) return done(c.done === "y" ? "Аввал алмаштирилган" : "Аввал «Йўқ» деб жавоб берилган");
-  const { data: pr } = await admin.from("rp_profiles").select("name").eq("tg_id", String(cq.from?.id)).maybeSingle();
-  const who = String(pr?.name || cq.from?.first_name || "ходим");
-  let tail = "❌ Ўзгармади, аввалги қиймат қолди.";
-  if (m[1] === "y") {
-    const { data: d } = await admin.from("rp_docs").select("data").eq("user_id", c.uid).eq("coll", c.coll).eq("id", c.doc).maybeSingle();
-    if (!d?.data || d.data.void) return done("Ёзув топилмади", true);
-    const cur = { ...d.data }, before = {}, skip = [];
-    for (const [k, v] of Object.entries(c.set || {})) {
-      if (same(cur[k], c.old?.[k])) { before[k] = cur[k] ?? ""; cur[k] = v; } else if (!same(cur[k], v)) skip.push(k); // орада бошқа одам ўзгартирган бўлса, тегмайди
+    const m = /^chg:([yn]):([a-z0-9]{6,16})$/.exec(String(cq.data || ""));
+    const done = (text, alert = false) => tg("answerCallbackQuery", { callback_query_id: cq.id, text, show_alert: alert });
+    if (!m)
+        return done("Тушунмадим");
+    const { data: st } = await admin.from("rp_allowed").select("tg_id").eq("tg_id", String(cq.from?.id)).maybeSingle();
+    if (!st)
+        return done("Бу тугма фақат ходимлар учун", true);
+    const key = "chg:" + m[2], { data: row } = await admin.from("rp_config").select("value").eq("key", key).maybeSingle();
+    let c = null;
+    try {
+        c = row ? JSON.parse(row.value) : null;
     }
-    if (Object.keys(before).length) {
-      cur.history = [...(Array.isArray(cur.history) ? cur.history : []), { by: who, before, changed: today(), at: new Date().toISOString(), src: "bot" }];
-      const { error } = await admin.from("rp_docs").upsert({ user_id: c.uid, coll: c.coll, id: c.doc, data: cur });
-      if (error) return done("Сақланмади, яна босинг", true);
+    catch {
+        c = null;
     }
-    tail = (Object.keys(before).length ? "✅ Алмаштирилди, эскиси тарихда." : "✅ Ўзгариш керак эмас эди.") + (skip.length ? `\n⚠️ ${skip.map((k) => LBL[k] || k).join(", ")}: орада бошқа қиймат ёзилган, тегилмади.` : "");
-  }
-  await admin.from("rp_config").upsert({ key, value: JSON.stringify({ ...c, done: m[1], doneBy: who, doneAt: Date.now() }) });
-  const keys = Object.keys(c.set || {});
-  const text = `✏️ <b>${esc(c.title)}</b>\n${keys.map((k) => line(k, c.old?.[k], c.set[k])).join("\n")}\n\n${tail} (${esc(who)})`;
-  if (cq.message?.chat?.id) await tg("editMessageText", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, parse_mode: "HTML", text });
-  return done(m[1] === "y" ? "Алмаштирилди" : "Ўзгармади");
+    if (!c)
+        return done("Савол топилмади", true);
+    if (c.done)
+        return done(c.done === "y" ? "Аввал алмаштирилган" : "Аввал «Йўқ» деб жавоб берилган");
+    const { data: pr } = await admin.from("rp_profiles").select("name").eq("tg_id", String(cq.from?.id)).maybeSingle();
+    const who = String(pr?.name || cq.from?.first_name || "ходим");
+    let tail = "❌ Ўзгармади, аввалги қиймат қолди.";
+    if (m[1] === "y") {
+        const { data: d } = await admin.from("rp_docs").select("data").eq("user_id", c.uid).eq("coll", c.coll).eq("id", c.doc).maybeSingle();
+        if (!d?.data || d.data.void)
+            return done("Ёзув топилмади", true);
+        const cur = { ...d.data }, before = {}, skip = [];
+        for (const [k, v] of Object.entries(c.set || {})) {
+            if (same(cur[k], c.old?.[k])) {
+                before[k] = cur[k] ?? "";
+                cur[k] = v;
+            }
+            else if (!same(cur[k], v))
+                skip.push(k); // орада бошқа одам ўзгартирган бўлса, тегмайди
+        }
+        if (Object.keys(before).length) {
+            cur.history = [...(Array.isArray(cur.history) ? cur.history : []), { by: who, before, changed: today(), at: new Date().toISOString(), src: "bot" }];
+            const { error } = await admin.from("rp_docs").upsert({ user_id: c.uid, coll: c.coll, id: c.doc, data: cur });
+            if (error)
+                return done("Сақланмади, яна босинг", true);
+        }
+        tail = (Object.keys(before).length ? "✅ Алмаштирилди, эскиси тарихда." : "✅ Ўзгариш керак эмас эди.") + (skip.length ? `\n⚠️ ${skip.map((k) => LBL[k] || k).join(", ")}: орада бошқа қиймат ёзилган, тегилмади.` : "");
+    }
+    await admin.from("rp_config").upsert({ key, value: JSON.stringify({ ...c, done: m[1], doneBy: who, doneAt: Date.now() }) });
+    const keys = Object.keys(c.set || {});
+    const text = `✏️ <b>${esc(c.title)}</b>\n${keys.map((k) => line(k, c.old?.[k], c.set[k])).join("\n")}\n\n${tail} (${esc(who)})`;
+    if (cq.message?.chat?.id)
+        await tg("editMessageText", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, parse_mode: "HTML", text });
+    return done(m[1] === "y" ? "Алмаштирилди" : "Ўзгармади");
 }
