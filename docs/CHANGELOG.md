@@ -1,5 +1,10 @@
 # CHANGELOG — версиялар тарихи
 
+## V451 (2.0.73, React 185) — recovery candidate, 2027-01-03
+- Rebuilt strict TypeScript vehicle handover/return, photos and rental header from immutable V450 after scratch cleanup. Full normalized executable AST identical, 209 generated regions; 12268 TS / 1595 main-script JS = 88.5%.
+- Build, typecheck, 76 Vitest tests, legacy generation, 10 atomic-act assertions on parent and candidate, version/release metadata, 876 rental dates, 7 payment scenarios, 31 inline finance assertions passed locally. Browser-run comparison could not start because the local Chromium binary is unavailable; full CI must pass before release.
+- No business logic, production data, bot, archive/group, permission, design or Sheets changes. Source is backed up on a separate GitHub branch. Release only after expected-tree/CI and live-file checks.
+
 ## V450 (2.0.72, React 184) — local candidate, 2027-01-03
 - Calendar banner, sheet/day/month UI fallback migrated to strict TypeScript; executable AST unchanged. 12238 authored TS / 1621 legacy JS (88.3% TS).
 - All 35 local QA stages / 36 markers passed: 6464 financial comparisons, 76 Vitest, calendar192/profile calendar156 and targeted mobile calendar, 501 exact controls across 48 screens/cards at 360/412/1280. No real payment or schedule writes.
