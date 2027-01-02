@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v455"></script>
+<script src="backend.js?v456"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -7693,61 +7693,147 @@ function docsCard(link, kinds = [['Паспорт', 'Паспорт юклаш']
     return link.startsWith('a:') && !legacy ? '<section class="c">' + carRentPart('carActDocsTitle', {}, '<h2>Ҳужжатлар</h2>') + body + '</section>' : card('Ҳужжатлар', body);
 }
 // END GENERATED document-card-view
-async function upDoc(inp){const fs=[...inp.files];for(const f of fs)await upOne(inp,f)}
-async function upOne(inp,file){
- const link=inp.dataset.up,kind=inp.dataset.kind||'Бошқа',say=t=>msg(t);if(!file)return;
- if(file.size>15728640)return say('Файл 15 МБ дан катта бўлмасин.');
- const h12=[...new Uint8Array(await file.slice(0,12).arrayBuffer())].map(b=>b.toString(16).padStart(2,'0')).join(''),h=h12.slice(0,8);
- const pdf=h==='25504446',webp=h==='52494646'&&h12.slice(16,24)==='57454250';
- if(!pdf&&!webp&&!/^(89504e47|ffd8ff)/.test(h))return say(kind==='Расм'||kind==='Фото'?'Фақат JPG, PNG ёки WEBP расм юкланг.':'Фақат PDF, JPG, PNG ёки WEBP файл юкланг.');
- if((kind==='Расм'||kind==='Фото')&&pdf)return say('Фақат расм юкланг.');
- if(list('documents').some(d=>!d.void&&d.link===link&&(d.kind||'')===(kind||'')&&d.name&&d.name===file.name&&Date.now()-(+d.ts||0)<10*60e3))return say('Бу файл ('+file.name+') яқинда юкланган, такрор юкланмайди.');
- const lab=inp.closest('label');if(lab)lab.style.opacity=.5;say('Юкланмоқда…');
- try{
-  let blob=file,name=pdf?file.name.replace(/[^\w.\- ()А-Яа-яЁёЎўҚқҒғҲҳ]/g,'_').slice(-80):(file.name.replace(/\.\w+$/,'')||'rasm').slice(0,60)+'.jpg';
-  if(!pdf)try{const bm=await createImageBitmap(file),k=Math.min(1,(kind==='Расм'||kind==='Фото'?1600:2200)/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)blob=b;else name=file.name}catch{name=file.name}
-  if(pdf&&!/\.pdf$/i.test(name))name+='.pdf';
-  const assets=await window.claude?.use('assets');if(!assets)throw 0;
-  const a=await assets.upload(blob);
-  await save('documents',a.id,{link,kind,name,asset:a.id,date:today,ts:Date.now()});
-  say('');render();
- }catch(e){console.error(e);if(lab)lab.style.opacity='';say('Файл юкланмади. Қайта уриниб кўринг.')}
+// BEGIN GENERATED fallback-document-upload
+async function upDoc(inp) { const fs = [...inp.files]; for (const f of fs)
+    await upOne(inp, f); }
+async function upOne(inp, file) {
+    const link = inp.dataset.up, kind = inp.dataset.kind || 'Бошқа', say = (t) => msg(t);
+    if (!file)
+        return;
+    if (file.size > 15728640)
+        return say('Файл 15 МБ дан катта бўлмасин.');
+    const h12 = [...new Uint8Array(await file.slice(0, 12).arrayBuffer())].map(b => b.toString(16).padStart(2, '0')).join(''), h = h12.slice(0, 8);
+    const pdf = h === '25504446', webp = h === '52494646' && h12.slice(16, 24) === '57454250';
+    if (!pdf && !webp && !/^(89504e47|ffd8ff)/.test(h))
+        return say(kind === 'Расм' || kind === 'Фото' ? 'Фақат JPG, PNG ёки WEBP расм юкланг.' : 'Фақат PDF, JPG, PNG ёки WEBP файл юкланг.');
+    if ((kind === 'Расм' || kind === 'Фото') && pdf)
+        return say('Фақат расм юкланг.');
+    if (list('documents').some(d => !d.void && d.link === link && (d.kind || '') === (kind || '') && d.name && d.name === file.name && Date.now() - (+d.ts || 0) < 10 * 60e3))
+        return say('Бу файл (' + file.name + ') яқинда юкланган, такрор юкланмайди.');
+    const lab = inp.closest('label');
+    if (lab)
+        lab.style.opacity = .5;
+    say('Юкланмоқда…');
+    try {
+        let blob = file, name = pdf ? file.name.replace(/[^\w.\- ()А-Яа-яЁёЎўҚқҒғҲҳ]/g, '_').slice(-80) : (file.name.replace(/\.\w+$/, '') || 'rasm').slice(0, 60) + '.jpg';
+        if (!pdf)
+            try {
+                const bm = await createImageBitmap(file), k = Math.min(1, (kind === 'Расм' || kind === 'Фото' ? 1600 : 2200) / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+                c.width = Math.round(bm.width * k);
+                c.height = Math.round(bm.height * k);
+                c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+                const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88));
+                if (b)
+                    blob = b;
+                else
+                    name = file.name;
+            }
+            catch {
+                name = file.name;
+            }
+        if (pdf && !/\.pdf$/i.test(name))
+            name += '.pdf';
+        const assets = await window.claude?.use('assets');
+        if (!assets)
+            throw 0;
+        const a = await assets.upload(blob);
+        await save('documents', a.id, { link, kind, name, asset: a.id, date: today, ts: Date.now() });
+        say('');
+        render();
+    }
+    catch (e) {
+        console.error(e);
+        if (lab)
+            lab.style.opacity = '';
+        say('Файл юкланмади. Қайта уриниб кўринг.');
+    }
 }
+// END GENERATED fallback-document-upload
 // 15.12: ижарага беришда ҳайдовчи фақат рўйхатдан танланади (қўлда ёзиш йўқ). Исм, телефон ва ҳужжатлар ҳайдовчи карточкасидан олинади.
-function rentDrv(){const cur=edit&&edit.k==='rentals'&&D.rentals[edit.id]?D.rentals[edit.id].driver:'';
- const L=list('drivers').filter(d=>!d.void||d.id===cur).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
- return `<label>Ҳайдовчи<select name="driver" required><option value="">${L.length?'— ҳайдовчини танланг —':'— аввал «+ Янги ҳайдовчи» орқали қўшинг —'}</option>${L.map(d=>`<option value="${esc(d.id)}">${esc(d.name+(d.passport?', '+d.passport:'')+(d.id!==cur&&drvBlack(d)?' ⛔':''))}</option>`).join('')}</select></label>`}
-// Машина танланганда кунлик тўлов машинанинг нархидан ўзи ёзилади (ўзгартириш мумкин).
-document.addEventListener('change',e=>{const t=e.target;if(!t||t.name!=='vehicle'||!t.form||t.form.dataset.k!=='rentals'||(edit&&edit.k==='rentals'))return;
- const d=t.form.querySelector('[name="daily"][data-autoprice]'),v=D.vehicles[t.value];if(d&&v&&+v.price>0){d.value=+v.price;d2auto(t.form)}});
-// 2-ойдан нарх: кунлик тўловдан 50 000 кам ўзи ёзилади, қўлда ўзгартирилса тегмайди
-const d2auto=f=>{const a=f&&f.querySelector('[name="daily2"][data-auto2]'),d=f&&f.elements.daily;if(!a||!d||a.dataset.hand||(edit&&edit.k==='rentals'))return;const x=+d.value;a.value=x>50000?x-50000:''};
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.form||t.form.dataset.k!=='rentals')return;if(t.name==='daily2')t.dataset.hand='1';else if(t.name==='daily')d2auto(t.form)});
-// v177: банд машина — ким олгани ва «Машинани қайтариб олиш» тугмаси
-const rHold=vid=>list('rentals').find(r=>!r.void&&r.vehicle===vid&&assignedNow(r));
-const rpick=V=>{const eid=edit&&edit.k==='rentals'?edit.id:'';return V.map(v=>({v,h:rHold(v.id)})).map(x=>({...x,h:x.h&&x.h.id!==eid?x.h:null})).sort((a,b)=>(!!a.h)-(!!b.h)).map(({v,h})=>[v.id,vname(v.id)+(h?' — банд: '+(h.tenant||'ҳайдовчи'):'')])};
-function rbusyUpd(f){if(!f||f.dataset.k!=='rentals')return;const el=f.querySelector('#rbusy');if(!el)return;const eid=edit&&edit.k==='rentals'?edit.id:'',h=f.elements.vehicle&&rHold(f.elements.vehicle.value);
- if(!h||h.id===eid){el.innerHTML='';el.hidden=true;return}
- const i=actsOf(h.id).find(x=>x.type==='in');el.hidden=false;
- el.innerHTML=`⚠️ Бу машинада ҳозир <b>${esc(h.tenant||'ҳайдовчи')}</b> бор (${esc(h.from||'')} дан). Янги ҳайдовчига беришдан олдин машинани қайтариб олинг.<br>${i?`<button type="button" data-aopen="${esc(i.id)}">🔑 Қайтариб олиш акти</button>`:`<button type="button" data-actnew="in:${esc(h.id)}">🔑 Машинани қайтариб олиш</button>`}`}
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.name==='vehicle'&&t.form&&t.form.dataset.k==='rentals')rbusyUpd(t.form)});
+// BEGIN GENERATED fallback-rental-form-guards
+function rentDrv() {
+    const cur = edit && edit.k === 'rentals' && D.rentals[edit.id] ? D.rentals[edit.id].driver : '';
+    const L = list('drivers').filter(d => !d.void || d.id === cur).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+    return `<label>Ҳайдовчи<select name="driver" required><option value="">${L.length ? '— ҳайдовчини танланг —' : '— аввал «+ Янги ҳайдовчи» орқали қўшинг —'}</option>${L.map(d => `<option value="${esc(d.id)}">${esc(d.name + (d.passport ? ', ' + d.passport : '') + (d.id !== cur && drvBlack(d) ? ' ⛔' : ''))}</option>`).join('')}</select></label>`;
+}
+document.addEventListener('change', e => {
+    const t = e.target;
+    if (!t || t.name !== 'vehicle' || !t.form || t.form.dataset.k !== 'rentals' || (edit && edit.k === 'rentals'))
+        return;
+    const d = t.form.querySelector('[name="daily"][data-autoprice]'), v = D.vehicles[t.value];
+    if (d && v && +v.price > 0) {
+        d.value = (+v.price);
+        d2auto(t.form);
+    }
+});
+const d2auto = (f) => { const a = f && f.querySelector('[name="daily2"][data-auto2]'), d = f && f.elements.daily; if (!a || !d || a.dataset.hand || (edit && edit.k === 'rentals'))
+    return; const x = +d.value; a.value = (x > 50000 ? x - 50000 : ''); };
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.form || t.form.dataset.k !== 'rentals')
+    return; if (t.name === 'daily2')
+    t.dataset.hand = '1';
+else if (t.name === 'daily')
+    d2auto(t.form); });
+const rHold = (vid) => list('rentals').find(r => !r.void && r.vehicle === vid && assignedNow(r));
+const rpick = (V) => { const eid = edit && edit.k === 'rentals' ? edit.id : ''; return V.map(v => ({ v, h: rHold(v.id) })).map(x => ({ ...x, h: x.h && x.h.id !== eid ? x.h : null })).sort((a, b) => (!!a.h) - (!!b.h)).map(({ v, h }) => [v.id, vname(v.id) + (h ? ' — банд: ' + (h.tenant || 'ҳайдовчи') : '')]); };
+function rbusyUpd(f) {
+    if (!f || f.dataset.k !== 'rentals')
+        return;
+    const el = f.querySelector('#rbusy');
+    if (!el)
+        return;
+    const eid = edit && edit.k === 'rentals' ? edit.id : '', h = f.elements.vehicle && rHold(f.elements.vehicle.value);
+    if (!h || h.id === eid) {
+        el.innerHTML = '';
+        el.hidden = true;
+        return;
+    }
+    const i = actsOf(h.id).find(x => x.type === 'in');
+    el.hidden = false;
+    el.innerHTML = `⚠️ Бу машинада ҳозир <b>${esc(h.tenant || 'ҳайдовчи')}</b> бор (${esc(h.from || '')} дан). Янги ҳайдовчига беришдан олдин машинани қайтариб олинг.<br>${i ? `<button type="button" data-aopen="${esc(i.id)}">🔑 Қайтариб олиш акти</button>` : `<button type="button" data-actnew="in:${esc(h.id)}">🔑 Машинани қайтариб олиш</button>`}`;
+}
+document.addEventListener('change', e => { const t = e.target; if (t && t.name === 'vehicle' && t.form && t.form.dataset.k === 'rentals')
+    rbusyUpd(t.form); });
+// END GENERATED fallback-rental-form-guards
 // v178: ҳайдовчи қаторининг исталган жойини босса, карточкаси очилади
-const drowGo=r=>{const id=r&&r.dataset.drow;if(!id||!D.drivers[id])return;const t=document.createElement('button');t.type='button';t.hidden=true;t.dataset.dopen=id;r.appendChild(t);t.click();t.remove()};
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-drow]');if(!r||e.target.closest('button,a,input,select,textarea,label,summary'))return;drowGo(r)});
-// Расмни 1 сония босиб турса бутун экранда очилади; оддий босиш аввалгидек ишлайди
-const zAsset=im=>im&&(im.dataset.zoom||(/\/rp-files\/[^/]+\/([\w-]+)(?:\?|$)/.exec(im.currentSrc||im.src||'')||[])[1])||'';
-const zoomOpen=a=>{if(a&&a.startsWith('c:'))a=a.slice(2);if(!a||document.querySelector('.zoomov'))return;const o=document.createElement('div');o.className='zoomov';o.setAttribute('role','dialog');o.dataset.asset=a;o.innerHTML='<img alt=""><button type="button" class="zx" aria-label="Ёпиш">✕</button>';const im=o.querySelector('img');let n=0;const set=()=>{const u=a.startsWith('u:')?a.slice(2):B(a.startsWith('c:')?a.slice(2):a);if(u&&!/^data:image\/gif/.test(u)){im.src=u;return}im.src=u||'';if(++n<40&&o.isConnected)setTimeout(set,300)};set();o.addEventListener('click',ev=>{ev.stopPropagation();o.remove()});document.body.appendChild(o)};
-let LP=null,LPfired=false;
-const lpStop=()=>{if(LP){clearTimeout(LP.t);LP=null}};
-// v257: машина ёки ҳайдовчи расмини бир марта босса катта очилади
-document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img[data-zoom]');if(!im||im.closest('.zoomov')||!im.dataset.zoom)return;e.preventDefault();e.stopPropagation();zoomOpen(im.dataset.zoom)},true);
-document.addEventListener('pointerdown',e=>{LPfired=false;lpStop();const im=e.target.closest&&e.target.closest('img');if(!im||im.closest('.zoomov'))return;const a=zAsset(im);if(!a)return;LP={x:e.clientX,y:e.clientY,t:setTimeout(()=>{LP=null;LPfired=true;zoomOpen(a)},1000)}},{passive:true,capture:true});
-document.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)lpStop()},{passive:true,capture:true});
-['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,lpStop,{passive:true,capture:true}));
-document.addEventListener('click',e=>{if(LPfired){LPfired=false;e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener('contextmenu',e=>{const im=e.target.closest&&e.target.closest('img');if(im&&!im.closest('.zoomov')&&zAsset(im))e.preventDefault()},true);
-document.addEventListener('keydown',e=>{const o=document.querySelector('.zoomov');if(o&&e.key==='Escape')o.remove()});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest&&e.target.closest('[data-drow]');if(!r||e.target!==r)return;e.preventDefault();drowGo(r)});
+// BEGIN GENERATED fallback-driver-row-and-image-gestures
+const drowGo = (r) => { const id = r && r.dataset.drow; if (!id || !D.drivers[id])
+    return; const t = document.createElement('button'); t.type = 'button'; t.hidden = true; t.dataset.dopen = id; r.appendChild(t); t.click(); t.remove(); };
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-drow]'); if (!r || e.target.closest('button,a,input,select,textarea,label,summary'))
+    return; drowGo(r); });
+const zAsset = (im) => im && (im.dataset.zoom || (/\/rp-files\/[^/]+\/([\w-]+)(?:\?|$)/.exec(im.currentSrc || im.src || '') || [])[1]) || '';
+const zoomOpen = (a) => { if (a && a.startsWith('c:'))
+    a = a.slice(2); if (!a || document.querySelector('.zoomov'))
+    return; const o = document.createElement('div'); o.className = 'zoomov'; o.setAttribute('role', 'dialog'); o.dataset.asset = a; o.innerHTML = '<img alt=""><button type="button" class="zx" aria-label="Ёпиш">✕</button>'; const im = o.querySelector('img'); let n = 0; const set = () => { const u = a.startsWith('u:') ? a.slice(2) : B(a.startsWith('c:') ? a.slice(2) : a); if (u && !/^data:image\/gif/.test(u)) {
+    im.src = u;
+    return;
+} im.src = u || ''; if (++n < 40 && o.isConnected)
+    setTimeout(set, 300); }; set(); o.addEventListener('click', ev => { ev.stopPropagation(); o.remove(); }); document.body.appendChild(o); };
+let LP = null, LPfired = false;
+const lpStop = () => { if (LP) {
+    clearTimeout(LP.t);
+    LP = null;
+} };
+document.addEventListener('click', e => { const im = e.target.closest && e.target.closest('img[data-zoom]'); if (!im || im.closest('.zoomov') || !im.dataset.zoom)
+    return; e.preventDefault(); e.stopPropagation(); zoomOpen(im.dataset.zoom); }, true);
+document.addEventListener('pointerdown', e => { LPfired = false; lpStop(); const im = e.target.closest && e.target.closest('img'); if (!im || im.closest('.zoomov'))
+    return; const a = zAsset(im); if (!a)
+    return; LP = { x: e.clientX, y: e.clientY, t: setTimeout(() => { LP = null; LPfired = true; zoomOpen(a); }, 1000) }; }, { passive: true, capture: true });
+document.addEventListener('pointermove', e => { if (LP && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10)
+    lpStop(); }, { passive: true, capture: true });
+['pointerup', 'pointercancel', 'scroll'].forEach(n => document.addEventListener(n, lpStop, { passive: true, capture: true }));
+document.addEventListener('click', e => { if (LPfired) {
+    LPfired = false;
+    e.preventDefault();
+    e.stopPropagation();
+} }, true);
+document.addEventListener('contextmenu', e => { const im = e.target.closest && e.target.closest('img'); if (im && !im.closest('.zoomov') && zAsset(im))
+    e.preventDefault(); }, true);
+document.addEventListener('keydown', e => { const o = document.querySelector('.zoomov'); if (o && e.key === 'Escape')
+    o.remove(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ')
+    return; const r = e.target.closest && e.target.closest('[data-drow]'); if (!r || e.target !== r)
+    return; e.preventDefault(); drowGo(r); });
+// END GENERATED fallback-driver-row-and-image-gestures
 // v270: «Машиналар» бўлими тепаси: катта машина расмлари ёнга суриладиган (энг фаол машина биринчи, кейин рўйхат тартибида), остида рангли плиткалар (улар ҳам ёнга сурилади)
 function carSwipe(F,R0){if(!F.length)return'';const L=F;
  const sl=v=>{const c=R0.find(r=>r.vehicle===v.id&&assignedNow(r)),cd=c&&c.driver&&D.drivers[c.driver]?{...D.drivers[c.driver],id:c.driver}:null,k=carKind(v,R0),st=k==='rent'?'ИЖАРАДА':k==='fix'?'ТАЪМИРДА':k==='off'?'ФАОЛ ЭМАС':'БЎШ',pi=vPicI(v.id),fi=fineChips('v',v.id),d=c?rdebt(c):0;
@@ -10864,14 +10950,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v455"></script>
-<script src="notif.js?v455"></script>
-<script src="camera.js?v455"></script>
-<script src="r/rp-react.js?v455"></script>
-<script src="nav.js?v455"></script>
-<script src="cardbar.js?v455"></script>
-<script src="paystatus.js?v455"></script>
-<script src="paycf.js?v455"></script>
+<script src="report.js?v456"></script>
+<script src="notif.js?v456"></script>
+<script src="camera.js?v456"></script>
+<script src="r/rp-react.js?v456"></script>
+<script src="nav.js?v456"></script>
+<script src="cardbar.js?v456"></script>
+<script src="paystatus.js?v456"></script>
+<script src="paycf.js?v456"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
