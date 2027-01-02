@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..'),cwd=path.join(root,'web'),file=path.j
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rp-inline-'));
 let html=fs.readFileSync(file,'utf8');
 try{
- for(const [source,names] of [['finance-core',['finance-core']],['rent-calendar',['rent-calendar']],['cash-core',['cash-core']],['rental-tariffs',['rent-pay-core','off-core','bonus-core','tariff-core','total-core']],['operator-investor',['hold-core','investor-core','car-economy']]]){
+ for(const [source,names] of [['finance-core',['finance-core']],['rent-calendar',['rent-calendar']],['cash-core',['cash-core']],['rental-tariffs',['rent-pay-core','off-core','bonus-core','tariff-core','total-core']],['operator-investor',['hold-core','investor-core','car-economy']],['month-core',['month-core']],['driver-ledger',['driver-score','driver-balance','driver-black','driver-price']],['permit-core',['permit-core']]]){
   const output=path.join(tmp,source+'.js');
   const args=['--strict','--alwaysStrict','false','--target','ES2020','--lib','ES2020,DOM,DOM.Iterable','--module','none','--skipLibCheck','--noEmitOnError','--outFile',output,'classic/'+source+'.ts'];
   execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),...args],{stdio:'inherit',cwd});
