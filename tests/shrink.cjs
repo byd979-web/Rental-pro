@@ -2,9 +2,9 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {chromium}=require('playwright');
 const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
 const src=fs.readFileSync(path.resolve(__dirname,'../backend.js'),'utf8');
-const fn=src.slice(src.indexOf('async function shrinkJpeg'),src.indexOf('  const assets={upload'));
+const fn=src.slice(src.indexOf('async function shrinkJpeg'),src.search(/const assets\s*=\s*\{\s*upload\s*:/));
 assert(fn.length>100,'shrinkJpeg топилмади');
-assert(/if\(type==='image\/jpeg'\)blob=await shrinkJpeg\(blob\);/.test(src),'upload ичида фақат JPEG кичраяди');
+assert(/if\s*\(type\s*===\s*'image\/jpeg'\)\s*blob\s*=\s*await shrinkJpeg\(blob\);/.test(src),'upload ичида фақат JPEG кичраяди');
 (async()=>{const b=await chromium.launch();try{
  const p=await b.newPage();await p.setContent('<html><body></body></html>');
  const r=await p.evaluate(async fn=>{

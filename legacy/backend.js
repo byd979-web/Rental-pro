@@ -17,7 +17,8 @@
     const wk = "rp-ws-" + session.user.id;
     const rk = "rp-ro-" + session.user.id;
     const cw = localStorage.getItem(wk);
-    if (cw) uid = cw;
+    if (cw)
+      uid = cw;
     ro = true;
     const [w, r] = await Promise.allSettled([sb.rpc("rp_ws"), sb.rpc("rp_ro")]);
     if (w.status === "fulfilled" && w.value.data) {
@@ -28,7 +29,8 @@
       ro = r.value.data;
       localStorage.setItem(rk, ro ? "1" : "0");
     }
-    if (ro) document.documentElement.classList.add("ro");
+    if (ro)
+      document.documentElement.classList.add("ro");
     document.documentElement.classList.add("authed");
     document.dispatchEvent(new Event("rp-authed"));
     doneFn();
@@ -40,9 +42,11 @@
       j = await r.json();
     } catch (e) {
     }
-    if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+    if (!r.ok)
+      throw new Error(j.error || "HTTP " + r.status);
     const { data, error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" });
-    if (error) throw error;
+    if (error)
+      throw error;
     finish(data.session);
   }
   window.onTelegramAuth = (user2) => {
@@ -78,7 +82,8 @@
     if (!session && !navigator.onLine) {
       try {
         const raw = JSON.parse(localStorage.getItem("rp-auth") || "null");
-        if (raw && raw.user) session = { user: raw.user };
+        if (raw && raw.user)
+          session = { user: raw.user };
       } catch (e) {
       }
     }
@@ -90,7 +95,8 @@
       } catch (e) {
       }
       const tid = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
-      if (session && String(session.user.user_metadata && session.user.user_metadata.tg_id) === String(tid)) return finish(session);
+      if (session && String(session.user.user_metadata && session.user.user_metadata.tg_id) === String(tid))
+        return finish(session);
       say("\u041A\u0438\u0440\u0438\u043B\u043C\u043E\u049B\u0434\u0430\u2026");
       try {
         await exchange({ initData: tg.initData });
@@ -99,9 +105,11 @@
       }
       return;
     }
-    if (session) return finish(session);
+    if (session)
+      return finish(session);
     const box = $("#tglogin");
-    if (!C.bot) say("Telegram \u0431\u043E\u0442 \u04B3\u0430\u043B\u0438 \u0443\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D.", true);
+    if (!C.bot)
+      say("Telegram \u0431\u043E\u0442 \u04B3\u0430\u043B\u0438 \u0443\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D.", true);
     if (box && C.bot) {
       const s = document.createElement("script");
       s.async = true;
@@ -141,7 +149,8 @@
   async function fetchMany(cs) {
     const page = async (i, plain) => {
       const r = await sb.from("rp_docs").select("coll,id,data", plain ? void 0 : { count: "exact" }).in("coll", cs).order("coll").order("id").range(i * 1e3, i * 1e3 + 999);
-      if (r.error) throw r.error;
+      if (r.error)
+        throw r.error;
       return r;
     };
     const big = cs.length > 9, pages = (t) => Math.max(1, Math.ceil(t / 1e3));
@@ -154,7 +163,8 @@
     try {
       R = await Promise.all(Array.from({ length: pages(known) }, (_, i) => page(i)));
     } catch (e) {
-      if (pages(known) === 1) throw e;
+      if (pages(known) === 1)
+        throw e;
     }
     if (R && pages(R[0].count) > R.length) {
       const n = R.length;
@@ -166,15 +176,18 @@
       for (let i = 0; ; i++) {
         const r = await page(i, 1);
         all = all.concat(r.data);
-        if (r.data.length < 1e3) break;
+        if (r.data.length < 1e3)
+          break;
       }
     }
-    if (big) try {
-      localStorage.setItem(TK, all.length);
-    } catch (e) {
-    }
+    if (big)
+      try {
+        localStorage.setItem(TK, all.length);
+      } catch (e) {
+      }
     const m = {};
-    for (const r of all) (m[r.coll] = m[r.coll] || []).push(r);
+    for (const r of all)
+      (m[r.coll] = m[r.coll] || []).push(r);
     return m;
   }
   async function loadCollNet(c, delta) {
@@ -185,7 +198,8 @@
   const snapKey = (c) => "rp-snap-" + uid + "-" + c, H = document.documentElement;
   const loading = /* @__PURE__ */ new Map(), stale = /* @__PURE__ */ new Set();
   function loadColl(c) {
-    if (loading.has(c)) return loading.get(c).promise;
+    if (loading.has(c))
+      return loading.get(c).promise;
     const job = { delta: /* @__PURE__ */ Object.create(null) };
     loading.set(c, job);
     job.promise = refresh(c, job.delta).finally(() => loading.delete(c));
@@ -200,11 +214,13 @@
       } catch (e) {
       }
       ;
-      if (!stale.size) H.classList.remove("offline");
+      if (!stale.size)
+        H.classList.remove("offline");
     } catch (e) {
       stale.add(c);
       H.classList.add("offline");
-      if (cache[c]) return;
+      if (cache[c])
+        return;
       let s = null;
       try {
         s = localStorage.getItem(snapKey(c));
@@ -219,8 +235,9 @@
     }
   }
   const reloadAll = () => {
-    if (uid) Object.keys(subs).forEach((c) => loadColl(c).then(() => emit(c)).catch(() => {
-    }));
+    if (uid)
+      Object.keys(subs).forEach((c) => loadColl(c).then(() => emit(c)).catch(() => {
+      }));
   };
   const reloadAfter = () => {
     Promise.allSettled([...loading.values()].map((j) => j.promise)).then(reloadAll);
@@ -229,53 +246,69 @@
   addEventListener("online", reloadAll);
   addEventListener("offline", () => H.classList.add("offline"));
   function live() {
-    if (chan) return;
+    if (chan)
+      return;
     chan = sb.channel("rp-" + uid).on("postgres_changes", { event: "*", schema: "public", table: "rp_docs", filter: "user_id=eq." + uid }, (p) => {
       const r = p.new && p.new.coll ? p.new : null;
-      if (!r) return;
-      if (loading.has(r.coll)) loading.get(r.coll).delta[r.id] = r.data;
-      if (!cache[r.coll]) return;
+      if (!r)
+        return;
+      if (loading.has(r.coll))
+        loading.get(r.coll).delta[r.id] = r.data;
+      if (!cache[r.coll])
+        return;
       cache[r.coll][r.id] = r.data;
       emit(r.coll);
     }).subscribe((s) => {
-      if (s !== "SUBSCRIBED") return;
-      if (joined) reloadAfter();
+      if (s !== "SUBSCRIBED")
+        return;
+      if (joined)
+        reloadAfter();
       joined = true;
     });
   }
   addEventListener("visibilitychange", () => {
-    if (!document.hidden) reloadAll();
+    if (!document.hidden)
+      reloadAll();
   });
   const bad = (e, c) => {
-    if (c !== "errlog") console.error(e);
+    if (c !== "errlog")
+      console.error(e);
     return e;
   };
   const db = { async setMany(batch) {
-    if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+    if (ro)
+      throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
     const updated_at = (/* @__PURE__ */ new Date()).toISOString();
     const rows = batch.map(([coll, id, data]) => ({ user_id: uid, coll, id, data, updated_at }));
     const { error } = await sb.from("rp_docs").upsert(rows, { onConflict: "user_id,coll,id" });
-    if (error) throw bad(error);
+    if (error)
+      throw bad(error);
     for (const { coll, id, data } of rows) {
-      if (loading.has(coll)) loading.get(coll).delta[id] = data;
+      if (loading.has(coll))
+        loading.get(coll).delta[id] = data;
       (cache[coll] = cache[coll] || {})[id] = JSON.parse(JSON.stringify(data));
     }
-    for (const coll of new Set(rows.map((r) => r.coll))) emit(coll);
+    for (const coll of new Set(rows.map((r) => r.coll)))
+      emit(coll);
   }, collection: (p) => {
     const c = collOf(p);
     return {
       doc: (id) => ({
         set: async (v) => {
-          if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+          if (ro)
+            throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
           const { error } = await sb.from("rp_docs").upsert({ user_id: uid, coll: c, id, data: v, updated_at: (/* @__PURE__ */ new Date()).toISOString() }, { onConflict: "user_id,coll,id" });
-          if (error) throw bad(error, c);
-          if (loading.has(c)) loading.get(c).delta[id] = v;
+          if (error)
+            throw bad(error, c);
+          if (loading.has(c))
+            loading.get(c).delta[id] = v;
           (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
           emit(c);
         },
         // Фақат янги ёзув. Рақам банд бўлса (бошқа телефон ёки қайта уриниш) устидан ёзмайди: PK (user_id,coll,id) буни базанинг ўзида тўсади.
         create: async (v) => {
-          if (ro) throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+          if (ro)
+            throw new Error("\u0421\u0438\u0437\u0434\u0430 \u0444\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
           const { error } = await sb.from("rp_docs").insert({ user_id: uid, coll: c, id, data: v, updated_at: (/* @__PURE__ */ new Date()).toISOString() });
           if (error) {
             if (error.code === "23505") {
@@ -285,7 +318,8 @@
             }
             throw bad(error, c);
           }
-          if (loading.has(c)) loading.get(c).delta[id] = v;
+          if (loading.has(c))
+            loading.get(c).delta[id] = v;
           (cache[c] = cache[c] || {})[id] = JSON.parse(JSON.stringify(v));
           emit(c);
         }
@@ -315,7 +349,8 @@
   } };
   async function shrinkJpeg(blob) {
     try {
-      if (blob.size <= 307200 || typeof createImageBitmap !== "function" || typeof document === "undefined") return blob;
+      if (blob.size <= 307200 || typeof createImageBitmap !== "function" || typeof document === "undefined")
+        return blob;
       const bm = await createImageBitmap(blob, { imageOrientation: "from-image" }), k = Math.min(1, 1800 / Math.max(bm.width, bm.height));
       if (k >= 1 && blob.size <= 1048576) {
         bm.close && bm.close();
@@ -336,22 +371,29 @@
     }
   }
   const assets = { upload: async (blob) => {
-    if (ro) throw new Error("\u0424\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
-    if (!(blob == null ? void 0 : blob.size) || blob.size > 15728640) throw new Error("\u0424\u0430\u0439\u043B \u04B3\u0430\u0436\u043C\u0438 \u043C\u043E\u0441 \u044D\u043C\u0430\u0441.");
+    if (ro)
+      throw new Error("\u0424\u0430\u049B\u0430\u0442 \u043A\u045E\u0440\u0438\u0448 \u04B3\u0443\u049B\u0443\u049B\u0438 \u0431\u043E\u0440.");
+    if (!(blob == null ? void 0 : blob.size) || blob.size > 15728640)
+      throw new Error("\u0424\u0430\u0439\u043B \u04B3\u0430\u0436\u043C\u0438 \u043C\u043E\u0441 \u044D\u043C\u0430\u0441.");
     const head = Array.from(new Uint8Array(await blob.slice(0, 12).arrayBuffer()), (x) => x.toString(16).padStart(2, "0")).join("");
     const type = head.startsWith("25504446") ? "application/pdf" : head.startsWith("89504e470d0a1a0a") ? "image/png" : head.startsWith("ffd8ff") ? "image/jpeg" : /^52494646.{8}57454250/.test(head) ? "image/webp" : "";
-    if (!type) throw new Error("PDF, JPG, PNG \u0451\u043A\u0438 WEBP \u043A\u0435\u0440\u0430\u043A.");
-    if (type === "image/jpeg") blob = await shrinkJpeg(blob);
+    if (!type)
+      throw new Error("PDF, JPG, PNG \u0451\u043A\u0438 WEBP \u043A\u0435\u0440\u0430\u043A.");
+    if (type === "image/jpeg")
+      blob = await shrinkJpeg(blob);
     const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "");
     const { error } = await sb.storage.from("rp-files").upload(uid + "/" + id, blob, { contentType: type, upsert: false });
-    if (error) throw error;
+    if (error)
+      throw error;
     return { id };
   } };
   const PX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
   window.assetData = async (id) => {
-    if (!sb || !uid || !id) return "";
+    if (!sb || !uid || !id)
+      return "";
     const { data, error } = await sb.storage.from("rp-files").download(uid + "/" + id);
-    if (error || !data) return "";
+    if (error || !data)
+      return "";
     return await new Promise((ok) => {
       const fr = new FileReader();
       fr.onload = () => ok(String(fr.result || ""));
@@ -379,7 +421,8 @@
         if (any) {
           clearTimeout(rt);
           rt = setTimeout(() => {
-            if (typeof render === "function" && !(document.activeElement && document.activeElement.closest("form"))) render();
+            if (typeof render === "function" && !(document.activeElement && document.activeElement.closest("form")))
+              render();
           }, 60);
         }
       }).catch(() => {
@@ -387,11 +430,13 @@
     }
   };
   window.B = (id) => {
-    if (BL[id]) return BL[id];
+    if (BL[id])
+      return BL[id];
     if (!BP[id] && sb && uid) {
       BP[id] = 1;
       BQ.add(id);
-      if (!bqT) bqT = setTimeout(bFlush, 20);
+      if (!bqT)
+        bqT = setTimeout(bFlush, 20);
     }
     return PX;
   };
@@ -410,11 +455,13 @@
       } catch (e) {
       }
     }
-    if (bot) return { bot: true };
+    if (bot)
+      return { bot: true };
     if (inTG) {
       const path = uid + "/exports/" + Date.now() + "-" + filename;
       const { error } = await sb.storage.from("rp-files").upload(path, blob, { contentType: type, upsert: true });
-      if (error) throw error;
+      if (error)
+        throw error;
       const { data: u } = await sb.storage.from("rp-files").createSignedUrl(path, 600, { download: filename });
       tg.openLink(u.signedUrl);
       return;
@@ -442,6 +489,8 @@
     localStorage.removeItem("rp-auth");
     location.reload();
   } };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => init().catch((e) => say(msg(e), true)));
-  else init().catch((e) => say(msg(e), true));
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", () => init().catch((e) => say(msg(e), true)));
+  else
+    init().catch((e) => say(msg(e), true));
 })();

@@ -52,7 +52,9 @@ const check=(busy)=>{
  await assert.rejects(api.actRet('new','a','2026-12-28'));
  D.acts={};
  const backend=require('node:fs').readFileSync('backend.js','utf8');
- const batch=backend.slice(backend.indexOf('async setMany('),backend.indexOf('},collection:p=>')+1);
+ const start=backend.search(/async setMany\s*\(/),end=backend.search(/}\s*,\s*collection\s*:\s*\(?p\)?\s*=>/);
+ assert(start>=0&&end>start,'backend batch extraction markers missing');
+ const batch=backend.slice(start,end+1);
  let fail=true,requests=0;
  const sb={from:table=>({upsert:async rows=>{
    assert.equal(table,'rp_docs');
@@ -61,7 +63,8 @@ const check=(busy)=>{
    return {error:fail?Error('offline'):null};
  }})};
  const uid='demo',ro=false,loading=new Map(),cache={},emit=()=>{};
- const badCode=backend.split('\n').find(l=>l.trim().startsWith('const bad='));
+ const badStart=backend.search(/const bad\s*=/),badEnd=backend.search(/const db\s*=/);
+ const badCode=badStart>=0&&badEnd>badStart?backend.slice(badStart,badEnd):'';
  assert(badCode,'backend error handler missing');
  db=eval('(()=>{'+badCode+';return ({'+batch+'})})()');
  const run=()=>api.actRet('new','ret',today,{type:'in',date:today});

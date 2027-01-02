@@ -1,5 +1,12 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### A8 · 2.0.31 (V409) · Базага уланиш TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v409-backend-ts. V407 verified live merge cb58207045249c7d5ee7eea0c3fff3d470338fdc, Pages 53244035428 six assets exact; V408 PR234 remote CI in progress. Canonical strict `web/classic/backend.ts` generates `backend.js` plus existing legacy output. Entire old/new JavaScript AST exact. Auth, workspace/role, pagination, offline snapshot, realtime delta, create-only duplicate rejection, upload and export behavior unchanged. No actual financial transactions, storage operations or personal Telegram access.
+
+22 synthetic auth/role/storage checks, 10 synthetic pagination/race/offline/reconnect assertions, 5 real Chromium file compression tests, vehicle batch failure/retry, 5 UI sync/update assertions, 3 slow-network browser scenarios (50/1500/4000ms simulated; no page errors, no duplicate writes, retry works), 36 browser SW and SW VM, 76 Vitest, 501 controls/678 appearances/48 screens equal at 360/412/1280, strict build/typecheck and metadata. All business fixtures synthetic. Release sequentially after V408 and all V409 server tests green. Next: typed migration of remaining inline legacy logic in cohesive blocks. 46/46 React route UIs is not the percentage of code migrated; main inline script ~5238 lines still remains.
+
+
 ### A8 · 2.0.30 (V408) · Ҳисобот ва принтер TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v408-report-ts. V406 verified live, V407 PR233 full CI pending. Canonical strict `web/classic/report.ts` generates `report.js` and existing legacy build. Entire old/new JavaScript AST equal. Existing day/week/month/custom periods, receipt and A4 layouts, chart, print, share, sound and file-export paths retained; no actual documents sent, no money or database mutations.
