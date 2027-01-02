@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 live; V426 CI; V427 QA; V428 prepared)
+branch: chatgpt/v426-motion-ts
+checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. V426 PR252 head f16cacb7c3eff090caf397a1bd314c5967af72c2 tree 09930a4a66c737cb861930e2d3dbbf7b4095a08e local 1ba9a109f53f80a7b10e19aa830bf26fb81367e7 main V425, full53290545837 in progress at check.js; mobile+backup53290545839 both green. All local tests exit0.
+task: V427 2.0.49/React161 local draft branch chatgpt/v427-detail-overlays-ts-local, strict fine/document overlay/view/upload, whole AST exact 57bbf764...,3520 authored inline JS lines. Build passed, typecheck and remaining QA session18195, resume ../rp427-prep/run-qa.sh markers ../rp427-qa. V428 prep only ../rp428-prep/geo-pdf-view.ts strict four regions GPS map/watch/distance and PDF report/controller, whole AST preview exact on V427 draft 57bbf764...,3393 authored lines. Integrate after V427 committed and remote/queue permits; don't alter credentials, actual GPS or financial data. User approved generic CardXabar inquiry without disclosure of project name; email sent and separate reply watch active. No personal Telegram/group changes. V426/427 sequential release only full CI/DB read-only audit/Pages four hashes. User 16:15 ordinary work no wait, quality first; evening continuity safety check scheduled.
+updated: 2027-01-02 16:35 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 live; V426 CI; V427 local QA)
 branch: chatgpt/v426-motion-ts
 checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full156/156 mobile/backup green Pages exact four. V426 PR252 head f16cacb7c3eff090caf397a1bd314c5967af72c2 tree 09930a4a66c737cb861930e2d3dbbf7b4095a08e local 1ba9a109f53f80a7b10e19aa830bf26fb81367e7 main V425, full53290545837/mobile+backup53290545839 underway. Local final QA exit0, 501 controls/678 appearances/48 screens exact at 360/412/1280; strict build/typecheck, motion/mobile/return/photo/car/356driver, 6464finance/876days/60driver, smooth guarded duplicated tap, synthetic sync create/edit/void and sheet candidate, actual V63 fixtures pass.
 task: V427 2.0.49/React161 local draft branch chatgpt/v427-detail-overlays-ts-local. detail-overlays.ts strict four regions fine sheet/driver debt marker, open, document card & upload. Whole AST exact 57bbf764..., 3520 authored inline JS lines. QA ../rp427-prep/run-qa.sh underway, markers ../rp427-qa. V426 release then V427 after exact head/base/preview, full/mobile/backup, aggregate read-only finance, Pages four hashes. No live financial test, group/archive changes, bot V63/Sheet V4 unchanged. User leaves Kazakhstan after22:00, 22:15 continuity safety check, user 16:15 authorized ordinary work without approval. CardXabarBot official provider group/API not confirmed; user asked integration, requested profile screenshot to check if group addition supported. No changes to actual Telegram/group or card credentials. User informed V426 CI/V427 prepared.
 updated: 2027-01-02 16:24 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
