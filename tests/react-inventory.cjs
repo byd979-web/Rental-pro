@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const base=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(base,p),'utf8');
 const index=read('index.html'),src=read('web/src/main.tsx'),inv=JSON.parse(read('docs/react-route-inventory.json'));
-const pages=index.slice(index.indexOf('const pages={'),index.indexOf('let sig='));
-const routes=[...pages.matchAll(/\b(\w+):\['[^']*',/g)].map(m=>m[1]).sort();
+const pages=index.match(/\bconst pages\s*=\s*\{[\s\S]*?(?=\blet sig\s*=)/)?.[0]||'';
+const routes=[...pages.matchAll(/\b(\w+)\s*:\s*\['[^']*'\s*,/g)].map(m=>m[1]).sort();
 const keys=[...(src.match(/const screens:[^=]*=\s*\{([^}]+)\}/)?.[1]||'').matchAll(/\b(\w+)\s*:/g)].map(m=>m[1]).sort();
 assert(routes.length&&keys.length,'source route or screen registry missing');
 assert.equal(new Set(routes).size,routes.length);
