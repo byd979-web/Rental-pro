@@ -1,5 +1,12 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.30 (V408) · Ҳисобот ва принтер TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v408-report-ts. V406 verified live, V407 PR233 full CI pending. Canonical strict `web/classic/report.ts` generates `report.js` and existing legacy build. Entire old/new JavaScript AST equal. Existing day/week/month/custom periods, receipt and A4 layouts, chart, print, share, sound and file-export paths retained; no actual documents sent, no money or database mutations.
+
+1176 synthetic exact calculation/aggregation/chart comparisons; 212 browser assertions including receipt/A4/text/chart parity across React and legacy; 36 real Chromium SW checks, SW VM, 76 Vitest, 501 controls/678 appearances/48 screens exact at 360/412/1280, strict typecheck/build and release metadata. Release sequentially after V407 and all V408 remote CI green.
+
+
 ### A8 · 2.0.29 (V407) · Тўлов конфетти ва табрик TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v407-paycf-ts. V406 (2.0.28) verified live PR232 merge 6f58c0c0e4dc360ea9add8cfdf6ec8d660367ae7, Pages 53239982206, five files exact. Canonical strict classic `web/classic/celebration.ts` generates `paycf.js` and existing legacy build. Entire previous/new JavaScript AST exactly equal. Existing paid/partial/void eligibility, previous debt, date rollover, card canvas, screen visibility and reduced motion, single server claim/retry and local PIN closing unchanged. No actual celebration claims or payment writes.

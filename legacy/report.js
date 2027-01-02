@@ -13,16 +13,21 @@ const brandName = () => {
 let repMode = "rcpt", repKind = "d", repHTML = { rcpt: "", a4: "" }, repTitle = "";
 function repRange(k) {
   const typed = window.RPR && !window.RPR.off && window.RPR.quickReport;
-  if (typed) return typed.repRange(k, today, rf, rt, ops);
-  if (k === "d") return [today, today, "\u041A\u0443\u043D\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
-  if (k === "w") return [addD(today, -6), today, "\u04B2\u0430\u0444\u0442\u0430\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
-  if (k === "m") return [today.slice(0, 8) + "01", today, "1 \u043E\u0439\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
+  if (typed)
+    return typed.repRange(k, today, rf, rt, ops);
+  if (k === "d")
+    return [today, today, "\u041A\u0443\u043D\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
+  if (k === "w")
+    return [addD(today, -6), today, "\u04B2\u0430\u0444\u0442\u0430\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
+  if (k === "m")
+    return [today.slice(0, 8) + "01", today, "1 \u043E\u0439\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
   const all = ops().map((o) => o.date).sort();
   return [rf || all[0] || today, rt || today, "\u0414\u0430\u0432\u0440 \u0431\u045E\u0439\u0438\u0447\u0430 \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
 }
 function repData(from, to) {
   const typed = window.RPR && !window.RPR.off && window.RPR.quickReport;
-  if (typed) return typed.repData(from, to, { D, today, ops, isIn, sum, homeLbl, vname, roomsOf, list, state });
+  if (typed)
+    return typed.repData(from, to, { D, today, ops, isIn, sum, homeLbl, vname, roomsOf, list, state });
   const O = ops().filter((o) => o.date >= from && o.date <= to);
   const inc = O.filter(isIn), dep = O.filter((o) => o.kind === "in" && o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442"), out = O.filter((o) => o.kind === "out");
   const grp = (a, f) => Object.entries(a.reduce((m, o) => {
@@ -35,23 +40,28 @@ function repData(from, to) {
   const where = (o) => {
     var _a, _b;
     const p = o.property || ((_a = D.contracts[o.contract]) == null ? void 0 : _a.property);
-    if (p && D.properties[p]) return o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? homeLbl(p) : D.properties[p].name;
+    if (p && D.properties[p])
+      return o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? homeLbl(p) : D.properties[p].name;
     const v = o.vehicle || ((_b = D.rentals[o.rental]) == null ? void 0 : _b.vehicle);
     return v && D.vehicles[v] ? vname(v) : "";
   };
   const assetOf = (o) => {
     var _a, _b;
     const v = o.vehicle || ((_a = D.rentals[o.rental]) == null ? void 0 : _a.vehicle);
-    if (v && D.vehicles[v]) return { g: "car", k: v, n: vname(v) };
+    if (v && D.vehicles[v])
+      return { g: "car", k: v, n: vname(v) };
     const p = o.property || ((_b = D.contracts[o.contract]) == null ? void 0 : _b.property);
-    if (p && D.properties[p]) return o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? { g: "home", k: "h" + roomsOf(p)[0].id, n: homeLbl(p) + " (\u043A\u043E\u043C\u043C\u0443\u043D\u0430\u043B)" } : { g: "home", k: p, n: D.properties[p].name };
+    if (p && D.properties[p])
+      return o.type === "\u041A\u043E\u043C\u043C\u0443\u043D\u0430\u043B" ? { g: "home", k: "h" + roomsOf(p)[0].id, n: homeLbl(p) + " (\u043A\u043E\u043C\u043C\u0443\u043D\u0430\u043B)" } : { g: "home", k: p, n: D.properties[p].name };
     return { g: "other", k: "-", n: "\u0423\u043C\u0443\u043C\u0438\u0439 (\u043C\u0430\u0448\u0438\u043D\u0430/\u0443\u0439\u0433\u0430 \u0431\u043E\u0493\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D)" };
   };
   const assets = {};
   for (const o of O) {
-    if (o.kind === "in" && o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442") continue;
+    if (o.kind === "in" && o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442")
+      continue;
     const a = assetOf(o), key = a.g + ":" + a.k, e = assets[key] || (assets[key] = { ...a, inc: 0, out: 0, exp: [] });
-    if (o.kind === "in") e.inc += +o.amount || 0;
+    if (o.kind === "in")
+      e.inc += +o.amount || 0;
     else {
       e.out += +o.amount || 0;
       e.exp.push(o);
@@ -62,7 +72,8 @@ function repData(from, to) {
   for (const c of list("contracts")) {
     try {
       const s = state(c);
-      if (s.debt > 0) debtors.push({ c, s });
+      if (s.debt > 0)
+        debtors.push({ c, s });
     } catch (e) {
     }
   }
@@ -84,16 +95,20 @@ function repData(from, to) {
   const idx = new Map(series.map((s, i) => [s.k, i]));
   for (const o of O) {
     const s = series[idx.get(days <= 62 ? o.date : o.date.slice(0, 7))];
-    if (!s) continue;
-    if (isIn(o)) s.in += +o.amount || 0;
-    else if (o.kind === "out") s.out += +o.amount || 0;
+    if (!s)
+      continue;
+    if (isIn(o))
+      s.in += +o.amount || 0;
+    else if (o.kind === "out")
+      s.out += +o.amount || 0;
   }
   const pf = addD(from, -days), pt = addD(from, -1), prevOut = sum(ops().filter((o) => o.kind === "out" && o.date >= pf && o.date <= pt));
   const soon = [];
   for (const c of list("contracts")) {
     try {
       const st = state(c);
-      if (st.next && st.next >= today && st.next <= addD(today, 7) && st.left > 0) soon.push({ c, s: st });
+      if (st.next && st.next >= today && st.next <= addD(today, 7) && st.left > 0)
+        soon.push({ c, s: st });
     } catch (e) {
     }
   }
@@ -114,16 +129,19 @@ function barSVG(series, mono) {
   series.forEach((s, i) => {
     const x = L + i * gw + gw / 2, hi = ch * s.in / max, ho = ch * s.out / max;
     g += '<rect x="'.concat(x - bw - 0.5, '" y="').concat(T + ch - hi, '" width="').concat(bw, '" height="').concat(hi, '" rx="1.5" fill="').concat(cIn, '"/><rect x="').concat(x + 0.5, '" y="').concat(T + ch - ho, '" width="').concat(bw, '" height="').concat(ho, '" rx="1.5" fill="').concat(cOut, '"').concat(st, "/>");
-    if (i % every === 0) g += '<text x="'.concat(x, '" y="').concat(h - 8, '" font-size="9" text-anchor="middle" fill="').concat(mono ? "#000" : "#667", '">').concat(s.label, "</text>");
+    if (i % every === 0)
+      g += '<text x="'.concat(x, '" y="').concat(h - 8, '" font-size="9" text-anchor="middle" fill="').concat(mono ? "#000" : "#667", '">').concat(s.label, "</text>");
   });
   return '<svg class="chart" viewBox="0 0 '.concat(w, " ").concat(h, '" role="img" aria-label="\u041A\u0438\u0440\u0438\u043C \u0432\u0430 \u0447\u0438\u049B\u0438\u043C \u0433\u0440\u0430\u0444\u0438\u0433\u0438">').concat(g, "</svg>");
 }
 const PAL = ["#2f9be0", "#d9ad58", "#42c78f", "#8a6cff", "#ff7a8a", "#5fe0e0", "#9aa6bd"], GRAY = ["#000", "#444", "#777", "#999", "#bbb", "#ddd", "#eee"];
 function donutHTML(items, mono) {
-  if (!items.length) return '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u0439\u045E\u049B.</p>';
+  if (!items.length)
+    return '<p class="m">\u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u0439\u045E\u049B.</p>';
   let top = items.slice(0, 6);
   const rest = items.slice(6).reduce((s, x) => s + x[1], 0);
-  if (rest) top.push(["\u0411\u043E\u0448\u049B\u0430", rest]);
+  if (rest)
+    top.push(["\u0411\u043E\u0448\u049B\u0430", rest]);
   const tot = top.reduce((s, x) => s + x[1], 0) || 1, C = 2 * Math.PI * 38, col = mono ? GRAY : PAL;
   let off = 0, segs = "";
   top.forEach(([k, v], i) => {
@@ -169,15 +187,18 @@ const periodText = (a, b) => a === b ? dmy(a) : dmy(a) + " \u2014 " + dmy(b);
 const WD = ["\u042F\u043A", "\u0414\u0443", "\u0421\u0435", "\u0427\u043E", "\u041F\u0430", "\u0416\u0443", "\u0428\u0430"];
 const pct = (v, t) => t ? Math.round(100 * v / t) : 0;
 const chgTxt = (cur, prev) => {
-  if (!prev) return "";
+  if (!prev)
+    return "";
   const r = cur / prev;
-  if (r >= 2) return "\u2191 " + (r >= 10 ? Math.round(r) : String(Math.round(r * 10) / 10).replace(".", ",")) + " \u0431\u0430\u0440\u0430\u0432\u0430\u0440 \u041A\u040E\u041F";
+  if (r >= 2)
+    return "\u2191 " + (r >= 10 ? Math.round(r) : String(Math.round(r * 10) / 10).replace(".", ",")) + " \u0431\u0430\u0440\u0430\u0432\u0430\u0440 \u041A\u040E\u041F";
   const c = Math.round(100 * (cur - prev) / prev);
   return (c >= 0 ? "\u2191 " : "\u2193 ") + Math.abs(c) + "% " + (c >= 0 ? "\u041A\u040E\u041F" : "\u041A\u0410\u041C");
 };
 const rcptNo = (from, to, d) => {
   let h = 0;
-  for (const ch of from + to + d.tin + "|" + d.tout + "|" + d.O.length) h = h * 31 + ch.charCodeAt(0) >>> 0;
+  for (const ch of from + to + d.tin + "|" + d.tout + "|" + d.O.length)
+    h = h * 31 + ch.charCodeAt(0) >>> 0;
   return from.slice(5, 7) + from.slice(8) + "-" + String(h % 1e5).padStart(5, "0");
 };
 function barcodeSVG(code) {
@@ -185,7 +206,8 @@ function barcodeSVG(code) {
   const seed = [...code].map((c) => c.charCodeAt(0));
   for (let i = 0; i < 46; i++) {
     const w = 1 + (seed[i % seed.length] + i * 7) % 4;
-    if (i % 2 === 0) bars += '<rect x="'.concat(x, '" y="0" width="').concat(w, '" height="50" fill="currentColor"/>');
+    if (i % 2 === 0)
+      bars += '<rect x="'.concat(x, '" y="0" width="').concat(w, '" height="50" fill="currentColor"/>');
     x += w + 1;
   }
   return '<svg viewBox="0 0 '.concat(x, ' 50" preserveAspectRatio="none" style="width:70%;height:46px;display:block;margin:6px auto 2px">').concat(bars, "</svg>");
@@ -218,7 +240,8 @@ function receiptHTML(title, from, to, d, kind) {
   const dailyList = d.days === 1 ? d.out.slice().sort((a, b) => b.amount - a.amount).slice(0, 12).map((o) => ln(esc(String(o.note || o.type).slice(0, 22)), num(o.amount))).join("") : "";
   const assetSec = (g, title2) => {
     const A = (d.byAsset || []).filter((a) => a.g === g);
-    if (!A.length) return "";
+    if (!A.length)
+      return "";
     const ti = A.reduce((s, a) => s + a.inc, 0), to2 = A.reduce((s, a) => s + a.out, 0);
     return '<div class="h">'.concat(title2, "</div>") + A.map((a) => '<div class="cat">'.concat(ln(esc(String(a.n).slice(0, 26)), (a.inc - a.out < 0 ? "\u2212" : "") + num(Math.abs(a.inc - a.out)), "bold"), '<div class="cm">\u043A\u0438\u0440\u0438\u043C ').concat(num(a.inc), " \xB7 \u0445\u0430\u0440\u0430\u0436\u0430\u0442 ").concat(num(a.out), "</div>").concat(a.exp.slice().sort((x, y) => y.amount - x.amount).slice(0, 8).map((o) => ln("<small>" + esc(String(o.type + (o.note ? " \xB7 " + o.note : "")).slice(0, 28)) + "</small>", "\u2212" + num(o.amount))).join("")).concat(a.exp.length > 8 ? '<div class="cm">\u2026\u044F\u043D\u0430 '.concat(a.exp.length - 8, " \u0442\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442</div>") : "", "</div>")).join("") + ln("\u0416\u0410\u041C\u0418: \u043A\u0438\u0440\u0438\u043C / \u0445\u0430\u0440\u0430\u0436\u0430\u0442", num(ti) + " / " + num(to2), "bold") + '<hr class="dash">';
   };
@@ -241,7 +264,8 @@ function a4HTML(title, from, to, d) {
     const T = { car: "\u{1F697} \u0410\u0432\u0442\u043E\u043C\u043E\u0431\u0438\u043B\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", home: "\u{1F3E0} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430", other: "\u0411\u043E\u0448\u049B\u0430 / \u0443\u043C\u0443\u043C\u0438\u0439" };
     return ["car", "home", "other"].map((g) => {
       const A = (d.byAsset || []).filter((a) => a.g === g);
-      if (!A.length) return "";
+      if (!A.length)
+        return "";
       return "<h4>".concat(T[g], "</h4><table><tr><th>\u041D\u043E\u043C\u0438</th><th>\u041A\u0438\u0440\u0438\u043C</th><th>\u0425\u0430\u0440\u0430\u0436\u0430\u0442</th><th>\u0421\u043E\u0444</th></tr>").concat(A.map((a) => "<tr><td><b>".concat(esc(a.n), "</b></td><td>").concat(num(a.inc), "</td><td>").concat(num(a.out), "</td><td><b>").concat(num(a.inc - a.out), "</b></td></tr>").concat(a.exp.slice().sort((x, y) => y.amount - x.amount).slice(0, 15).map((o) => '<tr><td class="m" colspan="3">&nbsp;&nbsp;\u21B3 '.concat(dmy(o.date).slice(0, 5), " \xB7 ").concat(esc(o.type)).concat(o.note ? " \xB7 " + esc(o.note) : "", '</td><td class="m">\u2212').concat(num(o.amount), "</td></tr>")).join(""))).join(""), "</table>");
     }).join("");
   })(), "\n ").concat(d.byWhere.length ? "<h4>\u041E\u0431\u044A\u0435\u043A\u0442 / \u0430\u0432\u0442\u043E \u0431\u045E\u0439\u0438\u0447\u0430 \u043A\u0438\u0440\u0438\u043C</h4><table>".concat(rows(d.byWhere.slice(0, 12)), "</table>") : "", "\n ").concat(d.debtors.length ? "<h4>\u049A\u0430\u0440\u0437\u0434\u043E\u0440\u043B\u0430\u0440 (".concat(d.debtors.length, ")</h4><table>").concat(d.debtors.slice(0, 20).map((r) => {
@@ -258,16 +282,20 @@ const soundOn = () => {
 };
 let sndCtx = null, hapT = 0, feedT = 0;
 function printSound(dur) {
-  if (!soundOn()) return;
+  if (!soundOn())
+    return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
+    if (!AC)
+      return;
     sndCtx = sndCtx || new AC();
     const c = sndCtx;
-    if (c.state === "suspended") c.resume();
+    if (c.state === "suspended")
+      c.resume();
     const t0 = c.currentTime + 0.03, N = Math.floor(c.sampleRate * (dur + 0.6));
     const buf = c.createBuffer(1, N, c.sampleRate), dat = buf.getChannelData(0);
-    for (let i = 0; i < N; i++) dat[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < N; i++)
+      dat[i] = Math.random() * 2 - 1;
     const src = c.createBufferSource();
     src.buffer = buf;
     const bp = c.createBiquadFilter();
@@ -321,19 +349,22 @@ function printHaptic(dur) {
     }
     return;
   }
-  if (!hf) return;
+  if (!hf)
+    return;
   hapT = setInterval(() => {
     try {
       hf.impactOccurred("light");
     } catch (e) {
     }
-    if (++n > dur * 9) clearInterval(hapT);
+    if (++n > dur * 9)
+      clearInterval(hapT);
   }, 110);
 }
 const PRCSS = "\n#repov{position:fixed;inset:0;z-index:90;background:#101216;display:flex;flex-direction:column;color:#eee}#repov[hidden]{display:none}\n.pr-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:#23262d;border-radius:0 0 26px 26px;box-shadow:0 8px 30px #0008;position:relative;z-index:3}\n.pr-dot{width:12px;height:12px;border-radius:50%;background:#5ee08a;box-shadow:0 0 12px #5ee08a;animation:prblink 1.2s infinite}@keyframes prblink{50%{opacity:.35}}\n.pr-name{font-weight:700;letter-spacing:.32em;font-size:14px;color:#aab;flex:1;text-transform:uppercase}\n.pr-top button{background:none;border:0;color:#cfd3dc;font-size:20px;min-height:40px;width:40px;padding:0;border-radius:50%}\n.pr-slot{flex:none;height:12px;margin:-1px 14px 0;background:#000;border-radius:0 0 8px 8px;box-shadow:inset 0 -3px 6px #000,0 2px 0 #2c2f37;position:relative;z-index:3}\n.pr-scroll{flex:1;overflow:hidden;position:relative;z-index:1;-webkit-overflow-scrolling:touch;padding:0 16px}\n.pr-scroll.done{overflow:auto}\n.pr-paper{max-width:420px;margin:0 auto;background:#faf8f2;position:relative;transform:translateY(-105%);box-shadow:0 14px 40px #000a;padding-bottom:20px}\n.pr-paper.in{animation:rpfeed var(--dur,3s) steps(var(--steps,60),end) forwards}\n.pr-paper.static{transform:none}\n@keyframes rpfeed{from{transform:translateY(-105%)}to{transform:translateY(0)}}\n.pr-paper::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:14px;background:linear-gradient(-45deg,#101216 8px,transparent 0) 0 100%/16px 16px repeat-x,linear-gradient(45deg,#101216 8px,transparent 0) 0 100%/16px 16px repeat-x}\n.pr-paper .rp-sheet{width:auto;margin:0;box-shadow:none;background:transparent}\n.pr-end{height:40px}\n.pr-actions{flex:none;display:grid;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#101216 70%,transparent);position:relative;z-index:3;max-width:452px;width:100%;margin:0 auto}\n.pr-actions button{min-height:52px;border-radius:26px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}\n.pr-actions .pri{background:#fff;color:#101216;border:0}.pr-actions .sec{background:transparent;color:#eee;border:1.5px solid #ffffff44}\n.pr-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pr-row button{min-height:46px!important;font-size:14px!important;padding:0 6px}\n#repov.a4{background:#e4e9f2;color:#000}#repov.a4 .pr-paper{max-width:210mm;transform:none;animation:none;box-shadow:0 12px 40px #0b1b3b33}#repov.a4 .pr-paper::after{display:none}\n#repov.a4 .pr-scroll{overflow:auto}\nhtml.repopen body{overflow:hidden}\n@media (prefers-reduced-motion:reduce){.pr-paper.in{animation:none;transform:none}}\n@media print{html.repopen body>*:not(#repov){display:none!important}html.repopen body{overflow:visible}\n #repov{position:static;background:#fff;display:block;color:#000}.pr-top,.pr-slot,.pr-actions,.pr-end{display:none!important}\n .pr-scroll{overflow:visible;padding:0}.pr-paper,.pr-paper.in{transform:none!important;animation:none!important;box-shadow:none;max-width:none;margin:0;background:#fff}.pr-paper::after{display:none}}\n";
 function repEnsure() {
   let ov = document.getElementById("repov");
-  if (ov) return ov;
+  if (ov)
+    return ov;
   const st = document.createElement("style");
   st.textContent = REPCSS + PRCSS;
   document.head.append(st);
@@ -346,7 +377,8 @@ function repEnsure() {
 }
 function repLabels() {
   const ov = document.getElementById("repov");
-  if (!ov) return;
+  if (!ov)
+    return;
   ov.querySelector(".pr-name").textContent = brandName();
   ov.querySelector("[data-rp=snd]").textContent = soundOn() ? "\u{1F50A}" : "\u{1F507}";
   ov.querySelector("[data-rp=mode]").textContent = repMode === "rcpt" ? "\u{1F4C4} A4" : "\u{1F9FE} \u0427\u0435\u043A";
@@ -392,7 +424,8 @@ function openReport(k) {
 let repData_ = null, repRange_ = null;
 function repText() {
   const d = repData_, [from, to] = repRange_;
-  if (!d) return "";
+  if (!d)
+    return "";
   const L = ["\u{1F9FE} ".concat(brandName(), " \xB7 ").concat(repTitle), from === to ? dmy(from) : dmy(from) + " \u2014 " + dmy(to), "", "\u041A\u0438\u0440\u0438\u043C: ".concat(num(d.tin), " \u0441\u045E\u043C"), "\u0427\u0438\u049B\u0438\u043C: ".concat(num(d.tout), " \u0441\u045E\u043C"), "".concat(d.tin >= d.tout ? "\u0424\u043E\u0439\u0434\u0430" : "\u0417\u0430\u0440\u0430\u0440", ": ").concat(num(Math.abs(d.tin - d.tout)), " \u0441\u045E\u043C")];
   if (d.byOut.length) {
     L.push("", "\u041D\u0438\u043C\u0430\u0433\u0430 \u0445\u0430\u0440\u0430\u0436\u0430\u0442:");
@@ -400,7 +433,8 @@ function repText() {
   }
   for (const [g, tt] of [["car", "\u{1F697} \u0410\u0432\u0442\u043E \u0431\u045E\u0439\u0438\u0447\u0430"], ["home", "\u{1F3E0} \u041A\u0432\u0430\u0440\u0442\u0438\u0440\u0430\u043B\u0430\u0440 \u0431\u045E\u0439\u0438\u0447\u0430"], ["other", "\u0411\u043E\u0448\u049B\u0430"]]) {
     const A = (d.byAsset || []).filter((a) => a.g === g);
-    if (!A.length) continue;
+    if (!A.length)
+      continue;
     L.push("", tt + ":");
     for (const a of A) {
       L.push("\u2022 ".concat(a.n, ": \u043A\u0438\u0440\u0438\u043C ").concat(num(a.inc), ", \u0445\u0430\u0440\u0430\u0436\u0430\u0442 ").concat(num(a.out), ", \u0441\u043E\u0444 ").concat(num(a.inc - a.out)));
@@ -428,7 +462,8 @@ async function repShare() {
     await navigator.clipboard.writeText(text);
     msg("\u04B2\u0438\u0441\u043E\u0431\u043E\u0442 \u043D\u0443\u0441\u0445\u0430\u043B\u0430\u043D\u0434\u0438. \u0425\u043E\u04B3\u043B\u0430\u0433\u0430\u043D \u0436\u043E\u0439\u0433\u0430 \u049B\u045E\u0439\u0438\u043D\u0433.", true);
   } catch (e) {
-    if (e && e.name !== "AbortError") msg("\u0423\u043B\u0430\u0448\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438.");
+    if (e && e.name !== "AbortError")
+      msg("\u0423\u043B\u0430\u0448\u0438\u0431 \u0431\u045E\u043B\u043C\u0430\u0434\u0438.");
   }
 }
 function repPrint() {
@@ -439,14 +474,16 @@ function repPrint() {
     document.head.append(st);
   }
   st.textContent = repMode === "rcpt" ? "@page{size:80mm auto;margin:0}" : "@page{size:A4;margin:10mm}";
-  if (document.documentElement.classList.contains("tg")) return repFile();
+  if (document.documentElement.classList.contains("tg"))
+    return repFile();
   window.print();
 }
 async function repFile() {
   var _a;
   try {
     const dl = await ((_a = window.claude) == null ? void 0 : _a.use("downloads"));
-    if (!dl) throw 0;
+    if (!dl)
+      throw 0;
     const page = repMode === "rcpt" ? "@page{size:80mm auto;margin:0}" : "@page{size:A4;margin:10mm}";
     const html = '<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.concat(esc(repTitle), "</title><style>:root{--g:#138a5b;--r:#c9363e}body{margin:0;background:#fff}").concat(REPCSS).concat(page, '.rp-sheet{margin:0 auto}@media screen{.rp-sheet.rcpt{max-width:420px}}</style></head><body><div class="rp-sheet ').concat(repMode, '">').concat(repHTML[repMode], "</div><script>setTimeout(function(){print()},500)<\/script></body></html>");
     await dl.save({ filename: "hisobot-".concat(repKind, "-").concat(today, ".html"), data: html });
@@ -457,26 +494,32 @@ async function repFile() {
 }
 function repClose() {
   const ov = document.getElementById("repov");
-  if (ov) ov.hidden = true;
+  if (ov)
+    ov.hidden = true;
   document.documentElement.classList.remove("repopen");
   clearTimeout(feedT);
   clearInterval(hapT);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-rep],[data-rp]");
-  if (!b) return;
+  if (!b)
+    return;
   if (b.dataset.rep) {
     openReport(b.dataset.rep);
     return;
   }
   const a = b.dataset.rp;
-  if (a === "close") repClose();
+  if (a === "close")
+    repClose();
   else if (a === "mode") {
     repMode = repMode === "rcpt" ? "a4" : "rcpt";
     repShow(false);
-  } else if (a === "again") repShow(true);
-  else if (a === "print") repPrint();
-  else if (a === "share") repShare();
+  } else if (a === "again")
+    repShow(true);
+  else if (a === "print")
+    repPrint();
+  else if (a === "share")
+    repShare();
   else if (a === "snd") {
     try {
       localStorage.setItem("rp-sound", soundOn() ? "0" : "1");
@@ -484,22 +527,27 @@ document.addEventListener("click", (e) => {
     }
     ;
     repLabels();
-    if (soundOn()) printSound(0.8);
+    if (soundOn())
+      printSound(0.8);
   }
 });
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") repClose();
+  if (e.key === "Escape")
+    repClose();
 });
 function repCharts() {
   const [from, to] = repRange("c"), d = repData(from, to);
-  if (!d.O.length) return "";
+  if (!d.O.length)
+    return "";
   return card("\u0413\u0440\u0430\u0444\u0438\u043A (" + periodText(from, to) + ")", (d.days > 1 ? barSVG(d.series, false) + '<small><span class="g">\u25A0</span> \u043A\u0438\u0440\u0438\u043C &nbsp; <span class="r">\u25A0</span> \u0447\u0438\u049B\u0438\u043C</small>' : "") + '<h2 style="margin-top:12px">\u041A\u0438\u0440\u0438\u043C \u0442\u0443\u0440\u043B\u0430\u0440\u0438</h2>' + donutHTML(d.byIn, false) + '<h2 style="margin-top:12px">\u0427\u0438\u049B\u0438\u043C \u0442\u0443\u0440\u043B\u0430\u0440\u0438</h2>' + donutHTML(d.byOut, false));
 }
 function reportChartsData() {
   const [from, to] = repRange("c"), d = repData(from, to);
   const typed = window.RPR && !window.RPR.off && window.RPR.quickReport;
-  if (typed) return typed.chartsData(from, to, d, num);
-  if (!d.O.length) return null;
+  if (typed)
+    return typed.chartsData(from, to, d, num);
+  if (!d.O.length)
+    return null;
   const series = d.series, w = 640, h = 190, L = 34, T = 10, B = 26, max = Math.max(1, ...series.flatMap((s) => [s.in, s.out])), n = series.length, gw = (w - L - 6) / n, bw = Math.max(2.5, Math.min(16, gw / 2.5)), ch = h - T - B, every = Math.ceil(n / 9);
   const grid = Array.from({ length: 4 }, (_, i) => {
     const y = T + ch - ch * i / 3;
@@ -512,7 +560,8 @@ function reportChartsData() {
   const donut = (items) => {
     let top = items.slice(0, 6);
     const rest = items.slice(6).reduce((s, x) => s + x[1], 0);
-    if (rest) top.push(["\u0411\u043E\u0448\u049B\u0430", rest]);
+    if (rest)
+      top.push(["\u0411\u043E\u0448\u049B\u0430", rest]);
     const tot = top.reduce((s, x) => s + x[1], 0) || 1, C = 2 * Math.PI * 38;
     let off = 0;
     return top.map(([k, v], i) => {
