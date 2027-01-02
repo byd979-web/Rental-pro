@@ -1,5 +1,10 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+## V444 (2.0.66, React 178) — local candidate, 2027-01-02
+- GPS authentication/watch/sync/mileage fallback migrated to strict TypeScript; executable AST unchanged. 11773 authored TS / 2009 legacy JS (85.4% TS).
+- All 37 local QA stages / 38 markers passed: 6464 financial comparisons, 76 Vitest, GPS mocks, 501 exact controls across 48 screens/cards at 360/412/1280. No real GPS, DB writes, receipts, notifications or finance changes.
+- Verified live V442; V443 remote CI pending. V444 requires exact remote CI and live asset verification before release.
+
 ### A8 · 2.0.65 (V443) · Профиль ва навигация TypeScript’да · синов
 
 02.01.2027 · Dot. V441 verified LIVE PR267 merge90e53e3eb291acf8d48a9e761df78de92da126b9, exact tree265cb5a66db803b21e471e2b2798e8fa17130b47, full157/157/mobile/backup green, Pages53335622175 three green and four live assets exact. V442 candidate PR268 pending full remote CI, retargeted main. V443 classic profile display/navigation/actions migrated to strict TypeScript; whole executable AST equal 57bbf76464b682f5c16fca9886946ba6e229bdeeec69f54e3c6896f87814c9ec, 176 unique markers. 11611 TS/2162 JS = 84.3% source converted, 15.7% remaining. Local 39 QA stages, 40 markers green incl 6464 financial parity, 876 rental dates/60 driver parity, 356 driver profile, 132 access, backup/profile, settings and menu checks; 501 exact controls and 678 appearances on 48 screens/cards at three widths. Synthetic only, no real permissions/profile edits, receipts, bot, Telegram or design changes. Require full remote CI/mobile/backup, exact tree and preflight before release after V442 verified.
