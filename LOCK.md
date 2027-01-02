@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V422 local regression running; V421 PR247 remote CI)
+branch: chatgpt/v422-report-owner-ts-local; chatgpt/v421-profile-model-ts
+checkpoint: V420 LIVE merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3, tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24. V421 PR247 head d9ad0679b2227b8b0321ff9118d7d04e09750301 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad local 73e9232fd045c4907643c4ab59cdf1412f981d9f base main; full 53272766810 43/154 done no failure, mobile/backup 53272766829 green.
+task: V422 report-owner.ts strict 11 original-position regions 25 models/functions, same normalized full executable AST, 5700 exact synthetic comparisons including unchanged fixture data. Local test session 3440 covers strict build/typecheck, SW, finance, forecast, vehicle availability, reports/period, owner dashboard, debts/search/backup, 501 controls. Poll session, finish docs+commit+exact upload on V421 branch if not yet live, or V421 main merge if live. Max two remote pending. Release each only all CI green exact head/base/preview, aggregate DB preflight, announce, verify Pages four exact. Bot V63/Sheet V4 unchanged, stable lazy keys. No real finance/data writes, group/hook/archive, personal Telegram, permissions or paid services. User given approximate 8–12 hours for remaining conversion, not guarantee.
+updated: 2027-01-02 13:39 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V422 local report/owner migration; V421 PR247 remote CI)
 branch: chatgpt/v421-profile-model-ts; planned chatgpt/v422-report-owner-ts
 checkpoint: V420 LIVE PR246 merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 full 53268569495 156/156 mobile/backup 53268569462 green Pages 53271615675 four exact. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V421 PR247 head d9ad0679b2227b8b0321ff9118d7d04e09750301 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad local 73e9232fd045c4907643c4ab59cdf1412f981d9f base main V420, remote CI pending. Bot V63 and Sheet V4 unchanged.
