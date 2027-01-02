@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V414 strict report/date modules, local preparation only)
+branch: chatgpt/v413-fines-deposits-ts; upcoming V414; chatgpt/bot-v63-document-ts
+checkpoint: V412 LIVE (2.0.34) PR238 merge 9a5d9a984789fa00c50946af17f1a5e38670261d tree 323517a7eb6f4d08f51d9a7b448ecc402789efc7; full 53251522545 156/156, mobile/backup 53251522395 green; Pages 53255143664 green four assets exact. Premerge 34 receipts diff0, 2202 ops diff0, 3065 docs material diff0 GPS-only11. V413 PR239 f0b09e46d61fdfcce5ab35b9ef37cbab8415e273 retargeted main; full 53253686842 running, mobile/backup 53253686831 green. Bot V63/Sheet V4 unchanged.
+task: V414 next cohesive strict TypeScript sections only, preserve exact AST/execution order and all financial/UI semantics. Release V413 only after all checks and exact merge tree verified, read-only DB snapshot, announce expected-SHA merge, Pages and four exact files. User authorized tested versions sequentially without repeat approval. No group/archive/personal Telegram, actual financial writes, deletion/permissions/paid services/Sheets config. 
+updated: 2027-01-02 10:39 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V411 live; V412 and V413 remote CI pending; bot V63/Sheet V4 live)
 branch: chatgpt/v412-month-driver-permits-ts; chatgpt/v413-fines-deposits-ts; chatgpt/bot-v63-document-ts
 checkpoint: V411 LIVE PR237 merge 17b0726c8c2177aec7a0f05d959ecf988f04b493 tree 72dbaa3055a81289d87d4455c807cd0a2d0c6084 local e8954195f3f89b4ce93be602235063420a918039; full 53248271949 156 success, mobile/backup 53248271954 green, Pages 53251215330 green four exact assets. Premerge 34 receipts diff0, 2202 ops diff0, 3065 docs material diff0 GPS-only11. V412 PR238 head b650328c416d4217bd3ba00872f6dcfb01169f45 tree 323517a7eb6f4d08f51d9a7b448ecc402789efc7 local 032bb019d0f99ca6a87e1c9f14bc65fb2eb40f29 on main V411; full 53251522545 at 93 steps completed no failures, mobile/backup 53251522395 green. V413 PR239 head f0b09e46d61fdfcce5ab35b9ef37cbab8415e273 tree 45a625a840d7a8e4b706a43ff52db81b704eeeff local 6d6587896472ad7328bc8bf6640025d8e5f6b10b base V412 branch; full 53253686842 and mobile/backup 53253686831 running. Bot V63 e134748d2babbd629d11b69bf444d385f61c6bf9 / Sheet V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 unchanged.
