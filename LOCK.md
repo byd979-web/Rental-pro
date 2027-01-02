@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V422 CI, V423 local regression)
+branch: chatgpt/v422-report-owner-ts; chatgpt/v423-list-calendar-fines-ts-local
+checkpoint: V421 LIVE PR247 merge b72d8d9d945b3506ad01dd807bb37d289e4bd0a2 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad, local 73e9232fd045c4907643c4ab59cdf1412f981d9f; full 53272766810 156/156, mobile/backup 53272766829 green, Pages 53276841935 green all four exact deployed hashes. Premerge 34 receipts diff0, 2202 ledger diff0, 3066 docs one new document, removed0; changed keys exclusively GPS incl gpsToday on 11 cars, no other changes.
+task: V422 PR248 head 8c9f4481273a750c6924aa941fe47547443172af tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda local 96d8edc2661c18d56edda6b3e96484261cab9fb6 retargeted main V421; full 53275307757 85/154 done no failure; mobile/backup 53275307748 green. All local tests exit0. V423 local uncommitted list-calendar-fines.ts 14 functions, 11 original-position regions; strict compile passed, normalized executable AST identical except release 423, 3982 authored inline lines remain. Local session 33420 and persistent QA folder ../rp423-qa with output.log and individual *.ok markers; rerun only unfinished tests if session gone, recreate /tmp/esb symlink. Build, finance, gantt, fleet, driver sidebar, contract, settings, fines, three-width 501-control parity. After all green document and commit, upload exact tree on V422 head (or V422 verified main merge), open PR. Release sequentially only exact head/base/preview, full/mobile/backup green, aggregate DB preflight (include gpsToday ignored as GPS-only), announce and Pages exact. No real finance/data writes, personal Telegram, group/hook/archive, permissions/deletion/paid services/Sheets changes. Bot V63/Sheet V4 untouched. Separate concept image delivered; no design code work.
+updated: 2027-01-02 14:16 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V421 and V422 CI)
 branch: chatgpt/v421-profile-model-ts; chatgpt/v422-report-owner-ts
 checkpoint: V420 LIVE merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24. V421 PR247 head d9ad0679b2227b8b0321ff9118d7d04e09750301 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad local 73e9232fd045c4907643c4ab59cdf1412f981d9f base main; full 53272766810 117/154 passed so far, no failure, mobile/backup 53272766829 green.
