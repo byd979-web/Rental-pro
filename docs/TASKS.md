@@ -1,5 +1,12 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.32 (V410) · Асосий молиявий ҳисоблар TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v410-finance-core-ts. V408 verified live merge 2c8b041b6a671c3557d6ace3c26d23c413b5f545 Pages 53245699057, six assets exact. V409 PR235 retargeted to main, CI pending. Three strict classic sources `finance-core.ts`, `cash-core.ts`, `rent-calendar.ts` are generated inline in original execution positions by `web/scripts/build-inline.cjs`; strict typecheck verifies output. Entire main executable AST equal except version string; no changes to historic FX conversion, apartment debt/penalties, scoped render caches, cash classification, handover matching, driver debt, oldest-first daily allocation, bonus/rest/repair days.
+
+31 new synthetic finance/date/cash/calendar assertions, 876 dates across five calculators, 60 driver parity, 7 payment scenarios, 9 debt assertions, 14 daily fleet, 240 bot PDF rent comparisons, 40 cash, 93 cash UI, 57 apartment USD, 66 pay-days, 53 cashlist, 26 cash hold, 192 calendar browser checks; 36 SW browser/VM, 76 Vitest, 501 controls/678 appearances/48 screens exact at 360/412/1280, strict build/typecheck and release metadata. All synthetic; no real records modified. Release only sequentially after V409 and all remote CI green. Remaining inline JS is not fully migrated; next cohesive daily tariff, operator cash and investor ledgers.
+
+
 ### A8 · 2.0.31 (V409) · Базага уланиш TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v409-backend-ts. V407 verified live merge cb58207045249c7d5ee7eea0c3fff3d470338fdc, Pages 53244035428 six assets exact; V408 PR234 remote CI in progress. Canonical strict `web/classic/backend.ts` generates `backend.js` plus existing legacy output. Entire old/new JavaScript AST exact. Auth, workspace/role, pagination, offline snapshot, realtime delta, create-only duplicate rejection, upload and export behavior unchanged. No actual financial transactions, storage operations or personal Telegram access.

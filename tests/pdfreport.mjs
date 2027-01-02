@@ -48,7 +48,7 @@ const grab = (re) => { const m = html.match(re); if (!m) throw new Error('index.
 const calcSource = fs.readFileSync(path.join(ROOT, 'web/src/calc.ts'), 'utf8');
 const compiled = ts.transpileModule(calcSource, {compilerOptions: {target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS}}).outputText;
 const {makeRentalRates} = vm.runInNewContext(compiled + ';exports', {exports:{}});
-const appSrc = [/function typedRates\(\)[^\n]*/, /const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd=\(s,n\)=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const plist=r=>[^\n]*/, /const rdaily=\(r,d=today\)=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
+const appSrc = [/function typedRates\(\)[^\n]*/, /const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd\s*=\s*\(s,\s*n\)\s*=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const plist=r=>[^\n]*/, /const rdaily=\(r,d=today\)=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
 let pdfData = null;
 globalThis.__stub = {
   fetchFonts: async () => ({ r: new Uint8Array(), b: new Uint8Array() }),
