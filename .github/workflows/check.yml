@@ -106,6 +106,9 @@ jobs:
       - run: node tests/paycf.cjs
       - run: node tests/expense-effect.cjs
       - run: node tests/receipt-state.cjs
+      - run: RP_RECEIPT_MODE="index.html?react=0" node tests/receipt-state.cjs
+      - run: RP_RECEIPT_MODE=legacy.html node tests/receipt-state.cjs
+
       - run: node tests/rates.cjs
       - run: npm i -g typescript >/dev/null && node tests/month.cjs
       - run: node tests/apt-usd.cjs
@@ -193,6 +196,7 @@ jobs:
       - run: node --experimental-strip-types --no-warnings tests/identity-doc-ts.mjs
       - run: node tests/identity-doc-browser.cjs
       - run: node --experimental-strip-types --no-warnings tests/camera-geometry-ts.mjs
+      - run: node --experimental-strip-types --no-warnings tests/receipt-notification-ts.mjs
       - run: node tests/camera-geometry-browser.cjs
       - name: 'Синхронлаш: ходим хабари ҳайдовчига кетмайди (A7)'
         run: node tests/sync-recipients.mjs

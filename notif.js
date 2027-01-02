@@ -14,7 +14,9 @@ const bell=document.createElement('button');bell.id='bell';bell.type='button';be
 const pop=document.createElement('div');pop.id='rcp';pop.innerHTML='<div class="box"><h3><span>🔔 Хабарлар</span><button type="button" id="rcx" style="min-height:36px">✕</button></h3><div id="owner-alerts"></div><h4>Тўлов чеклари</h4><div id="rcl"></div></div>';document.body.appendChild(pop);
 let rows=[],seen=0;
 const stt={pending:'🟡 Муҳаммадали тасдиғини кутмоқда',error:'⚠️ Сақланмаган, қайта уриниш керак',approved:'🟢 Тўлов тасдиқланди',rejected:'🔴 Чек рад этилди'};
+function rpNotice(){return window.RPR&&!window.RPR.off?window.RPR.receiptNotification:null}
 function receiptInfo(r){
+ const typed=rpNotice();if(typed)return typed.receiptInfo(r,{data:typeof D==='undefined'?{}:D,profiles:typeof PROF==='undefined'?undefined:PROF,today:typeof today==='undefined'?'':today,homeLabel:typeof homeLbl==='function'?homeLbl:undefined,carState:window.RPPay&&typeof list==='function'?v=>RPPay.carState({today,rentals:list('rentals'),ops:list('ops'),rentDays,rdebt},v):undefined});
  const id=String(r.contract_id||'').startsWith('r:')?r.contract_id.slice(2):'';
  const rent=id&&typeof D!=='undefined'&&D.rentals?.[id];
  const car=rent&&D.vehicles?.[rent.vehicle];
@@ -83,9 +85,10 @@ async function load(){
   if(data.length<250)break
  }
  const had=rows.filter(waits).length;
- const unique=new Map(pending.map(r=>[r.id,r]));
- ncReceipts=[...unique.values()];ncReceiptState='ok';
- rows=ncReceipts.concat(recent.data.filter(r=>!waits(r)&&!unique.has(r.id)));
+ const typed=rpNotice();
+ if(typed){const merged=typed.mergeNotices(pending,recent.data);ncReceipts=merged.waiting;rows=merged.rows}
+ else{const unique=new Map(pending.map(r=>[r.id,r]));ncReceipts=[...unique.values()];rows=ncReceipts.concat(recent.data.filter(r=>!waits(r)&&!unique.has(r.id)))}
+ ncReceiptState='ok';
  paint();
  if(typeof page!=='undefined'&&page==='investors'&&typeof invLoad==='function'&&before!==JSON.stringify(ncReceipts))invLoad();
  const now=rows.filter(waits).length;

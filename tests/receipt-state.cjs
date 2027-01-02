@@ -14,8 +14,11 @@ const root = path.resolve(__dirname,'..');
     return u.origin==='http://rental.test' && file.startsWith(root+path.sep) && fs.statSync(file,{throwIfNoEntry:false})?.isFile()
       ?r.fulfill({path:file}):r.abort();
   });
-  await p.goto('http://rental.test/index.html');
+  const mode=process.env.RP_RECEIPT_MODE||'index.html';
+  await p.goto('http://rental.test/'+mode);
+  await p.waitForFunction(()=>!!window.RPR?.receiptNotification);
   await p.evaluate(()=>{
+    const N=RPR.receiptNotification;window.noticeCalls={info:0,merge:0};RPR.receiptNotification={...N,receiptInfo(...v){noticeCalls.info++;return N.receiptInfo(...v)},mergeNotices(...v){noticeCalls.merge++;return N.mergeNotices(...v)}};
     document.documentElement.classList.add('authed');
     document.documentElement.dataset.theme='light';
     document.getElementById('msg').textContent='';
@@ -65,6 +68,8 @@ const root = path.resolve(__dirname,'..');
   await p.evaluate(async()=>{window.failed=true;await refreshTest()});
   assert.match(await p.locator('#rcl').innerText(),/янгиланмади/);
   assert.equal(await p.locator('#rcl .it').count(),4);
+  const calls=await p.evaluate(()=>noticeCalls);
+  assert.ok(mode.includes('react=0')?calls.info===0&&calls.merge===0:calls.info>0&&calls.merge>0);
   assert.deepEqual(errors,[]);
   console.log('A5 OK');
  } finally {await b.close()}
