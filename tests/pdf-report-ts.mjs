@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {pages} from '../web/src/pdf-report.ts';
 const src=fs.readFileSync(new URL('../pdf.js',import.meta.url),'utf8');
-const old=vm.runInNewContext(src.slice(src.indexOf('const esc='),src.indexOf('const load='))+src.slice(src.indexOf('const light='),src.indexOf('export async function makePdf'))+';pages');
+const block=(start,end)=>{const a=src.search(start);assert(a>=0,'missing start '+start);const b=src.slice(a).search(end);assert(b>0,'missing end '+end);return src.slice(a,a+b)};
+const old=vm.runInNewContext(block(/const\s+esc\s*=/,/const\s+load\s*=/)+block(/const\s+light\s*=/,/export\s+async\s+function\s+makePdf\b/)+';pages');
 let n=0;
 for(const dayCount of [1,2,7,8,12,13,14,15,31])for(const gps of [false,true])for(const opCount of [0,4,10,11,26,27,53])for(const fleet of [0,1,3]){
  const days=Array.from({length:dayCount},(_,i)=>'2027-01-'+String(i+1).padStart(2,'0')),today=days.at(-1);
