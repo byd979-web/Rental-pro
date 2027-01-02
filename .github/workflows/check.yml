@@ -41,7 +41,7 @@ jobs:
             node tests/buttons-diff.js /tmp/o171_$w.json /tmp/n171_$w.json || true
           done
       - name: React йиғилиши (web/ манбаси r/rp-react.js билан бир хил)
-        run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/ ../sw.js ../nav.js ../paystatus.js
+        run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/ ../sw.js ../nav.js ../paystatus.js ../cardbar.js ../camera.js
       - name: 'Пул ҳисоби синовлари (Vitest, 8-босқич)'
         run: cd web && npm test
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
@@ -122,6 +122,7 @@ jobs:
       - run: RP_CARD_EXPECT=typed node tests/cardbar.cjs
       - run: RP_CARD_MODE='index.html?react=0' RP_CARD_EXPECT=legacy RP_CARD_WIDTHS=390 node tests/cardbar.cjs
       - run: RP_CARD_MODE=legacy.html RP_CARD_EXPECT=typed RP_CARD_WIDTHS=390 node tests/cardbar.cjs
+      - run: RP_CARD_MODE='legacy.html?react=0' RP_CARD_EXPECT=legacy RP_CARD_WIDTHS=390 node tests/cardbar.cjs
       - run: node tests/calendar.cjs
       - run: node tests/profile-calendar-react.cjs
       - run: node tests/ledger-react.cjs

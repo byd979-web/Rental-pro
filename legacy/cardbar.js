@@ -28,13 +28,15 @@
   let lit = "";
   function lamp(h) {
     const v = D.vehicles[vsel], im = h.querySelector("img.cv-img"), L = LAMP[String((v == null ? void 0 : v.plate) || "").replace(/\s/g, "")];
-    if (lit === vsel) return;
+    if (lit === vsel)
+      return;
     if (!im || !L || still()) {
       lit = vsel;
       return;
     }
     const run = () => {
-      if (!im.isConnected || !im.offsetWidth || lit === vsel) return;
+      if (!im.isConnected || !im.offsetWidth || lit === vsel)
+        return;
       lit = vsel;
       const w = im.offsetWidth, hh = im.offsetHeight, s = Math.min(w / im.naturalWidth, hh / im.naturalHeight), W = im.naturalWidth * s, H = im.naturalHeight * s;
       const o = el('<span class="cb-l" aria-hidden="true" style="left:'.concat(im.offsetLeft + (w - W) / 2, "px;top:").concat(im.offsetTop + (hh - H) / 2, "px;width:").concat(W, "px;height:").concat(H, 'px">').concat(L.map(([x, y, w2, r]) => '<i class="L" style="left:'.concat(x, "%;top:").concat(y, "%;width:").concat(w2, "%;--r:").concat(r, 'deg"></i><i class="F" style="left:').concat(x, "%;top:").concat(y, "%;width:").concat(w2 * 2.7, '%"></i>')).join(""), "</span>"));
@@ -58,11 +60,13 @@
       mH = null;
       mN = [];
       document.body.classList.remove("cb-sl");
-      if (!vsel) lit = "";
+      if (!vsel)
+        lit = "";
       return;
     }
     const car = h.matches(".cv-hero"), o = D[car ? "vehicles" : "drivers"][car ? vsel : dsel];
-    if (!o) return;
+    if (!o)
+      return;
     mH = h;
     h.classList.add("cb");
     const r = rentOf(car), v = r && D.vehicles[r.vehicle], key = [car ? vsel : dsel, r == null ? void 0 : r.id, v == null ? void 0 : v.name, v == null ? void 0 : v.plate].join("|");
@@ -70,15 +74,18 @@
       h.dataset.cb = key;
       h.querySelectorAll(":scope>.cb-py,:scope>.cb-s").forEach((e) => e.remove());
       h.append(el(r ? '<button type="button" class="cb-py" data-goform="vehicles:carpay:'.concat(esc(r.id), '">\u041F\u0443\u043B \u043E\u043B\u0438\u0448</button>') : '<i class="cb-py" hidden></i>'));
-      if (!car) h.append(el('<small class="cb-s">'.concat(esc(v ? v.name + (v.plate ? ", " + v.plate : "") : o.phone || ""), "</small>")));
+      if (!car)
+        h.append(el('<small class="cb-s">'.concat(esc(v ? v.name + (v.plate ? ", " + v.plate : "") : o.phone || ""), "</small>")));
     }
-    if (car) lamp(h);
+    if (car)
+      lamp(h);
     measure();
     put();
   }
   function measure() {
     const h = mH;
-    if (!h || !h.isConnected) return;
+    if (!h || !h.isConnected)
+      return;
     mN.forEach((x) => x.e.style.removeProperty("transform"));
     mN = [];
     h.style.removeProperty("transform");
@@ -126,18 +133,23 @@
   function put() {
     var _a2;
     const h = mH;
-    if (!h) return;
-    if (!h.isConnected) return bar();
+    if (!h)
+      return;
+    if (!h.isConnected)
+      return bar();
     const R = h.offsetHeight - SLIM, travel = Math.max(0, scrollY + pin() - mB);
     const room = Math.max(0, (((_a2 = document.scrollingElement) == null ? void 0 : _a2.scrollHeight) || root.scrollHeight) - innerHeight + pin() - mB);
     const range = Math.min(R, room), p = R > 0 && range > 0 ? Math.min(1, travel / range) : 0, s = Math.max(0, R * p);
     const dy = p > 0 ? Math.max(0, pin() - (h.getBoundingClientRect().top - mY)) : 0;
     if (Math.abs(dy - mY) > 0.1) {
       mY = dy;
-      if (dy) h.style.setProperty("transform", "translateY(" + dy.toFixed(2) + "px)", "important");
-      else h.style.removeProperty("transform");
+      if (dy)
+        h.style.setProperty("transform", "translateY(" + dy.toFixed(2) + "px)", "important");
+      else
+        h.style.removeProperty("transform");
     }
-    if (mN.p === p) return;
+    if (mN.p === p)
+      return;
     mN.p = p;
     h.style.setProperty("--p", p.toFixed(3));
     h.style.clipPath = p ? "inset(0 0 ".concat(s.toFixed(1), "px 0 round 20px)") : "";
@@ -146,8 +158,10 @@
     h.classList.toggle("slim", p > 0.55);
     document.body.classList.toggle("cb-sl", p > 0.55);
     mN.forEach(({ e, x0, y0, x, y, k, z = 1 }) => {
-      if (p) e.style.setProperty("transform", "translate(".concat(((x - x0) * p / z).toFixed(2), "px,").concat(((y - y0) * p / z).toFixed(2), "px) scale(").concat((1 - (1 - k) * p).toFixed(4), ")"), "important");
-      else e.style.removeProperty("transform");
+      if (p)
+        e.style.setProperty("transform", "translate(".concat(((x - x0) * p / z).toFixed(2), "px,").concat(((y - y0) * p / z).toFixed(2), "px) scale(").concat((1 - (1 - k) * p).toFixed(4), ")"), "important");
+      else
+        e.style.removeProperty("transform");
     });
   }
   const again = () => {
@@ -157,7 +171,8 @@
     }
   };
   addEventListener("scroll", () => {
-    if (!mH || mT) return;
+    if (!mH || mT)
+      return;
     mT = requestAnimationFrame(() => {
       mT = 0;
       put();
@@ -166,16 +181,19 @@
   (_a = document.fonts) == null ? void 0 : _a.ready.then(again);
   addEventListener("resize", again);
   addEventListener("load", (e) => {
-    if (mH && e.target.nodeType === 1 && mH.contains(e.target)) again();
+    if (mH && e.target.nodeType === 1 && mH.contains(e.target))
+      again();
   }, true);
   addEventListener("click", (e) => {
-    if (!mH || !mH.classList.contains("slim") || !mH.contains(e.target) || e.target.closest(".cb-py")) return;
+    if (!mH || !mH.classList.contains("slim") || !mH.contains(e.target) || e.target.closest(".cb-py"))
+      return;
     e.preventDefault();
     e.stopImmediatePropagation();
     scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
   }, true);
   const safe = () => {
-    if (!ready) return;
+    if (!ready)
+      return;
     try {
       bar();
     } catch (e) {
@@ -190,11 +208,13 @@
   };
   let dT = 0;
   new MutationObserver(() => {
-    if (dT) return;
+    if (dT)
+      return;
     dT = requestAnimationFrame(() => {
       dT = 0;
       const h = hero();
-      if (h && !h.classList.contains("cb")) safe();
+      if (h && !h.classList.contains("cb"))
+        safe();
     });
   }).observe(document.getElementById("app"), { childList: true, subtree: true });
   safe();

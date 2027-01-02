@@ -1,5 +1,11 @@
 # CHANGELOG — версиялар тарихи
 
+### A8 · 2.0.24 (V402) · Карточка ва камеранинг классик кўприги TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v402-classic-card-camera-ts. V400 (2.0.22) live PR226 merge 831a504b008801ef5aa5b739fd8bcbd178b914e2, Pages 53229653302 green and six exact asset hashes. V401 PR227 remote checks pending. Canonical strict `web/classic/cardbar.ts` and `web/classic/camera.ts`, generated browser scripts via pinned tsc and legacy via build-legacy.sh. Compared complete old/new JS syntax trees ignoring only formatting, redundant parentheses, empty block spacing and bare return semicolons: both exact. No behavioral rewrite, existing old-browser fallback, compact sticky card, headlight, camera crop, zoom and file selection preserved.
+
+Four card modes at 320/390/1280 and 390 fallback, 45 actual synthetic camera browser assertions, photo cancel, 15 vehicle document and 21 identity scan assertions, 501 controls/678 appearances/48 screens exact at 360/412/1280, 76 Vitest, strict build/typecheck, 20 Chromium SW, SW VM and exact release metadata; actual physical camera and live personal files not tested. Frozen deployed source pins 24/24 match. No data, finance, permissions, Telegram group/archive, bot/Sheet changes. Remote full/mobile/backup CI required after V401 verified live.
+
 ### A8 · 2.0.23 (V401) · Жонли бот ва Sheets манбалари асосий лойиҳада · синов
 
 02.01.2027 · Dot · chatgpt/v401-live-bot-source-ts. App V399 verified live; V400 PR226 pending. Verified actual immutable pins: rp-bot V63 e134748d2babbd629d11b69bf444d385f61c6bf9, rp-sheet V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95. Main had older source. Align only active bot and Sheet dependency closure and generated compatibility/test files: 24/24 blob comparisons (21 unique files). Pin snapshot in docs/deployed-edge-pins.json; run node tests/deployed-pin-source.cjs --expect-aligned to verify recorded source snapshots. Do not infer future deployment from main source. rp-group, rp-hook, rp-hook2 and rp-archive entry directories, migrations and current Code.gs unchanged byte-for-byte; frozen live pins recorded. No function redeployment, actual data/permissions/Telegram or Google Sheets changes.
