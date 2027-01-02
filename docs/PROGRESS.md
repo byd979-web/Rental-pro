@@ -1,5 +1,11 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### A8 · 2.0.20 (V398) · Тезкор ҳисоботлар TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v398-quick-report-ts. App V396 (2.0.18) live PR222, 805d0a350c7bd71e5393900edcbbfdfb544643d2; V397 PR223 full CI pending. `web/src/quick-report.ts` — кун, ҳафта, ой, танланган давр, кирим/чиқим, депозитни ажратиш, авто/уй ва коммунал гуруҳлаш, аввалги давр, қарздорлар, графиклар, чек ва A4 ҳисобот маълумотларини TypeScript’га кўчирди. `report.js` аввалги қолиплар, чоп этиш, овоз, улашиш ва fallback’ни сақлайди.
+
+1176 exact synthetic comparisons (date ranges, debt, asset groups, 62/63-day switch, leap day, negative and empty data); 212 browser report assertions including 48 exact receipt/A4/share text/chart comparisons in four layouts; actual apartment and communal UI tests; 501 controls/678 appearances/48 screens across 360/412/1280 exact to V397, 76 Vitest, strict build, SW and legacy metadata passed. No actual print/share, financial records, database, permissions or Telegram changes. Remote full/mobile/backup CI required; release only after V397 live.
+
 ### A8 · 2.0.19 (V397) · Excel ҳисобот TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v397-excel-report-ts. `web/src/excel-report.ts` — операция танлаш, кирим/чиқим, пул курсини танлаш, машина ҳолати, ҳайдовчи, таннарх ва ҳужжат белгиларининг мавжуд ёрдамчилари TypeScript’да. `xl.js` чиройли Excel варақлари ва яширин data_ тиклаш варақларининг аввалги дизайни ҳамда fallback сақланди. Эски WebView йиғилмасида Excel экспорт/тиклаш dynamic import require() га айлангани аниқланди; browser-native lazy module йўли тузатилди. SheetJS CDN аввалги URL, кэшда аввалги ва янги Excel йўллари сақланди.

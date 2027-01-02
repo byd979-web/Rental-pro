@@ -12,6 +12,8 @@ const brandName = () => {
 };
 let repMode = "rcpt", repKind = "d", repHTML = { rcpt: "", a4: "" }, repTitle = "";
 function repRange(k) {
+  const typed = window.RPR && !window.RPR.off && window.RPR.quickReport;
+  if (typed) return typed.repRange(k, today, rf, rt, ops);
   if (k === "d") return [today, today, "\u041A\u0443\u043D\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
   if (k === "w") return [addD(today, -6), today, "\u04B2\u0430\u0444\u0442\u0430\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
   if (k === "m") return [today.slice(0, 8) + "01", today, "1 \u043E\u0439\u043B\u0438\u043A \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
@@ -19,6 +21,8 @@ function repRange(k) {
   return [rf || all[0] || today, rt || today, "\u0414\u0430\u0432\u0440 \u0431\u045E\u0439\u0438\u0447\u0430 \u04B3\u0438\u0441\u043E\u0431\u043E\u0442"];
 }
 function repData(from, to) {
+  const typed = window.RPR && !window.RPR.off && window.RPR.quickReport;
+  if (typed) return typed.repData(from, to, { D, today, ops, isIn, sum, homeLbl, vname, roomsOf, list, state });
   const O = ops().filter((o) => o.date >= from && o.date <= to);
   const inc = O.filter(isIn), dep = O.filter((o) => o.kind === "in" && o.type === "\u0414\u0435\u043F\u043E\u0437\u0438\u0442"), out = O.filter((o) => o.kind === "out");
   const grp = (a, f) => Object.entries(a.reduce((m, o) => {
@@ -493,6 +497,8 @@ function repCharts() {
 }
 function reportChartsData() {
   const [from, to] = repRange("c"), d = repData(from, to);
+  const typed = window.RPR && !window.RPR.off && window.RPR.quickReport;
+  if (typed) return typed.chartsData(from, to, d, num);
   if (!d.O.length) return null;
   const series = d.series, w = 640, h = 190, L = 34, T = 10, B = 26, max = Math.max(1, ...series.flatMap((s) => [s.in, s.out])), n = series.length, gw = (w - L - 6) / n, bw = Math.max(2.5, Math.min(16, gw / 2.5)), ch = h - T - B, every = Math.ceil(n / 9);
   const grid = Array.from({ length: 4 }, (_, i) => {
