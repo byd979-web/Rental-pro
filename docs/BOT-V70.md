@@ -1,0 +1,2 @@
+# Bot source V70 candidate (not deployed)
+2027-01-02. Final independent JS group view converted to strict TypeScript. Generated JS AST exactly same 6efa137cefad60a416e930e57b590b8f9d79b77150866a7064878c99a32aa1ad. Strict emitted byte equality and synthetic group, formulas, driverbot, docbot, permit, receipt, payout passed. All independent Edge Function JS modules now have TS source. No changes to the live group, storage, Telegram, billing, bot deployments or DB. V69 workbook integration tests still awaiting exact dependency retry; do not deploy until verified.
