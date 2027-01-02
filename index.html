@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v454"></script>
+<script src="backend.js?v455"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -7618,10 +7618,12 @@ const tel2H = (d) => d.phone2 ? 'tel:' + (telD(d.phone2) ? '+' + telD(d.phone2) 
 const whoData = (d) => ({ id: d.id, tel2: { v: String(d.phone2 || ''), h: tel2H(d) }, info: whoInfo(d).map(([a, b]) => ({ a, v: b ? String(b) : '' })), due: [{ a: 'Гувоҳнома муддати', sub: d.licenseUntil ? String(d.licenseUntil) : 'киритилмаган', tag: dueT(d.licenseUntil) }, { a: 'Паспорт / ID муддати', sub: d.passportUntil ? fdt(d.passportUntil) : 'киритилмаган', tag: dueT(d.passportUntil) }], armed: armed === d.id });
 const whoBox = (d) => window.RPR && RPR.has('drvwho') ? `<div data-rpr="drvwho" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>` : whoH(d);
 // END GENERATED fallback-driver-identity
-function driverHeroTopH(d,dcar,cur){return `<div class="k1top">${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<span class="k1dcar"><b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></span></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}<span class="cv-st k1dst ${cur?'on':''}">● ${cur?'ФАОЛ ҲАЙДОВЧИ':'МАШИНАСИЗ'}</span></div>`}
-function driverHeroNameH(d,dcar){return `<div class="k1dhh"><h1 class="dh-n">${esc(d.name)}</h1>${dcar?plateH(D.vehicles[dcar.vehicle]?.plate):''}</div>`}
-function driverHeroMetaH(d,cur){return `${lastLine(d)}<small class="dh-t">${[tel(d.phone),cur?esc(fdt(rstart(cur)))+' дан':''].filter(Boolean).join(' · ')}</small>`}
-const driverMiniH=(id,h)=>h.replace(/<h2>/g,'<h2>'+dImg({...D.drivers[id],id},'drv-mini'));
+// BEGIN GENERATED fallback-driver-hero
+function driverHeroTopH(d, dcar, cur) { return `<div class="k1top">${dcar ? `<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle, 'dpic-v')}<span class="k1dcar"><b>${esc(D.vehicles[dcar.vehicle]?.name || '—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate, 'pin')}<small>${cur ? 'ҳозир минмоқда' : 'охирги минган'}</small></span></button>` : '<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}<span class="cv-st k1dst ${cur ? 'on' : ''}">● ${cur ? 'ФАОЛ ҲАЙДОВЧИ' : 'МАШИНАСИЗ'}</span></div>`; }
+function driverHeroNameH(d, dcar) { return `<div class="k1dhh"><h1 class="dh-n">${esc(d.name)}</h1>${dcar ? plateH(D.vehicles[dcar.vehicle]?.plate) : ''}</div>`; }
+function driverHeroMetaH(d, cur) { return `${lastLine(d)}<small class="dh-t">${[tel(d.phone), cur ? esc(fdt(rstart(cur))) + ' дан' : ''].filter(Boolean).join(' · ')}</small>`; }
+const driverMiniH = (id, h) => h.replace(/<h2>/g, '<h2>' + dImg({ ...D.drivers[id], id }, 'drv-mini'));
+// END GENERATED fallback-driver-hero
 // BEGIN GENERATED profile-driver-hero
 function driverMiniD(d) { const i = dPicI(d), ph = i && !i.stk ? fileList('d:' + d.id).filter(x => x.kind === 'Фото' && isImg(x))[0] : null; return i ? { src: i.src, stk: !!i.stk, zoom: i.stk ? String(i.zoom) : ph ? String(ph.asset) : '' } : { src: '', stk: false, ini: dIni(d) }; }
 function driverHeroD(d) {
@@ -7633,37 +7635,47 @@ function driverHeroD(d) {
     return { id: String(d.id), name: String(d.name ?? ''), car: dcar ? { id: String(dcar.vehicle), name: v?.name || '—', plate: String(v?.plate || ''), src: pi?.src || '', stk: !!pi?.stk, zoom: pi?.zoom || '' } : null, active: !!cur, start: cur ? fdt(rstart(cur)) + ' дан' : '', phone, by, photo: ph ? { src: STK[ph.asset] || B(ph.asset), stk: !!STK[ph.asset], zoom: String(ph.asset) } : null, black: !!drvBlack(d), fine: fo ? num(fo) : '' };
 }
 // END GENERATED profile-driver-hero
-function driverProfileMount(name,id,h,extra=''){return window.RPR?.has(name)?`<div data-rpr="${name}" data-did="${esc(id)}"${extra} style="display:contents"></div>`:h()}
-function driverDocsHeadH(d){return '<h2>Ҳужжатлар</h2>'+dphUp(d.id)+`<div class="carbtn">${DKINDS.map(([k,t])=>`<label class="up">${t}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-up="d:${esc(d.id)}" data-kind="${k}" hidden></label><button type="button" class="up" data-cam data-up="d:${esc(d.id)}" data-kind="${k}">📷 Камера</button>`).join('')}</div>`}
+// BEGIN GENERATED fallback-driver-profile-bridge
+function driverProfileMount(name, id, h, extra = '') { return window.RPR?.has(name) ? `<div data-rpr="${name}" data-did="${esc(id)}"${extra} style="display:contents"></div>` : h(); }
+function driverDocsHeadH(d) { return '<h2>Ҳужжатлар</h2>' + dphUp(d.id) + `<div class="carbtn">${DKINDS.map(([k, t]) => `<label class="up">${t}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-up="d:${esc(d.id)}" data-kind="${k}" hidden></label><button type="button" class="up" data-cam data-up="d:${esc(d.id)}" data-kind="${k}">📷 Камера</button>`).join('')}</div>`; }
+// END GENERATED fallback-driver-profile-bridge
 // BEGIN GENERATED profile-driver-doc
 function driverDocsHeadD(d) { return { link: 'd:' + d.id, mini: driverMiniD(d), photoLabel: fileList('d:' + d.id).some(x => x.kind === 'Фото' && isImg(x)) ? '🖼 Алмаштириш' : '🖼 Юклаш', kinds: DKINDS }; }
 // END GENERATED profile-driver-doc
-function driverDocsBox(d){return '<section class="c">'+driverProfileMount('driverDocsHead',d.id,()=>driverDocsHeadH(d))+filesBox('d:'+d.id)+'</section>'}
+// BEGIN GENERATED fallback-driver-docs-card
+function driverDocsBox(d) { return '<section class="c">' + driverProfileMount('driverDocsHead', d.id, () => driverDocsHeadH(d)) + filesBox('d:' + d.id) + '</section>'; }
+// END GENERATED fallback-driver-docs-card
 // BEGIN GENERATED profile-driver-black
 function driverBlackD(d) { const bl = drvBlack(d), manual = !!(d.black && d.black.on), sub = bl ? (bl.man ? 'Қора рўйхатда' + (bl.reason ? ': ' + bl.reason.slice(0, 60) : '') : 'Ўзи тушган: қарзини бермасдан кетган, ' + num(bl.debt) + ' сўм') : 'Рўйхатда йўқ'; return { id: String(d.id), mini: driverMiniD(d), black: !!bl, manual, sub, reason: d.black?.reason || '—', date: fdt(d.black?.date || ''), armed: armed === 'bl' + d.id, auto: !!(bl && !bl.man) }; }
 // END GENERATED profile-driver-black
-function driverNoteFormH(d,n){return `<form data-k="${n?'dnote-e':'dnote'}"><input type="hidden" name="drv" value="${esc(d.id)}"><input type="hidden" name="nid" value="${esc(n?.id||'')}">${F('Сана','date','date','value="'+esc(n?.date||today)+'"')}<label>Изоҳ<textarea name="text" rows="3" required placeholder="Масалан: вақтида тўлайди, машинага эҳтиёт">${esc(n?.text||'')}</textarea></label><button class="p">${n?'Сақлаш':'Изоҳ қўшиш'}</button>${n?' <button type="button" data-dnedit="">Бекор</button>':''}</form>`}
+// BEGIN GENERATED fallback-driver-note-form
+function driverNoteFormH(d, n) { return `<form data-k="${n ? 'dnote-e' : 'dnote'}"><input type="hidden" name="drv" value="${esc(d.id)}"><input type="hidden" name="nid" value="${esc(n?.id || '')}">${F('Сана', 'date', 'date', 'value="' + esc(n?.date || today) + '"')}<label>Изоҳ<textarea name="text" rows="3" required placeholder="Масалан: вақтида тўлайди, машинага эҳтиёт">${esc(n?.text || '')}</textarea></label><button class="p">${n ? 'Сақлаш' : 'Изоҳ қўшиш'}</button>${n ? ' <button type="button" data-dnedit="">Бекор</button>' : ''}</form>`; }
+// END GENERATED fallback-driver-note-form
 // BEGIN GENERATED profile-driver-note
 const driverNoteFormD = (d, n) => ({ did: String(d.id), nid: String(n?.id || ''), date: String(n?.date || today), text: String(n?.text || ''), editing: !!n });
 // END GENERATED profile-driver-note
-const driverNotesHeadH=(d,N)=>`<h2>📝 Бизнинг изоҳлар (${N.length})</h2><p class="carbtn"><button type="button" data-audgo="d:${esc(d.id)}">🕓 Ким ўзгартирди ›</button></p>`;
-function driver(){
- const d={...D.drivers[dsel],id:dsel},R=drvR(d);
- const b=drvBal(d),cur=R.find(assignedNow),last=R[0],C=rchains(R),B=(k,h)=>`<div class="drv-bag${SECT.d==='all'?' all':''}" data-bag="${k}">${h}</div>`;
- const dcar=cur||last,dpics=`<div class="dpics">${dImg(d,'dpic-d')}${dcar?`<div class="dpic-cw">${vImg(dcar.vehicle,'dpic-v')}<small>${cur?'Ҳозир минмоқда':'Охирги машина'}<br><b>${esc(vname(dcar.vehicle))}</b></small></div>`:''}</div>`;
- if(window.RPR?.has('driverHeroTop'))CHN.driverHero={d:driverHeroD(d)};
- const _h=`<section class="dhero">${driverProfileMount('driverHeroTop',d.id,()=>driverHeroTopH(d,dcar,cur))}<div class="dhero-l">${driverProfileMount('driverHeroName',d.id,()=>driverHeroNameH(d,dcar))}${dhSide(dsel)}${driverProfileMount('driverHeroMeta',d.id,()=>driverHeroMetaH(d,cur))}</div>${driverProfileMount('driverFlags',d.id,()=>dhDocs(d.id))}</section>${calView('d:'+dsel,'Календар')}${drvDash(d)}${B('pay',R.filter(ropen).map(r=>depBox(r,dsel)).join('')+drvOpsBox('p',d))}${B('docs',driverDocsBox(d))}${B('cars',(C.length?`<section class="c">${driverProfileMount('driverChainsHead',d.id,()=>'<h2>🚗 Қайси машинани минган ('+C.length+')</h2>')}${chainsBox(C,true,true,'')}${driverProfileMount('driverChainsTotal',d.id,()=>'<small>Жами '+C.reduce((a,c)=>a+c.days,0)+' кун</small>')}</section>`:'')+rhistBox(d))}${B('notes',dnotes(d))}${B('black',driverProfileMount('driverBlack',d.id,()=>dblackBox(d)))}${B('full',drvOpsBox('x',d)+whoBox(d))}${FSH==='m|'+dsel?B('m',formR('carpay','Автомобиль ижараси тўлови',[SX('Ижара','rental',drsPayR(dsel).map(r=>[r.id,vname(r.vehicle)+', '+fdt(r.from)+' дан'])),...payX()])):''}${edit&&edit.k==='drivers'&&edit.id===dsel?B('e',formR('drivers','Ҳайдовчи',DFX())):''}`;
- const _m=dImg(d,'drv-mini');
- return _h.replace(/<h2>/g,'<h2>'+_m);
+// BEGIN GENERATED fallback-driver-profile
+const driverNotesHeadH = (d, N) => `<h2>📝 Бизнинг изоҳлар (${N.length})</h2><p class="carbtn"><button type="button" data-audgo="d:${esc(d.id)}">🕓 Ким ўзгартирди ›</button></p>`;
+function driver() {
+    const d = { ...D.drivers[dsel], id: dsel }, R = drvR(d);
+    const b = drvBal(d), cur = R.find(assignedNow), last = R[0], C = rchains(R), B = (k, h) => `<div class="drv-bag${SECT.d === 'all' ? ' all' : ''}" data-bag="${k}">${h}</div>`;
+    const dcar = cur || last, dpics = `<div class="dpics">${dImg(d, 'dpic-d')}${dcar ? `<div class="dpic-cw">${vImg(dcar.vehicle, 'dpic-v')}<small>${cur ? 'Ҳозир минмоқда' : 'Охирги машина'}<br><b>${esc(vname(dcar.vehicle))}</b></small></div>` : ''}</div>`;
+    if (window.RPR?.has('driverHeroTop'))
+        CHN.driverHero = { d: driverHeroD(d) };
+    const _h = `<section class="dhero">${driverProfileMount('driverHeroTop', d.id, () => driverHeroTopH(d, dcar, cur))}<div class="dhero-l">${driverProfileMount('driverHeroName', d.id, () => driverHeroNameH(d, dcar))}${dhSide(dsel)}${driverProfileMount('driverHeroMeta', d.id, () => driverHeroMetaH(d, cur))}</div>${driverProfileMount('driverFlags', d.id, () => dhDocs(d.id))}</section>${calView('d:' + dsel, 'Календар')}${drvDash(d)}${B('pay', R.filter(ropen).map(r => depBox(r, dsel)).join('') + drvOpsBox('p', d))}${B('docs', driverDocsBox(d))}${B('cars', (C.length ? `<section class="c">${driverProfileMount('driverChainsHead', d.id, () => '<h2>🚗 Қайси машинани минган (' + C.length + ')</h2>')}${chainsBox(C, true, true, '')}${driverProfileMount('driverChainsTotal', d.id, () => '<small>Жами ' + C.reduce((a, c) => a + c.days, 0) + ' кун</small>')}</section>` : '') + rhistBox(d))}${B('notes', dnotes(d))}${B('black', driverProfileMount('driverBlack', d.id, () => dblackBox(d)))}${B('full', drvOpsBox('x', d) + whoBox(d))}${FSH === 'm|' + dsel ? B('m', formR('carpay', 'Автомобиль ижараси тўлови', [SX('Ижара', 'rental', drsPayR(dsel).map(r => [r.id, vname(r.vehicle) + ', ' + fdt(r.from) + ' дан'])), ...payX()])) : ''}${edit && edit.k === 'drivers' && edit.id === dsel ? B('e', formR('drivers', 'Ҳайдовчи', DFX())) : ''}`;
+    const _m = dImg(d, 'drv-mini');
+    return _h.replace(/<h2>/g, '<h2>' + _m);
 }
-let dnEdit='';
-// Ҳайдовчи изоҳлари қаторлари: эски HTML (захира, таҳрирлаш формаси билан) ва React учун маълумот (dnrows экрани)
-const dnList=d=>[...(d.ownerNotes||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.ts||0)-(a.ts||0));
-const dnRowsH=(d,N,fm)=>N.map(n=>dnEdit===n.id?fm(n,'dnote-e'):row(`<b>${esc(fdt(n.date||''))}</b>`,esc(n.text||''),`<button type="button" data-dnedit="${esc(n.id)}">✏️</button> <button type="button" data-dndel="${esc(d.id)}|${esc(n.id)}">${armed==='dn'+n.id?'Тасдиқлайсизми?':'🗑'}</button>`)).join('');
-const dnData=d=>dnList(d).map(n=>({id:String(n.id),date:fdt(n.date||''),text:String(n.text||''),armed:armed==='dn'+n.id}));
-function dnotes(d){const N=dnList(d),fm=n=>driverProfileMount('driverNoteForm',d.id,()=>driverNoteFormH(d,n),n?' data-nid="'+esc(n.id)+'"':'');
- const rows=window.RPR?.has('dnrows')?(!dnEdit?'<div data-rpr="dnrows" data-did="'+esc(d.id)+'" style="display:contents"></div>':N.map(n=>dnEdit===n.id?fm(n):'<div data-rpr="dnrows" data-did="'+esc(d.id)+'" data-note="'+esc(n.id)+'" style="display:contents"></div>').join('')):dnRowsH(d,N,n=>driverNoteFormH(d,n));
- return `<section class="c dnotes">${driverProfileMount('driverNotesHead',d.id,()=>driverNotesHeadH(d,N))}${rows}${dnEdit?'':fm(null)}</section>`}
+let dnEdit = '';
+const dnList = (d) => [...(d.ownerNotes || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.ts || 0) - (a.ts || 0));
+const dnRowsH = (d, N, fm) => N.map(n => dnEdit === n.id ? fm(n, 'dnote-e') : row(`<b>${esc(fdt(n.date || ''))}</b>`, esc(n.text || ''), `<button type="button" data-dnedit="${esc(n.id)}">✏️</button> <button type="button" data-dndel="${esc(d.id)}|${esc(n.id)}">${armed === 'dn' + n.id ? 'Тасдиқлайсизми?' : '🗑'}</button>`)).join('');
+const dnData = (d) => dnList(d).map(n => ({ id: String(n.id), date: fdt(n.date || ''), text: String(n.text || ''), armed: armed === 'dn' + n.id }));
+function dnotes(d) {
+    const N = dnList(d), fm = (n) => driverProfileMount('driverNoteForm', d.id, () => driverNoteFormH(d, n), n ? ' data-nid="' + esc(n.id) + '"' : '');
+    const rows = window.RPR?.has('dnrows') ? (!dnEdit ? '<div data-rpr="dnrows" data-did="' + esc(d.id) + '" style="display:contents"></div>' : N.map(n => dnEdit === n.id ? fm(n) : '<div data-rpr="dnrows" data-did="' + esc(d.id) + '" data-note="' + esc(n.id) + '" style="display:contents"></div>').join('')) : dnRowsH(d, N, n => driverNoteFormH(d, n));
+    return `<section class="c dnotes">${driverProfileMount('driverNotesHead', d.id, () => driverNotesHeadH(d, N))}${rows}${dnEdit ? '' : fm(null)}</section>`;
+}
+// END GENERATED fallback-driver-profile
 
 // Файллар рўйхати: эски HTML (filesH) ва React учун маълумот (filesData, files экрани)
 // BEGIN GENERATED file-row-model
@@ -10852,14 +10864,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v454"></script>
-<script src="notif.js?v454"></script>
-<script src="camera.js?v454"></script>
-<script src="r/rp-react.js?v454"></script>
-<script src="nav.js?v454"></script>
-<script src="cardbar.js?v454"></script>
-<script src="paystatus.js?v454"></script>
-<script src="paycf.js?v454"></script>
+<script src="report.js?v455"></script>
+<script src="notif.js?v455"></script>
+<script src="camera.js?v455"></script>
+<script src="r/rp-react.js?v455"></script>
+<script src="nav.js?v455"></script>
+<script src="cardbar.js?v455"></script>
+<script src="paystatus.js?v455"></script>
+<script src="paycf.js?v455"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
