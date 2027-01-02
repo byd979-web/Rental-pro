@@ -1,5 +1,10 @@
 # TASKS — вазифалар навбати
 
+## V452 (2.0.74, React 186) — recovery candidate, 2027-01-03
+- Vehicle profile, rental card helpers, vehicle list and photo views migrated into strict TypeScript. Full normalized executable AST identical to V451; 215 generated regions, 12333 TS / 1533 main JS = 88.9%.
+- Local build, typecheck, 76 Vitest tests, legacy generation, 10 actret checks, 876 rental dates, 7 payment scenarios, 60 driver parity checks, 31 inline finance and release metadata checks passed. Full browser CI required because local Chromium unavailable.
+- No production data, financial logic, UI functionality, bot, archive/group, permissions or Sheets changes. Keep sequential verified releases and code-only rollback.
+
 ## V451 (2.0.73, React 185) — recovery candidate, 2027-01-03
 - Rebuilt strict TypeScript vehicle handover/return, photos and rental header from immutable V450 after scratch cleanup. Full normalized executable AST identical, 209 generated regions; 12268 TS / 1595 main-script JS = 88.5%.
 - Build, typecheck, 76 Vitest tests, legacy generation, 10 atomic-act assertions on parent and candidate, version/release metadata, 876 rental dates, 7 payment scenarios, 31 inline finance assertions passed locally. Browser-run comparison could not start because the local Chromium binary is unavailable; full CI must pass before release.
