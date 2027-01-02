@@ -1,5 +1,11 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.28 (V406) · Excel ва захира варақлари TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v406-excel-module-ts. V401 live; V402–V405 full CI pending. Strict canonical native `web/modules/xl.ts` now generates `xl.js` from pinned tsc; entire generated JavaScript AST exactly equal to previous code. Typed interfaces describe workbook, worksheet, dynamic rows, external library and SheetJS boundaries. Existing ExcelJS dashboard, car and apartment reports, sums, hidden data_ backup sheets, lazy SheetJS loading, and restore preview behavior unchanged. Old and current Excel module cache URLs retained; PDF key stays v405.
+
+60 exact real ExcelJS workbook and serialized round-trip comparisons, 48 synthetic browser export/read-preview checks in 3 modes, 36 actual Chromium SW checks, SW VM, 501 controls/678 appearances/48 screens exact at 360/412/1280, 76 Vitest, strict build/typecheck and metadata. No actual workbook upload, restore, live finance/data changes, Google Sheets changes or bot changes. Release after V402–405 verified live and full remote CI green.
+
 ### A8 · 2.0.27 (V405) · PDF TypeScript манбада · синов
 
 02.01.2027 · Dot · chatgpt/v405-pdf-module-ts. V401 live. V402–V404 restarted after correcting a whitespace-sensitive camera parity test; 196 assertions passed on every candidate, application camera code unchanged. V405 canonical strict native `web/modules/pdf.ts` generates `pdf.js` from pinned tsc, entire generated JavaScript AST equal to previous module. All report pages, contract pages, PDF library loader, iframe cleanup, original high-resolution document image placement, financial values, and compatibility fallback unchanged. Old and new PDF cache URLs retained.
