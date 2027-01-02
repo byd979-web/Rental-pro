@@ -1,15 +1,24 @@
-let D,S=[];const save=async(c,i,v)=>{S.push([c,i,v]);D[c][i]=v};
-// Қабул акти ижарани акт санаси билан ёпишини текширади (actRet). Ишга тушириш: node tests/actret.js
-const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
-const m=src.match(/async function actRet\(rid,aid,d\)\{[\s\S]*?\}\n/);if(!m)throw new Error('actRet топилмади');
-eval(m[0].replace('async function actRet','actRet=async function'));var actRet;
-const ok=(c,m)=>{console.log((c?'ok ':'FAIL ')+m);if(!c)process.exitCode=1};
+let D,S=[];const today='2026-12-31';
+const save=async(c,i,v,flag,extras)=>{S.push([c,i,v,flag,extras]);D[c][i]=v;for(const [coll,id,data] of extras||[]){D[coll]??={};D[coll][id]=data}};
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('../web/node_modules/typescript');
+const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'..','index.html'),'utf8');
+const body='const $='+src.split('<script>\nconst $=')[1].split('</script>')[0];
+const parsed=ts.createSourceFile('classic.js',body,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+assert.equal(parsed.parseDiagnostics.length,0);const matches=parsed.statements.filter(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='actRet');assert.equal(matches.length,1);
+let actRet;eval(matches[0].getText(parsed).replace('async function actRet','actRet=async function'));
+const ok=(c,m)=>{assert.ok(c,m);console.log('ok '+m)};
+const reject=async(...args)=>{const before=JSON.stringify(D),writes=S.length;await assert.rejects(()=>actRet(...args),/Invalid return/);assert.equal(JSON.stringify(D),before);assert.equal(S.length,writes);};
 (async()=>{
-D={rentals:{a:{from:'2026-11-01',daily:400000}}};S=[];await actRet('a','x','2026-12-12');ok(D.rentals.a.end==='2026-12-12'&&D.rentals.a.endAct==='x','new return act closes rental');
-S=[];await actRet('a','x','2026-12-12');ok(S.length===0,'same date no write');
-await actRet('a','x','2026-12-13');ok(D.rentals.a.end==='2026-12-13','edit date moves end');
-await actRet('a','y','2026-12-10');ok(D.rentals.a.end==='2026-12-13','other act does not move end');
-D={rentals:{b:{from:'2026-11-01',end:'2026-12-01'}}};await actRet('b','x','2026-12-12');ok(D.rentals.b.end==='2026-12-01'&&!D.rentals.b.endAct,'already ended by button: unchanged');
-D={rentals:{c:{from:'2026-12-05'}}};await actRet('c','x','2026-12-01');ok(!D.rentals.c.end,'date before start ignored');
-D={rentals:{}};await actRet('z','x','2026-12-12');ok(true,'missing rental ignored');
-})();
+D={rentals:{a:{from:'2026-11-01',daily:400000}},acts:{}};S=[];
+const original={type:'in',rental:'a',date:'2026-12-12'};
+await actRet('a','x','2026-12-12',original);ok(D.rentals.a.end==='2026-12-12'&&D.rentals.a.endAct==='x','new return act closes rental');
+ok(S.length===1&&S[0][3]===false&&S[0][4][0][1]==='x'&&D.acts.x===original,'rental and act saved in one batch');
+await actRet('a','x','2026-12-12',original);ok(Object.keys(D.acts).length===1&&D.rentals.a.end==='2026-12-12','same act id repeat does not create a second record');
+await actRet('a','x','2026-12-13',{...original,date:'2026-12-13'});ok(D.rentals.a.end==='2026-12-13'&&D.acts.x.date==='2026-12-13','edit date moves end and act together');
+await reject('a','y','2026-12-10',original);ok(D.rentals.a.end==='2026-12-13','other act rejected without a write');
+D={rentals:{b:{from:'2026-11-01',end:'2026-12-01'}}};await reject('b','x','2026-12-12');ok(!D.rentals.b.endAct,'already ended by button: unchanged');
+D={rentals:{c:{from:'2026-12-05'}}};await reject('c','x','2026-12-01');ok(!D.rentals.c.end,'date before start rejected');
+await reject('c','x','2027-01-01');ok(!D.rentals.c.end,'future date rejected');
+await reject('c','x','');ok(!D.rentals.c.end,'empty date rejected');
+D={rentals:{}};await reject('z','x','2026-12-12');ok(true,'missing rental rejected');
+})().catch(e=>{console.error(e);process.exitCode=1});

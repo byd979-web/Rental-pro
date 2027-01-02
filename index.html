@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v450"></script>
+<script src="backend.js?v451"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -5689,31 +5689,91 @@ async function rentPdf(rid, send) {
 }
 const signTag = (c) => c.signOk === true ? '<b class="g">✅ шартномага рози</b>' : c.signOk === false ? '<b class="r">❌ шартномага рози эмас</b>' : c.signSentAt ? '<b class="y">📄 шартнома юборилган</b>' : '';
 // END GENERATED rental-contract-document
-const AKINDS=[['Олди','📷 Олди'],['Орқаси','📷 Орқаси'],['Чап томони','📷 Чапи'],['Ўнг томони','📷 Ўнги'],['Салон','📷 Салон'],['Шикаст','📷 Шикаст']];
-const actsOf=rid=>list('acts').filter(a=>!a.void&&a.rental===rid).sort((a,b)=>a.date.localeCompare(b.date)||a.type.localeCompare(b.type));
-const ATN={out:'Топшириш акти (машина берилди)',in:'Қабул акти (машина қайтарилди)'};
-function actDepositView(r){return r&&r.vehicle&&window.RPR?.has('carActDeposit')?carRentPart('carActDeposit',depData(r),depCard(r)):depCard(r)}
-function actForm(){const{type,rid}=actNew,r=D.rentals[rid];if(!r){actNew=null;return carView()}const v=D.vehicles[r.vehicle]||{};
- const E=actNew.edit?D.acts[actNew.edit]:null;if(actNew.edit&&!E){actNew=null;return carView()}const ev=n=>E?` value="${esc(E[n]==null?'':String(E[n]))}"`:'';
- const title='📋 '+(E?'✏️ Таҳрирлаш: ':'')+ATN[type],sub=vname(r.vehicle)+' · '+(r.tenant||'');return carRentPart('carActHead',{title,sub},'<h1>'+esc(title)+'</h1><p class="own">'+esc(sub)+'</p>')+'<section class="c">' +formH('acts',F('Сана','date','date',`required value="${E?esc(E.date||today):today}"`)+F('Пробег (км)','km','number',`min="0" value="${E?(+E.km||''):(+v.mileage?Math.round(v.mileage):'')}"`)+F('Батарея / ёқилғи (%)','battery','number','min="0" max="100" placeholder="масалан 80"'+ev('battery'))+F('Шикастлар ва камчиликлар','damage','text','placeholder="масалан: олд бампер чизилган. Йўқ бўлса бўш қолдиринг"'+ev('damage'))+F('Комплект (запаска, домкрат, зарядка, ҳужжатлар)','kit','text','placeholder="ҳаммаси жойида"'+ev('kit'))+(type==='out'?(+r.deposit?F('Залог (сўм, эски ёзув)','deposit','number','min="0"'+` value="${+r.deposit}"`):'')+F('Залог ($)','depositUsd','number','min="0" step="0.01" placeholder="олинмаган бўлса бўш қолдиринг"'+(+r.depositUsd?` value="${+r.depositUsd}"`:''))+F('Залог изоҳи','depositNote','text','placeholder="масалан: $200 нақд"'+(r.depositNote?` value="${esc(r.depositNote)}"`:''))+'<small>Депозит ижара шартномасига ёзилади, иккинчи марта ҳисобланмайди.</small>':'')+(type==='in'?F('Шикаст учун депозитдан ушлаб қолинади (сўм)','damageSum','number','min="0" placeholder="йўқ бўлса бўш қолдиринг"'+(E&&+E.damageSum?` value="${+E.damageSum}"`:'')):'')+F('Изоҳ','note','text',ev('note').trim())+`<button class="p">${E?'Ўзгаришни сақлаш':'Сақлаш ва расмлар қўшиш'}</button>`)+`</section>`+(type==='in'?actDepositView(r):'')}
-async function actDep(rid,v){const r=D.rentals[rid];if(!r)return;const n={...r};let ch=false;for(const f of['deposit','depositUsd']){if(!(f in v)||v[f]===''||v[f]==null)continue;const d=+v[f];if(!(d>=0)||d===(+r[f]||0))continue;n[f]=d;ch=true}if('depositNote' in v){const t=String(v.depositNote||'').trim();if(t!==(r.depositNote||'')){n.depositNote=t;ch=true}}if(ch)await save('rentals',rid,n)}
-async function actRet(rid,aid,d,act){const r=D.rentals[rid];if(!r||!d||d>today||d<r.from||(r.end&&r.endAct!==aid))throw Error('Invalid return');await save('rentals',rid,{...r,end:d,endAct:aid},false,act?[['acts',aid,act]]:[])}
-function actView(){const a={...D.acts[asel],id:asel},r=D.rentals[a.rental]||{},pr=a.type==='in'?actsOf(a.rental).find(x=>x.type==='out'):null;
- const rows=[['Сана',fdt(a.date)],['Машина',vname(a.vehicle)],['Ҳайдовчи',r.tenant||''],['Пробег',+a.km?num(a.km)+' км':''],['Батарея / ёқилғи',a.battery!==''&&a.battery!=null?a.battery+'%':''],['Шикастлар',a.damage||'йўқ'],['Комплект',a.kit||''],['Депозит (ижара шартномасида)',a.type==='out'&&depTxt(r)?depTxt(r)+(r.depositNote?' · '+r.depositNote:''):''],['Шикаст учун ушлаб қолинади',+a.damageSum?num(a.damageSum)+' сўм':''],['Изоҳ',a.note||'']].filter(x=>x[1]).map(([k,v])=>[k,String(v)]),L=rows.map(([k,v])=>row(k,'',esc(v))).join('');
- const st='';
- let cmp='';if(pr){const dk=(+a.km||0)-(+pr.km||0);cmp=carRentPart('carActCompare',{id:pr.id,damage:!!(a.damage&&a.damage!==pr.damage),rows:[{title:'Юрган',sub:fdt(pr.date)+' → '+fdt(a.date),value:dk>0?num(dk)+' км':'—'},{title:'Батарея / ёқилғи',sub:'',value:(pr.battery??'—')+'% → '+(a.battery??'—')+'%'},{title:'Шикаст (берилганда)',sub:'',value:pr.damage||'йўқ'},{title:'Шикаст (қайтганда)',sub:'',value:a.damage||'йўқ',cls:(a.damage||'')&&a.damage!==pr.damage?'r':'g'}]},card('🔍 Топширилгандаги ҳолат билан солиштириш',row('Юрган',fdt(pr.date)+' → '+fdt(a.date),dk>0?num(dk)+' км':'—')+row('Батарея / ёқилғи','',(pr.battery??'—')+'% → '+(a.battery??'—')+'%')+row('Шикаст (берилганда)','',esc(pr.damage||'йўқ'))+row('Шикаст (қайтганда)','',`<b class="${(a.damage||'')&&a.damage!==pr.damage?'r':'g'}">${esc(a.damage||'йўқ')}</b>`)+(a.damage&&a.damage!==pr.damage?'<p class="r">⚠️ Янги шикаст бор. Депозитдан ушлаб қолишни кўриб чиқинг.</p>':'')+`<div class="carbtn">${act('aopen',pr.id,'Топшириш актини очиш')}</div>`))}if(a.type==='in')cmp+=actDepositView({...r,id:a.rental});
- const title='📋 '+(ATN[a.type]||'Акт');return `${carRentPart('carActHead',{title},'<h1>'+esc(title)+'</h1>')}<div class="two">${carRentPart('carActInfo',{id:asel,armed:armed===asel,rows},card('Маълумот',L+'<p>'+st+'</p>'+`<div class="carbtn"><button type="button" data-actedit="${esc(asel)}">✏️ Таҳрирлаш</button> <button type="button" data-t="acts" data-void="${esc(asel)}">${armed===asel?'Тасдиқлайсизми?':'🗑 Ўчириш'}</button></div>`))}${cmp}${act4(asel,pr)}${docsCard('a:'+asel,AKINDS)}</div>`}
-// v247: актда 4 томондан расм (ихтиёрий). Қайтаришда берилгандаги расм билан ёнма-ён.
-const A4=['Олди','Орқаси','Чап томони','Ўнг томони'];
-function act4(id,pr){const img=d=>`<a href="${B(d.asset)}" target="_blank" rel="noopener"><img src="${B(d.asset)}" alt="" loading="lazy"></a>`,
- f=fileList('a:'+id).filter(isImg),pf=pr?fileList('a:'+pr.id).filter(isImg):[],n=A4.filter(k=>f.some(x=>x.kind===k)).length,
- up=k=>`<div class="a4-up"><label class="up sm">📷<input type="file" accept="image/*" capture="environment" data-up="a:${esc(id)}" data-kind="${esc(k)}" hidden></label><label class="up sm">🖼<input type="file" accept="image/jpeg,image/png,image/webp" data-up="a:${esc(id)}" data-kind="${esc(k)}" hidden></label></div>`,
- one=k=>{const p=f.find(x=>x.kind===k);return p?img(p):up(k)},
- sl=A4.map(k=>{const q=pf.find(x=>x.kind===k);return `<div class="a4-s" data-a4="${esc(k)}"><small>${k}</small>${pr?`<div class="a4-pair"><div>${q?img(q):'<span class="a4-e">—</span>'}<i>берилганда</i></div><div>${one(k)}<i>қайтганда</i></div></div>`:one(k)}</div>`}).join('');
- return carRentPart('carActPics',{id,count:n,paired:!!pr,rows:A4.map(kind=>{const c=f.find(x=>x.kind===kind),p=pf.find(x=>x.kind===kind);return{kind,current:c?B(c.asset):'',previous:p?B(p.asset):''}})},card('📸 4 томондан расм · '+n+'/4',`<p class="a4-n"><small>Ихтиёрий. Ҳар томонни 📷 камера ёки 🖼 галереядан юкланг.</small></p><div class="a4">${sl}</div>`))}
-async function actSend(id){const a=D.acts[id];if(!a)return;msg('Юборилмоқда…',true);
- try{const{data:{session}}=await RPDB.sb.auth.getSession();const r=await fetch(RP_CONFIG.url+'/functions/v1/rp-hook2',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify({job:'actsend',id})});const j=await r.json().catch(()=>({}));
-  if(j.ok){msg('Ҳайдовчига юборилди. У «Розиман» деб босса, шу ерда кўринади.',true)}else msg(j.error||'Юборилмади.')}catch(e){msg('Юборилмади: интернетни текширинг.')}}
+// BEGIN GENERATED fallback-act-base
+const AKINDS = [['Олди', '📷 Олди'], ['Орқаси', '📷 Орқаси'], ['Чап томони', '📷 Чапи'], ['Ўнг томони', '📷 Ўнги'], ['Салон', '📷 Салон'], ['Шикаст', '📷 Шикаст']];
+const actsOf = (rid) => list('acts').filter(a => !a.void && a.rental === rid).sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type));
+const ATN = { out: 'Топшириш акти (машина берилди)', in: 'Қабул акти (машина қайтарилди)' };
+function actDepositView(r) { return r && r.vehicle && window.RPR?.has('carActDeposit') ? carRentPart('carActDeposit', depData(r), depCard(r)) : depCard(r); }
+// END GENERATED fallback-act-base
+// BEGIN GENERATED fallback-act-form-and-return
+function actForm() {
+    const { type, rid } = actNew, r = D.rentals[rid];
+    if (!r) {
+        actNew = null;
+        return carView();
+    }
+    const v = D.vehicles[r.vehicle] || {};
+    const E = actNew.edit ? D.acts[actNew.edit] : null;
+    if (actNew.edit && !E) {
+        actNew = null;
+        return carView();
+    }
+    const ev = (n) => E ? ` value="${esc(E[n] == null ? '' : String(E[n]))}"` : '';
+    const title = '📋 ' + (E ? '✏️ Таҳрирлаш: ' : '') + ATN[type], sub = vname(r.vehicle) + ' · ' + (r.tenant || '');
+    return carRentPart('carActHead', { title, sub }, '<h1>' + esc(title) + '</h1><p class="own">' + esc(sub) + '</p>') + '<section class="c">' + formH('acts', F('Сана', 'date', 'date', `required value="${E ? esc(E.date || today) : today}"`) + F('Пробег (км)', 'km', 'number', `min="0" value="${E ? (+E.km || '') : (+v.mileage ? Math.round(v.mileage) : '')}"`) + F('Батарея / ёқилғи (%)', 'battery', 'number', 'min="0" max="100" placeholder="масалан 80"' + ev('battery')) + F('Шикастлар ва камчиликлар', 'damage', 'text', 'placeholder="масалан: олд бампер чизилган. Йўқ бўлса бўш қолдиринг"' + ev('damage')) + F('Комплект (запаска, домкрат, зарядка, ҳужжатлар)', 'kit', 'text', 'placeholder="ҳаммаси жойида"' + ev('kit')) + (type === 'out' ? (+r.deposit ? F('Залог (сўм, эски ёзув)', 'deposit', 'number', 'min="0"' + ` value="${+r.deposit}"`) : '') + F('Залог ($)', 'depositUsd', 'number', 'min="0" step="0.01" placeholder="олинмаган бўлса бўш қолдиринг"' + (+r.depositUsd ? ` value="${+r.depositUsd}"` : '')) + F('Залог изоҳи', 'depositNote', 'text', 'placeholder="масалан: $200 нақд"' + (r.depositNote ? ` value="${esc(r.depositNote)}"` : '')) + '<small>Депозит ижара шартномасига ёзилади, иккинчи марта ҳисобланмайди.</small>' : '') + (type === 'in' ? F('Шикаст учун депозитдан ушлаб қолинади (сўм)', 'damageSum', 'number', 'min="0" placeholder="йўқ бўлса бўш қолдиринг"' + (E && +E.damageSum ? ` value="${+E.damageSum}"` : '')) : '') + F('Изоҳ', 'note', 'text', ev('note').trim()) + `<button class="p">${E ? 'Ўзгаришни сақлаш' : 'Сақлаш ва расмлар қўшиш'}</button>`) + `</section>` + (type === 'in' ? actDepositView(r) : '');
+}
+async function actDep(rid, v) { const r = D.rentals[rid]; if (!r)
+    return; const n = { ...r }; let ch = false; for (const f of ['deposit', 'depositUsd']) {
+    if (!(f in v) || v[f] === '' || v[f] == null)
+        continue;
+    const d = +v[f];
+    if (!(d >= 0) || d === (+r[f] || 0))
+        continue;
+    n[f] = d;
+    ch = true;
+} if ('depositNote' in v) {
+    const t = String(v.depositNote || '').trim();
+    if (t !== (r.depositNote || '')) {
+        n.depositNote = t;
+        ch = true;
+    }
+} if (ch)
+    await save('rentals', rid, n); }
+async function actRet(rid, aid, d, act) { const r = D.rentals[rid]; if (!r || !d || d > today || d < r.from || (r.end && r.endAct !== aid))
+    throw Error('Invalid return'); await save('rentals', rid, { ...r, end: d, endAct: aid }, false, act ? [['acts', aid, act]] : []); }
+// END GENERATED fallback-act-form-and-return
+// BEGIN GENERATED fallback-act-details
+function actView() {
+    const a = { ...D.acts[asel], id: asel }, r = D.rentals[a.rental] || {}, pr = a.type === 'in' ? actsOf(a.rental).find(x => x.type === 'out') : null;
+    const rows = [['Сана', fdt(a.date)], ['Машина', vname(a.vehicle)], ['Ҳайдовчи', r.tenant || ''], ['Пробег', +a.km ? num(a.km) + ' км' : ''], ['Батарея / ёқилғи', a.battery !== '' && a.battery != null ? a.battery + '%' : ''], ['Шикастлар', a.damage || 'йўқ'], ['Комплект', a.kit || ''], ['Депозит (ижара шартномасида)', a.type === 'out' && depTxt(r) ? depTxt(r) + (r.depositNote ? ' · ' + r.depositNote : '') : ''], ['Шикаст учун ушлаб қолинади', +a.damageSum ? num(a.damageSum) + ' сўм' : ''], ['Изоҳ', a.note || '']].filter(x => x[1]).map(([k, v]) => [k, String(v)]), L = rows.map(([k, v]) => row(k, '', esc(v))).join('');
+    const st = '';
+    let cmp = '';
+    if (pr) {
+        const dk = (+a.km || 0) - (+pr.km || 0);
+        cmp = carRentPart('carActCompare', { id: pr.id, damage: !!(a.damage && a.damage !== pr.damage), rows: [{ title: 'Юрган', sub: fdt(pr.date) + ' → ' + fdt(a.date), value: dk > 0 ? num(dk) + ' км' : '—' }, { title: 'Батарея / ёқилғи', sub: '', value: (pr.battery ?? '—') + '% → ' + (a.battery ?? '—') + '%' }, { title: 'Шикаст (берилганда)', sub: '', value: pr.damage || 'йўқ' }, { title: 'Шикаст (қайтганда)', sub: '', value: a.damage || 'йўқ', cls: (a.damage || '') && a.damage !== pr.damage ? 'r' : 'g' }] }, card('🔍 Топширилгандаги ҳолат билан солиштириш', row('Юрган', fdt(pr.date) + ' → ' + fdt(a.date), dk > 0 ? num(dk) + ' км' : '—') + row('Батарея / ёқилғи', '', (pr.battery ?? '—') + '% → ' + (a.battery ?? '—') + '%') + row('Шикаст (берилганда)', '', esc(pr.damage || 'йўқ')) + row('Шикаст (қайтганда)', '', `<b class="${(a.damage || '') && a.damage !== pr.damage ? 'r' : 'g'}">${esc(a.damage || 'йўқ')}</b>`) + (a.damage && a.damage !== pr.damage ? '<p class="r">⚠️ Янги шикаст бор. Депозитдан ушлаб қолишни кўриб чиқинг.</p>' : '') + `<div class="carbtn">${act('aopen', pr.id, 'Топшириш актини очиш')}</div>`));
+    }
+    if (a.type === 'in')
+        cmp += actDepositView({ ...r, id: a.rental });
+    const title = '📋 ' + (ATN[a.type] || 'Акт');
+    return `${carRentPart('carActHead', { title }, '<h1>' + esc(title) + '</h1>')}<div class="two">${carRentPart('carActInfo', { id: asel, armed: armed === asel, rows }, card('Маълумот', L + '<p>' + st + '</p>' + `<div class="carbtn"><button type="button" data-actedit="${esc(asel)}">✏️ Таҳрирлаш</button> <button type="button" data-t="acts" data-void="${esc(asel)}">${armed === asel ? 'Тасдиқлайсизми?' : '🗑 Ўчириш'}</button></div>`))}${cmp}${act4(asel, pr)}${docsCard('a:' + asel, AKINDS)}</div>`;
+}
+const A4 = ['Олди', 'Орқаси', 'Чап томони', 'Ўнг томони'];
+function act4(id, pr) {
+    const img = (d) => `<a href="${B(d.asset)}" target="_blank" rel="noopener"><img src="${B(d.asset)}" alt="" loading="lazy"></a>`, f = fileList('a:' + id).filter(isImg), pf = pr ? fileList('a:' + pr.id).filter(isImg) : [], n = A4.filter(k => f.some(x => x.kind === k)).length, up = (k) => `<div class="a4-up"><label class="up sm">📷<input type="file" accept="image/*" capture="environment" data-up="a:${esc(id)}" data-kind="${esc(k)}" hidden></label><label class="up sm">🖼<input type="file" accept="image/jpeg,image/png,image/webp" data-up="a:${esc(id)}" data-kind="${esc(k)}" hidden></label></div>`, one = (k) => { const p = f.find(x => x.kind === k); return p ? img(p) : up(k); }, sl = A4.map(k => { const q = pf.find(x => x.kind === k); return `<div class="a4-s" data-a4="${esc(k)}"><small>${k}</small>${pr ? `<div class="a4-pair"><div>${q ? img(q) : '<span class="a4-e">—</span>'}<i>берилганда</i></div><div>${one(k)}<i>қайтганда</i></div></div>` : one(k)}</div>`; }).join('');
+    return carRentPart('carActPics', { id, count: n, paired: !!pr, rows: A4.map(kind => { const c = f.find(x => x.kind === kind), p = pf.find(x => x.kind === kind); return { kind, current: c ? B(c.asset) : '', previous: p ? B(p.asset) : '' }; }) }, card('📸 4 томондан расм · ' + n + '/4', `<p class="a4-n"><small>Ихтиёрий. Ҳар томонни 📷 камера ёки 🖼 галереядан юкланг.</small></p><div class="a4">${sl}</div>`));
+}
+// END GENERATED fallback-act-details
+// BEGIN GENERATED fallback-act-send
+async function actSend(id) {
+    const a = D.acts[id];
+    if (!a)
+        return;
+    msg('Юборилмоқда…', true);
+    try {
+        const { data: { session } } = await RPDB.sb.auth.getSession();
+        const r = await fetch(RP_CONFIG.url + '/functions/v1/rp-hook2', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token, apikey: RP_CONFIG.key }, body: JSON.stringify({ job: 'actsend', id }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.ok) {
+            msg('Ҳайдовчига юборилди. У «Розиман» деб босса, шу ерда кўринади.', true);
+        }
+        else
+            msg(j.error || 'Юборилмади.');
+    }
+    catch (e) {
+        msg('Юборилмади: интернетни текширинг.');
+    }
+}
+// END GENERATED fallback-act-send
 // ---- Машина карточкасининг янги юқори қисми (5-босқич, фақат кўриниш) ----
 function carTop(v,R,photos){
  const c=R.find(assignedNow),dp=c?depSom(c,today):0,day=(c&&rdaily(c,today))||+v.price||0,st=vehicleLabel(v,c),ph=photos&&photos[0];
@@ -5744,8 +5804,12 @@ function cvTopData(v, R, photos) {
 }
 // END GENERATED profile-car-top
 const carTopBox=(v,R,photos)=>{CVT={v,R,photos};return window.RPR&&RPR.has('cartop')?'<div data-rpr="cartop" style="display:contents"></div>':carTop(v,R,photos)};
-function cvRentHead(c,dr,nm,ph){const d=rdebt(c),ini=esc(String(nm||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?');
- return `<div class="cv-rh"><span class="hm-av">${ini}</span><div class="cv-rn"><small>Жорий ижара (Фаол)</small>${dr?`<button type="button" class="rowb" data-dopen="${esc(c.driver)}"><b>${nm||'—'} ›</b></button>`:`<b>${nm||'—'}</b>`}</div>${ph?`<span class="cv-tel">${tel(ph)}</span>`:''}</div><div class="cv-rows">${row('Ижара муддати','',esc(fdt(rstart(c)))+' — '+(c.to?esc(fdt(c.to)):'муддатсиз'))}${c.daily?row('Кунлик тўлов','',num(rdaily(c))+' сўм'):''}${(()=>{const np=plist(c).find(p=>p.from>today);return np?row('Кейинги нарх','',num(np.daily)+' сўм ('+esc(fdt(np.from))+' дан)'):''})()}${row('Қарз','бугунгача',d?`<b class="r">${num(d)} сўм</b>`:'<b class="g">йўқ</b>')}${depSom(c,today)?row('Кассадан алоҳида залог','қайтариладиган',`<b>${esc(depLbl(c))} 🔒</b>`):''}</div>`}
+// BEGIN GENERATED fallback-rental-head
+function cvRentHead(c, dr, nm, ph) {
+    const d = rdebt(c), ini = esc(String(nm || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?');
+    return `<div class="cv-rh"><span class="hm-av">${ini}</span><div class="cv-rn"><small>Жорий ижара (Фаол)</small>${dr ? `<button type="button" class="rowb" data-dopen="${esc(c.driver)}"><b>${nm || '—'} ›</b></button>` : `<b>${nm || '—'}</b>`}</div>${ph ? `<span class="cv-tel">${tel(ph)}</span>` : ''}</div><div class="cv-rows">${row('Ижара муддати', '', esc(fdt(rstart(c))) + ' — ' + (c.to ? esc(fdt(c.to)) : 'муддатсиз'))}${c.daily ? row('Кунлик тўлов', '', num(rdaily(c)) + ' сўм') : ''}${(() => { const np = plist(c).find(p => p.from > today); return np ? row('Кейинги нарх', '', num(np.daily) + ' сўм (' + esc(fdt(np.from)) + ' дан)') : ''; })()}${row('Қарз', 'бугунгача', d ? `<b class="r">${num(d)} сўм</b>` : '<b class="g">йўқ</b>')}${depSom(c, today) ? row('Кассадан алоҳида залог', 'қайтариладиган', `<b>${esc(depLbl(c))} 🔒</b>`) : ''}</div>`;
+}
+// END GENERATED fallback-rental-head
 // cvActs маълумоти React учун (cvacts экрани)
 // BEGIN GENERATED profile-car-act
 function cvActsData(c, v) { const i = c ? actsOf(c.id).find(x => x.type === 'in') : null; return { rid: c ? String(c.id) : '', vid: String(v.id), inAct: i ? String(i.id) : '' }; }
@@ -10688,14 +10752,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v450"></script>
-<script src="notif.js?v450"></script>
-<script src="camera.js?v450"></script>
-<script src="r/rp-react.js?v450"></script>
-<script src="nav.js?v450"></script>
-<script src="cardbar.js?v450"></script>
-<script src="paystatus.js?v450"></script>
-<script src="paycf.js?v450"></script>
+<script src="report.js?v451"></script>
+<script src="notif.js?v451"></script>
+<script src="camera.js?v451"></script>
+<script src="r/rp-react.js?v451"></script>
+<script src="nav.js?v451"></script>
+<script src="cardbar.js?v451"></script>
+<script src="paystatus.js?v451"></script>
+<script src="paycf.js?v451"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
