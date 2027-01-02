@@ -1,9 +1,9 @@
 # LOCK
-holder: ChatGPT Dot (V420 dashboard and fleet strict TS local preparation)
-branch: chatgpt/v419-audit-payment-view-ts; upcoming V420; chatgpt/bot-v63-document-ts
-checkpoint: V418 LIVE PR244 merge 3ade616178f8263bb6f352870827df5ef4f19f3d tree a95d374799ec779b482cfdc7c72896583dcb1d07 full 53264934554 156/156 mobile/backup 53264934493 green Pages 53267877172 four exact. Premerge 34 receipts diff0 2202 ledger diff0 3066 docs new1 removed0 existing material0 GPS-only11. V419 PR245 retargeted main V418; full 53266664472 62 passed, mobile/backup 53266664448 green.
-task: V420 strict dashboard and fleet data model, preserve exact AST and financial/UI rules; release V419 then V420 only fully tested. No actual financial/data writes, personal Telegram, group/archive, deletion, permissions, paid services or Sheets config.
-updated: 2027-01-02 12:46 Asia/Tashkent
+holder: бўш (V418 live; V419 and V420 remote CI; bot V63/Sheet V4 live)
+branch: chatgpt/v419-audit-payment-view-ts; chatgpt/v420-dashboard-fleet-ts; chatgpt/bot-v63-document-ts
+checkpoint: V418 LIVE PR244 merge 3ade616178f8263bb6f352870827df5ef4f19f3d tree a95d374799ec779b482cfdc7c72896583dcb1d07 full 53264934554 156/156 mobile/backup 53264934493 green Pages 53267877172 four exact. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V419 PR245 head 0e954c568525d8d8deae6f58085ab9afde94f21c tree 13ff78341d7f21748eac2d786aa200a1c34e753b local e0065018c0dd448166282f855a0140d05d90a7bb retargeted main V418; full 53266664472 88 done no error, mobile/backup 53266664448 green. V420 PR246 head 7d6ccd3f2fc1ed87a085631c4756bfffc929e9f8 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 local acdc6fd93ffef289587988a7359a49a5175e7155 base V419 branch, full 53268569495 and mobile/backup 53268569462 running. Bot V63 and Sheet V4 unchanged.
+task: V420 strict dashboard-fleet.ts seven regions exact AST except version, 6000 synthetic dashboard/fleet/occupancy, 6464 finance, 876 date/5 calc/7 payment, 60 driver parity, 9 app-debt, apt USD/cents, deposit, home/classic/modes, 296 owner dashboard, 308 fleet, Graphite, 144 settings, 76 Vitest, 36 SW, 501 controls/678 appearances/48 screens exact. All local combined test exit0. Release V419 first only all CI green exact head/base/preview, read-only DB snapshot, announce expected SHA merge, Pages four exact. Retarget V420 main same gates. Max two pending; hold V421 until V419 live. Next cohesive strict business/UI data model (driver/vehicle profile details or owner dashboard), preserve AST/order. Stable lazy keys mrz/vdoc v403 lock v404 pdf v405 xl v406. No personal Telegram, frozen group/hook/archive, actual finance/data writes, deletion, permissions, paid services, Sheets config. User authorized fully tested sequential releases without repeat approval.
+updated: 2027-01-02 12:53 Asia/Tashkent
 
 ## Previous checkpoint
 # LOCK
