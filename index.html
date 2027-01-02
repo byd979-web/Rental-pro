@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v457"></script>
+<script src="backend.js?v458"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -7982,21 +7982,40 @@ function carTiles(n){
  const t=(cl,ic,l,a)=>`<button type="button" class="k1tl ${cl}" ${a}><span>${icons[cl]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[cl]}"/></svg>`:ic}</span><b>${l}</b></button>`;
  return `<div class="k1tiles">${n?t('t-gr','🔑','Ижарага бериш','data-goform="vehicles:rentals"'):''}${t('t-gn','📅','Машиналар календари','data-p="gantt"')}${t('t-bl','🛰','GPS янгилаш','data-gps="1"')}${t('t-te','🗺','Харита','data-gpsmap="1"')}${t('t-am','📄','PDF ҳисобот','data-pdf="1"')}${t('t-pu','📊','7 кунлик пробег','data-gpsweek="1"')}${t('t-gy','🔑','GoGPS логини','data-gpscred="1"')}<label class="k1tl t-or"><span>📥</span><b>Пробег Excel'дан</b><input type="file" accept=".xlsx,.xls,.csv" data-mileage hidden></label>${t('t-re','➕','Янги машина','data-openf="vehicles"')}</div>`}
 // v270: машина карточкасида яшил «ИЖАРАДА» белгиси босилса ҳайдовчи карточкаси очилади
-document.addEventListener('click',e=>{const st=e.target.closest&&e.target.closest('.cv-hero .cv-st.on');if(!st)return;const b=st.closest('.cv-hero').querySelector('[data-dopen]');if(b)b.click()});
+// BEGIN GENERATED fallback-fleet-driver-shortcut
+document.addEventListener('click', e => { const st = e.target.closest && e.target.closest('.cv-hero .cv-st.on'); if (!st)
+    return; const b = st.closest('.cv-hero').querySelector('[data-dopen]'); if (b)
+    b.click(); });
+// END GENERATED fallback-fleet-driver-shortcut
 // 5-иш: айланма карусель. Қаторнинг икки четида нусха карточка туради: бошида охирги машинанинг, охирида биринчисининг.
 // Суриш тўхтагач, нусхадан ўзига билинтирмай ўтилади, шунинг учун айланиш иккала томонга ҳам узилмайди.
-let fleetTouch=false,fleetT=0,restoreVehicle=null;
-const fleetStep=w=>w.children.length>1?w.children[1].offsetLeft-w.children[0].offsetLeft:0;
-const fleetIdx=w=>{const s=fleetStep(w);return s?Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollLeft/s))):0};
-function fleetGo(w,i){const c=w.children[i];if(!c)return;const a=w.getBoundingClientRect(),b=c.getBoundingClientRect();w.scrollTo({left:w.scrollLeft+b.left-a.left-(a.width-b.width)/2,behavior:'instant'})}
-function fleetLoop(w){if(!w||!w.isConnected||!w.firstElementChild?.dataset.loop)return;const C=w.children,i=fleetIdx(w),n=C.length,k=i===0?n-2:i===n-1?1:-1;if(k>0)w.scrollTo({left:w.scrollLeft+C[k].offsetLeft-C[i].offsetLeft,behavior:'instant'})}
-function fleetPosition(){const w=document.querySelector('#app .k1sw.fleet');return w&&w.children.length?w.children[fleetIdx(w)].querySelector('[data-vopen]')?.dataset.vopen||null:null}
-function restoreFleet(id){const w=document.querySelector('#app .k1sw.fleet');if(!w)return;const L=[...w.children],i=L.findIndex(x=>!x.dataset.loop&&x.querySelector('[data-vopen]')?.dataset.vopen===id),k=i<0?L.findIndex(x=>!x.dataset.loop):i;if(k>0)fleetGo(w,k);if(k>=0)fleetDots(w)}
-function fleetDots(w){const d=w.nextElementSibling;if(!d||!d.classList.contains('k1dots'))return;const n=w.children.length,m=d.children.length,i=w.firstElementChild.dataset.loop?(fleetIdx(w)-1+m)%m:Math.round(w.scrollLeft/Math.max(1,w.scrollWidth-w.clientWidth)*(n-1));[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))}
-document.addEventListener('touchstart',e=>{const w=e.target.closest?.('.k1sw.fleet');fleetTouch=!!w;if(w&&e.touches.length===1)fleetLoop(w)},{passive:true});
-for(const t of['touchend','touchcancel'])document.addEventListener(t,e=>{if(!fleetTouch||e.touches.length)return;fleetTouch=false;fleetSoon(document.querySelector('#app .k1sw.fleet'))},{passive:true});
-function fleetSoon(w){clearTimeout(fleetT);fleetT=setTimeout(()=>{if(!fleetTouch)fleetLoop(w)},140)}
-document.addEventListener('scroll',e=>{const w=e.target;if(!w||!w.matches||!w.matches('[data-k1sw]'))return;fleetDots(w);if(w.classList.contains('fleet'))fleetSoon(w)},true);
+// BEGIN GENERATED fallback-fleet-scroll
+let fleetTouch = false, fleetT = 0, restoreVehicle = null;
+const fleetStep = (w) => w.children.length > 1 ? w.children[1].offsetLeft - w.children[0].offsetLeft : 0;
+const fleetIdx = (w) => { const s = fleetStep(w); return s ? Math.max(0, Math.min(w.children.length - 1, Math.round(w.scrollLeft / s))) : 0; };
+function fleetGo(w, i) { const c = w.children[i]; if (!c)
+    return; const a = w.getBoundingClientRect(), b = c.getBoundingClientRect(); w.scrollTo({ left: w.scrollLeft + b.left - a.left - (a.width - b.width) / 2, behavior: 'instant' }); }
+function fleetLoop(w) { if (!w || !w.isConnected || !w.firstElementChild?.dataset.loop)
+    return; const C = w.children, i = fleetIdx(w), n = C.length, k = i === 0 ? n - 2 : i === n - 1 ? 1 : -1; if (k > 0)
+    w.scrollTo({ left: w.scrollLeft + C[k].offsetLeft - C[i].offsetLeft, behavior: 'instant' }); }
+function fleetPosition() { const w = document.querySelector('#app .k1sw.fleet'); return w && w.children.length ? w.children[fleetIdx(w)].querySelector('[data-vopen]')?.dataset.vopen || null : null; }
+function restoreFleet(id) { const w = document.querySelector('#app .k1sw.fleet'); if (!w)
+    return; const L = [...w.children], i = L.findIndex(x => !x.dataset.loop && x.querySelector('[data-vopen]')?.dataset.vopen === id), k = i < 0 ? L.findIndex(x => !x.dataset.loop) : i; if (k > 0)
+    fleetGo(w, k); if (k >= 0)
+    fleetDots(w); }
+function fleetDots(w) { const d = w.nextElementSibling; if (!d || !d.classList.contains('k1dots'))
+    return; const n = w.children.length, m = d.children.length, i = w.firstElementChild.dataset.loop ? (fleetIdx(w) - 1 + m) % m : Math.round(w.scrollLeft / Math.max(1, w.scrollWidth - w.clientWidth) * (n - 1)); [...d.children].forEach((x, j) => x.classList.toggle('on', j === i)); }
+document.addEventListener('touchstart', e => { const w = e.target.closest?.('.k1sw.fleet'); fleetTouch = !!w; if (w && e.touches.length === 1)
+    fleetLoop(w); }, { passive: true });
+for (const t of ['touchend', 'touchcancel'])
+    document.addEventListener(t, e => { if (!fleetTouch || e.touches.length)
+        return; fleetTouch = false; fleetSoon(document.querySelector('#app .k1sw.fleet')); }, { passive: true });
+function fleetSoon(w) { clearTimeout(fleetT); fleetT = setTimeout(() => { if (!fleetTouch)
+    fleetLoop(w); }, 140); }
+document.addEventListener('scroll', e => { const w = e.target; if (!w || !w.matches || !w.matches('[data-k1sw]'))
+    return; fleetDots(w); if (w.classList.contains('fleet'))
+    fleetSoon(w); }, true);
+// END GENERATED fallback-fleet-scroll
 // Машиналар тартиби: ижарадагилар, кейин 30 кунлик тушум, кейин рақам. CARF — рўйхатда ҳозир турганлари (фильтр ва қидирув билан)
 let CARF=null;
 // BEGIN GENERATED fleet-sort
@@ -11012,14 +11031,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v457"></script>
-<script src="notif.js?v457"></script>
-<script src="camera.js?v457"></script>
-<script src="r/rp-react.js?v457"></script>
-<script src="nav.js?v457"></script>
-<script src="cardbar.js?v457"></script>
-<script src="paystatus.js?v457"></script>
-<script src="paycf.js?v457"></script>
+<script src="report.js?v458"></script>
+<script src="notif.js?v458"></script>
+<script src="camera.js?v458"></script>
+<script src="r/rp-react.js?v458"></script>
+<script src="nav.js?v458"></script>
+<script src="cardbar.js?v458"></script>
+<script src="paystatus.js?v458"></script>
+<script src="paycf.js?v458"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
