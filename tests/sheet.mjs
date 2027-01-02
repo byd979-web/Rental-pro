@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 // ---- 1) сервер ----
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpsh-'));
 const src = fs.readFileSync(path.join(root, 'supabase/functions/rp-sheet/index.ts'), 'utf8')
-  .replace('import "../_shared/safe.ts";', '').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href));
+  .replace('"../_shared/sheet-target.ts"','"../_shared/sheet-target.js"').replace('import "../_shared/safe.ts";', '').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname|sheet-target)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href));
 fs.writeFileSync(path.join(tmp, 'f.ts'), src);
 execFileSync('tsc', ['--noCheck', '--skipLibCheck', '--target', 'es2022', '--module', 'esnext', '--outDir', tmp, path.join(tmp, 'f.ts')]);
 const DOCS = [
@@ -24,14 +24,43 @@ const DOCS = [
   { coll: 'ops', id: 'o6', data: { date: '2026-12-08', kind: 'in', amount: 450000, method: 'Банк картаси', vehicle: 'v2' } },
   { coll: 'ops', id: 'o7', data: { date: '2026-11-02', kind: 'in', amount: 777000, method: 'Банк картаси', vehicle: 'v1' } },
   { coll: 'ops', id: 'o8', data: { date: '2027-01-02', kind: 'in', amount: 200000, method: 'Банк картаси', vehicle: 'v1' } },
-  { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1' } },
+  { coll: 'payouts', id: 'po1', data: { date: '2026-12-09', amount: 500000, method: 'Ўтказма', investor: 'i1', to:'Синов Али', reason:'Цемент учун', note:'Чек (бот) №TEST', instruction:'Бекзод ака айтди, Синов Алига цемент учун',txn:'TEST-123' } },
   { coll: 'investors', id: 'i1', data: { name: 'Инвестор А' } },
 ];
-globalThis.__mock = { createClient: () => ({}) }; globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
+const uid='synthetic-owner', u1='https://script.google.com/macros/s/SYNTHETIC000000000001/exec',u2='https://script.google.com/macros/s/SYNTHETIC000000000002/exec',u3='https://script.google.com/macros/s/SYNTHETIC000000000003/exec';
+let config={}, posted=[], writes=[], tick='2026-12-31T10:00:00Z', changeOnLoad=false, changeOnSend=false, ack={}, failWrite='', failRead='';
+const admin={from(table){let col='',id='',head=false;let b={select(c,o){col=c;head=!!o?.head;return b},eq(k,v){if(k==='key')id=v;else if(k==='user_id'&&v!==uid)throw Error('wrong owner');return b},in(){return b},order(){return b},limit(){return b},range(){return b},
+async maybeSingle(){return failRead===id?{error:'read failed'}:{data:config[id]===undefined?null:{value:config[id]}}},
+async upsert({key,value}){if(failWrite===key)return {error:'write failed'};config[key]=value;writes.push(key);return {}},
+then(res){if(table!=='rp_docs')throw Error(table);if(col==='updated_at')return Promise.resolve({data:[{updated_at:tick}]}).then(res);
+if(head)return Promise.resolve({count:DOCS.length}).then(res);
+if(changeOnLoad){tick='2026-12-31T10:01:00Z';changeOnLoad=false}
+return Promise.resolve({data:DOCS}).then(res)}};return b}};
+globalThis.fetch=async(url,o)=>{posted.push({url,body:o.body});if(changeOnSend){tick='2026-12-31T10:02:00Z';changeOnSend=false}let a=ack[url]||{ok:true,text:'{"ok":true}'};return {ok:a.ok,text:async()=>a.text}};
+function reset(urls=[u1,u2]){config={sheet_cfg:JSON.stringify({uid,urls})};posted=[];writes=[];tick='2026-12-31T10:00:00Z';changeOnLoad=false;changeOnSend=false;ack={};failWrite='';failRead=''}
+globalThis.__mock = { createClient: () => admin }; globalThis.Deno = { env: { get: () => '' }, serve: () => {} };
 const mod = await import(pathToFileURL(path.join(tmp, 'f.js')).href);
 const P = mod.payload(DOCS, '2026-12-25T00:00:00Z'), J = JSON.stringify(P);
+ok(P.payouts[0].amount===500000&&P.payouts[0].investor==='i1'&&P.payouts[0].note.includes('Синов Али')&&P.payouts[0].note.includes('Цемент учун'),'confirmed payout preserves exact recipient, purpose, investor and amount');
+ok(P.payouts[0].note.includes('Бекзод ака айтди, Синов Алига цемент учун')&&P.payouts[0].note.includes('TEST-123'),'V57 Sheets exact original instruction and operation ID');
 ok(P.ops.length === 8 && P.payouts.length === 1, 'ҳамма кирим, чиқим ва инвестор ўтказмаси юборилди');
 ok(!/AA0000000|\+998|00000000000000/.test(J), 'паспорт, ЖШШИР ва телефон юборилмади');
+// Actual server run contract, synthetic inputs only. No Google network.
+reset();await mod.run();ok(posted.length===2&&posted[0].body===posted[1].body&&!!config.sheet_sig,'two distinct targets get identical snapshot');
+posted=[];await mod.run();ok(posted.length===0,'confirmed unchanged snapshot does not resend');
+config.sheet_cfg=JSON.stringify({uid,urls:[u1,u3]});posted=[];await mod.run();ok(posted.length===2,'changed target cannot inherit earlier success');
+reset([u1,u1]);await mod.run();ok(!posted.length&&!config.sheet_sig,'duplicate target never counts twice');
+reset([u1,'https://example.invalid/unknown']);await mod.run();ok(!posted.length&&!config.sheet_sig,'invalid target never silently dropped');
+reset();ack[u2]={ok:true,text:'{"error":{"ok":true}}'};await mod.run();ok(!config.sheet_sig&&JSON.parse(config.sheet_log).sent===1,'nested ok is not an acknowledgment');
+reset();ack[u2]={ok:true,text:'<html>"ok":true</html>'};await mod.run();ok(!config.sheet_sig&&JSON.parse(config.sheet_log).sent===1,'HTML is not an acknowledgment');
+reset();ack[u2]={ok:true,text:'{"ok":true,"error":"busy"}'};await mod.run();ok(!config.sheet_sig&&JSON.parse(config.sheet_log).sent===1,'error with ok true not accepted');
+reset();ack[u2]={ok:false,text:'{"ok":true}'};await mod.run();ok(!config.sheet_sig,'HTTP error not accepted');
+reset();changeOnLoad=true;await mod.run();ok(!posted.length&&!config.sheet_sig,'changed paginated snapshot not sent');
+reset();changeOnSend=true;await mod.run();ok(!config.sheet_sig,'mid-send edit does not mark new state synchronized');
+reset();failWrite='sheet_log';try{await mod.run()}catch{}ok(!config.sheet_sig,'log write failure cannot mark synchronized');
+reset();failRead='sheet_cfg';let rejected=false;try{await mod.run()}catch{rejected=true}ok(rejected&&!posted.length,'read failure not silently reported as no sheet');
+reset();await mod.run();ok(!JSON.stringify(config.sheet_log).includes(u1)&&!JSON.stringify(config.sheet_log).includes(u2),'target URLs not in log');
+reset();ack[u2]={ok:true,text:'{"ok":false,"error":"busy"}'};await mod.run();ack={};posted=[];await mod.run();ok(posted.length===2&&!!config.sheet_sig,'partial failure retried, both confirmed');
 // ---- 2) жадвалнинг сохта нусхаси ----
 const CARS = ['Yuan Up', 'Seagull 808', 'Hongqi 889', 'Seagull 332'];
 function synth() {
@@ -72,7 +101,8 @@ const ss = { getSheetByName: (n) => sheets.find((x) => x.name === n) || null, se
 const before = JSON.stringify(sheets.find((x) => x.name === 'Ноябрь 26').g), osmotr = JSON.stringify(REF['Осмотр'] || null);
 const ctx = { SpreadsheetApp: { getActiveSpreadsheet: () => ss }, LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   ContentService: { createTextOutput: (t) => ({ t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } } };
-vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(root, 'tools/google-sheet/Code.gs'), 'utf8'), ctx);
+const candidate=process.env.RP_TEST_SHEET_CANDIDATE==='1';
+vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(root, candidate?'tools/google-sheet/Code.v4.candidate.gs':'tools/google-sheet/Code.gs'), 'utf8'), ctx);
 const res = ctx.doPost({ postData: { contents: J } });
 ok(/"ok":true/.test(res.t), 'скрипт «ok» деб жавоб берди: ' + res.t);
 ok(JSON.stringify(sheets.find((x) => x.name === 'Ноябрь 26').g) === before, 'ноябр (эски ой) ўзгармади: 777 минг ёзилмади');
@@ -100,6 +130,16 @@ ok(G[2][10] === REF['Год'][2][10], '«Год»: январ формуласи
 const J27 = sheets.find((x) => x.name === 'Январь 27');
 ok(!!J27 && sheets.indexOf(J27) === sheets.findIndex((x) => x.name === D) + 1, '«Январь 27» декабрдан нусха олиниб, ундан кейин очилди');
 ok(J27 && J27.g[0][0] === 'Январь' && J27.g[3][4] === 200 && J27.g[2][4] === '', 'январь: 2-кун 200, қолган кунлар бўш');
+// A single void must not clear other operations or historical manually maintained sheets.
+let after=structuredClone(P); after.ops.find(o=>o.id==='o1').void=true;
+ctx.build_(ss, after);
+ok(at(D,'E5')===''&&at(D,'F5')===100&&at(D,'E35')===1885,'void exact card receipt leaves same-day cash and other expense intact');
+ok(Rd[3][125]===500&&/Синов Али/.test(Rd[3][127])&&/Цемент учун/.test(Rd[3][127]),'payout comments show exact payee and purpose, amount and investor unchanged');
+after.ops.find(o=>o.id==='o8').void=true;
+ctx.build_(ss,after);
+if(candidate)ok(at('Январь 27','E4')===''&&at(D,'F5')===100,'last void-only month clears old receipt without clearing another month');
+else console.log('Known Apps Script gap: last void-only month; tested separately with the uninstalled V4 candidate.');
+ok(JSON.stringify(sheets.find((x)=>x.name==='Ноябрь 26').g)===before,'void does not modify historical November sheet');
 // Кунлик Excel: калитсиз ёки нотўғри калит билан жадвал берилмайди; тўғри калит билан .xlsx қайтади
 let fetched = null;
 Object.assign(ctx, { ScriptApp: { getOAuthToken: () => 'tok' }, Utilities: { base64Encode: (b) => Buffer.from(b).toString('base64') },

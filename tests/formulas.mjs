@@ -1,7 +1,7 @@
 // Қарз ҳамма жойда бир хил чиқадими: бот «💰 Баланс», «ким қарздор», «ҳисобот», эслатма, PDF ва Claude уланиши (MCP).
 // Тўғри жавоб формуладан эмас, ҳар бир кунни алоҳида санаб топилади. База ҳақиқийдек: бир сўровга энг кўпи 1000 та ёзув беради.
 // Ҳамма исм, рақам ва ID ўйлаб топилган, ҳеч кимга хабар юборилмайди. Ишга тушириш: node tests/formulas.mjs
-import fs from 'fs'; import os from 'os'; import path from 'path'; import crypto from 'crypto'; import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } from 'url';
+import { inlineTs } from './inline.mjs'; import fs from 'fs'; import os from 'os'; import path from 'path'; import crypto from 'crypto'; import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FN = path.join(ROOT, 'supabase/functions');
 const ts = createRequire(path.join(ROOT, 'web', 'package.json'))('typescript');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
@@ -79,7 +79,7 @@ let pdf = null; globalThis.__m = { createClient: () => ({ ...admin }), fetchFont
 let sent = 0; globalThis.fetch = async () => { sent++; return new Response('{"ok":true,"result":{}}'); };
 async function load(name) {
   let h; globalThis.Deno = { env: { get: () => 'x' }, serve: (x) => { h = x; } };
-  const src = fs.readFileSync(path.join(FN, name, 'index.ts'), 'utf8').replace(/^import \{([^}]*)\} from "(npm:[^"]+|\.\/pdfs\.ts|\.\.\/_shared\/safe\.ts)";$/gm, 'const {$1} = globalThis.__m;').replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|actor|auditfmt|docname|rent)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(FN, '_shared', n + '.js')).href))
+  const src = inlineTs(fs.readFileSync(path.join(FN, name, 'index.ts'), 'utf8')).replace(/^import \{([^}]*)\} from "(npm:[^"]+|\.\/pdfs\.ts|\.\.\/_shared\/safe\.ts)";$/gm, 'const {$1} = globalThis.__m;').replace(/^import "\.\.\/_shared\/safe\.ts";$/m, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|actor|auditfmt|docname|rent)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(FN, '_shared', n + '.js')).href))
     .replace(/from "\.\/([\w.]+\.js)"/g, (_m, f) => 'from ' + JSON.stringify(pathToFileURL(path.join(FN, name, f)).href));
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rpf-')), 'i.mjs');
   fs.writeFileSync(file, ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);

@@ -1,0 +1,62 @@
+{
+  "verifiedAt": "2027-01-02T06:10:00+05:00",
+  "purpose": "Snapshot of verified live pins. Never deploy frozen functions or infer this is the latest runtime without rechecking. Source blob hashes describe the V401 source alignment, not future candidate edits.",
+  "functions": {
+    "rp-bot": {
+      "liveVersion": 63,
+      "pin": "e134748d2babbd629d11b69bf444d385f61c6bf9",
+      "sourceBlobs": {
+        "supabase/functions/_shared/actor.ts": "acde3255511dd7df763e7026f00b9f4783644632",
+        "supabase/functions/_shared/auditfmt.ts": "59d10d3aca8113db7af6a07dfac2e66faf838ebc",
+        "supabase/functions/_shared/dailycash.ts": "36412d36964d9780a34a91f4d3e95098c22d5a4f",
+        "supabase/functions/_shared/dailyfleet.ts": "9018a8d1bd6a0d552369c0311ad69999ee7a6405",
+        "supabase/functions/_shared/diagnostics.ts": "e9d3d8500a1b215c06377d18e700ac3d8d24b9c3",
+        "supabase/functions/_shared/docname.ts": "da75f6e3bb9f74db1b484802550f891bd64a917b",
+        "supabase/functions/_shared/drvname.ts": "8e0a5763d38eed7e6d69a5935b469172a8e025b5",
+        "supabase/functions/_shared/drvtg.ts": "c89cd40341b46a50550eab4ec2da7f36d527005f",
+        "supabase/functions/_shared/errclean.ts": "9f51682b9bf7ab627042ce4eaf26fa5edb609a1e",
+        "supabase/functions/_shared/safe.ts": "700c2e9bade9eca9ee4dda1098a7ef56dc341e38",
+        "supabase/functions/_shared/sheet-target.ts": "f75c6634fcd97cad7735f728342485469f3c1f10",
+        "supabase/functions/rp-bot/choices.ts": "f3dcbd2a5e6cd3c21fb1816c1ae24a58220abad0",
+        "supabase/functions/rp-bot/dailyreport.ts": "84ea21c5bda4011cdd72f2055554797e9dc3ac65",
+        "supabase/functions/rp-bot/diagnostic.ts": "7ea8c204abf8cf60b1e141073d01a69f754e8334",
+        "supabase/functions/rp-bot/fwd.ts": "327d176741e9cd8ca98f5ec60a405587b3c7b44d",
+        "supabase/functions/rp-bot/index.ts": "315da781dd345cb146d8c80bb6117c9b0691e829",
+        "supabase/functions/rp-bot/manual.ts": "ea6bac85d40aefd3ff814463a16414175e4d4c88",
+        "supabase/functions/rp-bot/notices.ts": "1f51d88a3dde44d84b2407c4d53b48f4369030e0",
+        "supabase/functions/rp-report/sheetx.ts": "55869c111baceb2d9905a276f7d9e44dcf5012fa",
+        "supabase/functions/rp-report/xlview.ts": "1caa27768ce97eb90828154367081fcefbda0c9e"
+      }
+    },
+    "rp-sheet": {
+      "liveVersion": 4,
+      "pin": "23ef0e2ce7742e32d9e61fd9f569f75936bb9f95",
+      "sourceBlobs": {
+        "supabase/functions/_shared/errclean.ts": "9f51682b9bf7ab627042ce4eaf26fa5edb609a1e",
+        "supabase/functions/_shared/safe.ts": "700c2e9bade9eca9ee4dda1098a7ef56dc341e38",
+        "supabase/functions/_shared/sheet-target.ts": "f75c6634fcd97cad7735f728342485469f3c1f10",
+        "supabase/functions/rp-sheet/index.ts": "2c61d06d048008453457815dc277ff64a231cb53"
+      }
+    },
+    "rp-group": {
+      "liveVersion": 17,
+      "pin": "98c0ad9cd0d9d8848e7daaed415b251f1bc03831",
+      "frozen": true
+    },
+    "rp-hook": {
+      "liveVersion": 55,
+      "pin": "ecdefe6b0a9d26b7b428933ad8766168180205a6",
+      "frozen": true
+    },
+    "rp-hook2": {
+      "liveVersion": 49,
+      "pin": "ecdefe6b0a9d26b7b428933ad8766168180205a6",
+      "frozen": true
+    },
+    "rp-archive": {
+      "liveVersion": 4,
+      "pin": "b6b4a50a4c93ecdd1a9de832597de8b0451c7416",
+      "frozen": true
+    }
+  }
+}

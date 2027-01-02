@@ -1,13 +1,13 @@
 // Чек текшируви (23.12): сумма, вақт ва тўлов рақами тўғри ўқиладими, эски ёки такрорий чек ва чек эмас расм ушланадими,
 // кам тўласа ҳайдовчига «яна қанча» тўғри айтиладими. Ботнинг ҳақиқий коди сохта база, сохта Telegram ва сохта OCR билан ишлайди.
 // Ишга тушириш: node tests/receipt.mjs. Ҳамма исм, рақам ва чек ўйлаб топилган.
-import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
+import { inlineTs } from './inline.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
 globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) };
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
 function build(name, tail = '') {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rprc-')), fn = path.join(root, 'supabase', 'functions', name);
-  let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8').replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href)).replace(/^import [^\n]* from "(?:\.\.\/rp-report\/\w+\.ts|npm:fflate@[^"]+)";$/gm, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|docname)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href))
+  let src = inlineTs(fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')).replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href)).replace(/^import [^\n]* from "(?:\.\.\/rp-report\/\w+\.ts|npm:fflate@[^"]+)";$/gm, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|docname)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href))
     .replace(/^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m, (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '')) + tail;
   for (const f of ['parse.js', 'qa.js']) src = src.replace(`"./${f}"`, JSON.stringify(pathToFileURL(path.join(fn, f)).href));
   fs.writeFileSync(path.join(tmp, 'bot.ts'), src);
@@ -156,6 +156,19 @@ ok(/РАД ЭТИЛГАН/.test(toOwn(s).caption) && btns(toOwn(s)).some((x) => 
 reset(); files.R = 'BYTES-R'; ocr['BYTES-R'] = { one: click() }; const upd = { message: { message_id: 7777, from: { id: +DRV }, chat: { id: +DRV, type: 'private' }, photo: [{ file_id: 'R', file_unique_id: 'UR', file_size: 1 }] } };
 await post(upd); s = await post(upd);
 ok(s.length === 0 && T.rp_receipts.length === 1, 'Telegram хабарни қайта етказса, «такрорий» деб айбланмайди');
+
+// V55: duplicates are not archived again, even if a new screenshot/file ID arrives.
+reset(); T.rp_config.push({key:'bot_choice_draft',value:'draft'},{key:'bot_choice_text_draft',value:'draft'});
+await send('V55a',hamkor()); await press('rc:ok:'+last().id);
+const keptId=last().id;
+s=await send('V55b',hamkor({clock:'21:05',id:'beae7la9-ded5-4246-961d-6b'}));
+ok(T.rp_receipts.length===1&&last().id===keptId&&ops().length===1&&/аввал юборилган/.test(toDrv(s)),'V55: same payment on new screenshot keeps one archive/receipt row');
+reset(); T.rp_config.push({key:'bot_choice_draft',value:'draft'},{key:'bot_choice_text_draft',value:'draft'});
+await send('V55c',click()); await press('rc:no:'+last().id);
+s=await send('V55d',click()+'\n ');
+ok(T.rp_receipts.length===1&&last().status==='rejected'&&ops().length===0,'V55: rejected receipt re-sent by driver keeps original file and no second record');
+s=await send('V55e',click({no:'5420031885',t:'18:02'}));
+ok(T.rp_receipts.length===2&&last().status==='pending','V55: genuinely separate payment can be submitted');
 
 // ---- 4) чек эмас, хато, эски
 reset(); s = await send('H', '5:00 1 . 4G RAJAB OYI 30 KUNLIK TAQVIMI 10-DEKABR 2026 - 8-YANVAR 2027 9202');
