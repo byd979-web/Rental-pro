@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V423 remote CI; V424 preparation)
+branch: chatgpt/v423-list-calendar-fines-ts
+checkpoint: V422 LIVE PR248 merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda, local 96d8edc2661c18d56edda6b3e96484261cab9fb6; full 53275307757 156/156, mobile/backup 53275307748 green, Pages 53278932464 exact four assets. DB34 receipts diff0, 2202 ledger diff0, docs3066 one added, removed0 existing material0 GPS-only11.
+task: V423 PR249 head d6d58526899806b7a591abb68971ddb11dd7d72b tree 7c59e86c5bef0e841f010d50fa60ef933f4d6036 local dbdfaf7ba4468d86d1b153c01b4eaa2dde8f6f3f main V422; exact tree upload. Local exit0 14 functions/11 regions strict AST identical, 76 Vitest, 36 SW, 6464 finance, 876 dates/60 driver, Gantt93, fleet308, settings144, fines120, contracts, driver sidebar, custom fine/date/payer/fleet-fines, 501 controls/678 appearances/48 screens at 360/412/1280 exact. Full 53279763196 and mobile/backup 53279763212 running. 3982 authored lines remain. Next V424 coherent owner/cash/control models or fallback and handlers. No blanket any/ts-nocheck, no production finance/data writes, personal Telegram, group/hook/archive, permissions/deletion/paid services/Sheets config. Bot V63/Sheet V4 unchanged. 
+updated: 2027-01-02 14:41 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V423 local regression)
 branch: chatgpt/v423-list-calendar-fines-ts-local
 checkpoint: V422 LIVE PR248 merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda local 96d8edc2661c18d56edda6b3e96484261cab9fb6, full 53275307757 156/156 plus mobile/backup 53275307748 green, Pages 53278932464 green all four exact deployed hashes. DB 34 receipts diff0, 2202 ledger diff0, docs3066, one added doc, removed0 existing material0 GPS-only11 (ignore gpsToday). 
