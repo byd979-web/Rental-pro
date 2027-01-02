@@ -1,5 +1,11 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.27 (V405) · PDF TypeScript манбада · синов
+
+02.01.2027 · Dot · chatgpt/v405-pdf-module-ts. V401 live. V402–V404 restarted after correcting a whitespace-sensitive camera parity test; 196 assertions passed on every candidate, application camera code unchanged. V405 canonical strict native `web/modules/pdf.ts` generates `pdf.js` from pinned tsc, entire generated JavaScript AST equal to previous module. All report pages, contract pages, PDF library loader, iframe cleanup, original high-resolution document image placement, financial values, and compatibility fallback unchanged. Old and new PDF cache URLs retained.
+
+378 exact report-page comparisons, 42 synthetic native PDF browser tests (typed, disabled and legacy), 34 actual Chromium service-worker tests, SW VM, 501 controls/678 appearances/48 screens exact at 360/412/1280, 76 Vitest, strict build/typecheck and release metadata. No actual personal documents, real financial writes, or external PDF uploads. Release only after V402–V404 live and all remote CI green.
+
 ### A8 · 2.0.26 (V404) · Билдиришнома, PIN ва созламалар TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v404-notice-lock-ts. V401 live; V402/V403 server CI pending. Strict canonical `web/classic/notification.ts`, `config.ts`, `web/modules/lock.ts` generate classic/native JS. Full JavaScript ASTs exactly equal to former sources (formatting only). Receipt lookup/pagination/realtime/poll and UI, local PIN SHA-256 digest/try limit/timeout and configuration values unchanged. Versioned PIN old/new cache URLs pinned; no actual PIN, user data, bot, permissions or configuration changed.
