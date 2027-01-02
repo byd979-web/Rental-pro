@@ -1,9 +1,9 @@
 # LOCK
-holder: бўш (V420 live; V421 PR247 remote CI)
-branch: chatgpt/v421-profile-model-ts
+holder: ChatGPT Dot (V422 local report/owner migration; V421 PR247 remote CI)
+branch: chatgpt/v421-profile-model-ts; planned chatgpt/v422-report-owner-ts
 checkpoint: V420 LIVE PR246 merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 full 53268569495 156/156 mobile/backup 53268569462 green Pages 53271615675 four exact. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V421 PR247 head d9ad0679b2227b8b0321ff9118d7d04e09750301 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad local 73e9232fd045c4907643c4ab59cdf1412f981d9f base main V420, remote CI pending. Bot V63 and Sheet V4 unchanged.
 task: V421 strict profile-model.ts ten generated regions 11 models, exact AST except version, 11000 exact synthetic including photo side effects, 6464 finance, 876 tariff days, 60 driver parity, 76 Vitest,36 SW; 176 overview,148 details,188 act,356 driver profile,156 profile calendar, expenses/rates/car card/compact/list; 501 controls/678 appearances/48 screens at 3 widths exact. Local full exit0. Remote all green and exact main/base/head/preview, premerge aggregate DB, announce merge, Pages four exact. Next larger coherent data models and bridge/fallback modules, 4246 remaining inline nonblank/noncomment authored lines; user estimates requested, reported approx 15–25 versions overall, not fixed. Max 2 pending. Preserve stable lazy keys. No personal Telegram, frozen group/hook/archive, actual money/data writes, permissions/deletion/paid services/Sheets config.
-updated: 2027-01-02 13:33 Asia/Tashkent
+updated: 2027-01-02 13:36 Asia/Tashkent
 
 ## Previous checkpoint
 # LOCK
