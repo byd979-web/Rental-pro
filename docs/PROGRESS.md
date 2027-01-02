@@ -1,5 +1,12 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+### A8 · 2.0.33 (V411) · Тариф, оператор, инвестор ва машина иқтисоди TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v411-tariff-ledger-ts. V409 verified live merge 2b735a047a8fd272ee0ab819a5cf9d492deb656a, Pages 53247661928 six assets exact. V410 PR236 test-only correction now head 7bc6e62a19725cdb656076db9e33bde10fd0f983: actual AST declaration extraction for paystatus/pdfreport/daily-fleet, no runtime asset changed, all 24 paystatus/864 bridge, 240 PDF and 14 fleet assertions passed; remote rerun. V411 `rental-tariffs.ts` and `operator-investor.ts` generate eight inline regions at original execution positions with strict typing; entire main executable AST equal except version string. Daily tariffs, historical price changes, rest/bonus/repair days, payment filtering, debt, operator cash, investor share and capex/net/occupancy remain identical.
+
+876 dates across 5 calculators, 60 driver parity, 7 payment scenarios, 24 paystatus/864 bridge checks, 240 PDF, 14 daily fleet, 31 inline finance, 9 debt, 40 cash, 26 cash-hold, 92 hold React, 9 invest React, 108 investor detail, month and 16 daily cash checks; vehicle batch failure/retry, 36 SW browser and VM, 76 Vitest, 501 controls/678 appearances/48 screens exact at 360/412/1280, strict build/typecheck/release metadata. All tests synthetic; no real data or finance writes. Release after V410 corrected PR and V411 CI green. Next monthly finance, driver balances/metrics, document deadlines and other remaining inline logic.
+
+
 ### A8 · 2.0.32 (V410) · Асосий молиявий ҳисоблар TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v410-finance-core-ts. V408 verified live merge 2c8b041b6a671c3557d6ace3c26d23c413b5f545 Pages 53245699057, six assets exact. V409 PR235 retargeted to main, CI pending. Three strict classic sources `finance-core.ts`, `cash-core.ts`, `rent-calendar.ts` are generated inline in original execution positions by `web/scripts/build-inline.cjs`; strict typecheck verifies output. Entire main executable AST equal except version string; no changes to historic FX conversion, apartment debt/penalties, scoped render caches, cash classification, handover matching, driver debt, oldest-first daily allocation, bonus/rest/repair days.

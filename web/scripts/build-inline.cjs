@@ -5,17 +5,26 @@ const root=path.resolve(__dirname,'../..'),cwd=path.join(root,'web'),file=path.j
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rp-inline-'));
 let html=fs.readFileSync(file,'utf8');
 try{
- for(const name of ['finance-core','rent-calendar','cash-core']){
-  const output=path.join(tmp,name+'.js');
-  const args=['--strict','--alwaysStrict','false','--target','ES2020','--lib','ES2020,DOM,DOM.Iterable','--module','none','--skipLibCheck','--noEmitOnError','--outFile',output,'classic/'+name+'.ts'];
+ for(const [source,names] of [['finance-core',['finance-core']],['rent-calendar',['rent-calendar']],['cash-core',['cash-core']],['rental-tariffs',['rent-pay-core','off-core','bonus-core','tariff-core','total-core']],['operator-investor',['hold-core','investor-core','car-economy']]]){
+  const output=path.join(tmp,source+'.js');
+  const args=['--strict','--alwaysStrict','false','--target','ES2020','--lib','ES2020,DOM,DOM.Iterable','--module','none','--skipLibCheck','--noEmitOnError','--outFile',output,'classic/'+source+'.ts'];
   execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),...args],{stdio:'inherit',cwd});
+  const emitted=fs.readFileSync(output,'utf8');
+  for(const name of names){
   const start='// BEGIN GENERATED '+name+'\n',end='// END GENERATED '+name;
   const a=html.indexOf(start),b=html.indexOf(end,a+start.length);
   if(a<0||b<0||html.indexOf(start,a+1)>=0||html.indexOf(end,b+1)>=0)throw Error('Invalid inline markers: '+name);
-  const generated=fs.readFileSync(output,'utf8');if(/<\/script/i.test(generated))throw Error('Unsafe script closing tag: '+name);
+  let generated=emitted;
+  if(names.length>1){
+   const part='// BEGIN PART '+name+'\n',finish='// END PART '+name,sa=emitted.indexOf(part),sb=emitted.indexOf(finish,sa+part.length);
+   if(sa<0||sb<0||emitted.indexOf(part,sa+1)>=0||emitted.indexOf(finish,sb+1)>=0)throw Error('Invalid generated part: '+name);
+   generated=emitted.slice(sa+part.length,sb);
+  }
+  if(/<\/script/i.test(generated))throw Error('Unsafe script closing tag: '+name);
   const next=html.slice(0,a+start.length)+generated+html.slice(b);
   if(process.argv.includes('--check')&&next!==html)throw Error('Stale generated inline fragment: '+name);
   html=next;
+  }
  }
  if(!process.argv.includes('--check'))fs.writeFileSync(file,html);
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}

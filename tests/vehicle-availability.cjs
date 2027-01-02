@@ -5,7 +5,7 @@ const today='2026-12-27',D={vehicles:{v:{status:'Ижарада'}},rentals:{},pe
 let db=null;const PF=['proxyUntil','liabilityUntil'],PKF={},myName=()=>'',base='';
 const part=(start,end)=>{const i=html.indexOf(start),j=html.indexOf(end,i);assert(i>=0&&j>i);return html.slice(i,j)};
 const line=start=>html.split('\n').find(l=>l.startsWith(start));
-const api=eval('(()=>{'+[line('const list=t=>'),line('const ropen='),part('function hasDriver(', 'function rpDates('),line('function carKind('),part('async function save(t,id,v,auto,','async function tenantNote('),line('async function actRet(')].join('\n')+'\nreturn {overlapsRental,rpFleet,activeCars,vehicleLabel,save,actRet,assignedNow,carKind,list}})()');
+const api=eval('(()=>{'+[line('const list=t=>'),require('./inline-source.cjs')(html,['ropen']),part('function hasDriver(', 'function rpDates('),line('function carKind('),part('async function save(t,id,v,auto,','async function tenantNote('),line('async function actRet(')].join('\n')+'\nreturn {overlapsRental,rpFleet,activeCars,vehicleLabel,save,actRet,assignedNow,carKind,list}})()');
 const r={vehicle:'v',driver:'d',daily:100,from:'2026-12-01'};
 const check=(busy)=>{
  const [o]=api.rpFleet();
