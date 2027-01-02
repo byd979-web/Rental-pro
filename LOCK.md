@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V416 GPS/oil display strict TypeScript local preparation)
+branch: chatgpt/v415-calendar-model-ts; upcoming V416; chatgpt/bot-v63-document-ts
+checkpoint: V414 LIVE (2.0.36) merge 574cee3d7969adb7829d10114d3d603cd4d489fd tree eb4de4ff9a3da69fe9bfb6bf4054c8e74d54cf76; V415 PR241 head 4b1bbb7ee634adbb4e24c924c094dea6801f4bcd full 53259054146 23 passed, mobile/backup 53259054154 green. V416 local GPS, mileage, oil, watcher display strict source and exact AST; 12006 comparisons. No runtime GPS access, sends, or data writes. Bot V63/Sheet V4 unchanged.
+task: continue strict migration, preserve exact AST and order, release V415 then V416 only all required CI green, exact head/base/preview, DB snapshot, announce & verify live assets. User authorized tested sequential releases without repeat consent.
+updated: 2027-01-02 11:22 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V414 live; V415 remote CI; bot V63/Sheet V4 live)
 branch: chatgpt/v415-calendar-model-ts; chatgpt/bot-v63-document-ts
 checkpoint: V413 LIVE PR239 merge cd47b5f95d212885fb1ab1cf797e249ee0eec738 tree 45a625a840d7a8e4b706a43ff52db81b704eeeff rerun full 53253686842 156/156 mobile/backup 53253686831 green Pages 53258447586 four exact assets. V414 LIVE PR240 merge 574cee3d7969adb7829d10114d3d603cd4d489fd tree eb4de4ff9a3da69fe9bfb6bf4054c8e74d54cf76 full 53255706209 156/156 mobile/backup 53255706217 green Pages 53258587748 four exact assets. Premerge 34 receipts diff0, 2202 ledger diff0, docs3066 one new document, no removed, existing material diff0, GPS-only11 incl gpsAlertAt. V415 PR241 head 4b1bbb7ee634adbb4e24c924c094dea6801f4bcd tree 855e6259be69603206d86486331cba061e5c2472 local 85b6abfe45d1281ac3f0e8b671233c674ab16d2d on main V414; full 53259054146 and mobile/backup 53259054154 queued. Bot V63 e134748d2babbd629d11b69bf444d385f61c6bf9 and Sheet V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 unchanged.
