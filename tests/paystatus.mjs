@@ -15,16 +15,8 @@ const { makeCalc } = await import(path.join(ROOT, 'web/src/calc.ts'));
 
 // index.html дан айнан ўша функцияларни оламиз (нусха кўчирмаймиз, иловадаги код синалади)
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const cut = (re, what) => {
-  const m = html.match(re);
-  assert.ok(m, 'index.html да топилмади: ' + what);
-  return m[0];
-};
-const SRC = [
-  cut(/const bonSet=r=>[^\n]*/, 'bonSet'),
-  cut(/const pauseMap=\(r,upto\)=>[^\n]*/, 'pauseMap'),
-  cut(/function rentDays\(r\)\{[\s\S]*?return\{st,pays,al,dl\}\}/, 'rentDays'),
-].join('\n');
+const extract = require('./inline-source.cjs');
+const SRC = extract(html,['bonSet','pauseMap','rentDays']);
 
 function ctxFor(D, today) {
   const C = makeCalc(D, today);

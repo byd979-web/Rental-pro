@@ -43,12 +43,12 @@ function gen(seed) {
 }
 // Иловадаги формулалар (index.html дан айнан олинади)
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const grab = (re) => { const m = html.match(re); if (!m) throw new Error('index.html: топилмади ' + re); return m[0]; };
 // Exercise the same bridge as the browser, including the no-React fallback.
 const calcSource = fs.readFileSync(path.join(ROOT, 'web/src/calc.ts'), 'utf8');
 const compiled = ts.transpileModule(calcSource, {compilerOptions: {target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS}}).outputText;
 const {makeRentalRates} = vm.runInNewContext(compiled + ';exports', {exports:{}});
-const appSrc = [/function typedRates\(\)[^\n]*/, /const autoOff=\(n,days\)=>\{[\s\S]*?\n\};/, /const offD=r=>[^\n]*/, /const offSet=r=>[^\n]*/, /const calAdd\s*=\s*\(s,\s*n\)\s*=>[^\n]*/, /const monAdd=d=>[^\n]*/, /const d2From=r=>[^\n]*/, /const plist=r=>[^\n]*/, /const rdaily=\(r,d=today\)=>[^\n]*/, /const pauseMap=[^\n]*/, /const pauseCost=[^\n]*/, /const rtotal=r=>[^\n]*/, /const rtotal0=r=>[^\n]*\n[^\n]*/, /const ropen=r=>[^\n]*/].map(grab).join('\n');
+const appSrc = require(path.join(ROOT,'tests/inline-source.cjs'))(html,['typedRates','autoOff','offD','offSet','calAdd','monAdd','d2From','plist','rdaily','pauseMap','pauseCost','rtotal','rtotal0','ropen']);
+
 let pdfData = null;
 globalThis.__stub = {
   fetchFonts: async () => ({ r: new Uint8Array(), b: new Uint8Array() }),
