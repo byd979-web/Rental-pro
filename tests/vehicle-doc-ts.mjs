@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as typed from '../web/src/vehicle-document.ts';
 const original=fs.readFileSync(new URL('../vdoc.js',import.meta.url),'utf8');
-const mocked=original.replace(/^import \{remoteText\} from [^\n]+\n/m,'const remoteText=(...args)=>globalThis.__vehicleOcr(...args);\n');
+const mocked=original.replace(/^import \{\s*remoteText\s*\} from [^\n]+\n/m,'const remoteText=(...args)=>globalThis.__vehicleOcr(...args);\n');
 const legacy=await import('data:text/javascript;base64,'+Buffer.from(mocked).toString('base64'));
 let n=0;const ok=(a,b,msg)=>{assert.deepEqual(a,b,msg);n++};
 const vin=(v)=>v.slice(0,8)+typed.vinCD(v)+v.slice(9);
