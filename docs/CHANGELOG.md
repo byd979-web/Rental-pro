@@ -1,5 +1,10 @@
 # CHANGELOG — версиялар тарихи
 
+## V450 (2.0.72, React 184) — local candidate, 2027-01-03
+- Calendar banner, sheet/day/month UI fallback migrated to strict TypeScript; executable AST unchanged. 12238 authored TS / 1621 legacy JS (88.3% TS).
+- All 35 local QA stages / 36 markers passed: 6464 financial comparisons, 76 Vitest, calendar192/profile calendar156 and targeted mobile calendar, 501 exact controls across 48 screens/cards at 360/412/1280. No real payment or schedule writes.
+- Verified live V446; V447/V448 remote CI pending, V449 local ready. V450 requires exact remote CI and preceding verified live.
+
 ## V449 (2.0.71, React 183) — local candidate, 2027-01-03
 - Vehicle oil/fines/cost and due display fallback migrated to strict TypeScript; executable AST unchanged. 12138 authored TS / 1704 legacy JS (87.7% TS).
 - All 37 local QA stages / 38 markers passed: 6464 financial comparisons, 76 Vitest, vehicle card/fines date/payment/mobile, 501 exact controls across 48 screens/cards at 360/412/1280. No real financial or vehicle writes.
