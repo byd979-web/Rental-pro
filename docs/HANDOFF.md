@@ -1,5 +1,10 @@
 # HANDOFF — ишни олиш ва топшириш (Claude ↔ ChatGPT)
 
+## V445 (2.0.67, React 179) — local candidate, 2027-01-02
+- Fine payment/form/action fallback migrated to strict TypeScript; executable AST unchanged. 11861 authored TS / 1929 legacy JS (86.0% TS).
+- All 40 local QA stages / 41 markers passed: 6464 financial comparisons, 76 Vitest, fines date/partial payment/form, 501 exact controls across 48 screens/cards at 360/412/1280. Initial fleet-fines browser navigation 3000ms timeout; unchanged retry passed. No actual fine, payment, DB write or financial change.
+- Verified live V443; V444 remote CI pending. V445 requires exact remote CI and live asset verification before release.
+
 ## V444 (2.0.66, React 178) — local candidate, 2027-01-02
 - GPS authentication/watch/sync/mileage fallback migrated to strict TypeScript; executable AST unchanged. 11773 authored TS / 2009 legacy JS (85.4% TS).
 - All 37 local QA stages / 38 markers passed: 6464 financial comparisons, 76 Vitest, GPS mocks, 501 exact controls across 48 screens/cards at 360/412/1280. No real GPS, DB writes, receipts, notifications or finance changes.
