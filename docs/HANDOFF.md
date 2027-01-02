@@ -1,5 +1,12 @@
 # HANDOFF — ишни олиш ва топшириш (Claude ↔ ChatGPT)
 
+### A8 · 2.0.34 (V412) · Ойлик ҳисоб, ҳайдовчи баланси ва ҳужжатлар TypeScript’да · синов
+
+02.01.2027 · Dot. V410 verified live PR236 merge af7feea169521b63fe508c3d787025a2a0880152, Pages 53250975550, four exact assets. V411 verified live PR237 merge 17b0726c8c2177aec7a0f05d959ecf988f04b493, Pages 53251215330, four exact assets; each full 156 steps plus mobile/backup green; premerge 34 receipts, 2202 ops and 3065 docs, no material difference, GPS-only 11. V412 three strict sources month-core.ts, driver-ledger.ts, permit-core.ts generate six regions in original places; whole main AST exactly equal except version. Month totals, driver debt/ratings/blacklist, current permit history selection and deadlines unchanged.
+
+Local: month browser incl bot parity, 356 driver-profile checks, 108 permit UI checks, permit bot fixtures, vehicle availability, 876 dates across five calculators and 7 payment scenarios, 60 driver parity, 9 debt, 76 Vitest, 36 Chromium SW and offline VM, 501 controls/678 appearances/48 screens exact at 360/412/1280; strict builds and release metadata passed. All synthetic; no real data writes. Release only after exact head full CI and mobile/backup green. Remaining large inline modules and fallback markup not fully migrated.
+
+
 ### A8 · 2.0.33 (V411) · Тариф, оператор, инвестор ва машина иқтисоди TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v411-tariff-ledger-ts. V409 verified live merge 2b735a047a8fd272ee0ab819a5cf9d492deb656a, Pages 53247661928 six assets exact. V410 PR236 test-only correction now head 7bc6e62a19725cdb656076db9e33bde10fd0f983: actual AST declaration extraction for paystatus/pdfreport/daily-fleet, no runtime asset changed, all 24 paystatus/864 bridge, 240 PDF and 14 fleet assertions passed; remote rerun. V411 `rental-tariffs.ts` and `operator-investor.ts` generate eight inline regions at original execution positions with strict typing; entire main executable AST equal except version string. Daily tariffs, historical price changes, rest/bonus/repair days, payment filtering, debt, operator cash, investor share and capex/net/occupancy remain identical.
