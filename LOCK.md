@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 CI; V426 local QA)
+branch: chatgpt/v425-control-view-ts
+checkpoint: V424 LIVE PR250 merge 1f5ae96b7141fd12fe2ae22f5fba100e06c01264; verified Pages four hashes. V425 PR251 head 9ab78496132cc0aa080136ccd899071b9d8b7974 full53284218114 running; mobile/backup53284218219 green.
+task: V426 2.0.48 strict motion-view.ts five regions (theme, photo transitions, back navigation, haptic, file picker). Local draft anchored 9e73bab, whole AST exact, 3562 legacy authored lines remain. Local QA script ../rp426-prep/run-qa.sh with markers ../rp426-qa; verify all green before commit, upload and sequential releases. Preserve finance/data/design/group and bot V63/Sheet V4. No live financial writes or personal Telegram. User updated 15:38.
+updated: 2027-01-02 15:40 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 CI; V426 next)
 branch: chatgpt/v425-control-view-ts
 checkpoint: V424 LIVE PR250 merge 1f5ae96b7141fd12fe2ae22f5fba100e06c01264 tree 607bb5f96702c5ae120456e22e3942bac38f950c local ff1b29bee1d097944c810b8a5b16e6513b00ad22; full53280711375 156/156, mobile/backup53280711414 green, Pages53283955237 four exact. DB34 receipts diff0, 2202 ledger diff0, docs3066 one added removed0 material0 GPS-only11 incl gpsToday. 
 task: V425 PR251 head 9ab78496132cc0aa080136ccd899071b9d8b7974 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f main V424. Full53284218114 and mobile/backup53284218219 running. Local exit0 19 funcs/15 strict regions exact whole AST, 76Vitest/36SW/6464finance/876days/60driver/control280/property148/cash/apt/car/contracts/501controls across widths. 3688 authored inline lines remain. V426 next larger coherent legacy UI/navigation/handlers or GPS/file/PDF, preserve behavior/AST, no blanket any. User's separate 3D demo isolated; no production design edits. Max two pending. Release V425 then V426 after exact head/base/preview and all full/mobile/backup green, aggregate read-only DB audit, announce, verify four deployed hashes, retarget after predecessor live. No real finance/data writes or personal Telegram/group/archive, permissions, deletion, paid services, Sheets config. Bot V63/Sheet V4 stable.
 updated: 2027-01-02 15:24 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
