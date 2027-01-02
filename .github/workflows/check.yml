@@ -41,7 +41,7 @@ jobs:
             node tests/buttons-diff.js /tmp/o171_$w.json /tmp/n171_$w.json || true
           done
       - name: React йиғилиши (web/ манбаси r/rp-react.js билан бир хил)
-        run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/ ../sw.js
+        run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/ ../sw.js ../nav.js ../paystatus.js
       - name: 'Пул ҳисоби синовлари (Vitest, 8-босқич)'
         run: cd web && npm test
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
@@ -144,6 +144,7 @@ jobs:
       - run: RP_NAV_EXPECT=typed node tests/return-place.cjs
       - run: RP_NAV_TEST='index.html?react=0' RP_NAV_EXPECT=legacy node tests/return-place.cjs
       - run: RP_NAV_TEST=legacy.html RP_NAV_EXPECT=typed node tests/return-place.cjs
+      - run: RP_NAV_TEST="legacy.html?react=0" RP_NAV_EXPECT=legacy node tests/return-place.cjs
       - name: Navigation migration exact per-page button parity
         run: |
           git fetch -q --depth=1 origin b78e9c5ec455a38a89acd225b46094a608c8a687

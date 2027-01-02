@@ -62,10 +62,12 @@
       a.classList.remove("on");
       return;
     }
-    if (window.csOpened && csOpened()) csClose();
+    if (window.csOpened && csOpened())
+      csClose();
   };
   const sync = () => {
-    if (!BB) return;
+    if (!BB)
+      return;
     try {
       depth() || ovOpen() ? BB.show() : BB.hide();
     } catch (e) {
@@ -86,14 +88,17 @@
   history.replaceState({ s: last }, "");
   let yT = 0;
   addEventListener("scroll", () => {
-    if (yT) return;
+    if (yT)
+      return;
     yT = setTimeout(() => {
       yT = 0;
-      if (history.state && history.state.s === last && snap() === last) history.replaceState({ ...history.state, y: Math.round(scrollY) }, "");
+      if (history.state && history.state.s === last && snap() === last)
+        history.replaceState({ ...history.state, y: Math.round(scrollY) }, "");
     }, 200);
   }, { passive: true });
   const remember = () => {
-    if (!applying && snap() === last) lastV = view();
+    if (!applying && snap() === last)
+      lastV = view();
   };
   document.addEventListener("click", remember, true);
   const orig = window.render;
@@ -105,10 +110,13 @@
         last = s;
         history.replaceState({ s }, "");
       } else if (s !== last) {
-        if (history.state && history.state.s === last) history.replaceState({ s: last, v: lastV, y: y0 }, "");
+        if (history.state && history.state.s === last)
+          history.replaceState({ s: last, v: lastV, y: y0 }, "");
         last = s;
-        if (document.querySelector("#hosh") && history.state && history.state.ov) history.replaceState({ s }, "");
-        else history.pushState({ s }, "");
+        if (document.querySelector("#hosh") && history.state && history.state.ov)
+          history.replaceState({ s }, "");
+        else
+          history.pushState({ s }, "");
       }
     }
     lastV = view();
@@ -130,7 +138,8 @@
       return;
     }
     const s = e.state && e.state.s;
-    if (!s) return;
+    if (!s)
+      return;
     const o = JSON.parse(s);
     applying = true;
     try {
@@ -154,7 +163,8 @@
   });
   new MutationObserver(() => {
     const now = ovOpen();
-    if (now && !wasOv) history.pushState({ ov: 1 }, "");
+    if (now && !wasOv)
+      history.pushState({ ov: 1 }, "");
     else if (!now && wasOv && history.state && history.state.ov) {
       own = true;
       history.back();
@@ -162,8 +172,9 @@
     wasOv = now;
     sync();
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden"] });
-  if (BB) BB.onClick(() => {
-    history.back();
-  });
+  if (BB)
+    BB.onClick(() => {
+      history.back();
+    });
   sync();
 })();
