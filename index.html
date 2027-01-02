@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v452"></script>
+<script src="backend.js?v453"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -6280,28 +6280,41 @@ document.addEventListener('click',e=>{const t=e.target.closest?.bind(e.target);i
  if(t('[data-fsx]'))return fsClose();if(FSH&&t('.fsh [data-p]')){FSH=FSQ='';fsDraw()}});
 document.addEventListener('keydown',e=>{if(FSH&&e.key==='Escape')fsClose()});
 // React: web/src/screens/drvside.tsx. dhData ҳисобни битта жойда тайёрлайди, dhSideH эски (захира) кўриниш
-function dhData(id){const d={...D.drivers[id],id},x=drvScore(d),b=drvBal(d),n=dDays(b),P=permitsOf('driver',id),C=Math.PI*32,go=k=>({go:k+'|'+id,open:FSH===k+'|'+id});
- return{rate:x?{...go('s'),st:'★'.repeat(x.stars)+'☆'.repeat(5-x.stars),b:x.sc+' балл'}:null,
-  // Қарзи ва неча кунлиги (28-иш, эга 30.12 23:27); босилса нимадан йиғилгани пастдан чиқади
-  debt:{...go('b'),b:b.bal>0?'+'+num(b.bal):b.bal<0?num(-b.bal):'0 сўм',c:b.bal<0?'r':'g',t:b.bal<0?(n?n+' кун қарз':'сўм қарзи'):b.bal>0?'сўм ортиқча':'қарзи йўқ'},
-  pm:go('p'),full:go('full'),
-  // Ишончнома ва жавобгарлик: ярим ой ёй, муддат камайган сари қисқаради (ранги k1c)
-  moons:[['proxy','Ишончнома'],['liab','Жавобгарлик']].map(([k,l])=>{const x=drvDocInfo(k==='proxy'?'p':'j',id),p=x.pm,m=x.n,tot=p&&p.set?Math.max(30,Math.round((Date.parse(p.until)-Date.parse(String(p.set).slice(0,10)))/864e5)):30,q=m==null||m<0?0:Math.max(.04,Math.min(1,m/tot));return{...go(k==='proxy'?'p':'j'),c:x.c,a:l+': '+k1dt(m)+(x.has?'':' · файл йўқ'),l,b:m==null?'йўқ':m<0?'ўтди':String(m),u:m!=null&&m>=0,ar:q?(q*C).toFixed(1)+' '+C.toFixed(1):''}}),
-  fine:fsPill('d',id)}}
-function dhSideH(id){const d=dhData(id),fa=o=>`data-fsh="${esc(o.go)}" aria-expanded="${o.open}"`;
- return `<div class="dh-ms">${d.rate?`<button type="button" class="dh-box dh-rt" ${fa(d.rate)}><span class="stars" aria-hidden="true">${d.rate.st}</span><b>${d.rate.b}</b></button>`:'<div class="dh-box dh-rt"><b>Рейтинг</b><small>ҳали йўқ</small></div>'}<button type="button" class="dh-box dh-qz ${d.debt.c}" ${fa(d.debt)}><b>${d.debt.b}</b><small>${d.debt.t}</small></button></div>`+
-  `<div class="dh-ms">${d.moons.map(m=>`<button type="button" class="dh-box dh-mn ${m.c}" ${fa(m)} aria-label="${esc(m.a)}"><svg viewBox="0 0 80 44" aria-hidden="true"><path d="M8 40a32 32 0 0 1 64 0" class="dh-tr"></path>${m.ar?`<path d="M8 40a32 32 0 0 1 64 0" class="dh-ar" stroke-dasharray="${m.ar}"></path>`:''}</svg><b>${m.b}</b>${m.u?'<i>кун</i>':''}<small>${m.l}</small></button>`).join('')}</div>`+
-  (d.fine?fsPillH(d.fine,'dh-box r dh-fine'):'<div class="dh-box g dh-ok"><b>✅ Жарима йўқ</b></div>')+`<button type="button" class="dh-i" ${fa(d.full)} aria-label="Тўлиқ маълумот">ℹ️</button>`}
+// BEGIN GENERATED fallback-driver-side
+function dhData(id) {
+    const d = { ...D.drivers[id], id }, x = drvScore(d), b = drvBal(d), n = dDays(b), P = permitsOf('driver', id), C = Math.PI * 32, go = (k) => ({ go: k + '|' + id, open: FSH === k + '|' + id });
+    return { rate: x ? { ...go('s'), st: '★'.repeat(x.stars) + '☆'.repeat(5 - x.stars), b: x.sc + ' балл' } : null,
+        // Қарзи ва неча кунлиги (28-иш, эга 30.12 23:27); босилса нимадан йиғилгани пастдан чиқади
+        debt: { ...go('b'), b: b.bal > 0 ? '+' + num(b.bal) : b.bal < 0 ? num(-b.bal) : '0 сўм', c: b.bal < 0 ? 'r' : 'g', t: b.bal < 0 ? (n ? n + ' кун қарз' : 'сўм қарзи') : b.bal > 0 ? 'сўм ортиқча' : 'қарзи йўқ' },
+        pm: go('p'), full: go('full'),
+        // Ишончнома ва жавобгарлик: ярим ой ёй, муддат камайган сари қисқаради (ранги k1c)
+        moons: [['proxy', 'Ишончнома'], ['liab', 'Жавобгарлик']].map(([k, l]) => { const x = drvDocInfo(k === 'proxy' ? 'p' : 'j', id), p = x.pm, m = x.n, tot = p && p.set ? Math.max(30, Math.round((Date.parse(p.until) - Date.parse(String(p.set).slice(0, 10))) / 864e5)) : 30, q = m == null || m < 0 ? 0 : Math.max(.04, Math.min(1, m / tot)); return { ...go(k === 'proxy' ? 'p' : 'j'), c: x.c, a: l + ': ' + k1dt(m) + (x.has ? '' : ' · файл йўқ'), l, b: m == null ? 'йўқ' : m < 0 ? 'ўтди' : String(m), u: m != null && m >= 0, ar: q ? (q * C).toFixed(1) + ' ' + C.toFixed(1) : '' }; }),
+        fine: fsPill('d', id) };
+}
+function dhSideH(id) {
+    const d = dhData(id), fa = (o) => `data-fsh="${esc(o.go)}" aria-expanded="${o.open}"`;
+    return `<div class="dh-ms">${d.rate ? `<button type="button" class="dh-box dh-rt" ${fa(d.rate)}><span class="stars" aria-hidden="true">${d.rate.st}</span><b>${d.rate.b}</b></button>` : '<div class="dh-box dh-rt"><b>Рейтинг</b><small>ҳали йўқ</small></div>'}<button type="button" class="dh-box dh-qz ${d.debt.c}" ${fa(d.debt)}><b>${d.debt.b}</b><small>${d.debt.t}</small></button></div>` +
+        `<div class="dh-ms">${d.moons.map(m => `<button type="button" class="dh-box dh-mn ${m.c}" ${fa(m)} aria-label="${esc(m.a)}"><svg viewBox="0 0 80 44" aria-hidden="true"><path d="M8 40a32 32 0 0 1 64 0" class="dh-tr"></path>${m.ar ? `<path d="M8 40a32 32 0 0 1 64 0" class="dh-ar" stroke-dasharray="${m.ar}"></path>` : ''}</svg><b>${m.b}</b>${m.u ? '<i>кун</i>' : ''}<small>${m.l}</small></button>`).join('')}</div>` +
+        (d.fine ? fsPillH(d.fine, 'dh-box r dh-fine') : '<div class="dh-box g dh-ok"><b>✅ Жарима йўқ</b></div>') + `<button type="button" class="dh-i" ${fa(d.full)} aria-label="Тўлиқ маълумот">ℹ️</button>`;
+}
+// END GENERATED fallback-driver-side
 // 28-иш: қарзи, рейтинги ва ишончномаси ойнаси. React: web/src/screens/drvsheet.tsx, drsH эски (захира) кўриниш. DRSK: қайси тури қачон очилади
-const DRSK={b:id=>!!D.drivers[id],s:id=>!!drvScore({...D.drivers[id],id}),...Object.fromEntries(Object.keys(DTYPE).map(k=>[k,id=>!!D.drivers[id]]))};
-// 29-иш (31.12, эга): карточкадаги бўлимлар, тўлов ва таҳрирлаш формаси ҳам шу ойнада. Уларни driver() яширин халтачада (.drv-bag) тайёрлайди,
-// ойна очилганда ичидагилар шундайлигича кўчади (drsFill), ёпилганда жойига қайтади (drsBack): React қисмлари, формалар ва тугмалар ўзгармайди.
-const DRB={pay:['💰','Тўловлар'],docs:['🗂','Ҳужжатлар'],cars:['🚗','Машиналари'],notes:['📝','Изоҳлар'],black:['⛔','Қора рўйхат'],full:['ℹ️','Тўлиқ маълумот'],m:['💵','Пул олиш'],e:['✏️','Таҳрирлаш']};
-const drsPayR=id=>D.drivers[id]?drvR({...D.drivers[id],id}).filter(r=>!r.void&&(ropen(r)||rdebt(r)>0)):[];
-for(const k in DRB)DRSK[k]=id=>!!D.drivers[id]&&(k==='m'?drsPayR(id).length>0:k==='e'?!!edit&&edit.k==='drivers'&&edit.id===id:true);
-const drsBag=k=>[...document.querySelectorAll('#app>.drv-bag')].find(e=>e.dataset.bag===k);
-function drsFill(h,k){const s=h.querySelector('[data-slot]'),b=drsBag(k);if(!s||!b)return;s.append(...b.childNodes);if(k==='m'||k==='e'){const d=s.querySelector('details');if(d)d.open=true}}
-function drsBack(h){const s=h.querySelector('[data-slot]'),b=s&&drsBag(s.dataset.slot);if(b)b.append(...s.childNodes)}
+// BEGIN GENERATED fallback-driver-sheet-state
+const DRSK = { b: (id) => !!D.drivers[id], s: (id) => !!drvScore({ ...D.drivers[id], id }), ...Object.fromEntries(Object.keys(DTYPE).map(k => [k, (id) => !!D.drivers[id]])) };
+const DRB = { pay: ['💰', 'Тўловлар'], docs: ['🗂', 'Ҳужжатлар'], cars: ['🚗', 'Машиналари'], notes: ['📝', 'Изоҳлар'], black: ['⛔', 'Қора рўйхат'], full: ['ℹ️', 'Тўлиқ маълумот'], m: ['💵', 'Пул олиш'], e: ['✏️', 'Таҳрирлаш'] };
+const drsPayR = (id) => D.drivers[id] ? drvR({ ...D.drivers[id], id }).filter(r => !r.void && (ropen(r) || rdebt(r) > 0)) : [];
+for (const k in DRB)
+    DRSK[k] = (id) => !!D.drivers[id] && (k === 'm' ? drsPayR(id).length > 0 : k === 'e' ? !!edit && edit.k === 'drivers' && edit.id === id : true);
+const drsBag = (k) => [...document.querySelectorAll('#app>.drv-bag')].find(e => e.dataset.bag === k);
+function drsFill(h, k) { const s = h.querySelector('[data-slot]'), b = drsBag(k); if (!s || !b)
+    return; s.append(...b.childNodes); if (k === 'm' || k === 'e') {
+    const d = s.querySelector('details');
+    if (d)
+        d.open = true;
+} }
+function drsBack(h) { const s = h.querySelector('[data-slot]'), b = s && drsBag(s.dataset.slot); if (b)
+    b.append(...s.childNodes); }
+// END GENERATED fallback-driver-sheet-state
 // Ойнани саҳифани қайта чизиб очиш (форма халтачаси шунда тайёрланади)
 // BEGIN GENERATED fine-sheet-open
 function fsGo(v) { FSH = v; FSQ = ''; FPAY = null; armed = ''; const y = scrollY; render(); scrollTo(0, y); const h = document.querySelector('#app>.fsh'); if (h && !rpReduce()) {
@@ -6310,25 +6323,62 @@ function fsGo(v) { FSH = v; FSQ = ''; FPAY = null; armed = ''; const y = scrollY
 } return !!h; }
 // END GENERATED fine-sheet-open
 // «Пул олиш»: ҳайдовчи карточкасида тўлов формаси пастдан чиқади, ижараси танланган бўлади
-function drsPay(z){const[,k,rid]=String(z).split(':');if(k!=='carpay'||!i3On()||!drsPayR(dsel).some(r=>r.id===rid)||!fsGo('m|'+dsel))return false;const e=document.querySelector('#app>.fsh form[data-k="carpay"]')?.elements.rental;if(e){e.value=rid;e.dispatchEvent(new Event('change',{bubbles:true}))}return true}
-// Ижаранинг тўланмаган кунлари (бугунгача): кетма-кет бир хил нархдагилар бир қаторда
-function drsDays(r){const L=[];if(!(+r.daily)||!r.from)return L;const z=rentDays(r);for(const d of Object.keys(z.st).sort()){if(d>today)break;const c=z.st[d].split(' ')[0];if(c!=='due'&&c!=='part')continue;const a=rdaily(r,d)-(z.al[d]||[]).reduce((x,y)=>x+y[1],0),p=L[L.length-1];if(c==='due'&&p&&!p.part&&p.one===a){p.to=d;p.n++;p.a+=a}else L.push({from:d,to:d,n:1,a,one:a,part:c==='part'})}return L}
-function drsData(k,id){const d={...D.drivers[id],id};
- if(DTYPE[k])return drvDocSheet(k,id);
- if(DRB[k])return{k:'x',bag:k,t:DRB[k][0]+' '+DRB[k][1],s:(d.name||'')+(k==='notes'?' · фақат сиз кўрасиз':'')};
- if(k==='s')return{k,t:'⭐ Ҳайдовчи рейтинги',s:d.name||'',score:scoreData(d)};
- if(k==='p'){const cur=(list('rentals').find(r=>r.driver===id&&ropen(r))||{}).vehicle,vehicles=list('vehicles').filter(v=>!v.void).sort((a,b)=>(b.id===cur)-(a.id===cur)).map(v=>[v.id,vname(v.id)]);return{k,t:'📜 Ишончнома ва жавобгарлик',s:d.name||'',rows:pmData('driver',id),permitData:{driver:id,kinds:PK,vehicles},form:`<input type="hidden" name="driver" value="${esc(id)}">${S_('Ҳужжат','kind',PK)}${S_('Машина','vehicle',vehicles)}${F('Қачонгача','until','date')}<button class="p">Сақлаш</button>`}}
- const b=drvBal(d),n=dDays(b),cur=b.R.find(ropen),S=n=>num(n)+' сўм',dm=x=>x.slice(8,10)+'.'+x.slice(5,7),A=b.R.map(r=>{const t=+rtotal(r)||0,p=sum(rentalPayments(r.id));return{r,t,p,q:t-p}}).sort((x,y)=>ropen(y.r)-ropen(x.r)||String(y.r.from).localeCompare(String(x.r.from))),show=A.filter(x=>x.q||ropen(x.r));
- return{k,t:b.bal<0?'Қарзи '+S(-b.bal):b.bal>0?'Ортиқча '+S(b.bal):'Қарзи йўқ',s:n?n+' кунлик қарз':'',debt:{pct:b.acc>0?Math.max(0,Math.round(b.paid/b.acc*100)):100,pay:cur?cur.id:'',
-  rents:show.map(({r,t,p,q})=>{const L=q>0?drsDays(r):[],o=q>0&&L.length?q-L.reduce((a,x)=>a+x.a,0):0;return{id:String(r.id),car:vname(r.vehicle).replace(String(D.vehicles[r.vehicle]?.plate||'\n'),x=>x.trim().replace(/\s+/g,'\u00a0')),per:fdt(r.from)+' – '+(ropen(r)?'ҳозиргача':fdt(r.end||r.to||''))+(r.daily?' · кунига '+S(rdaily(r)):''),sum:q>0?S(q):q<0?'+'+S(-q):'қарзи йўқ',cls:q>0?'r':'g',tot:'Ҳисобланди '+num(t)+' · тўлади '+num(p),
-   days:[...L.map(x=>({t:x.part?dm(x.from)+' · қисман, қолгани':(x.n>1?dm(x.from)+' – '+dm(x.to):dm(x.from))+' · '+x.n+' кун',a:S(x.a)})),...(Math.abs(o)>=1?[{t:'Бошқа ҳисоб',a:S(o)}]:[])]}}),
-  fine:b.fu>0?{n:b.Fi.filter(x=>fineDue(x)>0).length+' та жарима',a:S(b.fu),go:'d|'+id}:null,
-  more:A.length>show.length?'Яна '+(A.length-show.length)+' та ижараси тўлиқ тўланган':'',bal:balData(d),pays:drvOps(b.R).pays.slice(0,5).map(o=>({t:fdt(o.date),a:S(+o.amount||0)}))}}}
-function drsH(d){const ln=x=>`<div class="ds-d"><span>${esc(x.t)}</span><b>${esc(x.a)}</b></div>`,q=d.debt,id=FSH.slice(2),x={...D.drivers[id],id};
- return `<button type="button" class="cxs-bg" data-fsx="1" aria-label="Ёпиш"></button><div class="cxs-p" role="dialog" aria-label="${esc(d.t)}"><div class="cxs-t"><b>${esc(d.t)}${d.s?`<small>${esc(d.s)}</small>`:''}</b><button type="button" data-fsx="1" aria-label="Ёпиш">✕</button></div><div class="cxs-b">${d.k==='x'?`<div class="ds-x" data-slot="${d.bag}"></div>`:d.k==='z'?drvDocSheetH(d):d.k==='s'?scoreCard(x):d.k==='p'?(d.rows.length?pmRowsH('driver',id):'<p class="ds-m">Ҳали киритилмаган.</p>')+`<h3>Янгисини қўшиш ёки муддатини янгилаш</h3><form data-k="permits">${d.form}</form>`:
- (q.pay?`<button type="button" class="fs-go ds-pay" data-goform="vehicles:carpay:${esc(q.pay)}">💵 Пул олиш</button>`:'')+(q.rents.length||q.fine?'<h3>Нимадан йиғилган</h3>':'')+q.rents.map(r=>`<div class="fs-r ds-r"><div class="ds-1"><b>${esc(r.car)}</b><strong class="${r.cls}">${r.sum}</strong></div><small>${esc(r.per)}</small><small>${esc(r.tot)}</small>${r.days.map(ln).join('')}</div>`).join('')+(q.fine?`<button type="button" class="fs-r ds-r ds-f" data-fsh="${esc(q.fine.go)}"><span class="ds-1"><b>🚓 ${q.fine.n}</b><strong class="r">${q.fine.a}</strong></span><small>Бугунги чегирма билан · кўриш ›</small></button>`:'')+(q.more?`<small class="ds-m">${q.more}</small>`:'')+(q.rents.length?`<div class="ds-pc"><small>Ижара пулининг ${q.pct}% тўланган</small><span class="fs-w"><i style="width:${Math.min(100,q.pct)}%"></i></span></div>`:'')+balCard(x)+(q.pays.length?'<h3>Охирги тўловлари</h3>':'')+q.pays.map(ln).join('')}</div></div>`}
-const dhSide=id=>`<div class="dh-row">${driverProfileMount('driverPhoto',id,()=>dphoto(id))}${window.RPR&&RPR.has('drvside')?`<div class="dh-side" data-rpr="drvside" data-did="${esc(id)}"></div>`:`<div class="dh-side" data-did="${esc(id)}">${dhSideH(id)}</div>`}</div>`;
-const dhDocs=id=>{const bl=drvBlack({...D.drivers[id],id}),a=[],fo=fsList('d',id).length?drvBal({...D.drivers[id],id}).fo:0;return a.length||bl||fo?`<div class="rm-chips dh-docs">${fo?'<button type="button" class="rm-chip r" data-fsh="d|'+esc(id)+'">🚓 Жарима қарзи: '+num(fo)+' сўм · сиз тўлагансиз</button>':''}${bl?'<button type="button" class="rm-chip r" data-fsh="black|'+esc(id)+'">⛔ Қора рўйхат</button>':''}${a.map(x=>`<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.fine?x.t:x.n<0?'ўтди · '+(-x.n)+' кун':x.n===0?'бугун тугайди':x.n+' кун қолди')}</span>`).join('')}</div>`:''};
+// BEGIN GENERATED fallback-driver-debt-days
+function drsPay(z) { const [, k, rid] = String(z).split(':'); if (k !== 'carpay' || !i3On() || !drsPayR(dsel).some(r => r.id === rid) || !fsGo('m|' + dsel))
+    return false; const e = document.querySelector('#app>.fsh form[data-k="carpay"]')?.elements.rental; if (e) {
+    e.value = rid;
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+} return true; }
+function drsDays(r) { const L = []; if (!(+r.daily) || !r.from)
+    return L; const z = rentDays(r); for (const d of Object.keys(z.st).sort()) {
+    if (d > today)
+        break;
+    const c = z.st[d].split(' ')[0];
+    if (c !== 'due' && c !== 'part')
+        continue;
+    const a = rdaily(r, d) - (z.al[d] || []).reduce((x, y) => x + y[1], 0), p = L[L.length - 1];
+    if (c === 'due' && p && !p.part && p.one === a) {
+        p.to = d;
+        p.n++;
+        p.a += a;
+    }
+    else
+        L.push({ from: d, to: d, n: 1, a, one: a, part: c === 'part' });
+} return L; }
+// END GENERATED fallback-driver-debt-days
+// BEGIN GENERATED fallback-driver-sheet-data
+function drsData(k, id) {
+    const d = { ...D.drivers[id], id };
+    if (DTYPE[k])
+        return drvDocSheet(k, id);
+    if (DRB[k])
+        return { k: 'x', bag: k, t: DRB[k][0] + ' ' + DRB[k][1], s: (d.name || '') + (k === 'notes' ? ' · фақат сиз кўрасиз' : '') };
+    if (k === 's')
+        return { k, t: '⭐ Ҳайдовчи рейтинги', s: d.name || '', score: scoreData(d) };
+    if (k === 'p') {
+        const cur = (list('rentals').find(r => r.driver === id && ropen(r)) || {}).vehicle, vehicles = list('vehicles').filter(v => !v.void).sort((a, b) => (b.id === cur) - (a.id === cur)).map(v => [v.id, vname(v.id)]);
+        return { k, t: '📜 Ишончнома ва жавобгарлик', s: d.name || '', rows: pmData('driver', id), permitData: { driver: id, kinds: PK, vehicles }, form: `<input type="hidden" name="driver" value="${esc(id)}">${S_('Ҳужжат', 'kind', PK)}${S_('Машина', 'vehicle', vehicles)}${F('Қачонгача', 'until', 'date')}<button class="p">Сақлаш</button>` };
+    }
+    const b = drvBal(d), n = dDays(b), cur = b.R.find(ropen), S = (n) => num(n) + ' сўм', dm = (x) => x.slice(8, 10) + '.' + x.slice(5, 7), A = b.R.map(r => { const t = +rtotal(r) || 0, p = sum(rentalPayments(r.id)); return { r, t, p, q: t - p }; }).sort((x, y) => ropen(y.r) - ropen(x.r) || String(y.r.from).localeCompare(String(x.r.from))), show = A.filter(x => x.q || ropen(x.r));
+    return { k, t: b.bal < 0 ? 'Қарзи ' + S(-b.bal) : b.bal > 0 ? 'Ортиқча ' + S(b.bal) : 'Қарзи йўқ', s: n ? n + ' кунлик қарз' : '', debt: { pct: b.acc > 0 ? Math.max(0, Math.round(b.paid / b.acc * 100)) : 100, pay: cur ? cur.id : '',
+            rents: show.map(({ r, t, p, q }) => {
+                const L = q > 0 ? drsDays(r) : [], o = q > 0 && L.length ? q - L.reduce((a, x) => a + x.a, 0) : 0;
+                return { id: String(r.id), car: vname(r.vehicle).replace(String(D.vehicles[r.vehicle]?.plate || '\n'), x => x.trim().replace(/\s+/g, '\u00a0')), per: fdt(r.from) + ' – ' + (ropen(r) ? 'ҳозиргача' : fdt(r.end || r.to || '')) + (r.daily ? ' · кунига ' + S(rdaily(r)) : ''), sum: q > 0 ? S(q) : q < 0 ? '+' + S(-q) : 'қарзи йўқ', cls: q > 0 ? 'r' : 'g', tot: 'Ҳисобланди ' + num(t) + ' · тўлади ' + num(p),
+                    days: [...L.map(x => ({ t: x.part ? dm(x.from) + ' · қисман, қолгани' : (x.n > 1 ? dm(x.from) + ' – ' + dm(x.to) : dm(x.from)) + ' · ' + x.n + ' кун', a: S(x.a) })), ...(Math.abs(o) >= 1 ? [{ t: 'Бошқа ҳисоб', a: S(o) }] : [])] };
+            }),
+            fine: b.fu > 0 ? { n: b.Fi.filter(x => fineDue(x) > 0).length + ' та жарима', a: S(b.fu), go: 'd|' + id } : null,
+            more: A.length > show.length ? 'Яна ' + (A.length - show.length) + ' та ижараси тўлиқ тўланган' : '', bal: balData(d), pays: drvOps(b.R).pays.slice(0, 5).map(o => ({ t: fdt(o.date), a: S(+o.amount || 0) })) } };
+}
+function drsH(d) {
+    const ln = (x) => `<div class="ds-d"><span>${esc(x.t)}</span><b>${esc(x.a)}</b></div>`, q = d.debt, id = FSH.slice(2), x = { ...D.drivers[id], id };
+    return `<button type="button" class="cxs-bg" data-fsx="1" aria-label="Ёпиш"></button><div class="cxs-p" role="dialog" aria-label="${esc(d.t)}"><div class="cxs-t"><b>${esc(d.t)}${d.s ? `<small>${esc(d.s)}</small>` : ''}</b><button type="button" data-fsx="1" aria-label="Ёпиш">✕</button></div><div class="cxs-b">${d.k === 'x' ? `<div class="ds-x" data-slot="${d.bag}"></div>` : d.k === 'z' ? drvDocSheetH(d) : d.k === 's' ? scoreCard(x) : d.k === 'p' ? (d.rows.length ? pmRowsH('driver', id) : '<p class="ds-m">Ҳали киритилмаган.</p>') + `<h3>Янгисини қўшиш ёки муддатини янгилаш</h3><form data-k="permits">${d.form}</form>` :
+        (q.pay ? `<button type="button" class="fs-go ds-pay" data-goform="vehicles:carpay:${esc(q.pay)}">💵 Пул олиш</button>` : '') + (q.rents.length || q.fine ? '<h3>Нимадан йиғилган</h3>' : '') + q.rents.map(r => `<div class="fs-r ds-r"><div class="ds-1"><b>${esc(r.car)}</b><strong class="${r.cls}">${r.sum}</strong></div><small>${esc(r.per)}</small><small>${esc(r.tot)}</small>${r.days.map(ln).join('')}</div>`).join('') + (q.fine ? `<button type="button" class="fs-r ds-r ds-f" data-fsh="${esc(q.fine.go)}"><span class="ds-1"><b>🚓 ${q.fine.n}</b><strong class="r">${q.fine.a}</strong></span><small>Бугунги чегирма билан · кўриш ›</small></button>` : '') + (q.more ? `<small class="ds-m">${q.more}</small>` : '') + (q.rents.length ? `<div class="ds-pc"><small>Ижара пулининг ${q.pct}% тўланган</small><span class="fs-w"><i style="width:${Math.min(100, q.pct)}%"></i></span></div>` : '') + balCard(x) + (q.pays.length ? '<h3>Охирги тўловлари</h3>' : '') + q.pays.map(ln).join('')}</div></div>`;
+}
+// END GENERATED fallback-driver-sheet-data
+// BEGIN GENERATED fallback-driver-side-mount
+const dhSide = (id) => `<div class="dh-row">${driverProfileMount('driverPhoto', id, () => dphoto(id))}${window.RPR && RPR.has('drvside') ? `<div class="dh-side" data-rpr="drvside" data-did="${esc(id)}"></div>` : `<div class="dh-side" data-did="${esc(id)}">${dhSideH(id)}</div>`}</div>`;
+const dhDocs = (id) => { const bl = drvBlack({ ...D.drivers[id], id }), a = [], fo = fsList('d', id).length ? drvBal({ ...D.drivers[id], id }).fo : 0; return a.length || bl || fo ? `<div class="rm-chips dh-docs">${fo ? '<button type="button" class="rm-chip r" data-fsh="d|' + esc(id) + '">🚓 Жарима қарзи: ' + num(fo) + ' сўм · сиз тўлагансиз</button>' : ''}${bl ? '<button type="button" class="rm-chip r" data-fsh="black|' + esc(id) + '">⛔ Қора рўйхат</button>' : ''}${a.map(x => `<span class="rm-chip ${x.cls}">${esc(x.l)} · ${esc(x.fine ? x.t : x.n < 0 ? 'ўтди · ' + (-x.n) + ' кун' : x.n === 0 ? 'бугун тугайди' : x.n + ' кун қолди')}</span>`).join('')}</div>` : ''; };
+// END GENERATED fallback-driver-side-mount
 // BEGIN GENERATED file-list-core
 const fileList = (link) => list('documents').filter(d => !d.void && d.link === link && /^[\w-]+$/.test(d.asset)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 const thumb = (d) => /\.(jpe?g|png|webp)$/i.test(d.name) ? `<img src="${B(d.asset)}" alt="" class="th">` : `<span class="th pdf">PDF</span>`;
@@ -10783,14 +10833,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v452"></script>
-<script src="notif.js?v452"></script>
-<script src="camera.js?v452"></script>
-<script src="r/rp-react.js?v452"></script>
-<script src="nav.js?v452"></script>
-<script src="cardbar.js?v452"></script>
-<script src="paystatus.js?v452"></script>
-<script src="paycf.js?v452"></script>
+<script src="report.js?v453"></script>
+<script src="notif.js?v453"></script>
+<script src="camera.js?v453"></script>
+<script src="r/rp-react.js?v453"></script>
+<script src="nav.js?v453"></script>
+<script src="cardbar.js?v453"></script>
+<script src="paystatus.js?v453"></script>
+<script src="paycf.js?v453"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
