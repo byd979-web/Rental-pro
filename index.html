@@ -6280,7 +6280,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.bind(e.target);i
  if(t('[data-fsx]'))return fsClose();if(FSH&&t('.fsh [data-p]')){FSH=FSQ='';fsDraw()}});
 document.addEventListener('keydown',e=>{if(FSH&&e.key==='Escape')fsClose()});
 // React: web/src/screens/drvside.tsx. dhData ҳисобни битта жойда тайёрлайди, dhSideH эски (захира) кўриниш
-// BEGIN GENERATED fallback-driver-side
+// BEGIN GENERATED fallback-driver-side-hud
 function dhData(id) {
     const d = { ...D.drivers[id], id }, x = drvScore(d), b = drvBal(d), n = dDays(b), P = permitsOf('driver', id), C = Math.PI * 32, go = (k) => ({ go: k + '|' + id, open: FSH === k + '|' + id });
     return { rate: x ? { ...go('s'), st: '★'.repeat(x.stars) + '☆'.repeat(5 - x.stars), b: x.sc + ' балл' } : null,
@@ -6297,7 +6297,7 @@ function dhSideH(id) {
         `<div class="dh-ms">${d.moons.map(m => `<button type="button" class="dh-box dh-mn ${m.c}" ${fa(m)} aria-label="${esc(m.a)}"><svg viewBox="0 0 80 44" aria-hidden="true"><path d="M8 40a32 32 0 0 1 64 0" class="dh-tr"></path>${m.ar ? `<path d="M8 40a32 32 0 0 1 64 0" class="dh-ar" stroke-dasharray="${m.ar}"></path>` : ''}</svg><b>${m.b}</b>${m.u ? '<i>кун</i>' : ''}<small>${m.l}</small></button>`).join('')}</div>` +
         (d.fine ? fsPillH(d.fine, 'dh-box r dh-fine') : '<div class="dh-box g dh-ok"><b>✅ Жарима йўқ</b></div>') + `<button type="button" class="dh-i" ${fa(d.full)} aria-label="Тўлиқ маълумот">ℹ️</button>`;
 }
-// END GENERATED fallback-driver-side
+// END GENERATED fallback-driver-side-hud
 // 28-иш: қарзи, рейтинги ва ишончномаси ойнаси. React: web/src/screens/drvsheet.tsx, drsH эски (захира) кўриниш. DRSK: қайси тури қачон очилади
 // BEGIN GENERATED fallback-driver-sheet-state
 const DRSK = { b: (id) => !!D.drivers[id], s: (id) => !!drvScore({ ...D.drivers[id], id }), ...Object.fromEntries(Object.keys(DTYPE).map(k => [k, (id) => !!D.drivers[id]])) };
