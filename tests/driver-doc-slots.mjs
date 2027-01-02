@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const a=html.indexOf('const DTYPE='),b=html.indexOf('function drvDocSheet(',a);
+const a=html.search(/const DTYPE\s*=/),b=html.indexOf('function drvDocSheet(',a);
 assert.ok(a>=0&&b>a,'document slot helper exists');
 const ctx=vm.createContext({D:{drivers:{d0:{passportUntil:'2027-12-31',licenseUntil:'2027-12-31',home:'Синов'},d1:{}},rentals:{},permits:{},documents:{}},list(k){return Object.entries(ctx.D[k]).filter(([,v])=>!v.void).map(([id,v])=>({...v,id}))},assignedNow:r=>!r.end,permitsOf(f,id){return ctx.list('permits').filter(p=>p[f]===id)},fileList(link){return ctx.list('documents').filter(d=>d.link===link&&/^[\w-]+$/.test(d.asset||''))},dleft:d=>Math.round((Date.parse(d)-Date.parse('2026-12-31'))/864e5),k1c:n=>n==null?'k1n':n<=7?'k1r':n<=30?'k1y':'k1g'});
 vm.runInContext(html.slice(a,b)+';globalThis.info=drvDocInfo;',ctx);
