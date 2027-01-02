@@ -26,3 +26,13 @@ assert.equal(dashboard.getCell(6,2).value,300000);assert.equal(dashboard.getCell
 const raw=wb.sheets.find(s=>s.name==='data_ops');assert.equal(raw.options.state,'hidden');assert.equal(raw.raw.length,5);assert.equal(raw.raw[0][0],'id');
 assert.equal(wb.sheets.filter(s=>s.name.startsWith('data_')).length,Object.keys(D).length);
 console.log('Synthetic workbook income, expense, deposit, capex, separate currency debt and hidden restore rows: OK.');
+// Optional real serialization regression: the production ExcelJS version is pinned.
+if(process.env.RP_REAL_XLSX==="1"){
+  const ExcelJS=(await import('exceljs')).default;
+  const actual=await buildWorkbook(ExcelJS,{D,today:'2027-01-02',rate:()=>12000,vname:()=> 'Test Car',state:()=>({debt:25,days:1,since:'2027-01-01',next:'2027-02-01'}),rdebt:()=>200000,rtotal:()=>500000});
+  const bytes=await actual.xlsx.writeBuffer(), restored=new ExcelJS.Workbook();await restored.xlsx.load(bytes);
+  const dash=restored.getWorksheet('📊 Дашборд');
+  assert.equal(dash.getCell(6,2).value,300000);assert.equal(dash.getCell(6,4).value,50000);assert.equal(dash.getCell(6,6).value,250000);assert.equal(dash.getCell(6,8).value,200000);
+  const hidden=restored.getWorksheet('data_ops');assert.equal(hidden.state,'hidden');assert.equal(hidden.rowCount,5);assert.equal(hidden.getCell('A1').value,'id');
+  console.log('Real XLSX serialized and reloaded without losing financial or hidden restore rows.');
+}
