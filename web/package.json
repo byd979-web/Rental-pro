@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "description": "Rental Pro: React экранлари (эски илова ичида экранма-экран алмашади). Йиғиш: npm ci && npm run build → ../r/rp-react.js",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && tsc -p tsconfig.sw.json && vite build",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.sw.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

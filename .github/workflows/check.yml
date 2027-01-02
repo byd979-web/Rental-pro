@@ -41,11 +41,12 @@ jobs:
             node tests/buttons-diff.js /tmp/o171_$w.json /tmp/n171_$w.json || true
           done
       - name: React йиғилиши (web/ манбаси r/rp-react.js билан бир хил)
-        run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/
+        run: cd web && npm ci --no-audit --no-fund && npm run build && git diff --exit-code -- ../r/ ../sw.js
       - name: 'Пул ҳисоби синовлари (Vitest, 8-босқич)'
         run: cd web && npm test
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node tests/sw.mjs
+      - run: node tests/sw-browser.cjs
       - run: node tests/refresh.mjs
       - run: node tests/sync.cjs
       - run: node tests/gps.cjs
