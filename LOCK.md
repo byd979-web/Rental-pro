@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 live; V426 final control QA; V427 prepared)
+branch: chatgpt/v426-motion-ts-local
+checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full156/156, mobile/backup, Pages exact four. V426 local strict build/typecheck/76Vitest/36SW/6464finance/876days/60driver/motion/mobile/smooth/return-place/photo/car-card all green; driver and controls running session29881.
+task: Persisted ../rp426-qa-fixed markers, resume ../rp426-prep/run-qa-fixed.sh. V426 targeted duplicate-click guard fix, actual trusted click timing test passed. New tests/sheet.mjs two target create/edit/void and candidate last void month, tests/sync.cjs edit/void dashboard, actual V63 mock receipts/payout all passed. Live sheet log 2/2 ack 2289 current revision; candidate Apps Script installation deferred. V427 prep ../rp427-prep/detail-overlays.ts strict compile, exact whole AST preview 57bbf7... on V426 final draft, fine sheet, debt marker, file card/upload, 3520 authored lines after preview; do not integrate until V426 committed. User 16:15 said continue ordinary work without waiting, preserve functioning system. Evening 22:15 continuity check scheduled. Telegram Bot-to-Bot question answered from official docs, no actual Telegram changes. V426 final QA then commit exact changes including three tests, exclude preview/cache files; upload V425 main parent, full CI before sequential releases. No real finance/data/group/permission/paid services/Sheets settings changes.
+updated: 2027-01-02 16:20 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 live; V426 final QA and sync checks)
 branch: chatgpt/v426-motion-ts-local
 checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full53284218114 156/156, mobile/backup53284218219 green, Pages53287297398 exact four hashes.
 task: V426 motion-view.ts strict five regions; targeted queued double-click guard fix and actual browser timing test passed. Clean final QA ../rp426-prep/run-qa-fixed.sh with ../rp426-qa-fixed markers. Added tests/sheet.mjs synthetic create/edit/void two distinct endpoints, precise amount 300k->200k, isolated void; installed-source and V4 candidate both pass except documented last void-only month gap in old Apps Script (candidate passes). Read-only live Supabase sheet log 2/2 ack, current2289 records count/revision match last ack14:03 Tashkent. Added tests/sync.cjs dashboard edit and void/other records unchanged, session47235 pending. Actual V63 bot synthetic receipt/payout session35555 pending. No live Sheet script/config changes; candidate installation previously deferred. User informed. Commit test changes with V426 after all final tests pass, exclude preview PNG/cache files. Verify AST outside targeted guard, docs, upload exact tree parent V425 main; CI and Pages verification. User wants quality over speed, all app/bot/sheet create/edit/delete consistent; never use live financial test transactions.
 updated: 2027-01-02 16:01 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
