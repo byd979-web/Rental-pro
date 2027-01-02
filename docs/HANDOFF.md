@@ -1,5 +1,10 @@
 # HANDOFF — ишни олиш ва топшириш (Claude ↔ ChatGPT)
 
+## V447 (2.0.69, React 181) — local candidate, 2027-01-03
+- Investor dashboard, detail, day report and archive display fallback migrated to strict TypeScript; executable AST unchanged. 12015 authored TS / 1802 legacy JS (87.0% TS).
+- All 36 local QA stages / 37 markers passed: 6464 financial comparisons, 76 Vitest, investor detail108/reports212/report period33, 501 exact controls across 48 screens/cards at 360/412/1280. No real investor payment, approvals, or database changes.
+- Verified live V444; V445/V446 remote CI pending. V447 requires exact remote CI and predecessor verified live.
+
 ## V446 (2.0.68, React 180) — local candidate, 2027-01-03
 - Backup/export/Excel import fallback migrated to strict TypeScript; executable AST unchanged. 11946 authored TS / 1860 legacy JS (86.5% TS).
 - All 39 local QA stages / 40 markers passed: 6464 financial comparisons, 76 Vitest, 48 synthetic workbook export/read-preview browser assertions, backup pagination/retry/restore/tamper fixture, 501 exact controls at 360/412/1280. SW Excel loader test initially rejected emitted whitespace; regex now accepts whitespace like adjacent PDF assertion, URL/cache/offline checks retained and pass. No real restore/upload/financial changes.
