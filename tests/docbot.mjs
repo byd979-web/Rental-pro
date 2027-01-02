@@ -219,7 +219,7 @@ ok(V.findVin('TEXPASPORT AVTOMOTOTRANSPORT') === '', 'оддий сўз VIN де
 
 // 5б) Иловадаги техпаспорт ўқувчи (vdoc.js): VIN назорат рақами текширилади, хато ўқилгани ёзилмайди
 {
-  const vsrc = fs.readFileSync(path.join(root, 'vdoc.js'), 'utf8').replace(/^import \{remoteText\} from [^\n]+\n/m, 'const remoteText = async () => "";\n');
+  const vsrc = fs.readFileSync(path.join(root, 'vdoc.js'), 'utf8').replace(/^import \{\s*remoteText\s*\} from [^\n]+\n/m, 'const remoteText = async () => "";\n');
   fs.writeFileSync(path.join(tmp, 'vdoc.mjs'), vsrc);
   const VD = await import(pathToFileURL(path.join(tmp, 'vdoc.mjs')).href);
   ok(VD.vinCD('LGXCE4CB0N2000001') === V.vinCD('LGXCE4CB0N2000001'), 'илова ва бот VIN назорат рақамини бир хил ҳисоблайди');

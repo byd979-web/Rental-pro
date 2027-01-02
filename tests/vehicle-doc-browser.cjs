@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
   const ctx=await browser.newContext({viewport:{width:360,height:780},serviceWorkers:'block'}),p=await ctx.newPage();
   await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
    if(u.origin!=='http://rental.test')return r.abort();
-   if(u.pathname==='/mrz.js'&&u.search==='?v391')return r.fulfill({contentType:'application/javascript',body:'export async function remoteText(file,z,limit,rot){return rot===90?"01 A 777 AA BYD SONG PLUS YILI 2023 AAF 0000077":""}'});
+   if(u.pathname==='/mrz.js'&&(u.search==='?v391'||u.search==='?v403'))return r.fulfill({contentType:'application/javascript',body:'export async function remoteText(file,z,limit,rot){return rot===90?"01 A 777 AA BYD SONG PLUS YILI 2023 AAF 0000077":""}'});
    if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();
    return r.fulfill({path:f});
   });
