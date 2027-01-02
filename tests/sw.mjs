@@ -76,6 +76,10 @@ let fail = 0; const t = (c, m) => { console.log((c ? '✓ ' : '✗ FAIL ') + m);
   t(!!pdfLoader, 'PDF модул юклагичи релизда бор');
   if(pdfLoader){ t(s.store.has(pdfLoader[1])&&s.store.has('pdf.js?v233'), 'янги ва аввалги PDF модуллари кэшланади');
    const pdfs=await Promise.all([s.go(pdfLoader[1]),s.go('pdf.js?v233')]);t(pdfs.every(x=>x.ok), 'иккала PDF модули интернетсиз очилади'); }
+  const xlLoader=html.match(/script\.src='\.\/(xl\.js\?v\d+)'/);
+  t(!!xlLoader, 'Excel модул юклагичи релизда бор');
+  if(xlLoader){t(s.store.has(xlLoader[1])&&s.store.has('xl.js?v138'), 'янги ва аввалги Excel модуллари кэшланади');
+   const xls=await Promise.all([s.go(xlLoader[1]),s.go('xl.js?v138')]);t(xls.every(x=>x.ok), 'иккала Excel модули интернетсиз очилади');}
   const offline = await Promise.all(scripts.map(k => s.go(k)));
   t(offline.every(x => x.ok), 'релиз скриптлари аввалги кэшга боғлиқ эмас, интернетсиз очилади');
 

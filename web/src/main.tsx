@@ -1,3 +1,4 @@
+import * as excelReport from './excel-report';
 import * as pdfReport from './pdf-report';
 import * as receiptNotification from './receipt-notification';
 import * as cameraCapture from './camera-capture';
@@ -156,7 +157,8 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 130,
+  version: 131,
+  excelReport,
   pdfReport,
   receiptNotification,
   cameraCapture,

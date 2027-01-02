@@ -10,20 +10,21 @@ const L=(n)=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s
 
 export async function buildWorkbook(ExcelJS,x){
  const{D,today,rate,vname,state,rtotal,rdebt}=x;
+ const typed=typeof window!=='undefined'&&window.RPR&&!window.RPR.off&&window.RPR.excelReport?window.RPR.excelReport.createExcelReportHelpers(D,today,rate):null;
  const wb=new ExcelJS.Workbook();wb.creator='Rent Manzul';wb.created=new Date();
- const live=t=>Object.entries(D[t]||{}).filter(([,v])=>!v.void).map(([id,v])=>({id,...v}));
- const sum=a=>a.reduce((s,o)=>s+(+o.amount||0),0);
- const isIn=o=>o.kind==='in'&&o.type!=='Депозит';
- const O=live('ops').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- const usdOf=o=>{const r=+o.usdRate||rate(o.date);return r?Math.round(o.amount/r*100)/100:null};
- const who=o=>D.contracts[o.contract]?.tenant||D.rentals[o.rental]?.tenant||'';
+ const live=typed?typed.live:t=>Object.entries(D[t]||{}).filter(([,v])=>!v.void).map(([id,v])=>({id,...v}));
+ const sum=typed?typed.sum:a=>a.reduce((s,o)=>s+(+o.amount||0),0);
+ const isIn=typed?typed.isIn:o=>o.kind==='in'&&o.type!=='Депозит';
+ const O=typed?typed.O:live('ops').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const usdOf=typed?typed.usdOf:o=>{const r=+o.usdRate||rate(o.date);return r?Math.round(o.amount/r*100)/100:null};
+ const who=typed?typed.who:o=>D.contracts[o.contract]?.tenant||D.rentals[o.rental]?.tenant||'';
  const vehicles=live('vehicles'),rentals=live('rentals'),contracts=live('contracts'),drivers=live('drivers'),props=live('properties');
- const busy=v=>rentals.some(r=>r.vehicle===v.id&&r.from<=today&&(r.daily?!r.end:(r.to||'9')>=today));
- const driverOf=v=>{const r=rentals.filter(r=>r.vehicle===v.id&&r.from<=today&&(r.daily?!r.end:(r.to||'9')>=today))[0];return r?r.tenant:''};
+ const busy=typed?typed.busy:v=>rentals.some(r=>r.vehicle===v.id&&r.from<=today&&(r.daily?!r.end:(r.to||'9')>=today));
+ const driverOf=typed?typed.driverOf:v=>{const r=rentals.filter(r=>r.vehicle===v.id&&r.from<=today&&(r.daily?!r.end:(r.to||'9')>=today))[0];return r?r.tenant:''};
  // v189: ишончнома/жавобгарлик санаси фақат машина ижарада бўлса
- const pk=(v,k)=>(k==='proxyUntil'||k==='liabilityUntil')&&!busy(v)?'':v[k];
+ const pk=typed?typed.pk:(v,k)=>(k==='proxyUntil'||k==='liabilityUntil')&&!busy(v)?'':v[k];
  const light=(d)=>{if(!d)return{t:'—',c:C.mut};const left=Math.round((Date.parse(d)-Date.parse(today))/864e5);return left<0?{t:'🔴 '+left*-1+' кун ўтган',c:C.red}:left<=14?{t:'🟡 '+left+' кун қолди',c:C.yel}:{t:'🟢 '+left+' кун',c:C.grn}};
- const stat=v=>{const o=O.filter(o=>o.vehicle===v.id),inc=sum(o.filter(isIn)),capx=sum(o.filter(o=>o.kind==='out'&&o.capex)),out=sum(o.filter(o=>o.kind==='out'&&!o.capex)),buy=+v.buyPrice||0,cost=buy+capx;return{o,inc,capx,out,buy,cost,net:inc-out,roi:cost?(inc-out)/cost:null}};
+ const stat=typed?typed.stat:v=>{const o=O.filter(o=>o.vehicle===v.id),inc=sum(o.filter(isIn)),capx=sum(o.filter(o=>o.kind==='out'&&o.capex)),out=sum(o.filter(o=>o.kind==='out'&&!o.capex)),buy=+v.buyPrice||0,cost=buy+capx;return{o,inc,capx,out,buy,cost,net:inc-out,roi:cost?(inc-out)/cost:null}};
 
  // ---------- умумий ёрдамчилар ----------
  const sheet=(name,color,cols)=>{const ws=wb.addWorksheet(name.slice(0,31),{properties:{tabColor:{argb:color}},views:[{showGridLines:false}]});ws.columns=cols.map(w=>({width:w}));return ws};
@@ -132,3 +133,5 @@ export async function buildWorkbook(ExcelJS,x){
   const ws=wb.addWorksheet('data_'+t,{state:'hidden'});ws.addRow(keys);rows.forEach(r=>ws.addRow(keys.map(k=>r[k]===undefined?null:r[k])))}
  return wb;
 }
+export function loadXlsx(){return import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs')}
+if(typeof window!=='undefined')window.RPExcelModule={buildWorkbook,loadXlsx};
