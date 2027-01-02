@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V423 local regression)
+branch: chatgpt/v423-list-calendar-fines-ts-local
+checkpoint: V422 LIVE PR248 merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda local 96d8edc2661c18d56edda6b3e96484261cab9fb6, full 53275307757 156/156 plus mobile/backup 53275307748 green, Pages 53278932464 green all four exact deployed hashes. DB 34 receipts diff0, 2202 ledger diff0, docs3066, one added doc, removed0 existing material0 GPS-only11 (ignore gpsToday). 
+task: V423 list-calendar-fines.ts strict 14 functions, 11 regions, AST exactly same except version, 3982 authored lines remain. V423 build completed, interrupted typecheck restarted in session 23840. Persistent ../rp423-qa logs and *.ok marker by test. Once full local tests pass, docs/commit/upload exact tree on V422 verified main merge and open PR to main; full CI then publish. Preserve stable lazy keys, no finance/data changes, group/hook/archive, permissions/deletion/paid services/Sheets config. Bot V63 / Sheet V4 unchanged. 
+updated: 2027-01-02 14:34 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V422 CI, V423 local regression)
 branch: chatgpt/v422-report-owner-ts; chatgpt/v423-list-calendar-fines-ts-local
 checkpoint: V421 LIVE PR247 merge b72d8d9d945b3506ad01dd807bb37d289e4bd0a2 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad, local 73e9232fd045c4907643c4ab59cdf1412f981d9f; full 53272766810 156/156, mobile/backup 53272766829 green, Pages 53276841935 green all four exact deployed hashes. Premerge 34 receipts diff0, 2202 ledger diff0, 3066 docs one new document, removed0; changed keys exclusively GPS incl gpsToday on 11 cars, no other changes.
