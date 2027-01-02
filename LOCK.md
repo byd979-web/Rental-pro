@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V424 CI, V425 local regression)
+branch: chatgpt/v424-finance-view-ts; chatgpt/v425-control-view-ts-local
+checkpoint: V423 LIVE PR249 merge 8742567b7485bb5dd933f24a798fd90c2069ae4e tree 7c59e86c5bef0e841f010d50fa60ef933f4d6036 local dbdfaf7ba4468d86d1b153c01b4eaa2dde8f6f3f full 53279763196 156/156 plus mobile/backup53279763212 green, Pages53282738862 four exact. DB premerge34 receipts diff0, 2202 ledger diff0, 3066 docs one added, removed0 material0 GPS-only11. V424 PR250 head 921337ed2635e67cc717d9dc74477224f7970c78 tree 607bb5f96702c5ae120456e22e3942bac38f950c local ff1b29bee1d097944c810b8a5b16e6513b00ad22 retargeted main V423; full53280711375 107/154 no fail, mobile/backup53280711414 green.
+task: V425 integrated uncommitted control-view.ts strict 19 functions/15 regions, whole AST equal except release number; 3688 authored lines remain. Fixed preparation marker-prefix collision with renamed directory-card-legacy and moved declarations above part comments before integration; no runtime change. QA session74197 running via ../rp425-prep/run-qa.sh persistent ../rp425-qa markers; rerun only incomplete after interruption. When all.ok, docs and exact commit/upload based on V424 head or verified V424 main, CI. Release each sequential exact head/base/preview, all full/mobile/backup checks green, DB read-only preflight, announce, verify Pages four hashes, retarget V425 after V424 live. No real finance/data writes, personal Telegram/group/archive, permissions/deletion/paid services or Sheets config. Bot V63/Sheet V4 and stable lazy keys unchanged.
+updated: 2027-01-02 15:12 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V423/V424 CI, V425 source preparation)
 branch: chatgpt/v423-list-calendar-fines-ts; chatgpt/v424-finance-view-ts
 checkpoint: V422 LIVE merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda local 96d8edc2661c18d56edda6b3e96484261cab9fb6 Pages 53278932464 exact four. V423 PR249 head d6d58526899806b7a591abb68971ddb11dd7d72b tree 7c59e86c5bef0e841f010d50fa60ef933f4d6036 local dbdfaf7ba4468d86d1b153c01b4eaa2dde8f6f3f base main V422; full 53279763196 86/154 no fail, mobile/backup 53279763212 green. V424 PR250 head 921337ed2635e67cc717d9dc74477224f7970c78 tree 607bb5f96702c5ae120456e22e3942bac38f950c local ff1b29bee1d097944c810b8a5b16e6513b00ad22 base V423 branch; full 53280711375 62/154 tests/check.js ongoing, mobile/backup 53280711414 green.
