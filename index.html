@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v453"></script>
+<script src="backend.js?v454"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -7564,41 +7564,60 @@ function dDays(b) { const api = typedDriverMetrics(); if (api)
     return ''; return String(Math.round(-b.bal / pr * 10) / 10).replace('.', ','); }
 // END GENERATED driver-price
 // Ҳайдовчи баланси ва рейтинги: React учун маълумот (balData, scoreData; drvbal, drvscore экранлари); эскилари захирада
-const balData=d=>{const b=drvBal(d);return{neg:b.bal<0,abs:num(Math.abs(b.bal)),days:dDays(b),acc:mny(b.acc),paid:mny(b.paid),fiN:b.Fi.length,fu:b.fu-b.fo?num(b.fu-b.fo):'',fo:b.fo?num(b.fo):'',dep:b.dep?b.R.filter(ropen).map(depLbl).filter(Boolean).join(' + '):'',fis:[...b.Fi].sort((p,q)=>q.date.localeCompare(p.date)).map(x=>({a:fdt(x.date)+' · '+vname(x.vehicle),b:String(x.place||x.note||''),paid:!!x.paid&&!fineOwe(x),st:fineSt(x),amt:num(x.amount)}))}};
-const scoreData=d=>{const x=drvScore(d);if(!x)return null;return{sc:x.sc,stars:x.stars,cls:x.sc>=75?'g':x.sc>=50?'y':'r',payB:x.debt?'қарзи ~'+x.dd.toFixed(1)+' кунлик тўловга тенг':'қарзи йўқ',pPay:x.pPay,fineB:x.fines+' та'+(x.unpaid?', тўланмагани '+x.unpaid:''),pFine:x.pFine,dmgB:'қайтарганда ушлаб қолинган: '+x.dmg+' марта',pDmg:x.pDmg,days:x.days}};
-function balCard(d){const b=drvBal(d);
- return `<section class="c balc"><h2>💰 Баланс</h2>`+row('Ижара ҳисобланди','',money(b.acc))+row('Тўлади','',money(b.paid))+row('Тўланмаган штрафлар',b.Fi.length+' та штраф',b.fu-b.fo?'<span class="r">'+num(b.fu-b.fo)+' сўм</span>':'йўқ')+(b.fo?row('Жарима учун қарзи','биз тўлаб берганмиз, ижара қарзидан алоҳида','<span class="r">'+num(b.fo)+' сўм</span>'):'')+row('Депозит (бизда турибди)','қайтарилади ёки қарзга ўтказилади',b.dep?b.R.filter(ropen).map(depLbl).filter(Boolean).join(' + '):'йўқ')+(b.Fi.length?'<details class="morea"><summary>Штрафлар рўйхати</summary>'+b.Fi.sort((p,q)=>q.date.localeCompare(p.date)).map(x=>row(fdt(x.date)+' · '+esc(vname(x.vehicle)),esc(x.place||x.note||''),`<span class="${x.paid&&!fineOwe(x)?'g':'r'}">${num(x.amount)}</span>`,fineSt(x))).join('')+'<p>'+act('p','fines','Жарималар бўлими ›')+'</p></details>':'')+'</section>'}
-// v193 (React 4-босқич, 1-қисм): ҳайдовчи карточкасидаги баланс ва ҳужжат муддатлари React'да; эскиси захирада
-function drvDueH(d){return [['Гувоҳнома',d.licenseUntil],['Паспорт / ID',d.passportUntil]].map(([l,x])=>row(l,x?esc(fdt(x)):'киритилмаган',x?dueTag(x):'')).join('')}
+// BEGIN GENERATED fallback-driver-balance-rating
+const balData = (d) => { const b = drvBal(d); return { neg: b.bal < 0, abs: num(Math.abs(b.bal)), days: dDays(b), acc: mny(b.acc), paid: mny(b.paid), fiN: b.Fi.length, fu: b.fu - b.fo ? num(b.fu - b.fo) : '', fo: b.fo ? num(b.fo) : '', dep: b.dep ? b.R.filter(ropen).map(depLbl).filter(Boolean).join(' + ') : '', fis: [...b.Fi].sort((p, q) => q.date.localeCompare(p.date)).map(x => ({ a: fdt(x.date) + ' · ' + vname(x.vehicle), b: String(x.place || x.note || ''), paid: !!x.paid && !fineOwe(x), st: fineSt(x), amt: num(x.amount) })) }; };
+const scoreData = (d) => { const x = drvScore(d); if (!x)
+    return null; return { sc: x.sc, stars: x.stars, cls: x.sc >= 75 ? 'g' : x.sc >= 50 ? 'y' : 'r', payB: x.debt ? 'қарзи ~' + x.dd.toFixed(1) + ' кунлик тўловга тенг' : 'қарзи йўқ', pPay: x.pPay, fineB: x.fines + ' та' + (x.unpaid ? ', тўланмагани ' + x.unpaid : ''), pFine: x.pFine, dmgB: 'қайтарганда ушлаб қолинган: ' + x.dmg + ' марта', pDmg: x.pDmg, days: x.days }; };
+function balCard(d) {
+    const b = drvBal(d);
+    return `<section class="c balc"><h2>💰 Баланс</h2>` + row('Ижара ҳисобланди', '', money(b.acc)) + row('Тўлади', '', money(b.paid)) + row('Тўланмаган штрафлар', b.Fi.length + ' та штраф', b.fu - b.fo ? '<span class="r">' + num(b.fu - b.fo) + ' сўм</span>' : 'йўқ') + (b.fo ? row('Жарима учун қарзи', 'биз тўлаб берганмиз, ижара қарзидан алоҳида', '<span class="r">' + num(b.fo) + ' сўм</span>') : '') + row('Депозит (бизда турибди)', 'қайтарилади ёки қарзга ўтказилади', b.dep ? b.R.filter(ropen).map(depLbl).filter(Boolean).join(' + ') : 'йўқ') + (b.Fi.length ? '<details class="morea"><summary>Штрафлар рўйхати</summary>' + b.Fi.sort((p, q) => q.date.localeCompare(p.date)).map(x => row(fdt(x.date) + ' · ' + esc(vname(x.vehicle)), esc(x.place || x.note || ''), `<span class="${x.paid && !fineOwe(x) ? 'g' : 'r'}">${num(x.amount)}</span>`, fineSt(x))).join('') + '<p>' + act('p', 'fines', 'Жарималар бўлими ›') + '</p></details>' : '') + '</section>';
+}
+function drvDueH(d) { return [['Гувоҳнома', d.licenseUntil], ['Паспорт / ID', d.passportUntil]].map(([l, x]) => row(l, x ? esc(fdt(x)) : 'киритилмаган', x ? dueTag(x) : '')).join(''); }
+// END GENERATED fallback-driver-balance-rating
 // BEGIN GENERATED profile-driver-due
 function drvDueData(d) { return [['Гувоҳнома', d.licenseUntil], ['Паспорт / ID', d.passportUntil]].map(([l, x]) => { if (!x)
     return { l, date: '', cls: '', tag: '' }; const n = dleft(x); return { l, date: fdt(x), cls: dueCls(n), tag: n < 0 ? 'Муддати ўтган (' + (-n) + ' кун)' : n === 0 ? 'Бугун тугайди' : n + ' кун қолди' }; }); }
 // END GENERATED profile-driver-due
-function drvTopParts(id){const d={...D.drivers[id],id},R=list('rentals').filter(r=>r.driver===id||(!r.driver&&((d.passport&&norm(r.passport)===norm(d.passport))||norm(r.tenant)===norm(d.name)))).sort((a,b)=>b.from.localeCompare(a.from));const b=drvBal(d),cur=R.find(assignedNow),last=R[0];return{d,R,b,cur,last}}
-// Ҳайдовчининг ижаралари, берган кунлари ва минган даврдаги харажатлари (driver() ва React drvops экрани учун битта жой)
-const drvR=d=>list('rentals').filter(r=>r.driver===d.id||(!r.driver&&((d.passport&&norm(r.passport)===norm(d.passport))||norm(r.tenant)===norm(d.name)))).sort((a,b)=>b.from.localeCompare(a.from));
-const drvOps=R=>{const ids=new Set(R.map(r=>r.id));return{pays:ops().filter(o=>ids.has(o.rental)&&rentPayment(o)).sort((a,c)=>c.date.localeCompare(a.date)),exs:ops().filter(o=>o.kind==='out'&&R.some(r=>r.vehicle===o.vehicle&&o.date>=r.from&&o.date<=(r.end?calAdd(r.end,-1):today))).sort((a,c)=>c.date.localeCompare(a.date))}};
-// v371: existing expense rows are displayed within Full Info only. Period filters classify the same operations, never create a new balance or modify records.
-const drvExpData=(R,exs)=>{const current=R.filter(assignedNow);
- const rows=exs.map(o=>({id:String(o.id||''),t:String(o.type||'Харажат'),a:fdt(o.date),b:[vname(o.vehicle),o.note].filter(Boolean).join(' · '),car:String(D.vehicles[o.vehicle]?.name||vname(o.vehicle)),plate:String(D.vehicles[o.vehicle]?.plate||''),note:String(o.note||''),method:String(o.method||''),amt:num(o.amount),amount:Number(o.amount)||0,period:current.some(r=>r.vehicle===o.vehicle&&o.date>=r.from&&o.date<=(r.end?calAdd(r.end,-1):today))?'current':'past'}));
- const groups=[['all','Барчаси'],['current','Жорий ижара'],['past','Аввалги ижара']].map(([key,label])=>{const L=rows.filter(x=>key==='all'||x.period===key);return{key,label,total:num(L.reduce((a,x)=>a+x.amount,0)),count:L.length+' та ёзув'}});
- return{kind:'x',title:'Минган давридаги харажатлар',rows,groups,total:groups[0].total,count:groups[0].count};};
-const drvOpsData=(k,d)=>{const R=drvR(d),{pays,exs}=drvOps(R);return k==='p'?{kind:'p',title:'💵 Берган кунлари ('+pays.length+')',rows:pays.map(o=>({a:fdt(o.date),b:[vname(D.rentals[o.rental]?.vehicle||o.vehicle),o.method,o.note].filter(Boolean).join(' · '),amt:num(o.amount)}))}:drvExpData(R,exs)};
-const drvExpH=d=>`<details class="c drve-wrap" data-noplate="1"><summary class="drve-head"><span class="drve-label">${esc(d.title)}</span><span class="drve-headcount" aria-label="${esc(d.count)}">${d.rows.length} та</span><strong class="drve-total">${esc(d.total)} <small>сўм</small></strong><span class="drve-arrow" aria-hidden="true">⌄</span></summary><div class="drve-content"><div class="drve-summary"><span><small>Танланган давр харажати</small><strong class="drve-selected">${esc(d.total)} сўм</strong></span><b class="drve-count">${esc(d.count)}</b></div><div class="drve-chips" role="group" aria-label="Ижара даври">${d.groups.map(x=>`<button type="button" data-drve-set="${esc(x.key)}" data-drve-total="${esc(x.total)}" data-drve-count="${esc(x.count)}" aria-pressed="${x.key==='all'}" class="drve-chip${x.key==='all'?' on':''}">${esc(x.label)}</button>`).join('')}</div><div class="drve-list">${d.rows.map(x=>`<details class="drve-row" data-drve-period="${esc(x.period)}" data-drve-id="${esc(x.id)}"><summary><span class="drve-rowic" aria-hidden="true">🧾</span><span class="drve-rowtxt"><b>${esc(x.t)}</b><small>${esc(x.a)} · ${esc(x.car)}</small></span><strong class="drve-amt">−${esc(x.amt)}</strong><span class="drve-smallarrow" aria-hidden="true">›</span></summary><div class="drve-detail"><div><b>Машина:</b> ${esc(x.plate||x.car)}</div><div><b>Изоҳ:</b> ${esc(x.note||'—')}</div><div><b>Тўлов усули:</b> ${esc(x.method||'—')}</div><div><b>Сумма:</b> ${esc(x.amt)} сўм</div></div></details>`).join('')}<p class="m drve-empty"${d.rows.length?' hidden':''}>Харажат йўқ.</p></div><p class="m drve-note">Фақат минган давридаги харажатлар. Бу ҳайдовчининг қарзи эмас.</p></div></details>`;
-const drvOpsH=(k,d)=>{if(k!=='p')return drvExpH(drvOpsData(k,d));const{pays}=drvOps(drvR(d));return card('💵 Берган кунлари ('+pays.length+')',pays.map(o=>row(esc(fdt(o.date)),esc([vname(D.rentals[o.rental]?.vehicle||o.vehicle),o.method,o.note].filter(Boolean).join(' · ')),`<b class="g">+${num(o.amount)}</b>`)).join('')||empty('Тўлов йўқ.'))};
-document.addEventListener('click',e=>{const t=e.target.closest?.('[data-drve-set]');if(!t)return;const w=t.closest('.drve-wrap');if(!w)return;e.preventDefault();e.stopPropagation();const k=t.dataset.drveSet;let n=0;w.querySelectorAll('[data-drve-set]').forEach(b=>{b.classList.toggle('on',b===t);b.setAttribute('aria-pressed',String(b===t))});w.querySelectorAll('.drve-row').forEach(r=>{r.hidden=k!=='all'&&r.dataset.drvePeriod!==k;if(r.hidden)r.open=false;else n++});w.querySelector('.drve-selected').textContent=t.dataset.drveTotal+' сўм';w.querySelector('.drve-count').textContent=t.dataset.drveCount;w.querySelector('.drve-empty').hidden=!!n},true);
-const drvOpsBox=(k,d)=>window.RPR&&RPR.has('drvops')?`<div data-rpr="drvops" data-k="${k}" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>`:drvOpsH(k,d);
+// BEGIN GENERATED fallback-driver-rental-ops
+function drvTopParts(id) { const d = { ...D.drivers[id], id }, R = list('rentals').filter(r => r.driver === id || (!r.driver && ((d.passport && norm(r.passport) === norm(d.passport)) || norm(r.tenant) === norm(d.name)))).sort((a, b) => b.from.localeCompare(a.from)); const b = drvBal(d), cur = R.find(assignedNow), last = R[0]; return { d, R, b, cur, last }; }
+const drvR = (d) => list('rentals').filter(r => r.driver === d.id || (!r.driver && ((d.passport && norm(r.passport) === norm(d.passport)) || norm(r.tenant) === norm(d.name)))).sort((a, b) => b.from.localeCompare(a.from));
+const drvOps = (R) => { const ids = new Set(R.map(r => r.id)); return { pays: ops().filter(o => ids.has(o.rental) && rentPayment(o)).sort((a, c) => c.date.localeCompare(a.date)), exs: ops().filter(o => o.kind === 'out' && R.some(r => r.vehicle === o.vehicle && o.date >= r.from && o.date <= (r.end ? calAdd(r.end, -1) : today))).sort((a, c) => c.date.localeCompare(a.date)) }; };
+const drvExpData = (R, exs) => {
+    const current = R.filter(assignedNow);
+    const rows = exs.map(o => ({ id: String(o.id || ''), t: String(o.type || 'Харажат'), a: fdt(o.date), b: [vname(o.vehicle), o.note].filter(Boolean).join(' · '), car: String(D.vehicles[o.vehicle]?.name || vname(o.vehicle)), plate: String(D.vehicles[o.vehicle]?.plate || ''), note: String(o.note || ''), method: String(o.method || ''), amt: num(o.amount), amount: Number(o.amount) || 0, period: current.some(r => r.vehicle === o.vehicle && o.date >= r.from && o.date <= (r.end ? calAdd(r.end, -1) : today)) ? 'current' : 'past' }));
+    const groups = [['all', 'Барчаси'], ['current', 'Жорий ижара'], ['past', 'Аввалги ижара']].map(([key, label]) => { const L = rows.filter(x => key === 'all' || x.period === key); return { key, label, total: num(L.reduce((a, x) => a + x.amount, 0)), count: L.length + ' та ёзув' }; });
+    return { kind: 'x', title: 'Минган давридаги харажатлар', rows, groups, total: groups[0].total, count: groups[0].count };
+};
+const drvOpsData = (k, d) => { const R = drvR(d), { pays, exs } = drvOps(R); return k === 'p' ? { kind: 'p', title: '💵 Берган кунлари (' + pays.length + ')', rows: pays.map(o => ({ a: fdt(o.date), b: [vname(D.rentals[o.rental]?.vehicle || o.vehicle), o.method, o.note].filter(Boolean).join(' · '), amt: num(o.amount) })) } : drvExpData(R, exs); };
+// END GENERATED fallback-driver-rental-ops
+// BEGIN GENERATED fallback-driver-expense-display
+const drvExpH = (d) => `<details class="c drve-wrap" data-noplate="1"><summary class="drve-head"><span class="drve-label">${esc(d.title)}</span><span class="drve-headcount" aria-label="${esc(d.count)}">${d.rows.length} та</span><strong class="drve-total">${esc(d.total)} <small>сўм</small></strong><span class="drve-arrow" aria-hidden="true">⌄</span></summary><div class="drve-content"><div class="drve-summary"><span><small>Танланган давр харажати</small><strong class="drve-selected">${esc(d.total)} сўм</strong></span><b class="drve-count">${esc(d.count)}</b></div><div class="drve-chips" role="group" aria-label="Ижара даври">${d.groups.map(x => `<button type="button" data-drve-set="${esc(x.key)}" data-drve-total="${esc(x.total)}" data-drve-count="${esc(x.count)}" aria-pressed="${x.key === 'all'}" class="drve-chip${x.key === 'all' ? ' on' : ''}">${esc(x.label)}</button>`).join('')}</div><div class="drve-list">${d.rows.map(x => `<details class="drve-row" data-drve-period="${esc(x.period)}" data-drve-id="${esc(x.id)}"><summary><span class="drve-rowic" aria-hidden="true">🧾</span><span class="drve-rowtxt"><b>${esc(x.t)}</b><small>${esc(x.a)} · ${esc(x.car)}</small></span><strong class="drve-amt">−${esc(x.amt)}</strong><span class="drve-smallarrow" aria-hidden="true">›</span></summary><div class="drve-detail"><div><b>Машина:</b> ${esc(x.plate || x.car)}</div><div><b>Изоҳ:</b> ${esc(x.note || '—')}</div><div><b>Тўлов усули:</b> ${esc(x.method || '—')}</div><div><b>Сумма:</b> ${esc(x.amt)} сўм</div></div></details>`).join('')}<p class="m drve-empty"${d.rows.length ? ' hidden' : ''}>Харажат йўқ.</p></div><p class="m drve-note">Фақат минган давридаги харажатлар. Бу ҳайдовчининг қарзи эмас.</p></div></details>`;
+const drvOpsH = (k, d) => { if (k !== 'p')
+    return drvExpH(drvOpsData(k, d)); const { pays } = drvOps(drvR(d)); return card('💵 Берган кунлари (' + pays.length + ')', pays.map(o => row(esc(fdt(o.date)), esc([vname(D.rentals[o.rental]?.vehicle || o.vehicle), o.method, o.note].filter(Boolean).join(' · ')), `<b class="g">+${num(o.amount)}</b>`)).join('') || empty('Тўлов йўқ.')); };
+document.addEventListener('click', e => { const t = e.target.closest?.('[data-drve-set]'); if (!t)
+    return; const w = t.closest('.drve-wrap'); if (!w)
+    return; e.preventDefault(); e.stopPropagation(); const k = t.dataset.drveSet; let n = 0; w.querySelectorAll('[data-drve-set]').forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', String(b === t)); }); w.querySelectorAll('.drve-row').forEach(r => { r.hidden = k !== 'all' && r.dataset.drvePeriod !== k; if (r.hidden)
+    r.open = false;
+else
+    n++; }); w.querySelector('.drve-selected').textContent = t.dataset.drveTotal + ' сўм'; w.querySelector('.drve-count').textContent = t.dataset.drveCount; w.querySelector('.drve-empty').hidden = !!n; }, true);
+const drvOpsBox = (k, d) => window.RPR && RPR.has('drvops') ? `<div data-rpr="drvops" data-k="${k}" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>` : drvOpsH(k, d);
+// END GENERATED fallback-driver-expense-display
 // Ҳайдовчининг ижара тарихи: эски HTML (захира) ва React учун маълумот (renthist экрани)
-const rhistH=d=>card('Ижара тарихи',drvR(d).map(r=>row(esc(vname(r.vehicle)),esc(r.from+' / '+(r.end||r.to||'давом этмоқда')),money(rtotal(r)),(rdebt(r)?'<span class="r">Қарз '+num(rdebt(r))+'</span>':'Тўланган')+' '+act('edit','rentals:'+r.id,'✏️ Ўзгартириш')+` <button type="button" data-t="rentals" data-void="${esc(r.id)}">${armed===r.id?'Тасдиқлайсизми?':'🗑'}</button>`)).join('')||empty('Ҳали ижара олмаган.'));
-const rhistData=d=>drvR(d).map(r=>({id:r.id,veh:vname(r.vehicle),per:r.from+' / '+(r.end||r.to||'давом этмоқда'),tot:mny(rtotal(r)),debt:rdebt(r)?num(rdebt(r)):'',armed:armed===r.id}));
-const rhistBox=d=>window.RPR&&RPR.has('renthist')?`<div data-rpr="renthist" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>`:rhistH(d);
+// BEGIN GENERATED fallback-driver-rental-history
+const rhistH = (d) => card('Ижара тарихи', drvR(d).map(r => row(esc(vname(r.vehicle)), esc(r.from + ' / ' + (r.end || r.to || 'давом этмоқда')), money(rtotal(r)), (rdebt(r) ? '<span class="r">Қарз ' + num(rdebt(r)) + '</span>' : 'Тўланган') + ' ' + act('edit', 'rentals:' + r.id, '✏️ Ўзгартириш') + ` <button type="button" data-t="rentals" data-void="${esc(r.id)}">${armed === r.id ? 'Тасдиқлайсизми?' : '🗑'}</button>`)).join('') || empty('Ҳали ижара олмаган.'));
+const rhistData = (d) => drvR(d).map(r => ({ id: r.id, veh: vname(r.vehicle), per: r.from + ' / ' + (r.end || r.to || 'давом этмоқда'), tot: mny(rtotal(r)), debt: rdebt(r) ? num(rdebt(r)) : '', armed: armed === r.id }));
+const rhistBox = (d) => window.RPR && RPR.has('renthist') ? `<div data-rpr="renthist" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>` : rhistH(d);
+// END GENERATED fallback-driver-rental-history
 // Ҳайдовчининг «Кимлиги» бўлими: эски HTML (захира) ва React учун маълумот (drvwho экрани)
-const whoInfo=d=>[['Ф.И.Ш.',d.name],['Телефон',d.phone],['Қўшимча телефон',d.phone2],['Паспорт / ID',d.passport],['ЖШШИР (ПИНФЛ)',d.pinfl],['Ким берган',d.issuedBy],['Берилган сана',d.issued],['Туғилган сана',d.birth],['Прописка',d.home],['Гувоҳнома',d.license],['Тоифаси',d.cat],['Изоҳ',d.note]];
-const whoH=d=>card('Кимлиги',whoInfo(d).map(([a,b])=>row(a,'',b?a==='Қўшимча телефон'&&tel2H(d)?`<a class="tel" href="${esc(tel2H(d))}">${esc(b)}</a>`:esc(b):'<small>киритилмаган</small>')).join('')+row('Гувоҳнома муддати',d.licenseUntil?esc(d.licenseUntil):'киритилмаган',d.licenseUntil?dueTag(d.licenseUntil):'')+row('Паспорт / ID муддати',d.passportUntil?esc(fdt(d.passportUntil)):'киритилмаган',d.passportUntil?dueTag(d.passportUntil):'')+(d.phone2?'':`<form data-k="drvtel" class="ds-tel"><input type="hidden" name="drv" value="${esc(d.id)}"><label>Қўшимча телефон<input type="tel" name="phone2" required placeholder="+998 90 123 45 67"></label><button class="p">➕ Рақам қўшиш</button></form>`)+act('edit','drivers:'+d.id,'Таҳрирлаш')+` <button type="button" data-t="drivers" data-void="${esc(d.id)}">${armed===d.id?'Тасдиқлайсизми?':'🗑 Ҳайдовчини ўчириш'}</button>`);
-const dueT=x=>{if(!x)return null;const n=dleft(x);return{cls:dueCls(n),t:n<0?'Муддати ўтган ('+(-n)+' кун)':n===0?'Бугун тугайди':n+' кун қолди'}};
-const tel2H=d=>d.phone2?'tel:'+(telD(d.phone2)?'+'+telD(d.phone2):String(d.phone2).replace(/[^\d+]/g,'')):'';
-const whoData=d=>({id:d.id,tel2:{v:String(d.phone2||''),h:tel2H(d)},info:whoInfo(d).map(([a,b])=>({a,v:b?String(b):''})),due:[{a:'Гувоҳнома муддати',sub:d.licenseUntil?String(d.licenseUntil):'киритилмаган',tag:dueT(d.licenseUntil)},{a:'Паспорт / ID муддати',sub:d.passportUntil?fdt(d.passportUntil):'киритилмаган',tag:dueT(d.passportUntil)}],armed:armed===d.id});
-const whoBox=d=>window.RPR&&RPR.has('drvwho')?`<div data-rpr="drvwho" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>`:whoH(d);
+// BEGIN GENERATED fallback-driver-identity
+const whoInfo = (d) => [['Ф.И.Ш.', d.name], ['Телефон', d.phone], ['Қўшимча телефон', d.phone2], ['Паспорт / ID', d.passport], ['ЖШШИР (ПИНФЛ)', d.pinfl], ['Ким берган', d.issuedBy], ['Берилган сана', d.issued], ['Туғилган сана', d.birth], ['Прописка', d.home], ['Гувоҳнома', d.license], ['Тоифаси', d.cat], ['Изоҳ', d.note]];
+const whoH = (d) => card('Кимлиги', whoInfo(d).map(([a, b]) => row(a, '', b ? a === 'Қўшимча телефон' && tel2H(d) ? `<a class="tel" href="${esc(tel2H(d))}">${esc(b)}</a>` : esc(b) : '<small>киритилмаган</small>')).join('') + row('Гувоҳнома муддати', d.licenseUntil ? esc(d.licenseUntil) : 'киритилмаган', d.licenseUntil ? dueTag(d.licenseUntil) : '') + row('Паспорт / ID муддати', d.passportUntil ? esc(fdt(d.passportUntil)) : 'киритилмаган', d.passportUntil ? dueTag(d.passportUntil) : '') + (d.phone2 ? '' : `<form data-k="drvtel" class="ds-tel"><input type="hidden" name="drv" value="${esc(d.id)}"><label>Қўшимча телефон<input type="tel" name="phone2" required placeholder="+998 90 123 45 67"></label><button class="p">➕ Рақам қўшиш</button></form>`) + act('edit', 'drivers:' + d.id, 'Таҳрирлаш') + ` <button type="button" data-t="drivers" data-void="${esc(d.id)}">${armed === d.id ? 'Тасдиқлайсизми?' : '🗑 Ҳайдовчини ўчириш'}</button>`);
+const dueT = (x) => { if (!x)
+    return null; const n = dleft(x); return { cls: dueCls(n), t: n < 0 ? 'Муддати ўтган (' + (-n) + ' кун)' : n === 0 ? 'Бугун тугайди' : n + ' кун қолди' }; };
+const tel2H = (d) => d.phone2 ? 'tel:' + (telD(d.phone2) ? '+' + telD(d.phone2) : String(d.phone2).replace(/[^\d+]/g, '')) : '';
+const whoData = (d) => ({ id: d.id, tel2: { v: String(d.phone2 || ''), h: tel2H(d) }, info: whoInfo(d).map(([a, b]) => ({ a, v: b ? String(b) : '' })), due: [{ a: 'Гувоҳнома муддати', sub: d.licenseUntil ? String(d.licenseUntil) : 'киритилмаган', tag: dueT(d.licenseUntil) }, { a: 'Паспорт / ID муддати', sub: d.passportUntil ? fdt(d.passportUntil) : 'киритилмаган', tag: dueT(d.passportUntil) }], armed: armed === d.id });
+const whoBox = (d) => window.RPR && RPR.has('drvwho') ? `<div data-rpr="drvwho" data-did="${esc(d.id)}" data-mini="${esc(d.id)}" style="display:contents"></div>` : whoH(d);
+// END GENERATED fallback-driver-identity
 function driverHeroTopH(d,dcar,cur){return `<div class="k1top">${dcar?`<button type="button" class="dhero-r" data-vopen="${esc(dcar.vehicle)}">${vImg(dcar.vehicle,'dpic-v')}<span class="k1dcar"><b>${esc(D.vehicles[dcar.vehicle]?.name||'—')}</b>${plateH(D.vehicles[dcar.vehicle]?.plate,'pin')}<small>${cur?'ҳозир минмоқда':'охирги минган'}</small></span></button>`:'<div class="dhero-r"><span class="dpic-v vimg-ph">🚗</span><small>Ҳали машина олмаган</small></div>'}<span class="cv-st k1dst ${cur?'on':''}">● ${cur?'ФАОЛ ҲАЙДОВЧИ':'МАШИНАСИЗ'}</span></div>`}
 function driverHeroNameH(d,dcar){return `<div class="k1dhh"><h1 class="dh-n">${esc(d.name)}</h1>${dcar?plateH(D.vehicles[dcar.vehicle]?.plate):''}</div>`}
 function driverHeroMetaH(d,cur){return `${lastLine(d)}<small class="dh-t">${[tel(d.phone),cur?esc(fdt(rstart(cur)))+' дан':''].filter(Boolean).join(' · ')}</small>`}
@@ -10833,14 +10852,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v453"></script>
-<script src="notif.js?v453"></script>
-<script src="camera.js?v453"></script>
-<script src="r/rp-react.js?v453"></script>
-<script src="nav.js?v453"></script>
-<script src="cardbar.js?v453"></script>
-<script src="paystatus.js?v453"></script>
-<script src="paycf.js?v453"></script>
+<script src="report.js?v454"></script>
+<script src="notif.js?v454"></script>
+<script src="camera.js?v454"></script>
+<script src="r/rp-react.js?v454"></script>
+<script src="nav.js?v454"></script>
+<script src="cardbar.js?v454"></script>
+<script src="paystatus.js?v454"></script>
+<script src="paycf.js?v454"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
