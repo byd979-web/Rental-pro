@@ -2192,3 +2192,7 @@ V443 local QA46446 reached 27/40 markers, all passed so far; V442 remote full pa
 
 ### 2027-01-02 23:10 Tashkent — V456 source preview
 V443 local QA46446 30/40 markers, all passed so far; V442 full53334494056 91/155 in progress, mobile/backup green, no new release yet. V456 PREP ONLY ../rp456-prep/file-rental-gesture-fallback.ts strict/full AST exact JS1403 after V455, 2.0.78 React190. File validation/upload, rental form safeguards and image/row gestures (three groups), actual uploads and network not executed, synthetic fixtures only. Activity b41c640c4f8481a281d9b104fb49fb0e; run-qa.sh ready. Continue sequence, next 23:12. V454,455 details in prior checkpoint.
+
+
+### 2027-01-02 23:11 Tashkent — V457 persistence preview
+V442 full53334494056 106/155 steps in progress, mobile/backup green. V443 QA46446 31/40 markers at23:11; driver profile 356 checks passed with no submit. V457 PREP ONLY ../rp457-prep/persistence-fallback.ts strict ES2020/full AST exact JS1343 after V456, 2.0.79 React191. quick pay/deterministic ID/duplicate guard/saveNew/save including permit retention and cancel history/tenantNote source conversion only, no actual financial writes or notifications. QA must include synthetic save/pay/duplicates/permit/act/finance parity, targeted + full remote; existing run-qa.sh ready, add dedicated transaction test if needed. Activity d41f8b788a0081a28beef6ac2fb37764. V454–456 also prep, described in newer checkpoints. Continue sequentially. Next automation 23:12; no overlap duplicate.
