@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 live; V426 final QA and sync checks)
+branch: chatgpt/v426-motion-ts-local
+checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full53284218114 156/156, mobile/backup53284218219 green, Pages53287297398 exact four hashes.
+task: V426 motion-view.ts strict five regions; targeted queued double-click guard fix and actual browser timing test passed. Clean final QA ../rp426-prep/run-qa-fixed.sh with ../rp426-qa-fixed markers. Added tests/sheet.mjs synthetic create/edit/void two distinct endpoints, precise amount 300k->200k, isolated void; installed-source and V4 candidate both pass except documented last void-only month gap in old Apps Script (candidate passes). Read-only live Supabase sheet log 2/2 ack, current2289 records count/revision match last ack14:03 Tashkent. Added tests/sync.cjs dashboard edit and void/other records unchanged, session47235 pending. Actual V63 bot synthetic receipt/payout session35555 pending. No live Sheet script/config changes; candidate installation previously deferred. User informed. Commit test changes with V426 after all final tests pass, exclude preview PNG/cache files. Verify AST outside targeted guard, docs, upload exact tree parent V425 main; CI and Pages verification. User wants quality over speed, all app/bot/sheet create/edit/delete consistent; never use live financial test transactions.
+updated: 2027-01-02 16:01 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 live; V426 resolved double-tap QA)
 branch: chatgpt/v426-motion-ts-local
 checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full53284218114 156/156, mobile/backup53284218219 green, Pages53287297398 exact four hashes. DB34 receipts diff0, 2202 ledger diff0, docs3066 one added removed0 material0 GPS-only11.
 task: V426 strict motion-view.ts five regions. Investigated smooth.cjs: trace actual click gaps exceeded nominal times; improved real timing measurement and paired CDP events. Also observed within-window failure, patched only motion-page guard: store original route and settled flag, prevent queued duplicate same-position click even before timeout settles. Strict compile and smooth.cjs actual in-window samples 40/90/200 all passed; no test bypass. Whole executable AST exact except targeted motion-page fix and version (normalized comparator replaced fixed motion-page with original emitted.js, equal b6774b4...). Clean final QA ../rp426-prep/run-qa-fixed.sh started with ../rp426-qa-fixed/smooth.cjs.ok verified. All other tests must pass on final code; commit tests/smooth.cjs too. Use V425 main parent. Exclude preview PNG changes/caches. User notified 15:58. No real finance/data/formula/design/group changes. Bot V63/Sheet V4 stable.
 updated: 2027-01-02 15:58 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
