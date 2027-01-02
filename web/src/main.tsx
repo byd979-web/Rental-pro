@@ -158,7 +158,7 @@ function rentalRates(date: string) {
   return rates.api;
 }
 const RPR = {
-  version: 171,
+  version: 172,
   quickReport,
   excelReport,
   pdfReport,
