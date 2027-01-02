@@ -1,5 +1,10 @@
 # PROGRESS — ҳар босқичнинг ёзуви
 
+## V449 (2.0.71, React 183) — local candidate, 2027-01-03
+- Vehicle oil/fines/cost and due display fallback migrated to strict TypeScript; executable AST unchanged. 12138 authored TS / 1704 legacy JS (87.7% TS).
+- All 37 local QA stages / 38 markers passed: 6464 financial comparisons, 76 Vitest, vehicle card/fines date/payment/mobile, 501 exact controls across 48 screens/cards at 360/412/1280. No real financial or vehicle writes.
+- Verified live V444; V445/V446 remote CI pending, V447/V448 local ready. V449 requires exact remote CI and preceding verified live release.
+
 ## V448 (2.0.70, React 182) — local candidate, 2027-01-03
 - Investor receipt pending state, read and action fallback migrated to strict TypeScript; executable AST unchanged. 12092 authored TS / 1740 legacy JS (87.4% TS).
 - All 37 local QA stages / 38 markers passed: 6464 financial comparisons, 76 Vitest, receipt-state/receipt/payout synthetic tests; failed history check leaves pending state and balance unchanged. 501 exact controls across 48 screens/cards at 360/412/1280. No real receipt retrieval/approval/payment/data writes.
