@@ -168,6 +168,7 @@ jobs:
       - run: node tests/car-details-react.cjs
       - run: node tests/car-overview-react.cjs
       - run: node tests/car-act-react.cjs
+      - run: node tests/actret.js
       - run: node tests/ncpanel-react.cjs
       - run: node tests/more-menu.cjs
       - run: node tests/cost-usd.cjs
