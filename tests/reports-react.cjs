@@ -14,6 +14,32 @@ for(const [width,file,theme] of [[320,'index.html','dark'],[390,'legacy.html','l
  for(const [mode,sc,old,restore,period='m'] of [['data','',false,false],['loss','v:a',false,false],['data','v:b',true,false],['data','p:p',false,true],['data','c:c',true,false],['empty','',false,false],['wide','',false,false,'a'],['wide','',false,false,'6']]){
  await seed(mode,sc,old,restore,period);const a=await snap();await p.evaluate(()=>{RPR.off=true;render();document.documentElement.classList.add('enter')});const b=await snap();await p.evaluate(()=>{RPR.off=false;render()});let i=0;while(i<a.h.length&&a.h[i]===b.h[i])i++;ok(a.r===(old?4:5)&&!b.r,width+' '+mode+' '+sc+' typed');ok(a.h===b.h,width+' DOM parity'+(a.h===b.h?'':' '+JSON.stringify([a.h.slice(Math.max(0,i-70),i+140),b.h.slice(Math.max(0,i-70),i+140)])));ok(JSON.stringify(a.anim)===JSON.stringify(b.anim),width+' card animations preserved');ok(a.fit&&a.selected===sc&&a.selected===b.selected&&a.preset===period&&a.restore===restore,width+' control state and fit');}
  await seed('data','',false);await p.locator('[data-f="scope"]').selectOption('v:a');ok(await p.evaluate(()=>scope==='v:a'&&page==='reports'),width+' real scope filter');await p.locator('.rep-chips [data-r="q"]').click();ok(await p.evaluate(()=>repKey()==='q'&&rf==='2027-01-01'&&rt===today),width+' equal-date quarter selection');await p.locator('[data-f="rf"]').fill('2026-12-27');ok(await p.evaluate(()=>rf==='2026-12-27'&&repKey()==='c'),width+' actual date filter');
+ // Actual 80mm and A4 quick report, share-text and graph data: typed vs legacy.
+ for(const [mode,period] of [['data','m'],['wide','a'],['empty','m']]){
+  await seed(mode,'',false,false,period);
+  for(const k of ['d','w','m','c']){
+   const result=await p.evaluate(k=>{
+    const oldRandom=Math.random;
+    const q=RPR.quickReport;
+    if(!q)return {parity:false,called:false,mode:false};
+    const old=q.repData;
+    // ES module namespace is read-only; instrument the bridge, not the module.
+    const bridge=RPR.quickReport;let called=0;
+    RPR.quickReport={...bridge,repData:(...args)=>{called++;return old(...args)}};
+    try{
+     Math.random=()=>.321987;
+     RPR.off=false;openReport(k);
+     const read=()=>JSON.stringify({data:repData_,range:repRange_,receipt:repHTML.rcpt,a4:repHTML.a4,text:repText(),charts:reportChartsData()});
+     const a=read();const used=called>0;
+     const el=document.querySelector('#repdoc'),receipt=el.classList.contains('rcpt');
+     document.querySelector('[data-rp="mode"]').click();const a4=el.classList.contains('a4');
+     repClose();RPR.off=true;openReport(k);const b=read();repClose();
+     return {parity:a===b,called:used,mode:receipt&&a4};
+    }finally{Math.random=oldRandom;RPR.off=false;RPR.quickReport=bridge;}
+   },k);
+   ok(result.parity&&result.called&&result.mode,width+' '+mode+' '+k+' exact receipt/A4/text/chart parity');
+  }
+ }
  await seed('wide','',false,false,'a');ok(await p.evaluate(()=>!!document.querySelector('[data-rpr="reportRows"] .chart')&&document.querySelectorAll('[data-rpr="reportRows"] .lg').length>=8&&document.querySelector('[data-rpr="reportHero"] .rep-svg')),width+' multi-year graph and grouped donut');
  await p.locator('[data-keep="rank"] summary').click();await p.waitForTimeout(50);ok(await p.evaluate(()=>OPEN.rank),width+' rank disclosure persists');
  await p.locator('[data-owner-sort="out"]').click();ok(await p.evaluate(()=>ownerSort==='out'&&page==='reports'&&document.querySelector('[data-owner-sort="out"]').getAttribute('aria-pressed')==='true'&&document.querySelector('[data-keep="rank"]').open),width+' actual ranking sort');

@@ -41,12 +41,14 @@ const brandName=()=>{const n=D.settings.brand?.name;return n&&n!=='Rental Pro'?S
 let repMode='rcpt',repKind='d',repHTML={rcpt:'',a4:''},repTitle='';
 
 function repRange(k){
+ const typed=window.RPR&&!window.RPR.off&&window.RPR.quickReport;if(typed)return typed.repRange(k,today,rf,rt,ops);
  if(k==='d')return[today,today,'Кунлик ҳисобот'];
  if(k==='w')return[addD(today,-6),today,'Ҳафталик ҳисобот'];
  if(k==='m')return[today.slice(0,8)+'01',today,'1 ойлик ҳисобот'];
  const all=ops().map(o=>o.date).sort();return[rf||all[0]||today,rt||today,'Давр бўйича ҳисобот'];
 }
 function repData(from,to){
+ const typed=window.RPR&&!window.RPR.off&&window.RPR.quickReport;if(typed)return typed.repData(from,to,{D,today,ops,isIn,sum,homeLbl,vname,roomsOf,list,state});
  const O=ops().filter(o=>o.date>=from&&o.date<=to);
  const inc=O.filter(isIn),dep=O.filter(o=>o.kind==='in'&&o.type==='Депозит'),out=O.filter(o=>o.kind==='out');
  const grp=(a,f)=>Object.entries(a.reduce((m,o)=>{const k=f(o)||'—';const e=m[k]||(m[k]={v:0,n:0});e.v+=+o.amount||0;e.n++;return m},{})).map(([k,e])=>[k,e.v,e.n]).sort((a,b)=>b[1]-a[1]);
@@ -345,6 +347,7 @@ function repCharts(){
 // the existing print/PDF/mono functions are unchanged.
 function reportChartsData(){
  const[from,to]=repRange('c'),d=repData(from,to);
+ const typed=window.RPR&&!window.RPR.off&&window.RPR.quickReport;if(typed)return typed.chartsData(from,to,d,num);
  if(!d.O.length)return null;
  const series=d.series,w=640,h=190,L=34,T=10,B=26,max=Math.max(1,...series.flatMap(s=>[s.in,s.out])),n=series.length,gw=(w-L-6)/n,bw=Math.max(2.5,Math.min(16,gw/2.5)),ch=h-T-B,every=Math.ceil(n/9);
  const grid=Array.from({length:4},(_,i)=>{const y=T+ch-ch*i/3;return {y,ty:y+3,label:short(max*i/3)}});
