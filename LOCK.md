@@ -1,9 +1,9 @@
 # LOCK
-holder: ChatGPT Dot (V418 reminder & missing-field model strict local preparation)
-branch: chatgpt/v417-document-views-ts; upcoming V418; chatgpt/bot-v63-document-ts
-checkpoint: V416 LIVE merge a0a5046758be1b907bd9798bc3bfe65b7e70b6d5. V417 PR243 full 53262779933 67 done/no failure, mobile/backup 53262780192 green. V418 strict reminder/gaps local development.
-task: preserve exact AST, all financial/data/UI rules. Sequential tested releases only. No live finance, personal Telegram, group/archive, permissions, data deletion or Sheets config.
-updated: 2027-01-02 12:10 Asia/Tashkent
+holder: бўш (V416 live; V417 and V418 remote CI; bot V63/Sheet V4 live)
+branch: chatgpt/v417-document-views-ts; chatgpt/v418-reminders-gaps-ts; chatgpt/bot-v63-document-ts
+checkpoint: V416 LIVE merge a0a5046758be1b907bd9798bc3bfe65b7e70b6d5 tree 252128494b43b61f7e41c8582b433d22b52d898f Pages 53262902691 four exact. V417 PR243 head 9d147b861d3bb33784f2ef964a091bc8a7f0304f tree 174a54597afd77c3aaa0390170d644b299cf4bcd local 5f715075a09c88ea4eb28d3e98d706ef732e1a85 main V416; full 53262779933 101 done/no failure, mobile/backup 53262780192 green. V418 PR244 head 8d164df398b383b2b97b721bd4e7119f1a393aac tree a95d374799ec779b482cfdc7c72896583dcb1d07 local 4ca77b5600361f493a80a04a4e70297937978d42 base V417 branch; full 53264934554 and mobile/backup 53264934493 started. Bot V63 e134748d2babbd629d11b69bf444d385f61c6bf9 / Sheet V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 unchanged.
+task: V418 strict reminders-gaps.ts five regions exact whole executable AST except version: reminder popup, expiry, list, summary and missing-driver/vehicle fields. 5460 exact synthetic comparisons; 6464 finance; gaps (price USD/UZS, permissions, 8 editable fields, expired/absent docs), reminder worker, remlist, owner dashboard, 108 permit, 144 settings, 76 Vitest, 36 browser SW, 501 controls/678 appearances/48 screens exact at three widths. All local tests exit0. No live sends or data/finance changes. Release V417 first only all CI green exact head/base/preview, read-only DB snapshot, announce expected SHA merge, Pages four exact. Then retarget V418 main same gates. Max two pending; hold V419 until V417 live. Next meaningful cohesive strict UI/data models (dashboard, audit, vehicle list), preserve AST/order. Stable lazy keys mrz/vdoc v403 lock v404 pdf v405 xl v406. No personal Telegram, frozen group/hook/archive, actual finance/data writes, deletion, permissions, paid services, Sheets config. Owner authorized tested sequential releases without repeat approval.
+updated: 2027-01-02 12:15 Asia/Tashkent
 
 ## Previous checkpoint
 # LOCK
