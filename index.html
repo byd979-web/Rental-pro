@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',apply);
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="backend.js?v456"></script>
+<script src="backend.js?v457"></script>
 <meta name="description" content="Rental Pro — ижара бошқаруви. Объектлар, шартномалар, тўловлар, харажатлар ва қарздорликни юритадиган бошқарув панели. Тўқ кўк рангли, телефонга мос.">
 
 <style>
@@ -8801,34 +8801,57 @@ const chainRow=(c,car)=>row(c.last.driver&&D.drivers[c.last.driver]?lstAv({...D.
 // v295: «Пул берди» — тезкор тўлов. Нарх амалдаги тарифдан (rdaily), тасдиқда машина, ҳайдовчи ва сумма кўринади.
 // Рақам (id) шу ижаранинг бугунги тўловлари сонидан: икки телефон бир вақтда босса рақам бир хил чиқади ва база иккинчисини олмайди;
 // биринчиси ёзилгандан кейинги ҳақиқий алоҳида тўлов эса янги рақам олади.
-function quickPay(id){
- const r=D.rentals[id]&&{...D.rentals[id],id};if(!r||r.void||!D.vehicles[r.vehicle])return null;
- const debt=rdebt(r),amount=Math.min(rdaily(r,today)||debt,debt);if(!(amount>0))return null;
- const T=list('ops').filter(o=>o.rental===id&&o.date===today&&o.kind==='in'&&o.type!=='Депозит'),n=T.length,had=sum(T.filter(o=>!o.void));
- return{r,amount,had,oid:'qp_'+id+'_'+today+'_'+n,arm:'p'+id+':'+n+':'+amount}
+// BEGIN GENERATED fallback-quick-payment
+function quickPay(id) {
+    const r = D.rentals[id] && { ...D.rentals[id], id };
+    if (!r || r.void || !D.vehicles[r.vehicle])
+        return null;
+    const debt = rdebt(r), amount = Math.min(rdaily(r, today) || debt, debt);
+    if (!(amount > 0))
+        return null;
+    const T = list('ops').filter(o => o.rental === id && o.date === today && o.kind === 'in' && o.type !== 'Депозит'), n = T.length, had = sum(T.filter(o => !o.void));
+    return { r, amount, had, oid: 'qp_' + id + '_' + today + '_' + n, arm: 'p' + id + ':' + n + ':' + amount };
 }
-function daily(){
- const a=list('rentals').filter(r=>r.daily&&r.from<=today&&(!r.end||rdebt(r)));
- return a.length?card('Авто: бугунги тўловлар',a.map(r=>{const d=rdebt(r),p=d?quickPay(r.id):null,on=p&&armed===p.arm;return row(esc(r.tenant),esc(vname(r.vehicle))+', кунига '+money(rdaily(r)),d?`<b class="r">Бермаган: ${money(d)}</b>`:'<b class="g">Тўланган</b>',(p?(on?`<div class="qp-ask" role="status"><b>${esc(vname(r.vehicle))}</b><span>👤 ${esc(cashWho(r).name)}</span><span>Сумма: <b class="g">${num(p.amount)} сўм</b> · нақд · ${esc(fdt(today))}</span>${p.had?`<span class="y">Бугун аллақачон ${num(p.had)} сўм ёзилган. Бу алоҳида тўлов бўлса, тасдиқланг.</span>`:''}</div>`:'')+act('paid',r.id,on?'✅ Тасдиқлаш: '+num(p.amount)+' сўм':'Пул берди')+(on?' <button type="button" data-unarm="1">Йўқ</button>':''):'')+' '+(r.end?'':act('ret',r.id,armed==='r'+r.id?'Тасдиқлайсизми?':'Қайтарди')))}).join('')):'';
+function daily() {
+    const a = list('rentals').filter(r => r.daily && r.from <= today && (!r.end || rdebt(r)));
+    return a.length ? card('Авто: бугунги тўловлар', a.map(r => { const d = rdebt(r), p = d ? quickPay(r.id) : null, on = p && armed === p.arm; return row(esc(r.tenant), esc(vname(r.vehicle)) + ', кунига ' + money(rdaily(r)), d ? `<b class="r">Бермаган: ${money(d)}</b>` : '<b class="g">Тўланган</b>', (p ? (on ? `<div class="qp-ask" role="status"><b>${esc(vname(r.vehicle))}</b><span>👤 ${esc(cashWho(r).name)}</span><span>Сумма: <b class="g">${num(p.amount)} сўм</b> · нақд · ${esc(fdt(today))}</span>${p.had ? `<span class="y">Бугун аллақачон ${num(p.had)} сўм ёзилган. Бу алоҳида тўлов бўлса, тасдиқланг.</span>` : ''}</div>` : '') + act('paid', r.id, on ? '✅ Тасдиқлаш: ' + num(p.amount) + ' сўм' : 'Пул берди') + (on ? ' <button type="button" data-unarm="1">Йўқ</button>' : '') : '') + ' ' + (r.end ? '' : act('ret', r.id, armed === 'r' + r.id ? 'Тасдиқлайсизми?' : 'Қайтарди'))); }).join('')) : '';
 }
+// END GENERATED fallback-quick-payment
 // Фақат янги ёзув: шу рақам базада бўлса, устидан ёзилмайди ва 'exists' хатоси қайтади.
 // Бир хил тўлов (ижара/шартнома, тур, сана, сумма, изоҳ) ҳар қурилмада бир хил рақам олади. Бекор қилингани қайта киритилса, навбатдаги рақам.
-function payId(v){
- const k=[v.rental||'',v.contract||'',v.type||'',v.date,v.amount,String(v.note||'').trim().toLowerCase()].join('|');
- let a=0x811c9dc5,b=0x1000193;for(let i=0;i<k.length;i++){const c=k.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0;b=(b^b>>>13)>>>0}
- const id='in_'+v.date+'_'+a.toString(36)+b.toString(36);let n=0;while(D.ops[id+'_'+n]?.void)n++;return id+'_'+n
+// BEGIN GENERATED fallback-new-record
+function payId(v) {
+    const k = [v.rental || '', v.contract || '', v.type || '', v.date, v.amount, String(v.note || '').trim().toLowerCase()].join('|');
+    let a = 0x811c9dc5, b = 0x1000193;
+    for (let i = 0; i < k.length; i++) {
+        const c = k.charCodeAt(i);
+        a = Math.imul(a ^ c, 16777619) >>> 0;
+        b = Math.imul(b ^ c, 2246822519) >>> 0;
+        b = (b ^ b >>> 13) >>> 0;
+    }
+    const id = 'in_' + v.date + '_' + a.toString(36) + b.toString(36);
+    let n = 0;
+    while (D.ops[id + '_' + n]?.void)
+        n++;
+    return id + '_' + n;
 }
-async function saveNew(t,id,v){
- if(D[t][id])throw Object.assign(Error('exists'),{exists:true});
- if(!db){D[t][id]=v;return}
- const doc=db.collection(base+t).doc(id);
- if(doc.create)await doc.create(v);else await doc.set(v);
- D[t][id]=v
+async function saveNew(t, id, v) {
+    if (D[t][id])
+        throw Object.assign(Error('exists'), { exists: true });
+    if (!db) {
+        D[t][id] = v;
+        return;
+    }
+    const doc = db.collection(base + t).doc(id);
+    if (doc.create)
+        await doc.create(v);
+    else
+        await doc.set(v);
+    D[t][id] = v;
 }
-
-// ---- Инвестор: тушган пул, берилган пул, ёнимда қолган пул ----
-let overOk='';
-const recentDup=o=>Date.now()-(+o.ts||parseInt(String(o.id).replace(/^h/,'').slice(0,8),36)||0)<30*60e3;
+let overOk = '';
+const recentDup = (o) => Date.now() - (+o.ts || parseInt(String(o.id).replace(/^h/, '').slice(0, 8), 36) || 0) < 30 * 60e3;
+// END GENERATED fallback-new-record
 
 // 7. Инвестор панели (Бекзод ака учун): машиналар ўзини қанча оқлаяпти, фойда ва берилган пул
 // v251: икки инвестор саҳифаси битта: аввал умумий панел, кейин акага ҳисоб ва пул топшириш
@@ -9487,46 +9510,85 @@ function render() {
 }
 // END GENERATED route-render-view
 // «Manzul» профили ҳам Мухаммадали (эга, 24.12): янги ёзувларда битта одам номи билан туради. Ҳуқуқлар ва ҳисоблар алоҳида қолади.
-function myName(){try{const p=PROF&&(PROF.list||[]).find(x=>x.tg_id===PROF.me);const n=String(p?.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40);return /^manzul$/i.test(n)?HOLDER:n}catch{return ''}}
-function lastLine(x){if(!x||!x.lastBy||!+x.lastAt)return '';const d=new Date(+x.lastAt),p=n=>String(n).padStart(2,'0');return `<small class="lastby">✏️ ${esc(x.lastBy)}, ${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}</small>`}
-// v188: ижара ёпилганда машинадаги ишончнома/жавобгарлик санаси тозаланади; ёпиш бекор қилинса қайтади
-const PF=['proxyUntil','liabilityUntil'];
-async function save(t,id,v,auto,batch=[]){
- const was=t==='rentals'?D.rentals[id]:null,car=was&&v?D.vehicles[v.vehicle]:null;let carNew=null;
- if(car&&!was.end&&v.end&&!list('rentals').some(r=>r.id!==id&&r.vehicle===v.vehicle&&assignedNow(r))){
-  const old=Object.fromEntries(PF.filter(k=>car[k]).map(k=>[k,car[k]]));
-  if(Object.keys(old).length){v={...v,permitsWas:old};carNew={...car,proxyUntil:'',liabilityUntil:''};
-   if(v.driver)for(const[kind,f]of Object.entries(PKF))if(old[f]&&!list('permits').some(p=>!p.void&&p.driver===v.driver&&p.vehicle===v.vehicle&&p.kind===kind))batch.push(['permits','pm_'+id+'_'+kind,{kind,driver:v.driver,vehicle:v.vehicle,until:old[f]}])}}
- else if(car&&was.end&&!v.end&&v.permitsWas){const{permitsWas,...x}=v;v=x;carNew={...car};for(const k of PF)if(!carNew[k]&&permitsWas[k])carNew[k]=permitsWas[k]}
- if(!auto&&(t==='vehicles'||t==='drivers')&&v&&typeof v==='object'){const n=myName();if(n)v={...v,lastBy:n,lastAt:Date.now()}}
- if(t==='ops'&&v?.void&&D.ops[id]&&!D.ops[id].void){
-  const o=D.ops[id];
-  v={...v,history:[...(Array.isArray(o.history)?o.history:[]),{amount:o.amount,date:o.date,method:o.method,note:o.note,changed:today,at:new Date().toISOString(),by:myName(),cancel:true}]}
- }
- if(t==='vehicles'&&v&&D.vehicles[id]&&D.rentals)v=syncedVehicle(v,id,list('rentals'));
- batch.push([t,id,v]);
- if(t==='rentals'&&v){
-  const rows=list('rentals').filter(r=>r.id!==id);
-  if(!v.void)rows.push({...v,id});
-  for(const vid of new Set([v.vehicle,was?.vehicle])){
-   if(!vid||!D.vehicles[vid])continue;
-   const current=D.vehicles[vid],next=syncedVehicle(vid===v.vehicle&&carNew?carNew:current,vid,rows);
-   if(next!==current)batch.push(['vehicles',vid,next]);
-  }
- }
- if(db){
-  if(batch.length===1)await db.collection(base+t).doc(id).set(v);
-  else await db.setMany(batch);
- }
- for(const [coll,key,value] of batch)D[coll][key]=value;
+// BEGIN GENERATED fallback-actor-and-persistence
+function myName() { try {
+    const p = PROF && (PROF.list || []).find(x => x.tg_id === PROF.me);
+    const n = String(p?.name || window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || '').trim().slice(0, 40);
+    return /^manzul$/i.test(n) ? HOLDER : n;
 }
-async function tenantNote(k,v,phones){
- try{const{data:{session}}=await RPDB.sb.auth.getSession();
-  const who=v.tenant||v.name||'—',what=k==='drivers'?'ҳайдовчи':k==='rentals'?'авто ижарачиси':'ижарачи';
-  const text='👤 Янги '+what+' қўшилди: '+who+'\n📞 '+phones+'\n\nИжарачи ботга уланса, қарз ва тўлов эслатмалари ўзи боради. Унга шу ҳаволани юборинг:\nhttps://t.me/manzul_rentbot?start=ijarachi';
-  await fetch(RP_CONFIG.url+'/functions/v1/rp-glonass',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token,apikey:RP_CONFIG.key},body:JSON.stringify({alert:text})})
- }catch(e){console.warn('tenantNote',e)}
+catch {
+    return '';
+} }
+function lastLine(x) { if (!x || !x.lastBy || !+x.lastAt)
+    return ''; const d = new Date(+x.lastAt), p = (n) => String(n).padStart(2, '0'); return `<small class="lastby">✏️ ${esc(x.lastBy)}, ${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}</small>`; }
+const PF = ['proxyUntil', 'liabilityUntil'];
+async function save(t, id, v, auto, batch = []) {
+    const was = t === 'rentals' ? D.rentals[id] : null, car = was && v ? D.vehicles[v.vehicle] : null;
+    let carNew = null;
+    if (car && !was.end && v.end && !list('rentals').some(r => r.id !== id && r.vehicle === v.vehicle && assignedNow(r))) {
+        const old = Object.fromEntries(PF.filter(k => car[k]).map(k => [k, car[k]]));
+        if (Object.keys(old).length) {
+            v = { ...v, permitsWas: old };
+            carNew = { ...car, proxyUntil: '', liabilityUntil: '' };
+            if (v.driver)
+                for (const [kind, f] of Object.entries(PKF))
+                    if (old[f] && !list('permits').some(p => !p.void && p.driver === v.driver && p.vehicle === v.vehicle && p.kind === kind))
+                        batch.push(['permits', 'pm_' + id + '_' + kind, { kind, driver: v.driver, vehicle: v.vehicle, until: old[f] }]);
+        }
+    }
+    else if (car && was.end && !v.end && v.permitsWas) {
+        const { permitsWas, ...x } = v;
+        v = x;
+        carNew = { ...car };
+        for (const k of PF)
+            if (!carNew[k] && permitsWas[k])
+                carNew[k] = permitsWas[k];
+    }
+    if (!auto && (t === 'vehicles' || t === 'drivers') && v && typeof v === 'object') {
+        const n = myName();
+        if (n)
+            v = { ...v, lastBy: n, lastAt: Date.now() };
+    }
+    if (t === 'ops' && v?.void && D.ops[id] && !D.ops[id].void) {
+        const o = D.ops[id];
+        v = { ...v, history: [...(Array.isArray(o.history) ? o.history : []), { amount: o.amount, date: o.date, method: o.method, note: o.note, changed: today, at: new Date().toISOString(), by: myName(), cancel: true }] };
+    }
+    if (t === 'vehicles' && v && D.vehicles[id] && D.rentals)
+        v = syncedVehicle(v, id, list('rentals'));
+    batch.push([t, id, v]);
+    if (t === 'rentals' && v) {
+        const rows = list('rentals').filter(r => r.id !== id);
+        if (!v.void)
+            rows.push({ ...v, id });
+        for (const vid of new Set([v.vehicle, was?.vehicle])) {
+            if (!vid || !D.vehicles[vid])
+                continue;
+            const current = D.vehicles[vid], next = syncedVehicle(vid === v.vehicle && carNew ? carNew : current, vid, rows);
+            if (next !== current)
+                batch.push(['vehicles', vid, next]);
+        }
+    }
+    if (db) {
+        if (batch.length === 1)
+            await db.collection(base + t).doc(id).set(v);
+        else
+            await db.setMany(batch);
+    }
+    for (const [coll, key, value] of batch)
+        D[coll][key] = value;
 }
+async function tenantNote(k, v, phones) {
+    try {
+        const { data: { session } } = await RPDB.sb.auth.getSession();
+        const who = v.tenant || v.name || '—', what = k === 'drivers' ? 'ҳайдовчи' : k === 'rentals' ? 'авто ижарачиси' : 'ижарачи';
+        const text = '👤 Янги ' + what + ' қўшилди: ' + who + '\n📞 ' + phones + '\n\nИжарачи ботга уланса, қарз ва тўлов эслатмалари ўзи боради. Унга шу ҳаволани юборинг:\nhttps://t.me/manzul_rentbot?start=ijarachi';
+        await fetch(RP_CONFIG.url + '/functions/v1/rp-glonass', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token, apikey: RP_CONFIG.key }, body: JSON.stringify({ alert: text }) });
+    }
+    catch (e) {
+        console.warn('tenantNote', e);
+    }
+}
+// END GENERATED fallback-actor-and-persistence
 async function importMileage(file){
  try{
   let rows;
@@ -10950,14 +11012,14 @@ async function start(){
 }
 render();(window.RP?RP.ready:Promise.resolve()).then(start);
 </script>
-<script src="report.js?v456"></script>
-<script src="notif.js?v456"></script>
-<script src="camera.js?v456"></script>
-<script src="r/rp-react.js?v456"></script>
-<script src="nav.js?v456"></script>
-<script src="cardbar.js?v456"></script>
-<script src="paystatus.js?v456"></script>
-<script src="paycf.js?v456"></script>
+<script src="report.js?v457"></script>
+<script src="notif.js?v457"></script>
+<script src="camera.js?v457"></script>
+<script src="r/rp-react.js?v457"></script>
+<script src="nav.js?v457"></script>
+<script src="cardbar.js?v457"></script>
+<script src="paystatus.js?v457"></script>
+<script src="paycf.js?v457"></script>
 <script type="module">
 // 3D фон ва карточкаларнинг оғиши (фақат браузерда)
 const html=document.documentElement;
