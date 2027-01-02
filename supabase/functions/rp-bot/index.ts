@@ -1374,7 +1374,7 @@ async function handleDocFile(m: any, got?: { bytes: Uint8Array; mime: string; te
     return say(`🪪 Бу файлни ҳужжат деб қабул қилдим, <b>чек ёки тўлов сифатида ёзилмади</b>.\n${why}${payHint}`);
   }
   if(strictDoc){
-    const {saveBotDocument,privateDocSource,noticeStoredDocument}=await import("../_shared/docname.js");
+    const {saveBotDocument,privateDocSource,noticeStoredDocument}=await import("../_shared/docname.ts");
     const r=await saveBotDocument(admin,{uid,link,kind,bytes,mime,date:tashkentToday()});
     if(r.status==="error")return say("⚠️ Ҳужжат файли ёки карточка ёзуви сақланмади. Қайта урининг.");
     const fn=await admin.from("rp_config").select("value").eq("key","bot_docnotice_draft").maybeSingle();
