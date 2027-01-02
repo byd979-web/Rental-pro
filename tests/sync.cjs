@@ -29,6 +29,15 @@ const ok=(c,t)=>{assert(c,t);console.log('ok '+t)};
   window.__n=0;window.__put('vehicles',gps1(9));await w(80);const h2=window.__n;done();await gps;await w(100);return{a,b,ms:Math.round(ms),held,h2,after:window.__n}});
  ok(r.b===r.a+77000&&r.ms<1000,'GPS янгиланаётганда келган тўлов дарров чиқади ('+r.ms+' мс)');
  ok(r.held===0&&r.h2===0&&r.after===1,'GPS нинг ўз ёзувлари экранни қайта-қайта чизмайди, охирида бир марта '+JSON.stringify(r));
+ const changes=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),T=()=>+document.querySelector('.bh-h .sum b').textContent.replace(/\D/g,'');
+  const before=JSON.parse(JSON.stringify(D.ops)),entry=before.sync1,initial=T();
+  if(!entry)throw Error('missing synthetic payment');
+  const wait=async(expected)=>{const t=performance.now();while(T()!==expected&&performance.now()-t<3000)await w(20);return T()};
+  window.__put('ops',{...before,sync1:{...entry,amount:55000}});const edited=await wait(initial-22000);
+  window.__put('ops',{...before,sync1:{...entry,amount:55000,void:true}});const voided=await wait(initial-77000);
+  return {initial,edited,voided,unchanged:Object.keys(before).filter(k=>k!=='sync1').every(k=>JSON.stringify(D.ops[k])===JSON.stringify(before[k]))}});
+ ok(changes.edited===changes.initial-22000&&changes.voided===changes.initial-77000&&changes.unchanged,'shared snapshot edit and void reflected in dashboard; unrelated records unchanged');
+
  // форма тўлдирилган, кейин бошқа жой босилган: янги версия чиқса ҳам ўчмайди
  await p.evaluate(()=>{page='drivers';dsel='';render();const f=document.querySelector('#app form[data-k="drivers"]');for(let d=f.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true});
  const inp=await p.evaluateHandle(()=>document.querySelector('#app form[data-k="drivers"] input[name="name"]'));

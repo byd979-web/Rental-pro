@@ -6,6 +6,9 @@ const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{const u=new URL(r.request().url()),f=path.resolve(root,'.'+decodeURIComponent(u.pathname));
   if(u.origin!=='http://rental.test'||!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return r.abort();return r.fulfill({path:f})});
+ // Record actual browser click-arrival times before the application's capture listener.
+ // CDP and a busy browser can delay a nominal 40/90/200 ms gap beyond the 400 ms protection.
+ await p.addInitScript(()=>{window.__rpClickTimes=[];window.addEventListener('click',e=>{if(e.isTrusted)window.__rpClickTimes.push(performance.now())},true)});
  await p.goto('http://rental.test/index.html');
  await p.evaluate(async()=>{
   const DATA=window.DATA={vehicles:{},drivers:{},rentals:{},ops:{}};
@@ -43,11 +46,23 @@ const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
  const cdp=await p.context().newCDPSession(p),tap=async(x,y)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
  await p.evaluate(()=>{window.heard=[];document.addEventListener('click',e=>heard.push(e.target.closest('button,a')?.outerHTML.slice(0,50)||'-'),true)});
  for(const gap of [40,90,200]){
-  await p.evaluate(()=>{go('home');heard.length=0});await p.waitForTimeout(600);
-  const h=await p.evaluate(()=>history.length),x=await p.locator('#nav [data-p=vehicles]').boundingBox();
-  await tap(x.x+x.width/2,x.y+x.height/2);await p.waitForTimeout(gap);await tap(x.x+x.width/2,x.y+x.height/2);await p.waitForTimeout(700);
-  const r=await p.evaluate(()=>({page,y:scrollY,n:heard.length,h:history.length}));
-  assert.deepEqual(r,{page:'vehicles',y:0,n:1,h:h+1},gap+' мс: '+JSON.stringify(r)+await p.evaluate(()=>heard.join(' ; ')));
+  let exercised=false;
+  for(let attempt=0;attempt<5&&!exercised;attempt++){
+   await p.evaluate(()=>{go('home');heard.length=0;window.__rpClickTimes.length=0});await p.waitForTimeout(600);
+   const h=await p.evaluate(()=>history.length),x=await p.locator('#nav [data-p=vehicles]').boundingBox();
+   // Dispatch each tap as a pair without waiting for the renderer's click response.
+   // This schedules the second physical touch relative to the first, not after render.
+   const pair=()=>Promise.all([cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x.x+x.width/2,y:x.y+x.height/2}]}),cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})]);
+   const first=pair();await p.waitForTimeout(gap);await Promise.all([first,pair()]);await p.waitForTimeout(700);
+   const {times,...r}=await p.evaluate(()=>({page,y:scrollY,n:heard.length,h:history.length,times:window.__rpClickTimes.slice()}));
+   assert.equal(times.length,2,'two real click events reached the browser');
+   // A delayed second arrival outside the actual 400 ms contract is not a double tap.
+   // Require a valid timed sample; never count or skip an in-window failure.
+   if(times[1]-times[0]>=400){console.log('CDP timing retry',gap,Math.round(times[1]-times[0]));assert.equal(r.page,'vehicles');assert.equal(r.h,h+1);continue}
+   assert.deepEqual(r,{page:'vehicles',y:0,n:1,h:h+1},gap+' мс: '+JSON.stringify(r)+await p.evaluate(()=>heard.join(' ; ')));
+   exercised=true;
+  }
+  assert.ok(exercised,'could not obtain a browser double tap inside the 400 ms window: '+gap);
  }
  // Оддий босишлар тўхтаб қолмайди: шу жойга кейинроқ босиш ҳам, бошқа жойга дарҳол босиш ҳам ишлайди
  {await p.evaluate(()=>go('home'));const x=await p.locator('#nav [data-p=vehicles]').boundingBox(),z=await p.locator('#nav [data-p=menu]').boundingBox();
