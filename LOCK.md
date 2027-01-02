@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V421 local migration; V419 live; V420 remote CI)
+branch: chatgpt/v420-dashboard-fleet-ts; planned chatgpt/v421-profile-model-ts
+checkpoint: V419 LIVE PR245 merge cf6f043d3adcb7a6302e66770adedbfa0a317285 tree 13ff78341d7f21748eac2d786aa200a1c34e753b full 53266664472 156/156 mobile/backup 53266664448 green Pages 53270737287 all green four exact files. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V420 PR246 head 7d6ccd3f2fc1ed87a085631c4756bfffc929e9f8 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 local acdc6fd93ffef289587988a7359a49a5175e7155 retargeted main V419, full 53268569495 and mobile/backup 53268569462. Bot V63 and Sheet V4 unchanged.
+task: V421 strict profile models, exact executable AST and tests; V420 only release after full CI and exact merge tree/read-only DB/Pages. No personal Telegram, group/hook/archive, actual money/data writes, permissions, deletion, paid services or Sheets config.
+updated: 2027-01-02 13:14 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V418 live; V419 and V420 remote CI; bot V63/Sheet V4 live)
 branch: chatgpt/v419-audit-payment-view-ts; chatgpt/v420-dashboard-fleet-ts; chatgpt/bot-v63-document-ts
 checkpoint: V418 LIVE PR244 merge 3ade616178f8263bb6f352870827df5ef4f19f3d tree a95d374799ec779b482cfdc7c72896583dcb1d07 full 53264934554 156/156 mobile/backup 53264934493 green Pages 53267877172 four exact. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V419 PR245 head 0e954c568525d8d8deae6f58085ab9afde94f21c tree 13ff78341d7f21748eac2d786aa200a1c34e753b local e0065018c0dd448166282f855a0140d05d90a7bb retargeted main V418; full 53266664472 88 done no error, mobile/backup 53266664448 green. V420 PR246 head 7d6ccd3f2fc1ed87a085631c4756bfffc929e9f8 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 local acdc6fd93ffef289587988a7359a49a5175e7155 base V419 branch, full 53268569495 and mobile/backup 53268569462 running. Bot V63 and Sheet V4 unchanged.
