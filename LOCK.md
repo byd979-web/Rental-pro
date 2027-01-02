@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 live; V426 CI; V427 local QA)
+branch: chatgpt/v426-motion-ts
+checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full156/156 mobile/backup green Pages exact four. V426 PR252 head f16cacb7c3eff090caf397a1bd314c5967af72c2 tree 09930a4a66c737cb861930e2d3dbbf7b4095a08e local 1ba9a109f53f80a7b10e19aa830bf26fb81367e7 main V425, full53290545837/mobile+backup53290545839 underway. Local final QA exit0, 501 controls/678 appearances/48 screens exact at 360/412/1280; strict build/typecheck, motion/mobile/return/photo/car/356driver, 6464finance/876days/60driver, smooth guarded duplicated tap, synthetic sync create/edit/void and sheet candidate, actual V63 fixtures pass.
+task: V427 2.0.49/React161 local draft branch chatgpt/v427-detail-overlays-ts-local. detail-overlays.ts strict four regions fine sheet/driver debt marker, open, document card & upload. Whole AST exact 57bbf764..., 3520 authored inline JS lines. QA ../rp427-prep/run-qa.sh underway, markers ../rp427-qa. V426 release then V427 after exact head/base/preview, full/mobile/backup, aggregate read-only finance, Pages four hashes. No live financial test, group/archive changes, bot V63/Sheet V4 unchanged. User leaves Kazakhstan after22:00, 22:15 continuity safety check, user 16:15 authorized ordinary work without approval. CardXabarBot official provider group/API not confirmed; user asked integration, requested profile screenshot to check if group addition supported. No changes to actual Telegram/group or card credentials. User informed V426 CI/V427 prepared.
+updated: 2027-01-02 16:24 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 live; V426 final control QA; V427 prepared)
 branch: chatgpt/v426-motion-ts-local
 checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full156/156, mobile/backup, Pages exact four. V426 local strict build/typecheck/76Vitest/36SW/6464finance/876days/60driver/motion/mobile/smooth/return-place/photo/car-card all green; driver and controls running session29881.
 task: Persisted ../rp426-qa-fixed markers, resume ../rp426-prep/run-qa-fixed.sh. V426 targeted duplicate-click guard fix, actual trusted click timing test passed. New tests/sheet.mjs two target create/edit/void and candidate last void month, tests/sync.cjs edit/void dashboard, actual V63 mock receipts/payout all passed. Live sheet log 2/2 ack 2289 current revision; candidate Apps Script installation deferred. V427 prep ../rp427-prep/detail-overlays.ts strict compile, exact whole AST preview 57bbf7... on V426 final draft, fine sheet, debt marker, file card/upload, 3520 authored lines after preview; do not integrate until V426 committed. User 16:15 said continue ordinary work without waiting, preserve functioning system. Evening 22:15 continuity check scheduled. Telegram Bot-to-Bot question answered from official docs, no actual Telegram changes. V426 final QA then commit exact changes including three tests, exclude preview/cache files; upload V425 main parent, full CI before sequential releases. No real finance/data/group/permission/paid services/Sheets settings changes.
 updated: 2027-01-02 16:20 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
