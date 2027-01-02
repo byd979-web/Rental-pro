@@ -1,0 +1,2 @@
+# Bot source V67 candidate (not deployed)
+2027-01-02. Typed document correction flow, including confirmation, masking and duplicate/stale change behavior. Generated JS AST exact 4b27c5993e4a84be3ae58c66cca5877768429cefb1155c1290588450e1f91870. Strict compile byte match and synthetic approval/denial/privacy/stale/history tests, permit/docbot/driverbot passed. Live V63 and group/archive settings unchanged.
