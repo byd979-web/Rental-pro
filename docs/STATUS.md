@@ -1,5 +1,11 @@
 # Rental Pro: умумий иш ҳолати
 
+### A8 · 2.0.29 (V407) · Тўлов конфетти ва табрик TypeScript’да · синов
+
+02.01.2027 · Dot · chatgpt/v407-paycf-ts. V406 (2.0.28) verified live PR232 merge 6f58c0c0e4dc360ea9add8cfdf6ec8d660367ae7, Pages 53239982206, five files exact. Canonical strict classic `web/classic/celebration.ts` generates `paycf.js` and existing legacy build. Entire previous/new JavaScript AST exactly equal. Existing paid/partial/void eligibility, previous debt, date rollover, card canvas, screen visibility and reduced motion, single server claim/retry and local PIN closing unchanged. No actual celebration claims or payment writes.
+
+45 synthetic actual browser celebration and confetti assertions (React and legacy), 16-card synthetic 95th percentile frame interval 17 ms on test machine, 36 Chromium SW, SW VM, 501 controls/678 appearances/48 screens exact at 360/412/1280, 76 Vitest, strict build/typecheck and metadata. No finance, file, bot, group or configuration changes. Release after all remote CI green.
+
 ### A8 · 2.0.28 (V406) · Excel ва захира варақлари TypeScript’да · синов
 
 02.01.2027 · Dot · chatgpt/v406-excel-module-ts. V401 live; V402–V405 full CI pending. Strict canonical native `web/modules/xl.ts` now generates `xl.js` from pinned tsc; entire generated JavaScript AST exactly equal to previous code. Typed interfaces describe workbook, worksheet, dynamic rows, external library and SheetJS boundaries. Existing ExcelJS dashboard, car and apartment reports, sums, hidden data_ backup sheets, lazy SheetJS loading, and restore preview behavior unchanged. Old and current Excel module cache URLs retained; PDF key stays v405.

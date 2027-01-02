@@ -1,7 +1,8 @@
 (function() {
   "use strict";
   var _a, _b, _c;
-  if (typeof window === "undefined" || !window.RPPay) return;
+  if (typeof window === "undefined" || !window.RPPay)
+    return;
   const MQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const weak = () => MQ && MQ.matches || navigator.hardwareConcurrency && navigator.hardwareConcurrency < 2 || navigator.deviceMemory && navigator.deviceMemory <= 1;
   const COLORS = ["#22c55e", "#facc15", "#38bdf8", "#f472b6", "#a78bfa", "#fb923c"];
@@ -12,10 +13,12 @@
   document.head.appendChild(css);
   let memoKey = "", memo = null;
   function summary() {
-    if (typeof today === "undefined" || typeof list !== "function" || typeof rentDays !== "function" || typeof rdebt !== "function") return null;
+    if (typeof today === "undefined" || typeof list !== "function" || typeof rentDays !== "function" || typeof rdebt !== "function")
+      return null;
     const O = list("ops"), R = list("rentals"), V = list("vehicles");
     const key = JSON.stringify([today, O.map((o) => [o.rental, o.kind, o.type, o.amount, o.date, o.void]), R, V.map((v) => v.id)]);
-    if (key === memoKey && memo) return memo;
+    if (key === memoKey && memo)
+      return memo;
     try {
       memo = rpBuild(() => RPPay.daySummary({ today, vehicles: V, rentals: R, ops: O, rentDays, rdebt }));
     } catch (e) {
@@ -29,7 +32,8 @@
     var _a2;
     clearTimeout(expiry);
     if (party) {
-      if (party.dataset.reactParty) (_a2 = window.RPR) == null ? void 0 : _a2.unmount(party);
+      if (party.dataset.reactParty)
+        (_a2 = window.RPR) == null ? void 0 : _a2.unmount(party);
       party.remove();
     }
     party = null;
@@ -44,7 +48,8 @@
     box.className = "rp-party";
     box.setAttribute("role", "status");
     const react = ((_b2 = (_a2 = window.RPR) == null ? void 0 : _a2.has) == null ? void 0 : _b2.call(_a2, "paymentCelebration")) && window.RPR.mount("paymentCelebration", box, { paid: s.paid, income: num(s.income), motion: !weak() });
-    if (react) box.dataset.reactParty = "1";
+    if (react)
+      box.dataset.reactParty = "1";
     else {
       box.innerHTML = '<div class="rp-win"><span>\u{1F3C6}</span><strong>\u0411\u0430\u0440\u0447\u0430 \u043C\u0430\u0448\u0438\u043D\u0430\u043B\u0430\u0440 \u0431\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432\u043D\u0438 \u0430\u043C\u0430\u043B\u0433\u0430 \u043E\u0448\u0438\u0440\u0434\u0438!</strong><div></div><b></b></div>';
       box.querySelector(".rp-win div").textContent = s.paid + " \u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0430 \xB7 \u0411\u0443\u0433\u0443\u043D\u0433\u0438 \u0442\u0443\u0448\u0443\u043C";
@@ -88,17 +93,23 @@
     now: () => Date.now()
   }));
   async function checkDay(s) {
-    if (dayControl) return dayControl.check(s);
-    if (party && (!eligible(s) || doneDay !== s.today || party.dataset.total !== String(s.income) || party.dataset.count !== String(s.paid))) clearParty();
-    if (!eligible(s) || doneDay === s.today || requesting || Date.now() < retryAt) return;
+    if (dayControl)
+      return dayControl.check(s);
+    if (party && (!eligible(s) || doneDay !== s.today || party.dataset.total !== String(s.income) || party.dataset.count !== String(s.paid)))
+      clearParty();
+    if (!eligible(s) || doneDay === s.today || requesting || Date.now() < retryAt)
+      return;
     requesting = true;
     try {
       const { data, error } = await RPDB.sb.rpc("rp_claim_fleet_day", { p_day: s.today });
-      if (error || typeof data !== "boolean") throw new Error("claim");
+      if (error || typeof data !== "boolean")
+        throw new Error("claim");
       doneDay = s.today;
-      if (!data) return;
+      if (!data)
+        return;
       const now = summary();
-      if (!eligible(now) || now.today !== doneDay) return;
+      if (!eligible(now) || now.today !== doneDay)
+        return;
       celebrate(now);
       party.dataset.total = String(now.income);
       party.dataset.count = String(now.paid);
@@ -127,10 +138,12 @@
   }
   function size(cv, st) {
     const fx = cardFX();
-    if (fx) return fx.size(cv, st);
+    if (fx)
+      return fx.size(cv, st);
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-    if (w === st.w && h === st.h) return;
+    if (w === st.w && h === st.h)
+      return;
     st.w = w;
     st.h = h;
     cv.width = Math.round(w * dpr);
@@ -140,7 +153,8 @@
   }
   function draw(st, t) {
     const fx = cardFX();
-    if (fx) return fx.draw(st, t);
+    if (fx)
+      return fx.draw(st, t);
     const { ctx, w, h } = st;
     ctx.clearRect(0, 0, w, h);
     const a = 0.12 + 0.08 * Math.sin(t / 380);
@@ -169,7 +183,8 @@
   }
   function step(st, dt) {
     const fx = cardFX();
-    if (fx) return fx.step(st, dt);
+    if (fx)
+      return fx.step(st, dt);
     for (const p of st.P) {
       p.y += p.vy * dt / 1e3;
       if (p.y > st.h + 6) {
@@ -182,7 +197,8 @@
   let raf = 0, last = 0;
   function loop(t) {
     raf = 0;
-    if (document.hidden || weak()) return;
+    if (document.hidden || weak())
+      return;
     let any = false;
     if (t - last >= 1e3 / FPS - 2) {
       const dt = Math.min(100, last ? t - last : 16);
@@ -192,19 +208,24 @@
           drop(cv);
           continue;
         }
-        if (!st.vis) continue;
+        if (!st.vis)
+          continue;
         any = true;
         size(cv, st);
         step(st, dt);
         draw(st, t);
       }
-    } else any = [...live.values()].some((s) => s.vis);
-    if (any) raf = requestAnimationFrame(loop);
+    } else
+      any = [...live.values()].some((s) => s.vis);
+    if (any)
+      raf = requestAnimationFrame(loop);
   }
   const kick = () => {
-    if (motionLoop) return motionLoop.kick();
+    if (motionLoop)
+      return motionLoop.kick();
     if (weak() || document.hidden) {
-      if (raf) cancelAnimationFrame(raf);
+      if (raf)
+        cancelAnimationFrame(raf);
       raf = 0;
     } else if (!raf) {
       last = 0;
@@ -212,17 +233,19 @@
     }
   };
   document.addEventListener("visibilitychange", kick);
-  if (MQ && MQ.addEventListener) MQ.addEventListener("change", () => {
-    for (const [cv, st] of live) {
-      size(cv, st);
-      draw(st, 0);
-    }
-    kick();
-  });
+  if (MQ && MQ.addEventListener)
+    MQ.addEventListener("change", () => {
+      for (const [cv, st] of live) {
+        size(cv, st);
+        draw(st, 0);
+      }
+      kick();
+    });
   const io = "IntersectionObserver" in window ? new IntersectionObserver((E) => {
     for (const e of E) {
       const st = live.get(e.target);
-      if (st) st.vis = e.isIntersecting;
+      if (st)
+        st.vis = e.isIntersecting;
     }
     kick();
   }) : null;
@@ -230,42 +253,50 @@
     const cv = document.createElement("canvas");
     cv.className = "rp-cf";
     cv.setAttribute("aria-hidden", "true");
-    if (getComputedStyle(host).position === "static") host.style.position = "relative";
+    if (getComputedStyle(host).position === "static")
+      host.style.position = "relative";
     host.classList.add("rp-paid");
     host.insertBefore(cv, host.firstChild);
     const st = { ctx: cv.getContext("2d"), w: 0, h: 0, P: [], vis: !io };
     live.set(cv, st);
-    if (io) io.observe(cv);
+    if (io)
+      io.observe(cv);
     size(cv, st);
     draw(st, 0);
     return cv;
   }
   function drop(cv) {
-    if (io) io.unobserve(cv);
+    if (io)
+      io.unobserve(cv);
     live.delete(cv);
     const host = cv.parentElement;
     cv.remove();
     if (host) {
       host.classList.remove("rp-paid");
-      if (host.style.position === "relative") host.style.position = "";
+      if (host.style.position === "relative")
+        host.style.position = "";
     }
   }
   function hosts() {
     const out = [];
     const app = document.getElementById("app");
-    if (!app) return out;
+    if (!app)
+      return out;
     for (const b of app.querySelectorAll("article.k1s [data-vopen], article.rp-listing [data-vopen]")) {
       const a = b.closest("article");
-      if (a) out.push([a, b.dataset.vopen]);
+      if (a)
+        out.push([a, b.dataset.vopen]);
     }
     if (typeof page !== "undefined" && page === "vehicles" && typeof vsel !== "undefined" && vsel) {
-      for (const h of app.querySelectorAll(".cv-hero")) out.push([h, vsel]);
+      for (const h of app.querySelectorAll(".cv-hero"))
+        out.push([h, vsel]);
     }
     return out;
   }
   let busy = false, on = true;
   function refresh() {
-    if (busy) return;
+    if (busy)
+      return;
     busy = true;
     try {
       const S = summary();
@@ -276,39 +307,50 @@
         const cv = h.querySelector(":scope > canvas.rp-cf");
         if (ok) {
           want.add(cv || add(h));
-        } else if (cv) drop(cv);
+        } else if (cv)
+          drop(cv);
       }
-      for (const cv of [...live.keys()]) if (!want.has(cv)) drop(cv);
+      for (const cv of [...live.keys()])
+        if (!want.has(cv))
+          drop(cv);
       kick();
     } finally {
       busy = false;
-      if (mo) mo.takeRecords();
+      if (mo)
+        mo.takeRecords();
     }
   }
   let pend = 0;
   const soon = () => {
-    if (!pend) pend = requestAnimationFrame(() => {
-      pend = 0;
-      refresh();
-    });
+    if (!pend)
+      pend = requestAnimationFrame(() => {
+        pend = 0;
+        refresh();
+      });
   };
   let mo = null;
   function start() {
     const app = document.getElementById("app");
-    if (!app) return setTimeout(start, 300);
+    if (!app)
+      return setTimeout(start, 300);
     mo = new MutationObserver((M) => {
-      if (busy) return;
-      if (M.every((m) => [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.classList && n.classList.contains("rp-cf")))) return;
+      if (busy)
+        return;
+      if (M.every((m) => [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.classList && n.classList.contains("rp-cf"))))
+        return;
       soon();
     });
     mo.observe(app, { childList: true, subtree: true });
     window.addEventListener("resize", () => {
-      for (const [cv, st] of live) size(cv, st);
+      for (const [cv, st] of live)
+        size(cv, st);
     });
     new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) clearParty();
-      else soon();
+      if (document.hidden)
+        clearParty();
+      else
+        soon();
     });
     window.addEventListener("online", () => {
       var _a2;
@@ -324,6 +366,8 @@
     on = !!v;
     refresh();
   }, enabled: () => on, summary: () => summary(), count: () => live.size, running: () => motionLoop ? motionLoop.running() : !!raf, visible: () => [...live.values()].filter((s) => s.vis).length };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-  else start();
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", start);
+  else
+    start();
 })();
