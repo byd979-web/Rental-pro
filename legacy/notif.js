@@ -21,7 +21,8 @@
   function receiptInfo(r) {
     var _a, _b, _c, _d, _e, _f;
     const typed = rpNotice();
-    if (typed) return typed.receiptInfo(r, { data: typeof D === "undefined" ? {} : D, profiles: typeof PROF === "undefined" ? void 0 : PROF, today: typeof today === "undefined" ? "" : today, homeLabel: typeof homeLbl === "function" ? homeLbl : void 0, carState: window.RPPay && typeof list === "function" ? (v) => RPPay.carState({ today, rentals: list("rentals"), ops: list("ops"), rentDays, rdebt }, v) : void 0 });
+    if (typed)
+      return typed.receiptInfo(r, { data: typeof D === "undefined" ? {} : D, profiles: typeof PROF === "undefined" ? void 0 : PROF, today: typeof today === "undefined" ? "" : today, homeLabel: typeof homeLbl === "function" ? homeLbl : void 0, carState: window.RPPay && typeof list === "function" ? (v) => RPPay.carState({ today, rentals: list("rentals"), ops: list("ops"), rentDays, rdebt }, v) : void 0 });
     const id = String(r.contract_id || "").startsWith("r:") ? r.contract_id.slice(2) : "";
     const rent = id && typeof D !== "undefined" && ((_a = D.rentals) == null ? void 0 : _a[id]);
     const car = rent && ((_b = D.vehicles) == null ? void 0 : _b[rent.vehicle]);
@@ -49,8 +50,10 @@
   const who = (r) => {
     var _a, _b, _c, _d, _e, _f;
     const k = String(r.contract_id || ""), d = typeof D === "undefined" ? {} : D;
-    if (isPay(r)) return ((_b = (_a = d.investors) == null ? void 0 : _a[k.slice(7)]) == null ? void 0 : _b.name) || "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440 (\u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D)";
-    if (isApt(r)) return ((_c = d.properties) == null ? void 0 : _c[k.slice(4)]) ? typeof homeLbl === "function" ? homeLbl(k.slice(4)) : d.properties[k.slice(4)].name : "\u0423\u0439 \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D";
+    if (isPay(r))
+      return ((_b = (_a = d.investors) == null ? void 0 : _a[k.slice(7)]) == null ? void 0 : _b.name) || "\u0418\u043D\u0432\u0435\u0441\u0442\u043E\u0440 (\u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D)";
+    if (isApt(r))
+      return ((_c = d.properties) == null ? void 0 : _c[k.slice(4)]) ? typeof homeLbl === "function" ? homeLbl(k.slice(4)) : d.properties[k.slice(4)].name : "\u0423\u0439 \u0442\u0430\u043D\u043B\u0430\u043D\u043C\u0430\u0433\u0430\u043D";
     return ((_f = k.startsWith("r:") ? (_d = d.rentals) == null ? void 0 : _d[k.slice(2)] : (_e = d.contracts) == null ? void 0 : _e[k]) == null ? void 0 : _f.tenant) || "\u0418\u0436\u0430\u0440\u0430\u0447\u0438";
   };
   const waits = (r) => r.status === "pending" || r.status === "error";
@@ -61,7 +64,8 @@
     if (classic) {
       bell.classList.toggle("has", p.length > 0);
       bell.querySelector("b").textContent = p.length;
-    } else if (ready) rpBuild(ncSync);
+    } else if (ready)
+      rpBuild(ncSync);
     const stale = ncReceiptState === "error";
     $("#rcl").innerHTML = (stale ? '<p role="status">\u0427\u0435\u043A\u043B\u0430\u0440 \u044F\u043D\u0433\u0438\u043B\u0430\u043D\u043C\u0430\u0434\u0438. \u041C\u0430\u044A\u043B\u0443\u043C\u043E\u0442 \u044D\u0441\u043A\u0438 \u0431\u045E\u043B\u0438\u0448\u0438 \u043C\u0443\u043C\u043A\u0438\u043D.</p>' : "") + (rows.length ? rows.map((r) => {
       var _a;
@@ -76,7 +80,8 @@
   async function load() {
     var _a, _b;
     const db = window.RPDB;
-    if (!db || !db.sb || !db.uid || loading) return;
+    if (!db || !db.sb || !db.uid || loading)
+      return;
     loading = true;
     const before = JSON.stringify(ncReceipts), status = ncReceiptState;
     try {
@@ -87,13 +92,16 @@
         hasActor = false;
         recent = await latest();
       }
-      if (recent.error || !recent.data) throw Error("receipts");
+      if (recent.error || !recent.data)
+        throw Error("receipts");
       const pending = [];
       for (let i = 0; ; i += 250) {
         const { data, error } = await db.sb.from("rp_receipts").select(fields).in("status", ["pending", "error"]).order("created_at", { ascending: false }).order("id").range(i, i + 249);
-        if (error || !data) throw Error("pending");
+        if (error || !data)
+          throw Error("pending");
         pending.push(...data);
-        if (data.length < 250) break;
+        if (data.length < 250)
+          break;
       }
       const had = rows.filter(waits).length;
       const typed = rpNotice();
@@ -108,23 +116,29 @@
       }
       ncReceiptState = "ok";
       paint();
-      if (typeof page !== "undefined" && page === "investors" && typeof invLoad === "function" && before !== JSON.stringify(ncReceipts)) invLoad();
+      if (typeof page !== "undefined" && page === "investors" && typeof invLoad === "function" && before !== JSON.stringify(ncReceipts))
+        invLoad();
       const now = rows.filter(waits).length;
       if (now > had && seen) {
-        if (typeof msg === "function") msg("\u{1F514} \u042F\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432 \u0447\u0435\u043A\u0438 \u043A\u0435\u043B\u0434\u0438", true);
+        if (typeof msg === "function")
+          msg("\u{1F514} \u042F\u043D\u0433\u0438 \u0442\u045E\u043B\u043E\u0432 \u0447\u0435\u043A\u0438 \u043A\u0435\u043B\u0434\u0438", true);
       }
       seen = 1;
     } catch (e2) {
       ncReceiptState = "error";
-      if (pop.classList.contains("on")) paint();
+      if (pop.classList.contains("on"))
+        paint();
     } finally {
       loading = false;
-      if (ready && !classic && (status !== ncReceiptState || before !== JSON.stringify(ncReceipts)) && (page === "control" || page === "home" && !vsel && !dsel && !sel) && !((_b = document.activeElement) == null ? void 0 : _b.closest("form"))) render();
+      if (ready && !classic && (status !== ncReceiptState || before !== JSON.stringify(ncReceipts)) && (page === "control" || page === "home" && !vsel && !dsel && !sel) && !((_b = document.activeElement) == null ? void 0 : _b.closest("form")))
+        render();
     }
   }
   bell.onclick = () => {
-    if (classic) window.ncShowReceipts();
-    else ncOpen();
+    if (classic)
+      window.ncShowReceipts();
+    else
+      ncOpen();
   };
   window.ncShowReceipts = () => {
     paint();
@@ -139,15 +153,18 @@
   };
   $("#rcx").onclick = () => pop.classList.remove("on");
   pop.addEventListener("click", (ev) => {
-    if (ev.target === pop) pop.classList.remove("on");
+    if (ev.target === pop)
+      pop.classList.remove("on");
   });
   function start() {
     load();
     setInterval(() => {
-      if (!document.hidden) load();
+      if (!document.hidden)
+        load();
     }, 2e4);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) load();
+      if (!document.hidden)
+        load();
     });
     try {
       const db = window.RPDB;
@@ -156,5 +173,6 @@
     }
   }
   document.addEventListener("rp-authed", () => setTimeout(start, 800), { once: true });
-  if (document.documentElement.classList.contains("authed")) setTimeout(start, 800);
+  if (document.documentElement.classList.contains("authed"))
+    setTimeout(start, 800);
 })();

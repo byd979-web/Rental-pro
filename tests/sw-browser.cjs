@@ -29,6 +29,7 @@ const ok=(val,msg)=>{assert(val,msg);checks++;console.log('OK '+msg)};
  const cached=(url)=>p.evaluate(async u=>{let r=await caches.match(u);return r&&await r.text()},url);
  ok((await cached('index.html')).includes('Synthetic 1'),'shell installed');
  const docs=Number(version.slice(4))>=403?['mrz.js?v391','mrz.js?v403','vdoc.js?v391','vdoc.js?v403']:[];
+ if(Number(version.slice(4))>=404)docs.push('lock.js?v138','lock.js?v404');
  for(const asset of [script,...docs,'pdf.js?v233','pdf.js?v396','xl.js?v138','xl.js?v397','vendor/supabase.js'])ok((await cached(asset)).includes('asset 1:'),'cached '+asset);
  const read=(url,method='GET')=>p.evaluate(async([u,m])=>{try{const r=await fetch(u,{method:m});return {ok:r.ok,text:await r.text()}}catch{return {ok:false}}},[url,method]);
  rev=2;
