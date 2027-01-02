@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V419 audit/payment view strict TS local preparation)
+branch: chatgpt/v418-reminders-gaps-ts; upcoming V419; chatgpt/bot-v63-document-ts
+checkpoint: V417 LIVE PR243 merge f4f638ee996a076e210b57adc945726a1e0e3053 tree 174a54597afd77c3aaa0390170d644b299cf4bcd full 53262779933 156/156 mobile/backup green Pages 53265908427 four exact. Premerge 34 receipts diff0,2202 ledger diff0,3066 docs new1 removed0 existing material0 GPS-only11. V418 PR244 retargeted main V417, full 53264934554 62 done; mobile/backup 53264934493 green. V419 audit/payment display local.
+task: preserve exact AST and all existing financial, privacy and UI logic. Sequential fully tested releases only; no actual data/finance/permissions/Telegram/archive/Sheets config changes.
+updated: 2027-01-02 12:26 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V416 live; V417 and V418 remote CI; bot V63/Sheet V4 live)
 branch: chatgpt/v417-document-views-ts; chatgpt/v418-reminders-gaps-ts; chatgpt/bot-v63-document-ts
 checkpoint: V416 LIVE merge a0a5046758be1b907bd9798bc3bfe65b7e70b6d5 tree 252128494b43b61f7e41c8582b433d22b52d898f Pages 53262902691 four exact. V417 PR243 head 9d147b861d3bb33784f2ef964a091bc8a7f0304f tree 174a54597afd77c3aaa0390170d644b299cf4bcd local 5f715075a09c88ea4eb28d3e98d706ef732e1a85 main V416; full 53262779933 101 done/no failure, mobile/backup 53262780192 green. V418 PR244 head 8d164df398b383b2b97b721bd4e7119f1a393aac tree a95d374799ec779b482cfdc7c72896583dcb1d07 local 4ca77b5600361f493a80a04a4e70297937978d42 base V417 branch; full 53264934554 and mobile/backup 53264934493 started. Bot V63 e134748d2babbd629d11b69bf444d385f61c6bf9 / Sheet V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 unchanged.
