@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V423 CI, V424 local regression)
+branch: chatgpt/v423-list-calendar-fines-ts; chatgpt/v424-finance-view-ts-local
+checkpoint: V422 LIVE PR248 merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda, local 96d8edc2661c18d56edda6b3e96484261cab9fb6, full 156/156 mobile/backup green, Pages 53278932464 four exact. V423 PR249 head d6d58526899806b7a591abb68971ddb11dd7d72b tree 7c59e86c5bef0e841f010d50fa60ef933f4d6036 local dbdfaf7ba4468d86d1b153c01b4eaa2dde8f6f3f base main V422; full 53279763196 13/154 no failure mobile/backup 53279763212 green.
+task: V424 local uncommitted finance-view.ts strict 10 functions/8 original-position regions: dayItem/ownerDay, holdPageData, monData, cashPageData, ownerPaymentsData, dayClassicData, investData, invCardD/invDayD; whole AST equal except release number; 3879 authored inline JS lines remain. Local QA session 71958 persistent folder ../rp424-qa with ordered vite/typecheck/vitest/build markers and individual *.ok, all.ok final. If process lost rerun only incomplete markers, rebuild /tmp/esb symlink. After all green docs/commit/exact upload V423 head if pending; sequential release strict CI, preview tree, DB aggregate audit (gpsToday allowed), announce, verify Pages and four hashes. No real finance/data writes, Telegram/group/archive, permissions/deletion/paid services/Sheets config. Bot V63/Sheet V4 unchanged; stable lazy keys retained.
+updated: 2027-01-02 14:44 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V423 remote CI; V424 preparation)
 branch: chatgpt/v423-list-calendar-fines-ts
 checkpoint: V422 LIVE PR248 merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda, local 96d8edc2661c18d56edda6b3e96484261cab9fb6; full 53275307757 156/156, mobile/backup 53275307748 green, Pages 53278932464 exact four assets. DB34 receipts diff0, 2202 ledger diff0, docs3066 one added, removed0 existing material0 GPS-only11.
