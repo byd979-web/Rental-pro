@@ -1,0 +1,4 @@
+// Verify generated JS fixtures for Node and older pinned services equal their TypeScript sources.
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {execFileSync} from 'node:child_process';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'context-ts-'));
+try{for(const mod of ['actor','sheet-target']){execFileSync('tsc',['--noCheck','--target','es2022','--module','esnext','--skipLibCheck','--outDir',dir,new URL('../supabase/functions/_shared/'+mod+'.ts',import.meta.url).pathname]);assert.equal(fs.readFileSync(path.join(dir,mod+'.js'),'utf8'),fs.readFileSync(new URL('../supabase/functions/_shared/'+mod+'.js',import.meta.url),'utf8'));}console.log('actor and sheet target: two generated fixtures identical');}finally{fs.rmSync(dir,{recursive:true,force:true})}

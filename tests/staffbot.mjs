@@ -1,7 +1,7 @@
 // 1-босқич (15.12): ходимлар ботда эгадек ишлайди ва бот паспорт/ID келганда «Ҳайдовчи ёки Квартира ижарачиси?» деб сўрайди.
 // Ботнинг ҳақиқий коди (rp-hook2) сохта база ва сохта Telegram билан ишга туширилади. Ишга тушириш: node tests/staffbot.mjs
 // Ҳақиқий мижоз маълумоти ишлатилмайди: ҳамма исм, рақам ва ID ўйлаб топилган.
-import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
+import { inlineTs } from './inline.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url'; import { execFileSync } from 'child_process'; import os from 'os';
 globalThis.__safe = { hideTok: (s) => String(s), errText: (e) => String(e) }; const SAFE_RE = /^import (?:\{([^}]*)\} from )?"\.\.\/_shared\/safe\.ts";$/m; const SAFE_FN = (_m, n) => (n ? 'const {' + n + '} = globalThis.__safe;' : '');
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if (!c) fails++; };
@@ -9,7 +9,7 @@ let fails = 0; const ok = (c, t) => { console.log((c ? 'ok ' : 'FAIL ') + t); if
 // ---- ботни JS га ўгириш (TypeScript турлари олиб ташланади) ----
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rpbot-'));
 const fn = path.join(root, 'supabase', 'functions', 'rp-hook2');
-let src = fs.readFileSync(path.join(fn, 'index.ts'), 'utf8')
+let src = inlineTs(fs.readFileSync(path.join(fn, 'index.ts'), 'utf8'))
   .replace(/import \{ createClient \} from "npm:[^"]+";/, 'const { createClient } = globalThis.__mock;').replace(/"\.\.\/_shared\/(actor|auditfmt|docname)\.js"/g, (_m, n) => JSON.stringify(new URL('../supabase/functions/_shared/' + n + '.js', import.meta.url).href)).replace(/^import [^\n]* from "(?:\.\.\/rp-report\/\w+\.ts|npm:fflate@[^"]+)";$/gm, '').replace(/"\.\.\/_shared\/(doctype|pdf|change|permit|docname)\.js"/g, (_m, n) => JSON.stringify(pathToFileURL(path.join(root, 'supabase/functions/_shared', n + '.js')).href)).replace(SAFE_RE, SAFE_FN)
   .replace('"./parse.js"', JSON.stringify(pathToFileURL(path.join(fn, 'parse.js')).href))
   .replace('"./qa.js"', JSON.stringify(pathToFileURL(path.join(fn, 'qa.js')).href));
@@ -127,7 +127,7 @@ ok(s.some((x) => x.m === 'answerCallbackQuery' && /Рухсат йўқ/.test(x.t
 const hook = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-hook', 'index.ts'), 'utf8');
 ok(/if \(al && \(al\.role === "owner" \|\| al\.can_approve\)\)/.test(hook) && /uidOf\(String\(own\?\.tg_id \|\| m\.from\.id\)\)/.test(hook), 'rp-hook: ходим юборган техпаспорт/штраф/полис эганинг ҳисобига ёзилади');
 const rb = fs.readFileSync(path.join(root, 'supabase', 'functions', 'rp-bot', 'index.ts'), 'utf8');
-ok(/if \(rl === "owner" \|\| await canApprove\(from\)\) return await handleOwnerReceipt\(m\);/.test(rb), 'rp-bot: ходим юборган чек ҳам эгадек ёзилади');
+ok(/if \(rl === "owner" \|\| await canApprove\(from\)\) return await handleOwnerReceipt\(m, rp\);/.test(rb), 'rp-bot: ходим юборган чек ҳам эгадек ёзилади');
 ok(/if \(rl !== "owner"\) return tg\("answerCallbackQuery", \{ callback_query_id: q\.id, text: "Фақат бош админ" \}\);/.test(rb), 'rp-bot: кимга кириш рухсати бериш эгада қолди');
 
 // 9) Шартнома хабари: залог долларда кўринади (15.12). Сохта ижара, сохта ҳайдовчи ва сохта Telegram.

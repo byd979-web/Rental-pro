@@ -1,0 +1,4 @@
+// Ensure the Node regression harness's JS module is generated from the same typed production source.
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {execFileSync} from 'node:child_process';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'auditfmt-'));
+try{execFileSync('tsc',['--strict','--target','es2022','--module','esnext','--skipLibCheck','--outDir',dir,new URL('../supabase/functions/_shared/auditfmt.ts',import.meta.url).pathname]);assert.equal(fs.readFileSync(path.join(dir,'auditfmt.js'),'utf8'),fs.readFileSync(new URL('../supabase/functions/_shared/auditfmt.js',import.meta.url),'utf8'));console.log('audit formatter TypeScript + generated test module identical');}finally{fs.rmSync(dir,{recursive:true,force:true})}
