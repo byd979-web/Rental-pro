@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V415 calendar model strict TypeScript local preparation)
+branch: chatgpt/v415-calendar-model-ts-local; chatgpt/bot-v63-document-ts
+checkpoint: V413 LIVE PR239 merge cd47b5f95d212885fb1ab1cf797e249ee0eec738 tree 45a625a840d7a8e4b706a43ff52db81b704eeeff, rerun 53253686842 156/156; mobile/backup 53253686831 green, Pages 53258447586 four exact assets. V414 LIVE PR240 merge 574cee3d7969adb7829d10114d3d603cd4d489fd tree eb4de4ff9a3da69fe9bfb6bf4054c8e74d54cf76; full 53255706209 156/156 mobile/backup 53255706217 green Pages 53258587748 green four exact assets. Premerge ledger2202 diff0 receipt34 diff0; docs3066 one new document, existing material diff0, no removed, GPS-only11 incl gpsAlertAt. Bot V63/Sheet V4 unchanged.
+task: V415 calendar model and daily payment display strict TS with exact AST and tests, no production finance/data/permissions/group/Telegram/Sheets changes. User authorized sequential tested releases without repeat approval.
+updated: 2027-01-02 11:13 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: бўш (V412 live; V413 and V414 remote CI; bot V63/Sheet V4 live)
 branch: chatgpt/v413-fines-deposits-ts; chatgpt/v414-report-dates-ts; chatgpt/bot-v63-document-ts
 checkpoint: V412 LIVE (2.0.34) PR238 merge 9a5d9a984789fa00c50946af17f1a5e38670261d tree 323517a7eb6f4d08f51d9a7b448ecc402789efc7 local 032bb019d0f99ca6a87e1c9f14bc65fb2eb40f29; full 53251522545 156/156, mobile/backup 53251522395 green; Pages 53255143664 green four exact assets. Premerge 34 receipts diff0, 2202 ops diff0, 3065 docs material diff0 GPS-only11. V413 PR239 head f0b09e46d61fdfcce5ab35b9ef37cbab8415e273 tree 45a625a840d7a8e4b706a43ff52db81b704eeeff local 6d6587896472ad7328bc8bf6640025d8e5f6b10b base main V412; full 53253686842 failed last settings-react.cjs click because lazy PIN module loaded after fake PIN fixture, job 164916540935 rerun job 164922263454 underway, all prior checks passed; mobile/backup 53253686831 green. V414 PR240 head beadd0e273a97b8307a2f508aec493c3cf3f3ed9 tree eb4de4ff9a3da69fe9bfb6bf4054c8e74d54cf76 local e4f84a6c701c07fc43162fe2d8f87c1d6179b4cb base V413 branch, full 53255706209 and mobile/backup 53255706217 running. Bot V63 e134748d2babbd629d11b69bf444d385f61c6bf9 / Sheet V4 23ef0e2ce7742e32d9e61fd9f569f75936bb9f95 unchanged.
