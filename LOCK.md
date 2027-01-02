@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 live; V426/V427 CI; V428 local QA)
+branch: chatgpt/v427-detail-overlays-ts
+checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. V426 PR252 head f16cacb7c3eff090caf397a1bd314c5967af72c2 tree 09930a4a66c737cb861930e2d3dbbf7b4095a08e local 1ba9a109f53f80a7b10e19aa830bf26fb81367e7 main V425; full53290545837 running mobile/backup53290545839 green. V427 PR253 stacked base chatgpt/v426-motion-ts head 818439c82ff84a8d4a294a45550274c9b8809c5f tree f1b6e0a454b6d0a163080ae944f08dc135fb909e local f7e77688c9adb6e2fe3ebcc72416a79656cf1efd full53292330004/mobile+backup53292330022 running. Local V427 exit0 strict build/typecheck, 76Vitest/36SW/6464finance/876dates/60driver, 120 fine checks, driver356/permits108/files84/photo both/receipt/car, 501 controls exact all widths.
+task: V428 2.0.50/React162 local draft chatgpt/v428-geo-pdf-ts-local strict geo-pdf-view.ts four original-position regions GPS distance/watch/map and PDF orchestration, whole AST exact 57bbf764...,3393 authored lines. QA ../rp428-prep/run-qa.sh session93131 markers ../rp428-qa; mkdir shots done; no live external GPS/finance calls. Max two remote pending; do not push V428 until one verified live. V426 release first after full CI, exact preview, DB aggregate and Pages hashes, retarget PR253 to main. Current 16:35 DB receipts41 seven new pending old unchanged, ledger2202 diff0, docs3066 one added removed0 GPS-only11. User told. CardXabar email sent generic no project name, provider reply watch active. User ordinary safe work no approval; quality first. Evening 22:15 continuity check scheduled.
+updated: 2027-01-02 16:41 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 live; V426 CI; V427 QA; V428 prepared)
 branch: chatgpt/v426-motion-ts
 checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. V426 PR252 head f16cacb7c3eff090caf397a1bd314c5967af72c2 tree 09930a4a66c737cb861930e2d3dbbf7b4095a08e local 1ba9a109f53f80a7b10e19aa830bf26fb81367e7 main V425, full53290545837 in progress at check.js; mobile+backup53290545839 both green. All local tests exit0.
 task: V427 2.0.49/React161 local draft branch chatgpt/v427-detail-overlays-ts-local, strict fine/document overlay/view/upload, whole AST exact 57bbf764...,3520 authored inline JS lines. Build passed, typecheck and remaining QA session18195, resume ../rp427-prep/run-qa.sh markers ../rp427-qa. V428 prep only ../rp428-prep/geo-pdf-view.ts strict four regions GPS map/watch/distance and PDF report/controller, whole AST preview exact on V427 draft 57bbf764...,3393 authored lines. Integrate after V427 committed and remote/queue permits; don't alter credentials, actual GPS or financial data. User approved generic CardXabar inquiry without disclosure of project name; email sent and separate reply watch active. No personal Telegram/group changes. V426/427 sequential release only full CI/DB read-only audit/Pages four hashes. User 16:15 ordinary work no wait, quality first; evening continuity safety check scheduled.
 updated: 2027-01-02 16:35 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
