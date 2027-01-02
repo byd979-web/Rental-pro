@@ -1,0 +1,2 @@
+# Bot source migration V66 candidate (not deployed)
+2027-01-02. Existing natural-language question/answer and alert formatter rp-hook2/qa.ts converted to strict source. Generated JavaScript compatibility artifact exactly same executable AST as before. Strict deterministic build, synthetic formulas and driverbot tests passed, no real messages/queries/financial writes. Frozen hook/group runtime not deployed. Live V63 remains unchanged. Four independent legacy JS sources remain.

@@ -219,6 +219,13 @@ jobs:
           for t in document-ts-build context-ts-build auditfmt-build docstore daily-cash daily-fleet dailyreport daily-notice-worker diagnostics diagnostic-worker drvname tgid; do
             node --experimental-strip-types --no-warnings "tests/$t.mjs" || exit 1
           done
+      - name: All bot migration sources and real workbook restore (synthetic)
+        run: |
+          export PATH="$PWD/web/node_modules/.bin:$PATH"
+          for t in parse-pdf-ts-build reminder-ts-build qa-ts-build change-ts-build permit-ts-build group-view-ts-build; do
+            node "tests/$t.mjs" || exit 1
+          done
+          RP_REAL_XLSX=1 RP_EXCELJS_PATH=/tmp/rp-excel-test/node_modules/exceljs/excel.js node tests/report-xl-ts-build.mjs
       - run: node tests/camera-geometry-browser.cjs
       - name: 'Синхронлаш: ходим хабари ҳайдовчига кетмайди (A7)'
         run: node tests/sync-recipients.mjs
