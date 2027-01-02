@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V421 local regression running; V420 live)
+branch: chatgpt/v421-profile-model-ts-local
+checkpoint: V420 LIVE PR246 merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 local acdc6fd93ffef289587988a7359a49a5175e7155 full 53268569495 156/156 mobile/backup 53268569462 green Pages 53271615675 all green four exact. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V419 live cf6f043d3adcb7a6302e66770adedbfa0a317285. Bot V63/Sheet V4 unchanged.
+task: V421 local 11 profile data models ten strict original-position regions, exact whole AST except release number, 11000 synthetic identical outputs and photo side effects, build/typecheck 76 Vitest 36 SW 6464 finance, 176 overview 148 car details 188 transfer act passed. Remaining local combined session 98620 driver profile/expenses/calendar/rates/button parity, then docs and commit/upload PR main only. No real financial/data writes, frozen group/hook/archive, personal Telegram, permissions/deletion/paid services/Sheets config. Preserve stable lazy keys.
+updated: 2027-01-02 13:24 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V421 local migration; V419 live; V420 remote CI)
 branch: chatgpt/v420-dashboard-fleet-ts; planned chatgpt/v421-profile-model-ts
 checkpoint: V419 LIVE PR245 merge cf6f043d3adcb7a6302e66770adedbfa0a317285 tree 13ff78341d7f21748eac2d786aa200a1c34e753b full 53266664472 156/156 mobile/backup 53266664448 green Pages 53270737287 all green four exact files. Premerge 34 receipts diff0 2202 ledger diff0 docs3066 new1 removed0 existing material0 GPS-only11. V420 PR246 head 7d6ccd3f2fc1ed87a085631c4756bfffc929e9f8 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24 local acdc6fd93ffef289587988a7359a49a5175e7155 retargeted main V419, full 53268569495 and mobile/backup 53268569462. Bot V63 and Sheet V4 unchanged.
