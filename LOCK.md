@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V423/V424 remote CI)
+branch: chatgpt/v423-list-calendar-fines-ts; chatgpt/v424-finance-view-ts
+checkpoint: V422 LIVE merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda local 96d8edc2661c18d56edda6b3e96484261cab9fb6, Pages 53278932464 exact four. V423 PR249 head d6d58526899806b7a591abb68971ddb11dd7d72b tree 7c59e86c5bef0e841f010d50fa60ef933f4d6036 local dbdfaf7ba4468d86d1b153c01b4eaa2dde8f6f3f base main V422; full 53279763196 62/154 no failure, mobile/backup 53279763212 green. 
+task: V424 PR250 head 921337ed2635e67cc717d9dc74477224f7970c78 tree 607bb5f96702c5ae120456e22e3942bac38f950c local ff1b29bee1d097944c810b8a5b16e6513b00ad22 base V423 branch. Full local exit0 10 strict functions/8 regions exact executable AST, 76 Vitest, 36SW, 6464 finance/876 tariff/60 driver, cash-hold/ui/list/month, hold92, owner dashboard296/pay144, daylist, investor overview/details108, 501 controls/678 appearances/48 screens exact in 3 widths. 3879 nonblank authored lines remain. Remote CI just created; fetch by head. Max two pending. Release V423 then V424 after exact heads/base/preview, full/mobile/backup green, aggregate DB audit, announce merge, Pages four hashes exact, retarget stacked PR after predecessor live. Continue larger typed groups after slot available. No real finance/data writes, personal Telegram, group/hook/archive, permission/deletion/paid services/Sheets config. Bot V63/Sheet V4 stable.
+updated: 2027-01-02 14:50 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V423 CI, V424 local regression)
 branch: chatgpt/v423-list-calendar-fines-ts; chatgpt/v424-finance-view-ts-local
 checkpoint: V422 LIVE PR248 merge adcf5ff9aa22257311432768823bb3df1052db67 tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda, local 96d8edc2661c18d56edda6b3e96484261cab9fb6, full 156/156 mobile/backup green, Pages 53278932464 four exact. V423 PR249 head d6d58526899806b7a591abb68971ddb11dd7d72b tree 7c59e86c5bef0e841f010d50fa60ef933f4d6036 local dbdfaf7ba4468d86d1b153c01b4eaa2dde8f6f3f base main V422; full 53279763196 13/154 no failure mobile/backup 53279763212 green.
