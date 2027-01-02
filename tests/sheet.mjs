@@ -48,6 +48,21 @@ ok(!/AA0000000|\+998|00000000000000/.test(J), 'паспорт, ЖШШИР ва �
 // Actual server run contract, synthetic inputs only. No Google network.
 reset();await mod.run();ok(posted.length===2&&posted[0].body===posted[1].body&&!!config.sheet_sig,'two distinct targets get identical snapshot');
 posted=[];await mod.run();ok(posted.length===0,'confirmed unchanged snapshot does not resend');
+// A new payment, an amount edit, and a void must deliver the same updated snapshot
+// to both mock endpoints; only the selected operation is affected.
+{
+ const row={coll:'ops',id:'sync-create-edit-void',data:{date:'2027-01-03',kind:'in',amount:300000,method:'Нақд',vehicle:'v1'}};
+ DOCS.push(row);
+ try{
+  for(const [amount,voided,stamp] of [[300000,false,'10:03:00'],[200000,false,'10:04:00'],[200000,true,'10:05:00']]){
+   row.data.amount=amount;row.data.void=voided;tick='2026-12-31T'+stamp+'Z';posted=[];await mod.run();
+   const a=posted.length===2?JSON.parse(posted[0].body):null,b=posted.length===2?JSON.parse(posted[1].body):null;
+   const find=x=>x?.ops.find(o=>o.id===row.id);
+   ok(!!a&&!!b&&posted[0].body===posted[1].body&&find(a)?.amount===amount&&!!find(a)?.void===voided&&a.ops.find(o=>o.id==='o1')?.amount===300000,'both sheets receive selected operation '+(voided?'void':amount)+' only');
+  }
+ }finally{DOCS.pop()}
+}
+
 config.sheet_cfg=JSON.stringify({uid,urls:[u1,u3]});posted=[];await mod.run();ok(posted.length===2,'changed target cannot inherit earlier success');
 reset([u1,u1]);await mod.run();ok(!posted.length&&!config.sheet_sig,'duplicate target never counts twice');
 reset([u1,'https://example.invalid/unknown']);await mod.run();ok(!posted.length&&!config.sheet_sig,'invalid target never silently dropped');
@@ -130,6 +145,11 @@ ok(G[2][10] === REF['Год'][2][10], '«Год»: январ формуласи
 const J27 = sheets.find((x) => x.name === 'Январь 27');
 ok(!!J27 && sheets.indexOf(J27) === sheets.findIndex((x) => x.name === D) + 1, '«Январь 27» декабрдан нусха олиниб, ундан кейин очилди');
 ok(J27 && J27.g[0][0] === 'Январь' && J27.g[3][4] === 200 && J27.g[2][4] === '', 'январь: 2-кун 200, қолган кунлар бўш');
+// Editing a recorded 300,000 to 200,000 updates the same date and leaves cash/expense untouched.
+let edited=structuredClone(P);edited.ops.find(o=>o.id==='o1').amount=200000;
+ctx.build_(ss,edited);
+ok(at(D,'E5')===200&&at(D,'F5')===100&&at(D,'E35')===1885,'edit amount updates the original card payment only');
+ctx.build_(ss,P);
 // A single void must not clear other operations or historical manually maintained sheets.
 let after=structuredClone(P); after.ops.find(o=>o.id==='o1').void=true;
 ctx.build_(ss, after);
