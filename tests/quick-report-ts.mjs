@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {repRange,repData,chartsData} from '../web/src/quick-report.ts';
 const src=fs.readFileSync(new URL('../report.js',import.meta.url),'utf8');
-const oldSrc=src.slice(src.indexOf('const dmy='),src.indexOf('function barSVG'))+
- src.slice(src.indexOf('const PAL='),src.indexOf('function donutHTML'))+
- src.slice(src.indexOf('const periodText='),src.indexOf('const WD='))+
- src.slice(src.indexOf('function reportChartsData(){'))+';({repRange,repData,reportChartsData})';
+function mark(re){const at=src.search(re);assert.ok(at>=0,'missing report extraction marker '+re);return at}
+const oldSrc=src.slice(mark(/const dmy\s*=/),mark(/function barSVG\s*\(/))+
+ src.slice(mark(/const PAL\s*=/),mark(/function donutHTML\s*\(/))+
+ src.slice(mark(/const periodText\s*=/),mark(/const WD\s*=/))+
+ src.slice(mark(/function reportChartsData\s*\(\s*\)\s*\{/))+';({repRange,repData,reportChartsData})';
 const calcDate=(date,n)=>new Date(Date.parse(date)+n*864e5).toISOString().slice(0,10);
 const plain=x=>JSON.parse(JSON.stringify(x));
 let n=0;
