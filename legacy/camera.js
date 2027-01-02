@@ -3,7 +3,8 @@ function rpCameraGeometry() {
 }
 function shoot(steps) {
   const typed = rpCameraGeometry();
-  if (typed && window.RPR.cameraCapture) return window.RPR.cameraCapture.shoot(steps, typed);
+  if (typed && window.RPR.cameraCapture)
+    return window.RPR.cameraCapture.shoot(steps, typed);
   return new Promise(async (res) => {
     let stream;
     try {
@@ -22,8 +23,9 @@ function shoot(steps) {
     let zr = null;
     try {
       const cp = tr.getCapabilities && tr.getCapabilities();
-      if (cp && cp.focusMode && cp.focusMode.includes("continuous")) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {
-      });
+      if (cp && cp.focusMode && cp.focusMode.includes("continuous"))
+        tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {
+        });
       if (cp && cp.zoom) {
         const mn = cp.zoom.min || 1, mx = cp.zoom.max || 1, z0 = Math.min(mx, Math.max(mn, 1.6));
         tr.applyConstraints({ advanced: [{ zoom: z0 }] }).catch(() => {
@@ -44,7 +46,8 @@ function shoot(steps) {
     const shots = [];
     let i = 0, busy = false, closed = false;
     const finish = async (val) => {
-      if (closed) return;
+      if (closed)
+        return;
       closed = true;
       tr.stop && stream.getTracks().forEach((t) => t.stop());
       w.remove();
@@ -53,8 +56,10 @@ function shoot(steps) {
     const rect = () => {
       const cw = w.clientWidth, ch = w.clientHeight, r = steps[i].r;
       const typed2 = rpCameraGeometry();
-      if (typed2) return typed2.cameraFrame(cw, ch, r);
-      if (!r) return { x: 0, y: 0, w: cw, h: ch, none: true };
+      if (typed2)
+        return typed2.cameraFrame(cw, ch, r);
+      if (!r)
+        return { x: 0, y: 0, w: cw, h: ch, none: true };
       const asp = ch > cw ? 1 / r : r;
       let fw = cw * 0.9, fh = fw / asp;
       const maxh = ch * 0.64;
@@ -103,15 +108,18 @@ function shoot(steps) {
       return c;
     };
     const snap = (ev) => {
-      if (ev) ev.preventDefault();
-      if (busy || !v.videoWidth) return;
+      if (ev)
+        ev.preventDefault();
+      if (busy || !v.videoWidth)
+        return;
       busy = true;
       const c = crop();
       v.pause();
       cs.textContent = "\u2714";
       shots.push(new Promise((r) => c.toBlob((b) => r(new File([b], "camera-" + Date.now() + "-" + (shots.length + 1) + ".jpg", { type: "image/jpeg" })), "image/jpeg", 0.92)));
       setTimeout(() => {
-        if (i >= steps.length - 1) finish();
+        if (i >= steps.length - 1)
+          finish();
         else {
           i++;
           show();
@@ -127,7 +135,8 @@ function shoot(steps) {
     };
     w.addEventListener("contextmenu", (e) => e.preventDefault());
     addEventListener("resize", () => {
-      if (!closed) show();
+      if (!closed)
+        show();
     });
     show();
   });
@@ -136,10 +145,14 @@ window.RPCam = { shoot };
 const ONE = [{ t: "\u0421\u0443\u0440\u0430\u0442\u0433\u0430 \u043E\u043B\u0438\u043D\u0433", r: 0 }];
 const stepsFor = (kind, scan) => {
   const typed = rpCameraGeometry();
-  if (typed) return typed.cameraSteps(kind, scan);
-  if (scan) return [{ t: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043D\u0438 \u0440\u0430\u043C\u043A\u0430\u0433\u0430 \u0441\u0438\u0493\u0434\u0438\u0440\u0438\u043D\u0433", r: 1.5 }];
-  if (/паспорт/i.test(kind)) return [{ t: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442: \u0440\u0430\u0441\u043C\u043B\u0438 \u0441\u0430\u04B3\u0438\u0444\u0430", r: 1.42 }, { t: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442: \u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u04B3\u0438\u0444\u0430 (\u043E\u0440\u049B\u0430)", r: 1.42 }];
-  if (/гувоҳ|права|id/i.test(kind)) return [{ t: "\u041E\u043B\u0434 \u0442\u043E\u043C\u043E\u043D\u0438", r: 1.586 }, { t: "\u041E\u0440\u049B\u0430 \u0442\u043E\u043C\u043E\u043D\u0438", r: 1.586 }];
+  if (typed)
+    return typed.cameraSteps(kind, scan);
+  if (scan)
+    return [{ t: "\u04B2\u0443\u0436\u0436\u0430\u0442\u043D\u0438 \u0440\u0430\u043C\u043A\u0430\u0433\u0430 \u0441\u0438\u0493\u0434\u0438\u0440\u0438\u043D\u0433", r: 1.5 }];
+  if (/паспорт/i.test(kind))
+    return [{ t: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442: \u0440\u0430\u0441\u043C\u043B\u0438 \u0441\u0430\u04B3\u0438\u0444\u0430", r: 1.42 }, { t: "\u041F\u0430\u0441\u043F\u043E\u0440\u0442: \u043A\u0435\u0439\u0438\u043D\u0433\u0438 \u0441\u0430\u04B3\u0438\u0444\u0430 (\u043E\u0440\u049B\u0430)", r: 1.42 }];
+  if (/гувоҳ|права|id/i.test(kind))
+    return [{ t: "\u041E\u043B\u0434 \u0442\u043E\u043C\u043E\u043D\u0438", r: 1.586 }, { t: "\u041E\u0440\u049B\u0430 \u0442\u043E\u043C\u043E\u043D\u0438", r: 1.586 }];
   return ONE;
 };
 const SIDE = ["\u043E\u043B\u0434", "\u043E\u0440\u049B\u0430"];
@@ -157,10 +170,12 @@ document.addEventListener("click", async (e) => {
       } catch (e2) {
       }
       const f = btn.previousElementSibling && btn.previousElementSibling.querySelector("input[type=file]");
-      if (f) f.click();
+      if (f)
+        f.click();
       return;
     }
-    if (!r2 || !r2.length) return;
+    if (!r2 || !r2.length)
+      return;
     for (let k = 0; k < r2.length; k++) {
       const kk = st.length > 1 ? "".concat(kind, " \u2014 ").concat(SIDE[k] || k + 1) : kind;
       try {
@@ -175,8 +190,10 @@ document.addEventListener("click", async (e) => {
     }
     return;
   }
-  if (!(t instanceof HTMLInputElement) || t.type !== "file" || !t.hasAttribute("capture") || t._cam) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  if (!(t instanceof HTMLInputElement) || t.type !== "file" || !t.hasAttribute("capture") || t._cam)
+    return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return;
   e.preventDefault();
   const r = await shoot(t.hasAttribute("data-vscan") ? [{ t: "\u0422\u0435\u0445\u043F\u0430\u0441\u043F\u043E\u0440\u0442\u043D\u0438 \u0440\u0430\u043C\u043A\u0430\u0433\u0430 \u0441\u0438\u0493\u0434\u0438\u0440\u0438\u043D\u0433", r: 1.58 }] : stepsFor("", t.hasAttribute("data-scan")).slice(0, 1).map((s) => t.hasAttribute("data-scan") ? s : { t: "\u0421\u0443\u0440\u0430\u0442\u0433\u0430 \u043E\u043B\u0438\u043D\u0433", r: 0 }));
   if (r && r.err) {
