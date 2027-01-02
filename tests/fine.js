@@ -1,7 +1,10 @@
 // Жарима чегирмаси (fineNow, v332): қарор санасидан кейин 15 кун ичида 50%, 30 кун ичида 70%, кейин 100%. Ишга тушириш: node tests/fine.js
 const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
-const m=src.match(/const fineNow=.*?\};/);if(!m)throw new Error('fineNow топилмади');
-const today='2026-12-15';eval(m[0]+';globalThis.fineNow=fineNow');
+// This early CI test runs before npm install. Extract the actual declaration, bounded by the next declaration.
+const parts=[...src.matchAll(/^const fineNow\s*=([\s\S]*?)(?=^const fineTxt\s*=)/gm)];
+if(parts.length!==1)throw new Error('Expected exactly one fineNow declaration before fineTxt');
+const declaration=parts[0][0].trim();
+const today='2026-12-15';eval(declaration+';globalThis.fineNow=fineNow');
 // Historical-date assertions must not change when the real clock reaches the tested date.
 const realNow=Date.now;
 Date.now=()=>Date.parse('2027-03-02T12:00:00+05:00');

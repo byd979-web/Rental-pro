@@ -1,5 +1,12 @@
 # TASKS — вазифалар навбати
 
+### A8 · 2.0.35 (V413) · Жарима, депозит ва ижара тарихи TypeScript’да · синов
+
+02.01.2027 · Dot. V411 verified live; V412 PR238 b650328c416d4217bd3ba00872f6dcfb01169f45 full CI still running, mobile/backup green. V413 two strict sources fine-ledger.ts and deposit-ledger.ts generate seven original regions. Whole main AST identical except release version. Discount deadlines, payer and reimbursement, driver assignment, calendar fine markers, date badges, deposit deductions and contiguous rental history preserved. Fine.js early dependency-free extraction now bounded by actual next declaration; finebot.js uses AST, no assertion removed.
+
+Local: 21 discount checks, 315 bot/app date comparisons, 50 fine payer, date draft/custom and fleet fine checks, 15 deposit view checks, 6464 calculation parity, vehicle availability, 188 car-act, calendar, 76 Vitest, 36 Chromium SW plus VM, 501 controls/678 appearances/48 screens exact at 360/412/1280, strict build and preflight. Synthetic data only. Older standalone tests/actret.js has pre-existing obsolete three-argument extraction and outdated invalid-return semantics (same on V412); current vehicle-availability and car-act tests passed. Full check.js running locally; all remote CI required, no release before V412 exact verified live. No production data writes. Remaining inline source logic and old markup still require migration.
+
+
 ### A8 · 2.0.34 (V412) · Ойлик ҳисоб, ҳайдовчи баланси ва ҳужжатлар TypeScript’да · синов
 
 02.01.2027 · Dot. V410 verified live PR236 merge af7feea169521b63fe508c3d787025a2a0880152, Pages 53250975550, four exact assets. V411 verified live PR237 merge 17b0726c8c2177aec7a0f05d959ecf988f04b493, Pages 53251215330, four exact assets; each full 156 steps plus mobile/backup green; premerge 34 receipts, 2202 ops and 3065 docs, no material difference, GPS-only 11. V412 three strict sources month-core.ts, driver-ledger.ts, permit-core.ts generate six regions in original places; whole main AST exactly equal except version. Month totals, driver debt/ratings/blacklist, current permit history selection and deadlines unchanged.
