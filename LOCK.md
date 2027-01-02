@@ -1,9 +1,18 @@
 # LOCK
+holder: ChatGPT Dot (V425 live; V426 local QA)
+branch: chatgpt/v426-motion-ts-local
+checkpoint: V425 LIVE PR251 merge 073892a8553c52a70fdedcd00dc00b8002702bd1 tree 207eeb8dcd4cc6b70339f95e4d3f9633991c1cd9 local 9e73bab4ff1951cdc9cddc5e4731a19ca795eb1f. Full53284218114 156/156, mobile/backup53284218219 green, Pages53287297398 all green and exact four hashes. DB34 receipts diff0, 2202 ledger diff0, docs3066 one added removed0 material0 GPS-only11.
+task: V426 2.0.48 local draft motion-view.ts five strict regions; whole executable AST exact. 3562 authored inline JS lines, 73.4% TS source. Build, 76 Vitest, 36 SW, 6464 finance, 876 days/60 driver, motion and mobile passed. smooth.cjs intermittent on both baseline and candidate; trace showed nominal 40ms delay actual 676ms between clicks, outside 400ms contract. Test now measures real browser click arrival and retries only outside-window cases (max five; never skip in-window failures); verify valid samples and all remaining tests, not yet passed. Then commit including test adjustment, use verified V425 main as remote parent. No production formula/data/design/group changes. Bot V63/Sheet V4 stable.
+updated: 2027-01-02 15:55 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V425 CI; V426 local QA)
 branch: chatgpt/v425-control-view-ts
 checkpoint: V424 LIVE PR250 merge 1f5ae96b7141fd12fe2ae22f5fba100e06c01264; verified Pages four hashes. V425 PR251 head 9ab78496132cc0aa080136ccd899071b9d8b7974 full53284218114 running; mobile/backup53284218219 green.
 task: V426 2.0.48 strict motion-view.ts five regions (theme, photo transitions, back navigation, haptic, file picker). Local draft anchored 9e73bab, whole AST exact, 3562 legacy authored lines remain. Local QA script ../rp426-prep/run-qa.sh with markers ../rp426-qa; verify all green before commit, upload and sequential releases. Preserve finance/data/design/group and bot V63/Sheet V4. No live financial writes or personal Telegram. User updated 15:38.
 updated: 2027-01-02 15:40 Asia/Tashkent
+
 
 ## Previous checkpoint
 # LOCK
