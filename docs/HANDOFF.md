@@ -1,5 +1,9 @@
 # HANDOFF — ишни олиш ва топшириш (Claude ↔ ChatGPT)
 
+### A8 · 2.0.36 (V414) · Инвестор кунлик ҳисоботи ва саналар TypeScript’да · синов
+
+02.01.2027 · Dot. V412 verified LIVE PR238 merge 9a5d9a984789fa00c50946af17f1a5e38670261d, full 156/156, mobile/backup green, Pages 53255143664 four exact assets. Read-only premerge 34 receipts, 2202 ops, 3065 docs, no financial/material difference, GPS-only 11. V413 PR239 retargeted main; initial full run reached final settings test, which timed out because late PIN module import locked synthetic session; exact same job rerun. V414 moves date display and daily investor report grouping/summary/text into two strict TS sources, five generated regions in original positions. Whole executable AST identical except version; 4,009 exact synthetic date/report comparisons. The settings test now awaits the existing lazy PIN module before seeding its artificial PIN; all 144 original settings assertions still present and passed. PIN production code untouched. 76 Vitest, 36 browser SW, 501 controls/678 appearances/48 screens exact at 360/412/1280, 12 worker report assertions, 108 investor page assertions, strict build/preflight. No live data writes. Full remote CI mandatory, V413 must be verified live first. Remaining inline source logic/legacy markup still needs migration.
+
 ### A8 · 2.0.35 (V413) · Жарима, депозит ва ижара тарихи TypeScript’да · синов
 
 02.01.2027 · Dot. V411 verified live; V412 PR238 b650328c416d4217bd3ba00872f6dcfb01169f45 full CI still running, mobile/backup green. V413 two strict sources fine-ledger.ts and deposit-ledger.ts generate seven original regions. Whole main AST identical except release version. Discount deadlines, payer and reimbursement, driver assignment, calendar fine markers, date badges, deposit deductions and contiguous rental history preserved. Fine.js early dependency-free extraction now bounded by actual next declaration; finebot.js uses AST, no assertion removed.
