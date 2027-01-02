@@ -1,4 +1,12 @@
 # LOCK
+holder: ChatGPT Dot (V421 and V422 CI)
+branch: chatgpt/v421-profile-model-ts; chatgpt/v422-report-owner-ts
+checkpoint: V420 LIVE merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3 tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24. V421 PR247 head d9ad0679b2227b8b0321ff9118d7d04e09750301 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad local 73e9232fd045c4907643c4ab59cdf1412f981d9f base main; full 53272766810 117/154 passed so far, no failure, mobile/backup 53272766829 green.
+task: V422 PR248 head 8c9f4481273a750c6924aa941fe47547443172af tree fac3bc6cf8c911404ca2aa25cfd3c20fe2f0bcda local 96d8edc2661c18d56edda6b3e96484261cab9fb6 stacked on V421 branch. Full 53275307757 and mobile/backup 53275307748 running. All local tests exit0, strict report-owner.ts 25 functions/11 regions, full AST exact, 5700 synthetic, 6464 finance, reports212/period33/dashboard296, debts/search/backup, 501 controls/678 appearances/48 screens exact at 360/412/1280. 4053 authored inline lines remain. Release V421 then V422 only after verified exact head/base/preview, all full & mobile/backup green, read-only DB aggregate preflight, announce, exact Pages four assets. Retarget V422 main only after V421 verified live. Max two pending. Bot V63/Sheet V4 and stable lazy keys unchanged. No real financial/data writes, Telegram group/hook/archive, personal Telegram, permissions, deletion, paid services or Sheets config. 
+updated: 2027-01-02 13:59 Asia/Tashkent
+
+## Previous checkpoint
+# LOCK
 holder: ChatGPT Dot (V422 local regression running; V421 PR247 remote CI)
 branch: chatgpt/v422-report-owner-ts-local; chatgpt/v421-profile-model-ts
 checkpoint: V420 LIVE merge d1a108a9125866eba0bd2ce4fa6a2ec2158a2eb3, tree 2f37f3bf878b89b136f3cf58d5e5a027bfafcf24. V421 PR247 head d9ad0679b2227b8b0321ff9118d7d04e09750301 tree df337914df3ac6e4f442d360c3fd21ada84ec5ad local 73e9232fd045c4907643c4ab59cdf1412f981d9f base main; full 53272766810 43/154 done no failure, mobile/backup 53272766829 green.
