@@ -1,5 +1,10 @@
 # Rental Pro: умумий иш ҳолати
 
+## V446 (2.0.68, React 180) — local candidate, 2027-01-03
+- Backup/export/Excel import fallback migrated to strict TypeScript; executable AST unchanged. 11946 authored TS / 1860 legacy JS (86.5% TS).
+- All 39 local QA stages / 40 markers passed: 6464 financial comparisons, 76 Vitest, 48 synthetic workbook export/read-preview browser assertions, backup pagination/retry/restore/tamper fixture, 501 exact controls at 360/412/1280. SW Excel loader test initially rejected emitted whitespace; regex now accepts whitespace like adjacent PDF assertion, URL/cache/offline checks retained and pass. No real restore/upload/financial changes.
+- V444 merged awaiting live verification; V445 remote CI pending. V446 requires exact remote CI and predecessor verified live.
+
 ## V445 (2.0.67, React 179) — local candidate, 2027-01-02
 - Fine payment/form/action fallback migrated to strict TypeScript; executable AST unchanged. 11861 authored TS / 1929 legacy JS (86.0% TS).
 - All 40 local QA stages / 41 markers passed: 6464 financial comparisons, 76 Vitest, fines date/partial payment/form, 501 exact controls across 48 screens/cards at 360/412/1280. Initial fleet-fines browser navigation 3000ms timeout; unchanged retry passed. No actual fine, payment, DB write or financial change.
