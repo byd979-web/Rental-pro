@@ -18,12 +18,9 @@ execFileSync('tsc',['--noCheck','--target','es2022','--module','esnext','--outDi
 const deps=await import(pathToFileURL(path.join(tmp,'c.js')).href);
 const uiPath=fs.existsSync(path.join(root,'index.html'))?'index.html':'.validation/index-calendar-extract.txt';
 const ui=read(uiPath);
-const names=['offD','offSet','bonSet','calAdd','monAdd','d2From','plist','rdaily','pauseMap'];
-const lines=ui.split('\n');
-const code=names.map(n=>{const l=lines.find(x=>x.startsWith('const '+n+'='));assert.ok(l,n);return l;}).join('\n');
-const pos=ui.indexOf('function rentDays(r)'),end=ui.indexOf('return{st,pays,al,dl}}', pos);
-assert.ok(pos>=0&&end>pos);
-const uiRent=new Function('today','rentalPayments','typedRates',code+'\n'+ui.slice(pos,end+'return{st,pays,al,dl}}'.length)+'\nreturn rentDays;');
+const extract=createRequire(import.meta.url)('./inline-source.cjs');
+const code=extract(ui,['offD','offSet','bonSet','calAdd','monAdd','d2From','plist','rdaily','pauseMap','rentDays']);
+const uiRent=new Function('today','rentalPayments','typedRates',code+'\nreturn rentDays;');
 const pay=requireCjs(fs.existsSync(path.join(root,'paystatus.js'))?'paystatus.js':'.validation/paystatus.js');
 function requireCjs(p){const m={exports:{}};new Function('module','exports',read(p))(m,m.exports);return m.exports;}
 const t='2026-12-31',p='2026-12-30';
